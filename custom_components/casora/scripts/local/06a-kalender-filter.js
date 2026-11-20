@@ -8,6 +8,16 @@
   // title as whole words, together and in the same order. A word is a run of Unicode letters, combining marks or digits
   // (JavaScript's \b knows only a-z); everything else is a word break. Text is normalized to NFC first, so ü and
   // u + combining diaeresis are the same word. Case is ignored; no plurals. Only the title and the entries decide.
+  // calendar_filter is a section: { words, timed_first }. The old form (a plain text) still counts as the words.
+  var filterOf = function (settings) {
+    var all = settings || (window.casoraSettings ? window.casoraSettings() : {});
+    var f = all && all.calendar_filter;
+    return f && typeof f === 'object' ? f : { words: f };
+  };
+  // Timed first (Studio switch, off by default): the Agenda tile ranks a timed event above an all-day one.
+  window.casoraCalendarTimedFirst = function (settings) {
+    return filterOf(settings).timed_first === true;
+  };
   var words = function (text) { return String(text || '').normalize('NFC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) || []; };
   var hasPhrase = function (title, entry) {
     for (var i = 0; i + entry.length <= title.length; i++) {
@@ -19,8 +29,7 @@
   };
   // The entries (word lists) that hold at least one word; the Studio uses the count for its "filter on" summary.
   window.casoraCalendarFilterEntries = function (settings) {
-    var saved = settings || (window.casoraSettings ? window.casoraSettings() : {});
-    return String((saved && saved.calendar_filter) || '').split(',').map(words).filter(function (e) { return e.length; });
+    return String(filterOf(settings).words || '').split(',').map(words).filter(function (e) { return e.length; });
   };
   window.casoraCalendarAllows = function (title, settings) {
     var entries = window.casoraCalendarFilterEntries(settings);
