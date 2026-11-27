@@ -15769,7 +15769,7 @@ window.casoraMenuGlass = {
      timestamp of the last one, so "recent" is the whole alert model.
      Reading sensor.time subscribes the caller to the minute tick, which
      is what lets a stale alert expire without another camera event. */
-  window.casoraCameraAlert = function (hass, states, cams, windowMinutes, card) {
+  window.casoraCameraAlert = function (hass, states, cams, windowMinutes, card, ringOnly) {
     const reg = (hass && hass.entities) || {};
     const deviceClassOf = (st) => ((st || {}).attributes || {}).device_class;
     const devs = {};
@@ -15784,7 +15784,8 @@ window.casoraMenuGlass = {
     const unusable = window.casoraTimeUnusable ? window.casoraTimeUnusable(states) : !states['sensor.time'];
     let ding = false, motion = false, expiry = Infinity;
     const cache = window._casoraListedCameraAlerts || (window._casoraListedCameraAlerts = {});
-    const cameras = (window.CASORA_SETTINGS || {}).cameras || [];
+    /* ringOnly (the plain camera tile of a camera without listed triggers): only a doorbell press counts, no listed trigger and no motion. */
+    const cameras = ringOnly ? [] : ((window.CASORA_SETTINGS || {}).cameras || []);
     let listed = null;
     cameras.forEach(function (camera) {
       if (!camera || !cams.some(function (id) { return id === camera.entity_id || (camera.device_id && reg[id] && reg[id].device_id === camera.device_id); })) return;
@@ -15798,15 +15799,27 @@ window.casoraMenuGlass = {
       });
     });
     if (listed) expiry = Math.min(expiry, listed.at + span + 1);
+    /* One scan of the registry. A press that is only a binary_sensor on the camera's device (Reolink style) counts
+       when the shared doorbell rule says so (window.casoraIsDoorbell); the sensor going off is no new ring. */
     Object.keys(reg).forEach(function (id) {
-      if (id.indexOf('event.') !== 0) return;
       if (!devs[reg[id].device_id]) return;
-      const t = Date.parse(states[id] && states[id].state);
-      if (!isFinite(t) || now - t > span) return;
-      if (/ding|doorbell|button/.test(id) || deviceClassOf(states[id]) === 'doorbell') ding = true;
-      else if (/motion/.test(id)) motion = true;
-      else return;
-      expiry = Math.min(expiry, t + span + 1);
+      if (id.indexOf('event.') === 0) {
+        const t = Date.parse(states[id] && states[id].state);
+        if (!isFinite(t) || now - t > span) return;
+        if (/ding|doorbell|button/.test(id) || deviceClassOf(states[id]) === 'doorbell') ding = true;
+        else if (!ringOnly && /motion/.test(id)) motion = true;
+        else return;
+        expiry = Math.min(expiry, t + span + 1);
+      } else if (ringOnly && id.indexOf('binary_sensor.') === 0 && typeof window.casoraIsDoorbell === 'function' && window.casoraIsDoorbell(hass, id)) {
+        const st = states[id], value = st && st.state;
+        const item = cache[id] || (cache[id] = {});
+        const at = window.casoraDetectionAt(id, value, item.previous, st && st.last_changed, hass);
+        item.previous = value;
+        if (at !== null) item.at = at;
+        if (!item.at || now - item.at > span) return;
+        ding = true;
+        expiry = Math.min(expiry, item.at + span + 1);
+      }
     });
     if (card && typeof card.addController === 'function') {
       if (!card._casoraCameraAlertClock) {
