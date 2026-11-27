@@ -34,7 +34,7 @@ class CalendarReplayTest(unittest.TestCase):
 
     def test_query_in_second_fold_does_not_overlap_first_fold_event(self):
         zone = ZoneInfo("Europe/Amsterdam")
-        events = [{"summary": "Naam-ABCDEF", "start": "2026-10-25T02:30:00+02:00",
+        events = [{"summary": "Termin-ABCDEF", "start": "2026-10-25T02:30:00+02:00",
                    "end": "2026-10-25T02:45:00+02:00"}]
         result = replay.events_for_range(
             events, date(2026, 10, 25), date(2026, 10, 25),
@@ -44,7 +44,7 @@ class CalendarReplayTest(unittest.TestCase):
 
     def test_spring_gap_moves_forward_and_keeps_elapsed_duration(self):
         zone = ZoneInfo("Europe/Amsterdam")
-        events = [{"summary": "Naam-ABCDEF", "start": "2026-03-22T02:30:00+01:00",
+        events = [{"summary": "Termin-ABCDEF", "start": "2026-03-22T02:30:00+01:00",
                    "end": "2026-03-22T03:30:00+01:00"}]
         result = replay.events_for_range(
             events, date(2026, 3, 22), date(2026, 3, 29),
@@ -55,7 +55,7 @@ class CalendarReplayTest(unittest.TestCase):
 
     def test_replay_preserves_second_occurrence_of_repeated_local_time(self):
         zone = ZoneInfo("Europe/Amsterdam")
-        events = [{"summary": "Naam-ABCDEF", "start": "2026-10-25T02:30:00+01:00",
+        events = [{"summary": "Termin-ABCDEF", "start": "2026-10-25T02:30:00+01:00",
                    "end": "2026-10-25T02:45:00+01:00"}]
         result = replay.events_for_range(
             events, date(2026, 10, 25), date(2026, 10, 25),
@@ -65,7 +65,7 @@ class CalendarReplayTest(unittest.TestCase):
         self.assertEqual(result[0]["end"].isoformat(), "2026-10-25T02:45:00+01:00")
 
     def test_all_day_overlap_uses_local_midnights_for_utc_query(self):
-        events = [{"summary": "Naam-ABCDEF", "start": "2054-11-09", "end": "2054-11-10"}]
+        events = [{"summary": "Termin-ABCDEF", "start": "2054-11-09", "end": "2054-11-10"}]
         zone = ZoneInfo("Europe/Amsterdam")
         for start, end, expected in [
             (datetime(2054, 11, 8, 23, tzinfo=timezone.utc),
@@ -85,7 +85,7 @@ class CalendarReplayTest(unittest.TestCase):
             def now(cls, tz=None):
                 return datetime(2054, 11, 15, 23, 30, tzinfo=timezone.utc).astimezone(tz)
 
-        entity = {"events": [{"summary": "Naam-ABCDEF", "start": "2054-11-09",
+        entity = {"events": [{"summary": "Termin-ABCDEF", "start": "2054-11-09",
                               "end": "2054-11-10"}]}
         with patch.object(replay, "datetime", Clock):
             result = replay.fixture_events(
@@ -96,7 +96,7 @@ class CalendarReplayTest(unittest.TestCase):
         self.assertEqual(result[0]["start"], date(2054, 11, 16))
 
     def test_timed_event_keeps_clock_and_duration_in_another_season(self):
-        events = [{"summary": "Naam-ABCDEF", "start": "2026-01-05T09:30:00+01:00",
+        events = [{"summary": "Termin-ABCDEF", "start": "2026-01-05T09:30:00+01:00",
                    "end": "2026-01-05T10:30:00+01:00"}]
         result = replay.events_for_range(
             events, date(2026, 1, 5), date(2026, 7, 6),
@@ -107,7 +107,7 @@ class CalendarReplayTest(unittest.TestCase):
         self.assertEqual(result[0]["end"].isoformat(), "2026-07-06T10:30:00+02:00")
 
     def test_monday_stays_monday_on_every_test_house_weekday(self):
-        events = [{"summary": "Naam-ABCDEF", "start": "2054-11-02T09:30:00+01:00",
+        events = [{"summary": "Termin-ABCDEF", "start": "2054-11-02T09:30:00+01:00",
                    "end": "2054-11-02T10:30:00+01:00"}]
         for day in range(9, 16):
             with self.subTest(today=day):
@@ -129,16 +129,16 @@ class CalendarReplayTest(unittest.TestCase):
     def test_events_without_export_date_name_the_missing_key(self):
         start = datetime(2054, 11, 9, tzinfo=timezone.utc)
         end = datetime(2054, 11, 10, tzinfo=timezone.utc)
-        entity = {"events": [{"start": "2054-11-09", "end": "2054-11-10", "summary": "Naam-bbbbbb"}]}
+        entity = {"events": [{"start": "2054-11-09", "end": "2054-11-10", "summary": "Termin-bbbbbb"}]}
         with self.assertRaisesRegex(ValueError, "calendar_export_date"):
             replay.fixture_events(entity, {}, start, end)
 
     def test_all_day_and_midnight_crossing_events_overlap_query(self):
         events = [
-            {"summary": "Naam-AAAAAA", "start": "2054-11-09", "end": "2054-11-12"},
-            {"summary": "Naam-BBBBBB", "start": "2054-11-09T23:30:00+00:00",
-             "end": "2054-11-10T01:15:00+00:00", "description": "Naam-CCCCCC",
-             "location": "Naam-DDDDDD"},
+            {"summary": "Termin-AAAAAA", "start": "2054-11-09", "end": "2054-11-12"},
+            {"summary": "Termin-BBBBBB", "start": "2054-11-09T23:30:00+00:00",
+             "end": "2054-11-10T01:15:00+00:00", "description": "Termin-CCCCCC",
+             "location": "Termin-DDDDDD"},
         ]
         result = replay.events_for_range(events, date(2054, 11, 9), date(2054, 11, 16),
                                          datetime(2054, 11, 17, tzinfo=timezone.utc),
@@ -147,11 +147,11 @@ class CalendarReplayTest(unittest.TestCase):
         self.assertEqual(result[0]["end"], date(2054, 11, 19))
         self.assertEqual(result[1]["start"], datetime(2054, 11, 16, 23, 30, tzinfo=timezone.utc))
         self.assertEqual(result[1]["end"], datetime(2054, 11, 17, 1, 15, tzinfo=timezone.utc))
-        self.assertEqual(result[1]["description"], "Naam-CCCCCC")
-        self.assertEqual(result[1]["location"], "Naam-DDDDDD")
+        self.assertEqual(result[1]["description"], "Termin-CCCCCC")
+        self.assertEqual(result[1]["location"], "Termin-DDDDDD")
 
     def test_export_week_aligns_with_current_week_when_today_starts_earlier_in_the_week(self):
-        events = [{"summary": "Naam-ABCDEF", "start": "2054-11-11", "end": "2054-11-12"}]
+        events = [{"summary": "Termin-ABCDEF", "start": "2054-11-11", "end": "2054-11-12"}]
         result = replay.events_for_range(events, date(2054, 11, 11), date(2054, 11, 16),
                                          datetime(2054, 11, 16, tzinfo=timezone.utc),
                                          datetime(2054, 11, 23, tzinfo=timezone.utc))
@@ -163,7 +163,7 @@ class CalendarObjectTest(unittest.TestCase):
 
     REAL_SHAPE = {"entity_id": "calendar.naam_kalender", "registry_platform": "local_calendar",
                   "unique_id": "naam-kalender-uid",
-                  "events": [{"summary": "Naam-ABCDEF", "start": "2054-11-09T09:30:00+01:00",
+                  "events": [{"summary": "Termin-ABCDEF", "start": "2054-11-09T09:30:00+01:00",
                               "end": "2054-11-09T10:30:00+01:00"}]}
 
     def test_replay_serves_events_of_calendar_with_registry_platform(self):

@@ -38,7 +38,7 @@ class CalendarStateTest(unittest.TestCase):
         )
         return self.calendar_class(mock, eid)
 
-    def event(self, start, end, uid="event-1", summary="Naam-cccccc"):
+    def event(self, start, end, uid="event-1", summary="Termin-cccccc"):
         return {"start": start.isoformat(), "end": end.isoformat(), "uid": uid, "summary": summary}
 
     def served(self, calendar):
@@ -50,11 +50,11 @@ class CalendarStateTest(unittest.TestCase):
         now = dt_util.now().replace(microsecond=0)
         start = now + timedelta(hours=2)
         event = self.event(start, start + timedelta(hours=1))
-        meta = {"entries": ["Naam-aaaaaa"], "events": {
-            "event-1": {"title": "Naam-cccccc", "matches": ["Naam-aaaaaa"]}},
-            "message": {"title": "Naam-old", "matches": []}}
-        calendar = self.calendar([event], {"start_time": "Naam-start", "end_time": "Naam-end",
-                                           "message": "Naam-old", "casora_filter_match": meta})
+        meta = {"entries": ["Termin-aaaaaa"], "events": {
+            "event-1": {"title": "Termin-cccccc", "matches": ["Termin-aaaaaa"]}},
+            "message": {"title": "Termin-old", "matches": []}}
+        calendar = self.calendar([event], {"start_time": "Termin-start", "end_time": "Termin-end",
+                                           "message": "Termin-old", "casora_filter_match": meta})
         api = asyncio.run(calendar.async_get_events(None, now, start + timedelta(hours=2)))
         state = self.served(calendar)
         self.assertEqual(api[0].summary, state["attributes"]["message"])
@@ -71,16 +71,16 @@ vm.runInContext(fs.readFileSync('custom_components/casora/scripts/local/06-kalen
 vm.runInContext(fs.readFileSync('custom_components/casora/scripts/local/00-finder.js', 'utf8'), ctx);
 const hass = {states: {'calendar.mock': state}};
 const result = window.casoraHomeNext(hass, {casora_greeting_next: true}, new Date(now));
-if (!result.includes('Naam-cccccc')) throw Error('missing greeting: ' + result);
+if (!result.includes('Termin-cccccc')) throw Error('missing greeting: ' + result);
 // Only the filter branch has the shared predicate; both branches check the metadata above.
 if (window.casoraCalendarAllows) {
-  window.casoraSettings = () => ({calendar_filter: 'Naam-cccccc'});
+  window.casoraSettings = () => ({calendar_filter: 'Termin-cccccc'});
   if (window.casoraHomeNext(hass, {casora_greeting_next: true}, new Date(now)) !== '') throw Error('filter ignored');
   // The mock's replay decision is no product input: an empty match list does not override the entries.
   state.attributes.casora_filter_match.message.matches = [];
   if (window.casoraHomeNext(hass, {casora_greeting_next: true}, new Date(now)) !== '') throw Error('mock attribute overrode the filter');
   window.casoraSettings = () => ({calendar_filter: 'cccc'});
-  if (!window.casoraHomeNext(hass, {casora_greeting_next: true}, new Date(now)).includes('Naam-cccccc')) throw Error('part of a word hid the title');
+  if (!window.casoraHomeNext(hass, {casora_greeting_next: true}, new Date(now)).includes('Termin-cccccc')) throw Error('part of a word hid the title');
 }
 process.exit(0);
 """
@@ -89,9 +89,9 @@ process.exit(0);
                        text=True, cwd=ROOT, check=True, env={**os.environ, "TZ": str(dt_util.DEFAULT_TIME_ZONE)})
 
     def test_empty_replay_drops_old_calendar_fields_and_message_decision(self):
-        calendar = self.calendar([], {"message": "Naam-old", "start_time": "Naam-start",
+        calendar = self.calendar([], {"message": "Termin-old", "start_time": "Termin-start",
                                       "casora_filter_match": {"entries": [], "events": {},
-                                                              "message": {"title": "Naam-old", "matches": []}}})
+                                                              "message": {"title": "Termin-old", "matches": []}}})
         state = self.served(calendar)
         self.assertEqual(state["state"], "off")
         self.assertNotIn("message", state["attributes"])
@@ -99,9 +99,9 @@ process.exit(0);
         self.assertNotIn("message", state["attributes"]["casora_filter_match"])
 
     def test_legacy_calendar_keeps_snapshot(self):
-        calendar = self.calendar(None, {"message": "Naam-old", "start_time": "Naam-start"})
+        calendar = self.calendar(None, {"message": "Termin-old", "start_time": "Termin-start"})
         self.assertEqual(self.served(calendar), {"state": "on", "attributes": {
-            "message": "Naam-old", "start_time": "Naam-start"}})
+            "message": "Termin-old", "start_time": "Termin-start"}})
 
     def test_only_replay_calendars_request_polling(self):
         self.assertTrue(self.calendar([]).should_poll)
@@ -120,37 +120,37 @@ process.exit(0);
     def test_running_multiday_all_day_event_precedes_future_event(self):
         now = dt_util.now()
         day = now.date()
-        all_day = self.event(day - timedelta(days=1), day + timedelta(days=2), "day", "Naam-day")
+        all_day = self.event(day - timedelta(days=1), day + timedelta(days=2), "day", "Termin-day")
         future = self.event(now + timedelta(hours=1), now + timedelta(hours=2))
         calendar = self.calendar([future, all_day], {"all_day": False})
         state = self.served(calendar)
         self.assertEqual(state["state"], "on")
-        self.assertEqual(state["attributes"]["message"], "Naam-day")
+        self.assertEqual(state["attributes"]["message"], "Termin-day")
         self.assertTrue(state["attributes"]["all_day"])
         self.assertTrue(calendar.should_poll)
 
     def test_event_selection_refreshes_after_event_end(self):
         from unittest.mock import patch
         now = dt_util.now().replace(microsecond=0)
-        first = self.event(now + timedelta(minutes=1), now + timedelta(minutes=2), "first", "Naam-first")
-        second = self.event(now + timedelta(minutes=3), now + timedelta(minutes=4), "second", "Naam-second")
+        first = self.event(now + timedelta(minutes=1), now + timedelta(minutes=2), "first", "Termin-first")
+        second = self.event(now + timedelta(minutes=3), now + timedelta(minutes=4), "second", "Termin-second")
         calendar = self.calendar([first, second])
         with patch.object(dt_util, "now", return_value=now):
-            self.assertEqual(self.served(calendar)["attributes"]["message"], "Naam-first")
+            self.assertEqual(self.served(calendar)["attributes"]["message"], "Termin-first")
         with patch.object(dt_util, "now", return_value=now + timedelta(minutes=2, seconds=1)):
-            self.assertEqual(self.served(calendar)["attributes"]["message"], "Naam-second")
+            self.assertEqual(self.served(calendar)["attributes"]["message"], "Termin-second")
 
     def test_duplicate_uid_or_wrong_title_does_not_bind_decision(self):
         now = dt_util.now().replace(microsecond=0)
         start = now + timedelta(hours=1)
         first = self.event(start, start + timedelta(minutes=20))
         second = self.event(start + timedelta(hours=1), start + timedelta(hours=2))
-        decision = {"title": "Naam-cccccc", "matches": ["Naam-aaaaaa"]}
+        decision = {"title": "Termin-cccccc", "matches": ["Termin-aaaaaa"]}
         for events, value in [([first, second], decision),
-                              ([first], {"title": "Naam-other", "matches": []})]:
+                              ([first], {"title": "Termin-other", "matches": []})]:
             with self.subTest(events=events, value=value):
                 calendar = self.calendar(events, {"casora_filter_match": {
-                    "entries": ["Naam-aaaaaa"], "events": {"event-1": value},
+                    "entries": ["Termin-aaaaaa"], "events": {"event-1": value},
                     "message": decision}})
                 self.assertNotIn("message", self.served(calendar)["attributes"]["casora_filter_match"])
 
