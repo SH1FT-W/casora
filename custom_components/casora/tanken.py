@@ -19,7 +19,7 @@ Tage gesammelt sind (MIN_DAYS), meldet der Sensor learn_days_left > 0 – das Po
 Hinweis statt einer Empfehlung. Umkreis: Standort des Autos, wenn bekannt und unterwegs, sonst Zuhause.
 
 WebSocket (nur Admins):
-  casora/tanken/get  → {source, key_set, radius, cars:[…], integration:{stations}, status:{…}}
+  casora/tanken/get  → {source, key_set, radius, cars:[…], integration:{stations}, fuel_prices:{stations}, status:{…}}
   casora/tanken/set  ← {key?: str ("" = entfernen), radius?: km, cars?: {device_id: e5|e10|diesel|off}}
   casora/tanken/test ← {key?: str} → {ok, count, cheapest, message}
 """
@@ -645,6 +645,7 @@ class Tanken:
     # Studio
     def payload(self) -> dict[str, Any]:
         integ = self._integration_raw() if self.integration_entities() else []
+        fuelprices = self._fuelprices_raw()[0] if self.fuelprices_entities() else []
         cars = self.cars()
         reg = er.async_get(self.hass)
         for c in cars:
@@ -659,6 +660,7 @@ class Tanken:
             "cars": cars,
             "integration": {"stations": len(integ),
                             "names": sorted({s["name"] for s in integ if s["name"]})[:12]},
+            "fuel_prices": {"stations": len(fuelprices)},
             "status": dict(self.status),
         }
 

@@ -104,5 +104,14 @@ check("updated is the newest last_updated", d["updated"] == "2026-11-28T21:10:00
 tk = make([ent("sensor.fp_a")], {"sensor.fp_a": attrs("A", 54.3, {"E10": 1.7}, updated="garbage")})
 check("unparsable last_updated gives no time", tk.data_for(CAR)["updated"] is None)
 
+# 5) Studio settings (casora/tanken/get payload): source and station count of the Fuel Prices source.
+tk = make([ent("sensor.fp_a"), ent("sensor.fp_b"), ent("sensor.gone")],
+          {"sensor.fp_a": attrs("A", 54.3, {"E10": 1.7}), "sensor.fp_b": attrs("B", 54.9, {"E10": 1.8}),
+           "sensor.gone": {"area": "x"}})
+tk.cars = lambda: []
+pl = tk.payload()
+check("payload reports the fuel_prices source", pl["source"] == "fuel_prices")
+check("payload counts the stations with prices", pl["integration"]["stations"] == 0 and pl["fuel_prices"]["stations"] == 2)
+
 print("FAIL: " + ", ".join(fails) if fails else "tanken_fuelprices: all ok")
 sys.exit(1 if fails else 0)
