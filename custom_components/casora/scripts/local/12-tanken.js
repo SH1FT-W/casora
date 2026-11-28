@@ -3,7 +3,7 @@
 // eigene Ansicht im selben Popup: Empfehlung (Aussage, Begründung, Preis-Skala Tief → jetzt → Hoch),
 // „Typischer Tag“ als Säulen, die besten 3 als Kacheln, Karte „In der Nähe“ (HAs eigene Karte mit Umkreis
 // und Preis-Pillen; ohne sie die schlichte Punktkarte), Umschalter Günstigste/Nächste/Offen mit Liste,
-// Quellenhinweis „Daten: Tankerkönig, CC BY 4.0“.
+// Quellenhinweis „Daten: Tankerkönig, CC BY 4.0“ bzw. „Daten: Fuel Prices“ (Fuel-Prices-Integration).
 // Daten: Sensor sensor.casora_tanken_<auto>_<kraftstoff> (tanken.py), Attribut car_device_id = Gerät
 // des Autos. Ohne Sensor (nicht eingerichtet, E-Auto, Kraftstoff „aus“) gibt es keine Zeile.
 // Markenlogos werden zur Laufzeit geladen (nicht im Repo, nur Adressen); unbekannte Marken: farbige
@@ -701,7 +701,8 @@
     var foot = '<div class="ct-src" style="font-family:' + k.T.font + ';font-size:12px;font-weight:500;color:' + k.SUB + ';text-align:center;padding:2px 6px 0;">'
       // Je Teil ein eigener Text (die Übersetzung arbeitet je Textstück).
       + [I.fuel, I.radius ? 'Umkreis ' + fmt(I.radius, 0) + ' km um ' + (I.origin === 'car' ? 'das Auto' : 'Zuhause') : null,
-        stamp(I.updated) ? 'Stand ' + stamp(I.updated) : null, 'Daten: Tankerkönig, CC BY 4.0'].filter(Boolean)
+        stamp(I.updated) ? 'Stand ' + stamp(I.updated) : null,
+        I.source === 'fuel_prices' ? 'Daten: Fuel Prices' : 'Daten: Tankerkönig, CC BY 4.0'].filter(Boolean)
         .map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('<span> · </span>') + '</div>';
     if (!n) {
       var why = I.error ? 'Tankerkönig antwortet gerade nicht: ' + I.error : 'Casora fragt alle 10 Minuten, die ersten Preise kommen gleich.';
