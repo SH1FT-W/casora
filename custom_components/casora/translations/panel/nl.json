@@ -2,7 +2,7 @@
   "_comment": "Vertaling van het Casora-paneel. Sleutel = originele Engelse tekst in het paneel. Nieuwe taal: maak het bestand <code>.json aan en voer dan tools/build-panel-i18n.py uit.",
   "exact": {
     "Hide when the title contains": "Verbergen als de titel bevat",
-    "Separate entries with commas. An entry is a word or a phrase and matches whole words only; capitals do not matter. The calendar popup still shows them.": "Scheid items met een komma. Een item is een woord of een zin en komt alleen overeen met hele woorden; hoofdletters tellen niet. Het agendavenster toont ze nog steeds.",
+    "Separate entries with commas. An entry is a word or a phrase and matches whole words only; capitals do not matter. The calendar popup still shows them.": "Scheid items met een komma. Een item is een woord of een woordgroep en past alleen op hele woorden; hoofdletters tellen niet. Het agendavenster toont ze nog steeds.",
     "Add sensor or event": "Sensor of gebeurtenis toevoegen",
     "Camera detections": "Cameradetecties",
     "Detection from": "Detectie van",
