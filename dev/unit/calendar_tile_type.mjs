@@ -69,6 +69,25 @@ await new Promise((r) => setTimeout(r));
 assert.equal(one._casoraSettingsLink({ settingsLink: 'calendars' }).textContent, '1 Kalender ›');
 assert.equal(studio._casoraSettingsLink({ settingsLink: 'unknown' }), null, 'unknown group: no row');
 
+// The summary says when a filter is set; entries that hold no word do not count.
+{
+  const link = async (settings) => {
+    stored.calendars = settings.calendars; stored.calendar_filter = settings.calendar_filter;
+    const st = Object.assign(Object.create(P), { _hass: studio._hass });
+    const btn = st._casoraSettingsLink({ settingsLink: 'calendars' });
+    await st._casoraSettingsRead;
+    await new Promise((r) => setTimeout(r));
+    return btn.textContent;
+  };
+  const cals = [{ entity: 'calendar.example_a' }, { entity: 'calendar.example_b' }];
+  assert.equal(await link({ calendars: cals, calendar_filter: 'alpha beta' }), '2 Kalender, Filter an ›');
+  assert.equal(await link({ calendars: cals.slice(0, 1), calendar_filter: 'alpha' }), '1 Kalender, Filter an ›');
+  assert.equal(await link({ calendars: [], calendar_filter: 'alpha, beta' }), 'Alle Kalender, Filter an ›');
+  assert.equal(await link({ calendars: cals, calendar_filter: ' , ,' }), '2 Kalender ›', 'only separators: no filter');
+  assert.equal(await link({ calendars: cals, calendar_filter: '' }), '2 Kalender ›', 'empty filter: no mention');
+  delete stored.calendar_filter;
+}
+
 // ── Without an entity of its own ─────────────────────────────────────────────────────
 // Studio preview: the next event instead of "Not set".
 const twAt = panel.indexOf('\nconst tileStateWord = ');

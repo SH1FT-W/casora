@@ -2,7 +2,7 @@
   "_comment": "Tłumaczenie panelu Casora na polski. Klucz = oryginalny angielski tekst panelu. Nowy język: utwórz plik <kod>.json, potem uruchom tools/build-panel-i18n.py.",
   "exact": {
     "Hide when the title contains": "Ukryj, gdy tytuł zawiera",
-    "Separate entries with commas; an entry may have several words. The calendar popup still shows them.": "Oddziel wpisy przecinkami; wpis może zawierać kilka słów. Okno kalendarza nadal je pokazuje.",
+    "Separate entries with commas. An entry is a word or a phrase and matches whole words only; capitals do not matter. The calendar popup still shows them.": "Oddziel wpisy przecinkami. Wpis to słowo lub fraza i pasuje tylko do całych słów; wielkość liter nie ma znaczenia. Okno kalendarza nadal je pokazuje.",
     "Add sensor or event": "Dodaj czujnik lub zdarzenie",
     "Camera detections": "Wykrycia kamery",
     "Detection from": "Wykrycie z",
@@ -2566,6 +2566,9 @@
     "Choose your pet": "Wybierz zwierzaka",
     "Which calendars the tile and popup show, with name and color – the same for every calendar tile.": "Które kalendarze pokazują kafelek i okno, z nazwą i kolorem – tak samo dla każdego kafelka kalendarza.",
     "All calendars": "Wszystkie kalendarze",
+    "1 calendar, filter on": "1 kalendarz, filtr włączony",
+    "{n} calendars, filter on": "Kalendarze: {n}, filtr włączony",
+    "All calendars, filter on": "Wszystkie kalendarze, filtr włączony",
     "1 calendar": "1 kalendarz",
     "{n} calendars": "Kalendarze: {n}",
     "No events": "Brak wydarzeń",

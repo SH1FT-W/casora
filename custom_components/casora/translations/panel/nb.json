@@ -2,7 +2,7 @@
   "_comment": "Casora-paneloversettelse. Nøkkel = engelsk originaltekst i panelet. Nytt språk: opprett filen <kode>.json, kjør deretter tools/build-panel-i18n.py.",
   "exact": {
     "Hide when the title contains": "Skjul når tittelen inneholder",
-    "Separate entries with commas; an entry may have several words. The calendar popup still shows them.": "Skill oppføringene med komma; en oppføring kan ha flere ord. Kalender-popupen viser dem fortsatt.",
+    "Separate entries with commas. An entry is a word or a phrase and matches whole words only; capitals do not matter. The calendar popup still shows them.": "Skill oppføringene med komma. En oppføring er et ord eller en frase og passer bare på hele ord; store og små bokstaver spiller ingen rolle. Kalender-popupen viser dem fortsatt.",
     "Add sensor or event": "Legg til sensor eller hendelse",
     "Camera detections": "Kameradeteksjoner",
     "Detection from": "Deteksjon fra",
@@ -2567,6 +2567,9 @@
     "Choose your pet": "Velg kjæledyret ditt",
     "Which calendars the tile and popup show, with name and color – the same for every calendar tile.": "Hvilke kalendere flisen og popupen viser, med navn og farge – likt for alle kalenderfliser.",
     "All calendars": "Alle kalendere",
+    "1 calendar, filter on": "1 kalender, filter på",
+    "{n} calendars, filter on": "{n} kalendere, filter på",
+    "All calendars, filter on": "Alle kalendere, filter på",
     "1 calendar": "1 kalender",
     "{n} calendars": "{n} kalendere",
     "No events": "Ingen avtaler",

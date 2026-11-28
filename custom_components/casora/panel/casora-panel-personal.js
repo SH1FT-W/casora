@@ -480,7 +480,7 @@
         });
         addRow(g, "Add calendar", () => { S.calendars.push({ entity: "", name: "", color: CAL_DEFAULT }); redrawCalendar(); });
         row(g, "Hide when the title contains", [txt(S.calendar_filter, "", (v) => { S.calendar_filter = v; redrawCalendar(); })],
-          "Separate entries with commas; an entry may have several words. The calendar popup still shows them.");
+          "Separate entries with commas. An entry is a word or a phrase and matches whole words only; capitals do not matter. The calendar popup still shows them.");
       }
 
       if (want("contacts")) {
@@ -1128,6 +1128,9 @@
     const LINK_TEXT = {
       calendars: (S) => {
         const n = (S.calendars || []).filter((c) => c && c.entity).length;
+        // A filter counts when one entry holds a word (letters, marks or digits), as the rule reads it.
+        const on = String(S.calendar_filter || "").split(",").some((e) => /[\p{L}\p{M}\p{N}]/u.test(e));
+        if (on) return [n ? (n === 1 ? "1 calendar, filter on" : "{n} calendars, filter on") : "All calendars, filter on", n];
         return n ? [n === 1 ? "1 calendar" : "{n} calendars", n] : ["All calendars", 0];
       },
     };
