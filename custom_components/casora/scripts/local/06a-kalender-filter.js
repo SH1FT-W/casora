@@ -5,10 +5,10 @@
   if (window.casoraCalendarAllows) return;
   // The calendar popup keeps every event. settings: the object to read the words from (the Studio passes
   // its settings draft); omitted, the saved settings. An entry hides a title when the entry's words appear in the
-  // title as whole words, together and in the same order. A word is a run of Unicode letters or digits (JavaScript's
-  // \b knows only a-z); everything else is a word break. Case is ignored; no plurals. The third parameter is
-  // unused: only the title and the entries decide.
-  var words = function (text) { return String(text || '').toLowerCase().match(/[\p{L}\p{N}]+/gu) || []; };
+  // title as whole words, together and in the same order. A word is a run of Unicode letters, combining marks or digits
+  // (JavaScript's \b knows only a-z); everything else is a word break. Text is normalized to NFC first, so ü and
+  // u + combining diaeresis are the same word. Case is ignored; no plurals. Only the title and the entries decide.
+  var words = function (text) { return String(text || '').normalize('NFC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) || []; };
   var hasPhrase = function (title, entry) {
     for (var i = 0; i + entry.length <= title.length; i++) {
       var j = 0;

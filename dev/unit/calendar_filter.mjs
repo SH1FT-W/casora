@@ -36,10 +36,6 @@ assert.equal(allows('Concert', ' , ,'), true, 'a field of only separators hides 
 assert.equal(allows('HOMEOFFICE', 'homeoffice'), false, 'case is ignored');
 console.log('ok calendar filter title rule');
 
-// The maintainer's example: a state's mock attribute never overrides the user's entries.
-assert.equal(window.casoraCalendarAllows('Homeoffice', { calendar_filter: 'Homeoffice' }, { casora_filter_match: { message: { matches: [] } } }), false,
-  'a mock decision with no matches does not override the filter');
-
 // Phrase rule: the entry's words appear as whole words, together and in order.
 for (const t of ['Naam vrij', 'naam vrij (ochtend)', 'Naam-vrij', 'Naam, vrij', 'NAAM VRIJ'])
   assert.equal(allows(t, 'naam vrij'), false, `naam vrij hides "${t}"`);
@@ -62,6 +58,12 @@ assert.equal(allows('Tur til Ålesund', 'ålesund'), false, 'ålesund hides "Tur
 assert.equal(allows('Wyjazd Łódź', 'łódź'), false, 'łódź hides "Wyjazd Łódź"');
 assert.equal(allows('Kamer 12b', '12b'), false, 'digits are word characters');
 assert.equal(allows('Kamer 123', '12'), true, 'a digit run is one word');
+// Combining marks stay inside a word; precomposed and decomposed spellings are the same word.
+const decomposed = 'Zu\u0308rich';
+assert.equal(allows(decomposed, 'zürich'), false, 'a decomposed title is hidden by a precomposed entry');
+assert.equal(allows(decomposed, 'rich'), true, 'rich does not hide a decomposed Zürich');
+assert.equal(allows(decomposed, 'zu'), true, 'zu does not hide a decomposed Zürich');
+assert.equal(allows('Zürich', 'zu\u0308rich'), false, 'a precomposed title is hidden by a decomposed entry');
 console.log('ok calendar filter unicode words');
 
 // ── Agenda tile: Upstream's pick, the filter skips titles ─────────────────────
@@ -80,6 +82,25 @@ assert.equal(calendar.tile(states, variables), 'Heute · Termin-bbbbbb ffffff', 
 settings = { calendar_filter: 'Termin-gggggg, Termin-bbbbbb ffffff' };
 assert.equal(calendar.tile(states, variables), 'Keine Termine', 'every title filtered: no event left');
 console.log('ok Agenda tile pick with the filter');
+
+// The maintainer's example through the tile path: a state's mock attribute never overrides the user's filter.
+{
+  const mockState = { 'calendar.mock_home': { state: 'on', attributes: { message: 'Homeoffice', start_time: '2054-11-13 08:00:00', end_time: '2054-11-13 17:00:00', all_day: false,
+    casora_filter_match: { message: { matches: [] } } } } };
+  settings = { calendar_filter: 'Homeoffice' };
+  assert.equal(calendar.tile(mockState, { calendars: [{ entity: 'calendar.mock_home' }] }), 'Keine Termine', 'the tile hides Homeoffice although the state says no matches');
+  assert.equal(window.casoraCalendarAllows('Homeoffice', { calendar_filter: 'Homeoffice' }), false, 'the rule alone hides Homeoffice');
+}
+console.log('ok mock attribute does not override the filter on the tile');
+
+// Product code never reads the mock-only attribute.
+{
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => d.isDirectory() ? walk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]);
+  const hits = walk(new URL('../../custom_components', import.meta.url).pathname).filter((f) => !/\.(png|jpe?g|webp|gif|ico|woff2?|mp3|wav|zip)$/i.test(f))
+    .filter((f) => fs.readFileSync(f, 'utf8').includes('casora_filter_match'));
+  assert.deepEqual(hits, [], 'no file under custom_components/ mentions casora_filter_match');
+}
+console.log('ok product code has no mock-only attribute');
 
 // A calendar that casoraCalendars leaves out reaches no tile pick.
 settings = {};

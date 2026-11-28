@@ -6956,7 +6956,7 @@ const tileStateWord = (kind, tile, ent, states, hass, settings) => {
       } : {};
     const calendarVars = Array.isArray(vars.calendars) ? { ...vars, calendars: vars.calendars.slice() } : vars;
     const list = cals(hass, calendarVars);
-    const pick = next(states || {}, list, new Date(), (title, attrs) => allows(title, settings, attrs));
+    const pick = next(states || {}, list, new Date(), (title) => allows(title, settings));
     if (pick) return String(pick.name);
     return window.casoraI18n && window.casoraI18n.t ? window.casoraI18n.t("No events") : "No events";
   }
