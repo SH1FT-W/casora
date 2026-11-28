@@ -120,8 +120,8 @@ const calTile = { variables: {} };
   w.CASORA_SETTINGS = { calendars: [{ entity: 'calendar.a' }], waste: { calendar: 'calendar.a' } };
   w.casoraSettings = () => w.CASORA_SETTINGS;
   w.casoraDevice.waste = (hass, vars) => ({
-    calendar: vars && vars._casora_calendar_draft === true && !vars.trash_calendar
-      ? 'calendar.waste'
+    calendar: vars && vars._casora_calendar_draft === true
+      ? vars.trash_calendar || 'calendar.waste'
       : w.CASORA_SETTINGS.waste.calendar,
   });
   const word = tileStateWord(w);
@@ -135,6 +135,9 @@ const calTile = { variables: {} };
   assert.ok(!w.casoraCalendars(hass, {
     calendars: [], _casora_calendar_draft: true, _casora_waste_calendar: '',
   }).some((cal) => cal.entity === 'calendar.waste'), 'automatic waste discovery remains active');
+  assert.ok(!w.casoraCalendars(hass, {
+    calendars: [], _casora_calendar_draft: true, _casora_waste_calendar: 'calendar.a',
+  }).some((cal) => cal.entity === 'calendar.a'), 'a non-empty draft waste calendar is read and left out');
 }
 
 // The waste calendar stays out of the Agenda preview, as on the dashboard.

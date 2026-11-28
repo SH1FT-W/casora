@@ -1128,8 +1128,11 @@
     const LINK_TEXT = {
       calendars: (S) => {
         const n = (S.calendars || []).filter((c) => c && c.entity).length;
-        // A filter counts when one entry holds a word (letters, marks or digits), as the rule reads it.
-        const on = String(S.calendar_filter || "").split(",").some((e) => /[\p{L}\p{M}\p{N}]/u.test(e));
+        // A filter counts when one entry holds a word. One rule: casoraCalendarFilterEntries in
+        // local/06a-kalender-filter.js (NFC, then a run of letters, marks or digits). The Studio loads that file only
+        // on demand, so this keeps a copy of the rule for the case it is not there yet; change both together.
+        const on = window.casoraCalendarFilterEntries ? window.casoraCalendarFilterEntries(S).length > 0
+          : String(S.calendar_filter || "").normalize("NFC").split(",").some((e) => /[\p{L}\p{M}\p{N}]/u.test(e));
         if (on) return [n ? (n === 1 ? "1 calendar, filter on" : "{n} calendars, filter on") : "All calendars, filter on", n];
         return n ? [n === 1 ? "1 calendar" : "{n} calendars", n] : ["All calendars", 0];
       },

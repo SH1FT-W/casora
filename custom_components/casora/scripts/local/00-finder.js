@@ -1633,10 +1633,10 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     var S = hass && hass.states;
     if (!S) return calAutoMemo.out;
     var E = hass.entities || {}, cfg = window.CASORA_SETTINGS || null;
-    var draftWaste = vars && vars._casora_calendar_draft ? String(vars._casora_waste_calendar || '') : null;
+    var draftWaste = vars && vars._casora_calendar_draft === true ? String(vars._casora_waste_calendar || '') : null;
     if (calAutoMemo.S === S && calAutoMemo.E === E && calAutoMemo.cfg === cfg && calAutoMemo.draftWaste === draftWaste) return calAutoMemo.out;
     var wasteCal = null;
-    var wasteVars = vars && vars._casora_calendar_draft
+    var wasteVars = vars && vars._casora_calendar_draft === true
       ? { trash_calendar: vars._casora_waste_calendar || null, _casora_calendar_draft: true } : {};
     try { wasteCal = window.casoraDevice && window.casoraDevice.waste ? window.casoraDevice.waste(hass, wasteVars).calendar : null; } catch (e) { wasteCal = null; }
     var out = Object.keys(S).filter(function (id) {

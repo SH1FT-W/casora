@@ -17,9 +17,13 @@
     }
     return false;
   };
-  window.casoraCalendarAllows = function (title, settings) {
+  // The entries (word lists) that hold at least one word; the Studio uses the count for its "filter on" summary.
+  window.casoraCalendarFilterEntries = function (settings) {
     var saved = settings || (window.casoraSettings ? window.casoraSettings() : {});
-    var entries = String(saved.calendar_filter || '').split(',').map(words).filter(function (e) { return e.length; });
+    return String((saved && saved.calendar_filter) || '').split(',').map(words).filter(function (e) { return e.length; });
+  };
+  window.casoraCalendarAllows = function (title, settings) {
+    var entries = window.casoraCalendarFilterEntries(settings);
     var text = words(title);
     return !entries.some(function (entry) { return hasPhrase(text, entry); });
   };

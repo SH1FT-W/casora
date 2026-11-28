@@ -23,6 +23,10 @@ vm.runInContext(read('06-kalender.js'), context);
 const calendar = window._casoraCalendar;
 
 // ── Title rule ────────────────────────────────────────────────────────────────
+// The entries that hold a word, by the same rule as the title match (the Studio's "filter on" summary uses it).
+assert.deepEqual(window.casoraCalendarFilterEntries({ calendar_filter: ' , alpha beta,, ,gamma ' }).length, 2);
+assert.equal(window.casoraCalendarFilterEntries({ calendar_filter: ' , ,- ' }).length, 0, 'separators and punctuation hold no word');
+assert.equal(window.casoraCalendarFilterEntries({}).length, 0, 'no filter, no entries');
 const allows = (title, entry) => window.casoraCalendarAllows(title, { calendar_filter: entry });
 assert.equal(window.casoraCalendarAllows('Termin-bbbbbb ffffff'), true, 'empty settings hide nothing');
 assert.equal(allows('Termin-bbbbbb ffffff', 'Termin-bbbbbb ffffff'), false, 'the entry hides an identical title');
