@@ -282,7 +282,7 @@ class Tanken:
             return "integration"
         if valid_key(self.cfg.get("key")):
             return "key"
-        return "fuel_prices" if self.fuelprices_entities() else None
+        return "fuel_prices" if self._fuelprices_raw() else None
 
     # Autos
     def cars(self) -> list[dict[str, Any]]:
@@ -497,13 +497,14 @@ class Tanken:
         return list(by_dev.values())
 
     # Variante 3: Sensoren der Fuel-Prices-Integration (eine je Station, nur Attribute zählen)
-    def _fuelprices_raw(self) -> tuple[list[dict[str, Any]], str | None]:
-        """Stations in the shape of _integration_raw() and the newest last_updated (local time, no zone)."""
+    def _fuelprices_raw(self) -> list[dict[str, Any]]:
+        """Usable stations in the shape of _integration_raw(), plus fresh and updated (aware local time)."""
         out: list[dict[str, Any]] = []
-        newest: tuple[datetime, str] | None = None
         for eid in self.fuelprices_entities():
             st = self.hass.states.get(eid)
-            a = st.attributes if st is not None else {}
+            if st is None or st.state == "unavailable":
+                continue
+            a = st.attributes
             fuels = a.get("available_fuels")
             if not isinstance(fuels, dict) or a.get("currency") != "EUR":
                 continue
@@ -521,17 +522,19 @@ class Tanken:
             except (TypeError, ValueError):
                 lat = lng = None
             station = {"name": str(a.get("name") or "").strip(), "brand": str(a.get("brand") or "").strip(),
-                       "lat": lat, "lng": lng, "open": True, "prices": prices, "fresh": False}
+                       "lat": lat, "lng": lng, "open": True, "prices": prices, "fresh": False, "updated": None}
+            if not prices:
+                continue
             out.append(station)
             try:
-                when = datetime.fromisoformat(str(a.get("last_updated")))
+                # last_updated is Home Assistant's local time without a zone.
+                when = datetime.fromisoformat(str(a.get("last_updated"))).replace(tzinfo=dt_util.DEFAULT_TIME_ZONE)
             except ValueError:
                 continue
-            # last_updated is local time without a zone; a future or missing stamp is not fresh.
-            station["fresh"] = timedelta(0) <= dt_util.now().replace(tzinfo=None) - when < FRESH_MAX
-            if newest is None or when > newest[0]:
-                newest = (when, when.isoformat())
-        return out, newest[1] if newest else None
+            # A future or missing stamp is not fresh.
+            station["fresh"] = timedelta(0) <= dt_util.now() - when < FRESH_MAX
+            station["updated"] = when
+        return out
 
     # Sensorwerte
     def data_for(self, car: dict[str, Any]) -> dict[str, Any]:
@@ -541,7 +544,9 @@ class Tanken:
         if src == "integration":
             raw, at, radius = self._integration_raw(), dt_util.utcnow().isoformat(), None
         elif src == "fuel_prices":
-            (raw, at), radius = self._fuelprices_raw(), None
+            raw, radius = self._fuelprices_raw(), None
+            times = [s["updated"] for s in raw if fuel in s["prices"] and s["updated"]]
+            at = max(times).isoformat() if times else None
         else:
             radius = self.cfg["radius"]
             slot = next((s for s in self.slots if s["rad"] == radius
@@ -645,7 +650,7 @@ class Tanken:
     # Studio
     def payload(self) -> dict[str, Any]:
         integ = self._integration_raw() if self.integration_entities() else []
-        fuelprices = self._fuelprices_raw()[0] if self.fuelprices_entities() else []
+        fuelprices = self._fuelprices_raw() if self.fuelprices_entities() else []
         cars = self.cars()
         reg = er.async_get(self.hass)
         for c in cars:

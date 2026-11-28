@@ -19,14 +19,17 @@ def ent(eid, platform="fuel_prices", domain="sensor", disabled=None):
     return SimpleNamespace(entity_id=eid, device_id=None, platform=platform, domain=domain, disabled_by=disabled)
 
 
-def make(ents, states, cfg=None):
-    """A Tanken on `ents` (registry entries) and `states` ({entity_id: attributes}); no network, no storage."""
+def make(ents, states, cfg=None, unavailable=()):
+    """A Tanken on `ents` (registry entries) and `states` ({entity_id: attributes}); no network, no storage.
+
+    Entities in `unavailable` have the state "unavailable" (attributes kept, as Home Assistant does).
+    """
     reg = SimpleNamespace(entities=SimpleNamespace(values=lambda: ents),
                           async_get=lambda eid: next((e for e in ents if e.entity_id == eid), None))
     tanken.er.async_get = lambda hass: reg
     tk = tanken.Tanken.__new__(tanken.Tanken)
     tk.hass = SimpleNamespace(
-        states=SimpleNamespace(get=lambda eid: SimpleNamespace(state="x", attributes=states[eid]) if eid in states else None),
+        states=SimpleNamespace(get=lambda eid: SimpleNamespace(state="unavailable" if eid in unavailable else "x", attributes=states[eid]) if eid in states else None),
         config=SimpleNamespace(latitude=54.30, longitude=10.0))
     tk.cfg = {"key": None, "radius": 5.0, "cars": {}, "last_request": 0.0, **(cfg or {})}
     tk.hist, tk.last_price, tk._last_sample, tk.slots = {}, {}, {}, []
