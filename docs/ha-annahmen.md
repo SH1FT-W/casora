@@ -225,7 +225,9 @@ Kern-Integrationen (Schlüssel im Test geprüft):
   `dev/unit/bell_warning_slot_device_once.mjs`, `dev/qa/regress/r822_warning_slot_device_bell_once.mjs`.
 - `cookidoo` (Rezept, `03-popups.js`, `ki.py`), `mealie` (Rezept als zweite Quelle, `03-popups.js`, `mealie_plan.py`, #140), `backup` (`03-popups.js`), `proximity` (`15-person.js`),
   `unifi` (Netzwerk, `00-finder.js`), `lamarzocco` (Kaffee, `25-coffee.js`), `tankerkoenig` (nur `platform`,
-  `tanken.py`)
+  `tanken.py`), `fuel_prices` (ha-fuelprices, dritte Tankpreis-Quelle nach Tankerkönig-Integration und -Schlüssel: Registry-
+  `platform` `fuel_prices`, Domain `sensor`, nicht deaktiviert; nur Attribute `available_fuels`, `currency` (nur EUR),
+  `name`, `brand`, `latitude`, `longitude`, `last_updated`, nie der Zustand; `tanken.py`)
 - `workday` (HA core): legt neben dem Binärsensor einen Kalender `calendar.*` mit `platform: workday` an, dessen Termin
   an jedem Arbeitstag wie der Sensor heißt; `holiday` (HA core) einen Feiertagskalender mit `platform: holiday`. Beide
   zählen ohne Studio-Auswahl nicht als Termin-Kalender, ebenso Kalender von `waste_collection_schedule` (V26,

@@ -41,7 +41,7 @@ TO_REDACT = {
 # panel/casora-panel-diagnostics.js (dev/unit/diagnostics_test.py keeps both equal). Others are only counted.
 KNOWN_PLATFORMS = (
     "casora", "casora_mock", "pulse", "tractive", "frigate", "reolink", "waste_collection_schedule", "teamtracker",
-    "tankerkoenig", "roborock", "powercalc", "mobile_app", "group", "min_max",
+    "tankerkoenig", "fuel_prices", "roborock", "powercalc", "mobile_app", "group", "min_max",
     "home_connect", "home_connect_alt", "homeconnect_ws", "miele", "smartthings", "lg_thinq", "ha_washdata", "tumble",
     "whirlpool", "hon", "electrolux_status", "electrolux", "smartthinq_sensors", "candy", "haier",
     "delonghi_primadonna", "delonghi_coffee", "delonghi_coffeelink", "jura", "melitta_barista", "lamarzocco",

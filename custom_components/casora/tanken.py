@@ -1,12 +1,16 @@
-"""Tanken (1.2): Tankstellen in der Nähe für das Auto-Popup, Daten von Tankerkönig (CC BY 4.0).
+"""Tanken (1.2): Tankstellen in der Nähe für das Auto-Popup, Daten von Tankerkönig (CC BY 4.0) oder der Fuel-Prices-Integration.
 
-Zwei Wege:
+Drei Wege:
   • Variante 1 – die Home-Assistant-Integration „tankerkoenig“ ist eingerichtet: Casora liest deren
     Preis-Sensoren (Plattform tankerkoenig, Attribut fuel_type) und fragt selbst nichts ab.
   • Variante 2 – eigener Schlüssel (Studio › Einstellungen › Tanken): Casora holt list.php selbst,
     Umkreis höchstens 25 km, höchstens eine Abfrage je 5 Minuten (auch über Neustarts), je Standort
     etwa alle 10 Minuten mit Zufallsversatz. Der Schlüssel liegt nur in .storage/casora.tanken, geht
     nie an den Browser und steht nie im Log.
+
+  • Variante 3 – nur die Integration „fuel_prices“ (ha-fuelprices) ist eingerichtet: Casora liest deren
+    Stations-Sensoren (Attribute available_fuels, currency, last_updated), nur Euro, alle Stationen offen.
+Die erste vorhandene Quelle gilt (Variante 1, dann 2, dann 3); Quellen werden nie gemischt.
 
 Je Auto (Gerät mit Tankfüllstand) ein Kraftstoff; je Auto/Kraftstoff ein Sensor „günstigster Preis“
 (sensor.casora_tanken_<auto>_<kraftstoff>, Verlauf im Recorder). Die Tageskurve kommt aus eigenen
@@ -54,6 +58,8 @@ DATA_API_OVERRIDE = "casora_tanken_api"
 STORE_KEY = f"{DOMAIN}.tanken"
 HIST_KEY = f"{DOMAIN}.tanken_verlauf"
 FUELS = ("e5", "e10", "diesel")
+# Fuel Prices integration (ha-fuelprices): its fuel keys are not normalized; one table maps them to ours.
+FUELPRICES_FUEL = {"E5": "e5", "E10": "e10", "DIESEL": "diesel", "B7": "diesel", "EURO98": "e5", "EURO95": "e10"}
 FUEL_LABEL = {"e5": "Super E5", "e10": "Super E10", "diesel": "Diesel"}
 RADIUS_DEFAULT = 5.0
 RADIUS_MAX = 25.0                 # Tankerkönig: höchstens 25 km
@@ -259,11 +265,18 @@ class Tanken:
         return sorted(e.entity_id for e in reg.entities.values()
                       if e.platform == "tankerkoenig" and e.domain == "sensor" and not e.disabled_by)
 
+    def fuelprices_entities(self) -> list[str]:
+        reg = er.async_get(self.hass)
+        return sorted(e.entity_id for e in reg.entities.values()
+                      if e.platform == "fuel_prices" and e.domain == "sensor" and not e.disabled_by)
+
     @property
     def source(self) -> str | None:
         if self.integration_entities():
             return "integration"
-        return "key" if valid_key(self.cfg.get("key")) else None
+        if valid_key(self.cfg.get("key")):
+            return "key"
+        return "fuel_prices" if self.fuelprices_entities() else None
 
     # Autos
     def cars(self) -> list[dict[str, Any]]:
@@ -477,6 +490,40 @@ class Tanken:
                 s["lat"] = s["lng"] = None
         return list(by_dev.values())
 
+    # Variante 3: Sensoren der Fuel-Prices-Integration (eine je Station, nur Attribute zählen)
+    def _fuelprices_raw(self) -> tuple[list[dict[str, Any]], str | None]:
+        """Stations in the shape of _integration_raw() and the newest last_updated (local time, no zone)."""
+        out: list[dict[str, Any]] = []
+        newest: tuple[datetime, str] | None = None
+        for eid in self.fuelprices_entities():
+            st = self.hass.states.get(eid)
+            a = st.attributes if st is not None else {}
+            fuels = a.get("available_fuels")
+            if not isinstance(fuels, dict) or a.get("currency") != "EUR":
+                continue
+            prices: dict[str, float] = {}
+            for key, value in fuels.items():
+                fuel = FUELPRICES_FUEL.get(str(key).upper())
+                try:
+                    price = round(float(value), 3)
+                except (TypeError, ValueError):
+                    continue
+                if fuel and price > 0 and price < prices.get(fuel, math.inf):
+                    prices[fuel] = price
+            try:
+                lat, lng = float(a.get("latitude")), float(a.get("longitude"))
+            except (TypeError, ValueError):
+                lat = lng = None
+            out.append({"name": str(a.get("name") or "").strip(), "brand": str(a.get("brand") or "").strip(),
+                        "lat": lat, "lng": lng, "open": True, "prices": prices})
+            try:
+                when = datetime.fromisoformat(str(a.get("last_updated")))
+            except ValueError:
+                continue
+            if newest is None or when > newest[0]:
+                newest = (when, when.isoformat())
+        return out, newest[1] if newest else None
+
     # Sensorwerte
     def data_for(self, car: dict[str, Any]) -> dict[str, Any]:
         src = self.source
@@ -484,6 +531,8 @@ class Tanken:
         fuel = car["fuel"]
         if src == "integration":
             raw, at, radius = self._integration_raw(), dt_util.utcnow().isoformat(), None
+        elif src == "fuel_prices":
+            (raw, at), radius = self._fuelprices_raw(), None
         else:
             radius = self.cfg["radius"]
             slot = next((s for s in self.slots if s["rad"] == radius
