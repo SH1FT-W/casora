@@ -23,13 +23,46 @@ vm.runInContext(read('06-kalender.js'), context);
 const calendar = window._casoraCalendar;
 
 // ── Title rule ────────────────────────────────────────────────────────────────
+const allows = (title, entry) => window.casoraCalendarAllows(title, { calendar_filter: entry });
 assert.equal(window.casoraCalendarAllows('Termin-bbbbbb ffffff'), true, 'empty settings hide nothing');
-assert.equal(window.casoraCalendarAllows('Termin-bbbbbb ffffff', { calendar_filter: 'Termin-bbbbbb ffffff' }), false, 'the entry hides an identical title');
-assert.equal(window.casoraCalendarAllows('termin-bbbbbb ffffff (a)', { calendar_filter: 'Termin-bbbbbb ffffff' }), false, 'matching ignores case and keeps fragments');
-assert.equal(window.casoraCalendarAllows('Vrijdagmarkt', { calendar_filter: 'Termin-bbbbbb ffffff' }), true, 'a word inside an entry is no separate filter');
-assert.equal(window.casoraCalendarAllows('Concert', { calendar_filter: 'a, , b' }), true, 'empty comma entries hide nothing');
-assert.equal(window.casoraCalendarAllows('Ballet', { calendar_filter: 'a, , b' }), false, 'each comma entry matches on its own');
+assert.equal(allows('Termin-bbbbbb ffffff', 'Termin-bbbbbb ffffff'), false, 'the entry hides an identical title');
+assert.equal(allows('termin-bbbbbb ffffff (a)', 'Termin-bbbbbb ffffff'), false, 'matching ignores case and extra words around the phrase');
+assert.equal(allows('Vrijdagmarkt', 'Termin-bbbbbb ffffff'), true, 'a word inside an entry is no separate filter');
+assert.equal(allows('Concert', 'a, , b'), true, 'empty comma entries hide nothing');
+assert.equal(allows('Plan b', 'a, , b'), false, 'each comma entry matches on its own');
+assert.equal(allows('Take a break', 'a, , b'), false, 'two entries after an empty one: the first still hides');
+assert.equal(allows('Concert', ''), true, 'an empty field hides nothing');
+assert.equal(allows('Concert', ' , ,'), true, 'a field of only separators hides nothing');
+assert.equal(allows('HOMEOFFICE', 'homeoffice'), false, 'case is ignored');
 console.log('ok calendar filter title rule');
+
+// The maintainer's example: a state's mock attribute never overrides the user's entries.
+assert.equal(window.casoraCalendarAllows('Homeoffice', { calendar_filter: 'Homeoffice' }, { casora_filter_match: { message: { matches: [] } } }), false,
+  'a mock decision with no matches does not override the filter');
+
+// Phrase rule: the entry's words appear as whole words, together and in order.
+for (const t of ['Naam vrij', 'naam vrij (ochtend)', 'Naam-vrij', 'Naam, vrij', 'NAAM VRIJ'])
+  assert.equal(allows(t, 'naam vrij'), false, `naam vrij hides "${t}"`);
+for (const t of ['Vrij Naam', 'Naam is vrij', 'Naam tandarts', 'Koningsdag vrij', 'Naamsdag vrij'])
+  assert.equal(allows(t, 'naam vrij'), true, `naam vrij shows "${t}"`);
+assert.equal(allows('Naam vrij', 'naam-vrij'), false, 'a hyphen in the entry is a word break like a space');
+console.log('ok calendar filter phrase rule');
+
+// Single words: whole words only, no plurals or possessives.
+for (const [t, e] of [['Naam tandarts', 'naam'], ['Vrij Naam', 'naam'], ['Koningsdag vrij', 'vrij'], ['Homeoffice Friday', 'homeoffice'], ['Take a break', 'a']])
+  assert.equal(allows(t, e), false, `${e} hides "${t}"`);
+for (const [t, e] of [['Naams verjaardag', 'naam'], ['Mnaam', 'naam'], ['Vrijdagmarkt', 'vrij'], ['Dentist', 'a']])
+  assert.equal(allows(t, e), true, `${e} shows "${t}"`);
+console.log('ok calendar filter single words');
+
+// Unicode letters and digits are word characters (JavaScript's \b is ASCII-only).
+assert.equal(allows('Zürichsee', 'zürich'), true, 'zürich does not hide Zürichsee');
+assert.equal(allows('Zürich', 'rich'), true, 'rich does not hide Zürich');
+assert.equal(allows('Tur til Ålesund', 'ålesund'), false, 'ålesund hides "Tur til Ålesund"');
+assert.equal(allows('Wyjazd Łódź', 'łódź'), false, 'łódź hides "Wyjazd Łódź"');
+assert.equal(allows('Kamer 12b', '12b'), false, 'digits are word characters');
+assert.equal(allows('Kamer 123', '12'), true, 'a digit run is one word');
+console.log('ok calendar filter unicode words');
 
 // ── Agenda tile: Upstream's pick, the filter skips titles ─────────────────────
 const states = {
@@ -74,7 +107,7 @@ for (const kind of ['linie', 'woche', 'kalender']) {
   assert.ok(!html.includes('Termin-bbbbbb ffffff') && html.includes('Termin-gggggg'), `${kind} applies the shared Calendar filter`);
 }
 
-// Recorded mock decisions apply only to the exact calendar event they describe.
+// The screensaver decides on the title and the entries only; a state's mock attribute is never read.
 {
   const start = now - 3600000, end = now + 3600000;
   const stateTime = (n) => {
@@ -82,23 +115,25 @@ for (const kind of ['linie', 'woche', 'kalender']) {
     return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')
       + ' ' + [d.getHours(), d.getMinutes(), d.getSeconds()].map((v) => String(v).padStart(2, '0')).join(':');
   };
-  const replayStates = {
+  const mockStates = {
     'calendar.mock': { state: 'on', attributes: {
-      message: 'opaque replay title', start_time: stateTime(start), end_time: stateTime(end), all_day: false,
-      casora_filter_match: { message: { matches: ['private entry'] } },
+      message: 'Homeoffice', start_time: stateTime(start), end_time: stateTime(end), all_day: false,
+      casora_filter_match: { message: { matches: [] } },
     } },
   };
-  const replayEvents = [
-    { title: 'opaque replay title', start, end, allDay: false, cal: 'calendar.mock' },
-    { title: 'opaque replay title', start: end + 3600000, end: end + 7200000, allDay: false, cal: 'calendar.mock' },
+  const mockEvents = [
+    { title: 'Homeoffice', start, end, allDay: false, cal: 'calendar.mock' },
+    { title: 'Dentist', start: end + 3600000, end: end + 7200000, allDay: false, cal: 'calendar.mock' },
   ];
-  const view = saver.context({ kind: 'woche', now: new ClockDate(), hass: { states: replayStates }, events: replayEvents,
-    settings: { calendar_filter: 'private entry' }, rooms: [], sun: null, wx: null, daily: [], hourly: [], bins: [] });
-  assert.deepEqual(view.events.map((e) => e.start), [end + 3600000],
-    'the replay decision hides its matching occurrence but not another occurrence in the same calendar');
+  const view = saver.context({ kind: 'woche', now: new ClockDate(), hass: { states: mockStates }, events: mockEvents,
+    settings: { calendar_filter: 'Homeoffice' }, rooms: [], sun: null, wx: null, daily: [], hourly: [], bins: [] });
+  assert.deepEqual(view.events.map((e) => e.title), ['Dentist'], 'a mock decision with no matches does not override the filter');
+  const phrase = saver.context({ kind: 'woche', now: new ClockDate(), hass: { states: {} }, events: [{ title: 'Naam-vrij (ochtend)', start, end, allDay: false }, { title: 'Naams vrij', start, end, allDay: false }],
+    settings: { calendar_filter: 'naam vrij' }, rooms: [], sun: null, wx: null, daily: [], hourly: [], bins: [] });
+  assert.deepEqual(phrase.events.map((e) => e.title), ['Naams vrij'], 'the screensaver uses the same whole-word phrase rule');
 }
 console.log('ok screensavers apply the filter');
-console.log('ok screensaver replay decisions stay with their matching event');
+console.log('ok screensaver ignores mock decisions');
 
 // The calendar popup is intentionally outside the title filter.
 {

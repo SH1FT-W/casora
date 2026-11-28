@@ -23,7 +23,7 @@ const cals = Object.keys(states).map(entity => ({ entity }));
 const alone = { casoraSettings: () => settings, addEventListener() {} };
 loadCalendars(alone);
 vm.runInContext(read('06a-kalender-filter.js'), vm.createContext({ window: alone, Date: ClockDate, console }));
-const pickAlone = (title) => alone.casoraCalendarNext(states, cals, new ClockDate(), (t, a) => alone.casoraCalendarAllows(t, null, a));
+const pickAlone = (title) => alone.casoraCalendarNext(states, cals, new ClockDate(), (t) => alone.casoraCalendarAllows(t));
 
 // With the module: the tile text the Agenda tile shows for the same states.
 const mod = { casoraSettings: () => settings, addEventListener() {} };

@@ -4,18 +4,24 @@
 (function () {
   if (window.casoraCalendarAllows) return;
   // The calendar popup keeps every event. settings: the object to read the words from (the Studio passes
-  // its settings draft); omitted, the saved settings. attrs: the calendar state's attributes; a recorded
-  // decision there (casora_filter_match.message, from the mock's replay) counts only for the entries that are
-  // still in the filter: its matches name the entries that hit the title when it was recorded.
-  window.casoraCalendarAllows = function (title, settings, attrs) {
-    var words = settings || (window.casoraSettings ? window.casoraSettings() : {});
-    var entries = String(words.calendar_filter || '').split(',').map(function (e) { return e.trim().toLowerCase(); }).filter(Boolean);
-    var decided = attrs && attrs.casora_filter_match && attrs.casora_filter_match.message;
-    if (decided && Array.isArray(decided.matches)) {
-      return !decided.matches.some(function (m) { return entries.indexOf(String(m).trim().toLowerCase()) !== -1; });
+  // its settings draft); omitted, the saved settings. An entry hides a title when the entry's words appear in the
+  // title as whole words, together and in the same order. A word is a run of Unicode letters or digits (JavaScript's
+  // \b knows only a-z); everything else is a word break. Case is ignored; no plurals. The third parameter is
+  // unused: only the title and the entries decide.
+  var words = function (text) { return String(text || '').toLowerCase().match(/[\p{L}\p{N}]+/gu) || []; };
+  var hasPhrase = function (title, entry) {
+    for (var i = 0; i + entry.length <= title.length; i++) {
+      var j = 0;
+      while (j < entry.length && title[i + j] === entry[j]) j++;
+      if (j === entry.length) return true;
     }
-    var text = String(title || '').toLowerCase();
-    return !entries.some(function (entry) { return text.indexOf(entry) !== -1; });
+    return false;
+  };
+  window.casoraCalendarAllows = function (title, settings) {
+    var saved = settings || (window.casoraSettings ? window.casoraSettings() : {});
+    var entries = String(saved.calendar_filter || '').split(',').map(words).filter(function (e) { return e.length; });
+    var text = words(title);
+    return !entries.some(function (entry) { return hasPhrase(text, entry); });
   };
   // The Agenda tile's pick (Upstream's rule): one event per calendar from the calendar states (message,
   // start_time, all_day). A running event wins, then the earliest start. cals: [{ entity, tile }] (tile false is
