@@ -115,3 +115,19 @@ console.log('ok filtered running event is skipped, the popup keeps it');
   assert.equal(pending.calendar.next(states, pending.variables)?.name, 'Termin A', 'after a failed fetch: the state rule');
 }
 console.log('ok cache not ready or failed falls back to the state rule');
+
+// 4. The fallbacks never show a filtered title: cache not ready, fetch failed, event outside the fetched window.
+{
+  const filtered = (message, start, end) => ({ 'calendar.mock_a': { state: 'off', attributes: { message, start_time: start, end_time: end, all_day: false } } });
+  const near = filtered('Naam vrij', '2054-11-13 14:00:00', '2054-11-13 15:00:00');
+  const far = filtered('Naam vrij', '2055-01-15 14:00:00', '2055-01-15 15:00:00');
+  const settings = { calendar_filter: 'naam vrij' };
+  const notReady = setup({ states: near, events: { 'calendar.mock_a': [] }, settings });
+  assert.equal(notReady.calendar.next(near, notReady.variables), null, 'cache not ready: a filtered state event is not shown');
+  const failed = setup({ states: near, events: { 'calendar.mock_a': null }, settings });
+  await warm(failed);
+  assert.equal(failed.calendar.next(near, failed.variables), null, 'fetch failed: a filtered state event is not shown');
+  const outside = setup({ states: far, events: { 'calendar.mock_a': [] }, settings });
+  assert.equal(await warm(outside), null, 'outside the fetched window: a filtered state event is not shown');
+}
+console.log('ok the fallbacks never show a filtered title');

@@ -32,7 +32,7 @@
       if (c.tile === false) return;
       var s = states[c.entity], a = s && s.attributes;
       if (!a || !a.message || !a.start_time) return;
-      if (allows && !allows(a.message, a)) return;
+      if (allows && !allows(a.message)) return;
       var st = new Date(String(a.start_time).replace(' ', 'T')), en = new Date(String(a.end_time || a.start_time).replace(' ', 'T'));
       if (isNaN(st)) return;
       var ev = { name: a.message, start: st, end: en, allDay: !!a.all_day, on: s.state === 'on', cal: c };

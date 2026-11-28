@@ -82,8 +82,8 @@
     var best = null, now = at ? new Date(at) : new Date();
     var ha = document.querySelector('home-assistant');
     var cache = loadCache(ha && ha.hass, variables);
-    var consider = function (ev, attrs) {
-      if (isNaN(ev.start) || !K.allowsTitle(ev.name, attrs) || (!ev.on && ev.end < now)) return;
+    var consider = function (ev) {
+      if (isNaN(ev.start) || !K.allowsTitle(ev.name) || (!ev.on && ev.end < now)) return;
       if (skip && skip(ev)) return;
       if (!best || (ev.on && !best.on) || (ev.on === best.on && ev.start < best.start)) best = ev;
     };
@@ -103,7 +103,7 @@
       if (isNaN(st)) return;
       // Inside the fetched window the cache answers; the state covers only distant events.
       if (authoritative && st < cache.end && en > cache.start) return;
-      consider({ name: a.message, start: st, end: en, allDay: !!a.all_day, on: s.state === 'on', cal: c }, a);
+      consider({ name: a.message, start: st, end: en, allDay: !!a.all_day, on: s.state === 'on', cal: c });
     });
     return best;
   };
