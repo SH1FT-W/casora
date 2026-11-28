@@ -4,6 +4,13 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.11.35 – 29.11.2026
+
+### Behoben
+- **Akku-Kameras (#261):** „Bild auffrischen“ an Kamera-, Klingel- und Frigate-Kachel lässt sich auf „Nie“ stellen. Die Kachel holt dann ein Bild, wenn sie erscheint, und lässt die Kamera danach in Ruhe, eine Akku-Klingel wird also nicht mehr ständig geweckt. Danke an @carsten862.
+- **Klingeln auf der einfachen Kamera-Kachel (#260):** Eine Kamera ohne eingetragene Erkennung zeigt nach einem Druck auf ihre eigene Klingel „Hat geklingelt“ statt des üblichen Zustands. Danke an @ejetzass.
+- **Standardnamen im Studio (#259):** Eine Kachel ohne Gerät zeigt ihren Standardnamen im Studio in dessen Sprache, wie im Dashboard. Danke an @ejetzass.
+
 ## 26.11.34 – 28.11.2026
 
 ### Behoben

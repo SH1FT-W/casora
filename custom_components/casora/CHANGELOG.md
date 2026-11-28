@@ -4,6 +4,13 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.11.35 – 29.11.2026
+
+### Fixed
+- **Battery cameras (#261):** "Refresh image" on the camera, doorbell and Frigate tiles can be set to "Never". The tile then fetches one picture when it appears and leaves the camera alone afterwards, so a battery doorbell is no longer woken up again and again. Thanks to @carsten862.
+- **Doorbell press on a plain camera tile (#260):** a camera without listed detection triggers shows "Someone rang" after a press of its own doorbell, instead of keeping the usual state. Thanks to @ejetzass.
+- **Default tile names in the Studio (#259):** a tile without a device shows its default name in the Studio's language, as the dashboard does. Thanks to @ejetzass.
+
 ## 26.11.34 – 28.11.2026
 
 ### Fixed
