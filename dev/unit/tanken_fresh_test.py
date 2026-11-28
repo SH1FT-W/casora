@@ -8,14 +8,19 @@ from __future__ import annotations
 import os
 import sys
 from datetime import timedelta
-from types import SimpleNamespace
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "dev", "unit", "lib"))
 
 from homeassistant.util import dt as dt_util  # noqa: E402
 
-from custom_components.casora import tanken  # noqa: E402
+from tanken_fake import ent, make as make_with  # noqa: E402
+
+
+def make(states):
+    return make_with([ent(e) for e in states], states)
+
 
 fails = []
 
@@ -24,24 +29,6 @@ def check(name, cond):
     print(("ok   " if cond else "FAIL ") + name)
     if not cond:
         fails.append(name)
-
-
-def make(states):
-    ents = [SimpleNamespace(entity_id=e, device_id=None, platform="fuel_prices", domain="sensor", disabled_by=None)
-            for e in states]
-    reg = SimpleNamespace(entities=SimpleNamespace(values=lambda: ents),
-                          async_get=lambda eid: next((e for e in ents if e.entity_id == eid), None))
-    tanken.er.async_get = lambda hass: reg
-    tk = tanken.Tanken.__new__(tanken.Tanken)
-    tk.hass = SimpleNamespace(
-        states=SimpleNamespace(get=lambda eid: SimpleNamespace(state="x", attributes=states[eid]) if eid in states else None),
-        config=SimpleNamespace(latitude=54.30, longitude=10.0))
-    tk.cfg = {"key": None, "radius": 5.0, "cars": {}, "last_request": 0.0}
-    tk.hist, tk.last_price, tk._last_sample, tk.slots = {}, {}, {}, []
-    tk.status = {"ok": None, "error": None}
-    tk._now = lambda: 1000.0
-    tk._save_hist = lambda: None
-    return tk
 
 
 def station(name, price, age_min):
