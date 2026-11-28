@@ -98,7 +98,8 @@ window.CASORA_SETTINGS = {};
   console.log('abfall_wcs: finder contract ok');
 }
 
-// An explicitly cleared draft calendar uses automatic waste discovery, not the saved calendar.
+// Upstream's rule: an empty trash_calendar in a tile falls back to the saved waste calendar. Only the Studio
+// draft path (_casora_calendar_draft) reads the draft value, so a cleared draft uses automatic discovery.
 {
   const saved = 'calendar.side_calendar', detected = 'calendar.collection';
   const h = {
@@ -113,8 +114,13 @@ window.CASORA_SETTINGS = {};
     devices: {},
   };
   window.CASORA_SETTINGS = { waste: { calendar: saved } };
-  assert.equal(D.waste(h, { trash_calendar: null }).calendar, detected,
-    'cleared calendar override bypasses saved value but preserves automatic waste discovery');
+  assert.equal(D.waste(h, { trash_calendar: '' }).calendar, saved, 'empty string falls back to the saved waste calendar');
+  assert.equal(D.waste(h, { trash_calendar: null }).calendar, saved, 'null falls back to the saved waste calendar');
+  assert.equal(D.waste(h, {}).calendar, saved, 'no value uses the saved waste calendar');
+  assert.equal(D.waste(h, { trash_calendar: null, _casora_calendar_draft: true }).calendar, detected,
+    'cleared draft bypasses the saved value but preserves automatic waste discovery');
+  assert.equal(D.waste(h, { trash_calendar: detected, _casora_calendar_draft: true }).calendar, detected,
+    'the draft waste calendar is read');
   window.CASORA_SETTINGS = {};
   console.log('abfall_wcs: cleared calendar override uses automatic discovery');
 }

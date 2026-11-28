@@ -120,7 +120,7 @@ const calTile = { variables: {} };
   w.CASORA_SETTINGS = { calendars: [{ entity: 'calendar.a' }], waste: { calendar: 'calendar.a' } };
   w.casoraSettings = () => w.CASORA_SETTINGS;
   w.casoraDevice.waste = (hass, vars) => ({
-    calendar: vars && Object.prototype.hasOwnProperty.call(vars, 'trash_calendar')
+    calendar: vars && vars._casora_calendar_draft === true && !vars.trash_calendar
       ? 'calendar.waste'
       : w.CASORA_SETTINGS.waste.calendar,
   });

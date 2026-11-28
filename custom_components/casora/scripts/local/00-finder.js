@@ -564,7 +564,8 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     var weich = !!(window._casoraSoft && window._casoraSoft());
     // A configured calendar that is gone (renamed, removed) falls back to the detected one; it only
     // stays when nothing else is found, so the tile can still say the source is unreachable.
-    var calGiven = Object.prototype.hasOwnProperty.call(V, 'trash_calendar') ? V.trash_calendar : cfg.calendar || null;
+    // Only the Studio preview (_casora_calendar_draft) reads the draft waste calendar, even when it is empty.
+    var calGiven = V._casora_calendar_draft === true ? V.trash_calendar || null : V.trash_calendar || cfg.calendar || null;
     var calendar = (calGiven && S[calGiven] ? calGiven : null) || Object.keys(S).filter(function (eid) {
       return eid.indexOf('calendar.') === 0 && isWasteCalendar(hass, eid, null);
     }).sort()[0] || calGiven;
@@ -1636,7 +1637,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     if (calAutoMemo.S === S && calAutoMemo.E === E && calAutoMemo.cfg === cfg && calAutoMemo.draftWaste === draftWaste) return calAutoMemo.out;
     var wasteCal = null;
     var wasteVars = vars && vars._casora_calendar_draft
-      ? { trash_calendar: vars._casora_waste_calendar || null } : {};
+      ? { trash_calendar: vars._casora_waste_calendar || null, _casora_calendar_draft: true } : {};
     try { wasteCal = window.casoraDevice && window.casoraDevice.waste ? window.casoraDevice.waste(hass, wasteVars).calendar : null; } catch (e) { wasteCal = null; }
     var out = Object.keys(S).filter(function (id) {
       if (id.indexOf('calendar.') !== 0) return false;
