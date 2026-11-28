@@ -1,6 +1,6 @@
 // The Studio saves the calendar filter; the dashboard's Agenda tile and greeting line then skip the filtered
 // event and show the next one. The tile and the greeting read the shared event cache, not only the calendar state.
-// @deckt: custom_components/casora/panel/casora-panel-settings.js#_csSave,custom_components/casora/scripts/local/06-kalender.js#K.next,K.tile,custom_components/casora/scripts/local/00-finder.js#casoraHomeNext,custom_components/casora/scripts/local/06a-kalender-filter.js#casoraCalendarAllows
+// @deckt: custom_components/casora/panel/casora-panel-settings.js#_csSave,_csDiscardAll,custom_components/casora/panel/casora-panel-personal.js#_casoraPersonalGroups,custom_components/casora/scripts/local/06-kalender.js#K.next,K.tile,custom_components/casora/scripts/local/00-finder.js#casoraHomeNext,custom_components/casora/scripts/local/06a-kalender-filter.js#casoraCalendarAllows
 //   node dev/unit/calendar_filter_saved_in_studio.mjs
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -36,12 +36,14 @@ studio._state = null;
 studio._csDirty = () => true;
 studio._csLiveSave = async () => {};
 studio.$ = () => null;
+// The real form keeps the filter as a section ({ words, timed_first }, see casoraPersonal.normalize) and edits
+// its words field; it never writes a plain string into the draft.
 async function saveFilter(text) {
-  studio._cs.S = Object.assign({}, studio._cs.S, { calendar_filter: text });
+  studio._cs.S = Object.assign({}, studio._cs.S, { calendar_filter: Object.assign({}, studio._cs.S.calendar_filter, { words: text }) });
   studio._cs.S0 = JSON.stringify({});
   const ok = await P._csSave.call(studio);
   assert.ok(ok, 'the Studio saved: ' + studio._cs.err);
-  assert.equal(server.calendar_filter, text, 'the filter reached the settings store');
+  assert.equal((server.calendar_filter || {}).words || '', text, 'the filter words reached the settings store');
 }
 
 // --- The dashboard: the page's scripts with the settings the server holds, 2054-11-13 10:00.
@@ -90,3 +92,56 @@ await saveFilter('naam vrij');
   assert.equal(d.greeting, 'Heute Vrij Naam', 'greeting: the words in another order still show');
 }
 console.log('ok the filter saved in the Studio skips "Naam vrij" on the tile and the greeting; "Vrij Naam" shows');
+
+// --- The Timed first switch row in the Calendars group: the draft keeps the words, "Save settings" stores both,
+// and discarding takes the switch back to the saved value.
+{
+  const flipped = [];
+  const element = () => ({ dataset: {}, classList: { add() {}, toggle() {} }, style: { setProperty() {} },
+    appendChild() {}, setAttribute() {}, querySelector: () => element() });
+  Object.assign(globalThis, { document: { createElement: () => element(), createTextNode: (text) => ({ textContent: text }) } });
+  studio._flowGroup = () => ({ parentElement: element() });
+  studio._flowRow = (list, opts) => ({ row: Object.assign(element(), { title: opts.title }) });
+  studio._boolSwitch = (on, def, cb, label) => { flipped.push({ on, cb, label }); return element(); };
+  studio.shadowRoot = { getElementById: () => ({}), querySelectorAll: () => [] };
+  studio._rebuildPreview = () => {};
+  studio._csRepaint = () => {};
+  studio._cs = { loaded: false, S: {}, S0: '{}', O: {}, O0: '{}' };
+  const drawGroups = () => { flipped.length = 0; studio._casoraPersonalGroups(element(), studio._cs.S, ['calendars'], () => {}); };
+  const timedSwitch = () => flipped.find((f) => f.label === 'Agenda tile: timed events today first');
+
+  await P._csLoad.call(studio);                                  // the saved filter words, no switch stored yet
+  drawGroups();
+  assert.ok(timedSwitch(), 'the Timed first switch row is drawn in the Calendars group');
+  assert.equal(timedSwitch().on, false, 'off by default');
+
+  timedSwitch().cb(true);                                        // flip it in the draft
+  assert.equal(studio._cs.S.calendar_filter.timed_first, true, 'the draft holds timed_first in the section');
+  assert.equal(studio._cs.S.calendar_filter.words, 'naam vrij', 'the words stay in the draft');
+  assert.equal(server.calendar_filter.timed_first, undefined, 'nothing is stored before "Save settings"');
+
+  await P._csDiscardAll.call(studio);                            // discard: the switch goes back
+  assert.equal(studio._cs.S.calendar_filter.timed_first, undefined, 'discard drops the unsaved switch');
+  assert.equal(studio._cs.S.calendar_filter.words, 'naam vrij', 'discard keeps the saved words');
+  drawGroups();
+  assert.equal(timedSwitch().on, false, 'the redrawn switch is off again');
+
+  timedSwitch().cb(true);
+  studio._cs.S0 = JSON.stringify({});
+  assert.ok(await P._csSave.call(studio), 'the Studio saved: ' + studio._cs.err);
+  assert.deepEqual(server.calendar_filter, { words: 'naam vrij', timed_first: true }, 'save stores the section with both values');
+
+  drawGroups();                                                  // a saved draft is a new object: redraw, as the Studio does
+  timedSwitch().cb(false);
+  assert.ok(await P._csSave.call(studio), 'saved off');
+  assert.deepEqual(server.calendar_filter, { words: 'naam vrij', timed_first: false }, 'switching off keeps the words');
+
+  // The tile: with the words emptied, only the switch decides which event shows.
+  await saveFilter('');
+  assert.equal((await dashboard(list, stateAllDay)).tile, 'Heute · Naam vrij', 'tile: Timed first off keeps the running all-day event');
+  drawGroups();
+  timedSwitch().cb(true);
+  assert.ok(await P._csSave.call(studio), 'saved on');
+  assert.equal((await dashboard(list, stateAllDay)).tile, 'Heute 15:00 · Tandarts', 'tile: Timed first on shows the timed event before the running all-day event');
+}
+console.log('ok the Timed first switch: draft, discard, save keep the words and reach the tile');
