@@ -71,6 +71,8 @@ TEST_GAP = 30                     # Test-Abruf mit neuem Schlüssel höchstens a
 HIST_DAYS = 14
 MIN_DAYS = 7                      # ab so vielen Tagen mit Messwerten gibt es eine Empfehlung
 AWAY_KM = 1.5                     # Auto weiter weg als das = unterwegs
+FRESH_MAX = timedelta(hours=1)    # Fuel Prices: only a price this young enters the day curve
+MIN_HOURS = 20                    # after the learning days the curve needs a value in this many of 24 hours
 SLOT_STALE = 3600                 # Standort ohne Auto seit 1 h: vergessen
 KEY_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
@@ -514,12 +516,15 @@ class Tanken:
                 lat, lng = float(a.get("latitude")), float(a.get("longitude"))
             except (TypeError, ValueError):
                 lat = lng = None
-            out.append({"name": str(a.get("name") or "").strip(), "brand": str(a.get("brand") or "").strip(),
-                        "lat": lat, "lng": lng, "open": True, "prices": prices})
+            station = {"name": str(a.get("name") or "").strip(), "brand": str(a.get("brand") or "").strip(),
+                       "lat": lat, "lng": lng, "open": True, "prices": prices, "fresh": False}
+            out.append(station)
             try:
                 when = datetime.fromisoformat(str(a.get("last_updated")))
             except ValueError:
                 continue
+            # last_updated is local time without a zone; a future or missing stamp is not fresh.
+            station["fresh"] = timedelta(0) <= dt_util.now().replace(tzinfo=None) - when < FRESH_MAX
             if newest is None or when > newest[0]:
                 newest = (when, when.isoformat())
         return out, newest[1] if newest else None
@@ -542,13 +547,18 @@ class Tanken:
         stations = stations_for(raw or [], fuel, lat, lng, radius)
         open_ = [s for s in stations if s["o"]]
         price = open_[0]["p"] if open_ else None
+        sample = price
+        if src == "fuel_prices":
+            # Only stations refreshed within the last hour feed the curve; the list shows all.
+            ok = [s["prices"][fuel] for s in raw if s.get("fresh") and fuel in s["prices"]]
+            sample = min(ok) if ok else None
         key = f"{car['device_id']}_{fuel}"
         hist = self.hist.setdefault(key, {})
         now = dt_util.utcnow()
         # Höchstens ein Messwert je 10 Minuten und Sensor (die Tageskurve soll nicht von der Taktung abhängen).
-        if price is not None and self._now() - self._last_sample.get(key, 0) >= TARGET_INTERVAL - 30:
+        if sample is not None and self._now() - self._last_sample.get(key, 0) >= TARGET_INTERVAL - 30:
             self._last_sample[key] = self._now()
-            add_sample(hist, now, price)
+            add_sample(hist, now, sample)
             prune_hist(hist, now)
             self._save_hist()
         out = {"price": price, "stations": stations[:25], "count": len(stations), "origin": kind,
