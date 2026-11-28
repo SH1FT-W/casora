@@ -1260,7 +1260,7 @@
         const sp = row.querySelector(".rtext > span");
         if (sp && c.sensor) sp.setAttribute("data-no-i18n", "");
       });
-      host.appendChild(el("p", "cs-lede", t("Data: Tankerkönig, CC BY 4.0")));
+      if (tk.source !== "fuel_prices") host.appendChild(el("p", "cs-lede", t("Data: Tankerkönig, CC BY 4.0")));
     };
 
     // Content of a subpage (page on desktop, sheet on the phone).
