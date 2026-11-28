@@ -2,7 +2,7 @@
 //   node dev/unit/tanken_empfehlung.mjs
 // Erwartet: Lernphase → Hinweis statt Empfehlung, Tank knapp → „Jetzt tanken“, abends im Schnitt
 // mindestens 2 ct günstiger → „Warte bis heute Abend“, Preis am Tief → „Jetzt tanken“, sonst „Kein
-// großer Unterschied“; ohne Sensor keine Zeile.
+// großer Unterschied“; ohne Tageskurve nach der Lernphase kein Tipp; ohne Sensor keine Zeile.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -63,6 +63,13 @@ assert.ok(/^Tank reicht noch 300 km\. Ab 7:00.PM lag/.test(en.text), en.text);
 window.casoraLocale = () => 'de';
 assert.equal(K.advice(base).eyebrow, 'Heute ab 19 Uhr');
 assert.equal(a.title, 'Warte bis morgen früh');
+
+// Nach der Lernphase ohne Tageskurve: kein Tipp (kind „kein“), nicht „Kein großer Unterschied“.
+a = K.advice({ ...base, typical: null, low: null });
+assert.equal(a.kind, 'kein');
+assert.equal(K.advice({ ...base, typical: null, low: null, tank: 12, range: 85 }).kind, 'knapp');
+assert.equal(K.advice({ ...base, typical: null, low: null, price: null }).kind, 'keine');
+assert.equal(K.advice({ ...base, typical: null, low: null, learn: 3 }).kind, 'lernen');
 
 // Keine offene Tankstelle.
 assert.equal(K.advice({ ...base, price: null }).kind, 'keine');

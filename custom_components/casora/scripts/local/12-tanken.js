@@ -56,7 +56,7 @@
   // ── Empfehlung (rein rechnerisch, dev/unit/tanken_empfehlung.mjs) ─────────
   // o: price (günstigste offene jetzt), typical (24 Stundenmittel oder null), hour (0–23), tank (%),
   //    range (km), learn (Resttage der Lernphase), fuel (Anzeigename).
-  // → { kind: lernen|keine|knapp|warten|jetzt|egal, tone: good|warn|neutral, eyebrow, title, text, short, hour }
+  // → { kind: lernen|keine|knapp|kein|warten|jetzt|egal, tone: good|warn|neutral, eyebrow, title, text, short, hour }
   K.advice = function (o) {
     o = o || {};
     var fuel = o.fuel || 'Kraftstoff';
@@ -73,6 +73,8 @@
         text: why + 'Warten lohnt sich nicht.', short: 'Tank knapp' };
     }
     var T = o.typical, h = o.hour;
+    // No day curve after the learning days (too few hours filled): no tip, no text.
+    if (!T) return { kind: 'kein', tone: 'neutral', eyebrow: '', title: '', text: '', short: '' };
     var cur = T && T[h] != null ? T[h] : null;
     var best = null, bh = null;
     // Die nächsten 12 Stunden, nur zu üblichen Tankzeiten (6 bis 22 Uhr).
@@ -130,7 +132,7 @@
     var sub;
     if (I.error && !I.stations.length) sub = 'Abruf gestört';
     else if (I.price == null && !I.stations.length) sub = 'Preise werden geladen';
-    else sub = I.fuel + ' · ' + adviceFor(p, states, I).short;
+    else sub = [I.fuel, adviceFor(p, states, I).short].filter(Boolean).join(' · ');
     return { icon: 'mdi:gas-station', iconTone: 'accent', label: 'Tanken', sub: sub,
       value: I.price != null ? 'ab ' + price(I.price) + ' €' : '—', page: 'tanken|' + (p || '') };
   };
@@ -327,7 +329,7 @@
     return out;
   };
   var day = function (I, A, k) {
-    if (!I.typical || A.kind === 'lernen' || !dayPoints(I, k).length) return '';
+    if (!I.typical || A.kind === 'lernen' || A.kind === 'kein' || !dayPoints(I, k).length) return '';
     return '<div class="ct-day" style="background:' + k.ROW + ';border-radius:' + k.RAD + ';padding:18px 14px 8px;">'
       + '<div style="font-size:var(--casora-h15-fs,17px);font-weight:var(--casora-h15-fw,700);letter-spacing:var(--casora-h15-ls,-0.01em);text-transform:var(--casora-h15-tt,none);color:var(--casora-h15-c, var(--casora-popup-tiles-text-primary, var(--primary-text-color)));padding:0 6px;text-align:left">'
       + '<span>Typischer Tag</span><span> · </span><span>Ø 14 Tage</span></div>'
@@ -711,7 +713,7 @@
         + '<div style="font-size:16px;font-weight:700;color:' + k.T.ink + '">' + (I.error ? 'Tankpreise gerade nicht abrufbar' : 'Preise werden geladen') + '</div>'
         + '<div style="font-size:13px;font-weight:500;color:' + k.SUB + ';line-height:1.45;margin-top:6px">' + esc(why) + '</div></div>' + sp(18) + foot + '</div>';
     }
-    var L = UI.label('Empfehlung') + verdict(A, I, k) + (day(I, A, k) ? sp(10) + day(I, A, k) : '') + sp(18) + UI.label('Am günstigsten') + top3(I, k);
+    var L = (A.kind === 'kein' ? '' : UI.label('Empfehlung') + verdict(A, I, k) + (day(I, A, k) ? sp(10) + day(I, A, k) : '') + sp(18)) + UI.label('Am günstigsten') + top3(I, k);
     var m = map(I, k, wide ? 220 : 200, bw ? (wide ? (bw - 26) / 2 : bw) : 0);
     var seg = '<div class="ct-seg">' + UI.segments(SORTS.map(function (s) { return { label: s[1], active: s[0] === sort }; }), null) + '</div>';
     var R = UI.label('In der Nähe') + (m ? m + sp(12) : '') + seg + sp(12) + '<div class="ct-list">' + list(I, sort) + '</div>';
