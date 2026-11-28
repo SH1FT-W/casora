@@ -157,5 +157,31 @@ for (const [name, entry, attributes] of [
   render.call(card, { states, entities }, states, idle, { alert_window_minutes: 5 });
   assert.equal(scans, 1, 'the unlisted tile scans the registry once per update');
 }
+// The existing alert expiry (the helper's per-card timer, #319): sensor.time unusable gives one timer per card that
+// ends the alert with its window; a second update replaces it, a usable sensor.time needs no timer.
+{
+  const id = 'event.testgarten_klingel', attributes = { device_class: 'doorbell' };
+  const timers = new Map();
+  let next = 1;
+  // The real unusable-clock rule of casora-core.js.
+  const core = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');
+  const from = core.indexOf('window.casoraTimeUnusable = function');
+  new Function(core.slice(from, core.indexOf('\n    };', from) + 7))();
+  globalThis.setTimeout = (fn, delay) => { timers.set(next, { fn, delay }); return next++; };
+  globalThis.clearTimeout = (n) => timers.delete(n);
+  for (const [clock, expected] of [[{ state: 'unavailable' }, 1], [{ state: '12:00' }, 0]]) {
+    timers.clear();
+    const states = { [id]: { state: iso(now - 2 * MIN), attributes }, 'sensor.time': clock };
+    const hass = { states, entities: { [camera]: { device_id: 'dev_cam' }, [id]: { device_id: 'dev_cam' } } };
+    delete window.casoraCameraAlert;
+    new Function('hass', 'states', 'entity', 'variables', helper('casora_camera').trim().slice(3, -3))({}, {}, {}, {});
+    window.CASORA_SETTINGS = { cameras: [] };
+    const card = { _hcPic: true, _hcAt: now, isConnected: true, addController() {}, requestUpdate() {} };
+    assert.equal(render.call(card, hass, states, idle, { alert_window_minutes: 5 }), RING);
+    render.call(card, hass, states, idle, { alert_window_minutes: 5 });
+    assert.equal(timers.size, expected, `sensor.time ${clock.state}: ${expected} pending timer(s) after two updates`);
+    if (expected) assert.equal([...timers.values()][0].delay, MIN, 'the existing timer re-checks within a minute (capped at 60 s)');
+  }
+}
 Date.now = realNow;
 console.log('camera_unlisted_ring: ok');
