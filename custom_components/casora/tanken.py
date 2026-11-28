@@ -1,16 +1,15 @@
-"""Tanken (1.2): Tankstellen in der Nähe für das Auto-Popup, Daten von Tankerkönig (CC BY 4.0) oder der Fuel-Prices-Integration.
+"""Tanken (1.2): Tankstellen in der Nähe für das Auto-Popup, Daten von Tankerkönig (CC BY 4.0) or the Fuel Prices integration.
 
-Drei Wege:
+Three sources:
   • Variante 1 – die Home-Assistant-Integration „tankerkoenig“ ist eingerichtet: Casora liest deren
     Preis-Sensoren (Plattform tankerkoenig, Attribut fuel_type) und fragt selbst nichts ab.
   • Variante 2 – eigener Schlüssel (Studio › Einstellungen › Tanken): Casora holt list.php selbst,
     Umkreis höchstens 25 km, höchstens eine Abfrage je 5 Minuten (auch über Neustarts), je Standort
     etwa alle 10 Minuten mit Zufallsversatz. Der Schlüssel liegt nur in .storage/casora.tanken, geht
     nie an den Browser und steht nie im Log.
-
-  • Variante 3 – nur die Integration „fuel_prices“ (ha-fuelprices) ist eingerichtet: Casora liest deren
-    Stations-Sensoren (Attribute available_fuels, currency, last_updated), nur Euro, alle Stationen offen.
-Die erste vorhandene Quelle gilt (Variante 1, dann 2, dann 3); Quellen werden nie gemischt.
+  • Variante 3 – only the integration "fuel_prices" (ha-fuelprices) is set up: Casora reads its station
+    sensors (attributes available_fuels, currency, last_updated), euro only, every station counts as open.
+The first source present wins (1, then 2, then 3); sources are never mixed.
 
 Je Auto (Gerät mit Tankfüllstand) ein Kraftstoff; je Auto/Kraftstoff ein Sensor „günstigster Preis“
 (sensor.casora_tanken_<auto>_<kraftstoff>, Verlauf im Recorder). Die Tageskurve kommt aus eigenen
@@ -496,7 +495,7 @@ class Tanken:
                 s["lat"] = s["lng"] = None
         return list(by_dev.values())
 
-    # Variante 3: Sensoren der Fuel-Prices-Integration (eine je Station, nur Attribute zählen)
+    # Variant 3: sensors of the Fuel Prices integration (one per station, only attributes count)
     def _fuelprices_raw(self) -> list[dict[str, Any]]:
         """Usable stations in the shape of _integration_raw(), plus fresh and updated (aware local time)."""
         out: list[dict[str, Any]] = []

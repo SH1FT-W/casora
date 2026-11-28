@@ -3,7 +3,7 @@
 // eigene Ansicht im selben Popup: Empfehlung (Aussage, Begründung, Preis-Skala Tief → jetzt → Hoch),
 // „Typischer Tag“ als Säulen, die besten 3 als Kacheln, Karte „In der Nähe“ (HAs eigene Karte mit Umkreis
 // und Preis-Pillen; ohne sie die schlichte Punktkarte), Umschalter Günstigste/Nächste/Offen mit Liste,
-// Quellenhinweis „Daten: Tankerkönig, CC BY 4.0“ bzw. „Daten: Fuel Prices“ (Fuel-Prices-Integration).
+// Quellenhinweis „Daten: Tankerkönig, CC BY 4.0“ (with the Fuel Prices integration: „Daten: Fuel Prices“).
 // Daten: Sensor sensor.casora_tanken_<auto>_<kraftstoff> (tanken.py), Attribut car_device_id = Gerät
 // des Autos. Ohne Sensor (nicht eingerichtet, E-Auto, Kraftstoff „aus“) gibt es keine Zeile.
 // Markenlogos werden zur Laufzeit geladen (nicht im Repo, nur Adressen); unbekannte Marken: farbige
@@ -56,7 +56,7 @@
   // ── Empfehlung (rein rechnerisch, dev/unit/tanken_empfehlung.mjs) ─────────
   // o: price (günstigste offene jetzt), typical (24 Stundenmittel oder null), hour (0–23), tank (%),
   //    range (km), learn (Resttage der Lernphase), fuel (Anzeigename).
-  // → { kind: lernen|keine|knapp|kein|warten|jetzt|egal, tone: good|warn|neutral, eyebrow, title, text, short, hour }
+  // → { kind: lernen|keine|knapp|ohne|warten|jetzt|egal, tone: good|warn|neutral, eyebrow, title, text, short, hour }
   K.advice = function (o) {
     o = o || {};
     var fuel = o.fuel || 'Kraftstoff';
@@ -74,7 +74,7 @@
     }
     var T = o.typical, h = o.hour;
     // No day curve after the learning days (too few hours filled): no tip, no text.
-    if (!T) return { kind: 'kein', tone: 'neutral', eyebrow: '', title: '', text: '', short: '' };
+    if (!T) return { kind: 'ohne', tone: 'neutral', eyebrow: '', title: '', text: '', short: '' };
     var cur = T && T[h] != null ? T[h] : null;
     var best = null, bh = null;
     // Die nächsten 12 Stunden, nur zu üblichen Tankzeiten (6 bis 22 Uhr).
@@ -329,7 +329,7 @@
     return out;
   };
   var day = function (I, A, k) {
-    if (!I.typical || A.kind === 'lernen' || A.kind === 'kein' || !dayPoints(I, k).length) return '';
+    if (!I.typical || A.kind === 'lernen' || A.kind === 'ohne' || !dayPoints(I, k).length) return '';
     return '<div class="ct-day" style="background:' + k.ROW + ';border-radius:' + k.RAD + ';padding:18px 14px 8px;">'
       + '<div style="font-size:var(--casora-h15-fs,17px);font-weight:var(--casora-h15-fw,700);letter-spacing:var(--casora-h15-ls,-0.01em);text-transform:var(--casora-h15-tt,none);color:var(--casora-h15-c, var(--casora-popup-tiles-text-primary, var(--primary-text-color)));padding:0 6px;text-align:left">'
       + '<span>Typischer Tag</span><span> · </span><span>Ø 14 Tage</span></div>'
@@ -716,7 +716,7 @@
         + (why ? '<div style="font-size:13px;font-weight:500;color:' + k.SUB + ';line-height:1.45;margin-top:6px">' + esc(why) + '</div>' : '')
         + '</div>' + sp(18) + foot + '</div>';
     }
-    var L = (A.kind === 'kein' ? '' : UI.label('Empfehlung') + verdict(A, I, k) + (day(I, A, k) ? sp(10) + day(I, A, k) : '') + sp(18)) + UI.label('Am günstigsten') + top3(I, k);
+    var L = (A.kind === 'ohne' ? '' : UI.label('Empfehlung') + verdict(A, I, k) + (day(I, A, k) ? sp(10) + day(I, A, k) : '') + sp(18)) + UI.label('Am günstigsten') + top3(I, k);
     var m = map(I, k, wide ? 220 : 200, bw ? (wide ? (bw - 26) / 2 : bw) : 0);
     var seg = '<div class="ct-seg">' + UI.segments(SORTS.map(function (s) { return { label: s[1], active: s[0] === sort }; }), null) + '</div>';
     var R = UI.label('In der Nähe') + (m ? m + sp(12) : '') + seg + sp(12) + '<div class="ct-list">' + list(I, sort) + '</div>';
