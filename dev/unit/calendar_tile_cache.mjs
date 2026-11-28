@@ -69,7 +69,7 @@ const equal = [
   {
     name: "one calendar's fetch failed",
     states: {
-      'calendar.mock_a': { state: 'off', attributes: { message: 'Termin A', start_time: '2054-11-13 14:00:00', end_time: '2054-11-13 15:00:00', all_day: false } },
+      'calendar.mock_a': { state: 'off', attributes: { message: 'Termin A', start_time: '2054-11-13 11:00:00', end_time: '2054-11-13 12:00:00', all_day: false } },
       'calendar.mock_b': { state: 'off', attributes: { message: 'Termin B', start_time: '2054-11-13 12:00:00', end_time: '2054-11-13 13:00:00', all_day: false } },
     },
     events: { 'calendar.mock_a': null, 'calendar.mock_b': [timed('Termin B', '2054-11-13T12:00:00', '2054-11-13T13:00:00')] },
@@ -131,3 +131,18 @@ console.log('ok cache not ready or failed falls back to the state rule');
   assert.equal(await warm(outside), null, 'outside the fetched window: a filtered state event is not shown');
 }
 console.log('ok the fallbacks never show a filtered title');
+
+// 5. The popup keeps its events on screen while a new fetch runs (a state change, another month).
+{
+  const states = { 'calendar.mock_a': { state: 'off', attributes: { message: 'Termin A', start_time: '2054-11-13 14:00:00', end_time: '2054-11-13 15:00:00', all_day: false } } };
+  const env = setup({ states, events: { 'calendar.mock_a': [timed('Termin A', '2054-11-13T14:00:00', '2054-11-13T15:00:00')] } });
+  env.calendar.load(env.hass, env.variables);
+  await settle();
+  assert.equal(env.calendar.ev.length, 1, 'the popup has its events');
+  states['calendar.mock_a'] = { state: 'off', attributes: { message: 'Termin A', start_time: '2054-11-13 14:30:00', end_time: '2054-11-13 15:00:00', all_day: false } };
+  env.calendar.load(env.hass, env.variables);
+  assert.equal(env.calendar.busy, true, 'a new fetch is running');
+  assert.equal(env.calendar.ev && env.calendar.ev.length, 1, 'the popup keeps the old events while the new fetch runs');
+  await settle();
+}
+console.log('ok the popup keeps its events while a new fetch runs');

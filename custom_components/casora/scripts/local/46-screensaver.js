@@ -1012,12 +1012,15 @@
     var running = timed.filter(function (e) { return e.start <= t && endOf(e) > t; }).sort(function (a, b) { return endOf(a) - endOf(b); })[0] || null;
     var next = timed.filter(function (e) { return e.start > t; })[0] || null;
     // The calendar tile's pick (06-kalender.js, the shared cache when ready) names the running and the next appointment
-    // when that module is loaded; the day line only shows timed events, so an all-day pick counts for nothing.
+    // when that module is loaded; the day line only shows timed events, so the pick skips all-day ones.
     var calRule = window._casoraCalendar, viaRule = !!(calRule && calRule.next && cal && cal.hass && cal.cals && cal.cals.length);
     if (viaRule) {
-      var pick = calRule.next(cal.hass.states || {}, { calendars: cal.cals.map(function (id) { return { entity: id }; }) }, null, t);
-      var pickEv = pick && !pick.allDay ? (timed.filter(function (e) { return e.start === +pick.start && e.title === pick.name; })[0]
-        || { title: pick.name, start: +pick.start, end: +pick.end, allDay: false, on: pick.on }) : null;
+      // All-day events and titles the line's own settings filter out do not lead; the pick then names the next timed one.
+      var pick = calRule.next(cal.hass.states || {}, { calendars: cal.cals.map(function (id) { return { entity: id }; }) }, function (ev) {
+        return ev.allDay || (window.casoraCalendarAllows && !window.casoraCalendarAllows(ev.name, cal.settings));
+      }, t);
+      var pickEv = pick ? (timed.filter(function (e) { return e.start === +pick.start && e.title === pick.name; })[0]
+        || { title: pick.name, start: +pick.start, end: +pick.end, allDay: false, on: pick.on, cal: pick.cal && pick.cal.entity }) : null;
       running = pickEv && pickEv.on ? pickEv : null;
       next = pickEv && !pickEv.on ? pickEv : null;
     }
@@ -1051,7 +1054,7 @@
   };
   DRAW.linie = function (ctx) {
     // By the whole minute: the line moves on with the clock's digits, not with every repaint in between.
-    var now = Math.floor(+ctx.now / 60000) * 60000, m = S.dayLine(ctx.events, now, { hass: ctx.hass, cals: ctx.cals }), cals = ctx.cals || [];
+    var now = Math.floor(+ctx.now / 60000) * 60000, m = S.dayLine(ctx.events, now, { hass: ctx.hass, cals: ctx.cals, settings: ctx.settings }), cals = ctx.cals || [];
     var d0 = new Date(now), tomorrow = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1);
     var tone = function (e) { var i = cals.indexOf(e.cal); return TONES[(i < 0 ? 0 : i) % TONES.length]; };
     // The headline: what is running leads (until when), else the next one (in how long; tomorrow or a later day

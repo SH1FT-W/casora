@@ -2,8 +2,8 @@
 // Template casora_calendar (['casora_entity','casora_popup_calendar']) only calls
 // window._casoraCalendar.tile()/popup()/sec(). Calendars come from
 // variables.calendars ([{ entity, name, color, tile }]), else window.casoraCalendars (Studio pick or all that count).
-// Tile: next event from the calendar states (no fetch). Popup
-// (info style): hero with today's date, left the month with dots and the
+// Tile: next event from the shared event cache when it is ready for a calendar, else from the calendar states.
+// Popup (info style): hero with today's date, left the month with dots and the
 // calendar legend (tap = show/hide), right the chosen day and
 // „Demnächst“. Events via REST calendars/…, kept for 5 min.
 (function () {
@@ -159,8 +159,9 @@
   // State changes replace a slot's data; an older completion cannot replace its newer request.
   var caches = new Map(), popupCache = null;
   var showCache = function (cache) {
-    K.ev = cache.key === cache.requestedKey ? cache.ev : null;
-    K.key = cache.key; K.ts = cache.ts; K.failed = cache.failed; K.err = cache.err; K.busy = cache.busy;
+    // The popup keeps the last events on screen while a new fetch runs; only the tile's pick checks the key.
+    K.ev = cache.ev;
+    K.key = cache.key; K.ts = cache.ts; K.err = cache.err; K.busy = cache.busy;
   };
   // Cache key part: each calendar's entity id plus its current state, so a state change refetches.
   var stamp = function (hass, cals) {
@@ -189,7 +190,7 @@
     if (popup || !popupCache) popupCache = cache;
     if (popupCache === cache) showCache(cache);
     if (cache.busy) {
-      cache.pending = cache.loadingKey !== key ? [hass, variables, force] : null;
+      cache.pending = cache.loadingKey !== key ? [hass, variables, force, popup] : null;
       return cache;
     }
     if (!force && cache.key === key && Date.now() - cache.ts < 300000) return cache;
@@ -238,11 +239,13 @@
     root.querySelectorAll('*').forEach(function (n) { if (n.shadowRoot) find(n.shadowRoot, sel, out); });
     return out;
   };
-  // Redraw the calendar tiles: a cache that completes changes their pick.
+  // Redraw the calendar tiles and the greeting cards: a cache that completes changes their pick.
   var kickTiles = function () {
+    var has = function (v) { return typeof v === 'string' && v.indexOf('casoraHomeNext') !== -1; };
     var wants = function (el) {
       var c = el._config;
-      return c && typeof c.state_display === 'string' && c.state_display.indexOf('_casoraCalendar') !== -1;
+      return c && ((typeof c.state_display === 'string' && c.state_display.indexOf('_casoraCalendar') !== -1)
+        || has(c.name) || has(c.custom_fields && c.custom_fields.n));
     };
     if (typeof window.casoraKickAll === 'function') { window.casoraKickAll('calendar', wants); return; }
     var ha = document.querySelector('home-assistant');
