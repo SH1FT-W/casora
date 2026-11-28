@@ -1157,12 +1157,12 @@
       const tk = cs.tk, F = cs.F;
       if (!tk.source) host.appendChild(el("div", "cs-note", t("Not set up yet: the car popup shows no fuel row. Use the Tankerkönig or Fuel Prices integration in Home Assistant or a free key below.")));
       if (tk.source === "integration" || tk.source === "fuel_prices") {
-        const fp = tk.source === "fuel_prices";
+        const isFuelPrices = tk.source === "fuel_prices";
         const g = this._flowGroup(host, { header: t("Data source"),
-          footer: fp ? t("Casora reads the existing sensors. No key needed. Add areas in the Fuel Prices integration.")
+          footer: isFuelPrices ? t("Casora reads the existing sensors. No key needed. Add areas in the Fuel Prices integration.")
             : t("Casora reads the existing sensors. No key needed. Add gas stations in the Tankerkönig integration.") });
-        const r = this._flowRow(g, { title: fp ? t("Fuel Prices in Home Assistant") : t("Tankerkönig in Home Assistant"),
-          sub: t("Found: {n} gas stations with prices").replace("{n}", (fp ? tk.fuel_prices : tk.integration).stations), detail: t("In use") });
+        const r = this._flowRow(g, { title: isFuelPrices ? t("Fuel Prices in Home Assistant") : t("Tankerkönig in Home Assistant"),
+          sub: t("Found: {n} gas stations with prices").replace("{n}", (isFuelPrices ? tk.fuel_prices : tk.integration).stations), detail: t("In use") });
         r.row.classList.add("cs-tk-source");
       } else {
         // 1 · Key
