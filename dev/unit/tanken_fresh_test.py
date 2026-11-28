@@ -72,5 +72,29 @@ tk.data_for(CAR)
 check("cheaper stale station is skipped, fresh one is sampled",
       list(tk.hist["D_e10"].values()) == [[1.7, 1]])
 
+# Coverage (all sources): after the learning days the curve needs 20 of 24 hours.
+def hist_with(hours, days=8):
+    now = dt_util.now()
+    h = {}
+    for dd in range(1, days + 1):
+        day = (now - timedelta(days=dd)).strftime("%Y-%m-%d")
+        for hr in hours:
+            h[f"{day}T{hr:02d}"] = [3.4, 2]
+    return h
+
+
+def typ(hours, days=8):
+    tk = make({"sensor.a": station("Old", 1.50, 300)})
+    tk.hist["D_e10"] = hist_with(hours, days)
+    return tk.data_for(CAR)
+
+
+d = typ(range(19))
+check("19 filled hours: no curve", d["typical"] is None and d["low"] is None and d["high"] is None)
+d = typ(range(20))
+check("20 filled hours: curve as today", d["typical"][0] == 1.7 and d["typical"][20] is None and d["low"] == 1.7)
+d = typ(range(19), days=3)
+check("during the learning days the curve is unchanged", d["learn_days_left"] > 0 and d["typical"][0] == 1.7)
+
 print("FAIL: " + ", ".join(fails) if fails else "tanken_fresh: all ok")
 sys.exit(1 if fails else 0)

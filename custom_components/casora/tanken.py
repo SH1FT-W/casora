@@ -166,12 +166,16 @@ def typical_day(hist: dict[str, list[float]], now: datetime) -> dict[str, Any]:
         days.add(k[:10])
     typ = [round(sum(v) / len(v), 3) if v else None for v in per_hour]
     vals = [v for v in typ if v is not None]
+    left = max(0, MIN_DAYS - len(days))
+    if not left and len(vals) < MIN_HOURS:
+        # Too many gaps for honest advice: report no curve (the popup then shows no tip).
+        typ, vals = None, []
     return {
         "typical": typ,
         "low": min(vals) if vals else None,
         "high": max(vals) if vals else None,
         "days": len(days),
-        "learn_days_left": max(0, MIN_DAYS - len(days)),
+        "learn_days_left": left,
     }
 
 
