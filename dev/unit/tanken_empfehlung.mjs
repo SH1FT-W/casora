@@ -80,6 +80,20 @@ assert.equal(K.abbr({ b: '', n: 'Autohof Nord' }), 'AN');
 assert.equal(K.abbr({ b: 'Bahnhof-Tankstelle', n: '' }), 'BT');
 assert.equal(K.abbr({ b: 'Marke', n: 'Einzelname' }), 'MA');
 
+// Empty list: the "first prices come soon" line belongs to the key source only (it polls every 10 minutes).
+const SOON = 'Casora fragt alle 10 Minuten';
+const emptyList = (source) => {
+  window._casoraUI = { line: () => '', label: (x) => x, tokens: {} };
+  window._casoraCar = { map: () => ({ a: 'x' }), read: () => ({}) };
+  document.querySelector = () => ({ hass: { entities: { x: { device_id: 'D' } }, locale: { language: 'de' } } });
+  const states = { 'sensor.casora_tanken_d_e10': { state: 'unknown', attributes: { car_device_id: 'D', fuel: 'e10', stations: [], source } } };
+  return K.html('p', states, 'guenstig', false, 0);
+};
+assert.ok(emptyList('key').includes(SOON));
+assert.ok(!emptyList('fuel_prices').includes(SOON));
+assert.ok(!emptyList('integration').includes(SOON));
+assert.ok(emptyList('fuel_prices').includes('Preise werden geladen'));
+
 // Ohne Sensor (nicht eingerichtet) keine Zeile.
 window._casoraUI = { group: () => '<g>' };
 window._casoraHH = { on: () => true };

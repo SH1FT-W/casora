@@ -707,11 +707,14 @@
         I.source === 'fuel_prices' ? 'Daten: Fuel Prices' : 'Daten: Tankerkönig, CC BY 4.0'].filter(Boolean)
         .map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('<span> · </span>') + '</div>';
     if (!n) {
-      var why = I.error ? 'Tankerkönig antwortet gerade nicht: ' + I.error : 'Casora fragt alle 10 Minuten, die ersten Preise kommen gleich.';
+      // Only the key source polls on its own (every 10 minutes); the integrations have nothing to promise.
+      var why = I.error ? 'Tankerkönig antwortet gerade nicht: ' + I.error
+        : I.source === 'key' ? 'Casora fragt alle 10 Minuten, die ersten Preise kommen gleich.' : '';
       return '<div style="font-family:' + k.T.font + '">' + head
         + '<div class="ct-empty" style="max-width:520px;margin:0 auto;background:' + k.ROW + ';border-radius:' + k.RAD + ';padding:24px;text-align:center">'
         + '<div style="font-size:16px;font-weight:700;color:' + k.T.ink + '">' + (I.error ? 'Tankpreise gerade nicht abrufbar' : 'Preise werden geladen') + '</div>'
-        + '<div style="font-size:13px;font-weight:500;color:' + k.SUB + ';line-height:1.45;margin-top:6px">' + esc(why) + '</div></div>' + sp(18) + foot + '</div>';
+        + (why ? '<div style="font-size:13px;font-weight:500;color:' + k.SUB + ';line-height:1.45;margin-top:6px">' + esc(why) + '</div>' : '')
+        + '</div>' + sp(18) + foot + '</div>';
     }
     var L = (A.kind === 'kein' ? '' : UI.label('Empfehlung') + verdict(A, I, k) + (day(I, A, k) ? sp(10) + day(I, A, k) : '') + sp(18)) + UI.label('Am günstigsten') + top3(I, k);
     var m = map(I, k, wide ? 220 : 200, bw ? (wide ? (bw - 26) / 2 : bw) : 0);
