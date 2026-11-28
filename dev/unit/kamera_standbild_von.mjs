@@ -91,6 +91,13 @@ assert.equal(every({ refresh_s: '5' }), 5);
 assert.equal(every({ refresh_s: 30 }), 30);
 assert.equal(every({ refresh_s: '60' }), 60);
 assert.equal(every({ refresh_s: '7' }), 10, 'unbekannter Wert → Standard');
+// #261: "Never" for battery cameras: no warning, age only after the first 25 s.
+assert.equal(every({ refresh_s: '0' }), 0, 'never');
+assert.equal(every({ refresh_s: 0 }), 0, 'never (number)');
+assert.equal(every({ refresh_s: '' }), 10, 'empty is the default, not never');
+assert.equal(fresh(3600e3, 0), true, 'never: an old picture is no warning');
+assert.equal(age(20000, 0), 'Aktuell');
+assert.equal(age(5 * 60e3, 0), 'vor 5 Min.');
 assert.equal(age(0, 10), 'Aktuell');
 assert.equal(age(25000, 10), 'Aktuell', 'Grenze 2 × 10 + 5 s');
 assert.equal(age(26000, 10), 'gerade eben', 'under a minute (owner, 01.11.2026; was „vor 26 s“)');
@@ -112,11 +119,12 @@ assert.ok(!/return "Live"/.test(tpl.casora_camera.state_display), 'Kachel behaup
 assert.ok(/casoraCamRefresh\?\.\(variables\)/.test(tpl.casora_camera.state_display), 'Text nach dem Abstand der Kachel');
 const bgTpl = tpl.casora_camera.styles.card.find((x) => x['background-image'])['background-image'];
 assert.ok(/casoraCamRefresh\(variables\)/.test(bgTpl) && /\}, every\);/.test(bgTpl) && !/\}, 10000\);/.test(bgTpl), 'Takt aus refresh_s');
+assert.ok(/!host\._hcTick && every > 0/.test(bgTpl) && /every === 0 && !!host\._hcBlob/.test(bgTpl), 'never: no timer, no fetch on a token change (#261)');
 assert.ok(/casoraCamAge\(Date\.now\(\) - h\._hcAt, every \/ 1000\) !== h\._hcLbl/.test(bgTpl), 'Takt prüft den Text auch ohne neues Bild');
 const colTpl = tpl.casora_camera.styles.state.find((x) => x.color).color;
 assert.ok(/casoraCamFresh/.test(colTpl) && /--casora-color-orange/.test(colTpl), 'altes Bild in Warnfarbe');
 assert.deepEqual(tpl.casora_doorbell.template, ['casora_camera'], 'Klingel erbt die Kamera-Kachel');
 const types = fs.readFileSync(new URL('custom_components/casora/panel/casora-panel-types.js', root), 'utf8');
 assert.ok(/key: "still_entity"[^}]*domains: \["camera", "image"\]/.test(types), 'Studio-Feld still_entity');
-assert.ok(/key: "refresh_s"[^}]*tileLevel: true[^}]*options: \["5", "", "30", "60"\]/.test(types), 'Studio-Feld refresh_s');
+assert.ok(/key: "refresh_s"[^}]*tileLevel: true[^}]*options: \["5", "", "30", "60", "0"\]/.test(types), 'Studio-Feld refresh_s mit „Nie“ (#261)');
 console.log('kamera_standbild_von: ok');

@@ -1742,7 +1742,7 @@ window.casoraHaptic = window.casoraHaptic || function (kind) {
 // casoraCamAge: Text zum Bild auf der Kachel. Frisch (Alter ≤ 2 × Abstand + 5 s) „Aktuell“, sonst
 // das Alter („vor 40 s“, „vor 2 Min.“), die Kachel färbt es dann als Warnung (casoraCamFresh).
 // casoraCamRefresh: Abfrage-Abstand der Kachel in Sekunden (Studio „Bild auffrischen“, refresh_s).
-//   5, 10, 30 oder 60, Standard 10.
+//   5, 10, 30 oder 60, Standard 10; 0 = never (#261).
 (function () {
   if (window.casoraCamStill) return;
   var ok = function (x) { return typeof x === 'string' && x.indexOf('.') > 0; };
@@ -1779,11 +1779,16 @@ window.casoraHaptic = window.casoraHaptic || function (kind) {
     }
     return best || id;
   };
+  // 0 = never (#261): one still when the tile appears, then the camera is left alone (battery cameras).
   window.casoraCamRefresh = function (vars) {
-    var n = Number(vars && vars.refresh_s);
+    var v = vars && vars.refresh_s;
+    var n = Number(v);
+    if (n === 0 && v !== '' && v != null) return 0;
     return n === 5 || n === 30 || n === 60 ? n : 10;
   };
   window.casoraCamFresh = function (ms, refreshS) {
+    // Without refreshing the picture is as old as it is, never a warning (#261).
+    if (refreshS === 0) return isFinite(ms);
     var r = Number(refreshS) > 0 ? Number(refreshS) : 10;
     return isFinite(ms) && ms <= (2 * r + 5) * 1000;
   };
@@ -1813,7 +1818,7 @@ window.casoraHaptic = window.casoraHaptic || function (kind) {
   };
   window.casoraCamAge = function (ms, refreshS) {
     if (!isFinite(ms)) return '';
-    if (window.casoraCamFresh(ms, refreshS)) return 'Aktuell';
+    if (refreshS === 0 ? ms <= 25000 : window.casoraCamFresh(ms, refreshS)) return 'Aktuell';
     var s = Math.max(0, Math.floor(ms / 1000));
     // Under a minute „gerade eben“, as every relative time (owner, 01.11.2026; was „vor 40 s“).
     if (s < 60) return 'gerade eben';
