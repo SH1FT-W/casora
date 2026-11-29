@@ -1,4 +1,4 @@
-// @deckt: dashboards/casora/button_card_templates.json#casora_camera,dashboards/casora/button_card_templates.json#casora_camera_alert_helper
+// @deckt: dashboards/casora/button_card_templates.json#casora_camera,custom_components/casora/scripts/casora-core.js#casoraCameraAlert
 // The plain camera tile of a camera without listed triggers shows "Hat geklingelt" after a doorbell press of its
 // own device: a Ring-style event (device class doorbell or the name rule) or a binary sensor that the shared
 // window.casoraIsDoorbell rule accepts (Reolink visitor sensor, mock platform included, or an occupancy sensor
@@ -7,7 +7,7 @@
 // entities and other cameras show nothing.
 //   node dev/unit/camera_unlisted_ring.mjs
 import assert from 'node:assert/strict';
-import './_detection_rule.mjs';
+import { loadCameraAlert } from './_detection_rule.mjs';
 import fs from 'node:fs';
 
 const templates = JSON.parse(fs.readFileSync(new URL('../../dashboards/casora/button_card_templates.json', import.meta.url)));
@@ -24,12 +24,6 @@ const pending = [];
 globalThis.setTimeout = (fn, delay) => pending.push({ fn, at: now + delay });
 globalThis.clearTimeout = () => {};
 
-const helper = (name) => {
-  const own = templates[name]?.variables?.casora_camera_alert_helper;
-  if (own) return own.value;
-  for (const parent of templates[name]?.template || []) { const v = helper(parent); if (v) return v; }
-  return null;
-};
 const render = new Function('hass', 'states', 'entity', 'variables', templates.casora_camera.state_display.trim().slice(3, -3));
 
 const camera = 'camera.testgarten_view';
@@ -42,7 +36,7 @@ const RING = 'Hat geklingelt';
 const tile = (entities, states, cameras = []) => {
   delete window.casoraCameraAlert;
   delete window._casoraListedCameraAlerts;
-  new Function('hass', 'states', 'entity', 'variables', helper('casora_camera').trim().slice(3, -3))({}, {}, {}, {});
+  loadCameraAlert();
   window.CASORA_SETTINGS = { cameras };
   const hass = { states, entities: { [camera]: { device_id: 'dev_cam' }, ...entities } };
   const card = { _hcPic: true, _hcAt: now, isConnected: true, addController() {}, requestUpdate() {} };
@@ -151,7 +145,7 @@ for (const [name, entry, attributes] of [
   const entities = new Proxy({ [camera]: { device_id: 'dev_cam' }, [id]: { device_id: 'dev_cam', platform: 'reolink', translation_key: 'visitor' } },
     { ownKeys(target) { scans += 1; return Reflect.ownKeys(target); } });
   delete window.casoraCameraAlert;
-  new Function('hass', 'states', 'entity', 'variables', helper('casora_camera').trim().slice(3, -3))({}, {}, {}, {});
+  loadCameraAlert();
   window.CASORA_SETTINGS = { cameras: [] };
   const card = { _hcPic: true, _hcAt: now, isConnected: true, addController() {}, requestUpdate() {} };
   render.call(card, { states, entities }, states, idle, { alert_window_minutes: 5 });
@@ -174,7 +168,7 @@ for (const [name, entry, attributes] of [
     const states = { [id]: { state: iso(now - 2 * MIN), attributes }, 'sensor.time': clock };
     const hass = { states, entities: { [camera]: { device_id: 'dev_cam' }, [id]: { device_id: 'dev_cam' } } };
     delete window.casoraCameraAlert;
-    new Function('hass', 'states', 'entity', 'variables', helper('casora_camera').trim().slice(3, -3))({}, {}, {}, {});
+    loadCameraAlert();
     window.CASORA_SETTINGS = { cameras: [] };
     const card = { _hcPic: true, _hcAt: now, isConnected: true, addController() {}, requestUpdate() {} };
     assert.equal(render.call(card, hass, states, idle, { alert_window_minutes: 5 }), RING);
