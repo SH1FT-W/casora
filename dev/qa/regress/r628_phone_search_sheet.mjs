@@ -95,6 +95,14 @@ const under = await page.evaluate(() => {
 });
 await check('Navigationsleiste unter der Abdunkelung', !under.nav || (under.nav.scrim >= 0 && (under.nav.page < 0 || under.nav.scrim < under.nav.page)), under.nav);
 await check('Wetter von Home unter der Abdunkelung', !under.weather || (under.weather.scrim >= 0 && (under.weather.page < 0 || under.weather.scrim < under.weather.page)), under.weather);
+// Probe 29.11.: "Abbrechen" was drawn over the Home's weather ("20° Teilweise bewölkt" showed through the light scrim);
+// the weather fades with the title while the search is open.
+const fade = await page.evaluate(() => {
+  const t = window.__pierce('button-card').find((b) => [].concat(b._config?.template || []).includes('casora_mobile_weather'));
+  const w = t && t.shadowRoot && t.shadowRoot.querySelector('#weather');
+  return w ? getComputedStyle(w).filter : null;
+});
+await check('Wetter von Home blendet mit dem Titel aus', fade === null || /opacity\(0\)/.test(fade), fade);
 
 // Players and covers: the tile's symbol (a mask with data-icon), not HA's state icon (its bookmark placeholder).
 const own = await page.evaluate(() => [...document.querySelectorAll('.cs-row[data-kind="device"]')]
