@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import sys
+import time
 from datetime import datetime, timezone
 
 from homeassistant.util import dt as dt_util
@@ -19,6 +20,9 @@ sys.path.insert(0, os.path.join(ROOT, "dev", "unit", "lib"))
 
 from tanken_fake import ent, make  # noqa: E402
 
+# pyfuelprices writes last_updated in the process's local time: the process and Home Assistant both on Berlin here.
+os.environ["TZ"] = "Europe/Berlin"
+time.tzset()
 dt_util.set_default_time_zone(dt_util.get_time_zone("Europe/Berlin"))
 
 
@@ -129,7 +133,7 @@ check("updated ignores stations without the car's fuel", parse(d["updated"]) == 
 d = tk.data_for({**CAR, "fuel": "diesel"})
 check("updated follows the car's fuel", parse(d["updated"]) == local(2026, 11, 28, 21, 0))
 
-# 4c) "updated" carries a time zone: the naive last_updated is Home Assistant's local time.
+# 4c) "updated" carries a time zone: the naive last_updated is the process's local time.
 d = make([ent("sensor.fp_a")], {"sensor.fp_a": attrs("A", 54.3, {"E10": 1.7}, updated="2026-07-01T12:30:00")}).data_for(CAR)
 check("updated is an aware ISO string", datetime.fromisoformat(d["updated"]).tzinfo is not None)
 check("updated is local time (Berlin summer = UTC+2)", parse(d["updated"]) == datetime(2026, 7, 1, 10, 30, tzinfo=timezone.utc))
