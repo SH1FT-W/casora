@@ -3121,6 +3121,7 @@
     "Shows only while updates are waiting, with their number by kind. A tap opens the list of updates.": "Verschijnt alleen zolang er updates wachten, met hun aantal per soort. Een tik opent de lijst met updates.",
     "None waiting": "Geen wachtend",
     "Only the photos picked here.": "Alleen de foto’s die hier gekozen zijn.",
+    "No room photos available. Add a photo to a room.": "Geen kamerfoto’s beschikbaar. Voeg een foto toe aan een kamer.",
     "All room photos. Tap a photo to show only the ones you pick.": "Alle kamerfoto’s. Tik op een foto om alleen de gekozen foto’s te tonen.",
     "Screensaver photos": "Foto’s voor de schermbeveiliging",
     "Show date": "Datum tonen",
@@ -3206,6 +3207,7 @@
     "Electricity": "Stroom",
     "Gas": "Gas",
     "Today's electricity and gas cost side by side on the tile, or the usage in kWh. The popup shows the day, the week or the month: usage and cost of electricity and gas apart, standing charge and total, and a chart with bars per hour or day. Week and month come from Home Assistant's statistics of the daily counters. For smart meters without solar, e.g. Hildebrand Glow and Octopus Energy.": "De kosten van vandaag voor stroom en gas naast elkaar op de tegel, of het verbruik in kWh. Het venster toont de dag, de week of de maand: verbruik en kosten van stroom en gas apart, vastrecht en totaal, met een grafiek met staven per uur of dag. Week en maand komen uit de statistieken van de dagtellers in Home Assistant. Voor slimme meters zonder zonnepanelen, bijv. Hildebrand Glow en Octopus Energy.",
+    "Choose cameras": "Camera’s kiezen",
     "Go back to Home and close popups after a while without use.": "Terug naar Thuis en vensters sluiten als de tablet een tijdje niet wordt gebruikt.",
     "Close popups when idle": "Vensters automatisch sluiten",
     "Only on tablets. Closes an open popup after a while without use. With “Return to Home when idle” on too, it then goes back to Home.": "Alleen op tablets. Sluit een open venster als de tablet een tijdje niet wordt gebruikt. Staat “Automatisch terug naar Thuis” ook aan, dan gaat de tablet daarna terug naar Thuis.",
@@ -3243,7 +3245,13 @@
     "With Fully Kiosk Browser: also switches the tablet's screen on. At night only dimmed, or not at all.": "Met Fully Kiosk Browser: zet ook het scherm van de tablet aan. 's Nachts alleen gedimd, of helemaal niet.",
     "Weather effects on the dashboard": "Weereffecten op het dashboard",
     "Rain, snow, fog and wind outside move lightly over the room photo.": "Regen, sneeuw, mist en wind van buiten bewegen licht over de kamerfoto.",
-    "Rain, snow, fog and wind from the weather show lightly over the room photo. Clear weather shows nothing.": "Regen, sneeuw, mist en wind uit het weer zie je licht over de kamerfoto. Bij helder weer zie je niets."
+    "Rain, snow, fog and wind from the weather show lightly over the room photo. Clear weather shows nothing.": "Regen, sneeuw, mist en wind uit het weer zie je licht over de kamerfoto. Bij helder weer zie je niets.",
+    "1 camera": "1 camera",
+    "{n} cameras": "{n} camera’s",
+    "1 photo": "1 foto",
+    "Choose calendars": "Agenda’s kiezen",
+    "Choose photos": "Foto’s kiezen",
+    "All photos": "Alle foto’s"
   },
   "patterns": [
     [

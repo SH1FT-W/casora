@@ -3120,6 +3120,7 @@
 "Shows only while updates are waiting, with their number by kind. A tap opens the list of updates.":"Vises bare mens oppdateringer venter, med antallet etter type. Et trykk åpner listen over oppdateringer.",
 "None waiting":"Ingen venter",
 "Only the photos picked here.":"Bare bildene som er valgt her.",
+"No room photos available. Add a photo to a room.":"Ingen rombilder tilgjengelig. Legg til et bilde i et rom.",
 "All room photos. Tap a photo to show only the ones you pick.":"Alle rombilder. Trykk på et bilde for å vise bare de du velger.",
 "Screensaver photos":"Bilder for skjermspareren",
 "Show date":"Vis dato",
@@ -3205,6 +3206,7 @@
 "Electricity":"Strøm",
 "Gas":"Gass",
 "Today's electricity and gas cost side by side on the tile, or the usage in kWh. The popup shows the day, the week or the month: usage and cost of electricity and gas apart, standing charge and total, and a chart with bars per hour or day. Week and month come from Home Assistant's statistics of the daily counters. For smart meters without solar, e.g. Hildebrand Glow and Octopus Energy.":"Dagens kostnad for strøm og gass side om side på flisen, eller forbruket i kWh. Popupen viser dagen, uken eller måneden: forbruk og kostnad for strøm og gass hver for seg, fastledd og sum, med et diagram med søyler per time eller dag. Uke og måned kommer fra Home Assistants statistikk for dagstellerne. For smartmålere uten solceller, f.eks. Hildebrand Glow og Octopus Energy.",
+"Choose cameras":"Velg kameraer",
 "Go back to Home and close popups after a while without use.":"Gå tilbake til Hjem og lukk popup etter en stund uten bruk.",
 "Close popups when idle":"Lukk popup ved inaktivitet",
 "Only on tablets. Closes an open popup after a while without use. With “Return to Home when idle” on too, it then goes back to Home.":"Bare på nettbrett. Lukker et åpent popup etter en stund uten bruk. Er «Gå tilbake til Hjem ved inaktivitet» også på, går det deretter tilbake til Hjem.",
@@ -3242,7 +3244,13 @@
 "With Fully Kiosk Browser: also switches the tablet's screen on. At night only dimmed, or not at all.":"Med Fully Kiosk Browser: slår også på skjermen på nettbrettet. Om natten bare dempet, eller ikke i det hele tatt.",
 "Weather effects on the dashboard":"Væreffekter på dashbordet",
 "Rain, snow, fog and wind outside move lightly over the room photo.":"Regn, snø, tåke og vind utenfor glir lett over rombildet.",
-"Rain, snow, fog and wind from the weather show lightly over the room photo. Clear weather shows nothing.":"Regn, snø, tåke og vind fra været vises lett over rombildet. I klart vær vises ingenting."
+"Rain, snow, fog and wind from the weather show lightly over the room photo. Clear weather shows nothing.":"Regn, snø, tåke og vind fra været vises lett over rombildet. I klart vær vises ingenting.",
+"1 camera":"1 kamera",
+"{n} cameras":"{n} kameraer",
+"1 photo":"1 bilde",
+"Choose calendars":"Velg kalendere",
+"Choose photos":"Velg bilder",
+"All photos":"Alle bilder"
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Mobil avviker i {1} innstillinger"],
