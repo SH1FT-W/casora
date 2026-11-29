@@ -37,9 +37,9 @@ assert.ok(m, '"kuche" finds "Küche"');
 deq(m.name, [[0, 5]], 'the whole name is marked');
 assert.ok(S.match('Küche', 'kueche'), '"kueche" too');
 assert.ok(S.match('Küche', 'KÜ'), 'upper case and umlaut typed');
-deq(S.match('Waschküche', 'kü').name, [[5, 7]], 'part of a word, marked in the original');
+deq(S.match('Waschküche', 'küc').name, [[5, 8]], 'part of a word, marked in the original');
 assert.equal(S.match('Küche', 'bad'), null, 'no hit: null');
-const pre = S.match('Küchenlicht', 'kü').score, word = S.match('Licht Küche', 'kü').score, part = S.match('Waschküche', 'kü').score;
+const pre = S.match('Küchenlicht', 'küc').score, word = S.match('Licht Küche', 'küc').score, part = S.match('Waschküche', 'küc').score;
 assert.ok(pre > word && word > part, `prefix ${pre} > word start ${word} > part ${part}`);
 const both = S.match('Decke', 'decke kuche', 'Küche');
 assert.ok(both && both.room.length === 1 && both.name.length === 1, 'one word in the name, one in the room');
@@ -47,6 +47,33 @@ assert.ok(S.match('Decke', 'kuche', 'Küche').score < S.match('Decke Küche', 'k
 assert.equal(S.match('Decke', 'uche', 'Küche'), null, 'the room only by a word start');
 assert.equal(S.match('Decke', 'decke bad', 'Küche'), null, 'every word must be found');
 assert.ok(S.match('Bad', 'bad').score > S.match('Badezimmer', 'bad').score, 'the exact name first');
+// Short words (one or two letters) only at the start of the name or of a word: "ha" must not find "Schalter".
+assert.equal(S.match('Schalter', 'ha'), null, '"ha" not inside a word');
+assert.equal(S.match('Waschküche', 'kü'), null, '"kü" not inside a word');
+assert.equal(S.match('Garage', 'r'), null, 'one letter not inside a word');
+deq(S.match('Haustür', 'ha').name, [[0, 2]], '"ha" at the start of the name');
+deq(S.match('Licht Hauptraum', 'ha').name, [[6, 8]], '"ha" at the start of a word');
+deq(S.match('Lampe 2', '2').name, [[6, 7]], 'a number of its own counts as a word');
+assert.ok(S.match('Küche', 'kü'), '"kü" at the start');
+assert.ok(S.match('Schalter', 'hal'), 'three letters: inside a word as before');
+assert.equal(S.match('Decke', 'de ku', 'Küche').room.length, 1, 'short words in the room: by its word start as before');
+assert.equal(S.match('Schalter', 'sc ha'), null, 'every short word by itself');
+// A hit in another name (alias) says so: that name and its hit ranges, nothing marked in the name.
+const viaAlias = S.match('Rollo', 'wz', null, ['WZ Rollo']);
+assert.ok(viaAlias, '"wz" finds the tile by its entity\'s name');
+assert.equal(viaAlias.alias, 'WZ Rollo');
+deq(viaAlias.name, [], 'nothing marked in the name');
+deq(viaAlias.aliasHit, [[0, 2]], 'the hit in the other name');
+assert.equal(S.match('Rollo', 'roll', null, ['WZ Rollo']).alias, undefined, 'found by its name: no other name shown');
+// The other name only when it tells something new (probe 29.11.: „Beleuchtung / Küche · An / Küche“).
+const byRoom = S.match('Beleuchtung', 'kuche', 'Küche', ['Küche']);
+assert.equal(byRoom.alias, undefined, 'the words are in the room: no second line');
+deq(byRoom.room, [[0, 5]], 'the room is marked instead');
+assert.ok(byRoom.score > S.match('Beleuchtung', 'kuche', 'Küche').score, 'ranked by the better name still');
+assert.equal(S.match('HomePod', 'kuche', 'Küche', ['HomePod Küche']).alias, undefined, 'name and room: no second line');
+assert.equal(S.match('HomePod', 'homepod kuche', null, ['HomePod Küche']).alias, 'HomePod Küche', 'without a room it tells something');
+assert.equal(S.match('Lautsprecher', 'kuche', null, ['Lautsprecher Küche'], ).alias, 'Lautsprecher Küche');
+assert.equal(S.match('Box', 'kueche', 'Küche', ['Box Kueche']).alias, undefined, 'umlauts either way');
 
 // ── Index: phone dashboard ───────────────────────────────────────────────
 const KID = 'u-kind', ME = 'u-admin';
@@ -169,6 +196,8 @@ assert.equal(S.query(idx, 'kino').scenes[0]?.item.id, 'scene.qa_kino', '"kino" f
 assert.equal(S.query(idx, 'wetter').devices[0]?.item.id, 'weather.qa_station', '"wetter" finds the weather of the room\'s head');
 assert.equal(S.query(idx, 'messpunkt').devices[0]?.item.id, 'weather.qa_station', 'and by its own name');
 assert.equal(S.query(idx, 'sz markise').devices[0]?.item.id, 'cover.qa_markise', 'the entity\'s name finds a tile named otherwise');
+assert.equal(S.query(idx, 'sz markise').devices[0].m.alias, 'SZ Markise', 'the row can show the name it was found by');
+deq(S.query(idx, 'sz markise').devices[0].m.aliasHit, [[0, 2], [3, 10]], 'with both words marked');
 assert.equal(S.query(idx, 'markise').devices[0]?.item.name, 'Markise', 'shown with the tile\'s name');
 deq(S.query(idx, 'markise').devices[0].m.name, [[0, 7]], 'a hit in the tile\'s name is marked there');
 assert.ok(S.match('Markise', 'markise').score > S.match('Rollo', 'markise', null, 'Markise').score, 'the name ranks before another name');
@@ -184,6 +213,50 @@ const phoneW = JSON.parse(JSON.stringify(phoneCfg));
 phoneW.views[0].cards[1].cards[0].variables = { weather_entity: 'weather.qa_station' };
 assert.equal(S.query(S.index(phoneW, hass, { id: ME }), 'wetter').devices[0]?.item.id, 'weather.qa_station', 'phone: "wetter" finds the weather');
 ['weather.qa_station', 'cover.qa_markise', 'scene.qa_kino'].forEach((k) => { delete states[k]; });
+
+// ── Row symbol and tone as the tile's (variables.icon over the templates; tones as design-regeln §5) ──
+const lib = {
+  casora_entity: { variables: { enabled: true } },
+  casora_plant: { template: ['casora_entity', 'casora_popup_plant'], variables: { icon: 'plant' } },
+  casora_energy: { template: ['casora_entity', 'casora_popup_energy'], variables: { icon: 'energy' } },
+  casora_light: { template: ['casora_entity', 'casora_popup_light'], variables: { icon: 'light' } },
+  casora_switch: { template: ['casora_entity'], variables: { icon: 'power_on' } },
+  casora_media: { template: ['casora_entity'], variables: { icon: '[[[ return "tv"; ]]]' } },
+  casora_thermostat: { template: ['casora_entity'] },
+  casora_cover: { template: ['casora_entity'] },
+  casora_free: { template: ['casora_entity'], variables: { icon: 'default' } },
+};
+const look = (id, card) => JSON.parse(JSON.stringify(S.tileLook(id, card, lib, hass)));
+deq(look('sensor.qa_pflanze', tile('casora_plant', 'sensor.qa_pflanze')), { icon: 'plant', tone: 'energy' }, 'a plant: its symbol, green');
+deq(look('plant.qa_monstera', tile('casora_plant', 'plant.qa_monstera')), { icon: 'plant', tone: 'energy' });
+deq(look('sensor.qa_strom', tile('casora_energy', 'sensor.qa_strom')), { icon: 'energy', tone: 'energy' }, 'energy: its symbol, green');
+deq(look('light.qa_a', tile('casora_light', 'light.qa_a')), { icon: 'light', tone: 'light' }, 'a light: yellow');
+deq(look('light.qa_a', tile('casora_light', 'light.qa_a', { variables: { icon: 'ceiling-lamp' } })), { icon: 'ceiling-lamp', tone: 'light' }, 'the card\'s own symbol first');
+deq(look('switch.qa_a', tile('casora_switch', 'switch.qa_a')), { icon: 'power_on', tone: 'general' });
+deq(look('media_player.qa_tv', tile('casora_media', 'media_player.qa_tv')), { icon: null, tone: 'media', auto: 'media' }, 'a symbol worked out at runtime: by the device, as the tile');
+deq(look('cover.qa_jalousie', tile('casora_cover', 'cover.qa_jalousie', { variables: { icon_open: 'garage-open' } })),
+  { icon: null, tone: 'general', auto: 'cover', vars: { icon_open: 'garage-open', icon_closed: null } }, 'a cover: by its state, as the tile (not HA\'s bookmark)');
+deq(look('media_player.qa_box', null), { icon: null, tone: 'media', auto: 'media' }, 'a room badge\'s player too');
+// The media symbol by the device, the rule of casora_media.
+const mh = (id, name, extra = {}) => S.mediaIcon({ states: { [id]: { entity_id: id, state: 'idle', attributes: { friendly_name: name, ...extra } } }, entities: {}, devices: {} }, id);
+assert.equal(mh('media_player.qa_kueche', 'HomePod Küche'), 'homepod');
+assert.equal(mh('media_player.qa_wz', 'Wohnzimmer', { device_class: 'tv' }), 'tv');
+assert.equal(mh('media_player.qa_box', 'Testlautsprecher'), 'speaker', 'else a speaker');
+deq(look('climate.qa_bad', tile('casora_thermostat', 'climate.qa_bad')), { icon: null, tone: 'heat' }, 'no symbol: the entity\'s own, heat orange');
+deq(look('switch.qa_b', tile('casora_free', 'switch.qa_b')), { icon: null, tone: 'general' }, '"default" is no symbol of its own');
+deq(look('climate.qa_bad', null), { icon: null, tone: 'heat' }, 'a room badge\'s device (no tile): by its domain');
+deq(look('weather.qa_x', null), { icon: null, tone: 'heat' }, 'the weather orange');
+deq(look('sensor.qa_y', { type: 'custom:button-card', entity: 'sensor.qa_y', icon: 'mdi:sprout' }), { icon: 'mdi:sprout', tone: 'general' }, 'an mdi symbol of the card');
+box.casoraIsPlant = (h, id) => id === 'sensor.qa_monitor';
+deq(look('sensor.qa_monitor', null), { icon: null, tone: 'energy' }, 'a Pflanzenmonitor plant (casoraIsPlant): green');
+delete box.casoraIsPlant;
+// The index carries it, from the dashboard's own templates.
+{
+  const c = JSON.parse(JSON.stringify(phoneCfg));
+  c.button_card_templates = lib;
+  const d = S.index(c, hass, { id: ME }).devices.find((x) => x.id === 'light.qa_spiegel_bad');
+  deq(JSON.parse(JSON.stringify(d.look)), { icon: 'light', tone: 'light' }, 'index: the tile\'s look');
+}
 
 // ── Toggle only for switchable domains, not with "ask before switching" ──
 assert.equal(S.canToggle(hass, 'light.qa_spiegel_bad'), true);
