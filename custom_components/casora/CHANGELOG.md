@@ -4,6 +4,16 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.11.36 – 29.11.2026
+
+### New
+- **Fuel prices outside Germany (#262):** Tanken can read its prices from the Fuel Prices integration (ha-fuelprices, HACS), for example in the Netherlands. Casora uses it when neither the Tankerkönig integration nor a Tankerkönig key is set up; the tip for the time of day only counts recent prices. Thanks to @ejetzass.
+- **Calendar filter (#198):** in the Studio you can enter words; events whose title contains them no longer show on the Agenda tile, in the greeting and on the screensavers. The calendar popup keeps every event. Thanks to @ejetzass.
+- **Screensaver choices in rotation (#258):** cameras, calendars and photos of the screensavers can be chosen in rotation too, each behind a row that shows the current choice. Thanks to @ejetzass.
+
+### For contributors
+- **Fewer merge conflicts (#263, #265):** the built templates and Studio texts are written with one entry per line instead of one long line, so branches that change different entries merge cleanly. Thanks to @ejetzass.
+
 ## 26.11.35 – 29.11.2026
 
 ### Fixed

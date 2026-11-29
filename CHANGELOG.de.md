@@ -4,6 +4,16 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.11.36 – 29.11.2026
+
+### Neu
+- **Tankpreise außerhalb Deutschlands (#262):** Tanken kann die Preise aus der Integration Fuel Prices lesen (ha-fuelprices, HACS), zum Beispiel in den Niederlanden. Casora nimmt sie, wenn weder die Tankerkönig-Integration noch ein Tankerkönig-Schlüssel eingerichtet ist; der Tipp zur Tageszeit zählt nur frische Preise. Danke an @ejetzass.
+- **Kalenderfilter (#198):** Im Studio lassen sich Wörter eintragen; Termine mit diesen Wörtern im Titel erscheinen nicht mehr auf der Agenda-Kachel, in der Begrüßung und auf den Bildschirmschonern. Das Kalender-Popup zeigt weiter alle Termine. Danke an @ejetzass.
+- **Bildschirmschoner-Auswahl im Wechsel (#258):** Kameras, Kalender und Fotos der Bildschirmschoner lassen sich auch im Wechsel auswählen, jeweils hinter einer Zeile, die die aktuelle Wahl zeigt. Danke an @ejetzass.
+
+### Für Mitwirkende
+- **Weniger Merge-Konflikte (#263, #265):** Die gebauten Vorlagen und Studio-Texte stehen mit einem Eintrag pro Zeile statt in einer langen Zeile, Zweige mit Änderungen an verschiedenen Einträgen lassen sich so sauber zusammenführen. Danke an @ejetzass.
+
 ## 26.11.35 – 29.11.2026
 
 ### Behoben
