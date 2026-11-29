@@ -4,6 +4,11 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## Unreleased
+
+### Improved
+- **Search on the phone:** the search field glides up from its place under the title, the results hang right under it and reach down to the keyboard, and the page behind is dimmed like the phone's menus. Rows show the tile's own symbol and colour, a second line shows why a match fits (for example another name of the device), and with one or two letters only matches at the start of a word count.
+
 ## 26.11.36 – 29.11.2026
 
 ### New

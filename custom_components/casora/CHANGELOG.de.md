@@ -4,6 +4,11 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## Unreleased
+
+### Verbessert
+- **Suche auf dem Handy:** Das Suchfeld gleitet von seinem Platz unter dem Titel nach oben, die Treffer hängen direkt darunter und reichen bis zur Tastatur, und die Seite dahinter wird abgedunkelt wie bei den Handy-Menüs. Die Zeilen zeigen Symbol und Farbe der Kachel, eine zweite Zeile zeigt, warum ein Treffer passt (zum Beispiel ein anderer Name des Geräts), und bei ein oder zwei Buchstaben zählen nur Treffer am Wortanfang.
+
 ## 26.11.36 – 29.11.2026
 
 ### Neu
