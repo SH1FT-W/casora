@@ -14,6 +14,9 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 ### Behoben
 - **Raumleiste neben „Läuft gerade“ (#268):** Mit Maus lief die Raumleiste während einer Wiedergabe ein Stück unter den runden Wiedergabe-Knopf. Jetzt endet sie mit Abstand davor. Danke an @srsly88.
 
+### Geändert
+- **Badge-Symbole (#267):** Im Design Casora ist das Symbol im farbigen Kreis eines Badges immer weiß, eine Kopfzeilen-Reihe mischt also keine weißen und dunklen Symbole mehr. Danke an @srsly88.
+
 ### Für Mitwirkende
 - **Weniger Merge-Konflikte (#263, #265):** Die gebauten Vorlagen und Studio-Texte stehen mit einem Eintrag pro Zeile statt in einer langen Zeile, Zweige mit Änderungen an verschiedenen Einträgen lassen sich so sauber zusammenführen. Danke an @ejetzass.
 
