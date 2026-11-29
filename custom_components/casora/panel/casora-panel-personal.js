@@ -457,6 +457,7 @@
 
       if (want("calendars")) {
         // Calendar
+        const redrawCalendar = () => { if (self._rebuildPreview) self._rebuildPreview(); };
         g = group("calendars", { header: "Calendars",
           footer: "Without calendars here, the calendar tile, the greeting and the screensaver show all of them except holidays, working days and waste." });
         S.calendars.forEach((c, i) => {
@@ -467,17 +468,19 @@
           cb.type = "checkbox";
           cb.setAttribute("role", "switch");
           cb.checked = c.tile !== false;
-          cb.onchange = () => { if (cb.checked) delete c.tile; else c.tile = false; };
+          cb.onchange = () => { if (cb.checked) delete c.tile; else c.tile = false; redrawCalendar(); };
           tog.appendChild(cb);
           tog.appendChild(document.createTextNode("On tile"));
           // No row label: the group header (and on its own page the title) already says "Calendars".
           row(g, "", [
-            ent(c.entity, ["calendar"], (v) => { c.entity = v; }),
+            ent(c.entity, ["calendar"], (v) => { c.entity = v; redrawCalendar(); }),
             txt(c.name, "Name", (v) => { c.name = v; }, true), col, tog,
-            del(() => { S.calendars.splice(i, 1); }),
+            del(() => { S.calendars.splice(i, 1); redrawCalendar(); }),
           ], i ? undefined : "Calendar, name, color and whether it shows on the tile.").classList.add("casora-calrow");
         });
-        addRow(g, "Add calendar", () => { S.calendars.push({ entity: "", name: "", color: CAL_DEFAULT }); });
+        addRow(g, "Add calendar", () => { S.calendars.push({ entity: "", name: "", color: CAL_DEFAULT }); redrawCalendar(); });
+        row(g, "Hide when the title contains", [txt(S.calendar_filter, "", (v) => { S.calendar_filter = v; redrawCalendar(); })],
+          "Separate entries with commas. An entry is a word or a phrase and matches whole words only; capitals do not matter. The calendar popup still shows them.");
       }
 
       if (want("contacts")) {
@@ -1125,6 +1128,12 @@
     const LINK_TEXT = {
       calendars: (S) => {
         const n = (S.calendars || []).filter((c) => c && c.entity).length;
+        // A filter counts when one entry holds a word. One rule: casoraCalendarFilterEntries in
+        // local/06a-kalender-filter.js (NFC, then a run of letters, marks or digits). The Studio loads that file only
+        // on demand, so this keeps a copy of the rule for the case it is not there yet; change both together.
+        const on = window.casoraCalendarFilterEntries ? window.casoraCalendarFilterEntries(S).length > 0
+          : String(S.calendar_filter || "").normalize("NFC").split(",").some((e) => /[\p{L}\p{M}\p{N}]/u.test(e));
+        if (on) return [n ? (n === 1 ? "1 calendar, filter on" : "{n} calendars, filter on") : "All calendars, filter on", n];
         return n ? [n === 1 ? "1 calendar" : "{n} calendars", n] : ["All calendars", 0];
       },
     };

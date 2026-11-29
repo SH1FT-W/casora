@@ -1,5 +1,7 @@
 {
 "exact":{
+"Hide when the title contains":"Masquer si le titre contient",
+"Separate entries with commas. An entry is a word or a phrase and matches whole words only; capitals do not matter. The calendar popup still shows them.":"Sépare les entrées par des virgules. Une entrée est un mot ou une expression et ne correspond qu'à des mots entiers ; la casse n'a pas d'importance. La fenêtre du calendrier les affiche toujours.",
 "Add sensor or event":"Ajouter un capteur ou un événement",
 "Camera detections":"Détections de caméra",
 "Detection from":"Détection de",
@@ -2565,6 +2567,9 @@
 "Choose your pet":"Choisis ton animal",
 "Which calendars the tile and popup show, with name and color – the same for every calendar tile.":"Quels calendriers la tuile et la fenêtre affichent, avec nom et couleur – identiques pour chaque tuile calendrier.",
 "All calendars":"Tous les calendriers",
+"1 calendar, filter on":"1 calendrier, filtre actif",
+"{n} calendars, filter on":"{n} calendriers, filtre actif",
+"All calendars, filter on":"Tous les calendriers, filtre actif",
 "1 calendar":"1 calendrier",
 "{n} calendars":"{n} calendriers",
 "No events":"Aucun événement",

@@ -6,6 +6,7 @@
 """
 import asyncio
 import json
+import os
 from datetime import timedelta
 from pathlib import Path
 import subprocess
@@ -73,18 +74,19 @@ const result = window.casoraHomeNext(hass, {casora_greeting_next: true}, new Dat
 if (!result.includes('Naam-cccccc')) throw Error('missing greeting: ' + result);
 // Only the filter branch has the shared predicate; both branches check the metadata above.
 if (window.casoraCalendarAllows) {
-  window.casoraSettings = () => ({calendar_filter: 'Naam-aaaaaa'});
+  window.casoraSettings = () => ({calendar_filter: 'Naam-cccccc'});
   if (window.casoraHomeNext(hass, {casora_greeting_next: true}, new Date(now)) !== '') throw Error('filter ignored');
+  // The mock's replay decision is no product input: an empty match list does not override the entries.
   state.attributes.casora_filter_match.message.matches = [];
-  if (!window.casoraHomeNext(hass, {casora_greeting_next: true}, new Date(now)).includes('Naam-cccccc')) throw Error('negative ignored');
-  delete state.attributes.casora_filter_match.message;
+  if (window.casoraHomeNext(hass, {casora_greeting_next: true}, new Date(now)) !== '') throw Error('mock attribute overrode the filter');
   window.casoraSettings = () => ({calendar_filter: 'cccc'});
-  if (window.casoraHomeNext(hass, {casora_greeting_next: true}, new Date(now)) !== '') throw Error('fallback ignored');
+  if (!window.casoraHomeNext(hass, {casora_greeting_next: true}, new Date(now)).includes('Naam-cccccc')) throw Error('part of a word hid the title');
 }
 process.exit(0);
 """
+        # HA writes start_time as a naive local string in HA's zone; Node reads it in its own zone, so Node gets HA's zone.
         subprocess.run(["node", "-e", script], input=json.dumps([state, now.isoformat()]),
-                       text=True, cwd=ROOT, check=True)
+                       text=True, cwd=ROOT, check=True, env={**os.environ, "TZ": str(dt_util.DEFAULT_TIME_ZONE)})
 
     def test_empty_replay_drops_old_calendar_fields_and_message_decision(self):
         calendar = self.calendar([], {"message": "Naam-old", "start_time": "Naam-start",

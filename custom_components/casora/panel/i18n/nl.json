@@ -1,5 +1,7 @@
 {
 "exact":{
+"Hide when the title contains":"Verbergen als de titel bevat",
+"Separate entries with commas. An entry is a word or a phrase and matches whole words only; capitals do not matter. The calendar popup still shows them.":"Scheid items met een komma. Een item is een woord of een woordgroep en past alleen op hele woorden; hoofdletters tellen niet. Het agendavenster toont ze nog steeds.",
 "Add sensor or event":"Sensor of gebeurtenis toevoegen",
 "Camera detections":"Cameradetecties",
 "Detection from":"Detectie van",
@@ -2565,6 +2567,9 @@
 "Choose your pet":"Kies je huisdier",
 "Which calendars the tile and popup show, with name and color – the same for every calendar tile.":"Welke agenda's de tegel en het venster tonen, met naam en kleur – voor elke agendategel hetzelfde.",
 "All calendars":"Alle agenda's",
+"1 calendar, filter on":"1 agenda, filter aan",
+"{n} calendars, filter on":"{n} agenda's, filter aan",
+"All calendars, filter on":"Alle agenda's, filter aan",
 "1 calendar":"1 agenda",
 "{n} calendars":"{n} agenda's",
 "No events":"Geen afspraken",

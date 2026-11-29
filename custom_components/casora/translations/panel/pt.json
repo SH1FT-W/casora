@@ -1,6 +1,8 @@
 {
   "_comment": "Tradução do painel do Casora. Chave = texto original em inglês do painel. Nova língua: cria o ficheiro <código>.json e depois executa tools/build-panel-i18n.py.",
   "exact": {
+    "Hide when the title contains": "Ocultar quando o título contém",
+    "Separate entries with commas. An entry is a word or a phrase and matches whole words only; capitals do not matter. The calendar popup still shows them.": "Separa as entradas por vírgulas. Uma entrada é uma palavra ou uma frase e só corresponde a palavras inteiras; maiúsculas e minúsculas não contam. A janela do calendário continua a mostrá-las.",
     "Add sensor or event": "Adicionar sensor ou evento",
     "Camera detections": "Deteções da câmara",
     "Detection from": "Deteção de",
@@ -2567,6 +2569,9 @@
     "Choose your pet": "Escolhe o teu animal",
     "Which calendars the tile and popup show, with name and color – the same for every calendar tile.": "Que calendários o cartão e a janela mostram, com nome e cor – igual para todos os cartões de calendário.",
     "All calendars": "Todos os calendários",
+    "1 calendar, filter on": "1 calendário, filtro ativo",
+    "{n} calendars, filter on": "{n} calendários, filtro ativo",
+    "All calendars, filter on": "Todos os calendários, filtro ativo",
     "1 calendar": "1 calendário",
     "{n} calendars": "{n} calendários",
     "No events": "Sem eventos",
