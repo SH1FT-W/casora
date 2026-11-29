@@ -1371,8 +1371,8 @@ window._hpMultiTap = function (ev, kind) {
   };
 })();
 
-// ── Media popup: header switch for TVs and receivers (blueprint v2, decision 2) ─
-// The power row in the Einstellungen section is gone; the header switch turns a TV-like player on/off.
+// ── Media popup: header switch for players with on/off (blueprint v2, decision 2; #239) ─
+// The power row in the Einstellungen section is gone; the header switch turns a switchable player on/off.
 (function () {
   if (window._casoraMediaHead) return;
   window._casoraMediaHead = function (src, hass) {
@@ -1380,9 +1380,12 @@ window._hpMultiTap = function (ev, kind) {
     if (!/\bcasora_(media|now_playing_chip|now_playing_primary)\b/.test(tpl)) return null;
     var so = src._stateObj, id = so && so.entity_id;
     if (!id || !/^media_player\./.test(id)) return null;
-    var a = so.attributes || {}, F = a.supported_features || 0;
-    var tvLike = ['tv', 'receiver'].indexOf(a.device_class) > -1 || /apple_tv/.test(id);
-    if (!tvLike || (F & 384) !== 384) return null;
+    var cur = (hass && hass.states && hass.states[id]) || so;
+    var F = Number((cur.attributes || {}).supported_features || 0);
+    // #239: every player that can switch, not only TVs and receivers by device class (a MusicCast receiver has none).
+    // Only the way it can go: on needs TURN_OFF (256), off needs TURN_ON (128); without either nothing changes.
+    var on = !/^(off|standby|unavailable|unknown)$/.test(String(cur.state || ''));
+    if (!(F & (on ? 256 : 128))) return null;
     return { entities: [id], toggle: function (on, ids, h) {
       (h || hass).callService('media_player', on ? 'turn_off' : 'turn_on', { entity_id: ids });
     } };
