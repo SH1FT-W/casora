@@ -2507,6 +2507,23 @@ window._casoraColGap = window._casoraColGap || function (keys) {
     // clock edge at x.1–x.4 rounded down to 11.x px (the clock vanished depending on the time's digits, r623).
     return Math.max(20, cr > 0 ? Math.ceil(cr - left + 12) : 0);
   };
+  /* #268: the left edge of the Now Playing wave in the bar's row while it shows (0 without one). The wave is a
+     custom field of the room card (casora_now_playing_header registers itself in window._casoraWaves); it widens the
+     round buttons on the right, which the fixed reserve did not know. Unscaled box: the wave grows in with a scale. */
+  window._casoraPillRight = function (barTop, barBottom) {
+    var best = 0, set = window._casoraWaves;
+    if (!set) return 0;
+    set.forEach(function (card) {
+      if (!card.isConnected) { set.delete(card); return; }
+      var wv = card.shadowRoot && card.shadowRoot.querySelector('.np-head-wave');
+      if (!wv || getComputedStyle(wv).getPropertyValue('--np-head-open').trim() !== '1') return;
+      var r = wv.getBoundingClientRect();
+      if (!r.width || !r.height || (barBottom > barTop && (r.bottom <= barTop || r.top >= barBottom))) return;
+      var l = (r.left + r.right) / 2 - wv.offsetWidth / 2;
+      if (!best || l < best) best = l;
+    });
+    return best;
+  };
   setInterval(function () {
     if (document.hidden) return;
     /* Casora (06.10.2026): Die Suche durch den ganzen Baum samt Shadow-DOM lief alle 3 s
@@ -2550,6 +2567,14 @@ window._casoraColGap = window._casoraColGap || function (keys) {
       left += LEFT;
       w = Math.max(240, w - LEFT - RIGHT);
       max = w;
+    }
+    /* #268: the bar ends a gap before the wave like the wave before the bell (12 px), with or without it. */
+    var bb = host.shadowRoot.querySelector('.bar'), br = bb && bb.getBoundingClientRect();
+    var wl = window._casoraPillRight(br ? br.top : 0, br ? br.bottom : 0);
+    if (wl > 0) {
+      var limit = wl - 12;
+      if (narrow) { w = Math.max(240, Math.min(w, limit - left)); max = w; }
+      else max = Math.max(240, Math.min(max, Math.floor(2 * (limit - (left + w / 2)))));
     }
     if (!st) {
       st = document.createElement('style'); st.id = 'casora-desk-pill';

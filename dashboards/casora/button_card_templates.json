@@ -12028,7 +12028,7 @@
           "--casora-card-hover-filter": "none"
         },
         {
-          "--np-head-open": "[[[ return variables.open ? 1 : 0; ]]]"
+          "--np-head-open": "[[[\n  /* #268: the room bar keeps clear of the wave (01-basis.js _casoraPillRight finds it here). */\n  try { (window._casoraWaves || (window._casoraWaves = new Set())).add(this); } catch (e) {}\n  return variables.open ? 1 : 0;\n]]]\n"
         },
         {
           "--np-head-min": "[[[\n  const st = states[variables.minimized_entity];\n  const real = st?.state === 'on' ? 1 : 0;\n  return window.casoraOptimistic\n    ? window.casoraOptimistic('np-min', st, real) : real;\n]]]\n"
