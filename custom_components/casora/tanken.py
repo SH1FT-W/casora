@@ -71,7 +71,7 @@ HIST_DAYS = 14
 MIN_DAYS = 7                      # ab so vielen Tagen mit Messwerten gibt es eine Empfehlung
 AWAY_KM = 1.5                     # Auto weiter weg als das = unterwegs
 FRESH_MAX = timedelta(hours=1)    # Fuel Prices: only a price this young enters the day curve
-MIN_HOURS = 20                    # after the learning days the curve needs a value in this many of 24 hours
+MIN_HOURS = 20                    # Fuel Prices: after the learning days the curve needs a value in this many of 24 hours
 SLOT_STALE = 3600                 # Standort ohne Auto seit 1 h: vergessen
 KEY_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
@@ -153,8 +153,12 @@ def prune_hist(hist: dict[str, list[float]], now: datetime) -> None:
         hist.pop(k, None)
 
 
-def typical_day(hist: dict[str, list[float]], now: datetime) -> dict[str, Any]:
-    """Stündliche Mittel der letzten 14 Tage, Tief/Hoch, Tage mit Messwerten, Resttage der Lernphase."""
+def typical_day(hist: dict[str, list[float]], now: datetime, min_hours: int = 0) -> dict[str, Any]:
+    """Stündliche Mittel der letzten 14 Tage, Tief/Hoch, Tage mit Messwerten, Resttage der Lernphase.
+
+    min_hours: hours of 24 that need a value after the learning days, else no curve. Only for slow sources
+    (Fuel Prices); Tankerkönig leaves the night hours empty where every station closes, and that curve stays.
+    """
     cut = (dt_util.as_local(now) - timedelta(days=HIST_DAYS)).strftime("%Y-%m-%dT%H")
     per_hour: list[list[float]] = [[] for _ in range(24)]
     days: set[str] = set()
@@ -166,7 +170,7 @@ def typical_day(hist: dict[str, list[float]], now: datetime) -> dict[str, Any]:
     typ = [round(sum(v) / len(v), 3) if v else None for v in per_hour]
     vals = [v for v in typ if v is not None]
     left = max(0, MIN_DAYS - len(days))
-    if not left and len(vals) < MIN_HOURS:
+    if not left and len(vals) < min_hours:
         # Too many gaps for honest advice: report no curve (the popup then shows no tip).
         typ, vals = None, []
     return {
@@ -529,8 +533,11 @@ class Tanken:
             if not prices:
                 continue
             try:
-                # last_updated is Home Assistant's local time without a zone.
-                updated = datetime.fromisoformat(str(a.get("last_updated"))).replace(tzinfo=dt_util.DEFAULT_TIME_ZONE)
+                # pyfuelprices writes datetime.now().isoformat(): the process's local time without a zone, which
+                # need not be the zone set in Home Assistant (Docker without TZ). A stamp with a zone stays as it is.
+                updated = datetime.fromisoformat(str(a.get("last_updated")))
+                if updated.tzinfo is None:
+                    updated = updated.astimezone()
             except ValueError:
                 updated = None
             # A future or missing stamp is not fresh.
@@ -578,7 +585,7 @@ class Tanken:
                "center": [round(lat, 3), round(lng, 3)] if lat is not None and lng is not None else None,
                "radius_km": radius, "updated": at, "source": src,
                "error": self.status.get("error") if src == "key" and not self.status.get("ok") else None}
-        out.update(typical_day(hist, now))
+        out.update(typical_day(hist, now, MIN_HOURS if src == "fuel_prices" else 0))
         return out
 
     # Sensoren

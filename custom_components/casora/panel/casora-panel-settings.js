@@ -1164,7 +1164,9 @@
         const r = this._flowRow(g, { title: isFuelPrices ? t("Fuel Prices in Home Assistant") : t("Tankerkönig in Home Assistant"),
           sub: t("Found: {n} gas stations with prices").replace("{n}", (isFuelPrices ? tk.fuel_prices : tk.integration).stations), detail: t("In use") });
         r.row.classList.add("cs-tk-source");
-      } else {
+      }
+      // The key wins over Fuel Prices in tanken.py, so the key form stays under that source to switch over.
+      if (tk.source !== "integration") {
         // 1 · Key
         const g = this._flowGroup(host, { header: t("1 · Key"),
           footer: t("The key stays in Home Assistant and never goes to the browser. Casora asks at most every 10 minutes, within at most 25 km.") });

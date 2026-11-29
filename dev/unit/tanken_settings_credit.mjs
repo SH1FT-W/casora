@@ -1,6 +1,6 @@
 // @deckt: custom_components/casora/panel/casora-panel-settings.js#_csFillTanken
 // Studio, Tanken page: the credit line "Data: Tankerkönig, CC BY 4.0" belongs to the Tankerkönig sources
-// (integration, key) only; with the Fuel Prices source it must not show.
+// (integration, key) only; with the Fuel Prices source it must not show. The key form stays under Fuel Prices.
 //   node dev/unit/tanken_settings_credit.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -26,16 +26,22 @@ const page = (source) => {
   me._cs = { tk: { source, key_set: false, integration: { stations: 2 }, fuel_prices: { stations: 3 }, status: {},
     cars: [{ device_id: 'D', name: 'Car', fuel: 'e10', sensor: null }] }, F: { radius: 5, cars: {} } };
   me._flowGroup = (host) => host;
-  me._flowRow = () => ({ row: node() });
+  const rows = [];
+  me._flowRow = (g, o) => { rows.push(o && o.title); return { row: node() }; };
   me._combo = () => ({ wrap: node() });
   me._csBar = () => {};
   const host = node();
   me._csFillTanken(host);
-  return texts(host);
+  return [...texts(host), ...rows];
 };
 const CREDIT = 'Data: Tankerkönig, CC BY 4.0';
 assert.ok(page('integration').includes(CREDIT));
 assert.ok(page('key').includes(CREDIT));
 assert.ok(page(null).includes(CREDIT));
 assert.ok(!page('fuel_prices').includes(CREDIT));
+// The key wins over Fuel Prices in tanken.py: its form stays under that source, so one can switch over.
+const KEY = 'Free Tankerkönig key';
+assert.ok(page('fuel_prices').includes(KEY), 'key form under the Fuel Prices source');
+assert.ok(page('key').includes(KEY) && page(null).includes(KEY));
+assert.ok(!page('integration').includes(KEY), 'the Tankerkönig integration needs no key');
 console.log('tanken_settings_credit: ok');

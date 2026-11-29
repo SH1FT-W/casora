@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import os
 import sys
-from datetime import timedelta
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
@@ -32,7 +33,8 @@ def check(name, cond):
 
 
 def station(name, price, age_min):
-    when = dt_util.now().replace(tzinfo=None) - timedelta(minutes=age_min)
+    # Like pyfuelprices: datetime.now().isoformat(), the process's local time without a zone.
+    when = datetime.now() - timedelta(minutes=age_min)
     return {"name": name, "brand": "B", "latitude": 54.30, "longitude": 10.0, "available_fuels": {"E10": price},
             "currency": "EUR", "last_updated": when.isoformat()}
 
@@ -59,7 +61,15 @@ tk.data_for(CAR)
 check("cheaper stale station is skipped, fresh one is sampled",
       list(tk.hist["D_e10"].values()) == [[1.7, 1]])
 
-# Coverage (all sources): after the learning days the curve needs 20 of 24 hours.
+# HA set to another zone than the process (Docker without TZ): a fresh stamp stays fresh.
+_zone = dt_util.DEFAULT_TIME_ZONE
+dt_util.set_default_time_zone(ZoneInfo("Pacific/Kiritimati"))
+tk = make({"sensor.a": station("Fresh", 1.70, 10)})
+tk.data_for(CAR)
+check("HA zone other than the process zone: a fresh stamp is still fresh", samples(tk) == 1)
+dt_util.set_default_time_zone(_zone)
+
+# Coverage (Fuel Prices only): after the learning days the curve needs 20 of 24 hours.
 def hist_with(hours, days=8):
     now = dt_util.now()
     h = {}
@@ -82,6 +92,13 @@ d = typ(range(20))
 check("20 filled hours: curve as today", d["typical"][0] == 1.7 and d["typical"][20] is None and d["low"] == 1.7)
 d = typ(range(19), days=3)
 check("during the learning days the curve is unchanged", d["learn_days_left"] > 0 and d["typical"][0] == 1.7)
+
+# Tankerkönig: where every station closes at night only the day hours fill in; that curve stays (no 20-hour rule).
+from custom_components.casora import tanken  # noqa: E402
+
+d = tanken.typical_day(hist_with(range(6, 22)), dt_util.utcnow())
+check("Tankerkönig, stations closed 22 to 6: the curve stays", d["learn_days_left"] == 0 and d["typical"] is not None
+      and d["typical"][12] == 1.7 and d["typical"][2] is None)
 
 print("FAIL: " + ", ".join(fails) if fails else "tanken_fresh: all ok")
 sys.exit(1 if fails else 0)
