@@ -5,10 +5,21 @@
 // or badge underneath (the screensaver closed on pointerdown, the rest of the tap – pointerup, the click – landed on
 // the dashboard): waking expanded the Klima badge, on a light icon it would switch the light. Expected: the waking tap
 // only wakes; nothing underneath gets a click or an action. Tablet with touch, started by hand (no start time, nothing
-// saved), tapped right on a badge.
-import { open, ready, check, need, finish, BASE } from './lib.mjs';
+// saved), tapped right on a badge. The screensaver kind is set to the sky: in rotation the kind follows the clock
+// (five minutes each), and the cameras' slot keeps the screensaver on a tap by design (gate 29.11.2026, red at 18:03).
+import { ws } from '../ws.mjs';
+import { open, ready, check, need, finish, atFinish, BASE } from './lib.mjs';
 
 const DASH = process.env.CASORA_QA_DASH || 'qa-arbeit';
+const c = await ws();
+const before = await c.cmd({ type: 'lovelace/config', url_path: DASH });
+atFinish(async () => { await c.cmd({ type: 'lovelace/config/save', url_path: DASH, config: before }); c.close(); });
+const cfg = JSON.parse(JSON.stringify(before));
+for (const v of cfg.views || []) {
+  const h = (v.cards || [])[0];
+  if (h && h.variables) h.variables.casora_screensaver_kind = 'himmel';
+}
+await c.cmd({ type: 'lovelace/config/save', url_path: DASH, config: cfg });
 const { page } = await open({ width: 1180, height: 820, touch: true, scale: 1.5, dark: false,
   userAgent: 'Mozilla/5.0 (iPad; CPU OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' });
 await ready(page, '/' + DASH + '/home?casora_saver=1', () => window.__pierce && window.__pierce('button-card').length > 3 && !!window._casoraSaver);
