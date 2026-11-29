@@ -1,12 +1,15 @@
-"""Tanken (1.2): Tankstellen in der Nähe für das Auto-Popup, Daten von Tankerkönig (CC BY 4.0).
+"""Tanken (1.2): Tankstellen in der Nähe für das Auto-Popup, Daten von Tankerkönig (CC BY 4.0) or the Fuel Prices integration.
 
-Zwei Wege:
+Three sources:
   • Variante 1 – die Home-Assistant-Integration „tankerkoenig“ ist eingerichtet: Casora liest deren
     Preis-Sensoren (Plattform tankerkoenig, Attribut fuel_type) und fragt selbst nichts ab.
   • Variante 2 – eigener Schlüssel (Studio › Einstellungen › Tanken): Casora holt list.php selbst,
     Umkreis höchstens 25 km, höchstens eine Abfrage je 5 Minuten (auch über Neustarts), je Standort
     etwa alle 10 Minuten mit Zufallsversatz. Der Schlüssel liegt nur in .storage/casora.tanken, geht
     nie an den Browser und steht nie im Log.
+  • Variante 3 – only the integration "fuel_prices" (ha-fuelprices) is set up: Casora reads its station
+    sensors (attributes available_fuels, currency, last_updated), euro only, every station counts as open.
+The first source present wins (1, then 2, then 3); sources are never mixed.
 
 Je Auto (Gerät mit Tankfüllstand) ein Kraftstoff; je Auto/Kraftstoff ein Sensor „günstigster Preis“
 (sensor.casora_tanken_<auto>_<kraftstoff>, Verlauf im Recorder). Die Tageskurve kommt aus eigenen
@@ -15,7 +18,7 @@ Tage gesammelt sind (MIN_DAYS), meldet der Sensor learn_days_left > 0 – das Po
 Hinweis statt einer Empfehlung. Umkreis: Standort des Autos, wenn bekannt und unterwegs, sonst Zuhause.
 
 WebSocket (nur Admins):
-  casora/tanken/get  → {source, key_set, radius, cars:[…], integration:{stations}, status:{…}}
+  casora/tanken/get  → {source, key_set, radius, cars:[…], integration:{stations}, fuel_prices:{stations}, status:{…}}
   casora/tanken/set  ← {key?: str ("" = entfernen), radius?: km, cars?: {device_id: e5|e10|diesel|off}}
   casora/tanken/test ← {key?: str} → {ok, count, cheapest, message}
 """
@@ -54,6 +57,8 @@ DATA_API_OVERRIDE = "casora_tanken_api"
 STORE_KEY = f"{DOMAIN}.tanken"
 HIST_KEY = f"{DOMAIN}.tanken_verlauf"
 FUELS = ("e5", "e10", "diesel")
+# Fuel Prices integration (ha-fuelprices): its fuel keys are not normalized; one table maps them to ours.
+FUELPRICES_FUEL = {"E5": "e5", "E10": "e10", "DIESEL": "diesel", "B7": "diesel", "EURO98": "e5", "EURO95": "e10"}
 FUEL_LABEL = {"e5": "Super E5", "e10": "Super E10", "diesel": "Diesel"}
 RADIUS_DEFAULT = 5.0
 RADIUS_MAX = 25.0                 # Tankerkönig: höchstens 25 km
@@ -65,6 +70,8 @@ TEST_GAP = 30                     # Test-Abruf mit neuem Schlüssel höchstens a
 HIST_DAYS = 14
 MIN_DAYS = 7                      # ab so vielen Tagen mit Messwerten gibt es eine Empfehlung
 AWAY_KM = 1.5                     # Auto weiter weg als das = unterwegs
+FRESH_MAX = timedelta(hours=1)    # Fuel Prices: only a price this young enters the day curve
+MIN_HOURS = 20                    # after the learning days the curve needs a value in this many of 24 hours
 SLOT_STALE = 3600                 # Standort ohne Auto seit 1 h: vergessen
 KEY_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
@@ -158,13 +165,32 @@ def typical_day(hist: dict[str, list[float]], now: datetime) -> dict[str, Any]:
         days.add(k[:10])
     typ = [round(sum(v) / len(v), 3) if v else None for v in per_hour]
     vals = [v for v in typ if v is not None]
+    left = max(0, MIN_DAYS - len(days))
+    if not left and len(vals) < MIN_HOURS:
+        # Too many gaps for honest advice: report no curve (the popup then shows no tip).
+        typ, vals = None, []
     return {
         "typical": typ,
         "low": min(vals) if vals else None,
         "high": max(vals) if vals else None,
         "days": len(days),
-        "learn_days_left": max(0, MIN_DAYS - len(days)),
+        "learn_days_left": left,
     }
+
+
+def make_station(name: Any, brand: Any, lat: Any, lng: Any, open_: bool, prices: dict[str, float],
+                 fresh: bool = True, updated: datetime | None = None) -> dict[str, Any]:
+    """One station in the shape every reader returns (lat/lng that are no numbers become None).
+
+    fresh: the prices are recent enough for the day curve (always true for Tankerkönig data);
+    updated: when the source last refreshed the station (aware), if it says so.
+    """
+    try:
+        lat, lng = float(lat), float(lng)
+    except (TypeError, ValueError):
+        lat = lng = None
+    return {"name": str(name or "").strip(), "brand": str(brand or "").strip(), "lat": lat, "lng": lng,
+            "open": open_, "prices": prices, "fresh": fresh, "updated": updated}
 
 
 def parse_list(data: Any) -> list[dict[str, Any]]:
@@ -186,8 +212,7 @@ def parse_list(data: Any) -> list[dict[str, Any]]:
             v = s.get(f)
             if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0:
                 prices[f] = round(float(v), 3)
-        out.append({"name": str(s.get("name") or "").strip(), "brand": str(s.get("brand") or "").strip(),
-                    "lat": lat, "lng": lng, "open": bool(s.get("isOpen", True)), "prices": prices})
+        out.append(make_station(s.get("name"), s.get("brand"), lat, lng, bool(s.get("isOpen", True)), prices))
     return out
 
 
@@ -254,16 +279,25 @@ class Tanken:
         self._hstore.async_delay_save(lambda: {"hist": self.hist, "last": self.last_price}, 120)
 
     # Quelle
-    def integration_entities(self) -> list[str]:
+    def _enabled_sensors(self, platform: str) -> list[str]:
+        """Entity ids of the enabled sensors of one integration platform."""
         reg = er.async_get(self.hass)
         return sorted(e.entity_id for e in reg.entities.values()
-                      if e.platform == "tankerkoenig" and e.domain == "sensor" and not e.disabled_by)
+                      if e.platform == platform and e.domain == "sensor" and not e.disabled_by)
+
+    def integration_entities(self) -> list[str]:
+        return self._enabled_sensors("tankerkoenig")
+
+    def fuelprices_entities(self) -> list[str]:
+        return self._enabled_sensors("fuel_prices")
 
     @property
     def source(self) -> str | None:
         if self.integration_entities():
             return "integration"
-        return "key" if valid_key(self.cfg.get("key")) else None
+        if valid_key(self.cfg.get("key")):
+            return "key"
+        return "fuel_prices" if self._fuelprices_raw() else None
 
     # Autos
     def cars(self) -> list[dict[str, Any]]:
@@ -465,17 +499,45 @@ class Tanken:
                     self.last_price[eid] = price
                     self._save_hist()
             k = ent.device_id or eid
-            s = by_dev.setdefault(k, {"name": str(a.get("station_name") or a.get("friendly_name") or "").strip(),
-                                      "brand": str(a.get("brand") or "").strip(),
-                                      "lat": a.get("latitude"), "lng": a.get("longitude"),
-                                      "open": opened.get(ent.device_id, True), "prices": {}})
+            s = by_dev.setdefault(k, make_station(a.get("station_name") or a.get("friendly_name"), a.get("brand"),
+                                                  a.get("latitude"), a.get("longitude"),
+                                                  opened.get(ent.device_id, True), {}))
             s["prices"][fuel] = price
-        for s in by_dev.values():
-            try:
-                s["lat"], s["lng"] = float(s["lat"]), float(s["lng"])
-            except (TypeError, ValueError):
-                s["lat"] = s["lng"] = None
         return list(by_dev.values())
+
+    # Variant 3: sensors of the Fuel Prices integration (one per station, only attributes count)
+    def _fuelprices_raw(self) -> list[dict[str, Any]]:
+        """Usable stations in the shape of _integration_raw(), plus fresh and updated (aware local time)."""
+        out: list[dict[str, Any]] = []
+        for eid in self.fuelprices_entities():
+            st = self.hass.states.get(eid)
+            if st is None or st.state == "unavailable":
+                continue
+            a = st.attributes
+            fuels = a.get("available_fuels")
+            if not isinstance(fuels, dict) or a.get("currency") != "EUR":
+                continue
+            prices: dict[str, float] = {}
+            for fuel_key, value in fuels.items():
+                fuel = FUELPRICES_FUEL.get(str(fuel_key).upper())
+                try:
+                    price = round(float(value), 3)
+                except (TypeError, ValueError):
+                    continue
+                if fuel and price > 0 and price < prices.get(fuel, math.inf):
+                    prices[fuel] = price
+            if not prices:
+                continue
+            try:
+                # last_updated is Home Assistant's local time without a zone.
+                updated = datetime.fromisoformat(str(a.get("last_updated"))).replace(tzinfo=dt_util.DEFAULT_TIME_ZONE)
+            except ValueError:
+                updated = None
+            # A future or missing stamp is not fresh.
+            fresh = updated is not None and timedelta(0) <= dt_util.now() - updated < FRESH_MAX
+            out.append(make_station(a.get("name"), a.get("brand"), a.get("latitude"), a.get("longitude"),
+                                    True, prices, fresh, updated))
+        return out
 
     # Sensorwerte
     def data_for(self, car: dict[str, Any]) -> dict[str, Any]:
@@ -484,6 +546,10 @@ class Tanken:
         fuel = car["fuel"]
         if src == "integration":
             raw, at, radius = self._integration_raw(), dt_util.utcnow().isoformat(), None
+        elif src == "fuel_prices":
+            raw, radius = self._fuelprices_raw(), None
+            times = [s["updated"] for s in raw if fuel in s["prices"] and s["updated"]]
+            at = max(times).isoformat() if times else None
         else:
             radius = self.cfg["radius"]
             slot = next((s for s in self.slots if s["rad"] == radius
@@ -493,13 +559,18 @@ class Tanken:
         stations = stations_for(raw or [], fuel, lat, lng, radius)
         open_ = [s for s in stations if s["o"]]
         price = open_[0]["p"] if open_ else None
+        sample = price
+        if src == "fuel_prices":
+            # Only stations refreshed within the last hour feed the curve; the list shows all.
+            fresh_prices = [s["prices"][fuel] for s in raw if s["fresh"] and fuel in s["prices"]]
+            sample = min(fresh_prices) if fresh_prices else None
         key = f"{car['device_id']}_{fuel}"
         hist = self.hist.setdefault(key, {})
         now = dt_util.utcnow()
         # Höchstens ein Messwert je 10 Minuten und Sensor (die Tageskurve soll nicht von der Taktung abhängen).
-        if price is not None and self._now() - self._last_sample.get(key, 0) >= TARGET_INTERVAL - 30:
+        if sample is not None and self._now() - self._last_sample.get(key, 0) >= TARGET_INTERVAL - 30:
             self._last_sample[key] = self._now()
-            add_sample(hist, now, price)
+            add_sample(hist, now, sample)
             prune_hist(hist, now)
             self._save_hist()
         out = {"price": price, "stations": stations[:25], "count": len(stations), "origin": kind,
@@ -582,6 +653,7 @@ class Tanken:
     # Studio
     def payload(self) -> dict[str, Any]:
         integ = self._integration_raw() if self.integration_entities() else []
+        fuelprices = self._fuelprices_raw() if self.fuelprices_entities() else []
         cars = self.cars()
         reg = er.async_get(self.hass)
         for c in cars:
@@ -596,6 +668,7 @@ class Tanken:
             "cars": cars,
             "integration": {"stations": len(integ),
                             "names": sorted({s["name"] for s in integ if s["name"]})[:12]},
+            "fuel_prices": {"stations": len(fuelprices)},
             "status": dict(self.status),
         }
 
