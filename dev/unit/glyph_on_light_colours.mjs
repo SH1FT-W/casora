@@ -69,9 +69,9 @@ for (const [k, v] of Object.entries(T)) {
   }
 }
 
-// Badges: the on state's glyph (--casora-badge-glyph „initial“) falls back to the circle's ink.
+// Badges: the symbol on the device colour is always white (owner, 29.11.2026, #267: one colour across the header row).
 const bs = T.casora_badge_base.extra_styles;
-check('badge', channels(bs, '--casora-badge-on-glyph'));
+assert.ok(!/--casora-badge-on-glyph\s*:/.test(bs), 'badge: no contrast switch, the on state stays white');
 const all = JSON.stringify(T);
 assert.ok(!all.includes('var(--casora-badge-glyph, #fff)'), 'no badge glyph falls back to plain white');
 assert.ok(all.includes('var(--casora-badge-glyph, var(--casora-badge-on-glyph, #fff))'));
