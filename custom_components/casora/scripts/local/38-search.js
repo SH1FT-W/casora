@@ -3,12 +3,15 @@
 // custom field "search") opens a sheet with the results grouped as ROOMS (tap opens the room), DEVICES (switch in
 // the row for switchable domains, tap opens the device's Casora popup) and SCENES (tap starts). On the desktop
 // ⌘K / Ctrl+K opens the same search as a dialog.
+// Phone sheet, variant B (29.11.2026): the field glides up from the Home's field, the results sit right under it down
+// to the keyboard on a scrim dimmed like the phone's menus, rows with the tile's own symbol and tone.
 // Only what the open dashboard shows and what "Who sees this?" lets the user see: rooms, tiles and the room badges'
 // devices of this dashboard, the scenes of its scene menu. Matching ignores case, umlauts and accents
 // ("kuche" → "Küche"), a prefix ranks before a word start before a part of a word, at most 8 per group.
 // Recently opened results are kept per device (localStorage) and shown while the field is empty.
 //   window._casoraSearch.fold(s)                     → { s, map }  folded text and its index map
-//   window._casoraSearch.match(name, query, room)    → { score, name: [[a, b]…], room: [[a, b]…] } or null
+//   window._casoraSearch.match(name, query, room, alias) → { score, name: [[a, b]…], room: [[a, b]…], alias?, aliasHit? } or null
+//   window._casoraSearch.tileLook(id, card, tpls, hass) → { icon, tone }  the row's symbol and tone as the tile's
 //   window._casoraSearch.index(cfg, hass, user, o)   → { phone, rooms, devices, scenes }  (o.url: dashboard path)
 //   window._casoraSearch.query(idx, q, max)          → { rooms, devices, scenes, total }
 //   window._casoraSearch.recent / remember(item)     – recently opened (per device)
@@ -40,11 +43,13 @@
   var tokensOf = function (q) { return S.fold(q).s.split(/[^a-z0-9]+/).filter(Boolean); };
 
   // Best hit of one token in a folded text: 3 = start of the text, 2 = start of a word, 1 = part of a word.
+  // A token of one or two letters only counts at the start of the text or of a word ("ha" never finds "Schalter").
+  var SHORT = 3;
   function hit(f, t) {
-    var best = null, at = f.indexOf(t);
+    var best = null, at = f.indexOf(t), min = t.length < SHORT ? 2 : 1;
     while (at >= 0) {
       var lvl = at === 0 ? 3 : !isWordChar(f[at - 1]) || (/[0-9]/.test(f[at - 1]) !== /[0-9]/.test(t[0])) ? 2 : 1;
-      if (!best || lvl > best.lvl) best = { lvl: lvl, at: at };
+      if (lvl >= min && (!best || lvl > best.lvl)) best = { lvl: lvl, at: at };
       if (lvl === 3) break;
       at = f.indexOf(t, at + 1);
     }
@@ -62,7 +67,8 @@
 
   // Every word of the query must be found, in the name or (weaker) in the room's name. alias: other names of the
   // item (the entity's own name when the tile is named otherwise, "Wetter" for the weather) – a hit there counts a
-  // little less than in the name and marks nothing (the row shows the name).
+  // little less than in the name and marks nothing in the name; the row shows that other name in a line of its own
+  // (alias, with its hit ranges in aliasHit) so one sees why it was found.
   S.match = function (name, query, room, alias) {
     var toks = Array.isArray(query) ? query : tokensOf(query);
     if (!toks.length) return null;
@@ -70,7 +76,7 @@
     [].concat(alias || []).forEach(function (a) {
       if (!a || a === name) return;
       var m = matchOne(a, toks, room);
-      if (m && (!best || m.score - 5 > best.score)) best = { score: m.score - 5, name: [], room: m.room };
+      if (m && (!best || m.score - 5 > best.score)) best = { score: m.score - 5, name: [], room: m.room, alias: a, aliasHit: m.name };
     });
     return best;
   };
@@ -118,7 +124,67 @@
   var NOT_TILE = /badge|chip|header|mobile_|scene_row|^casora_room$|weather|_nav|popup_/;
   var isTile = function (c) { var t = tpls(c); return t.length > 0 && !t.some(function (n) { return NOT_TILE.test(n); }); };
   var plain = function (s) { return typeof s === 'string' && s.trim() && s.indexOf('[[[') < 0 ? s.trim() : ''; };
-  var isPhoneCfg = function (cfg) {
+
+  // ── The tile's own symbol and tone ────────────────────────────────────────────────────────────────────────
+  // A variable as button-card resolves it: the card's own, else its templates' (the last named wins, a template's
+  // parents only when it says nothing). lib: the dashboard's button_card_templates.
+  function tplVar(card, key, lib) {
+    var own = card && card.variables && card.variables[key];
+    if (own != null && own !== '') return own;
+    var seen = {};
+    var walk = function (names, d) {
+      for (var i = names.length - 1; i >= 0; i--) {
+        var n = names[i], t = lib && lib[n];
+        if (seen[n] || !t || d > 8) continue;
+        seen[n] = true;
+        var x = t.variables && t.variables[key];
+        if (x != null && x !== '') return x;
+        var up = walk(tpls(t), d + 1);
+        if (up != null) return up;
+      }
+      return null;
+    };
+    return walk(tpls(card), 0);
+  }
+  // Every template a card stands on (its own and their parents).
+  function tplChain(card, lib) {
+    var out = [];
+    (function walk(names, d) {
+      names.forEach(function (n) {
+        if (out.indexOf(n) >= 0 || d > 8) return;
+        out.push(n);
+        var t = lib && lib[n];
+        if (t) walk(tpls(t), d + 1);
+      });
+    })(tpls(card), 0);
+    return out;
+  }
+  // Tones as design-regeln §5: light/scenes yellow, energy/plants green, heat/weather orange, security red,
+  // media/network/updates blue, the rest teal.
+  var TONE = { light: 'light', switch: 'general', fan: 'general', climate: 'heat', water_heater: 'heat', weather: 'heat',
+    media_player: 'media', update: 'media', lock: 'alert', alarm_control_panel: 'alert', camera: 'alert', plant: 'energy',
+    cover: 'general', vacuum: 'general', sensor: 'general' };
+  var ICON_TONE = { energy: 'energy', power: 'energy', sun: 'energy', battery: 'energy', plant: 'energy', 'lawn-mower': 'energy',
+    light: 'light', scenes: 'light', thermostat: 'heat', smart_heating: 'heat', heat_pump: 'heat', velair: 'heat', stove: 'heat',
+    camera: 'alert', doorbell: 'alert', attention2: 'alert', co: 'alert', wifi: 'media', play: 'media', updates: 'media',
+    'updates-restart': 'media' };
+  var TPL_TONE = { casora_plant: 'energy', casora_energy: 'energy', casora_smart_meter: 'energy', casora_solar_tip: 'energy',
+    casora_battery: 'energy', casora_thermostat: 'heat', casora_weather_warning: 'alert', casora_camera: 'alert',
+    casora_media: 'media', casora_updates: 'media', casora_network: 'media', casora_light: 'light' };
+  // icon: the tile's Casora symbol name (variables.icon, as casora_entity draws it) or an mdi: name of the card;
+  // null = the entity's own symbol (ha-state-icon).
+  S.tileLook = function (id, card, lib, hass) {
+    var dom = String(id || '').split('.')[0];
+    var icon = card ? plain(tplVar(card, 'icon', lib)) || '' : '';
+    if (!icon && card && /^mdi:/.test(plain(card.icon))) icon = plain(card.icon);
+    if (icon === 'default') icon = '';
+    var chain = card ? tplChain(card, lib) : [];
+    var plant = dom === 'plant' || icon === 'plant' || chain.indexOf('casora_plant') >= 0;
+    if (!plant && typeof window.casoraIsPlant === 'function') { try { plant = !!window.casoraIsPlant(hass, id); } catch (e) { plant = false; } }
+    var tone = plant ? 'energy' : ICON_TONE[icon] || null;
+    for (var i = 0; !tone && i < chain.length; i++) tone = TPL_TONE[chain[i]] || null;
+    return { icon: icon || null, tone: tone || TONE[dom] || 'general' };
+  };  var isPhoneCfg = function (cfg) {
     var hit = false;
     (function walk(o, d) {
       if (hit || !o || typeof o !== 'object' || d > 4) return;
@@ -153,7 +219,7 @@
     var states = (hass && hass.states) || {};
     var phone = o.phone != null ? !!o.phone : isPhoneCfg(cfg);
     var idx = { phone: phone, rooms: [], devices: [], scenes: [] };
-    var seen = {}, sceneSeen = {};
+    var seen = {}, sceneSeen = {}, lib = (cfg && cfg.button_card_templates) || {};
     var sees = function (id) { return !window.casoraSeesEntity || window.casoraSeesEntity(id, user); };
     var ownName = function (id) { var st = states[id]; return (st && st.attributes && plain(st.attributes.friendly_name)) || ''; };
     var nameOf = function (id, card) { return plain(card && card.name) || ownName(id) || id; };
@@ -174,9 +240,10 @@
       var dom = id.split('.')[0];
       if (RUN.indexOf(dom) >= 0) { addScene(id, card, room); return; }
       var had = seen[id];
-      if (had) { if (!had.room && room) had.room = room; if (!had.card && card) had.card = card; return; }
+      if (had) { if (!had.room && room) had.room = room; if (!had.card && card) { had.card = card; had.look = S.tileLook(id, card, lib, hass); } return; }
       var nm = nameOf(id, card);
-      var d = seen[id] = { kind: 'device', id: id, name: nm, alias: aliasOf(id, nm), room: room || null, card: card || null };
+      var d = seen[id] = { kind: 'device', id: id, name: nm, alias: aliasOf(id, nm), room: room || null, card: card || null,
+        look: S.tileLook(id, card, lib, hass) };
       idx.devices.push(d);
     };
     var collect = function (c, room, depth) {
@@ -430,20 +497,22 @@
 
   // ── The sheet ─────────────────────────────────────────────────────────────────────────────────────────────
   var CSS = ''
-    + '.cs-root{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:10050;box-sizing:border-box;font-family:var(--paper-font-body1_-_font-family, var(--ha-font-family-body, -apple-system, system-ui, sans-serif));'
+    // Root and scrim cover the screen whatever the keyboard does; only the results' height follows the keyboard (fit()).
+    + '.cs-root{position:fixed;inset:0;z-index:10050;box-sizing:border-box;font-family:var(--paper-font-body1_-_font-family, var(--ha-font-family-body, -apple-system, system-ui, sans-serif));'
     + '-webkit-tap-highlight-color:transparent;color:var(--casora-menu-fg, #fff);}'
     + '.cs-root *{box-sizing:border-box;}'
-    + '.cs-scrim{position:absolute;inset:0;background:var(--casora-search-scrim, color-mix(in srgb, var(--primary-background-color, #1c1c1e) 86%, transparent));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity 200ms ease;}'
+    // Phone: dimmed like the phone's menus (.hmn-scrim, values from the theme: --cs-scrim / --cs-scrim-bd set on open).
+    + '.cs-scrim{position:absolute;inset:0;touch-action:none;overscroll-behavior:none;background:var(--cs-scrim, rgba(0,0,0,0.40));'
+    + '-webkit-backdrop-filter:var(--cs-scrim-bd, blur(6px) saturate(1.35));backdrop-filter:var(--cs-scrim-bd, blur(6px) saturate(1.35));opacity:0;transition:opacity 240ms ease;}'
     + '.cs-root.in .cs-scrim{opacity:1;}'
     + '.cs-wrap{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;gap:var(--casora-space-2, 8px);'
-    + 'padding:calc(env(safe-area-inset-top, 0px) + 12px) max(env(safe-area-inset-right, 0px), var(--casora-rail-left, 16px)) 12px max(env(safe-area-inset-left, 0px), var(--casora-rail-left, 16px));}'
+    + 'padding:calc(env(safe-area-inset-top, 0px) + 8px) max(env(safe-area-inset-right, 0px), var(--casora-rail-left, 16px)) 8px max(env(safe-area-inset-left, 0px), var(--casora-rail-left, 16px));}'
     + '.cs-bar{position:relative;isolation:isolate;display:flex;align-items:center;gap:var(--casora-space-3, 12px);}'
-    // Phone: the header strip behind field and "Abbrechen" is the sheet's own opaque pane, edge to edge.
-    + '.cs-root:not(.desk) .cs-bar::before{content:"";position:absolute;z-index:-1;left:calc(-1 * max(env(safe-area-inset-left, 0px), var(--casora-rail-left, 16px)));'
-    + 'right:calc(-1 * max(env(safe-area-inset-right, 0px), var(--casora-rail-left, 16px)));top:calc(-12px - env(safe-area-inset-top, 0px));bottom:-8px;'
-    + 'background:var(--cs-pane, var(--primary-background-color));box-shadow:var(--casora-shadow-rest, none);}'
     + '.cs-field{flex:1;min-width:0;display:flex;align-items:center;gap:var(--casora-space-2, 8px);height:44px;padding:0 12px;border-radius:var(--casora-r-element, 18px);'
     + 'background:var(--casora-search-field, color-mix(in srgb, currentColor 9%, transparent));color:inherit;}'
+    // Phone: the field looks like the Home's field it glides up from, opaque on the scrim (solidify()).
+    + '.cs-root:not(.desk) .cs-field{background:var(--casora-search-field, var(--casora-entity-background, rgba(251,248,243,0.92)));color:var(--primary-text-color, #1c1c1e);'
+    + 'box-shadow:var(--casora-shadow-rest, 0 2px 8px rgba(0,0,0,0.08));will-change:transform;}'
     + '.cs-field svg{flex:none;width:18px;height:18px;opacity:.6;}'
     + '.cs-in{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:var(--casora-fs-row, 16px);-webkit-appearance:none;appearance:none;padding:0;}'
     + '.cs-in::-webkit-search-cancel-button{display:none;}'
@@ -456,7 +525,8 @@
     + 'transform:translateY(-6px);opacity:0;transition:opacity 200ms var(--casora-ease-enter, ease),transform var(--casora-dur-enter, 260ms) var(--casora-ease-enter, ease);}'
     + '.cs-root.in .cs-panel{transform:none;opacity:1;}'
     + '.cs-panel[hidden]{display:none;}'
-    + '.cs-sec{font-size:var(--casora-fs-label, 12px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin:12px 12px 4px;}'
+    // Group heading in sentence case like the phone menus' (.hmn-ghead): 13/600.
+    + '.cs-sec{font-size:var(--casora-fs-sub, 13px);line-height:16px;font-weight:600;letter-spacing:-0.01em;opacity:.62;margin:12px 12px 4px;}'
     + '.cs-sec:first-child{margin-top:4px;}'
     + '.cs-row{display:flex;align-items:center;gap:4px;min-height:52px;border-radius:var(--casora-menu-row-radius, 26px);}'
     + '.cs-main{flex:1;min-width:0;display:flex;align-items:center;gap:var(--casora-menu-ic-gap, 12px);min-height:52px;padding:6px 10px;border:0;border-radius:inherit;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;}'
@@ -464,10 +534,12 @@
     + '.cs-main:active{transform:scale(var(--casora-press-scale, .97));}'
     + '.cs-ic{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;'
     + 'background:color-mix(in srgb, var(--cs-tone, var(--casora-color-teal, #4E9E95)) 22%, transparent);color:var(--cs-tone, var(--casora-color-teal, #4E9E95));--mdc-icon-size:20px;}'
+    + '.cs-ic.off{background:var(--casora-soft-icon-off, rgba(140,115,90,0.12));color:var(--casora-soft-glyph-off, rgba(58,50,43,0.70));}'
     + '.cs-ic i{display:block;width:20px;height:20px;background:currentColor;-webkit-mask:var(--cs-svg) center/contain no-repeat;mask:var(--cs-svg) center/contain no-repeat;}'
     + '.cs-tx{flex:1;min-width:0;display:flex;flex-direction:column;}'
     + '.cs-name{font-size:var(--casora-fs-row, 15px);font-weight:600;line-height:1.25;overflow-wrap:anywhere;}'
     + '.cs-sub{font-size:var(--casora-fs-sub, 13px);opacity:.62;line-height:1.3;overflow-wrap:anywhere;}'
+    + '.cs-alias{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}'
     + '.cs-go{flex:none;opacity:.45;font-size:20px;padding:0 4px;}'
     + '.cs-start{flex:none;font-size:var(--casora-fs-sub, 13px);font-weight:600;color:var(--casora-popup-ui-action, var(--casora-color-teal, #4E9E95));padding:0 4px;}'
     + '.cs-root mark{background:color-mix(in srgb, var(--casora-color-yellow, #E8B04A) 45%, transparent);color:inherit;border-radius:3px;padding:0 1px;}'
@@ -484,18 +556,16 @@
     + '.cs-root.desk .cs-wrap{left:50%;top:12vh;right:auto;width:min(640px, calc(100vw - 32px));transform:translateX(-50%);padding:0;gap:0;'
     + 'border-radius:var(--casora-menu-radius, 34px);overflow:hidden;}'
     + '.cs-root.desk .cs-bar{padding:var(--casora-menu-pad, 8px) var(--casora-menu-pad, 8px) 0;}'
-        + '.cs-root.desk .cs-scrim{background:var(--casora-search-scrim-desk, rgba(0,0,0,.28));}'
+    + '.cs-root.desk .cs-scrim{background:var(--casora-search-scrim-desk, rgba(0,0,0,.28));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:opacity 200ms ease;}'
     + '.cs-root.desk .cs-cancel{display:none;}'
     + '.cs-root.desk .cs-esc{display:inline-block;margin-right:6px;}'
     + '.cs-root.desk .cs-panel{max-height:min(60vh, 560px);transform:none;}'
     + '@media (prefers-reduced-motion: reduce){.cs-scrim,.cs-panel,.cs-sw::after{transition:none !important;}}';
 
   var ICON_SEARCH = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
-  var TONE = { light: 'light', switch: 'general', fan: 'general', climate: 'heat', water_heater: 'heat', media_player: 'media',
-    lock: 'alert', alarm_control_panel: 'alert', camera: 'alert', cover: 'general', vacuum: 'general', sensor: 'general' };
 
   var ui = null;     // { root, wrap, input, panel, live, list }
-  var state = { idx: null, q: '', from: null, timer: null, statesAt: null, vvOff: null };
+  var state = { idx: null, q: '', from: null, timer: null, statesAt: null, vvOff: null, snap: null, glide: null };
 
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   // Text with <mark> around the hit ranges, without innerHTML.
@@ -509,20 +579,39 @@
     if (at < s.length) f.appendChild(document.createTextNode(s.slice(at)));
     return f;
   }
+  // A Casora symbol as a mask in the tone (rooms' and tiles' own SVGs); inline when casora-icons.js has it.
+  function maskIcon(box, url) {
+    var i = el('i');
+    var u = String(url).replace(/['"()\\\s]/g, '');
+    var name = (u.match(/^\/casora_assets\/icons\/([^/?]+)\.svg/) || [])[1];
+    var inl = name && window.CASORA_ICONS && window.CASORA_ICONS[name];
+    i.style.setProperty('--cs-svg', 'url("' + String(inl || url).replace(/"/g, '%22') + '")');
+    box.appendChild(i);
+    return box;
+  }
+  // Off as in the popup lists: the symbol on the neutral off-square, not in the tone.
+  var isOff = function (st) { return !st || st.state === 'off' || st.state === 'unavailable' || st.state === 'unknown'; };
+  // Symbol and tone as the tile shows them (S.tileLook); the entity's own symbol only for a device without a tile.
   function iconFor(it, hass) {
     var box = el('span', 'cs-ic');
-    var tone = it.kind === 'room' ? 'general' : it.kind === 'scene' ? 'light' : (TONE[it.id.split('.')[0]] || 'general');
+    var st = hass && hass.states && hass.states[it.id];
+    var look = it.kind === 'device' ? (it.look || S.tileLook(it.id, it.card, null, hass)) : null;
+    var tone = it.kind === 'room' ? 'general' : it.kind === 'scene' ? 'light' : look.tone;
+    box.setAttribute('data-tone', tone);
     box.style.setProperty('--cs-tone', 'var(--casora-tone-' + tone + ', var(--casora-color-teal, #4E9E95))');
-    if (it.kind === 'room' && it.icon && String(it.icon).charAt(0) === '/') {
-      var i = el('i');
-      var u = String(it.icon).replace(/['"()\\\s]/g, '');
-      var name = (u.match(/^\/casora_assets\/icons\/([^/?]+)\.svg/) || [])[1];
-      var inl = name && window.CASORA_ICONS && window.CASORA_ICONS[name];
-      i.style.setProperty('--cs-svg', 'url("' + String(inl || u).replace(/"/g, '%22') + '")');
-      box.appendChild(i);
+    if (it.kind === 'device' && isOff(st)) box.classList.add('off');
+    if (it.kind === 'room' && it.icon && String(it.icon).charAt(0) === '/') return maskIcon(box, it.icon);
+    if (look && look.icon && !/^mdi:/.test(look.icon)) {
+      box.setAttribute('data-icon', look.icon);
+      return maskIcon(box, window.casoraIconUrl ? window.casoraIconUrl(look.icon) : '/casora_assets/icons/' + look.icon + '.svg');
+    }
+    if (look && look.icon) {
+      box.setAttribute('data-icon', look.icon);
+      var mi = document.createElement('ha-icon');
+      mi.setAttribute('icon', look.icon);
+      box.appendChild(mi);
       return box;
     }
-    var st = hass && hass.states && hass.states[it.id];
     if (it.kind !== 'room' && st && customElements.get('ha-state-icon')) {
       var si = document.createElement('ha-state-icon');
       si.hass = hass; si.stateObj = st;
@@ -614,7 +703,12 @@
     root.addEventListener('keydown', onKey);
     // Keep the page behind from scrolling under the sheet (touch on the scrim).
     scrim.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
-    ui = { root: root, wrap: wrap, input: input, panel: panel, live: live, field: field };
+    // As iOS search lists: dragging the results drops the keyboard, the list gets the height back (fit()).
+    panel.addEventListener('touchmove', function () {
+      var act = root.getRootNode().activeElement || document.activeElement;
+      if (act === input) input.blur();
+    }, { passive: true });
+    ui = { root: root, wrap: wrap, bar: bar, input: input, panel: panel, live: live, field: field, cancel: cancel };
     return ui;
   }
 
@@ -622,6 +716,7 @@
     state.q = ui.input.value;
     ui.root.classList.toggle('typed', !!state.q);
     render();
+    fitViewport();
   }
 
   function focusables() { return Array.prototype.slice.call(ui.panel.querySelectorAll('.cs-main')); }
@@ -679,6 +774,13 @@
     var s = el('span', 'cs-sub');
     s.setAttribute('data-no-i18n', '');
     if (fillSub(s, it, m, hass)) tx.appendChild(s);
+    // Found by another name (the entity's own, "Wetter"): that name in a line of its own, the hit marked.
+    if (m && m.alias) {
+      var al = el('span', 'cs-sub cs-alias');
+      al.setAttribute('data-no-i18n', '');
+      al.appendChild(marked(m.alias, m.aliasHit));
+      tx.appendChild(al);
+    }
     main.appendChild(tx);
     var label = it.name + (it.room ? ', ' + it.room : '');
     row.appendChild(main);
@@ -807,27 +909,41 @@
     Array.prototype.forEach.call(ui.panel.querySelectorAll('.cs-row'), function (row) {
       var id = row.getAttribute('data-id'), sw = row.querySelector('.cs-sw');
       if (sw) paintSwitch(sw, hass, id);
-      var sub = row.querySelector('.cs-sub');
+      var ic = row.querySelector('.cs-ic');
+      if (ic && row._it && row._it.kind === 'device') ic.classList.toggle('off', isOff(hass.states[id]));
+      var sub = row.querySelector('.cs-sub:not(.cs-alias)');
       if (sub && row._it && row._it.kind === 'device') fillSub(sub, row._it, row._m, hass);
     });
   }
 
+  // Phone: the results start right under the field and end above the keyboard, measured from where the panel is
+  // drawn (as the Studio's picker sheet): the visible bottom is the visual viewport's. When they do not fit, the last
+  // visible row is cut in half (a scroll hint, as the phone's room menu).
   function fitViewport() {
     if (!ui) return;
+    var p = ui.panel;
+    // The dialog's height is its CSS (a phone's height from before must not stay).
+    if (ui.root.classList.contains('desk')) { p.style.maxHeight = ''; return; }
+    if (p.hidden) return;
     var vv = window.visualViewport;
-    var h = vv ? vv.height : window.innerHeight, top = vv ? vv.offsetTop : 0;
-    ui.root.style.top = Math.round(top) + 'px';
-    ui.root.style.height = Math.round(h) + 'px';
-    if (!ui.root.classList.contains('desk')) {
-      // The keyboard covers nothing: the results end above it.
-      var bar = ui.wrap.firstChild.getBoundingClientRect();
-      var max = Math.max(120, h - (bar.bottom - top) - 20);
-      ui.panel.style.maxHeight = Math.round(max) + 'px';
+    var bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    // Where the panel sits without its entrance shift (offsetTop ignores transforms).
+    var top = ui.wrap.getBoundingClientRect().top + p.offsetTop;
+    var avail = Math.max(120, Math.round(bottom - top - 8));
+    var max = avail;
+    if (p.scrollHeight > avail + 1) {
+      var best = 0;
+      Array.prototype.forEach.call(p.querySelectorAll('.cs-row'), function (r) {
+        var mid = r.offsetTop + r.offsetHeight / 2;
+        if (mid <= avail && mid > best) best = mid;
+      });
+      if (best >= 120) max = Math.round(best);
     }
+    p.style.maxHeight = max + 'px';
   }
 
-  // The sheet and its header strip are opaque (nothing of the page – weather, title – shows through, also in Glas):
-  // the window pane with its alpha at 1, shared with the header strip as --cs-pane.
+  // The results' pane (and the phone's field) are opaque (nothing of the page – weather, title – shows through, also
+  // in Glas): the pane's colour with its alpha at 1.
   function solidify(pane) {
     var bg = '';
     try { bg = getComputedStyle(pane).backgroundColor || ''; } catch (e) { bg = ''; }
@@ -838,8 +954,108 @@
     pane.style.backgroundColor = solid;
     pane.style.backdropFilter = 'none';
     pane.style.webkitBackdropFilter = 'none';
-    ui.root.style.setProperty('--cs-pane', solid);
   }
+  // The scrim's tint and blur as the phone's menus (04-navigation.js _scrimOpen): the popup scrim of the theme.
+  function scrimVars(on) {
+    var st = ui.root.style;
+    if (st.removeProperty) { st.removeProperty('--cs-scrim'); st.removeProperty('--cs-scrim-bd'); }
+    if (!on) return;
+    try {
+      var cs = getComputedStyle(document.querySelector('home-assistant') || document.documentElement);
+      var sv = (cs.getPropertyValue('--casora-popup-scrim') || cs.getPropertyValue('--mdc-dialog-scrim-color')).trim();
+      var bv = (cs.getPropertyValue('--casora-popup-scrim-backdrop') || cs.getPropertyValue('--casora-scrim-backdrop')).trim();
+      if (sv) st.setProperty('--cs-scrim', sv);
+      if (bv) st.setProperty('--cs-scrim-bd', bv);
+    } catch (e) { /* defaults of the CSS */ }
+  }
+
+  // The page's scroll positions: focusing the field makes iOS scroll the page (and HA's wrappers) under the sheet;
+  // they go back where they were (as the Studio's _scrollSnap / _restoreScroll), also after the keyboard settled.
+  function scrollSnap(from) {
+    var out = [], se = document.scrollingElement || document.documentElement;
+    for (var n = from, i = 0; n && i < 60; i++) {
+      if (n.nodeType === 1 && n !== se) out.push([n, n.scrollTop || 0]);
+      n = n.parentElement || (n.getRootNode && n.getRootNode() && n.getRootNode().host) || null;
+    }
+    if (se) out.push([se, se.scrollTop || 0]);
+    return out;
+  }
+  function restoreScroll(snap) {
+    if (!snap || !snap.length) return;
+    var put = function () { snap.forEach(function (x) { if (x[0].scrollTop !== x[1]) x[0].scrollTop = x[1]; }); };
+    put();
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(put);
+    setTimeout(put, 120);
+    setTimeout(put, 400);
+  }
+
+  // ── The field glides (phone) ──────────────────────────────────────────────────────────────────────────────
+  // Opening, the sheet's field moves from where the Home's field is up to its place at the top while the Home's title
+  // fades; closing, it goes back. The Home's field and title follow over custom properties on its card
+  // (casora_mobile_weather: --casora-search-field-v, --casora-search-title-o).
+  var GLIDE_IN = 300, GLIDE_OUT = 240;
+  function homeField() {
+    var f = state.from && state.from.isConnected && state.from.classList && state.from.classList.contains('casora-sfield') ? state.from : null;
+    var h = window._casoraSearchHead;
+    if (!f && h && h.isConnected && h.shadowRoot) f = h.shadowRoot.querySelector('.casora-sfield');
+    if (!f || !f.getBoundingClientRect) return null;
+    var r = f.getBoundingClientRect();
+    var vh = window.innerHeight || 0;
+    return r.height >= 30 && r.width >= 100 && r.bottom > 0 && (!vh || r.top < vh) ? r : null;
+  }
+  function headVars(open) {
+    var h = window._casoraSearchHead;
+    var st = h && h.isConnected && h.style && h.style.setProperty ? h.style : null;
+    if (!st) return;
+    st.setProperty('--casora-search-title-o', open ? '0' : '1');
+    st.setProperty('--casora-search-field-v', open ? 'hidden' : 'visible');
+  }
+  function still() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+  }
+  function easeEnter() {
+    var v = '';
+    try { v = getComputedStyle(ui.root).getPropertyValue('--casora-ease-enter').trim(); } catch (e) { v = ''; }
+    return /^(cubic-bezier\([^)]*\)|ease(-in|-out|-in-out)?|linear)$/.test(v) ? v : 'cubic-bezier(.2,.8,.3,1)';
+  }
+  function stopGlide() {
+    var g = state.glide;
+    state.glide = null;
+    if (!g) return;
+    clearTimeout(g.timer);
+    g.anims.forEach(function (a) { try { a.cancel(); } catch (e) { /* ignore */ } });
+  }
+  // from → the field's place (dir 1) or back (dir -1); done() when it is there.
+  function glide(src, dir, done) {
+    var f = ui.field;
+    if (!src || still() || typeof f.animate !== 'function') { if (done) done(); return false; }
+    var dst = f.getBoundingClientRect();
+    var dx = Math.round(src.left - dst.left), dy = Math.round(src.top - dst.top), grow = Math.round(src.width - dst.width);
+    var away = { transform: 'translate(' + dx + 'px,' + dy + 'px)', marginRight: (-grow) + 'px' };
+    var home = { transform: 'none', marginRight: '0px' };
+    var opt = { duration: dir > 0 ? GLIDE_IN : GLIDE_OUT, easing: easeEnter(), fill: dir > 0 ? 'none' : 'forwards' };
+    var anims = [];
+    try {
+      anims.push(f.animate(dir > 0 ? [away, home] : [home, away], opt));
+      var c0 = { opacity: 0, transform: 'translateX(12px)' }, c1 = { opacity: 1, transform: 'none' };
+      anims.push(ui.cancel.animate(dir > 0 ? [c0, c1] : [c1, c0], opt));
+    } catch (e) {
+      anims.forEach(function (a) { try { a.cancel(); } catch (x) { /* ignore */ } });
+      if (done) done();
+      return false;
+    }
+    var g = state.glide = { anims: anims, timer: 0 };
+    var end = function () {
+      if (state.glide !== g) return;
+      clearTimeout(g.timer);
+      if (done) done(); else stopGlide();
+    };
+    if (anims[0].finished && anims[0].finished.then) anims[0].finished.then(end, function () { /* cancelled */ });
+    // Without a finished event (hidden tab): at the latest a little after the end.
+    g.timer = setTimeout(end, opt.duration + 120);
+    return true;
+  }
+
   function dashUrl() { return (String(location.pathname || '').split('/').filter(Boolean)[0]) || ''; }
   function configNow() {
     var root = null;
@@ -863,6 +1079,8 @@
     var cfg = o.config || configNow();
     var hass = hassNow();
     if (!cfg || !hass) return false;
+    // Still gliding back from the last close: gone at once.
+    if (ui && ui.closing) finishClose(null);
     var u = ensureUi();
     try { state.idx = S.index(cfg, hass, hass.user || userOf(), { url: dashUrl() }); } catch (e) { state.idx = { rooms: [], devices: [], scenes: [] }; }
     state.from = o.from || document.activeElement;
@@ -870,18 +1088,30 @@
     u.input.value = '';
     u.root.classList.remove('typed', 'in');
     u.root.classList.toggle('desk', !!o.desk);
+    var phone = !o.desk;
+    state.snap = phone ? scrollSnap(state.from && state.from.nodeType === 1 ? state.from : window._casoraSearchHead) : null;
     if (window.casoraMenuGlass) {
       var pane = o.desk ? u.wrap : u.panel;
       window.casoraMenuGlass.apply(pane);
       if (window.casoraMenuGlass.frame) window.casoraMenuGlass.frame(pane);
       if (o.desk) { u.panel.style.background = 'transparent'; u.panel.style.boxShadow = 'none'; u.panel.style.backdropFilter = 'none'; u.panel.style.webkitBackdropFilter = 'none'; }
     }
+    var src = phone ? homeField() : null;
     if (!u.root.isConnected) { u.root.setAttribute('data-casora-window', ''); document.body.appendChild(u.root); }
+    scrimVars(phone);
     solidify(o.desk ? u.wrap : u.panel);
+    if (phone) solidify(u.field);
+    else { u.field.style.backgroundColor = ''; u.field.style.backdropFilter = ''; u.field.style.webkitBackdropFilter = ''; }
     render();
     fitViewport();
     // Focus in the same tap (WebKit only opens the keyboard then).
     try { u.input.focus({ preventScroll: true }); } catch (e) { u.input.focus(); }
+    if (phone) {
+      restoreScroll(state.snap);
+      headVars(true);
+      stopGlide();
+      glide(src, 1, null);
+    }
     requestAnimationFrame(function () { u.root.classList.add('in'); fitViewport(); });
     if (window.visualViewport) {
       // Opened again while open: the old pair goes first, close() only knows the last one.
@@ -898,9 +1128,22 @@
     state.timer = setInterval(tick, 500);
     return true;
   };
-  S.isOpen = function () { return !!(ui && ui.root.isConnected); };
+  // Closing (or gliding back) counts as closed.
+  S.isOpen = function () { return !!(ui && ui.root.isConnected && !ui.closing); };
+  // back: the element that gets the focus back (after the Home's field is visible again).
+  function finishClose(back) {
+    stopGlide();
+    if (!ui) return;
+    ui.closing = false;
+    ui.root.style.pointerEvents = '';
+    ui.root.remove();
+    ui.root.classList.remove('in');
+    if (!ui.root.classList.contains('desk')) headVars(false);
+    if (back && back.isConnected && back.focus) { try { back.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  }
+  // keepFocus: a result was chosen (its room or popup opens next) – the sheet goes at once, the focus stays.
   S.close = function (keepFocus) {
-    if (!ui || !ui.root.isConnected) return;
+    if (!ui || !ui.root.isConnected || ui.closing) return;
     clearInterval(state.timer);
     if (state.vvOff && window.visualViewport) {
       window.visualViewport.removeEventListener('resize', state.vvOff);
@@ -908,11 +1151,22 @@
     }
     state.vvOff = null;
     try { ui.input.blur(); } catch (e) { /* ignore */ }
-    ui.root.remove();
-    ui.root.classList.remove('in');
-    var back = state.from;
+    var phone = !ui.root.classList.contains('desk');
+    if (phone) restoreScroll(state.snap);
+    state.snap = null;
+    // Cancelled on the phone: the field glides back to the Home's field, the title comes back meanwhile.
+    var src = phone && !keepFocus ? homeField() : null;
+    var back = keepFocus ? null : state.from;
     state.from = null;
-    if (!keepFocus && back && back.isConnected && back.focus) { try { back.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    stopGlide();
+    if (src && !still() && typeof ui.field.animate === 'function') {
+      ui.closing = true;
+      ui.root.style.pointerEvents = 'none';
+      ui.root.classList.remove('in');
+      var h = window._casoraSearchHead;
+      if (h && h.isConnected && h.style && h.style.setProperty) h.style.setProperty('--casora-search-title-o', '1');
+      glide(src, -1, function () { finishClose(back); });
+    } else finishClose(back);
   };
 
   // ── Opening: the phone's field (casora_mobile_weather) and ⌘K / Ctrl+K ─────────────────────────────────────
@@ -1051,7 +1305,8 @@
   window.addEventListener('touchcancel', settle, { capture: true, passive: true });
   // Scrolled down past the field: hide it, the content stays where it is.
   window.addEventListener('scroll', function () {
-    if (!reveal || pull) return;
+    // Not while the sheet is up: iOS scrolls the page for the focused field, restoreScroll() puts it back.
+    if (!reveal || pull || (ui && ui.root.isConnected)) return;
     var head = headNow();
     if (!head) return;
     var top = topNow(head);

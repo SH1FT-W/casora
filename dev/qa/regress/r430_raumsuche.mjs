@@ -101,17 +101,17 @@ await shot('handy-treffer');
 const look = await page.evaluate(() => {
   const root = document.querySelector('.cs-root');
   const alpha = (el) => { const m = getComputedStyle(el).backgroundColor.match(/rgba?\(([^)]+)\)/); const p = m ? m[1].split(/[\s,/]+/).filter(Boolean).map(Number) : []; return p.length > 3 ? p[3] : (p.length ? 1 : 0); };
-  const strip = getComputedStyle(root.querySelector('.cs-bar'), '::before');
   return {
     subs: [...root.querySelectorAll('.cs-row[data-kind="device"] .cs-sub')].map((x) => x.textContent),
     panel: alpha(root.querySelector('.cs-panel')),
-    strip: strip.backgroundColor,
+    // Variant B (29.11.2026): no opaque strip behind the field any more; the field itself is opaque on the scrim.
+    field: alpha(root.querySelector('.cs-field')),
     cut: [...root.querySelectorAll('.cs-name')].filter((n) => n.scrollWidth > n.clientWidth + 1).map((n) => n.textContent),
   };
 });
 // Words as everywhere in Casora (wortliste): no HA words like „Ein“/„Leerlauf“, no raw English states.
 await check('Zustände in Casoras Worten (kein „Ein“, „Leerlauf“, Rohwert)', look.subs.every((t) => !/(^|· )(Ein|Leerlauf|ready|idle|on|off)$/.test(t)), look.subs);
-await check('Blatt und Kopfzeile der Suche deckend', look.panel === 1 && /^rgb\(/.test(look.strip), look);
+await check('Blatt und Suchfeld deckend', look.panel === 1 && look.field === 1, look);
 await check('Lange Namen umbrechen statt abgeschnitten', look.cut.length === 0, look.cut);
 
 // Room opens its page
@@ -170,7 +170,8 @@ if (scene) {
   const ran = await page.waitForFunction((o) => document.querySelector('home-assistant').hass.states[o.id].state !== o.t0, { id: scene.id, t0 }, { timeout: 8000 }).then(() => true, () => false);
   await check('Tipp startet die Szene', ran, { t0 });
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(300);
+  // The field glides back (240 ms) before the sheet is gone.
+  await page.waitForTimeout(600);
   await check('Esc schließt die Suche', !(await page.evaluate(() => !!document.querySelector('.cs-root'))));
 } else {
   await check('Szene im Dashboard', false, 'keine Szene');
@@ -179,7 +180,7 @@ if (scene) {
 // Cancel closes
 await openSheet();
 await page.evaluate(() => document.querySelector('.cs-cancel').click());
-await page.waitForTimeout(300);
+await page.waitForTimeout(600);
 await check('„Abbrechen“ schließt die Suche', !(await page.evaluate(() => !!document.querySelector('.cs-root'))));
 
 // ── Android (Chromium, Companion app's user agent): a finger tap opens the sheet and typing reaches the field (#102:
