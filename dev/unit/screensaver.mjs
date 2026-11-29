@@ -201,6 +201,8 @@ assert.deepEqual(J(S.rooms(pcfg, null, false, { url }).map((r) => r.url)), ['/p/
 assert.deepEqual(J(S.rooms(pcfg, null, true, { url }).map((r) => r.url)), ['/p/bad-night.jpg', '/p/flur.jpg', '/p/kueche.jpg'], 'dark: the night photo');
 assert.deepEqual(J(S.rooms(pcfg, null, false, { url, only: ['kueche', 'bad'] }).map((r) => r.name)), ['Bad', 'Küche'], 'only the picked ones');
 assert.equal(S.rooms(pcfg, null, false, { url, only: [] }).length, 3, 'none picked: all');
+// #258: the picked photo is no room photo any more (the room got another one): all, as the Studio says, not none.
+assert.equal(S.rooms(pcfg, null, false, { url, only: ['weg'] }).length, 3, 'picked photo gone: all');
 assert.deepEqual(J(S.vars(pcfg).casora_screensaver_photos), ['bad', 'kueche'], 'the pick is a dashboard setting');
 const cx = S.context({ hass: { states: {} }, config: pcfg, vars: S.vars(pcfg), photoUrl: url, kind: 'fotos', now: new Date(2026, 10, 11, 12, 0) });
 assert.deepEqual(J(cx.rooms.map((r) => r.name)), ['Bad', 'Küche'], 'the context passes resolver and pick on');

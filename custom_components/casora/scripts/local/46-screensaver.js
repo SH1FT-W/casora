@@ -283,6 +283,8 @@
       if (own && typeof window.casoraRoomName === 'function') { try { name = window.casoraRoomName(own, vars).text || name; } catch (e) { /* the name as stored */ } }
       out.push({ name: name, url: url, ref: String(vars.image) });
     });
+    // None of the picked photos is still a room photo (the room got another one): all, as the Studio then says.
+    if (only && !out.length) return S.rooms(cfg, hass, dark, Object.assign({}, o, { only: null }));
     return out;
   };
   // ── Data that has to be asked for (kept in the module, a repaint follows when it arrives) ────────────────
