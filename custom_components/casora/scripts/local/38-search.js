@@ -67,19 +67,34 @@
 
   // Every word of the query must be found, in the name or (weaker) in the room's name. alias: other names of the
   // item (the entity's own name when the tile is named otherwise, "Wetter" for the weather) – a hit there counts a
-  // little less than in the name and marks nothing in the name; the row shows that other name in a line of its own
-  // (alias, with its hit ranges in aliasHit) so one sees why it was found.
+  // little less than in the name. The row shows that other name in a line of its own (alias, its hit ranges in
+  // aliasHit) only when it tells something new: not when the words are already found in the name or the room (then
+  // those are marked), and not when the other name is only the name and the room ("HomePod Küche").
   S.match = function (name, query, room, alias) {
     var toks = Array.isArray(query) ? query : tokensOf(query);
     if (!toks.length) return null;
-    var best = matchOne(name, toks, room);
+    var base = matchOne(name, toks, room), best = base;
     [].concat(alias || []).forEach(function (a) {
       if (!a || a === name) return;
       var m = matchOne(a, toks, room);
-      if (m && (!best || m.score - 5 > best.score)) best = { score: m.score - 5, name: [], room: m.room, alias: a, aliasHit: m.name };
+      if (!m || (best && m.score - 5 <= best.score)) return;
+      if (base) best = { score: m.score - 5, name: base.name, room: base.room };
+      else if (wordsWithin(a, [name, room])) best = { score: m.score - 5, name: [], room: m.room };
+      else best = { score: m.score - 5, name: [], room: m.room, alias: a, aliasHit: m.name };
     });
     return best;
   };
+  // Every word of text is a word of one of the others (folded, umlauts either way).
+  function wordsWithin(text, others) {
+    var have = {};
+    others.forEach(function (o) {
+      if (!o) return;
+      [S.fold(o).s, S.fold(o, true).s].forEach(function (f) { f.split(/[^a-z0-9]+/).forEach(function (w) { if (w) have[w] = true; }); });
+    });
+    var words = S.fold(text).s.split(/[^a-z0-9]+/).filter(Boolean);
+    var words2 = S.fold(text, true).s.split(/[^a-z0-9]+/).filter(Boolean);
+    return words.length > 0 && words.every(function (w, i) { return have[w] || have[words2[i]]; });
+  }
   function matchOne(name, toks, room) {
     var variants = [S.fold(name), S.fold(name, true)];
     var rvariants = room ? [S.fold(room), S.fold(room, true)] : [];
@@ -171,8 +186,9 @@
   var TPL_TONE = { casora_plant: 'energy', casora_energy: 'energy', casora_smart_meter: 'energy', casora_solar_tip: 'energy',
     casora_battery: 'energy', casora_thermostat: 'heat', casora_weather_warning: 'alert', casora_camera: 'alert',
     casora_media: 'media', casora_updates: 'media', casora_network: 'media', casora_light: 'light' };
-  // icon: the tile's Casora symbol name (variables.icon, as casora_entity draws it) or an mdi: name of the card;
-  // null = the entity's own symbol (ha-state-icon).
+  // icon: the tile's Casora symbol name (variables.icon, as casora_entity draws it) or an mdi: name of the card.
+  // auto: no fixed symbol, the tile works it out from the state as the row does too ('cover': casoraCoverIconUrl,
+  // with the Studio's own icon_open / icon_closed in vars; 'media': S.mediaIcon). Neither: the entity's own symbol.
   S.tileLook = function (id, card, lib, hass) {
     var dom = String(id || '').split('.')[0];
     var icon = card ? plain(tplVar(card, 'icon', lib)) || '' : '';
@@ -183,7 +199,25 @@
     if (!plant && typeof window.casoraIsPlant === 'function') { try { plant = !!window.casoraIsPlant(hass, id); } catch (e) { plant = false; } }
     var tone = plant ? 'energy' : ICON_TONE[icon] || null;
     for (var i = 0; !tone && i < chain.length; i++) tone = TPL_TONE[chain[i]] || null;
-    return { icon: icon || null, tone: tone || TONE[dom] || 'general' };
+    var out = { icon: icon || null, tone: tone || TONE[dom] || 'general' };
+    if (!icon && dom === 'cover') {
+      out.auto = 'cover';
+      out.vars = { icon_open: card ? plain(tplVar(card, 'icon_open', lib)) || null : null, icon_closed: card ? plain(tplVar(card, 'icon_closed', lib)) || null : null };
+    } else if (!icon && dom === 'media_player') out.auto = 'media';
+    return out;
+  };
+  // A media player's symbol by its device, the same rule as casora_media's variables.icon.
+  S.mediaIcon = function (hass, id) {
+    var st = hass && hass.states && hass.states[id];
+    var a = (st && st.attributes) || {};
+    var reg = hass && hass.entities && hass.entities[id];
+    var dev = reg && reg.device_id && hass.devices ? hass.devices[reg.device_id] : null;
+    var s = [id, a.friendly_name, a.device_class, dev && dev.model, dev && dev.manufacturer, dev && dev.name].filter(Boolean).join(' ').toLowerCase();
+    if (/playstation|\bps[45]\b|_ps[45]\b/.test(s)) return 'ps5';
+    if (/apple[ _-]?tv|appletv/.test(s)) return 'apple_tv';
+    if (/homepod/.test(s)) return 'homepod';
+    if (a.device_class === 'tv' || /\btv\b|_tv\b|fernseh|television|qled|oled|bravia|webos|tizen/.test(s)) return 'tv';
+    return 'speaker';
   };  var isPhoneCfg = function (cfg) {
     var hit = false;
     (function walk(o, d) {
@@ -505,9 +539,11 @@
     + '.cs-scrim{position:absolute;inset:0;touch-action:none;overscroll-behavior:none;background:var(--cs-scrim, rgba(0,0,0,0.40));'
     + '-webkit-backdrop-filter:var(--cs-scrim-bd, blur(6px) saturate(1.35));backdrop-filter:var(--cs-scrim-bd, blur(6px) saturate(1.35));opacity:0;transition:opacity 240ms ease;}'
     + '.cs-root.in .cs-scrim{opacity:1;}'
-    + '.cs-wrap{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;gap:var(--casora-space-2, 8px);'
+    + '.cs-root.closing,.cs-root.closing *{pointer-events:none !important;}'
+    // The wrap's own area (margins beside and under field and results) belongs to the scrim: a tap there closes.
+    + '.cs-wrap{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;gap:var(--casora-space-2, 8px);pointer-events:none;'
     + 'padding:calc(env(safe-area-inset-top, 0px) + 8px) max(env(safe-area-inset-right, 0px), var(--casora-rail-left, 16px)) 8px max(env(safe-area-inset-left, 0px), var(--casora-rail-left, 16px));}'
-    + '.cs-bar{position:relative;isolation:isolate;display:flex;align-items:center;gap:var(--casora-space-3, 12px);}'
+    + '.cs-bar{position:relative;isolation:isolate;display:flex;align-items:center;gap:var(--casora-space-3, 12px);pointer-events:auto;}'
     + '.cs-field{flex:1;min-width:0;display:flex;align-items:center;gap:var(--casora-space-2, 8px);height:44px;padding:0 12px;border-radius:var(--casora-r-element, 18px);'
     + 'background:var(--casora-search-field, color-mix(in srgb, currentColor 9%, transparent));color:inherit;}'
     // Phone: the field looks like the Home's field it glides up from, opaque on the scrim (solidify()).
@@ -521,7 +557,7 @@
     + '.cs-root.typed .cs-clear{display:block;}'
     + '.cs-cancel{flex:none;min-height:44px;padding:0 4px;border:0;background:transparent;color:var(--casora-popup-ui-action, var(--primary-text-color, #fff));font:inherit;font-size:var(--casora-fs-row, 16px);font-weight:600;cursor:pointer;}'
     + '.cs-esc{display:none;flex:none;font-size:var(--casora-fs-label, 12px);opacity:.55;border:1px solid currentColor;border-radius:6px;padding:1px 6px;}'
-    + '.cs-panel{position:relative;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:var(--casora-menu-pad, 8px);'
+    + '.cs-panel{position:relative;pointer-events:auto;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:var(--casora-menu-pad, 8px);'
     + 'transform:translateY(-6px);opacity:0;transition:opacity 200ms var(--casora-ease-enter, ease),transform var(--casora-dur-enter, 260ms) var(--casora-ease-enter, ease);}'
     + '.cs-root.in .cs-panel{transform:none;opacity:1;}'
     + '.cs-panel[hidden]{display:none;}'
@@ -553,7 +589,7 @@
     + '.cs-empty{padding:16px 12px;opacity:.65;font-size:var(--casora-fs-value, 14px);}'
     + '.cs-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}'
     // Desktop: a dialog in the middle, the field inside the window.
-    + '.cs-root.desk .cs-wrap{left:50%;top:12vh;right:auto;width:min(640px, calc(100vw - 32px));transform:translateX(-50%);padding:0;gap:0;'
+    + '.cs-root.desk .cs-wrap{pointer-events:auto;left:50%;top:12vh;right:auto;width:min(640px, calc(100vw - 32px));transform:translateX(-50%);padding:0;gap:0;'
     + 'border-radius:var(--casora-menu-radius, 34px);overflow:hidden;}'
     + '.cs-root.desk .cs-bar{padding:var(--casora-menu-pad, 8px) var(--casora-menu-pad, 8px) 0;}'
     + '.cs-root.desk .cs-scrim{background:var(--casora-search-scrim-desk, rgba(0,0,0,.28));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:opacity 200ms ease;}'
@@ -580,18 +616,48 @@
     return f;
   }
   // A Casora symbol as a mask in the tone (rooms' and tiles' own SVGs); inline when casora-icons.js has it.
-  function maskIcon(box, url) {
+  // fail: called when the file cannot be loaded (a symbol name the tile names but Casora does not have).
+  function maskIcon(box, url, fail) {
     var i = el('i');
     var u = String(url).replace(/['"()\\\s]/g, '');
     var name = (u.match(/^\/casora_assets\/icons\/([^/?]+)\.svg/) || [])[1];
     var inl = name && window.CASORA_ICONS && window.CASORA_ICONS[name];
     i.style.setProperty('--cs-svg', 'url("' + String(inl || url).replace(/"/g, '%22') + '")');
     box.appendChild(i);
+    if (fail && !inl && !/^data:/.test(u) && typeof Image === 'function') {
+      try {
+        var probe = new Image();
+        probe.onerror = function () { if (i.parentNode === box) { box.removeChild(i); fail(); } };
+        probe.src = u;
+      } catch (e) { /* the mask stays */ }
+    }
     return box;
   }
   // Off as in the popup lists: the symbol on the neutral off-square, not in the tone.
   var isOff = function (st) { return !st || st.state === 'off' || st.state === 'unavailable' || st.state === 'unknown'; };
-  // Symbol and tone as the tile shows them (S.tileLook); the entity's own symbol only for a device without a tile.
+  // The entity's own symbol: its icon from the registry or attributes, Casora's symbol for the domain
+  // (casoraEntityIcon), HA's state icon for measurements (device class) – never HA's bookmark placeholder.
+  function ownIcon(box, it, st, hass) {
+    box.removeAttribute('data-icon');
+    var dom = it.id.split('.')[0];
+    var reg = hass && hass.entities && hass.entities[it.id];
+    var mdi = (reg && reg.icon) || (st && st.attributes && st.attributes.icon) || '';
+    if (!mdi && dom !== 'sensor' && dom !== 'binary_sensor' && typeof window.casoraEntityIcon === 'function') {
+      try { mdi = window.casoraEntityIcon(hass, hass && hass.states, it.id) || ''; } catch (e) { mdi = ''; }
+      if (mdi === 'mdi:bookmark') mdi = '';
+    }
+    if (!mdi && st && customElements.get('ha-state-icon')) {
+      var si = document.createElement('ha-state-icon');
+      si.hass = hass; si.stateObj = st;
+      box.appendChild(si);
+      return box;
+    }
+    var hi = document.createElement('ha-icon');
+    hi.setAttribute('icon', mdi || 'mdi:devices');
+    box.appendChild(hi);
+    return box;
+  }
+  // Symbol and tone as the tile shows them (S.tileLook); the entity's own symbol only for a device without one.
   function iconFor(it, hass) {
     var box = el('span', 'cs-ic');
     var st = hass && hass.states && hass.states[it.id];
@@ -601,25 +667,41 @@
     box.style.setProperty('--cs-tone', 'var(--casora-tone-' + tone + ', var(--casora-color-teal, #4E9E95))');
     if (it.kind === 'device' && isOff(st)) box.classList.add('off');
     if (it.kind === 'room' && it.icon && String(it.icon).charAt(0) === '/') return maskIcon(box, it.icon);
-    if (look && look.icon && !/^mdi:/.test(look.icon)) {
-      box.setAttribute('data-icon', look.icon);
-      return maskIcon(box, window.casoraIconUrl ? window.casoraIconUrl(look.icon) : '/casora_assets/icons/' + look.icon + '.svg');
+    if (it.kind === 'device') {
+      var url = function (n) { return window.casoraIconUrl ? window.casoraIconUrl(n) : '/casora_assets/icons/' + n + '.svg'; };
+      var own = function () { ownIcon(box, it, st, hass); };
+      if (look.icon && !/^mdi:/.test(look.icon)) {
+        box.setAttribute('data-icon', look.icon);
+        return maskIcon(box, url(look.icon), own);
+      }
+      if (look.icon) {
+        box.setAttribute('data-icon', look.icon);
+        var mi = document.createElement('ha-icon');
+        mi.setAttribute('icon', look.icon);
+        box.appendChild(mi);
+        return box;
+      }
+      // Symbols the tile works out from the state (HA's state icon showed its bookmark placeholder for them).
+      if (look.auto === 'cover' && st && typeof window.casoraCoverIconUrl === 'function' && typeof window.casoraCoverKind === 'function') {
+        var cu = '';
+        try { cu = window.casoraCoverIconUrl(st, look.vars || {}); } catch (e) { cu = ''; }
+        if (cu) { box.setAttribute('data-icon', 'cover'); return maskIcon(box, cu, own); }
+      }
+      if (look.auto === 'media') {
+        var mn = S.mediaIcon(hass, it.id);
+        box.setAttribute('data-icon', mn);
+        return maskIcon(box, url(mn), own);
+      }
+      return ownIcon(box, it, st, hass);
     }
-    if (look && look.icon) {
-      box.setAttribute('data-icon', look.icon);
-      var mi = document.createElement('ha-icon');
-      mi.setAttribute('icon', look.icon);
-      box.appendChild(mi);
-      return box;
-    }
-    if (it.kind !== 'room' && st && customElements.get('ha-state-icon')) {
+    if (it.kind === 'scene' && st && customElements.get('ha-state-icon')) {
       var si = document.createElement('ha-state-icon');
       si.hass = hass; si.stateObj = st;
       box.appendChild(si);
       return box;
     }
     var hi = document.createElement('ha-icon');
-    hi.setAttribute('icon', it.kind === 'room' ? (it.icon && /^mdi:/.test(it.icon) ? it.icon : 'mdi:home-variant') : it.kind === 'scene' ? ((st && st.attributes && st.attributes.icon) || 'mdi:palette-outline') : 'mdi:devices');
+    hi.setAttribute('icon', it.kind === 'room' ? (it.icon && /^mdi:/.test(it.icon) ? it.icon : 'mdi:home-variant') : (st && st.attributes && st.attributes.icon) || 'mdi:palette-outline');
     box.appendChild(hi);
     return box;
   }
@@ -1135,7 +1217,7 @@
     stopGlide();
     if (!ui) return;
     ui.closing = false;
-    ui.root.style.pointerEvents = '';
+    ui.root.classList.remove('closing');
     ui.root.remove();
     ui.root.classList.remove('in');
     if (!ui.root.classList.contains('desk')) headVars(false);
@@ -1161,7 +1243,7 @@
     stopGlide();
     if (src && !still() && typeof ui.field.animate === 'function') {
       ui.closing = true;
-      ui.root.style.pointerEvents = 'none';
+      ui.root.classList.add('closing');
       ui.root.classList.remove('in');
       var h = window._casoraSearchHead;
       if (h && h.isConnected && h.style && h.style.setProperty) h.style.setProperty('--casora-search-title-o', '1');

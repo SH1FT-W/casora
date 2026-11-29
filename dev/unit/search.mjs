@@ -65,6 +65,15 @@ assert.equal(viaAlias.alias, 'WZ Rollo');
 deq(viaAlias.name, [], 'nothing marked in the name');
 deq(viaAlias.aliasHit, [[0, 2]], 'the hit in the other name');
 assert.equal(S.match('Rollo', 'roll', null, ['WZ Rollo']).alias, undefined, 'found by its name: no other name shown');
+// The other name only when it tells something new (probe 29.11.: „Beleuchtung / Küche · An / Küche“).
+const byRoom = S.match('Beleuchtung', 'kuche', 'Küche', ['Küche']);
+assert.equal(byRoom.alias, undefined, 'the words are in the room: no second line');
+deq(byRoom.room, [[0, 5]], 'the room is marked instead');
+assert.ok(byRoom.score > S.match('Beleuchtung', 'kuche', 'Küche').score, 'ranked by the better name still');
+assert.equal(S.match('HomePod', 'kuche', 'Küche', ['HomePod Küche']).alias, undefined, 'name and room: no second line');
+assert.equal(S.match('HomePod', 'homepod kuche', null, ['HomePod Küche']).alias, 'HomePod Küche', 'without a room it tells something');
+assert.equal(S.match('Lautsprecher', 'kuche', null, ['Lautsprecher Küche'], ).alias, 'Lautsprecher Küche');
+assert.equal(S.match('Box', 'kueche', 'Küche', ['Box Kueche']).alias, undefined, 'umlauts either way');
 
 // ── Index: phone dashboard ───────────────────────────────────────────────
 const KID = 'u-kind', ME = 'u-admin';
@@ -214,6 +223,7 @@ const lib = {
   casora_switch: { template: ['casora_entity'], variables: { icon: 'power_on' } },
   casora_media: { template: ['casora_entity'], variables: { icon: '[[[ return "tv"; ]]]' } },
   casora_thermostat: { template: ['casora_entity'] },
+  casora_cover: { template: ['casora_entity'] },
   casora_free: { template: ['casora_entity'], variables: { icon: 'default' } },
 };
 const look = (id, card) => JSON.parse(JSON.stringify(S.tileLook(id, card, lib, hass)));
@@ -223,7 +233,15 @@ deq(look('sensor.qa_strom', tile('casora_energy', 'sensor.qa_strom')), { icon: '
 deq(look('light.qa_a', tile('casora_light', 'light.qa_a')), { icon: 'light', tone: 'light' }, 'a light: yellow');
 deq(look('light.qa_a', tile('casora_light', 'light.qa_a', { variables: { icon: 'ceiling-lamp' } })), { icon: 'ceiling-lamp', tone: 'light' }, 'the card\'s own symbol first');
 deq(look('switch.qa_a', tile('casora_switch', 'switch.qa_a')), { icon: 'power_on', tone: 'general' });
-deq(look('media_player.qa_tv', tile('casora_media', 'media_player.qa_tv')), { icon: null, tone: 'media' }, 'a symbol worked out at runtime: the entity\'s own');
+deq(look('media_player.qa_tv', tile('casora_media', 'media_player.qa_tv')), { icon: null, tone: 'media', auto: 'media' }, 'a symbol worked out at runtime: by the device, as the tile');
+deq(look('cover.qa_jalousie', tile('casora_cover', 'cover.qa_jalousie', { variables: { icon_open: 'garage-open' } })),
+  { icon: null, tone: 'general', auto: 'cover', vars: { icon_open: 'garage-open', icon_closed: null } }, 'a cover: by its state, as the tile (not HA\'s bookmark)');
+deq(look('media_player.qa_box', null), { icon: null, tone: 'media', auto: 'media' }, 'a room badge\'s player too');
+// The media symbol by the device, the rule of casora_media.
+const mh = (id, name, extra = {}) => S.mediaIcon({ states: { [id]: { entity_id: id, state: 'idle', attributes: { friendly_name: name, ...extra } } }, entities: {}, devices: {} }, id);
+assert.equal(mh('media_player.qa_kueche', 'HomePod Küche'), 'homepod');
+assert.equal(mh('media_player.qa_wz', 'Wohnzimmer', { device_class: 'tv' }), 'tv');
+assert.equal(mh('media_player.qa_box', 'Testlautsprecher'), 'speaker', 'else a speaker');
 deq(look('climate.qa_bad', tile('casora_thermostat', 'climate.qa_bad')), { icon: null, tone: 'heat' }, 'no symbol: the entity\'s own, heat orange');
 deq(look('switch.qa_b', tile('casora_free', 'switch.qa_b')), { icon: null, tone: 'general' }, '"default" is no symbol of its own');
 deq(look('climate.qa_bad', null), { icon: null, tone: 'heat' }, 'a room badge\'s device (no tile): by its domain');

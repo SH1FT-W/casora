@@ -7,7 +7,10 @@
 // the scrim covers the whole screen (a point beside and below the results hits the scrim, never a tile), the field's
 // top near the top (no empty area above it), the results start at most 16 px under the field, the heading is not
 // upper case (13/600), plant and energy rows show the tile's symbol (not HA's mdi:eye) in green, "Abbrechen" closes
-// and the Home's field is visible again. qa-arbeit has no plant or energy tile on the phone: the test hands the
+// and the Home's field is visible again. Probe 29.11.: the phone's nav bar and the Home's weather lie under the
+// scrim (elementsFromPoint: the scrim before the page), the wrap's margins close like the scrim; a second line with
+// another name only when it tells something new (not „Küche“ under „Küche · An“); players and covers show the
+// tile's symbol, not HA's bookmark placeholder. qa-arbeit has no plant or energy tile on the phone: the test hands the
 // search a copy of the config with one of each (nothing is saved).
 import { open, usePage, casoraDashboard, dashboard, check, need, shot, finish } from './lib.mjs';
 
@@ -71,6 +74,44 @@ await check('Ergebnisse direkt unter dem Feld (≤ 16 px)', g.panel.top - g.fiel
 await check('Neben und unter den Ergebnissen liegt die Abdunkelung, keine Kachel', /cs-scrim/.test(g.beside) && /cs-scrim/.test(g.below) && /cs-scrim/.test(g.corner), g);
 await check('Gruppenüberschrift in Satzschreibung 13/600', g.sec && g.sec.tt !== 'uppercase' && g.sec.fs === '13px' && Number(g.sec.fw) === 600, g.sec);
 await shot('handy-b-treffer');
+
+// The page's chrome (nav bar at the bottom, weather at the top) lies under the scrim, also where field and
+// "Abbrechen" are drawn over it.
+const under = await page.evaluate(() => {
+  const scrim = document.querySelector('.cs-root .cs-scrim');
+  const out = {};
+  const nav = document.querySelector('.hmn-bar');
+  const title = window.__pierce('button-card').find((b) => [].concat(b._config?.template || []).includes('casora_mobile_weather'));
+  const weather = title && title.shadowRoot && title.shadowRoot.querySelector('#weather');
+  [['nav', nav], ['weather', weather]].forEach(([k, el]) => {
+    const r = el && el.getBoundingClientRect();
+    if (!r || !r.width || !r.height) { out[k] = null; return; }
+    const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
+    const list = document.elementsFromPoint(x, y);
+    const si = list.indexOf(scrim), pi = list.findIndex((e) => e.localName === 'home-assistant' || e === el || e.classList?.contains('hmn-bar'));
+    out[k] = { x, y, scrim: si, page: pi, top: list[0] && (list[0].className || list[0].localName) };
+  });
+  return out;
+});
+await check('Navigationsleiste unter der Abdunkelung', !under.nav || (under.nav.scrim >= 0 && (under.nav.page < 0 || under.nav.scrim < under.nav.page)), under.nav);
+await check('Wetter von Home unter der Abdunkelung', !under.weather || (under.weather.scrim >= 0 && (under.weather.page < 0 || under.weather.scrim < under.weather.page)), under.weather);
+
+// Players and covers: the tile's symbol (a mask with data-icon), not HA's state icon (its bookmark placeholder).
+const own = await page.evaluate(() => [...document.querySelectorAll('.cs-row[data-kind="device"]')]
+  .filter((r) => /^(media_player|cover)\./.test(r.dataset.id))
+  .map((r) => { const ic = r.querySelector('.cs-ic'); return { id: r.dataset.id, icon: ic.dataset.icon || null, mask: !!ic.querySelector('i'), stateIcon: !!ic.querySelector('ha-state-icon') }; }));
+await check('Player und Jalousien mit dem Symbol der Kachel (kein Lesezeichen)', own.every((x) => x.icon && x.mask && !x.stateIcon), own);
+// A second line with another name only when it adds a word not shown in name and first line.
+const repeats = await page.evaluate(() => {
+  const S = window._casoraSearch, words = (t) => S.fold(t || '').s.split(/[^a-z0-9]+/).filter(Boolean);
+  return [...document.querySelectorAll('.cs-row')].map((r) => {
+    const al = r.querySelector('.cs-alias');
+    if (!al) return null;
+    const seen = new Set([...words(r.querySelector('.cs-name')?.textContent), ...words(r.querySelector('.cs-sub:not(.cs-alias)')?.textContent)]);
+    return words(al.textContent).every((w) => seen.has(w)) ? { id: r.dataset.id, name: r.querySelector('.cs-name')?.textContent, alias: al.textContent } : null;
+  }).filter(Boolean);
+});
+await check('Keine zweite Zeile, die nur Name und Raum wiederholt', repeats.length === 0, repeats);
 
 // When the results do not fit, the last visible row is cut about in half (scroll hint).
 const cut = await page.evaluate(() => {
