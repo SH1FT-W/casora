@@ -16,8 +16,6 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
 ### Geändert
 - **Badge-Symbole (#267):** Im Design Casora ist das Symbol im farbigen Kreis eines Badges immer weiß, eine Kopfzeilen-Reihe mischt also keine weißen und dunklen Symbole mehr. Danke an @srsly88.
-
-### Für Mitwirkende
 - **Weniger Merge-Konflikte (#263, #265):** Die gebauten Vorlagen und Studio-Texte stehen mit einem Eintrag pro Zeile statt in einer langen Zeile, Zweige mit Änderungen an verschiedenen Einträgen lassen sich so sauber zusammenführen. Danke an @ejetzass.
 
 ## 26.11.35 – 29.11.2026

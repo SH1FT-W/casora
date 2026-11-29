@@ -16,8 +16,6 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
 ### Changed
 - **Badge symbols (#267):** in the Casora design the symbol in a badge's coloured circle is always white, so a header row no longer mixes white and dark symbols. Thanks to @srsly88.
-
-### For contributors
 - **Fewer merge conflicts (#263, #265):** the built templates and Studio texts are written with one entry per line instead of one long line, so branches that change different entries merge cleanly. Thanks to @ejetzass.
 
 ## 26.11.35 – 29.11.2026
