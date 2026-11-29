@@ -22,6 +22,7 @@ overlay = json.load(open(SRC, encoding="utf-8"))
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from template_checks import fixed_ids  # noqa: E402
+import json_lines  # noqa: E402
 from phone_room_badges import derive as derive_phone_room  # noqa: E402
 
 # Raumseite am Handy = Raum-Kopf am Desktop: casora_mobile_sensor_chips folgt casora_room
@@ -97,7 +98,7 @@ changed = [k for k in overlay if k in tpl and tpl[k] != overlay[k]]
 tpl.update(schlank_vorlage(_ohne_icon_doppel(overlay)))
 tmp = OUT + ".tmp"
 with open(tmp, "w", encoding="utf-8") as fh:
-    json.dump(bundle, fh, ensure_ascii=False, separators=(",", ":"))
+    fh.write(json_lines.dumps(bundle))  # one template per line (#263)
 os.replace(tmp, OUT)
 print(f"{len(tpl)} Vorlagen: {len(added)} neu, {len(changed)} ersetzt")
 

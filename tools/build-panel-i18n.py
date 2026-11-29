@@ -10,6 +10,10 @@ lassen sich weiter übernehmen. Ergebnis: panel/casora-panel-i18n.js.
 """
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import json_lines  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "custom_components/casora/translations/panel")
@@ -45,7 +49,7 @@ for name in os.listdir(OUT_LANG):
     if name.endswith(".json") and name[:-5] not in avail:
         os.remove(os.path.join(OUT_LANG, name))
 for k in avail:
-    text = json.dumps(tables[k], ensure_ascii=False, separators=(",", ":"))
+    text = json_lines.dumps(tables[k])  # one entry per line (#265)
     path = os.path.join(OUT_LANG, k + ".json")
     try:
         # Unchanged files keep their time stamp (part of the Studio's ?v=).
