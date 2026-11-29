@@ -1754,10 +1754,7 @@
           + ".cs-saver-tx{flex:1;min-width:0;display:flex;flex-direction:column;}"
           + ".cs-saver-tx b{font-size:var(--t-callout, 15px);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}"
           + ".cs-saver-tx span{font-size:var(--t-foot, 13px);color:var(--ink-3, rgba(127,127,127,.8));}"
-          + ".cs-saver-camera-kind{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}"
-          + ".cs-saver-camera-kind>.cs-saver-row{flex:1 1 140px;width:auto;}"
-          + ".cs-saver-camera-kind>.cs-saver-camera-picker{flex:1 0 100%;min-width:0;}"
-          + ".cs-saver-camera-kind .cs-saver-list{background:none;padding:0;}";
+          + "";
         root.appendChild(st);
       }
       const rooms0 = () => (this._state && this._state.compact && this._state.compact.rooms) || [];
@@ -1816,14 +1813,7 @@
               if (next) next.focus({ preventScroll: true });
             }
           };
-          if (key === "casora_screensaver_mix" && it.id === "kameras" && on && typeof SV.cameraChoices === "function") {
-            const group = el("div", "cs-saver-camera-kind");
-            group.appendChild(r);
-            cameraPicker(group);
-            list.appendChild(group);
-          } else {
-            list.appendChild(r);
-          }
+          list.appendChild(r);
         };
         if (autoRow) row(autoRow, !cur.length, () => { if (cur.length) setVar(key, []); });
         items.forEach((it) => {
@@ -1846,6 +1836,9 @@
           pickList("casora_screensaver_mix", SV.KINDS.map((k) => ({ id: k.id, label: k.label, icon: k.icon, tone: k.tone, sub: k.needs })), "Take turns",
             "All of them take turns, five minutes each. Tap one to leave it out. One with nothing to show right now is skipped.",
             "Only the ones picked here take turns, five minutes each. One with nothing to show right now is skipped.", "");
+          // Cameras in rotation: their row under the list like calendars and photos, on the block's edge (r545).
+          if (typeof SV.cameraChoices === "function" && typeof SV.vars === "function" && typeof SV.selected === "function"
+            && SV.selected(SV.vars(draft())).includes("kameras")) cameraPicker(lists);
         } else if (show === "kameras" && typeof SV.cameraChoices === "function") {
           cameraPicker(lists);
         }

@@ -99,7 +99,10 @@ for (const [name, variables] of [
     assert.equal(fold(root).parentElement, lists, 'single-mode row is below the mode choices');
     assert.ok(lists.parentElement.children.indexOf(chips) < lists.parentElement.children.indexOf(lists));
   } else {
-    assert.equal(fold(root).parentElement, rotationRow(root).parentElement, 'rotation row is beside Cameras');
+    // Under the rotation list like calendars and photos, on the block's edge (r545), not inside the list's plate.
+    const lists = nodes(root).find((node) => node.className === 'cs-saver-lists');
+    assert.equal(fold(root).parentElement, lists, 'rotation row sits in the lists, not in the rotation plate');
+    assert.ok(rotationRow(root) && !nodes(fold(root)).includes(rotationRow(root)));
     assert.equal(nodes(fold(root)).filter((node) => node.className === 'fhead').length, 0,
       'the row word is the heading of the picker');
   }
