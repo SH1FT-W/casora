@@ -11,6 +11,9 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 - **Kalenderfilter (#198):** Im Studio lassen sich Wörter eintragen; Termine mit diesen Wörtern im Titel erscheinen nicht mehr auf der Agenda-Kachel, in der Begrüßung und auf den Bildschirmschonern. Das Kalender-Popup zeigt weiter alle Termine. Danke an @ejetzass.
 - **Bildschirmschoner-Auswahl im Wechsel (#258):** Kameras, Kalender und Fotos der Bildschirmschoner lassen sich auch im Wechsel auswählen, jeweils hinter einer Zeile, die die aktuelle Wahl zeigt. Danke an @ejetzass.
 
+### Behoben
+- **Raumleiste neben „Läuft gerade“ (#268):** Mit Maus lief die Raumleiste während einer Wiedergabe ein Stück unter den runden Wiedergabe-Knopf. Jetzt endet sie mit Abstand davor. Danke an @srsly88.
+
 ### Für Mitwirkende
 - **Weniger Merge-Konflikte (#263, #265):** Die gebauten Vorlagen und Studio-Texte stehen mit einem Eintrag pro Zeile statt in einer langen Zeile, Zweige mit Änderungen an verschiedenen Einträgen lassen sich so sauber zusammenführen. Danke an @ejetzass.
 

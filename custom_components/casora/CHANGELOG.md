@@ -11,6 +11,9 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 - **Calendar filter (#198):** in the Studio you can enter words; events whose title contains them no longer show on the Agenda tile, in the greeting and on the screensavers. The calendar popup keeps every event. Thanks to @ejetzass.
 - **Screensaver choices in rotation (#258):** cameras, calendars and photos of the screensavers can be chosen in rotation too, each behind a row that shows the current choice. Thanks to @ejetzass.
 
+### Fixed
+- **Room bar beside Now Playing (#268):** with a mouse the room bar ran slightly under the round Now Playing button while something played. It now ends with a gap before it. Thanks to @srsly88.
+
 ### For contributors
 - **Fewer merge conflicts (#263, #265):** the built templates and Studio texts are written with one entry per line instead of one long line, so branches that change different entries merge cleanly. Thanks to @ejetzass.
 
