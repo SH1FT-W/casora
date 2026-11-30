@@ -3318,8 +3318,7 @@ window.casoraMenuGlass = {
     function cornerWidth(variables, entityState, states, eid) {
       // Laufender Zeitschalter belegt die Ecke wie der Fortschrittsring (casora-timer).
       if (states && eid && window.casoraTimerActive && window.casoraTimerActive(eid, states)) return 'var(--casora-progress-size-mq)';
-      // A player that switches off keeps its switch in the corner (#239, casora_media power_corner).
-      if (variables.show_progress && !variables.power_corner) {
+      if (variables.show_progress) {
         var active = variables.progress_active_states || [];
         var st = String(entityState || '').toLowerCase();
         if (active.indexOf(st) !== -1) return 'var(--casora-progress-size-mq)';

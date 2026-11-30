@@ -4388,7 +4388,7 @@
           "--casora-progress-pct": "[[[\n  if (!variables.show_progress) return 0;\n\n  let v = variables.progress_value;\n\n  if (v === null || v === undefined) {\n    const target = variables.progress_entity || entity?.entity_id;\n    const st = states[target];\n\n    if (!st) return 0;\n\n    const rawState = st.state;\n    const attrs = st.attributes || {};\n\n    const stateNum = parseFloat(rawState);\n    if (Number.isFinite(stateNum)) {\n      v = stateNum;\n    }\n\n    else if (Number.isFinite(Number(attrs.percentage))) {\n      v = Number(attrs.percentage);\n    } else if (Number.isFinite(Number(attrs.progress))) {\n      v = Number(attrs.progress);\n    }\n\n    else if (\n      Number.isFinite(Number(attrs.media_position)) &&\n      Number.isFinite(Number(attrs.media_duration)) &&\n      Number(attrs.media_duration) > 0\n    ) {\n      const position = Number(attrs.media_position);\n      const duration = Number(attrs.media_duration);\n      const stateNow = (st.state || '').toLowerCase();\n\n      let effectivePosition = position;\n\n      if (\n        stateNow === 'playing' &&\n        attrs.media_position_updated_at\n      ) {\n        const updatedAt = new Date(attrs.media_position_updated_at).getTime();\n        if (Number.isFinite(updatedAt)) {\n          const elapsed = Math.max(0, (Date.now() - updatedAt) / 1000);\n          effectivePosition += elapsed;\n        }\n      }\n\n      effectivePosition = Math.max(0, Math.min(duration, effectivePosition));\n      v = (effectivePosition / duration) * 100;\n    }\n\n    else {\n      v = 0;\n    }\n  }\n\n  const n = Number(v);\n  return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0;\n]]]\n"
         },
         {
-          "--casora-progress-display": "[[[\n  if (!variables.show_progress) return 'none';\n  /* A player that switches off keeps its switch in the corner (#239, casora_media power_corner). */\n  if (variables.power_corner) return 'none';\n  /* Läuft ein Zeitschalter, zeigt die Ecke dessen Ring (Bedienung bleibt am Symbol). */\n  if (states['sensor.casora_timers'] && window.casoraTimerActive?.(entity?.entity_id, states)) return 'none';\n  const activeStates = variables.progress_active_states || [];\n  const s = (entity?.state || '').toLowerCase();\n  return activeStates.includes(s) ? 'var(--casora-tile-extras, block)' : 'none';\n]]]\n"
+          "--casora-progress-display": "[[[\n  if (!variables.show_progress) return 'none';\n  /* Läuft ein Zeitschalter, zeigt die Ecke dessen Ring (Bedienung bleibt am Symbol). */\n  if (states['sensor.casora_timers'] && window.casoraTimerActive?.(entity?.entity_id, states)) return 'none';\n  const activeStates = variables.progress_active_states || [];\n  const s = (entity?.state || '').toLowerCase();\n  return activeStates.includes(s) ? 'var(--casora-tile-extras, block)' : 'none';\n]]]\n"
         },
         {
           "--casora-timer-display": "[[[\n  if (!states['sensor.casora_timers']) return 'none';\n  return window.casoraTimerActive?.(entity?.entity_id, states) ? 'var(--casora-tile-extras, block)' : 'none';\n]]]\n"
@@ -4473,7 +4473,7 @@
             "line-height": 0
           },
           {
-            "display": "[[[\n  if (!variables.show_toggle) return 'none';\n  if (states['sensor.casora_timers'] && window.casoraTimerActive?.(entity?.entity_id, states)) return 'none';\n  const target = variables.toggle_entity || entity?.entity_id || '';\n  const tState = (states[target]?.state || entity?.state || '').toLowerCase();\n  if (tState === 'unavailable' || tState === 'unknown') return 'none';\n  if (target.startsWith('media_player.')) {\n    const feats = states[target]?.attributes?.supported_features;\n    if (typeof feats === 'number' && !(feats & 384)) return 'none';\n  }\n  if (variables.show_progress && !variables.power_corner) {\n    const activeStates = variables.progress_active_states || [];\n    const s = (entity?.state || '').toLowerCase();\n    if (activeStates.includes(s)) return 'none';\n  }\n  return 'var(--casora-tile-extras, block)';\n]]]\n"
+            "display": "[[[\n  if (!variables.show_toggle) return 'none';\n  if (states['sensor.casora_timers'] && window.casoraTimerActive?.(entity?.entity_id, states)) return 'none';\n  const target = variables.toggle_entity || entity?.entity_id || '';\n  const tState = (states[target]?.state || entity?.state || '').toLowerCase();\n  if (tState === 'unavailable' || tState === 'unknown') return 'none';\n  if (target.startsWith('media_player.')) {\n    const feats = states[target]?.attributes?.supported_features;\n    if (typeof feats === 'number' && !(feats & 384)) return 'none';\n  }\n  if (variables.show_progress) {\n    const activeStates = variables.progress_active_states || [];\n    const s = (entity?.state || '').toLowerCase();\n    if (activeStates.includes(s)) return 'none';\n  }\n  return 'var(--casora-tile-extras, block)';\n]]]\n"
           }
         ],
         "timer": [
@@ -4687,8 +4687,7 @@
       "toggle_entity": null,
       "toggle_service": null,
       "toggle_service_data": null,
-      "show_offline": true,
-      "power_corner": false
+      "show_offline": true
     },
     "name": "[[[\n  const esc = window.casoraEsc || ((t) => String(t ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c])));\n  /* Wie button-cards eigener Standard (Anzeigename, sonst Objekt-ID). Ohne Entität: Ersatzname der\n     Vorlage (variables.casora_default_name), nur wenn das Design --casora-tile-fallback-name: 1 setzt\n     (Weich, Fix-Runde 1 A-15) – sonst wie bisher ohne Namen. */\n  if (entity) {\n    const a = entity.attributes || {};\n    return esc(a.friendly_name ? a.friendly_name : entity.entity_id.substr(entity.entity_id.indexOf('.') + 1));\n  }\n  let on = false;\n  try { on = (window.casoraRootVar || ((n) => getComputedStyle(document.documentElement).getPropertyValue(n)))('--casora-tile-fallback-name').trim() === '1'; } catch (e) {}\n  return on ? esc(variables.casora_default_name || '') : '';\n]]]\n"
   },
@@ -5862,8 +5861,7 @@
       "icon_never_masked": "[[[\n  /* The PS logo as its picture only while it plays (dark circle); off it is masked in the off ink like Apple TV and TV –\n     the white ps5_off picture was nearly invisible on the light sand circle (test round 26.11.2026 d02-03). The same\n     check as is_active, which is evaluated after this variable. */\n  if (variables.icon !== 'ps5') return false;\n  const s = String(entity?.state || '').toLowerCase();\n  const extra = Array.isArray(variables.active_states) ? variables.active_states.map((v) => String(v).toLowerCase()) : [];\n  return s === 'playing' || extra.includes(s);\n]]]\n",
       "is_active": "[[[\n  const s = String(entity?.state || '').toLowerCase();\n  if (s === 'playing') return true;\n  const extra = Array.isArray(variables.active_states) ? variables.active_states.map(v => String(v).toLowerCase()) : [];\n  return extra.includes(s);\n]]]\n",
       "mobile_filter_category": "media",
-      "casora_default_name": "Medien",
-      "power_corner": "[[[\n  /* #239: with its switch on and TURN_OFF (256), a player keeps the switch in the corner while it plays; the ring\n     (pause) took it and nothing on the tile turned the player off. Play/pause stays on the icon. */\n  return !!variables.show_toggle && (Number(entity?.attributes?.supported_features || 0) & 256) === 256;\n]]]\n"
+      "casora_default_name": "Medien"
     }
   },
   "casora_menu_icon": {

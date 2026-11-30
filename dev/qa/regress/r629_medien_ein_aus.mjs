@@ -1,15 +1,17 @@
 // @zustand: arbeit
 // @parallel: ui
-// @deckt: custom_components/casora/scripts/local/05-standard-medien.js#_casoraMediaHead custom_components/casora/scripts/casora-core.js#cornerWidth,_syncHeadSwitch,headSwitchIds custom_components/casora/panel/casora-panel.js#tileProgressOn,tileToggleOn
+// @deckt: custom_components/casora/scripts/local/05-standard-medien.js#_casoraMediaHead custom_components/casora/scripts/casora-core.js#_syncHeadSwitch,headSwitchIds
 // Issue #239 (carsten862, Yamaha MusicCast receiver, states off/playing …, supported_features with TURN_ON and
 // TURN_OFF, no device class): Casora had no full on/off path for a player that can be switched.
 //   1. Tile (desktop, toggle and progress ring on): off it showed the switch to turn on; once playing the progress ring
 //      (pause) took the corner and nothing turned the player off.
 //   2. Media popup: neither on nor off – the head switch was kept for TVs and receivers by device class only.
 //   3. Phone: no on/off at all (the phone tile has no corner; the icon is play/pause, so the popup's switch is the way).
-// Expected: a player with TURN_OFF (bit 256) keeps the tile switch while on (also idle or paused, then drawn on) and its
-// popup head has the switch; TURN_ON (bit 128) alone offers only switching on. A player without either (Sonos, Music
-// Assistant without power) stays as it was: no tile switch, the ring while playing, no head switch.
+// Expected (owner 30.11.2026): the popup head has the switch for every player by supported_features – on needs TURN_OFF
+// (256), off needs TURN_ON (128) – on desktop and phone; switching off goes there. The tile keeps the pause ring in the
+// corner while playing (as before); its switch, where it shows (off, idle), is drawn on in every state but off/standby
+// (idle was drawn off while a tap turned the player off). A player without either (Sonos, Music Assistant without power)
+// stays as it was: no tile switch, the ring while playing, no head switch.
 // The test house's speakers are found by class (no ids here); states are faked in the browser only and service calls are
 // recorded, not sent.
 import { open, casoraDashboard, dashboard, check, need, finish, usePage, fakeStates } from './lib.mjs';
@@ -96,16 +98,7 @@ for (const [dev, size] of [['Desktop', { width: 1440, height: 900 }], ['Handy', 
 
   await fake(P, 'playing', POWER);
   t = await tile(page, P);
-  if (dev === 'Desktop') {
-    await check(`${dev} Receiver spielt: Kachel behält den Schalter (an) statt nur Pause`, t.toggle && t.on === true && !t.ring, t);
-    if (t.toggle && t.at) {
-      await calls(page);
-      await page.mouse.click(t.at[0], t.at[1]);
-      await page.waitForTimeout(600);
-      const c = await calls(page);
-      await check(`${dev} Receiver spielt: Kachelschalter schaltet aus (turn_off)`, c.includes('turn_off') && !c.includes('media_pause'), c);
-    }
-  }
+  if (dev === 'Desktop') await check(`${dev} Receiver spielt: Pause-Ring in der Ecke wie bisher`, t.ring && !t.toggle, t);
   p = await popup(page);
   await check(`${dev} Receiver spielt: Popup-Kopf hat den Aus-Schalter (an)`, p && p.hs && p.checked === 'true', p);
   if (p && p.hs) {
@@ -122,6 +115,13 @@ for (const [dev, size] of [['Desktop', { width: 1440, height: 900 }], ['Handy', 
     await fake(P, 'idle', POWER);
     t = await tile(page, P);
     await check(`${dev} Receiver bereit: Kachelschalter steht auf an`, t.toggle && t.on === true, t);
+    if (t.toggle && t.at) {
+      await calls(page);
+      await page.mouse.click(t.at[0], t.at[1]);
+      await page.waitForTimeout(600);
+      const c = await calls(page);
+      await check(`${dev} Receiver bereit: Kachelschalter schaltet aus (turn_off)`, c.includes('turn_off'), c);
+    }
   }
 
   // ── Speaker without power (Sonos, Music Assistant): unchanged ──

@@ -7101,9 +7101,6 @@ const PROGRESS_STATES = ["playing", "paused", "cleaning", "returning", "washing"
 const tileProgressOn = (tile, ent) => {
   const tv = tile.variables || {};
   if (!tv.show_progress) return false;
-  // A player that switches off keeps its switch in the corner (#239, casora_media power_corner).
-  if (tv.show_toggle && String((ent && ent.entity_id) || "").indexOf("media_player.") === 0
-    && (Number(((ent && ent.attributes) || {}).supported_features || 0) & 256)) return false;
   const on = tv.progress_active_states || PROGRESS_STATES;
   return on.includes(String((ent && ent.state) || "").toLowerCase());
 };
