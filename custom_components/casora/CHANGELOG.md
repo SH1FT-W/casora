@@ -4,6 +4,11 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.11.38 – 30.11.2026
+
+### Fixed
+- **Power for media players (#239):** a media player that can be switched on and off (for example an AV receiver) now has the on/off switch in its popup header, on desktop and phone, so it can be switched off while it plays. Which players get it now follows what the player supports, not its device class. A player that is on but idle no longer shows its tile switch as off. Thanks to @carsten862.
+
 ## 26.11.37 – 29.11.2026
 
 ### Improved

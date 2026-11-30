@@ -4,6 +4,11 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.11.38 – 30.11.2026
+
+### Behoben
+- **Ein/Aus für Media-Player (#239):** Ein Media-Player, der sich ein- und ausschalten lässt (zum Beispiel ein AV-Receiver), hat jetzt den Ein/Aus-Schalter im Kopf seines Popups, auf Desktop und Handy, und lässt sich so auch während der Wiedergabe ausschalten. Welche Player ihn bekommen, richtet sich jetzt nach dem, was der Player kann, nicht mehr nach seiner Geräteklasse. Ein eingeschalteter Player, der nur bereitsteht, zeigt seinen Kachelschalter nicht mehr als aus. Danke an @carsten862.
+
 ## 26.11.37 – 29.11.2026
 
 ### Verbessert
