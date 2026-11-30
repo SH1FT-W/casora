@@ -4,6 +4,11 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.11.39 – 30.11.2026
+
+### Improved
+- **Dutch texts (#273):** many Dutch texts that read like word-for-word German are reworded, for example "Zonnestroomtip" instead of "Zonnetip", "Kiepstand" for a tilted window and "Automatische rolluiken". Thanks to @ejetzass.
+
 ## 26.11.38 – 30.11.2026
 
 ### Fixed
