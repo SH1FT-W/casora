@@ -8,7 +8,7 @@ globalThis.window = globalThis;
 const src = rd('custom_components/casora/scripts/local/05-standard-medien.js');
 const cut = (from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a); assert.ok(a > 0 && b > a, from); return src.slice(a, b); };
 
-// Media: the header switch is the TV's power (decision 2: no Einschalten/Ausschalten row).
+// Media: the header switch is the player's power (decision 2: no Einschalten/Ausschalten row).
 new Function(cut('// ── Media popup: header switch', '// ── Medien-Popup: Apps umbrechen'))();
 const head = window._casoraMediaHead;
 assert.ok(window._casoraHeadSwitchHooks.includes(head), 'hook registered');
@@ -20,8 +20,15 @@ assert.deepEqual(tv.entities, ['media_player.living_tv']);
 tv.toggle(true, tv.entities, hass); tv.toggle(false, tv.entities, hass);
 assert.deepEqual(calls, [['media_player', 'turn_off', 'media_player.living_tv'], ['media_player', 'turn_on', 'media_player.living_tv']]);
 assert.ok(head(card(['casora_now_playing_chip'], 'media_player.living_tv', { device_class: 'receiver', supported_features: 384 }), hass), 'chip too');
-assert.equal(head(card('casora_media', 'media_player.kitchen_speaker', { device_class: 'speaker', supported_features: 384 }), hass), null, 'speaker: no switch');
+// #239: the switch follows TURN_ON/TURN_OFF, not the device class (a MusicCast receiver has none, a speaker may switch).
+assert.ok(head(card('casora_media', 'media_player.kitchen_speaker', { device_class: 'speaker', supported_features: 384 }), hass), 'speaker with on/off: switch');
+assert.ok(head(card('casora_media', 'media_player.receiver', { supported_features: 384 }), hass), 'no device class: switch');
+assert.equal(head(card('casora_media', 'media_player.kitchen_speaker', { device_class: 'speaker', supported_features: 1 | 16384 }), hass), null, 'no on/off: no switch');
 assert.equal(head(card('casora_media', 'media_player.living_tv', { device_class: 'tv', supported_features: 128 }), hass), null, 'cannot turn off');
+const offCard = card('casora_media', 'media_player.living_tv', { device_class: 'tv', supported_features: 128 }); offCard._stateObj.state = 'off';
+assert.ok(head(offCard, hass), 'off, TURN_ON only: switch to turn on');
+offCard._stateObj.attributes = { supported_features: 256 };
+assert.equal(head(offCard, hass), null, 'off, TURN_OFF only: no switch');
 assert.equal(head(card('casora_switch', 'media_player.living_tv', { device_class: 'tv', supported_features: 384 }), hass), null, 'other template');
 
 const T = JSON.parse(rd('dashboards/casora/button_card_templates.json'));
