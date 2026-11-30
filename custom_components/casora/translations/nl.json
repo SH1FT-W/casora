@@ -31,7 +31,7 @@
           "ki_plan_lueftung": "Ventilatiecoach automatisch",
           "ki_plan_rezept": "Recept van de week automatisch",
           "ki_plan_update": "Updatecheck",
-          "lueften_push": "Luchttips per push naar",
+          "lueften_push": "Ventilatietips per push naar",
           "lueften_personen": "Luchten alleen melden als iemand thuis is",
           "update_push": "Melden bij nieuwe Casora-versies",
           "beta_updates": "Bètaversies"
@@ -390,10 +390,10 @@
     },
     "binary_sensor": {
       "lueften_hinweis": {
-        "name": "Casora Luchttip"
+        "name": "Casora Ventilatietip"
       },
       "solar_tipp": {
-        "name": "Casora Zonnetip"
+        "name": "Casora Zonnestroomtip"
       }
     }
   },

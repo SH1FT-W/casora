@@ -284,7 +284,7 @@
     "Jetzt nutzen": "Nu gebruiken",
     "Keiner": "Geen",
     "Hausverbrauch": "Huisverbruik",
-    "Solar-Tipp": "Zonnetip",
+    "Solar-Tipp": "Zonnestroomtip",
     "Sobald Sonnenstrom übrig ist, steht hier, welches Gerät sich lohnt.": "Zodra er zonnestroom over is, staat hier welk apparaat de moeite loont.",
     "Gereinigte Fläche": "Gereinigd oppervlak",
     "Gerät": "Apparaat",
@@ -476,8 +476,8 @@
     "Service fällig": "Onderhoud nodig",
     "Sirene an": "Sirene aan",
     "Sirene auslösen?": "Sirene laten afgaan?",
-    "Solaranteil heute": "Zonaandeel vandaag",
-    "Spaßmodus": "Plezierstand",
+    "Solaranteil heute": "Aandeel zonnestroom vandaag",
+    "Spaßmodus": "Pretmodus",
     "Speiseplan nicht verfügbar": "Weekmenu niet beschikbaar",
     "Spülen": "Spoelen",
     "Starten": "Starten",
@@ -487,7 +487,7 @@
     "Std. übrig": "u over",
     "Steckdose nicht erreichbar": "Stopcontact niet bereikbaar",
     "Stoßfänger klemmt": "Bumper klemt",
-    "Stoßlüften": "Stootluchten",
+    "Stoßlüften": "Kort luchten",
     "Stromstärke": "Stroomsterkte",
     "Süßwasser": "Zoetwater",
     "Taste an der Steckdose": "Toets op het stopcontact",
@@ -660,7 +660,7 @@
     "Unbekannt": "Onbekend",
     "Bauteillüfter": "Onderdeelventilator",
     "Druckkopflüfter": "Hotend-ventilator",
-    "Druckraumlüfter": "Kamerventilator",
+    "Druckraumlüfter": "Ventilator printkamer",
     "Lüfter": "Ventilator",
     "Claude wertet einmal pro Woche (samstags 10 Uhr) Feuchte, CO₂ und Fensterzeiten aus und sagt, wo, wann und wie lange sich Lüften lohnt.": "Claude bekijkt eens per week (zaterdag 10 uur) vochtigheid, CO₂ en raamtijden en zegt waar, wanneer en hoe lang luchten de moeite loont.",
     "Die Auswertung startet mit der Heizsaison: Sobald geheizt wird, prüft Claude jeden Montag Heizdauer, Raumtemperaturen, Heizen bei offenem Fenster und den Heizkörper im Bad.": "De analyse begint met het stookseizoen: zodra er wordt gestookt, controleert Claude elke maandag de stooktijd, kamertemperaturen, verwarmen bij open raam en de radiator in de badkamer.",
@@ -675,7 +675,7 @@
     "Pausieren": "Pauzeren",
     "Abspielen": "Afspelen",
     "Fortsetzen": "Hervatten",
-    "Druckraumlicht": "Kamerlicht",
+    "Druckraumlicht": "Licht printkamer",
     "Kamera": "Camera",
     "Temperaturen": "Temperaturen",
     "Druckbett": "Printbed",
@@ -753,7 +753,7 @@
     "Benachrichtigungen": "Notificaties",
     "Beobachten": "Volgen",
     "Bereitschaft": "Stand-by",
-    "Beschattungsautomatik": "Zonweringsautomatiek",
+    "Beschattungsautomatik": "Automatische zonwering",
     "Betriebsart": "Bedrijfsmodus",
     "Betriebssystem": "Besturingssysteem",
     "Bezug": "Van het net",
@@ -797,7 +797,7 @@
     "Flur": "Gang",
     "Frei": "Vrij",
     "Freigeben": "Goedkeuren",
-    "Gekippt": "Gekanteld",
+    "Gekippt": "Kiepstand",
     "Gemeldet": "Gemeld",
     "Gering": "Gering",
     "Geringer": "Lager",
@@ -820,7 +820,7 @@
     "Installiert": "Geïnstalleerd",
     "Intensiv": "Intensief",
     "Isoliert": "Geïsoleerd",
-    "Jalousien-Automatik": "Rolluikautomatiek",
+    "Jalousien-Automatik": "Automatische rolluiken",
     "Jetzt": "Nu",
     "Kalibrierung": "Kalibratie",
     "Kalorien": "Calorieën",
@@ -1143,7 +1143,7 @@
     "sehr trocken": "zeer droog",
     "Sensoren reinigen": "Sensoren reinigen",
     "Service & Sicherheit": "Onderhoud & veiligheid",
-    "Service nach Strecke": "Onderhoud op afstand",
+    "Service nach Strecke": "Onderhoud op kilometerstand",
     "Sonstige Wartung": "Overig onderhoud",
     "Speedtest starten": "Snelheidstest starten",
     "Spracheingabe fehlgeschlagen.": "Spraakinvoer mislukt.",
@@ -1213,7 +1213,7 @@
     "Kein Bild – Kamera ist offline oder ihr Dienst läuft nicht.": "Geen beeld – camera is offline of de dienst draait niet.",
     "Kamera offline": "Camera offline",
     "Schloss offline": "Slot offline",
-    "Fenster gekippt": "Raam gekanteld",
+    "Fenster gekippt": "Raam gekiept",
     "Tor offen": "Poort open",
     "Luft ausgezeichnet": "Lucht uitstekend",
     "Luft mäßig": "Lucht matig",
@@ -1229,7 +1229,7 @@
     "Nur wischen": "Alleen dweilen",
     "Pflanze": "Plant",
     "Rezept": "Recept",
-    "Tür gekippt": "Deur gekanteld",
+    "Tür gekippt": "Deur gekiept",
     "Ton": "Geluid",
     "Beschreiben": "Beschrijven",
     "Prüfe Strom und WLAN der Kamera.": "Controleer stroom en wifi van de camera.",
@@ -1336,7 +1336,7 @@
     "Im Casora Studio dieser Kachel ein Gerät zuweisen": "Wijs in Casora Studio een apparaat toe aan deze tegel",
     "Im Casora Studio neu zuordnen": "Opnieuw toewijzen in Casora Studio",
     "Noch nicht eingerichtet": "Nog niet ingesteld",
-    "Im Casora Studio der Kachel den Solar-Tipp zuordnen.": "Wijs in Casora Studio de zonnetip toe aan deze tegel.",
+    "Im Casora Studio der Kachel den Solar-Tipp zuordnen.": "Wijs in Casora Studio de zonnestroomtip toe aan deze tegel.",
     "Noch keine Tageswerte": "Nog geen dagwaarden",
     "Welche Geräte hier zählen, legst du im Studio fest.": "Welke apparaten hier meetellen, bepaal je in de Studio.",
     "waschen": "wassen",
@@ -1458,7 +1458,7 @@
     "1 Termin": "1 afspraak",
     "1 Kamera offline": "1 camera offline",
     "1 Schloss offline": "1 slot offline",
-    "1 Tür gekippt": "1 deur gekanteld",
+    "1 Tür gekippt": "1 deur gekiept",
     "1 Tag": "1 dag",
     "Wirklich ausschalten?": "Echt uitschakelen?",
     "Wirklich einschalten?": "Echt inschakelen?",
@@ -1473,7 +1473,7 @@
     "1 Tür offen": "1 deur open",
     "1 Tor offen": "1 poort open",
     "1 Fenster offen": "1 raam open",
-    "1 Fenster gekippt": "1 raam gekanteld",
+    "1 Fenster gekippt": "1 raam gekiept",
     "Licht aus": "Licht uit",
     "Kein Team-Tracker-Sensor": "Geen Team-Tracker-sensor",
     "Endstand": "Eindstand",
@@ -1538,9 +1538,9 @@
     "Abruf gestört": "Ophalen mislukt",
     "Preise werden geladen": "Prijzen worden geladen",
     "Empfehlung": "Aanbeveling",
-    "Am günstigsten": "Voordeligst",
+    "Am günstigsten": "Goedkoopst",
     "In der Nähe": "In de buurt",
-    "Günstigste": "Voordeligste",
+    "Günstigste": "Goedkoopste",
     "Nächste": "Dichtstbijzijnde",
     "Typischer Tag": "Typische dag",
     "Ø 14 Tage": "Ø 14 dagen",
@@ -1613,7 +1613,7 @@
     "Nächster Titel": "Volgend nummer",
     "Klappen": "Kleppen",
     "Kraftstoff": "Brandstof",
-    "jetzt günstig": "nu voordelig",
+    "jetzt günstig": "nu goedkoop",
     "keine offen": "geen open",
     "KI:": "AI:",
     "1 heizt": "1 verwarmt",
@@ -1822,7 +1822,7 @@
     "Laden": "Laden",
     "Eingespeist gesamt": "Teruggeleverd totaal",
     "Einspeisung und Eigenversorgung": "Teruglevering en zelfvoorziening",
-    "Solarleistung": "Zonvermogen",
+    "Solarleistung": "Vermogen zonnepanelen",
     "Ladestand": "Laadniveau",
     "Akkuleistung": "Accuvermogen",
     "Netzleistung": "Netvermogen",
@@ -2325,12 +2325,12 @@
     "Brühgruppe spülen überfällig": "Zetgroep spoelen te laat",
     "Getränk an der Maschine wählen – Casora erkennt es am Stromverlauf.": "Kies de drank op de machine – Casora herkent hem aan het stroomverloop.",
     "Kaffee doppio": "Dubbele koffie",
-    "Funkt, schickt aber keine Werte": "Zendt, maar stuurt geen waarden",
+    "Funkt, schickt aber keine Werte": "Verbonden, maar stuurt geen waarden",
     "Batteriewert fehlt": "Batterijwaarde ontbreekt",
     "Cloud antwortet nicht": "Cloud reageert niet",
     "Seit dem Neustart noch keine Meldung": "Sinds de herstart nog geen melding",
     "Erreichbar, gerade nichts zu melden": "Bereikbaar, nu niets te melden",
-    "funkt, schickt aber keine Werte": "zendt, maar stuurt geen waarden",
+    "funkt, schickt aber keine Werte": "verbonden, maar stuurt geen waarden",
     "meldet keinen Batteriewert": "meldt geen batterijwaarde",
     "Haustier": "Huisdier",
     "Bis 80 %": "Tot 80%",
@@ -2389,7 +2389,7 @@
     "1 offen": "1 open",
     "1 Offen": "1 Open",
     "1 geöffnet": "1 open",
-    "1 gekippt": "1 gekanteld",
+    "1 gekippt": "1 gekiept",
     "1 Schwach": "1 Laag",
     "1 Verfügbar": "1 Beschikbaar",
     "1 ausgefallen": "1 uitgevallen",
@@ -2557,15 +2557,15 @@
     "Alle verriegeln": "Alles vergrendelen",
     "Alles ruhig": "Alles rustig",
     "Amtliche Warnungen erscheinen hier": "Officiële waarschuwingen verschijnen hier",
-    "Im Casora Studio der Kachel den Solar-Tipp wählen": "Kies in Casora Studio de zonnetip voor deze tegel",
+    "Im Casora Studio der Kachel den Solar-Tipp wählen": "Kies in Casora Studio de zonnestroomtip voor deze tegel",
     "Im Studio unter Einstellungen › Haus & Geräte › Sicherheit": "In Studio onder Instellingen › Huis & apparaten › Beveiliging",
     "Keine offenen Updates": "Geen openstaande updates",
     "Neue Versionen erscheinen hier": "Nieuwe versies verschijnen hier",
-    "Noch keine Jalousien gewählt": "Nog geen jaloezieën gekozen",
+    "Noch keine Jalousien gewählt": "Nog geen rolluiken gekozen",
     "Pulse einrichten": "Pulse instellen",
     "Im Pulse-Panel": "In het Pulse-paneel",
     "Salz, Klarspüler voll": "Zout en glansspoelmiddel vol",
-    "Solar-Tipp zuordnen": "Zonnetip toewijzen",
+    "Solar-Tipp zuordnen": "Zonnestroomtip toewijzen",
     "Verläufe, Ersatz, Einstellungen": "Geschiedenis, vervangingen, instellingen",
     "KI-Blick": "AI-blik",
     "Tag/Nacht": "Dag/nacht",
@@ -2676,7 +2676,7 @@
     "niedrig": "laag",
     "hoch": "hoog",
     "extrem": "extreem",
-    "gekippt": "gekanteld",
+    "gekippt": "gekiept",
     "zuhause": "thuis",
     "unterwegs": "weg",
     "Im Studio wählen": "Kies in de Studio",
@@ -2693,7 +2693,7 @@
     "Lichter im Haus ausschalten?": "Lampen in huis uitschakelen?",
     "Updates jetzt installieren?": "Updates nu installeren?",
     "Keine Werte": "Geen waarden",
-    "Solaranteil am Verbrauch": "Zonaandeel in verbruik",
+    "Solaranteil am Verbrauch": "Aandeel zonnestroom in verbruik",
     "Preise werden gesammelt": "Prijzen worden verzameld",
     "Warten lohnt sich nicht.": "Wachten loont niet.",
     "Claude sucht ein Rezept …": "Claude zoekt een recept …",
@@ -2709,16 +2709,16 @@
     "Ja": "Ja",
     "unbekannt": "onbekend",
     "Luftfeuchte · 24 Std.": "Luchtvochtigheid · 24 u",
-    "Räume, Geräte, Szenen": "Ruimtes, apparaten, scènes",
-    "Räume, Geräte, Szenen suchen": "Zoek ruimtes, apparaten, scènes",
-    "Räume, Geräte und Szenen suchen": "Zoek ruimtes, apparaten en scènes",
+    "Räume, Geräte, Szenen": "Kamers, apparaten, scènes",
+    "Räume, Geräte, Szenen suchen": "Zoek kamers, apparaten, scènes",
+    "Räume, Geräte und Szenen suchen": "Zoek kamers, apparaten en scènes",
     "Suche": "Zoeken",
     "Eingabe löschen": "Wissen",
     "Ergebnisse": "Resultaten",
     "Keine Treffer": "Geen resultaten",
     "1 Treffer": "1 resultaat",
     "{n} Treffer": "{n} resultaten",
-    "Raum öffnen": "Ruimte openen",
+    "Raum öffnen": "Kamer openen",
     "Szene starten": "Scène starten",
     "Effekte": "Effecten",
     "Casora {v} ist da": "Casora {v} is er",
@@ -2759,7 +2759,7 @@
     "TwinDos 2": "TwinDos 2",
     "1 Einstellung empfohlen": "1 instelling aanbevolen",
     "Kochen": "Koken",
-    "Elektrisch": "Op stroom",
+    "Elektrisch": "Elektrisch",
     "Garraum": "Ovenruimte",
     "Garraumlicht": "Ovenlamp",
     "Innenbeleuchtung": "Binnenverlichting",
@@ -2792,7 +2792,7 @@
     "Kopiert": "Gekopieerd",
     "Text markiert – jetzt kopieren": "Tekst geselecteerd – kopieer hem nu",
     "Nur Anzeigedaten dieses Geräts, keine Namen oder Geräte. Kopieren und im GitHub-Issue einfügen.": "Alleen weergavegegevens van dit apparaat, geen namen of apparaten. Kopieer ze en plak ze in het GitHub-issue.",
-    "Druckraum": "Kamer",
+    "Druckraum": "Printkamer",
     "Externe Spule": "Losse spoel",
     "Luft im AMS": "Lucht in de AMS",
     "Trockenmittel tauschen": "Droogmiddel vervangen",
@@ -2893,7 +2893,7 @@
     "Soll": "Gewenst",
     "Ist": "Actueel",
     "Solltemperatur": "Gewenste temperatuur",
-    "Heizkreispumpe": "Pomp verwarmingscircuit",
+    "Heizkreispumpe": "Pomp verwarmingsgroep",
     "Zirkulationspumpe": "Circulatiepomp",
     "Frostschutz": "Vorstbeveiliging",
     "Vorlauftemperatur · 24 Std.": "Aanvoertemperatuur · 24 u",
@@ -2991,7 +2991,7 @@
     "Rauchmelder offline": "Rookmelder offline",
     "Wassermelder offline": "Watermelder offline",
     "Gasmelder": "Gasmelders",
-    "Solarerzeugung": "Zonne-opwek",
+    "Solarerzeugung": "Opgewekte zonnestroom",
     "Stromzähler": "Elektriciteitsmeter",
     "Gaszähler": "Gasmeter",
     "Kosten": "Kosten",
@@ -3016,7 +3016,7 @@
     "Ventilbewegung": "Kleppenoefening",
     "Alle weit weg": "Iedereen ver weg",
     "Unterwegs in der Nähe": "Onderweg in de buurt",
-    "Raum leer": "Ruimte leeg",
+    "Raum leer": "Kamer leeg",
     "Sensor ausgefallen": "Sensor uitgevallen",
     "Früher Start": "Vroege start",
     "Früher Stopp": "Vroege stop",
@@ -3026,7 +3026,7 @@
     "Wochenende": "Weekend",
     "Tagesprofile": "Dagprofielen",
     "Gilt für jeden Tag mit diesem Profil": "Geldt voor elke dag met dit profiel",
-    "Kein aktives Profil an diesem Tag: der Raum hält den Frostschutz.": "Geen actief profiel op deze dag: de ruimte houdt de vorstbeveiliging aan.",
+    "Kein aktives Profil an diesem Tag: der Raum hält den Frostschutz.": "Geen actief profiel op deze dag: de kamer houdt de vorstbeveiliging aan.",
     "Der Zeitplan kommt aus einem Zeitplan-Helfer und wird dort bearbeitet.": "Het schema komt uit een schemahelper en wordt daar bewerkt.",
     "Der Zeitplan hat einen Fehler, bitte in Smart Heating Control prüfen.": "Het schema bevat een fout, controleer het in Smart Heating Control.",
     "Entscheidung": "Beslissing",
@@ -3084,7 +3084,7 @@
     ],
     [
       "^Druckraum (\\d+) %$",
-      "Kamer {1} %"
+      "Printkamer {1} %"
     ],
     [
       "^(.+) reicht noch (\\d+) T\\.$",
@@ -3116,7 +3116,7 @@
     ],
     [
       "^Solar deckt (\\d+) ?%$",
-      "Zon dekt {1}%"
+      "Zonnestroom dekt {1}%"
     ],
     [
       "^Akku deckt (\\d+) ?%$",
@@ -3124,7 +3124,7 @@
     ],
     [
       "^Solar und Akku decken (\\d+) ?%$",
-      "Zon en accu dekken {1}%"
+      "Zonnestroom en accu dekken {1}%"
     ],
     [
       "^(\\d+) von (\\d+) offen$",
@@ -3436,7 +3436,7 @@
     ],
     [
       "^(.+) von (.+) aus Solar und Akku$",
-      "{1} van {2} uit zon en accu"
+      "{1} van {2} uit zonnestroom en accu"
     ],
     [
       "^Reinigt (.+)$",
@@ -4096,7 +4096,7 @@
     ],
     [
       "^(\\d+) gekippt$",
-      "{1} gekanteld"
+      "{1} gekiept"
     ],
     [
       "^(\\d+) ?% Akku$",
@@ -4260,7 +4260,7 @@
     ],
     [
       "^Einspeisung · (\\d+) % aus Solar und Akku · heute (.+)$",
-      "Teruglevering · {1}% uit zon en accu · vandaag {2}"
+      "Teruglevering · {1}% uit zonnestroom en accu · vandaag {2}"
     ],
     [
       "^Einspeisung · heute (.+)$",
@@ -4344,19 +4344,19 @@
     ],
     [
       "^(\\d+) Fenster gekippt$",
-      "{1} ramen gekanteld"
+      "{1} ramen gekiept"
     ],
     [
       "^(\\d+) Türen gekippt$",
-      "{1} deuren gekanteld"
+      "{1} deuren gekiept"
     ],
     [
       "^(\\d+) % aus Solar und Akku · heute (.+)$",
-      "{1}% uit zon en accu · vandaag {2}"
+      "{1}% uit zonnestroom en accu · vandaag {2}"
     ],
     [
       "^(\\d+) % aus Solar und Akku$",
-      "{1}% uit zon en accu"
+      "{1}% uit zonnestroom en accu"
     ],
     [
       "^heute (.+)$",
@@ -4496,7 +4496,7 @@
     ],
     [
       "^(.+) gekippt$",
-      "{1} gekanteld"
+      "{1} gekiept"
     ],
     [
       "^Die Abholtermine kommen wieder, sobald (.+) antwortet\\.$",
@@ -4772,7 +4772,7 @@
     ],
     [
       "^(Super E5|Super E10|Diesel) · jetzt günstig$",
-      "{1} · nu voordelig"
+      "{1} · nu goedkoop"
     ],
     [
       "^(Super E5|Super E10|Diesel) · kaum Unterschied$",
@@ -5012,7 +5012,7 @@
     ],
     [
       "^Solaranteil am Verbrauch (\\d+|< 1) %$",
-      "Zonaandeel in verbruik {1}%"
+      "Aandeel zonnestroom in verbruik {1}%"
     ],
     [
       "^Solar ([\\d.,]+) kWh$",
