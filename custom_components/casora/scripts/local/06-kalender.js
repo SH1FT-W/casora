@@ -79,8 +79,9 @@
   // wins, then the earliest start.
   // skip(ev) (optional) leaves an event out before the order applies: the greeting drops its waste events this way.
   // at (optional): the time to pick for; the callers' own clock (default: now).
-  // timedFirst (optional, the Agenda tile's Studio switch): the Timed first order (see casoraCalendarBest). Off: the default.
+  // timedFirst (optional): the Timed first order (see casoraCalendarBest); omitted, the saved Studio switch.
   K.next = function (states, variables, skip, at, timedFirst) {
+    if (timedFirst === undefined) timedFirst = window.casoraCalendarTimedFirst ? window.casoraCalendarTimedFirst() : false;
     var now = at ? new Date(at) : new Date(), events = [];
     var ha = document.querySelector('home-assistant');
     var cache = loadCache(ha && ha.hass, variables);
@@ -111,7 +112,7 @@
     return window.casoraCalendarBest ? window.casoraCalendarBest(events, now, timedFirst) : null;
   };
   K.tile = function (states, variables) {
-    var n = K.next(states, variables, null, null, window.casoraCalendarTimedFirst ? window.casoraCalendarTimedFirst() : false);
+    var n = K.next(states, variables, null, null);
     if (!n) return 'Keine Termine';
     if (n.on && !n.allDay) return 'Jetzt · ' + n.name;
     var w = n.on ? 'Heute' : dayWord(n.start, false);
