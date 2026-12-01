@@ -145,4 +145,9 @@ assert.ok(TPL.casora_popup_fuel_prices.tap_action.casora_popup.title.includes("'
 }
 
 
+// ── 8) The Add-tile description is a Studio text (panel files only); no dashboard phrase carries it ─────────────
+for (const l of ['de', 'en', 'nl', 'es', 'fr', 'it', 'nb', 'pl', 'pt']) {
+  assert.equal(PHRASES(l)['Günstigster Preis in der Nähe'], undefined, `${l}: no unused dashboard phrase`);
+}
+
 console.log('ok fuel_prices_tile');
