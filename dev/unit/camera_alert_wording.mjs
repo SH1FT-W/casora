@@ -1,4 +1,4 @@
-// @deckt: dashboards/casora/button_card_templates.json#casora_camera_alert_helper
+// @deckt: custom_components/casora/scripts/casora-core.js#casoraCameraAlert
 // Ring-style doorbell alerts use the same state word as the other doorbell tile.
 import assert from 'node:assert/strict';
 import './_detection_rule.mjs';
@@ -15,14 +15,12 @@ const hass = { states, entities: { [camera]: { device_id: 'ring' }, [ding]: { de
 const variables = { cameras: [camera], label: 'Camera' };
 const run = (source) => new Function('hass', 'states', 'entity', 'variables', source.trim().slice(3, -3))
   .call({}, hass, states, states[camera], variables);
-for (const [name, field, helper] of [
-  ['casora_cameras', 'state_display', 'casora_popup_camera'],
-  ['casora_badge_camera_group', 'name', 'casora_badge_base'],
-  ['casora_badge_security', 'name', 'casora_badge_base'],
-  ['casora_badge_contact_group', 'name', 'casora_badge_base'],
+for (const [name, field] of [
+  ['casora_cameras', 'state_display'],
+  ['casora_badge_camera_group', 'name'],
+  ['casora_badge_security', 'name'],
+  ['casora_badge_contact_group', 'name'],
 ]) {
-  delete window.casoraCameraAlert;
-  run(templates[helper].variables.casora_camera_alert_helper.value);
   assert.match(run(templates[name][field]), /Hat geklingelt/, name);
 }
 console.log('camera_alert_wording: ok');
