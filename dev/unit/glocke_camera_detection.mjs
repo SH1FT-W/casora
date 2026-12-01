@@ -12,6 +12,7 @@ const idle = 'binary_sensor.test_idle';
 const restart = 'binary_sensor.test_restart';
 const late = 'binary_sensor.test_late';
 const absent = 'binary_sensor.test_absent';
+const bell = 'binary_sensor.test_doorbell';
 const now = Date.now() / 1000;
 const entries = [
   { entity_id: late, state: 'on', name: 'Late history', when: now - 95 },
@@ -25,6 +26,8 @@ const entries = [
   { entity_id: event, state: new Date((now - 60) * 1000).toISOString(), name: 'Motion', when: now - 60 },
   { entity_id: id, state: 'off', when: now - 50 },
   { entity_id: id, state: 'on', name: 'Person', when: now - 40 },
+  { entity_id: bell, state: 'off', when: now - 30 },
+  { entity_id: bell, state: 'on', name: 'Front gate', when: now - 20 },
 ];
 const calls = [];
 const hass = {
@@ -32,6 +35,7 @@ const hass = {
     [id]: { entity_id: id, state: 'on', attributes: { friendly_name: 'Person' } },
     [event]: { entity_id: event, state: entries[7].state, attributes: { friendly_name: 'Motion' } },
     [absent]: { entity_id: absent, state: 'on', attributes: { friendly_name: 'Absent history' } },
+    [bell]: { entity_id: bell, state: 'on', attributes: { friendly_name: 'Front gate' } },
     [late]: { entity_id: late, state: 'on', attributes: { friendly_name: 'Late history' } },
     [idle]: { entity_id: idle, state: 'on', attributes: { friendly_name: 'Idle sensor' } },
     [restart]: { entity_id: restart, state: 'on', attributes: { friendly_name: 'Restart sensor' } },
@@ -54,7 +58,7 @@ const hass = {
   },
 };
 globalThis.window = globalThis;
-window.CASORA_SETTINGS = { cameras: [{ entity_id: 'camera.test', detection_triggers: [id, event, idle, restart, absent, late] }] };
+window.CASORA_SETTINGS = { cameras: [{ entity_id: 'camera.test', detection_triggers: [id, event, idle, restart, absent, late, bell] }] };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 globalThis.document = {
   readyState: 'complete', hidden: false,
@@ -79,3 +83,5 @@ assert.equal(detections[0].count, 2, 'the stack counts each off-to-on detection'
 assert.equal(detections[0].label, 'Person erkannt');
 assert.ok(!detections[0].opens, 'the stack opens no device');
 assert.equal(rows.find(row => row.entity === event)?.label, 'Motion erkannt', 'event detection uses its own name');
+// A listed trigger whose id says doorbell reads like the badge, whatever the sensor is called.
+assert.equal(rows.find(row => row.entity === bell)?.label, 'Hat geklingelt', 'a listed doorbell sensor reads Hat geklingelt');

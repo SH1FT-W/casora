@@ -46,5 +46,5 @@ window.CASORA_SETTINGS.cameras[0].detection_triggers = [doorbell];
 states[doorbell] = { state: 'off', attributes: { friendly_name: 'Doorbell button' } };
 assert.equal(window.casoraCameraAlert(hass, states, [camera], 5), '');
 states[doorbell] = { state: 'on', last_changed: new Date(now).toISOString(), attributes: { friendly_name: 'Doorbell button' } };
-assert.equal(window.casoraCameraAlert(hass, states, [camera], 5), 'Doorbell button erkannt', 'binary doorbell uses its own name');
+assert.equal(window.casoraCameraAlert(hass, states, [camera], 5), 'Hat geklingelt', 'a listed doorbell sensor alone reads Hat geklingelt');
 Date.now = realNow;

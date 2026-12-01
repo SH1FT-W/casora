@@ -15795,7 +15795,7 @@ window.casoraMenuGlass = {
         const at = window.casoraDetectionAt(id, value, item.previous, st && st.last_changed, hass);
         item.previous = value;
         if (at !== null) item.at = at;
-        if (item.at && now - item.at <= span && (!listed || item.at > listed.at)) listed = { at: item.at, name: ((st && st.attributes && st.attributes.friendly_name) || id) + ' erkannt' };
+        if (item.at && now - item.at <= span && (!listed || item.at > listed.at)) listed = { at: item.at, name: /ding|doorbell|button/.test(id) ? 'Hat geklingelt' : ((st && st.attributes && st.attributes.friendly_name) || id) + ' erkannt' };
       });
     });
     if (listed) expiry = Math.min(expiry, listed.at + span + 1);
@@ -16803,7 +16803,9 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
 
     if (listedDetection(id)) {
       if (window.casoraDetectionAt(id, s, prev, Math.round(Number(entry.when) * 1000), hassOf()) === null) return null;
-      return { label: name + ' erkannt', icon: 'camera', tone: 'accent', passive: true };
+      // A listed doorbell sensor reads like the camera badge (same words as window.casoraCameraAlert).
+      var ring = /ding|doorbell|button/.test(id);
+      return { label: ring ? 'Hat geklingelt' : name + ' erkannt', icon: 'camera', tone: 'accent', passive: true };
     }
 
     if (isDoorbell(id, st)) {
