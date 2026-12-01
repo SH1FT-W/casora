@@ -523,8 +523,33 @@
       containerPointToLatLng: function (pt) { var q = ml.unproject(pt); return { lat: q.lat, lng: q.lng }; },
     };
   };
-  // Shared with the map tile (44-landkarte.js): whether HA's map service exists, loading ha-map, its MapLibre map.
-  window._casoraHaMap = { ok: mapOk, defined: haMapDefined, ml: mlOf };
+  // One ha-map element, set up once for every Casora map: HA's connection (outside HA's own context there is no token),
+  // the theme, the properties and style in o, and, as soon as the engine shows, its gestures off and o.ml / o.leaf
+  // (CSS text) in the shadow root. engine() is polled by the caller; it returns { ml, lf, L } (L: Leaflet's library).
+  // Without o.leaf the Leaflet engine is left alone and lf stays null.
+  var ML_GESTURES = ['dragPan', 'scrollZoom', 'boxZoom', 'doubleClickZoom', 'touchZoomRotate', 'keyboard', 'dragRotate', 'touchPitch'];
+  var LEAF_GESTURES = ['dragging', 'touchZoom', 'doubleClickZoom', 'scrollWheelZoom', 'boxZoom', 'keyboard', 'tap'];
+  var haMapCreate = function (o) {
+    var ha = document.querySelector('home-assistant'), hass = ha && ha.hass;
+    var m = document.createElement('ha-map'), hooked = null;
+    if (hass) m._connection = { connection: hass.connection, hassUrl: function (u) { return hass.hassUrl(u); } };
+    m.themeMode = o.theme;
+    Object.assign(m, o.props);
+    m.style.cssText = o.style;
+    var engine = function () {
+      var ml = mlOf(m), lf = o.leaf == null ? null : leafOf(m), e = ml || lf;
+      if (e && e !== hooked) {
+        hooked = e;
+        (ml ? ML_GESTURES : LEAF_GESTURES).forEach(function (x) { if (e[x] && e[x].disable) e[x].disable(); });
+        var css = ml ? o.ml : o.leaf;
+        if (css && m.shadowRoot) { var st = document.createElement('style'); st.textContent = css; m.shadowRoot.appendChild(st); }
+      }
+      return { ml: ml, lf: lf, L: lf ? (m._engine && m._engine.Leaflet) || m.Leaflet || null : null };
+    };
+    return { el: m, engine: engine };
+  };
+  // Shared with the map tile (44-landkarte.js): whether HA's map service exists, loading ha-map, creating one.
+  window._casoraHaMap = { ok: mapOk, defined: haMapDefined, create: haMapCreate };
   var hmStyleMl = '.maplibregl-canvas{filter:var(--ct-filter,none)}.maplibregl-ctrl-top-left,.maplibregl-ctrl-top-right,.maplibregl-ctrl-scale{display:none!important}'
     + '.maplibregl-ctrl-attrib{font-size:9px!important;line-height:1.3!important;padding:1px 6px!important;border-radius:8px 0 0 0;background:var(--ct-att-bg)!important;color:var(--ct-att-fg)!important}'
     + '.maplibregl-ctrl-attrib a{color:inherit!important}.maplibregl-ctrl-attrib-button{display:none!important}';
@@ -539,23 +564,17 @@
     haMapDefined().then(function (ok) {
       if (V !== v || !layer.isConnected) return;
       if (!ok) { layer.dataset.state = 'fehler'; return; }
-      var ha = document.querySelector('home-assistant'), hass = ha && ha.hass;
-      var m = document.createElement('ha-map');
-      // Verbindung wie aus HAs Kontext (der Popup liegt evtl. außerhalb); ohne sie gäbe es kein Token.
-      if (hass) m._connection = { connection: hass.connection, hassUrl: function (u) { return hass.hassUrl(u); } };
-      m.themeMode = v.hmDark ? 'dark' : 'light';
-      m.zoom = 13;
-      m.style.cssText = 'display:block;width:100%;height:100%;border-radius:inherit;overflow:hidden;';
+      var hmap = haMapCreate({ theme: v.hmDark ? 'dark' : 'light', props: { zoom: 13 }, ml: hmStyleMl, leaf: hmStyle,
+        style: 'display:block;width:100%;height:100%;border-radius:inherit;overflow:hidden;' });
+      var m = hmap.el;
       layer.insertBefore(m, layer.firstChild);
       hm.el = m;
       var t0 = Date.now();
       var wait = setInterval(function () {
         if (V !== v || !m.isConnected) { clearInterval(wait); return; }
-        var lm = leafOf(m), mlx = mlOf(m);
+        var eng = hmap.engine(), lm = eng.lf, mlx = eng.ml;
         if (mlx && !hm.hooked) {
           hm.hooked = true;
-          ['dragPan', 'scrollZoom', 'boxZoom', 'doubleClickZoom', 'touchZoomRotate', 'keyboard', 'dragRotate', 'touchPitch'].forEach(function (x) { if (mlx[x] && mlx[x].disable) mlx[x].disable(); });
-          var st2 = document.createElement('style'); st2.textContent = hmStyleMl; if (m.shadowRoot) m.shadowRoot.appendChild(st2);
           hm.ml = mlx;
           // Nur wirklich geladene Kacheln zählen (bei gestörtem Dienst bleibt es bei 0 → Punktkarte).
           mlx.on('data', function (e) { if (e && e.tile && (!e.tile.state || e.tile.state === 'loaded')) hm.tiles++; });
@@ -566,10 +585,8 @@
         }
         if (lm && !hm.hooked) {
           hm.hooked = true;
-          ['dragging', 'touchZoom', 'doubleClickZoom', 'scrollWheelZoom', 'boxZoom', 'keyboard', 'tap'].forEach(function (x) { if (lm[x] && lm[x].disable) lm[x].disable(); });
           if (lm.zoomControl) lm.zoomControl.remove();
           lm.options.zoomSnap = 0;
-          var st = document.createElement('style'); st.textContent = hmStyle; m.shadowRoot.appendChild(st);
           // Kacheln zählen: Vektorkarte (MapLibre) bzw. Rasterkacheln.
           lm.eachLayer(function (l) {
             var ml = l.getMaplibreMap && l.getMaplibreMap();
