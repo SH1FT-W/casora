@@ -305,7 +305,7 @@ async def test_kraftstoff_je_auto(hass: HomeAssistant, aioclient_mock) -> None:
     await tk.async_set({"key": KEY})
     added: list = []
     tk.attach(added.extend)
-    assert sorted(s.car["fuel"] for s in added) == ["diesel", "e10"]
+    assert sorted(s.target["fuel"] for s in added) == ["diesel", "e10"]
     await tk.async_tick()
     by = {c["device_id"]: tk.data_for(c) for c in tk.wanted()}
     assert by[diesel]["price"] == 1.659 and by[benzin]["price"] == 1.709   # geschlossene zählt nicht
