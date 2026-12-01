@@ -24,7 +24,7 @@ if [ -z "${UNIT_JOBS:-}" ]; then
 fi
 case "$UNIT_JOBS" in ''|*[!0-9]*|0) echo "UNIT_JOBS: number ≥ 1" >&2; exit 2 ;; esac
 
-OUT="$(mktemp -d -t casora-unit)"
+OUT="$(mktemp -d "${TMPDIR:-/tmp}/casora-unit.XXXXXX")"
 trap 'rm -rf "$OUT"' EXIT
 
 # One task per line: "<kind> <file>". The pytest runs (slowest, ~20 s) start first.
