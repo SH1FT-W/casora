@@ -525,28 +525,29 @@
   };
   // One ha-map element, set up once for every Casora map: HA's connection (outside HA's own context there is no token),
   // the theme, the properties and style in o, and, as soon as the engine shows, its gestures off and o.ml / o.leaf
-  // (CSS text) in the shadow root. engine() is polled by the caller; it returns { ml, lf, L } (L: Leaflet's library).
+  // (CSS text) in the shadow root, one style element per map. o.hass (optional) is the caller's hass, else the page's.
+  // hook() is polled by the caller (it also sets the engine up on first sight); it returns { ml, lf }.
   // Without o.leaf the Leaflet engine is left alone and lf stays null.
   var ML_GESTURES = ['dragPan', 'scrollZoom', 'boxZoom', 'doubleClickZoom', 'touchZoomRotate', 'keyboard', 'dragRotate', 'touchPitch'];
   var LEAF_GESTURES = ['dragging', 'touchZoom', 'doubleClickZoom', 'scrollWheelZoom', 'boxZoom', 'keyboard', 'tap'];
   var haMapCreate = function (o) {
-    var ha = document.querySelector('home-assistant'), hass = ha && ha.hass;
-    var m = document.createElement('ha-map'), hooked = null;
+    var ha = document.querySelector('home-assistant'), hass = o.hass || (ha && ha.hass);
+    var m = document.createElement('ha-map'), hooked = null, styled = false;
     if (hass) m._connection = { connection: hass.connection, hassUrl: function (u) { return hass.hassUrl(u); } };
     m.themeMode = o.theme;
     Object.assign(m, o.props);
     m.style.cssText = o.style;
-    var engine = function () {
+    var hook = function () {
       var ml = mlOf(m), lf = o.leaf == null ? null : leafOf(m), e = ml || lf;
       if (e && e !== hooked) {
         hooked = e;
         (ml ? ML_GESTURES : LEAF_GESTURES).forEach(function (x) { if (e[x] && e[x].disable) e[x].disable(); });
         var css = ml ? o.ml : o.leaf;
-        if (css && m.shadowRoot) { var st = document.createElement('style'); st.textContent = css; m.shadowRoot.appendChild(st); }
+        if (css && !styled && m.shadowRoot) { styled = true; var st = document.createElement('style'); st.textContent = css; m.shadowRoot.appendChild(st); }
       }
-      return { ml: ml, lf: lf, L: lf ? (m._engine && m._engine.Leaflet) || m.Leaflet || null : null };
+      return { ml: ml, lf: lf };
     };
-    return { el: m, engine: engine };
+    return { el: m, hook: hook };
   };
   // Shared with the map tile (44-landkarte.js): whether HA's map service exists, loading ha-map, creating one.
   window._casoraHaMap = { ok: mapOk, defined: haMapDefined, create: haMapCreate };
@@ -572,7 +573,7 @@
       var t0 = Date.now();
       var wait = setInterval(function () {
         if (V !== v || !m.isConnected) { clearInterval(wait); return; }
-        var eng = hmap.engine(), lm = eng.lf, mlx = eng.ml;
+        var eng = hmap.hook(), lm = eng.lf, mlx = eng.ml;
         if (mlx && !hm.hooked) {
           hm.hooked = true;
           hm.ml = mlx;

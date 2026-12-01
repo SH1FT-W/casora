@@ -202,7 +202,7 @@
         this._ids = M.markers(hass.states, vars);
         this._hass = hass;
         this._word = M.word(hass.states, vars);
-        var hmap = H.create({ theme: M.theme(vars), ml: MAP_CSS, style: 'display:block;width:100%;height:100%;',
+        var hmap = H.create({ hass: hass, theme: M.theme(vars), ml: MAP_CSS, style: 'display:block;width:100%;height:100%;',
           props: { entities: this._ids.slice(), zoom: M.zoom(vars) || 14, interactiveZones: false, autoFit: false, clusterMarkers: false } });
         var m = hmap.el;
         var veil = document.createElement('div');
@@ -213,7 +213,7 @@
         var t0 = Date.now();
         var tiles = 0;
         this._wait = setInterval(() => {
-          var ml = hmap.engine().ml;
+          var ml = hmap.hook().ml;
           if (ml && !this._ml) {
             this._ml = ml;
             ml.on('data', function (e) { if (e && e.tile && (!e.tile.state || e.tile.state === 'loaded')) tiles++; });
