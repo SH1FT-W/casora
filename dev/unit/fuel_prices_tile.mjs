@@ -126,14 +126,22 @@ KT.leave(true);
 
 // ── 6) Tile name and popup title: one new phrase, row 1 in all nine languages; the car's "Tanken" stays ─────────
 const PHRASES = (l) => JSON.parse(read(`custom_components/casora/translations/dashboard/phrases/${l}.json`)).exact;
-assert.equal(PHRASES('de')['Fuel prices'], 'Tanken', 'German: row 1');
-assert.equal(PHRASES('en')['Fuel prices'], 'Fuel prices', 'English: row 1');
-assert.equal(PHRASES('nl')['Fuel prices'], 'Brandstofprijzen', 'Dutch: row 1');
-for (const l of ['es', 'fr', 'it', 'nb', 'pl', 'pt']) assert.ok(PHRASES(l)['Fuel prices'], `${l}: the tile name is translated`);
+assert.equal(PHRASES('de')['Tankpreise'], 'Tankpreise', 'German: the source key');
+assert.equal(PHRASES('en')['Tankpreise'], 'Fuel prices', 'English: row 1');
+assert.equal(PHRASES('nl')['Tankpreise'], 'Brandstofprijzen', 'Dutch: row 1');
+for (const l of ['es', 'fr', 'it', 'nb', 'pl', 'pt']) assert.ok(PHRASES(l)['Tankpreise'], `${l}: the tile name is translated`);
+assert.equal(PHRASES('de')['Fuel prices'], undefined, 'no English-key entry for the tile name');
 assert.equal(PHRASES('en')['Tanken'], 'Fuel', 'the car popup phrase is unchanged');
 const TPL = JSON.parse(read('dashboards/casora/button_card_templates.json'));
-assert.equal(TPL.casora_fuel_prices.variables.casora_default_name, 'Fuel prices', 'the tile default name is the new phrase');
-assert.ok(TPL.casora_popup_fuel_prices.tap_action.casora_popup.title.includes("'Fuel prices'"), 'the popup title default is the new phrase');
+assert.equal(TPL.casora_fuel_prices.variables.casora_default_name, 'Tankpreise', 'the tile default name');
+assert.ok(TPL.casora_popup_fuel_prices.tap_action.casora_popup.title.includes("'Tankpreise'"), 'the popup title default');
+assert.ok(TPL.casora_fuel_prices.state_display.includes("fit('Tankpreise')"), 'the Studio preview fallback');
+// The Add-tile label: its own panel key (the page "Fuel prices" keeps its name), German Tankpreise, en and nl as before.
+assert.equal(TYPE.label, 'Fuel prices tile', 'the Add-tile label key');
+assert.equal(PANEL('de')[TYPE.label], 'Tankpreise', 'German Add-tile label');
+assert.equal(PANEL('en')[TYPE.label], 'Fuel prices', 'English Add-tile label');
+assert.equal(PANEL('nl')[TYPE.label], 'Brandstofprijzen', 'Dutch Add-tile label');
+assert.equal(PANEL('de')['Fuel prices'], 'Tanken', 'the Studio page keeps its name');
 
 
 

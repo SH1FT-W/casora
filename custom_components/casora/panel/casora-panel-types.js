@@ -481,7 +481,7 @@ window.CASORA_TILE_TYPES = [
   // Fuel prices: one Home fuel type (Studio → Fuel prices, section Nearby) as a whole-house tile, no entity.
   // A tap opens the Tanken view around home (scripts/local/12-tanken-zuhause.js). Offered only once a Home fuel type
   // sensor exists (a car's own Tanken sensor carries car_device_id and never counts).
-  { id: "casora_fuel_prices", label: "Fuel prices", addDesc: "Cheapest price nearby", template: "casora_fuel_prices", domains: [], noEntity: true,
+  { id: "casora_fuel_prices", label: "Fuel prices tile", addDesc: "Cheapest price nearby", template: "casora_fuel_prices", domains: [], noEntity: true,
     icon: "mdi:gas-station", color: "var(--casora-color-teal, #00C3D0)",
     onlyIf: (hass) => !!(hass && hass.states && Object.keys(hass.states).some((id) => id.startsWith("sensor.casora_tanken_zuhause_")
       && !(hass.states[id].attributes || {}).car_device_id)),

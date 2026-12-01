@@ -119,7 +119,7 @@
   // i18n/<lang>.json (same ?v= as this file), so a page loads only the language it shows (Ladezeit stage 1:
   // all 8 languages were 1 MB / 291 KB gzip on every dashboard). window.__casoraI18nPhrases preloads
   // languages ({lang: object or JSON text}), e.g. in the unit tests.
-  var PHRASES = {"de":{"exact":{"Ein":"An","Einstellen im Studio → Tanken":"Einstellen im Studio → Tanken","Favorites":"Favoriten","Fuel prices":"Tanken","Home":"Zuhause","Kein Kraftstoff gewählt":"Kein Kraftstoff gewählt","Keine Preisquelle":"Keine Preisquelle","Scenes":"Szenen"},"patterns":[]}};
+  var PHRASES = {"de":{"exact":{"Ein":"An","Einstellen im Studio → Tanken":"Einstellen im Studio → Tanken","Favorites":"Favoriten","Home":"Zuhause","Kein Kraftstoff gewählt":"Kein Kraftstoff gewählt","Keine Preisquelle":"Keine Preisquelle","Scenes":"Szenen","Tankpreise":"Tankpreise"},"patterns":[]}};
   var AVAIL = ["en", "es", "fr", "it", "nb", "nl", "pl", "pt"];
   var BASE = '/casora_scripts/i18n/';
   var REMEMBER = 'casora.i18n.lang';

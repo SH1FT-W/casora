@@ -28,7 +28,8 @@
     "Lights": "Lighting",
     "At most {n} km": "At most {n} km",
     "At least {n} km": "At least {n} km",
-    "The sensor decides": "The sensor decides"
+    "The sensor decides": "The sensor decides",
+    "Fuel prices tile": "Fuel prices"
   },
   "patterns": [
     [
