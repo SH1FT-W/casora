@@ -97,11 +97,14 @@ const beforeToday = await page.evaluate(() => { const E = window._casoraEnergyHi
   return { week: E.plan('week', Date.now(), E.firstDay(h)).cur, month: E.plan('month', Date.now(), E.firstDay(h)).cur }; });
 await check('Woche: more than today when the week has days before today', beforeToday.week === 0 ? week >= today - 0.011 : week > today + 0.5,
   { week, today, daysBefore: beforeToday.week });
+// The month draws a column per day so far: on the 1st that is one, so expect as many as the days gone by (at most 21).
+const monthDays = await page.evaluate(() => new Date().getDate());
+const minCols = Math.min(21, monthDays);
 await need('Monat segment found', await tapAttr('[data-casora-smr="month"]'));
-const mo = await stable(page, info, null, { max: 15000, quiet: 1500, until: (v) => v && !v.loading && Number.isFinite(num(v.value)) && num(v.value) !== num(d.value) && v.cols > 20 });
+const mo = await stable(page, info, null, { max: 15000, quiet: 1500, until: (v) => v && !v.loading && Number.isFinite(num(v.value)) && (monthDays === 1 || num(v.value) !== num(d.value)) && v.cols >= minCols });
 await check('Monat: at least the week (when the week lies in this month)', mo && (beforeToday.month < beforeToday.week || num(mo.value) >= week - 0.011),
   { month: mo && mo.value, week });
-await check('Monat: a column per day of the month', mo && mo.cols > 20, mo && mo.cols);
+await check('Monat: a column per day of the month', mo && mo.cols >= minCols, { cols: mo && mo.cols, minCols });
 
 // Usage: tapping „Verbrauch“ switches the stage to kWh.
 await need('usage row found', await tapAttr('[data-casora-smm="use"]'));
