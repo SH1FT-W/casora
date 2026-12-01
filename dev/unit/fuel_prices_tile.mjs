@@ -119,4 +119,16 @@ assert.equal(car.parts['.header-title'].textContent, 'Tanken', 'the car path sti
 KT.leave(true);
 
 
+// ── 6) Tile name and popup title: one new phrase, row 1 in all nine languages; the car's "Tanken" stays ─────────
+const PHRASES = (l) => JSON.parse(read(`custom_components/casora/translations/dashboard/phrases/${l}.json`)).exact;
+assert.equal(PHRASES('de')['Fuel prices'], 'Tanken', 'German: row 1');
+assert.equal(PHRASES('en')['Fuel prices'], 'Fuel prices', 'English: row 1');
+assert.equal(PHRASES('nl')['Fuel prices'], 'Brandstofprijzen', 'Dutch: row 1');
+for (const l of ['es', 'fr', 'it', 'nb', 'pl', 'pt']) assert.ok(PHRASES(l)['Fuel prices'], `${l}: the tile name is translated`);
+assert.equal(PHRASES('en')['Tanken'], 'Fuel', 'the car popup phrase is unchanged');
+const TPL = JSON.parse(read('dashboards/casora/button_card_templates.json'));
+assert.equal(TPL.casora_fuel_prices.variables.casora_default_name, 'Fuel prices', 'the tile default name is the new phrase');
+assert.ok(TPL.casora_popup_fuel_prices.tap_action.casora_popup.title.includes("'Fuel prices'"), 'the popup title default is the new phrase');
+
+
 console.log('ok fuel_prices_tile');
