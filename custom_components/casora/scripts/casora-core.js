@@ -16715,7 +16715,9 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
 
     if (listedDetection(id)) {
       if (window.casoraDetectionAt(id, s, prev, Math.round(Number(entry.when) * 1000), hassOf()) === null) return null;
-      return { label: name + ' erkannt', icon: 'camera', tone: 'accent', passive: true };
+      // A listed doorbell sensor reads like the camera badge (same words as casora_camera_alert_helper).
+      var ring = /ding|doorbell|button/.test(id);
+      return { label: ring ? 'Hat geklingelt' : name + ' erkannt', icon: 'camera', tone: 'accent', passive: true };
     }
 
     if (isDoorbell(id, st)) {
