@@ -38,7 +38,7 @@ const load = (env) => {
   return window._casoraFuelPrices;
 };
 const withStates = (...list) => states(...list);
-const F = load({ _casoraUI: { stage: (type, o) => `[${type}] ${o.text}` + ((o.facts || []).length ? ' | ' + o.facts.join(' ') : '') } });
+const F = load({ _casoraUI: { stage: (type, o) => `[${type}] ${o.empty ? o.empty.text : o.text}` } });
 assert.ok(F, 'the Fuel prices module sets window._casoraFuelPrices');
 assert.equal(F.tile({}), 'Kein Kraftstoff gewählt', 'row 6: no Home fuel type sensor');
 assert.equal(F.tile(withStates(homeSensor({ source: null }))), 'Keine Preisquelle', 'row 7: the sensor says no source');
@@ -47,7 +47,7 @@ assert.equal(F.tile(withStates(homeSensor({}, { state: 'unknown' }))), '– · E
 assert.equal(F.tile(withStates(homeSensor({}, { state: '1.742' }, 'diesel'))), '1,74 € · Diesel', 'diesel label');
 
 // ── 3) Popup: the empty states as a stage (rows 6, 7 and 8); a sensor opens the Tanken view into the popup ──────
-const STAGE = (type, o) => `[${type}] ${o.text}` + ((o.facts || []).length ? ' | ' + o.facts.join(' ') : '');
+const STAGE = (type, o) => `[${type}] ${o.empty.text} | ${o.empty.sub}`;
 const drawn = [];
 const popEl = { hasAttribute: (a) => a === 'open' };
 const FP = load({ _casoraUI: { stage: STAGE }, casoraPopup: { element: popEl },

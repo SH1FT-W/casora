@@ -59,8 +59,8 @@
     var UI = window._casoraUI;
     var st = F.sensor(states);
     if (!st || (st.attributes || {}).source == null) {
-      return UI ? UI.stage('status', { icon: 'mdi:gas-station-off-outline', tone: 'off', dial: false,
-        text: st ? 'Keine Preisquelle' : 'Kein Kraftstoff gewählt', facts: ['Einstellen im Studio → Tanken'] }) : '';
+      return UI ? UI.stage('status', { dial: false, empty: { icon: 'mdi:gas-station-off-outline',
+        text: st ? 'Keine Preisquelle' : 'Kein Kraftstoff gewählt', sub: 'Einstellen im Studio → Tanken' } }) : '';
     }
     F.openView(st.entity_id);
     return '<div class="casora-fuel-view" data-casora-fuel="' + esc(st.entity_id) + '"></div>';
