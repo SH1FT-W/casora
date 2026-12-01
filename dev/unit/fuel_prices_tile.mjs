@@ -137,4 +137,12 @@ assert.ok(TPL.casora_popup_fuel_prices.tap_action.casora_popup.title.includes("'
 
 
 
+// ── 7) Hold: the tile has no entity, so a long press must not open Home Assistant's (empty) more-info dialog ──────
+{
+  const hold = TPL.casora_fuel_prices.hold_action;
+  const act = hold ? (hold.action || '') : '';
+  assert.ok(!/more-info/.test(act), 'the hold action is not more-info (no entity to show)');
+}
+
+
 console.log('ok fuel_prices_tile');

@@ -20919,8 +20919,7 @@
       "active_override": false
     },
     "hold_action": {
-      "action": "[[[\n  /* Halten (1.6): Casoras Halten-Menü bzw. dasselbe Popup wie Tippen (22-halten.js); ohne Casora-Popups nichts. */\n  return window.casoraPopup && window.casoraPopup.enabled && window.CASORA_HOLD_MENU !== false ? 'more-info' : 'none';\n]]]\n",
-      "haptic": "medium"
+      "action": "none"
     },
     "icon_tap_action": {
       "action": "none"
