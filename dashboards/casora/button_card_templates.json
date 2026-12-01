@@ -20925,7 +20925,7 @@
     "icon_tap_action": {
       "action": "none"
     },
-    "state_display": "[[[\n  const fit = (t) => window.casoraStateFit?.(t) ?? (window.casoraEsc || String)(t);\n  /* Tanken for one Home fuel type (scripts/local/12-tanken-zuhause.js): \"1,74 € · E10\"; without the module (Studio preview) the name. */\n  const F = window._casoraFuelPrices;\n  return fit(F ? F.tile(states) : 'Tanken');\n]]]\n",
+    "state_display": "[[[\n  const fit = (t) => window.casoraStateFit?.(t) ?? (window.casoraEsc || String)(t);\n  /* Tanken for one Home fuel type (scripts/local/12-tanken-zuhause.js): \"1,74 € · E10\"; without the module (Studio preview) the name. */\n  const F = window._casoraFuelPrices;\n  return F ? fit(F.tile(states)) : fit('Tanken');\n]]]\n",
     "styles": {
       "card": [
         {
