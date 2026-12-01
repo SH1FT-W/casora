@@ -3,15 +3,10 @@
 // so the Studio gets no calendar module (event cache, popup) from it.
 (function () {
   if (window.casoraCalendarAllows) return;
-  // calendar_filter is a section: { words, timed_first }. The old form (a plain text) still counts as the words.
-  var filterOf = function (settings) {
-    var all = settings || (window.casoraSettings ? window.casoraSettings() : {});
-    var f = all && all.calendar_filter;
-    return f && typeof f === 'object' ? f : { words: f };
-  };
-  // Timed first (Studio switch, off by default): the Agenda tile ranks a timed event above an all-day one.
+  // Timed first (Studio switch in calendar_options, off by default): the Agenda tile ranks a timed event above an all-day one.
   window.casoraCalendarTimedFirst = function (settings) {
-    return filterOf(settings).timed_first === true;
+    var saved = settings || (window.casoraSettings ? window.casoraSettings() : {});
+    return !!(saved && saved.calendar_options && saved.calendar_options.timed_first === true);
   };
   // The calendar popup keeps every event. settings: the object to read the words from (the Studio passes
   // its settings draft); omitted, the saved settings. An entry hides a title when the entry's words appear in the
@@ -29,7 +24,8 @@
   };
   // The entries (word lists) that hold at least one word; the Studio uses the count for its "filter on" summary.
   window.casoraCalendarFilterEntries = function (settings) {
-    return String(filterOf(settings).words || '').split(',').map(words).filter(function (e) { return e.length; });
+    var saved = settings || (window.casoraSettings ? window.casoraSettings() : {});
+    return String((saved && saved.calendar_filter) || '').split(',').map(words).filter(function (e) { return e.length; });
   };
   window.casoraCalendarAllows = function (title, settings) {
     var entries = window.casoraCalendarFilterEntries(settings);

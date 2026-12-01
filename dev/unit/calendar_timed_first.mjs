@@ -35,8 +35,8 @@ const ganztag = state(true, 'Ganztag', '2054-11-13 00:00:00', '2054-11-14 00:00:
 const besprechung = state(true, 'Besprechung', '2054-11-13 09:00:00', '2054-11-13 11:00:00', false);
 const zahnarzt = state(false, 'Zahnarzt', '2054-11-13 15:00:00', '2054-11-13 16:00:00', false);
 const morgen = state(false, 'Morgen', '2054-11-14 09:00:00', '2054-11-14 10:00:00', false);
-const onSettings = { calendar_filter: { timed_first: true } };
-const offSettings = { calendar_filter: { timed_first: false } };
+const onSettings = { calendar_options: { timed_first: true } };
+const offSettings = { calendar_options: { timed_first: false } };
 
 // 1. A running timed event beats a running all-day event (timed first on), not with it off.
 {
@@ -63,20 +63,21 @@ console.log('ok timed event later today beats a running all-day event when on');
 }
 console.log('ok running all-day event stays ahead of the next event tomorrow');
 
-// 4. A plain text filter (the old string form) keeps timed first off.
+// 4. A plain text filter and no calendar_options section (the stored shape of every release): timed first off.
 {
   const states = { 'calendar.mock_a': ganztag, 'calendar.mock_b': zahnarzt };
   const variables = { calendars: [{ entity: 'calendar.mock_a' }, { entity: 'calendar.mock_b' }] };
   assert.equal(setup({ states, settings: { calendar_filter: 'Mittagessen' } }).calendar.tile(states, variables), 'Heute · Ganztag');
+  assert.equal(setup({ states, settings: { calendar_filter: 'Mittagessen', calendar_options: {} } }).calendar.tile(states, variables), 'Heute · Ganztag');
 }
-console.log('ok a text-only filter means timed first off');
+console.log('ok a plain text filter without the section means timed first off (upstream order)');
 
 // 5. The tile reads the saved settings only: a draft that was not saved changes nothing; saving applies it.
 {
   const states = { 'calendar.mock_a': ganztag, 'calendar.mock_b': zahnarzt };
   const variables = { calendars: [{ entity: 'calendar.mock_a' }, { entity: 'calendar.mock_b' }] };
   const env = setup({ states, settings: offSettings });
-  const draft = { calendar_filter: { timed_first: true } };
+  const draft = { calendar_options: { timed_first: true } };
   assert.equal(env.calendar.tile(states, variables), 'Heute · Ganztag', 'draft on, not saved: tile unchanged');
   env.win.casoraSettings = () => draft;
   assert.equal(env.calendar.tile(states, variables), 'Heute 15:00 · Zahnarzt', 'saved on: tile shows the timed event');
