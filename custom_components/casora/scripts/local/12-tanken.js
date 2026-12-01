@@ -687,7 +687,7 @@
   };
 
   // The view for one Tanken sensor id. car = { tank, range } or {}; it never looks up a car.
-  K.view = function (sid, states, sort, wide, bw, car) {
+  K.html = function (sid, states, sort, wide, bw, car) {
     PSORT = sort || 'guenstig';
     var UI = window._casoraUI;
     if (!UI || !sid || !states || !states[sid]) return '';
@@ -772,7 +772,7 @@
     var bw = V.box.getBoundingClientRect().width;
     var wide = bw > 700 || (bw === 0 && window.innerWidth > 760);
     var pad = parseFloat(V.box.style.paddingLeft) || 0;
-    V.inner.innerHTML = K.view(V.sid, hassStates(), V.sort, wide, bw ? bw - 2 * pad : 0, V.car ? V.car() : {});
+    V.inner.innerHTML = K.html(V.sid, hassStates(), V.sort, wide, bw ? bw - 2 * pad : 0, V.car ? V.car() : {});
     V.wide = wide;
     softHead();
     var sid = V.sid;
@@ -887,11 +887,8 @@
   };
   K.active = function () { return !!V; };
   // Car side: the car popup's entry points take the car prefix, look up the Tanken sensor here and hand the id over.
-  var carCar = function (p) { return function () { return carInfo(p, hassStates()); }; };
-  K.html = function (p, states, sort, wide, bw) {
-    return K.view(K.carSensor(p, states), states, sort, wide, bw, carInfo(p, states));
-  };
-  K.openFor = function (p) { return K.open(K.carSensor(p, hassStates()), null, carCar(p)); };
+  var carInfoGetter = function (p) { return function () { return carInfo(p, hassStates()); }; };
+  K.openFor = function (p) { return K.open(K.carSensor(p, hassStates()), null, carInfoGetter(p)); };
 
   // ── Antippen (wie die Popup-Knöpfe: click + touchend ohne Wischen) ────────
   var last = 0, tp = null;

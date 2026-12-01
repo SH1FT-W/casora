@@ -12,8 +12,10 @@ Three sources:
 The first source present wins (1, then 2, then 3); sources are never mixed.
 
 Je Auto (Gerät mit Tankfüllstand) ein Kraftstoff; je Auto/Kraftstoff ein Sensor „günstigster Preis“
-(sensor.casora_tanken_<auto>_<kraftstoff>, Verlauf im Recorder). Zuhause-Kraftstoffe (#660): ohne Auto,
-Standort immer Zuhause, Sensor sensor.casora_tanken_zuhause_<kraftstoff>, kein Geräte-Attribut. Die Tageskurve kommt aus eigenen
+(sensor.casora_tanken_<auto>_<kraftstoff>, Verlauf im Recorder). Home fuel types (no car): one sensor
+sensor.casora_tanken_zuhause_<kraftstoff> per type switched on in the Studio, priced around home, with no car
+device attribute.
+Die Tageskurve kommt aus eigenen
 Messwerten (stündliche Mittel der letzten 14 Tage, .storage/casora.tanken_verlauf); bis genug
 Tage gesammelt sind (MIN_DAYS), meldet der Sensor learn_days_left > 0 – das Popup zeigt dann einen
 Hinweis statt einer Empfehlung. Umkreis: Standort des Autos, wenn bekannt und unterwegs, sonst Zuhause.
@@ -62,7 +64,7 @@ FUELS = ("e5", "e10", "diesel")
 # Fuel Prices integration (ha-fuelprices): its fuel keys are not normalized; one table maps them to ours.
 FUELPRICES_FUEL = {"E5": "e5", "E10": "e10", "DIESEL": "diesel", "B7": "diesel", "EURO98": "e5", "EURO95": "e10"}
 FUEL_LABEL = {"e5": "Super E5", "e10": "Super E10", "diesel": "Diesel"}
-HOME_LABEL = {"e5": "E5", "e10": "E10", "diesel": "Diesel"}  # Zuhause-Sensoren (#660)
+HOME_LABEL = {"e5": "E5", "e10": "E10", "diesel": "Diesel"}  # Names of the home fuel type sensors
 RADIUS_DEFAULT = 5.0
 RADIUS_MAX = 25.0                 # Tankerkönig: höchstens 25 km
 MIN_INTERVAL = 300                # Tankerkönig (Smart Home): höchstens 1 Abfrage je 5 Minuten
@@ -341,8 +343,12 @@ class Tanken:
         out.sort(key=lambda c: c["name"].lower())
         return out
 
+    def home_position(self) -> tuple[float, float]:
+        """Home coordinates from hass.config, as floats."""
+        return float(self.hass.config.latitude), float(self.hass.config.longitude)
+
     def home_wanted(self) -> list[dict[str, Any]]:
-        """Zuhause-Kraftstoffe mit Schalter „an“ (#660), nur wenn eine Quelle eingerichtet ist. Kein Auto."""
+        """Home fuel types switched on, only when a source is set up. Never a car."""
         if not self.source:
             return []
         picked = set(self.cfg.get("home_fuels") or [])
@@ -418,8 +424,8 @@ class Tanken:
                     _kind, lat, lng = self.origin(car)
                     self._slot_for(lat, lng, rad)["used"] = now
                 if self.home_wanted():
-                    # Home fuel types ask around home, whether or not a car is connected (#660).
-                    home_lat, home_lng = float(self.hass.config.latitude), float(self.hass.config.longitude)
+                    # Home fuel types ask around home, whether or not a car is connected.
+                    home_lat, home_lng = self.home_position()
                     self._slot_for(home_lat, home_lng, rad)["used"] = now
                 self.slots = [s for s in self.slots if now - s["used"] < SLOT_STALE]
                 due = sorted((s for s in self.slots if now >= s["due"]), key=lambda s: s["due"])
@@ -567,8 +573,8 @@ class Tanken:
         return self._data(car["fuel"], f"{car['device_id']}_{car['fuel']}", kind, lat, lng)
 
     def home_data(self, fuel: str) -> dict[str, Any]:
-        """Zuhause-Kraftstoff: kein Auto, Standort immer Zuhause (#660)."""
-        lat, lng = float(self.hass.config.latitude), float(self.hass.config.longitude)
+        """Home fuel type: no car, the position is always home."""
+        lat, lng = self.home_position()
         return self._data(fuel, f"home_{fuel}", "home", lat, lng)
 
     def _data(self, fuel: str, key: str, kind: str, lat: float, lng: float) -> dict[str, Any]:
@@ -762,6 +768,10 @@ class Tanken:
         self.refresh()
 
 
+SENSOR_DATA_KEYS = ("source", "origin", "center", "radius_km", "updated", "count", "stations", "typical", "low",
+                    "high", "days", "learn_days_left", "error")  # sensor attributes shared by car and home sensors
+
+
 class TankenSensor(SensorEntity):
     """Günstigster offener Preis je Auto und Kraftstoff (Verlauf im Recorder)."""
 
@@ -805,13 +815,10 @@ class TankenSensor(SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         d = self._data
         if self.target.get("home"):
-            # No car device attribute: a Home fuel type belongs to no car (#660).
-            return {"fuel": self.target["fuel"],
-                    **{k: d.get(k) for k in ("source", "origin", "center", "radius_km", "updated", "count", "stations",
-                                             "typical", "low", "high", "days", "learn_days_left", "error")}}
-        return {"car_device_id": self.target["device_id"], "car_name": self.target["name"], "fuel": self.target["fuel"],
-                **{k: d.get(k) for k in ("source", "origin", "center", "radius_km", "updated", "count", "stations",
-                                         "typical", "low", "high", "days", "learn_days_left", "error")}}
+            # No car device attribute: a Home fuel type belongs to no car.
+            return {"fuel": self.target["fuel"], **{k: d.get(k) for k in SENSOR_DATA_KEYS}}
+        return {"car_device_id": self.target["device_id"], "car_name": self.target["name"],
+                "fuel": self.target["fuel"], **{k: d.get(k) for k in SENSOR_DATA_KEYS}}
 
 
 # ── WebSocket ───────────────────────────────────────────────────────────────

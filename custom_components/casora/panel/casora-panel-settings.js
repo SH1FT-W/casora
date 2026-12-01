@@ -1137,7 +1137,7 @@
 
     // ── Fuel prices (tanken.py) ──────────────────────────────────────────────
     const FUEL_LABELS = { e5: "Super E5", e10: "Super E10", diesel: "Diesel", off: "Off" };
-    // Home fuel types (#660): fixed order, the names are not translated.
+    // Home fuel types: fixed order, the names are not translated.
     const HOME_FUELS = ["e5", "e10", "diesel"];
     const HOME_LABELS = { e5: "E5", e10: "E10", diesel: "Diesel" };
     const tankenTestText = (self, r) => {
@@ -1269,7 +1269,7 @@
         const sp = row.querySelector(".rtext > span");
         if (sp && c.sensor) sp.setAttribute("data-no-i18n", "");
       });
-      // Nearby (#660): a home fuel type per switch, a draft like the rows above (applied by "Save settings").
+      // Nearby: a home fuel type per switch, a draft like the rows above (applied by "Save settings").
       const gN = this._flowGroup(host, { header: t("Nearby") });
       HOME_FUELS.forEach((f) => {
         const sw = el("button", "fswitch");

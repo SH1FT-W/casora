@@ -338,7 +338,7 @@ async def test_umkreis_begrenzt_und_schluessel_geprueft(hass: HomeAssistant) -> 
 
 
 async def test_zuhause_kraftstoff_ws_round_trip(hass: HomeAssistant, http, panel) -> None:  # noqa: F811
-    """Home fuel types (#660): the WebSocket set stores the list in fixed order, get returns it, an unknown type is refused."""
+    """Home fuel types: the WebSocket set stores the list in fixed order, get returns it, an unknown type is refused."""
     from custom_components.casora import tanken  # noqa: PLC0415
 
     await _setup(hass)
