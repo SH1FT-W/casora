@@ -35,7 +35,8 @@
     for (var i = 0; i < ids.length; i++) { var x = R[m[ids[i]]]; if (x && x.device_id) return x.device_id; }
     return null;
   };
-  K.sensorId = function (p, states) {
+  // Car side only (the car popup's row, watch and page): the car's Tanken sensor id. The view gets the id.
+  K.carSensor = function (p, states) {
     var dev = K.device(p);
     if (!dev || !states) return null;
     var ids = Object.keys(states);
@@ -47,7 +48,7 @@
     }
     return null;
   };
-  K.watch = function (p, states) { var id = K.sensorId(p, states); return id ? [id] : []; };
+  K.watch = function (p, states) { var id = K.carSensor(p, states); return id ? [id] : []; };
   var info = function (st) {
     var a = (st && st.attributes) || {};
     var n = parseFloat(st && st.state);
@@ -118,8 +119,9 @@
     var r = C ? C.read(p, states) : {};
     return { tank: r.ev ? null : r.tank, range: r.range };
   };
-  var adviceFor = function (p, states, I) {
-    var c = carInfo(p, states);
+  // c = { tank, range } of the car; the view gets it from its caller (no car lookup in the view).
+  var adviceFor = function (I, c) {
+    c = c || {};
     return K.advice({ price: I.price, typical: I.typical, hour: new Date().getHours(), tank: c.tank, range: c.range,
       learn: I.learn, fuel: I.fuel, low: I.low });
   };
@@ -129,17 +131,17 @@
   K.item = function (p, states) {
     var HH = window._casoraHH;
     if (!(HH && HH.on())) return null;
-    var id = K.sensorId(p, states);
+    var id = K.carSensor(p, states);
     if (!id) return null;
     var I = info(states[id]);
     var sub;
     if (I.error && !I.stations.length) sub = 'Abruf gestört';
     else if (I.price == null && !I.stations.length) sub = 'Preise werden geladen';
-    else sub = [I.fuel, adviceFor(p, states, I).short].filter(Boolean).join(' · ');
+    else sub = [I.fuel, adviceFor(I, carInfo(p, states)).short].filter(Boolean).join(' · ');
     return { icon: 'mdi:gas-station', iconTone: 'accent', label: 'Tanken', sub: sub,
       value: I.price != null ? 'ab ' + I.fmt(I.price) + ' €' : '—', page: 'tanken|' + (p || '') };
   };
-  (window._casoraPages || (window._casoraPages = {})).tanken = function (arg) { K.open(arg || null); };
+  (window._casoraPages || (window._casoraPages = {})).tanken = function (arg) { K.openFor(arg || null); };
   K.row = function (p, states) {
     var UI = window._casoraUI, it = K.item(p, states);
     if (!UI || !it) return '';
@@ -594,7 +596,7 @@
   var syncMap = function () {
     if (!V) return;
     var hm = V.hm, ph = V.box.querySelector('.ct-mapbox');
-    var id = K.sensorId(V.p, hassStates()), I = id ? info(hassStates()[id]) : null;
+    var id = V.sid, I = id ? info(hassStates()[id]) : null;
     if (!ph || !I || !I.center || !mapOk()) { if (hm) hm.layer.style.display = 'none'; return; }
     var k = tok();
     if (!hm) { V.hmDark = k.dark; hmCreate(V); hm = V.hm; }
@@ -684,12 +686,12 @@
     return new Date(t).toLocaleTimeString(loc(), o);
   };
 
-  K.html = function (p, states, sort, wide, bw) {
+  // The view for one Tanken sensor id. car = { tank, range } or {}; it never looks up a car.
+  K.view = function (sid, states, sort, wide, bw, car) {
     PSORT = sort || 'guenstig';
     var UI = window._casoraUI;
-    var id = K.sensorId(p, states);
-    if (!UI || !id) return '';
-    var I = info(states[id]), k = tok(), A = adviceFor(p, states, I);
+    if (!UI || !sid || !states || !states[sid]) return '';
+    var I = info(states[sid]), k = tok(), A = adviceFor(I, car);
     var sp = function (px) { return '<div style="height:' + px + 'px"></div>'; };
     var n = I.stations.length;
     var head = UI.line(I.price != null ? 'ab ' + I.fmt(I.price) + ' €' : 'Noch keine Preise',
@@ -770,17 +772,18 @@
     var bw = V.box.getBoundingClientRect().width;
     var wide = bw > 700 || (bw === 0 && window.innerWidth > 760);
     var pad = parseFloat(V.box.style.paddingLeft) || 0;
-    V.inner.innerHTML = K.html(V.p, hassStates(), V.sort, wide, bw ? bw - 2 * pad : 0);
+    V.inner.innerHTML = K.view(V.sid, hassStates(), V.sort, wide, bw ? bw - 2 * pad : 0, V.car ? V.car() : {});
     V.wide = wide;
     softHead();
-    var sid = K.sensorId(V.p, hassStates());
+    var sid = V.sid;
     if (sid) mountDay(info(hassStates()[sid]));
     syncMap();
     if (content) content.scrollTop = keepScroll ? top : 0;
     if (window._casoraSepScan) window._casoraSepScan(sr);
   };
-  K.open = function (p) {
-    var pop = popEl();
+  // Opens the view for a Tanken sensor id into pop (default: the open popup). car: optional getter → { tank, range }.
+  K.open = function (sid, pop, car) {
+    pop = pop || popEl();
     if (!pop || V) return false;
     var sr = pop.shadowRoot, cont = sr.querySelector('.content .container');
     var close = sr.querySelector('.header-close'), surf = sr.querySelector('.surface');
@@ -800,7 +803,7 @@
       var lefts = (window.__pierce ? window.__pierce('.hui-srow, .hui-stage', cont) : []).map(function (e) { var q = e.getBoundingClientRect(); return q.width > 0 ? q.left : Infinity; });
       pad = Math.max(0, Math.round(Math.min.apply(null, lefts.concat([srow.getBoundingClientRect().left])) - cr.left));
     }
-    V = { pop: pop, p: p, sort: 'guenstig', hidden: [], title: sr.querySelector('.header-title').textContent };
+    V = { pop: pop, sid: sid || null, car: typeof car === 'function' ? car : null, sort: 'guenstig', hidden: [], title: sr.querySelector('.header-title').textContent };
     [].slice.call(cont.children).forEach(function (c) { V.hidden.push([c, c.style.display]); c.style.display = 'none'; });
     var ex = sr.querySelector('.extra');
     if (ex && !ex.hidden) { V.extra = ex; ex.hidden = true; }
@@ -843,7 +846,7 @@
     V.last = null;
     V.poll = setInterval(function () {
       if (!V) return;
-      var id = K.sensorId(V.p, hassStates()), st = id && hassStates()[id];
+      var st = V.sid && hassStates()[V.sid];
       var lu = st ? st.last_updated : null;
       if (V.last !== null && lu !== V.last) render(true);
       V.last = lu;
@@ -883,6 +886,12 @@
     if (content && !closing) content.scrollTop = 0;
   };
   K.active = function () { return !!V; };
+  // Car side: the car popup's entry points take the car prefix, look up the Tanken sensor here and hand the id over.
+  var carCar = function (p) { return function () { return carInfo(p, hassStates()); }; };
+  K.html = function (p, states, sort, wide, bw) {
+    return K.view(K.carSensor(p, states), states, sort, wide, bw, carInfo(p, states));
+  };
+  K.openFor = function (p) { return K.open(K.carSensor(p, hassStates()), null, carCar(p)); };
 
   // ── Antippen (wie die Popup-Knöpfe: click + touchend ohne Wischen) ────────
   var last = 0, tp = null;
@@ -896,7 +905,7 @@
         last = Date.now();
         ev.preventDefault(); ev.stopPropagation();
         if (window.casoraHaptic) window.casoraHaptic('light');
-        K.open(el.dataset.casoraTank || null);
+        K.openFor(el.dataset.casoraTank || null);
         return;
       }
       if (el.classList.contains('hui-sg') && V) {
