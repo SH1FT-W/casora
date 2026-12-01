@@ -4292,7 +4292,7 @@ const autoRoomGlyph = (name) => {
 // kitchen) is no reason to offer them as "Fits <room>".
 const HOUSE_WIDE_TILES = new Set(["energy_tile", "network", "battery", "updates", "casora_alarm",
   "casora_weather_warning", "casora_solar_tip", "casora_trash", "casora_recipe", "casora_pulse", "casora_calendar", "casora_tasks",
-  "casora_entity_list", "casora_more", "casora_map"]);
+  "casora_entity_list", "casora_more", "casora_map", "casora_fuel_prices"]);
 
 // The automatic icon follows the name. A new name it doesn't know ("Küche" →
 // "Kochecke") would fall back to the house - keep the icon the room had instead.
@@ -9385,6 +9385,7 @@ class CasoraPanel extends HTMLElement {
         }
         .rail .tab.on .roomglyph { background-color:#fff; }
         .combo-opt .menuglyph.plain { background-color:currentColor; }
+        .combo-opt .combo-desc { display:block; font-size:12px; font-weight:500; opacity:.62; margin-top:1px; }
         .combo-opt img.avatar {
           flex:0 0 24px; width:24px; height:24px; border-radius:50%; object-fit:cover;
         }
@@ -21111,6 +21112,12 @@ class CasoraPanel extends HTMLElement {
       const t = document.createElement("span");
       t.className = "lbl";
       t.textContent = item.label;
+      if (item.desc) {
+        const ds = document.createElement("span");
+        ds.className = "combo-desc";
+        ds.textContent = item.desc;
+        t.appendChild(ds);
+      }
       d.appendChild(tick);
       if (item.swatch) {
         const sw = document.createElement("span");
@@ -29206,6 +29213,7 @@ class CasoraPanel extends HTMLElement {
       const entry = (t, group, quiet, find) => ({
         id: t.id,
         label: t.user && !t.own ? t.label + "  (yours)" : t.label,
+        desc: t.addDesc,
         glyph: iconData(TILE_ICON[t.id]) && TILE_ICON[t.id] !== "default" ? TILE_ICON[t.id] : undefined,
         group, quiet, find,
       });

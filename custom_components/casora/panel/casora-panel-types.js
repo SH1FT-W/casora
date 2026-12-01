@@ -478,6 +478,14 @@ window.CASORA_TILE_TYPES = [
       { key: "map_theme", label: "Map look", type: "select", options: ["", "light", "dark"],
         optionLabels: { "": "Follows the theme", light: "Light map", dark: "Dark map" } },
       ICON, TITLE_NAME] },
+  // Fuel prices: one Home fuel type (Studio → Fuel prices, section Nearby) as a whole-house tile, no entity.
+  // A tap opens the Tanken view around home (scripts/local/12-tanken-zuhause.js). Offered only once a Home fuel type
+  // sensor exists (a car's own Tanken sensor carries car_device_id and never counts).
+  { id: "casora_fuel_prices", label: "Fuel prices", addDesc: "Cheapest price nearby", template: "casora_fuel_prices", domains: [], noEntity: true,
+    icon: "mdi:gas-station", color: "var(--casora-color-teal, #00C3D0)",
+    onlyIf: (hass) => !!(hass && hass.states && Object.keys(hass.states).some((id) => id.startsWith("sensor.casora_tanken_zuhause_")
+      && !(hass.states[id].attributes || {}).car_device_id)),
+    fields: [TITLE_NAME] },
   // CO detector (community card, card request 124): a sensor with device_class carbon_monoxide (Matter's CO concentration
   // in ppm). Tile: the reading, the symbol in the color of its level (green, from 30 ppm yellow, from 50 orange, from 100
   // red); popup: the reading on a dial with the levels, Verlauf 24 h / 7 days, what to do, battery, self-test and alarm of
