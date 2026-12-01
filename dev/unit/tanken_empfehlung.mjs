@@ -77,7 +77,7 @@ const emptyList = (source) => {
   window._casoraCar = { map: () => ({ a: 'x' }), read: () => ({}) };
   document.querySelector = () => ({ hass: { entities: { x: { device_id: 'D' } }, locale: { language: 'de' } } });
   const states = { 'sensor.casora_tanken_d_e10': { state: 'unknown', attributes: { car_device_id: 'D', fuel: 'e10', stations: [], source } } };
-  return K.html(K.carSensor('p', states), states, 'guenstig', false, 0, {});
+  return K.html('p', states, 'guenstig', false, 0);
 };
 assert.ok(emptyList('key').includes(SOON));
 assert.ok(!emptyList('fuel_prices').includes(SOON));

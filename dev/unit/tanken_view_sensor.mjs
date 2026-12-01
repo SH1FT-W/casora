@@ -1,4 +1,4 @@
-// @deckt: custom_components/casora/scripts/local/12-tanken.js#K.html,K.open,K.openFor,K.carSensor
+// @deckt: custom_components/casora/scripts/local/12-tanken.js#K.viewHtml,K.open,K.openFor,K.carSensor
 // Tanken view opens from a Tanken sensor id into the popup it is given (prefactor, no behaviour change). The car popup
 // path does the car lookup and hands over the sensor id; the view itself never looks up a car device.
 //   node dev/unit/tanken_view_sensor.mjs
@@ -47,7 +47,7 @@ new Function(SRC)();
 const K = win._casoraTank;
 
 // 1) The view draws from a sensor id, with no car device anywhere (no _casoraCar, no car entities).
-const html = K.html(SID, STATES, 'guenstig', false, 0, {});
+const html = K.viewHtml(SID, STATES, 'guenstig', false, 0, {});
 assert.ok(html.includes('ab 1,75 €'), 'the view shows the price of the sensor it was given');
 
 // 1b) Opens into the popup it is given: the box lands in that popup, not in the open casoraPopup.
@@ -74,7 +74,7 @@ win.casoraPopup = undefined;
 
 // 3) The view never reads a car: with a car module that throws on every call, the sensor view still works.
 win._casoraCar = { map() { throw new Error('view looked up a car'); }, read() { throw new Error('view read a car'); } };
-assert.ok(K.html(SID, STATES, 'guenstig', false, 0, {}).includes('ab 1,75 €'), 'the view renders without the car module');
+assert.ok(K.viewHtml(SID, STATES, 'guenstig', false, 0, {}).includes('ab 1,75 €'), 'the view renders without the car module');
 const quiet = fakePop();
 assert.equal(K.open(SID, quiet, () => ({})), true);
 K.leave(true);
