@@ -218,6 +218,17 @@ def main() -> None:
     check("switched on again: the curve continues from the kept history",
           "casora_tanken_home_e10" in tk.sensors and len(tk.hist["home_e10"]) == 1)
 
+    # ── 4b) Source gone: the Home sensor stays with source null and no price, so the tile can say "No fuel price source" ──
+    tk, reg, added = backend([], {}, {"home_fuels": ["e10"]})
+    tk.attach(lambda new: added.extend(new))
+    gone = [s for s in added if s.unique_id == "casora_tanken_home_e10"]
+    check("source gone: the Home sensor stays", len(gone) == 1)
+    if gone:
+        gone[0].update_data()
+        check("source gone: the sensor says no source", gone[0].extra_state_attributes.get("source") is None)
+        check("source gone: the sensor has no price", gone[0].native_value is None)
+    check("source gone: a car sensor is still not kept", not any(s.unique_id.startswith("casora_tanken_CAR") for s in added))
+
     # ── 5) The key source fetches for a Home fuel type, though no car is connected ──────────────────────
     ents, states = fuel_prices_source()
     tk, reg, added = backend(ents, states, {"home_fuels": ["e10"], "key": KEY})

@@ -348,9 +348,8 @@ class Tanken:
         return float(self.hass.config.latitude), float(self.hass.config.longitude)
 
     def home_wanted(self) -> list[dict[str, Any]]:
-        """Home fuel types switched on, only when a source is set up. Never a car."""
-        if not self.source:
-            return []
+        """Home fuel types switched on. Without a source the sensor stays (source null, no price), so the tile
+        can say so. Never a car."""
         picked = set(self.cfg.get("home_fuels") or [])
         return [{"device_id": None, "name": None, "fuel": f, "home": True} for f in FUELS if f in picked]
 
