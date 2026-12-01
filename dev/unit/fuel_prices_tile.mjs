@@ -47,14 +47,15 @@ assert.equal(F.tile(withStates(homeSensor({}, { state: 'unknown' }))), '– · E
 assert.equal(F.tile(withStates(homeSensor({}, { state: '1.742' }, 'diesel'))), '1,74 € · Diesel', 'diesel label');
 
 // ── 3) Popup: the empty states as a stage (rows 6, 7 and 8); a sensor opens the Tanken view into the popup ──────
-const STAGE = (type, o) => `[${type}] ${o.empty.text} | ${o.empty.sub}`;
+const STAGE = (type, o) => `[${type}] ${o.empty.text}`;
 const drawn = [];
-const popEl = { hasAttribute: (a) => a === 'open' };
+const popEl = { hasAttribute: (a) => a === 'open', shadowRoot: { querySelector: (q) => (q === '.header-title' ? { textContent: 'Brandstofprijzen' } : null) } };
 const FP = load({ _casoraUI: { stage: STAGE }, casoraPopup: { element: popEl },
-  _casoraTank: { active: () => false, open: (sid, pop, car) => { drawn.push([sid, pop, car]); return true; } } });
+  _casoraTank: { active: () => false, open: (sid, pop, car, title) => { drawn.push([sid, pop, car, title]); return true; } } });
 const ROW8 = 'Einstellen im Studio → Tanken';
-assert.ok(FP.body({}, {}).includes('[status] Kein Kraftstoff gewählt | ' + ROW8), 'row 6 in the popup, with row 8');
-assert.ok(FP.body(withStates(homeSensor({ source: null })), {}).includes('[status] Keine Preisquelle | ' + ROW8), 'row 7 in the popup, with row 8');
+// The head already shows the state word (the tile's line); the stage carries row 8 only: nothing doubled.
+assert.equal(FP.body({}, {}), '[status] Einstellen im Studio → Tanken', 'row 6: the stage shows the set-up line only');
+assert.equal(FP.body(withStates(homeSensor({ source: null })), {}), '[status] Einstellen im Studio → Tanken', 'row 7: the same');
 const placeholder = FP.body(withStates(homeSensor()), {});
 assert.ok(placeholder.length > 0 && !placeholder.includes('[status]'), 'a sensor gives the view, never an empty popup');
 await new Promise((r) => setTimeout(r, 5));
@@ -62,6 +63,7 @@ assert.equal(drawn.length, 1, 'the Tanken view opens once into the popup');
 assert.equal(drawn[0][0], 'sensor.casora_tanken_zuhause_e10', 'the view gets the Home fuel type sensor');
 assert.equal(drawn[0][1], popEl, 'into the open popup');
 assert.equal(drawn[0][2], null, 'no car getter: the view has no tank level, so no "tank low" tip');
+assert.equal(drawn[0][3], 'Brandstofprijzen', 'the view keeps the popup title, not the literal "Tanken"');
 const card = FP.popup(withStates(homeSensor()), {}, {});
 assert.equal(card.type, 'custom:button-card', 'the popup is a card');
 assert.ok(card.custom_fields.b.includes('_casoraFuelPrices.body('), 'the card draws the body');
@@ -100,5 +102,21 @@ assert.ok(pricesOnly.includes('ab 1,74 €'), 'the view shows the price of the H
 assert.ok(!pricesOnly.includes('Tank knapp') && !pricesOnly.includes('Tank fast leer'), 'no tank verdict for a Home fuel type');
 const withCar = KT.viewHtml(HSTATE.entity_id, home, 'guenstig', false, 0, { tank: 10, range: 40 });
 assert.ok(withCar.includes('Tank knapp'), 'the same view with a tank level does say so (the check is not empty)');
+
+// ── 5b) The view's popup title: the Fuel prices popup keeps its own; the car's popup still says "Tanken" ─────────
+const popFor = (title) => {
+  const parts = { '.content .container': el(), '.header-close': el(), '.surface': el(), '.header-title': el({ textContent: title }), '.content': el() };
+  return { shadowRoot: { querySelector: (q) => parts[q] || null }, parts, hasAttribute: (a) => a === 'open', toggleAttribute() {},
+    style: { getPropertyValue: () => '', removeProperty() {}, setProperty() {} } };
+};
+const own = popFor('Brandstofprijzen');
+assert.equal(KT.open(HSTATE.entity_id, own, null, 'Brandstofprijzen'), true, 'the view opens into the Fuel prices popup');
+assert.equal(own.parts['.header-title'].textContent, 'Brandstofprijzen', 'the view keeps the popup title');
+KT.leave(true);
+const car = popFor('Auto');
+assert.equal(KT.open(HSTATE.entity_id, car, null), true);
+assert.equal(car.parts['.header-title'].textContent, 'Tanken', 'the car path still says Tanken');
+KT.leave(true);
+
 
 console.log('ok fuel_prices_tile');

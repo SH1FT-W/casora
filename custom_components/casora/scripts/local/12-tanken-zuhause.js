@@ -41,7 +41,7 @@
   // ── Popup ────────────────────────────────────────────────────────────────
   // The Tanken view draws into the open popup (12-tanken.js K.open): it waits until the popup's content exists and
   // stops when the view is already open (a re-render of the body asks again).
-  F.openView = function (sid) {
+  F.openView = function (sid, title) {
     var K = window._casoraTank;
     if (!K || typeof K.open !== 'function') return;
     var tries = 0;
@@ -49,20 +49,25 @@
       if (K.active()) return;
       var P = window.casoraPopup, pop = P && P.element;
       if (!pop || !pop.hasAttribute('open')) return;
-      if (!K.open(sid, pop, null) && ++tries < 40) setTimeout(go, 25);
+      if (!K.open(sid, pop, null, title) && ++tries < 40) setTimeout(go, 25);
     };
     setTimeout(go, 0);
   };
   // The popup's body: the Tanken view (a placeholder here, the view is drawn into the popup) or, without a Home fuel
   // type or without a source, the empty stage with row 8 (where to set it up). Never an empty popup.
+  // The open popup's own title (its name from the tile, already translated): the view keeps it.
+  var titleOf = function (pop) {
+    var h = pop && pop.shadowRoot && pop.shadowRoot.querySelector('.header-title');
+    return h ? h.textContent : null;
+  };
   F.body = function (states, hass) {
-    var UI = window._casoraUI;
+    var UI = window._casoraUI, P = window.casoraPopup, pop = P && P.element;
     var st = F.sensor(states);
     if (!st || (st.attributes || {}).source == null) {
-      return UI ? UI.stage('status', { dial: false, empty: { icon: 'mdi:gas-station-off-outline',
-        text: st ? 'Keine Preisquelle' : 'Kein Kraftstoff gewählt', sub: 'Einstellen im Studio → Tanken' } }) : '';
+      // The head of the popup already says the state (the tile's line); the stage gives only the way out.
+      return UI ? UI.stage('status', { dial: false, empty: { icon: 'mdi:gas-station-off-outline', text: 'Einstellen im Studio → Tanken' } }) : '';
     }
-    F.openView(st.entity_id);
+    F.openView(st.entity_id, titleOf(pop));
     return '<div class="casora-fuel-view" data-casora-fuel="' + esc(st.entity_id) + '"></div>';
   };
   // The popup's card: a button-card with the body in its one field (the same shape as the Solar tip's popup).

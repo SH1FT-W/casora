@@ -782,7 +782,8 @@
     if (window._casoraSepScan) window._casoraSepScan(sr);
   };
   // Opens the view for a Tanken sensor id into pop (default: the open popup). car: optional getter → { tank, range }.
-  K.open = function (sid, pop, car) {
+  // title: optional, the header text to keep (the Fuel prices popup has its own name); without it the car's „Tanken“.
+  K.open = function (sid, pop, car, title) {
     pop = pop || popEl();
     if (!pop || V) return false;
     var sr = pop.shadowRoot, cont = sr.querySelector('.content .container');
@@ -818,7 +819,8 @@
     V.inner = inner;
     // The head is this view's until it leaves: the car popup's repaints keep off it (#312).
     if (typeof pop._claimHead === 'function') pop._claimHead('tanken', { status: true });
-    sr.querySelector('.header-title').textContent = 'Tanken';
+    if (title == null) sr.querySelector('.header-title').textContent = 'Tanken';
+    else if (title !== '') sr.querySelector('.header-title').textContent = title;
     var ring = sr.querySelector('.header-ring');
     if (ring && !ring.hidden) { V.ring = ring.innerHTML; ring.innerHTML = '<span class="g" style="--g:url(&quot;' + GAS + '&quot;)"></span>'; }
     V.soft = pop.hasAttribute('soft');
