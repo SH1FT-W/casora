@@ -85,6 +85,8 @@ assert.equal(studio._casoraSettingsLink({ settingsLink: 'unknown' }), null, 'unk
   assert.equal(await link({ calendars: [], calendar_filter: 'alpha, beta' }), 'Alle Kalender, Filter an ›');
   assert.equal(await link({ calendars: cals, calendar_filter: ' , ,' }), '2 Kalender ›', 'only separators: no filter');
   assert.equal(await link({ calendars: cals, calendar_filter: '' }), '2 Kalender ›', 'empty filter: no mention');
+  assert.equal(await link({ calendars: cals, calendar_filter: 'alpha', calendar_options: { timed_first: true } }), '2 Kalender, Filter an ›', 'text filter with Timed first');
+  assert.equal(await link({ calendars: cals, calendar_filter: '', calendar_options: { timed_first: true } }), '2 Kalender ›', 'Timed first alone is no filter');
   delete stored.calendar_filter;
 }
 

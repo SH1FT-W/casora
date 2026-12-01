@@ -3,6 +3,11 @@
 // so the Studio gets no calendar module (event cache, popup) from it.
 (function () {
   if (window.casoraCalendarAllows) return;
+  // Timed first (Studio switch in calendar_options, off by default): the Agenda tile ranks a timed event above an all-day one.
+  window.casoraCalendarTimedFirst = function (settings) {
+    var saved = settings || (window.casoraSettings ? window.casoraSettings() : {});
+    return !!(saved && saved.calendar_options && saved.calendar_options.timed_first === true);
+  };
   // The calendar popup keeps every event. settings: the object to read the words from (the Studio passes
   // its settings draft); omitted, the saved settings. An entry hides a title when the entry's words appear in the
   // title as whole words, together and in the same order. A word is a run of Unicode letters, combining marks or digits
@@ -27,11 +32,35 @@
     var text = words(title);
     return !entries.some(function (entry) { return hasPhrase(text, entry); });
   };
-  // The Agenda tile's pick (Upstream's rule): one event per calendar from the calendar states (message,
-  // start_time, all_day). A running event wins, then the earliest start. cals: [{ entity, tile }] (tile false is
-  // left out); allows(title) skips filtered titles, so a filtered state event leaves its calendar out.
-  window.casoraCalendarNext = function (states, cals, now, allows) {
+  // The one ranking of the Agenda tile's candidates, used by K.next (tile) and casoraCalendarNext (Studio preview).
+  // events: [{ name, start (Date), end, allDay, on, cal }], already filtered. Off (Upstream's rule): a running event
+  // wins, then the earliest start. timedFirst (the Studio switch): running timed, then a timed event later today,
+  // then running all-day, then the rest; each group by the earliest start. A tie keeps the event listed first.
+  window.casoraCalendarBest = function (events, now, timedFirst) {
+    var sameDay = function (a, b) {
+      return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    };
+    var rank = function (ev) {
+      if (!timedFirst) return ev.on ? 0 : 1;
+      if (!ev.allDay && ev.on) return 0;
+      if (!ev.allDay && ev.start > now && sameDay(ev.start, now)) return 1;
+      if (ev.allDay && ev.on) return 2;
+      return 3;
+    };
     var best = null;
+    (events || []).forEach(function (ev) {
+      if (!best) { best = ev; return; }
+      var r = rank(ev), rb = rank(best);
+      if (r < rb || (r === rb && ev.start < best.start)) best = ev;
+    });
+    return best;
+  };
+  // The Agenda tile's pick (Upstream's rule): one event per calendar from the calendar states (message,
+  // start_time, all_day). The order is casoraCalendarBest's. cals: [{ entity, tile }] (tile false is
+  // left out); allows(title) skips filtered titles, so a filtered state event leaves its calendar out.
+  // timedFirst (optional): the Timed first order; omitted, Upstream's order.
+  window.casoraCalendarNext = function (states, cals, now, allows, timedFirst) {
+    var events = [];
     (cals || []).forEach(function (c) {
       if (c.tile === false) return;
       var s = states[c.entity], a = s && s.attributes;
@@ -41,8 +70,8 @@
       if (isNaN(st)) return;
       var ev = { name: a.message, start: st, end: en, allDay: !!a.all_day, on: s.state === 'on', cal: c };
       if (!ev.on && en < now) return;
-      if (!best || (ev.on && !best.on) || (ev.on === best.on && st < best.start)) best = ev;
+      events.push(ev);
     });
-    return best;
+    return window.casoraCalendarBest(events, now, timedFirst);
   };
 })();

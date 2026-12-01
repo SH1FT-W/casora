@@ -7,6 +7,8 @@
     "Camera detections": "Camera detections",
     "Detection from": "Detection from",
     "Sensors or events that count as a detection at this camera. The name comes from Home Assistant.": "Sensors or events that count as a detection at this camera. The name comes from Home Assistant.",
+    "Agenda tile: timed events today first": "Agenda tile: timed events today first",
+    "Shows a timed event later today before an all-day event that is running.": "Shows a timed event later today before an all-day event that is running.",
     "Casora": "Casora",
     "Choose cameras": "Choose cameras",
     "Welcome to Casora": "Welcome to Casora",

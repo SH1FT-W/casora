@@ -39,6 +39,8 @@ const box = { window: win, document: doc, console, Intl, Date, Math, parseFloat,
 vm.createContext(box);
 win.document = doc;
 vm.runInContext(finderSrc, box);
+// The dashboard loads the shared rule (06a) before the calendar module; K.next ranks through it.
+vm.runInContext(read('custom_components/casora/scripts/local/06a-kalender-filter.js'), box);
 vm.runInContext(read('custom_components/casora/scripts/local/06-kalender.js'), box);
 vm.runInContext(read('custom_components/casora/scripts/local/46-screensaver.js'), box);
 assert.equal(typeof win.casoraCalendars, 'function', 'shared rule in 00-finder.js');

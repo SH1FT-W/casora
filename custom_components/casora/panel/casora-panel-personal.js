@@ -86,6 +86,7 @@
     w.sensors = w.sensors || {};
     w.duty_months = Array.isArray(w.duty_months) ? w.duty_months : [];
     s.calendars = Array.isArray(s.calendars) ? s.calendars : [];
+    s.calendar_options = s.calendar_options && typeof s.calendar_options === "object" ? s.calendar_options : {};
     const n = s.notify = s.notify || {};
     n.zone_phrases = n.zone_phrases || {};
     n.battery_exclude = Array.isArray(n.battery_exclude) ? n.battery_exclude : [];
@@ -481,6 +482,9 @@
         addRow(g, "Add calendar", () => { S.calendars.push({ entity: "", name: "", color: CAL_DEFAULT }); redrawCalendar(); });
         row(g, "Hide when the title contains", [txt(S.calendar_filter, "", (v) => { S.calendar_filter = v; redrawCalendar(); })],
           "Separate entries with commas. An entry is a word or a phrase and matches whole words only; capitals do not matter. The calendar popup still shows them.");
+        // Timed first: the Agenda tile ranks a timed event above a running all-day one. Off by default.
+        swRow(g, "Agenda tile: timed events today first", !!S.calendar_options.timed_first, (on) => { S.calendar_options.timed_first = on; redrawCalendar(); },
+          "Shows a timed event later today before an all-day event that is running.");
       }
 
       if (want("contacts")) {

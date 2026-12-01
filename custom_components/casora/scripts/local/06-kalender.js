@@ -75,17 +75,19 @@
     return window.casoraCalendarAllows ? window.casoraCalendarAllows(title) : true;
   };
   // The Agenda tile's pick: the shared event cache when it is ready for a calendar, else the calendar states
-  // (Upstream's rule, casoraCalendarNext in 06a). Default order: a running event wins, then the earliest start.
+  // (Upstream's rule, casoraCalendarNext in 06a). The order is casoraCalendarBest's in 06a: default a running event
+  // wins, then the earliest start.
   // skip(ev) (optional) leaves an event out before the order applies: the greeting drops its waste events this way.
   // at (optional): the time to pick for; the callers' own clock (default: now).
-  K.next = function (states, variables, skip, at) {
-    var best = null, now = at ? new Date(at) : new Date();
+  // timedFirst (optional): the Timed first order (see casoraCalendarBest); omitted or falsy, the default order.
+  K.next = function (states, variables, skip, at, timedFirst) {
+    var now = at ? new Date(at) : new Date(), events = [];
     var ha = document.querySelector('home-assistant');
     var cache = loadCache(ha && ha.hass, variables);
     var consider = function (ev) {
       if (isNaN(ev.start) || !K.allowsTitle(ev.name) || (!ev.on && ev.end < now)) return;
       if (skip && skip(ev)) return;
-      if (!best || (ev.on && !best.on) || (ev.on === best.on && ev.start < best.start)) best = ev;
+      events.push(ev);
     };
     K.cals(variables).forEach(function (c) {
       if (c.tile === false) return;
@@ -105,10 +107,11 @@
       if (authoritative && st < cache.end && en > cache.start) return;
       consider({ name: a.message, start: st, end: en, allDay: !!a.all_day, on: s.state === 'on', cal: c });
     });
-    return best;
+    // Startup gap: until the shared rule file has loaded, the tile shows no event rather than throwing.
+    return window.casoraCalendarBest ? window.casoraCalendarBest(events, now, timedFirst) : null;
   };
   K.tile = function (states, variables) {
-    var n = K.next(states, variables);
+    var n = K.next(states, variables, null, null, window.casoraCalendarTimedFirst ? window.casoraCalendarTimedFirst() : false);
     if (!n) return 'Keine Termine';
     if (n.on && !n.allDay) return 'Jetzt · ' + n.name;
     var w = n.on ? 'Heute' : dayWord(n.start, false);

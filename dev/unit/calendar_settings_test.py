@@ -8,7 +8,7 @@ import sys
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
@@ -44,6 +44,52 @@ class CalendarSettingsTest(unittest.IsolatedAsyncioTestCase):
         await command(hass, connection, {"id": 2, "settings": {"calendar_filter": ""}})
         self.assertNotIn("calendar_filter", await settings.async_load_settings(hass))
 
+    async def test_timed_first_section_survives_readback_and_off_is_stored(self):
+        data = {}
+
+        async def save(value):
+            nonlocal data
+            data = value
+
+        store = SimpleNamespace(async_save=save, async_load=AsyncMock(side_effect=lambda: data))
+        hass = SimpleNamespace(data={"casora": {"settings_store": store}})
+        results = []
+        connection = SimpleNamespace(send_result=lambda mid, result: results.append(result))
+        command = inspect.unwrap(settings.ws_set)
+        calendars = [{"entity": "calendar.mock_day"}]
+        await command(hass, connection, {"id": 1, "settings": {
+            "calendar_filter": "Termin-bbbbbb ffffff", "calendar_options": {"timed_first": True}, "calendars": calendars,
+        }})
+        stored = await settings.async_load_settings(hass)
+        self.assertEqual(stored["calendar_filter"], "Termin-bbbbbb ffffff")
+        self.assertEqual(stored["calendar_options"], {"timed_first": True})
+        self.assertEqual(stored["calendars"], calendars)
+        await command(hass, connection, {"id": 2, "settings": {
+            "calendar_filter": "Termin-bbbbbb ffffff", "calendar_options": {"timed_first": False}, "calendars": calendars,
+        }})
+        self.assertEqual((await settings.async_load_settings(hass))["calendar_options"], {"timed_first": False})
+
+    async def test_stored_calendar_options_survive_a_save_by_casora_26_11_37(self):
+        # Rollback test B. The save path of 26.11.37 is the same code as today (git diff v26.11.37 is empty for
+        # settings.py except the SECTIONS tuple, which lacked calendar_options). The tuple below is the 26.11.37 one,
+        # frozen, so the merge of stored keys outside SECTIONS runs as that release ran it.
+        frozen_sections_26_11_37 = ("waste", "calendars", "notify", "scenes", "contacts", "security", "media", "night_entity",
+                                    "ebike", "umzug", "basis", "welcome", "community", "climate", "cameras", "calendar_filter")
+        data = {"calendar_options": {"timed_first": True}, "calendars": [{"entity": "calendar.mock_day"}]}
+
+        async def save(value):
+            nonlocal data
+            data = value
+
+        store = SimpleNamespace(async_save=save, async_load=AsyncMock(side_effect=lambda: data))
+        hass = SimpleNamespace(data={"casora": {"settings_store": store}})
+        connection = SimpleNamespace(send_result=lambda mid, result: None)
+        command = inspect.unwrap(settings.ws_set)
+        with patch.object(settings, "SECTIONS", frozen_sections_26_11_37):
+            await command(hass, connection, {"id": 1, "settings": {"calendar_filter": "Termin-bbbbbb ffffff"}})
+        stored = await settings.async_load_settings(hass)
+        self.assertEqual(stored["calendar_options"], {"timed_first": True})
+        self.assertEqual(stored["calendar_filter"], "Termin-bbbbbb ffffff")
 
 if __name__ == "__main__":
     unittest.main()

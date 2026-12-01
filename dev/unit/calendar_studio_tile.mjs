@@ -189,7 +189,8 @@ const make = (ctx, win) => new Function('window', 'return {' + methodSrc() + '}'
     return { dataset: {}, classList: { add() {}, toggle() {} }, style: { setProperty() {} },
       appendChild() {}, setAttribute() {}, querySelector: selector => children[selector] || (children[selector] = element()) };
   };
-  globalThis.document = { createElement: tag => { const el = element(); elements.push({ tag, el }); return el; } };
+  globalThis.document = { createElement: tag => { const el = element(); elements.push({ tag, el }); return el; },
+    createTextNode: text => ({ textContent: text }) };
   Object.assign(globalThis, makeWindow({ waste: 'calendar.waste' }));
   new Function(read('custom_components/casora/panel/casora-panel-personal.js'))();
   new Function(read('custom_components/casora/panel/casora-panel-settings.js'))();
@@ -304,4 +305,58 @@ const make = (ctx, win) => new Function('window', 'return {' + methodSrc() + '}'
 // The preview passes its settings to tileStateWord.
 assert.ok(/tileStateWord\(kind, tile, ent, this\._hass\.states, this\._hass, this\._calendarSettings\(kind\)\)/.test(panel),
   'the tile preview passes the calendar settings');
+// Timed first in the Studio preview: the draft switch changes the preview before Save; Discard brings back the saved order.
+{
+  const RealDate = Date;
+  const clock = new RealDate(2054, 10, 13, 10).getTime();
+  class ClockDate extends RealDate {
+    constructor(...args) { super(...(args.length ? args : [clock])); }
+    static now() { return clock; }
+  }
+  globalThis.Date = ClockDate;
+  try {
+    const { P } = await loadPanel();
+    const timedStates = {
+      'calendar.mock_a': { state: 'on', attributes: { message: 'Ganztag', start_time: '2054-11-13 00:00:00', end_time: '2054-11-14 00:00:00', all_day: true } },
+      'calendar.mock_b': { state: 'off', attributes: { message: 'Zahnarzt', start_time: '2054-11-13 15:00:00', end_time: '2054-11-13 16:00:00', all_day: false } },
+    };
+    const elements = [];
+    const element = () => {
+      const children = {};
+      return { dataset: {}, classList: { add() {}, toggle() {} }, style: { setProperty() {} },
+        appendChild() {}, setAttribute() {}, querySelector: selector => children[selector] || (children[selector] = element()) };
+    };
+    globalThis.document = { createElement: tag => { const el = element(); elements.push({ tag, el }); return el; },
+      createTextNode: text => ({ textContent: text }) };
+    Object.assign(globalThis, makeWindow({ waste: 'calendar.waste' }));
+    const instance = Object.create(P);
+    instance._hass = { states: timedStates, callWS: async (msg) => {
+      if (msg.type === 'casora/settings/get') return { settings: { calendar_options: { timed_first: false } }, stored: true };
+      throw { code: 'unknown_command' };
+    } };
+    instance.shadowRoot = { getElementById: () => ({}), querySelectorAll: () => [] };
+    instance._flowGroup = () => ({ parentElement: element() });
+    instance._flowRow = () => ({ row: element() });
+    instance._cs = { S: window.casoraPersonal.normalize({ calendar_options: { timed_first: false } }) };
+    instance._tileEnt = () => null;
+    instance._tileKey = () => 'calendar';
+    instance._inactiveIconColor = () => '';
+    instance._smartSortOn = () => false;
+    const previewTile = { template: 'casora_calendar', variables: {} };
+    let mounted = null;
+    instance._rebuildPreview = () => { mounted = instance._paintTile(previewTile, 0, { tiles: [previewTile] }); };
+    const previewText = () => mounted.querySelector('.mstate').textContent;
+    instance._csRepaint = () => {};
+    instance._rebuildPreview();
+    assert.equal(previewText(), 'Ganztag', 'switch off: the running all-day event (upstream order)');
+    instance._cs.S = window.casoraPersonal.normalize({ calendar_options: { timed_first: true } });
+    instance._rebuildPreview();
+    assert.equal(previewText(), 'Zahnarzt', 'draft switch on, not saved: the preview shows the timed event');
+    await instance._csDiscardAll();
+    assert.equal(previewText(), 'Ganztag', 'discard: the preview shows the all-day event again');
+  } finally {
+    globalThis.Date = RealDate;
+  }
+  console.log('ok Studio Agenda preview follows the Timed first draft and its discard');
+}
 console.log('ok calendar_studio_tile');
