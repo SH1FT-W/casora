@@ -16,7 +16,8 @@
   var LABEL = { e5: 'E5', e10: 'E10', diesel: 'Diesel' };
   var loc = function () { return window.casoraLocale ? window.casoraLocale() : 'de-DE'; };
   var price = function (n) { return Number(n).toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  // The shared escaper (casora-local.js); the copy only stands in when the loader has not run.
+  var esc = window.casoraEsc || function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   // The Home fuel type sensor to show. One type shows today; with more, the first in fixed order.
   F.sensor = function (states) {
@@ -28,10 +29,12 @@
   };
 
   // ── Tile ─────────────────────────────────────────────────────────────────
-  // The line on the tile. Row 6: no Home fuel type left; row 7: the source is gone (sensor source null).
+  // The line on the tile: no Home fuel type switched on; unavailable (HA start, the sensor has no attributes yet) as
+  // other tiles word it; no price source (the sensor is there, source null); otherwise the price and the fuel.
   F.tile = function (states) {
     var st = F.sensor(states);
     if (!st) return 'Kein Kraftstoff gewählt';
+    if (st.state === 'unavailable') return 'Nicht verfügbar';
     var a = st.attributes || {};
     if (a.source == null) return 'Keine Preisquelle';
     var n = parseFloat(st.state);
@@ -53,8 +56,9 @@
     };
     setTimeout(go, 0);
   };
-  // The popup's body: the Tanken view (a placeholder here, the view is drawn into the popup) or, without a Home fuel
-  // type or without a source, the empty stage with row 8 (where to set it up). Never an empty popup.
+  // The popup's body: the Tanken view (a placeholder here, the view is drawn into the popup), or, with no Home fuel
+  // type or no price source, the stage with the set-up line. An unavailable sensor still opens the view, which waits
+  // for prices with its own texts. Never an empty popup.
   // The open popup's own title (its name from the tile, already translated): the view keeps it.
   var titleOf = function (pop) {
     var h = pop && pop.shadowRoot && pop.shadowRoot.querySelector('.header-title');
@@ -63,8 +67,8 @@
   F.body = function (states, hass) {
     var UI = window._casoraUI, P = window.casoraPopup, pop = P && P.element;
     var st = F.sensor(states);
-    if (!st || (st.attributes || {}).source == null) {
-      // The head of the popup already says the state (the tile's line); the stage gives only the way out.
+    if (!st || (st.state !== 'unavailable' && (st.attributes || {}).source == null)) {
+      // The head of the popup already says the state (the tile's line); the stage gives only the way to fix it.
       return UI ? UI.stage('status', { dial: false, empty: { icon: 'mdi:gas-station-off-outline', text: 'Einstellen im Studio → Tanken' } }) : '';
     }
     F.openView(st.entity_id, titleOf(pop));

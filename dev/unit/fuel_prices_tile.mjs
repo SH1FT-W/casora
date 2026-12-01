@@ -1,5 +1,5 @@
-// @deckt: custom_components/casora/panel/casora-panel-types.js#TILE_TYPES
-// @deckt: custom_components/casora/scripts/local/12-tanken-zuhause.js#K
+// @deckt: custom_components/casora/panel/casora-panel-types.js#CASORA_TILE_TYPES
+// @deckt: custom_components/casora/scripts/local/12-tanken-zuhause.js#_casoraFuelPrices
 // Fuel prices tile (Home fuel type, one fuel): offered in "Add tile" only with a Home fuel type sensor, whole-house tile,
 // the tile face, the empty states and the popup. Static, no browser:
 //   node dev/unit/fuel_prices_tile.mjs
@@ -28,7 +28,7 @@ assert.equal(TYPE.onlyIf({ states: states(homeSensor()) }), true, 'offered with 
 const panel = read('custom_components/casora/panel/casora-panel.js');
 assert.ok(/const HOUSE_WIDE_TILES = new Set\(\[[^\]]*"casora_fuel_prices"/.test(panel), 'not offered as "Fits <room>"');
 
-// ── 2) Tile face: one line "1,74 € · E10"; "–" without an open station; the empty states rows 6 and 7 ─────
+// ── 2) Tile face: one line "1,74 € · E10"; "–" without an open station; the empty states (no Home fuel type, no source) ─────
 const MODULE = 'custom_components/casora/scripts/local/12-tanken-zuhause.js';
 const tileSrc = read(MODULE);
 const load = (env) => {
@@ -40,10 +40,13 @@ const load = (env) => {
 const withStates = (...list) => states(...list);
 const F = load({ _casoraUI: { stage: (type, o) => `[${type}] ${o.empty ? o.empty.text : o.text}` } });
 assert.ok(F, 'the Fuel prices module sets window._casoraFuelPrices');
-assert.equal(F.tile({}), 'Kein Kraftstoff gewählt', 'row 6: no Home fuel type sensor');
-assert.equal(F.tile(withStates(homeSensor({ source: null }))), 'Keine Preisquelle', 'row 7: the sensor says no source');
+assert.equal(F.tile({}), 'Kein Kraftstoff gewählt', 'no Home fuel type: the tile line');
+assert.equal(F.tile(withStates(homeSensor({ source: null }))), 'Keine Preisquelle', 'no price source: the tile line');
 assert.equal(F.tile(withStates(homeSensor({}, { state: '1.742' }))), '1,74 € · E10', 'one line: price with 2 decimals, fuel');
 assert.equal(F.tile(withStates(homeSensor({}, { state: 'unknown' }))), '– · E10', 'no open station: a dash');
+// HA start: the sensor is unavailable with no attributes yet. That is not "no source": the tile says what other tiles say.
+const starting = { entity_id: 'sensor.casora_tanken_zuhause_e10', state: 'unavailable', attributes: {} };
+assert.equal(F.tile(states(starting)), 'Nicht verfügbar', 'unavailable at start: the unavailable wording, not row 7');
 assert.equal(F.tile(withStates(homeSensor({}, { state: '1.742' }, 'diesel'))), '1,74 € · Diesel', 'diesel label');
 
 // ── 3) Popup: the empty states as a stage (rows 6, 7 and 8); a sensor opens the Tanken view into the popup ──────
@@ -53,9 +56,9 @@ const popEl = { hasAttribute: (a) => a === 'open', shadowRoot: { querySelector: 
 const FP = load({ _casoraUI: { stage: STAGE }, casoraPopup: { element: popEl },
   _casoraTank: { active: () => false, open: (sid, pop, car, title) => { drawn.push([sid, pop, car, title]); return true; } } });
 const ROW8 = 'Einstellen im Studio → Tanken';
-// The head already shows the state word (the tile's line); the stage carries row 8 only: nothing doubled.
-assert.equal(FP.body({}, {}), '[status] Einstellen im Studio → Tanken', 'row 6: the stage shows the set-up line only');
-assert.equal(FP.body(withStates(homeSensor({ source: null })), {}), '[status] Einstellen im Studio → Tanken', 'row 7: the same');
+// The head already shows the state word (the tile's line); the stage carries the set-up line only: nothing doubled.
+assert.equal(FP.body({}, {}), '[status] Einstellen im Studio → Tanken', 'no Home fuel type: the stage shows the set-up line only');
+assert.equal(FP.body(withStates(homeSensor({ source: null })), {}), '[status] Einstellen im Studio → Tanken', 'no price source: the same stage');
 const placeholder = FP.body(withStates(homeSensor()), {});
 assert.ok(placeholder.length > 0 && !placeholder.includes('[status]'), 'a sensor gives the view, never an empty popup');
 await new Promise((r) => setTimeout(r, 5));
@@ -64,6 +67,8 @@ assert.equal(drawn[0][0], 'sensor.casora_tanken_zuhause_e10', 'the view gets the
 assert.equal(drawn[0][1], popEl, 'into the open popup');
 assert.equal(drawn[0][2], null, 'no car getter: the view has no tank level, so no "tank low" tip');
 assert.equal(drawn[0][3], 'Brandstofprijzen', 'the view keeps the popup title, not the literal "Tanken"');
+assert.ok(FP.body(states({ entity_id: 'sensor.casora_tanken_zuhause_e10', state: 'unavailable', attributes: {} }), {}).includes('casora-fuel-view'),
+  'unavailable at start: the view opens (its own waiting text), no set-up stage');
 const card = FP.popup(withStates(homeSensor()), {}, {});
 assert.equal(card.type, 'custom:button-card', 'the popup is a card');
 assert.ok(card.custom_fields.b.includes('_casoraFuelPrices.body('), 'the card draws the body');
@@ -129,6 +134,7 @@ assert.equal(PHRASES('en')['Tanken'], 'Fuel', 'the car popup phrase is unchanged
 const TPL = JSON.parse(read('dashboards/casora/button_card_templates.json'));
 assert.equal(TPL.casora_fuel_prices.variables.casora_default_name, 'Fuel prices', 'the tile default name is the new phrase');
 assert.ok(TPL.casora_popup_fuel_prices.tap_action.casora_popup.title.includes("'Fuel prices'"), 'the popup title default is the new phrase');
+
 
 
 console.log('ok fuel_prices_tile');
