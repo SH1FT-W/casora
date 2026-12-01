@@ -417,6 +417,10 @@ class Tanken:
                 for car in self.wanted():
                     _kind, lat, lng = self.origin(car)
                     self._slot_for(lat, lng, rad)["used"] = now
+                if self.home_wanted():
+                    # Home fuel types ask around home, whether or not a car is connected (#660).
+                    home_lat, home_lng = float(self.hass.config.latitude), float(self.hass.config.longitude)
+                    self._slot_for(home_lat, home_lng, rad)["used"] = now
                 self.slots = [s for s in self.slots if now - s["used"] < SLOT_STALE]
                 due = sorted((s for s in self.slots if now >= s["due"]), key=lambda s: s["due"])
                 if due and self.may_request():

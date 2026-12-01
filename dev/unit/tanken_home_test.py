@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import random
 import sys
 import time
 from datetime import timedelta
@@ -214,6 +215,27 @@ tk.cfg["home_fuels"] = ["e10"]
 tk.sync_entities()
 check("switched on again: the curve continues from the kept history",
       "casora_tanken_home_e10" in tk.sensors and len(tk.hist["home_e10"]) == 1)
+
+# ── 5) The key source fetches for a Home fuel type, though no car is connected ──────────────────────
+ents, states = fuel_prices_source()
+tk, reg, added = backend(ents, states, {"home_fuels": ["e10"], "key": KEY})
+tk.attach(lambda new: added.extend(new))
+tk._store, tk._hstore = Store(), Store()
+fetched = []
+
+
+async def fake_fetch(key, lat, lng, rad):
+    fetched.append((lat, lng))
+    return [tanken.make_station("Tank H", "B", 54.31, HOME_LNG, True, {"e10": 1.649})]
+
+
+tk._fetch = fake_fetch
+tk._busy, tk._last_test, tk._rnd = False, 0.0, random.Random(1)
+asyncio.run(tk.async_tick())
+check("tick asks Tankerkoenig around home for a Home fuel type", fetched == [(HOME_LAT, HOME_LNG)])
+home = next(s for s in added if s.unique_id == "casora_tanken_home_e10")
+home.update_data()
+check("the Home sensor gets its price from that request", home.native_value == 1.649)
 
 print("FAIL: " + ", ".join(fails) if fails else "tanken_home: all ok")
 sys.exit(1 if fails else 0)
