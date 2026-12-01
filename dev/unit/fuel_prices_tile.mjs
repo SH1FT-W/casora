@@ -1,0 +1,104 @@
+// @deckt: custom_components/casora/panel/casora-panel-types.js#TILE_TYPES
+// @deckt: custom_components/casora/scripts/local/12-tanken-zuhause.js#K
+// Fuel prices tile (Home fuel type, one fuel): offered in "Add tile" only with a Home fuel type sensor, whole-house tile,
+// the tile face, the empty states and the popup. Static, no browser:
+//   node dev/unit/fuel_prices_tile.mjs
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+
+const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+// A Home fuel type sensor as HA states it: attributes over the defaults, top-level fields (state) over the defaults.
+const homeSensor = (attrs = {}, top = {}, fuel = 'e10') => ({ entity_id: `sensor.casora_tanken_zuhause_${fuel}`, state: '1.749',
+  attributes: { fuel, origin: 'home', source: 'fuel_prices', stations: [], typical: null, learn_days_left: 0, updated: null, ...attrs }, ...top });
+const carSensor = { entity_id: 'sensor.casora_tanken_auto_e10', state: '1.7', attributes: { fuel: 'e10', origin: 'car', car_device_id: 'CAR1' } };
+
+// ── 1) Add tile: offered only with a Home fuel type sensor, whole-house ─────────────────────────
+globalThis.window = globalThis;
+const typesSrc = read('custom_components/casora/panel/casora-panel-types.js');
+new Function(typesSrc.slice(0, typesSrc.indexOf('// Symbole, die Casora mitliefert')))();
+const TYPE = window.CASORA_TILE_TYPES.find((t) => t.id === 'casora_fuel_prices');
+assert.ok(TYPE, 'Fuel prices is a tile type');
+assert.equal(TYPE.template, 'casora_fuel_prices');
+assert.ok(TYPE.noEntity, 'no entity of its own: whole-house tile');
+assert.ok(!TYPE.hidden, 'not hidden');
+const states = (...list) => Object.fromEntries(list.map((s) => [s.entity_id, s]));
+assert.equal(TYPE.onlyIf({ states: {} }), false, 'not offered without a Home fuel type sensor');
+assert.equal(TYPE.onlyIf({ states: states(carSensor) }), false, 'a car sensor is no Home fuel type');
+assert.equal(TYPE.onlyIf({ states: states(homeSensor()) }), true, 'offered with a Home fuel type sensor');
+const panel = read('custom_components/casora/panel/casora-panel.js');
+assert.ok(/const HOUSE_WIDE_TILES = new Set\(\[[^\]]*"casora_fuel_prices"/.test(panel), 'not offered as "Fits <room>"');
+
+// ── 2) Tile face: one line "1,74 € · E10"; "–" without an open station; the empty states rows 6 and 7 ─────
+const MODULE = 'custom_components/casora/scripts/local/12-tanken-zuhause.js';
+const tileSrc = read(MODULE);
+const load = (env) => {
+  delete globalThis._casoraFuelPrices;
+  Object.assign(globalThis, env);
+  new Function(tileSrc)();
+  return window._casoraFuelPrices;
+};
+const withStates = (...list) => states(...list);
+const F = load({ _casoraUI: { stage: (type, o) => `[${type}] ${o.text}` + ((o.facts || []).length ? ' | ' + o.facts.join(' ') : '') } });
+assert.ok(F, 'the Fuel prices module sets window._casoraFuelPrices');
+assert.equal(F.tile({}), 'Kein Kraftstoff gewählt', 'row 6: no Home fuel type sensor');
+assert.equal(F.tile(withStates(homeSensor({ source: null }))), 'Keine Preisquelle', 'row 7: the sensor says no source');
+assert.equal(F.tile(withStates(homeSensor({}, { state: '1.742' }))), '1,74 € · E10', 'one line: price with 2 decimals, fuel');
+assert.equal(F.tile(withStates(homeSensor({}, { state: 'unknown' }))), '– · E10', 'no open station: a dash');
+assert.equal(F.tile(withStates(homeSensor({}, { state: '1.742' }, 'diesel'))), '1,74 € · Diesel', 'diesel label');
+
+// ── 3) Popup: the empty states as a stage (rows 6, 7 and 8); a sensor opens the Tanken view into the popup ──────
+const STAGE = (type, o) => `[${type}] ${o.text}` + ((o.facts || []).length ? ' | ' + o.facts.join(' ') : '');
+const drawn = [];
+const popEl = { hasAttribute: (a) => a === 'open' };
+const FP = load({ _casoraUI: { stage: STAGE }, casoraPopup: { element: popEl },
+  _casoraTank: { active: () => false, open: (sid, pop, car) => { drawn.push([sid, pop, car]); return true; } } });
+const ROW8 = 'Einstellen im Studio → Tanken';
+assert.ok(FP.body({}, {}).includes('[status] Kein Kraftstoff gewählt | ' + ROW8), 'row 6 in the popup, with row 8');
+assert.ok(FP.body(withStates(homeSensor({ source: null })), {}).includes('[status] Keine Preisquelle | ' + ROW8), 'row 7 in the popup, with row 8');
+const placeholder = FP.body(withStates(homeSensor()), {});
+assert.ok(placeholder.length > 0 && !placeholder.includes('[status]'), 'a sensor gives the view, never an empty popup');
+await new Promise((r) => setTimeout(r, 5));
+assert.equal(drawn.length, 1, 'the Tanken view opens once into the popup');
+assert.equal(drawn[0][0], 'sensor.casora_tanken_zuhause_e10', 'the view gets the Home fuel type sensor');
+assert.equal(drawn[0][1], popEl, 'into the open popup');
+assert.equal(drawn[0][2], null, 'no car getter: the view has no tank level, so no "tank low" tip');
+const card = FP.popup(withStates(homeSensor()), {}, {});
+assert.equal(card.type, 'custom:button-card', 'the popup is a card');
+assert.ok(card.custom_fields.b.includes('_casoraFuelPrices.body('), 'the card draws the body');
+
+// ── 5) Add tile: the description under the name, in the panel's languages; wiring in the Studio ─────────────────
+assert.equal(TYPE.addDesc, 'Cheapest price nearby', 'the "Add tile" description');
+const PANEL = (l) => JSON.parse(read(`custom_components/casora/translations/panel/${l}.json`)).exact;
+assert.equal(PANEL('de')['Cheapest price nearby'], 'Günstigster Preis in der Nähe', 'German: as in the ticket');
+assert.equal(PANEL('nl')['Cheapest price nearby'], 'Laagste prijs in de buurt', 'Dutch: as in the ticket');
+for (const l of ['es', 'fr', 'it', 'nb', 'pl', 'pt']) assert.ok(PANEL(l)['Cheapest price nearby'], `${l}: the description is translated`);
+assert.ok(/addDesc: t\.addDesc/.test(panel) || /desc: t\.addDesc/.test(panel), 'the Add tile entry carries the description');
+assert.ok(/t\.textContent = item\.label;\s*\n\s*if \(item\.desc\)/.test(panel), 'the menu draws the description under the label');
+assert.ok(/\.combo-desc\s*\{/.test(panel), 'the description has its style');
+
+// ── 4) The tip for a Home fuel type never says "tank low": the view gets no tank level (the car's values stay out) ──
+const TANKEN = read('custom_components/casora/scripts/local/12-tanken.js');
+const el = (over = {}) => Object.assign({ children: [], style: {}, dataset: {}, classList: { contains: () => false }, hidden: false,
+  className: '', innerHTML: '', textContent: '', isConnected: true, scrollTop: 0, offsetWidth: 0, offsetHeight: 0, offsetLeft: 0,
+  offsetTop: 0, appendChild(c) { this.children.push(c); return c; }, remove() {}, setAttribute() {}, getAttribute: () => null,
+  removeAttribute() {}, toggleAttribute() {}, hasAttribute: () => false, addEventListener() {}, querySelector: () => null,
+  querySelectorAll: () => [], getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0 }) }, over);
+const ha = { hass: { entities: {}, locale: { language: 'de' }, states: {} } };
+Object.assign(globalThis, { document: Object.assign({ querySelector: () => ha, createElement: () => el(), addEventListener() {} }, {}),
+  addEventListener() {}, removeEventListener() {}, requestAnimationFrame: () => 0, innerWidth: 800,
+  MutationObserver: class { observe() {} disconnect() {} }, casoraPopup: undefined, _casoraCar: undefined,
+  _casoraUI: { line: (a) => `<line>${a}</line>`, label: (x) => `<label>${x}</label>`, group: () => '<group/>', segments: () => '<seg/>', tokens: {} } });
+delete globalThis._casoraTank;
+new Function(TANKEN)();
+const KT = window._casoraTank;
+const HSTATE = { entity_id: 'sensor.casora_tanken_zuhause_e10', state: '1.742', last_updated: '2026-12-01T10:00:00+00:00',
+  attributes: { fuel: 'e10', origin: 'home', source: 'fuel_prices', typical: null, learn_days_left: 0, updated: null, low: 1.6, high: 1.9,
+    center: [54.3, 10.0], stations: [{ n: 'Tank A', b: 'Aral', p: 1.742, o: true, d: 1.2, x: 0.5, y: 0.5, lat: 54.31, lng: 10.01 }] } };
+const home = { [HSTATE.entity_id]: HSTATE };
+const pricesOnly = KT.viewHtml(HSTATE.entity_id, home, 'guenstig', false, 0, {});
+assert.ok(pricesOnly.includes('ab 1,74 €'), 'the view shows the price of the Home fuel type');
+assert.ok(!pricesOnly.includes('Tank knapp') && !pricesOnly.includes('Tank fast leer'), 'no tank verdict for a Home fuel type');
+const withCar = KT.viewHtml(HSTATE.entity_id, home, 'guenstig', false, 0, { tank: 10, range: 40 });
+assert.ok(withCar.includes('Tank knapp'), 'the same view with a tank level does say so (the check is not empty)');
+
+console.log('ok fuel_prices_tile');

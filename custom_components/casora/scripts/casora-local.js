@@ -223,6 +223,7 @@ const MODULES = [
   '10-weich-welle',
   '11-fussball',
   '12-tanken',
+  '12-tanken-zuhause',
   '13-schloss',
   '14-pulse',
   '15-person',
