@@ -83,3 +83,31 @@ console.log('ok a plain text filter without the section means timed first off (u
   assert.equal(env.calendar.tile(states, variables), 'Heute 15:00 · Zahnarzt', 'saved on: tile shows the timed event');
 }
 console.log('ok the tile follows the saved setting only');
+
+// The tile pick (K.next) and the shared rule (casoraCalendarNext, as the Studio preview calls it) give the same event,
+// switch on and off, on the same states.
+{
+  const cases = [
+    { name: 'running all-day and timed later today', states: { 'calendar.mock_a': ganztag, 'calendar.mock_b': zahnarzt },
+      on: 'Zahnarzt', off: 'Ganztag' },
+    { name: 'two timed events', states: { 'calendar.mock_a': besprechung, 'calendar.mock_b': zahnarzt },
+      on: 'Besprechung', off: 'Besprechung' },
+    { name: 'no timed event today', states: { 'calendar.mock_a': ganztag, 'calendar.mock_b': morgen },
+      on: 'Ganztag', off: 'Ganztag' },
+    { name: 'no events', states: {}, on: null, off: null },
+  ];
+  for (const c of cases) {
+    const variables = { calendars: Object.keys(c.states).map(entity => ({ entity })) };
+    for (const timedFirst of [true, false]) {
+      const env = setup({ states: c.states, settings: timedFirst ? onSettings : offSettings });
+      const tilePick = env.calendar.next(c.states, variables, null, null, timedFirst);
+      const sharedPick = env.win.casoraCalendarNext(c.states, variables.calendars, new Date(now), null, timedFirst);
+      const want = timedFirst ? c.on : c.off;
+      const name = (ev) => (ev ? ev.name : null);
+      assert.equal(name(tilePick), want, `${c.name}, timed first ${timedFirst}: tile pick`);
+      assert.equal(name(sharedPick), want, `${c.name}, timed first ${timedFirst}: shared rule pick`);
+      assert.equal(sharedPick && sharedPick.start.getTime(), tilePick && tilePick.start.getTime(), `${c.name}: same start`);
+    }
+  }
+}
+console.log('ok tile pick and shared rule pick give the same event, timed first on and off');
