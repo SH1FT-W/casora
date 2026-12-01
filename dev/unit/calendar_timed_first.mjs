@@ -111,3 +111,14 @@ console.log('ok the tile follows the saved setting only');
   }
 }
 console.log('ok tile pick and shared rule pick give the same event, timed first on and off');
+
+// 7. The greeting and the screensaver call K.next without the fifth argument: they keep the default order even with
+// the switch saved on. Only the Agenda tile (K.tile) passes the saved switch.
+{
+  const states = { 'calendar.mock_a': ganztag, 'calendar.mock_b': zahnarzt };
+  const variables = { calendars: [{ entity: 'calendar.mock_a' }, { entity: 'calendar.mock_b' }] };
+  const env = setup({ states, settings: onSettings });
+  assert.equal(env.calendar.next(states, variables, null, null)?.name, 'Ganztag', 'K.next without timedFirst: default order');
+  assert.equal(env.calendar.tile(states, variables), 'Heute 15:00 · Zahnarzt', 'K.tile: saved switch on');
+}
+console.log('ok K.next without the fifth argument keeps the default order; the tile passes the saved switch');
