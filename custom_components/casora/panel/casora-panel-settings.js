@@ -170,7 +170,7 @@
           plain: "Outdoor temperature and humidity, and what a kWh costs – for ventilation, heating and energy tips.",
           kw: "außen aussen temperatur feuchte luftfeuchtigkeit strom strompreis kwh preis tibber" },
         { k: "fuel", fuel: true, title: "Fuel prices",
-          plain: "Gas stations nearby in the car window: price, distance, open or closed.",
+          plain: "Gas stations nearby: price, distance, open or closed. In the car popup and on the Fuel prices tile.",
           kw: "tanken benzin diesel e5 e10 tankstelle tankerkönig umkreis auto" },
         { k: "charging", charging: true, title: "Chargers nearby",
           plain: "Public chargers nearby in the car window: distance, power, AC or DC.",
@@ -490,7 +490,7 @@
       cs.tk = r;
       const cars = {};
       (r.cars || []).forEach((c) => { cars[c.device_id] = c.fuel; });
-      cs.F = { radius: r.radius, cars };
+      cs.F = { radius: r.radius, cars, home: r.home_fuels || [] };
       cs.F0 = JSON.stringify(cs.F);
     };
 
@@ -654,7 +654,7 @@
           done.push(t("Saved – Casora applies the new options now"));
         }
         if (tankenDirty(cs)) {
-          const msg = { type: "casora/tanken/set", radius: cs.F.radius, cars: cs.F.cars };
+          const msg = { type: "casora/tanken/set", radius: cs.F.radius, cars: cs.F.cars, home_fuels: cs.F.home };
           if (cs.F.key !== undefined) msg.key = cs.F.key;
           takeTanken(cs, await this._hass.callWS(msg));
           cs.tkTest = null;
@@ -1137,6 +1137,9 @@
 
     // ── Fuel prices (tanken.py) ──────────────────────────────────────────────
     const FUEL_LABELS = { e5: "Super E5", e10: "Super E10", diesel: "Diesel", off: "Off" };
+    // Home fuel types (#660): fixed order, the names are not translated.
+    const HOME_FUELS = ["e5", "e10", "diesel"];
+    const HOME_LABELS = { e5: "E5", e10: "E10", diesel: "Diesel" };
     const tankenTestText = (self, r) => {
       if (r.ok) {
         const best = Object.keys(r.cheapest || {}).map((f) => FUEL_LABELS[f] + " " + Number(r.cheapest[f]).toLocaleString(
@@ -1159,7 +1162,7 @@
         return;
       }
       const tk = cs.tk, F = cs.F;
-      if (!tk.source) host.appendChild(el("div", "cs-note", t("Not set up yet: the car popup shows no fuel row. Use the Tankerkönig or Fuel Prices integration in Home Assistant or a free key below.")));
+      if (!tk.source) host.appendChild(el("div", "cs-note", t("Not set up yet: no fuel prices. Use the Tankerkönig or Fuel Prices integration in Home Assistant or a free key below.")));
       if (tk.source === "integration" || tk.source === "fuel_prices") {
         const isFuelPrices = tk.source === "fuel_prices";
         const g = this._flowGroup(host, { header: t("Data source"),
@@ -1265,6 +1268,23 @@
         row.querySelector(".rtext b").setAttribute("data-no-i18n", "");
         const sp = row.querySelector(".rtext > span");
         if (sp && c.sensor) sp.setAttribute("data-no-i18n", "");
+      });
+      // Nearby (#660): a home fuel type per switch, a draft like the rows above (applied by "Save settings").
+      const gN = this._flowGroup(host, { header: t("Nearby") });
+      HOME_FUELS.forEach((f) => {
+        const sw = el("button", "fswitch");
+        sw.type = "button";
+        sw.setAttribute("role", "switch");
+        sw.setAttribute("aria-label", HOME_LABELS[f]);
+        sw.setAttribute("aria-checked", (F.home || []).includes(f) ? "true" : "false");
+        sw.onclick = () => {
+          const on = sw.getAttribute("aria-checked") !== "true";
+          sw.setAttribute("aria-checked", on ? "true" : "false");
+          F.home = HOME_FUELS.filter((x) => x === f ? on : (F.home || []).includes(x));
+          this._csBar();
+        };
+        const row = ctlRow(this, gN, HOME_LABELS[f], null, [sw]);
+        row.querySelector(".rtext b").setAttribute("data-no-i18n", "");
       });
       if (tk.source !== "fuel_prices") host.appendChild(el("p", "cs-lede", t("Data: Tankerkönig, CC BY 4.0")));
     };
