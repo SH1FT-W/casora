@@ -528,10 +528,11 @@
     observeEl(html);
   }
 
-  // One retry series at a time. It stops once the Hero and its badge rows are found and watched and the
-  // result did not change on two runs in a row (the 20-run cap stays). A new start request while it runs
-  // restarts its count instead of adding a second series. What appears after it stopped (a late badge row,
-  // an opened sub-row) is caught by the observers.
+  // One retry series at a time. It stops once the Hero, its badge rows and the tile row the fit needs are found
+  // and watched and the result did not change on two runs in a row (the 20-run cap stays). A new start request
+  // while it runs restarts its count instead of adding a second series. What appears after it stopped (a late
+  // badge row, an opened sub-row) is caught by the observers; a tile row that is not found yet keeps the series
+  // going, because nothing observes a row that has not been found.
   var heroSeries = null;
 
   function heroSignature() {
@@ -540,11 +541,23 @@
     return lastHeaderTop + '|' + (fit ? fit.shift + ',' + fit.size : '') + '|' + headerObservedEls.length;
   }
 
+  // Hero found with at least one badge row, every badge row and the tile row watched. A container without
+  // badge rows is not ready: there is nothing to fit yet and the series keeps looking (up to its cap).
+  function heroWatched() {
+    if (!lastHeaderStack) return false;
+    var root = lastHeaderStack.getRootNode ? lastHeaderStack.getRootNode() : null;
+    var rows = root && root.querySelectorAll ? root.querySelectorAll('#container > [id^="badges"]') : [];
+    if (!rows.length) return false;
+    for (var i = 0; i < rows.length; i++) if (headerObservedEls.indexOf(rows[i]) === -1) return false;
+    var entityRow = findActiveEntityRow();
+    return !!entityRow && headerObservedEls.indexOf(entityRow) !== -1;
+  }
+
   function heroPass(series) {
     computeAndApplyHeader();
     setupHeaderObservers();
     var sig = heroSignature();
-    series.stable = lastHeaderStack && sig === series.sig ? series.stable + 1 : 0;
+    series.stable = heroWatched() && sig === series.sig ? series.stable + 1 : 0;
     series.sig = sig;
   }
 
