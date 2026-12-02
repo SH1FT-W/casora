@@ -35,8 +35,11 @@ assert.equal(C(S, ['cover.left', 'cover.terrace']).scope, 'Gilt für alle 2');
 const T = JSON.parse(fs.readFileSync(new URL('../../custom_components/casora/panel/casora-templates.json', import.meta.url), 'utf8')).templates;
 for (const k of ['casora_cover', 'casora_popup_cover']) {
   const c = T[k].tap_action.casora_popup.content;
-  assert.match(c, /text: _cc\.open, svc: _setTo\(100\)/, k + ': the first button is always open');
-  assert.match(c, /text: _cc\.close, svc: _setTo\(0\)/, k + ': the last is always close');
+  // #266: positions 100 / 0 while every cover has one, else open_cover / close_cover (cover_popup_no_position.mjs).
+  assert.match(c, /const _upSvc = _allPos \? _setTo\(100\) : _moveSvc\('open_cover', 1\)/, k + ': the first button is always open');
+  assert.match(c, /const _downSvc = _allPos \? _setTo\(0\) : _moveSvc\('close_cover', 2\)/, k + ': the last is always close');
+  assert.match(c, /text: _cc\.open, svc: _upSvc/, k + ': the first button opens');
+  assert.match(c, /text: _cc\.close, svc: _downSvc/, k + ': the last button closes');
   assert.match(c, /svc: _setTo\(_cc\.shown\(_cc\.shade\)\)/, k + ': shade goes to its position');
   assert.doesNotMatch(c, /text: 'Beschatten', svc: _setTo\(50\)/, k + ': the fixed 50 is gone');
 }
