@@ -1015,6 +1015,52 @@ window.CASORA_EXTRA_ICONS = Object.fromEntries([
       if (window._casoraHomeLightVars === H.home) { if (H.wasHome === undefined) delete window._casoraHomeLightVars; else window._casoraHomeLightVars = H.wasHome; }
     },
   };
+  // The room a popup names above its title (casora-core.js roomLabelOf) is the dashboard's room of the tile's entity,
+  // window._casoraRoomOf, which reads the open dashboard's config – the Studio has none, so a device without an HA area
+  // said „Zuhause“ in the preview and „Waschküche“ on the dashboard (#279). While the preview is open the lookup reads
+  // the rooms being edited by the same rule: Home is no room, only an entity in exactly one room has one.
+  const studioRoomOf = (rooms) => {
+    const skip = /^(home|favoriten|favorites|zuhause)$/i;
+    const home = rooms.find((r) => r && r.path === "home") || rooms[0];
+    const map = {};
+    (rooms.length > 1 ? rooms.filter((r) => r !== home) : rooms).forEach((r) => {
+      const name = String((r && r.name) || "").trim();
+      if (!name || skip.test(name)) return;
+      (function walk(list, d) {
+        if (!Array.isArray(list) || d > 8) return;
+        list.forEach((c) => {
+          if (!c || typeof c !== "object") return;
+          if (typeof c.entity === "string" && !names(c.template).includes("casora_room")) {
+            const m = (map[c.entity] = map[c.entity] || []);
+            if (!m.includes(name)) m.push(name);
+          }
+          walk(c.cards, d + 1);
+        });
+      })(r.tiles, 0);
+    });
+    return (eid) => (eid && map[eid] && map[eid].length === 1 ? map[eid][0] : null);
+  };
+  let roomOfHeld = null;
+  window.casoraStudioRoomOf = {
+    on(getRooms) {
+      this.off();
+      if (typeof getRooms !== "function") return;
+      const was = window._casoraRoomOf;
+      // Built per call: the rooms change in place while they are edited (a few dozen tiles, cheap).
+      const lookup = (eid) => {
+        const r = getRooms();
+        return r ? studioRoomOf(r)(eid) : was ? was(eid) : null;
+      };
+      window._casoraRoomOf = lookup;
+      roomOfHeld = { was, lookup };
+    },
+    off() {
+      const H = roomOfHeld;
+      roomOfHeld = null;
+      if (!H || window._casoraRoomOf !== H.lookup) return;
+      if (H.was === undefined) delete window._casoraRoomOf; else window._casoraRoomOf = H.was;
+    },
+  };
   // A thermostat's room temperature (window.casoraRoomTempOf) reads the dashboard's room headers – in the Studio the
   // rooms being edited, Home ({ home }) last as on the dashboard (test round 26.11.2026 d02-06: the preview showed the
   // thermostat's own 21,7°, the dashboard the room's 23,3°).

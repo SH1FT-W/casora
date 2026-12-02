@@ -8403,6 +8403,15 @@ window.casoraMenuGlass = {
     function placeRoomOf(src) {
       var n = src, cfg = null;
       try { cfg = typeof window._casoraLovelaceCfg === 'function' ? window._casoraLovelaceCfg() : null; } catch (e) { cfg = null; }
+      // The Studio's popup preview builds its source card off screen (#casora-popup-src, casora-panel-popups.js), with
+      // no dashboard to tell Home from a room: the room being edited is the place (#279; null on Home, which names none).
+      for (var k = 0, up = src; up && k < 60; k++) {
+        up = up.parentNode || up.host || null;
+        if (up && up.id === 'casora-popup-src') {
+          var sr = window._casoraStudioRoom;
+          return sr && typeof sr.name === 'string' ? sr.name.trim() : '';
+        }
+      }
       for (var i = 0; n && i < 60; i++) {
         n = n.parentNode || n.host || null;
         if (!n || n === src || !n._config) continue;
@@ -8498,6 +8507,8 @@ window.casoraMenuGlass = {
     var hr = src._hass || (document.querySelector('home-assistant') || {}).hass;
     try { return memberRoomOf(id, hr); } catch (e) { return ''; }
   }
+  // The Studio's popup preview reads the label from its source card before it takes the card down (#279).
+  window._casoraRoomLabelOf = roomLabelOf;
   /* r487: the title a device's sub page takes from the row tapped for it. Only in a popup over several rooms (its label
      „Zuhause“ or none): there the row's name is what tells the devices apart („Küche“ of „Jalousie Küche“) and no room
      stands above the page, so cutting the room off the device's name left just „Jalousie“. A room's popup keeps its
@@ -9198,6 +9209,10 @@ window.casoraMenuGlass = {
       // the blinds kept the single blind's label after ‹).
       else if (data && data.__casoraRingSrc) { this._ringSrc = data.__casoraRingSrc; this._ringLast = null; this._ringSo = this._ringSrc._stateObj || null; }
       else if (!wasOpen) { this._ringSrc = null; this._ringLast = null; }
+      // The Studio's preview has no tile behind it (its source card is gone once the popup is built): it hands the
+      // tile's room label over (casora_room_label, #279); kept for the pages opened inside, like the ring's tile.
+      if (data && typeof data.casora_room_label === 'string') this._srcRoom = data.casora_room_label;
+      else if (!wasOpen || this._ringSrc) this._srcRoom = null;
       var keepSrc = { value: this._ringSrc, writable: true, configurable: true, enumerable: false };
       try { if (data && typeof data === 'object') Object.defineProperty(data, '__casoraRingSrc', keepSrc); } catch (e) { /* frozen config */ }
       try { if (this._cfgCurrent && typeof this._cfgCurrent === 'object') Object.defineProperty(this._cfgCurrent, '__casoraRingSrc', keepSrc); } catch (e) { /* frozen */ }
@@ -9413,7 +9428,7 @@ window.casoraMenuGlass = {
         this.style.removeProperty('--casora-popup-accent-ink');
         this._headerRing.style.removeProperty('--ring-ink');
       }
-      var room = sf && this._ringSrc ? roomLabelOf(this._ringSrc) : '';
+      var room = !sf ? '' : this._ringSrc ? roomLabelOf(this._ringSrc) : (this._srcRoom || '');
       this._roomLabel = room;
       // The label a module sets (the single lamp's room) counts too: „G9 Spot Terrasse“ under „TERRASSE“ → „G9 Spot“
       // (detail round #38, §3 title without the room).
