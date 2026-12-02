@@ -159,6 +159,8 @@
   // ── Header stack centering ────────────────────────────────────────────────
   var headerRO = null;
   var headerObservedEls = [];
+  var headerMO = null;
+  var headerMutationEl = null;
   var lastHeaderTop = -1;
   var recomputeQueued = false;
 
@@ -509,6 +511,15 @@
       var root = headerStack.getRootNode ? headerStack.getRootNode() : null;
       var rows = root && root.querySelectorAll ? root.querySelectorAll('#container > [id^="badges"]') : [];
       for (var i = 0; i < rows.length; i++) observeEl(rows[i]);
+      // A badge row that arrives after the retry series stopped is a child of the container.
+      if (headerStack !== headerMutationEl) {
+        headerMutationEl = headerStack;
+        try {
+          if (!headerMO) headerMO = new MutationObserver(function () { setupHeaderObservers(); queueRecompute(); });
+          headerMO.disconnect();
+          headerMO.observe(headerStack, { childList: true });
+        } catch (e) {}
+      }
     }
     var entityRow = findActiveEntityRow();
     if (entityRow) observeEl(entityRow);
@@ -517,15 +528,53 @@
     observeEl(html);
   }
 
-  function initHeader() {
+  // One retry series at a time. It stops once the Hero, its badge rows and the tile row the fit needs are found
+  // and watched and the result did not change on two runs in a row (the 20-run cap stays). A new start request
+  // while it runs restarts its count instead of adding a second series. What appears after it stopped (a late
+  // badge row, an opened sub-row) is caught by the observers; a tile row that is not found yet keeps the series
+  // going, because nothing observes a row that has not been found.
+  var heroSeries = null;
+
+  function heroSignature() {
+    var host = lastHeaderStack && lastHeaderStack.getRootNode ? lastHeaderStack.getRootNode().host : null;
+    var fit = host && host._casoraHeroFit;
+    return lastHeaderTop + '|' + (fit ? fit.shift + ',' + fit.size : '') + '|' + headerObservedEls.length;
+  }
+
+  // Hero found with at least one badge row, every badge row and the tile row watched. A container without
+  // badge rows is not ready: there is nothing to fit yet and the series keeps looking (up to its cap).
+  function heroWatched() {
+    if (!lastHeaderStack) return false;
+    var root = lastHeaderStack.getRootNode ? lastHeaderStack.getRootNode() : null;
+    var rows = root && root.querySelectorAll ? root.querySelectorAll('#container > [id^="badges"]') : [];
+    if (!rows.length) return false;
+    for (var i = 0; i < rows.length; i++) if (headerObservedEls.indexOf(rows[i]) === -1) return false;
+    var entityRow = findActiveEntityRow();
+    return !!entityRow && headerObservedEls.indexOf(entityRow) !== -1;
+  }
+
+  function heroPass(series) {
     computeAndApplyHeader();
     setupHeaderObservers();
-    if (!isDesktopOrTablet()) return;
-    var attempts = 0;
-    var iv = setInterval(function () {
-      if (++attempts > 20) { clearInterval(iv); return; }
-      computeAndApplyHeader();
-      setupHeaderObservers();
+    var sig = heroSignature();
+    series.stable = heroWatched() && sig === series.sig ? series.stable + 1 : 0;
+    series.sig = sig;
+  }
+
+  function initHeader() {
+    if (heroSeries) {
+      heroSeries.attempts = 0;
+      heroSeries.stable = 0;
+      heroPass(heroSeries);
+      return;
+    }
+    var series = heroSeries = { attempts: 0, stable: 0, sig: null, iv: null };
+    heroPass(series);
+    if (!isDesktopOrTablet()) { heroSeries = null; return; }
+    series.iv = setInterval(function () {
+      if (++series.attempts > 20) { clearInterval(series.iv); heroSeries = null; return; }
+      heroPass(series);
+      if (series.stable >= 2) { clearInterval(series.iv); heroSeries = null; }
     }, 250);
   }
 
