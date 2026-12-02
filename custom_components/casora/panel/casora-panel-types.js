@@ -325,7 +325,7 @@ window.CASORA_TILE_TYPES = [
     classes: ["safety"], accept: "weather_warning",
     icon: "attention2", color: "var(--casora-color-orange, #FF9F0A)", fields: [
       ICON,
-      { key: "sensors", type: "list", label: "Warning sensors", domains: ["binary_sensor", "sensor"], classes: ["safety"], accept: "weather_warning",
+      { key: "sensors", type: "list", sortable: false, label: "Warning sensors", domains: ["binary_sensor", "sensor"], classes: ["safety"], accept: "weather_warning",
         placeholder: "Add a warning sensor", hint: "E.g. the NINA or Meteoalarm warnings or the DWD warning level for your town. The other warnings of the same device come along by themselves." },
       { ...TITLE, placeholder: "Warnings" },
     ] },

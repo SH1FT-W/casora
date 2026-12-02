@@ -2606,7 +2606,7 @@ const SECTIONS = [
         optionLabels: { "": "Room name", time: "Greeting by time of day", names: "Greeting with who is home",
           user: "Greeting the signed-in user" },
         hint: "Good morning, good afternoon or good evening instead of the name. A long greeting gets smaller and stays on one line." },
-      { ...LIST("casora_greeting_people", "People to name", ["person"]), always: true, homeOnly: true,
+      { ...LIST("casora_greeting_people", "People to name", ["person"]), sortable: false, always: true, homeOnly: true,
         when: (v) => v.casora_greeting === "names",
         hint: "Empty: everyone who is home. With three or more at home, just the greeting." },
       // #157: off by default; a line under the title (casoraHomeNext, 00-finder.js), with the room name too (#189).
@@ -2899,7 +2899,7 @@ const SECTIONS = [
 
       { ...LIST("notification_appliances", "Appliances to watch",
         ["sensor", "binary_sensor", "switch", "vacuum"]),
-        always: true, advanced: true, ord: 12,
+        sortable: false, always: true, advanced: true, ord: 12,
         hint: "Washing machine, dryer, printer …: the bell says “… finished” when the state goes from running (on, running, washing …) to off, idle or finished. Other sensors, such as a temperature, never send a message here." },
 
       { ...MAP("notification_appliance_timers", "Time remaining",
@@ -3078,7 +3078,7 @@ const SECTIONS = [
       { ...T("energy_title", "Name on the badge"), always: true, ord: -1, placeholder: "Energy" },
       { ...E("energy_power_entity", "Room power", ["sensor"]), classes: ["power"], ord: 1,
         hint: "The number the Energy badge shows. Without it, the badge shows today's cost." },
-      { ...LIST("energy_entities", "Devices (added up)", ["sensor"]), classes: ["power"], unitLabel: "Power sensors", ord: 1,
+      { ...LIST("energy_entities", "Devices (added up)", ["sensor"]), classes: ["power"], sortable: false, unitLabel: "Power sensors", ord: 1,
         hint: "Without a sensor for the whole room, the badge shows the sum of these. Its popup lists each one." },
       { ...E("energy_usage_today", "Usage today", ["sensor"]), classes: ["energy"], auto: true, ord: 2 },
       { ...E("energy_usage_month", "Usage this month", ["sensor"]), classes: ["energy"], auto: true, ord: 3 },
@@ -5306,7 +5306,7 @@ const TILE_TYPES = [
         optionLabels: { "": "Energy and cost", cost: "Cost only",
           energy: "Energy only" } },
       { ...LIST("power_entities", "Power sensors", ["sensor"]),
-        classes: ["power"], unitLabel: "Power sensors", advanced: true,
+        classes: ["power"], sortable: false, unitLabel: "Power sensors", advanced: true,
         placeholder: "add power sensor." },
       { ...MAP("power_icons", "Icon in popup", "power_entities", []), kind: "icon",
         iconDefault: "plug", unitLabel: "Consumer icons", advanced: true,
@@ -5459,7 +5459,7 @@ const TILE_TYPES = [
       ...PROGRESS_FIELDS,
       ...actionFields(1),
       ...actionFields(2),
-      { key: "active_entities", type: "list", label: "Active when these are on",
+      { key: "active_entities", type: "list", sortable: false, label: "Active when these are on",
         domains: ACTION_DOMAINS, advanced: true, tileLevel: true },
       { key: "active_entities_mode", label: "Active when", type: "select",
         advanced: true, tileLevel: true, options: ["", "all"],
@@ -7154,6 +7154,32 @@ const tabSlots = (rects, from, to, ax, gap) => {
   const at = [];
   order.forEach((orig) => { at[orig] = x; x += rects[orig][ax.size] + gap; });
   return at;
+};
+
+// Chip lists that wrap onto several lines (_chipPicker, #279). chipDropIndex: where a dragged chip lands, read off
+// the other chips' boxes ({left, top, width, height}, in list order, the dragged one left out) and the pointer. The
+// pointer belongs to the row whose middle is nearest; every chip of an earlier row, and every chip of that row whose
+// middle lies left of the pointer, comes before it. The count is the dragged chip's new index.
+const chipDropIndex = (boxes, x, y) => {
+  if (!boxes.length) return 0;
+  const rows = [];
+  boxes.forEach((b) => {
+    const r = rows.find((q) => Math.abs(q.top - b.top) < 4);
+    if (r) r.bottom = Math.max(r.bottom, b.top + b.height);
+    else rows.push({ top: b.top, bottom: b.top + b.height });
+  });
+  const mid = (r) => (r.top + r.bottom) / 2;
+  const row = rows.reduce((best, r) => (Math.abs(y - mid(r)) < Math.abs(y - mid(best)) ? r : best), rows[0]);
+  return boxes.filter((b) => b.top < row.top - 3
+    || (Math.abs(b.top - row.top) < 4 && b.left + b.width / 2 < x)).length;
+};
+
+const chipMove = (list, from, to) => {
+  const out = list.slice();
+  if (from < 0 || from >= out.length || to < 0 || to >= out.length) return out;
+  const [x] = out.splice(from, 1);
+  out.splice(to, 0, x);
+  return out;
 };
 
 // ─── panel ────────────────────────────────────────────────────────────────────
@@ -12364,7 +12390,7 @@ class CasoraPanel extends HTMLElement {
         :host(.phone) .combo-sep { margin:6px 14px 6px var(--sep-left, 14px); background:var(--wash-line, var(--casora-studio-wash-line, rgba(255,255,255,0.14))); }
         :host(.phone) .combo-empty { font-size:var(--t-callout); padding:10px 14px; }
 
-        .chips { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 8px; }
+        .chips { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 8px; position:relative; }
         .chip {
           display:inline-flex; align-items:center; gap:7px; font-size:var(--t-foot);
           background:var(--chip); border-radius:999px; padding:5px 6px 5px 12px;
@@ -12376,6 +12402,13 @@ class CasoraPanel extends HTMLElement {
           font-size:var(--t-caption); line-height:1; box-shadow:none;
         }
         .chip button:hover { background:rgba(255,69,58,0.85); filter:none; }
+        .chip.sortable { cursor:grab; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+        .chip.sortable button { cursor:pointer; }
+        .chip.dragging {
+          z-index:5; cursor:grabbing; color:var(--ink);
+          background:var(--lift);
+          box-shadow:inset 0 0 0 1px var(--chip-rim), var(--shadow);
+        }
         .chipwrap .none { color:var(--ink-3); font-size:var(--t-caption); margin:7px 0 0; }
 
         .flowpane { display:none; }
@@ -19818,7 +19851,7 @@ class CasoraPanel extends HTMLElement {
             this._renderForm();
           };
           row.appendChild(this._chipPicker(cur, f.domains || ["sensor"], writeList,
-            f.empty, { classes: f.classes, placeholder: f.placeholder }));
+            f.empty, { classes: f.classes, placeholder: f.placeholder, sortable: f.sortable }));
           addDrop(row, f);
           fs.appendChild(row);
           addHint();
@@ -22582,10 +22615,135 @@ class CasoraPanel extends HTMLElement {
     }
   }
 
+  // opts.sortable === false: no dragging, for lists whose consumer sorts by itself (#279).
   _chipPicker(values, domains, onChange, emptyText, opts) {
     const wrap = document.createElement("div");
     wrap.className = "chipwrap";
     let list = Array.isArray(values) ? values.slice() : (values ? [String(values)] : []);
+    const sortable = !(opts && opts.sortable === false);
+
+    // The caller may draw the whole form anew on change: find the chip again by this picker's place among all.
+    const root = () => this.shadowRoot || document;
+    const nthWrap = () => [...root().querySelectorAll(".chipwrap")].indexOf(wrap);
+    const chipAt = (idx, nth) => {
+      const host = wrap.isConnected ? wrap : [...root().querySelectorAll(".chipwrap")][nth];
+      return host ? host.querySelector('.chip[data-i="' + idx + '"]') : null;
+    };
+    const moveTo = (from, to) => {
+      const nth = nthWrap();
+      list = chipMove(list, from, to);
+      onChange(list.slice());
+      draw();
+      return chipAt(to, nth);
+    };
+
+    // Drag to reorder (#279), as the room tabs: the mouse after 5 px, a finger after a long press (a swipe before it
+    // scrolls). The chips wrap, so the target comes from both axes, and the others take their new places by CSS
+    // order, which keeps the dragged chip where it is in the DOM (and its pointer capture).
+    const drag = (ev, c, i, chipsEl) => {
+      const touch = ev.pointerType === "touch";
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const els = [...chipsEl.children];
+      const others = els.filter((e) => e !== c);
+      // Layout boxes without transforms (offsets), so running animations do not move the targets.
+      const natural = (e) => {
+        const r = chipsEl.getBoundingClientRect();
+        return { left: r.left + chipsEl.clientLeft + e.offsetLeft, top: r.top + chipsEl.clientTop + e.offsetTop,
+          width: e.offsetWidth, height: e.offsetHeight };
+      };
+      let canDrag = !touch, lifted = false, holdTimer = 0, moved = false, target = i;
+      let lx = ev.clientX, ly = ev.clientY;
+      const n0 = natural(c);
+      let grab = { x: lx - n0.left, y: ly - n0.top };
+
+      const place = () => {
+        const n = natural(c);
+        c.style.transform = "translate(" + (lx - grab.x - n.left) + "px, " + (ly - grab.y - n.top) + "px)";
+      };
+      const showAt = (to) => {
+        if (to === target) return;
+        const before = still ? null : others.map((e) => e.getBoundingClientRect());
+        const seq = others.slice();
+        seq.splice(to, 0, c);
+        seq.forEach((e, k) => { e.style.order = String(k); });
+        target = to;
+        if (before) others.forEach((e, k) => {
+          e.getAnimations().forEach((a) => a.cancel());
+          const n = natural(e);
+          const dx = before[k].left - n.left, dy = before[k].top - n.top;
+          if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+          e.animate([{ transform: "translate(" + dx + "px, " + dy + "px)" }, { transform: "none" }],
+            { duration: RT(180), easing: EASE });
+        });
+      };
+      const lift = () => {
+        c.classList.add("dragging");
+        try { c.setPointerCapture(ev.pointerId); } catch (err) { /* not captured */ }
+      };
+
+      const eatTouch = (e3) => { if (lifted && e3.cancelable) e3.preventDefault(); };
+      const eatMenu = (e3) => { if (lifted || moved) e3.preventDefault(); };
+      if (touch) {
+        holdTimer = setTimeout(() => {
+          holdTimer = 0;
+          lifted = true;
+          canDrag = true;
+          // Move from where the finger is now, not where it landed.
+          grab = { x: lx - n0.left, y: ly - n0.top };
+          lift();
+          if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) { /* no haptics */ } }
+        }, 380);
+        window.addEventListener("touchmove", eatTouch, { passive: false });
+      }
+      window.addEventListener("contextmenu", eatMenu, true);
+
+      const onMove = (e2) => {
+        const d = Math.hypot(e2.clientX - ev.clientX, e2.clientY - ev.clientY);
+        lx = e2.clientX; ly = e2.clientY;
+        // Any real movement before the hold fires is a swipe, not a lift.
+        if (holdTimer && d > 8) { clearTimeout(holdTimer); holdTimer = 0; }
+        if (!canDrag) return;
+        if (!moved) {
+          if (!lifted && d < 5) return;
+          moved = true;
+          lift();
+        }
+        showAt(Math.max(0, Math.min(list.length - 1, chipDropIndex(others.map(natural), lx, ly))));
+        place();
+      };
+      const unbind = () => {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onCancel);
+        window.removeEventListener("touchmove", eatTouch);
+        // The menu of a long press can come right after the finger lifts.
+        setTimeout(() => window.removeEventListener("contextmenu", eatMenu, true), 0);
+        c.classList.remove("dragging");
+      };
+      const reset = () => els.forEach((e) => {
+        e.getAnimations().forEach((a) => a.cancel());
+        e.style.order = ""; e.style.transform = "";
+      });
+      const settle = (el, from) => {
+        if (!el || still) return;
+        const to = el.getBoundingClientRect();
+        el.animate([{ transform: "translate(" + (from.left - to.left) + "px, " + (from.top - to.top) + "px)" },
+          { transform: "none" }], { duration: RT(220), easing: EASE });
+      };
+      const onCancel = () => { unbind(); reset(); };
+      const onUp = () => {
+        unbind();
+        if (!moved) return;
+        const from = c.getBoundingClientRect();
+        reset();
+        if (target === i) { settle(c, from); return; }
+        settle(moveTo(i, target), from);
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onCancel);
+    };
 
     const draw = () => {
       wrap.innerHTML = "";
@@ -22600,19 +22758,40 @@ class CasoraPanel extends HTMLElement {
       } else {
         const chips = document.createElement("div");
         chips.className = "chips";
+        const canSort = sortable && list.length > 1;
         list.forEach((v, i) => {
           const c = document.createElement("span");
           c.className = "chip";
+          c.dataset.i = String(i);
           const t = document.createElement("span");
           t.textContent = this._prettyEntity(v);
           // The id is still what is stored, so keep it reachable.
           c.title = v;
           const x = document.createElement("button");
           x.type = "button";
-          x.textContent = "\u00d7";
+          x.textContent = "×";
           x.title = "Remove";
           x.onclick = () => { list.splice(i, 1); onChange(list.slice()); draw(); };
           c.appendChild(t); c.appendChild(x);
+          if (canSort) {
+            c.classList.add("sortable");
+            c.tabIndex = 0;
+            // The entity id, then how to move it (a tooltip, not card config).
+            c.setAttribute("title", v + "\n" + trLabel("Drag to reorder"));
+            c.setAttribute("aria-label", t.textContent + ", " + trLabel("Alt+Arrow keys move"));
+            c.onpointerdown = (ev) => {
+              if (ev.button || (ev.target.closest && ev.target.closest("button"))) return;
+              drag(ev, c, i, chips);
+            };
+            c.onkeydown = (ev) => {
+              if (ev.target !== c || !ev.altKey || (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight")) return;
+              ev.preventDefault();
+              const to = i + (ev.key === "ArrowRight" ? 1 : -1);
+              if (to < 0 || to >= list.length) return;
+              const el = moveTo(i, to);
+              if (el) el.focus();
+            };
+          }
           chips.appendChild(c);
         });
         wrap.appendChild(chips);
@@ -28979,7 +29158,7 @@ class CasoraPanel extends HTMLElement {
             if (map && typeof map === "object") Object.keys(map).forEach((id) => { if (!items.includes(id)) delete map[id]; });
           });
           save(true);
-        }, undefined, { classes: f.classes, accept: f.accept, placeholder: f.placeholder }));
+        }, undefined, { classes: f.classes, accept: f.accept, placeholder: f.placeholder, sortable: f.sortable }));
         hintOf(f);
         return;
       }
@@ -30560,7 +30739,7 @@ class CasoraPanel extends HTMLElement {
           // Zuordnungen je Eintrag (type "map", over: diese Liste) brauchen ein neues Formular.
           if (tfields.some((m) => m.over === f.key)) { this._syncPreview(); return this._renderForm(); }
           this._syncPreview();
-        }, undefined, { classes: f.classes, accept: f.accept, placeholder: f.placeholder, only }));
+        }, undefined, { classes: f.classes, accept: f.accept, placeholder: f.placeholder, only, sortable: f.sortable }));
         hintUnder();
         return;
       }
