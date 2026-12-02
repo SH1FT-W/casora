@@ -7575,7 +7575,10 @@ window.casoraMenuGlass = {
       gap: 12px;
       padding: 0 calc(8px + var(--casora-popup-gutter, 26px)) 24px;
       --ha-card-background: var(--casora-popup-row-fill, rgba(255, 255, 255, 0.10));
-      --card-background-color: var(--casora-popup-row-fill, rgba(255, 255, 255, 0.10));
+      /* Not the plate fill: ha-card paints the plate from --ha-card-background, while HA's dropdown (ha-dropdown,
+         select rows) paints its open list from --card-background-color. The see-through row fill there let the
+         rows behind shine through the list (#279); keep it on the theme's opaque surface. */
+      --card-background-color: var(--secondary-background-color, rgb(40, 40, 40));
       --ha-card-border-radius: var(--casora-popup-row-radius, 20px);
       --ha-card-border-width: 0px;
       --ha-card-box-shadow: var(--casora-popup-plate-shadow, none);
