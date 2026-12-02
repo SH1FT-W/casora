@@ -15,7 +15,7 @@ const dropRowPrefix = new Function('window', core.slice(a, b) + '\nreturn dropRo
 const D = window.casoraDropCommonPrefix;
 
 assert.deepEqual(D(['Jalousie Bad', 'Jalousie Küche']), ['Bad', 'Küche']);
-assert.deepEqual(D(['Jalousie Bad links', 'Jalousie Bad rechts']), ['links', 'rechts'], 'several shared words');
+assert.deepEqual(D(['Jalousie Bad links', 'Jalousie Bad rechts']), ['Links', 'Rechts'], 'several shared words, the rest starts with a capital (#283)');
 assert.deepEqual(D(['jalousie Bad', 'Jalousie Küche']), ['Bad', 'Küche'], 'case does not matter');
 assert.deepEqual(D(['Jalousie', 'Jalousie Küche']), ['Jalousie', 'Jalousie Küche'], 'never an empty name');
 assert.deepEqual(D(['Lampe 1', 'Lampe 2']), ['Lampe 1', 'Lampe 2'], 'never a bare number');

@@ -11737,7 +11737,25 @@ window.casoraMenuGlass = {
     });
     var rest = k ? words.map(function (w) { return w.slice(k).join(' '); }) : null;
     if (!rest || rest.some(function (r) { return !r || /^[\d\W_]+$/.test(r); })) rest = list;
+    else rest = rest.map(function (r) { return window.casoraCapCut(r); });   // #283
     return ids ? roomForTwins(rest, ids) : rest;
+  };
+  /* Issue 283: a name whose front was cut off (shared words, the room word) keeps its lowercase start – „cooking“,
+     „left“ in English. Display only: the rest's first letter becomes a capital (in the dashboard language), unless its
+     first word is deliberately lowercase with a capital inside („iPad“, „eBike“). whole: the name before the cut; the
+     same text back means nothing was cut, and it stays as it is. */
+  window.casoraCapCut = function (rest, whole) {
+    var s = String(rest == null ? '' : rest);
+    if (whole != null && s.trim() === String(whole).trim()) return s;
+    var lead = /^\s*/.exec(s)[0].length;
+    var word = Array.from(s.slice(lead).split(/\s/)[0] || '');
+    if (!word.length || /\p{Lu}/u.test(word.slice(1).join(''))) return s;
+    var loc;
+    try { loc = typeof window.casoraLocale === 'function' ? window.casoraLocale() : undefined; } catch (e) { loc = undefined; }
+    var up;
+    try { up = word[0].toLocaleUpperCase(loc); } catch (e) { up = word[0].toUpperCase(); }
+    if (Array.from(up).length !== 1) return s;   // „ß“ → „SS“: leave it
+    return s.slice(0, lead) + up + s.slice(lead + word[0].length);
   };
   // The room of an entity: its area, else its device's area (HA's registry), else the dashboard room it sits in.
   function roomOfEntity(id) {

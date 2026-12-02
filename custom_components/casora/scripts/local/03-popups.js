@@ -4555,7 +4555,9 @@
     var n = String(name || '');
     if (!room) return n;
     var r = n.replace(new RegExp('\\s*\\b' + String(room).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b\\s*', 'i'), ' ').trim();
-    return r || n;
+    if (!r) return n;
+    // #283: what is left after the cut starts with a capital (casoraCapCut, casora-core.js); an uncut name stays.
+    return window.casoraCapCut ? window.casoraCapCut(r, n) : r;
   };
   S.short = function (n, r) { return short(n, r); };
   var nameOf = function (id, states) {
