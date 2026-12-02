@@ -140,9 +140,11 @@
   var noRoom = function (name, room) {
     var rx = String(room || '').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
     if (!rx) return String(name);
-    return String(name)
+    var t = String(name)
       .replace(new RegExp('^' + SEP + rx + '(?![\\p{L}\\p{N}])' + SEP, 'iu'), '')
       .replace(new RegExp('(^|[^\\p{L}\\p{N}])' + SEP + rx + SEP + '$', 'iu'), '').trim();
+    // #283: a title cut at its front starts with a capital (casoraCapCut, casora-core.js); an uncut one stays.
+    return window.casoraCapCut ? window.casoraCapCut(t, name) : t;
   };
   D.names = function (rows) {
     rows = rows || [];
