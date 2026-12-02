@@ -105,7 +105,10 @@ class HAReality(unittest.TestCase):
             self.assertIn("model=", m.group(1), domain)
 
     def test_open_router_title_is_model_name(self):
-        self.assertIn("title=self.models[user_input[CONF_MODEL]].name", self.read("open_router", "config_flow.py"))
+        # Up to 2026.11 inline, from 2026.12 via a local `model = self.models[user_input[CONF_MODEL]]`.
+        src = self.read("open_router", "config_flow.py")
+        self.assertTrue("title=self.models[user_input[CONF_MODEL]].name" in src
+                        or ("model = self.models[user_input[CONF_MODEL]]" in src and "title=model.name" in src))
 
     def test_no_preferred_error_text(self):
         """ki.ask_ai retries with the first AI task on exactly this error (no choice, no HA preference):
