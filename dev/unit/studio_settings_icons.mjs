@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { loadPanel } from './lib/testhaus.mjs';
 
 const { I } = await loadPanel();
+// The shared table the Studio imports at run time (scripts/casora-icons.js).
+new Function('window', fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-icons.js', import.meta.url), 'utf8'))(globalThis);
 assert.equal(typeof I.iconUrl, 'function', 'iconUrl in the panel internals');
 const src = fs.readFileSync(new URL('../../custom_components/casora/panel/casora-panel-settings.js', import.meta.url), 'utf8');
 const names = [...new Set([...src.matchAll(/\bicon: "([\w-]+)"/g)].map((m) => m[1]))];

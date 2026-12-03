@@ -22,11 +22,12 @@ const code = [
   one(/^const roomIconLabel = .*$/m),
   block(/^const autoRoomGlyph = /m),
   'const ICON_DEFAULT = "Default";',
-  'const ICON_DATA = { default: "data:default", bedroom: "data:bedroom", "kids-room": "data:kids" };',
+  'const STUDIO_ICONS = {}; window.CASORA_ICONS = { default: "data:default", bedroom: "data:bedroom", "kids-room": "data:kids" };',
+  'const iconData = (k) => STUDIO_ICONS[k] || window.CASORA_ICONS[k];',
   block(/^const iconUrl = /m),
   'return { isIconPath, roomIconSrc, roomIconLabel, autoRoomGlyph, iconUrl };',
 ].join('\n');
-const { isIconPath, roomIconSrc, roomIconLabel, autoRoomGlyph, iconUrl } = new Function(code)();
+const { isIconPath, roomIconSrc, roomIconLabel, autoRoomGlyph, iconUrl } = new Function('window', code)({});
 
 // Bestehende Namen unverändert.
 assert.equal(roomIconSrc('bedroom'), '/casora_assets/icons/bedroom.svg');
@@ -61,7 +62,8 @@ assert.equal(autoRoomGlyph('Raum 101'), 'home');
 
 // Mitgeliefert: Datei, Panel-Daten und Handy-Navigation kennen das Symbol.
 assert.ok(fs.existsSync(new URL('../../custom_components/casora/assets/icons/kids-room.svg', import.meta.url)));
-assert.ok(/^ {2}"kids-room": "data:image\/svg\+xml,[^"#]+",$/m.test(src), 'ICON_DATA kids-room ohne # im data:-URI');
+const icons = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-icons.js', import.meta.url), 'utf8');
+assert.ok(/^ {4}'kids-room': 'data:image\/svg\+xml,[^'#]+',$/m.test(icons), 'casora-icons.js kids-room ohne # im data:-URI');
 assert.ok(/"kids-room": "Kinderzimmer"/.test(src), 'ICON_NAMES_DE');
 assert.ok(/kinderzimmer: SFI \+ 'kids-room\.svg'/.test(nav), '04-navigation ROOM_ICON');
 // Handy-Navigation nimmt jeden Pfad, der mit / beginnt, als Maske.

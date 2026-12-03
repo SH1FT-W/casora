@@ -114,7 +114,6 @@ for (const [n, d] of [['09 next', NPsoft], ['09 prev', PPsoft]]) {
   assert.ok(Math.abs(c.cx - 12) < 0.02 && Math.abs(c.cy - 12) < 0.05, n + ' ink centre ' + JSON.stringify(c));
 }
 const icons = fs.readFileSync(new URL('casora-icons.js', root), 'utf8');
-const media05 = fs.readFileSync(new URL('local/05-standard-medien.js', root), 'utf8');
 const fromUri = (src, re) => {
   const svg = decodeURIComponent(src.match(re)[1]);
   const [, s, tx, ty] = svg.match(/scale\(([\d.]+)\) translate\((-?[\d.]+) (-?[\d.]+)\)/).map(Number);
@@ -125,8 +124,6 @@ const fromUri = (src, re) => {
 for (const [n, src, re] of [
   ['icons skip_next', icons, /'skip_next': 'data:image\/svg\+xml,([^']+)'/],
   ['icons skip_previous', icons, /'skip_previous': 'data:image\/svg\+xml,([^']+)'/],
-  ['05 FWD', media05, /var FWD = 'data:image\/svg\+xml,([^']+)'/],
-  ['05 BWD', media05, /var BWD = 'data:image\/svg\+xml,([^']+)'/],
 ]) {
   const c = fromUri(src, re);
   assert.ok(Math.abs(c.cx - 12) < 0.02 && Math.abs(c.cy - 12) < 0.1, n + ' ink centre ' + JSON.stringify(c));
