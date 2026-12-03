@@ -1,9 +1,11 @@
 // Every local escape fallback really escapes: a module may run before casora-core.js is loaded (the loader waits 15 s).
 //   node dev/unit/esc_fallbacks.mjs
-// Each single-line `esc = … window.casoraEsc …;` in scripts/local/*.js is evaluated twice:
+// Each `esc = …` declaration in scripts/local/*.js that guards on window.casoraEsc (`casoraEsc ||`, `casoraEsc ?` or
+// `typeof window.casoraEsc`; one line or several, up to the `;` at bracket depth 0) is evaluated twice:
 //   1. window = {} (core late): & < > " ' come out as entities, null/undefined do not throw,
 //   2. window = { casoraEsc: <core's esc> }: the output is exactly core's.
-// @deckt: casora-core.js#casoraEsc, local/01-basis.js#casoraBadgeOfflineName, local/43-aufgaben.js, local/39-update-prompt.js, local/50-waste-out.js
+// Every line with such a guard must lie inside one of those declarations, else the test fails (a fallback it cannot run).
+// @deckt: custom_components/casora/scripts/local/*.js custom_components/casora/scripts/casora-core.js#casoraEsc
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -21,14 +23,34 @@ new Function('window', core.slice(a, b))(coreWin);
 const coreEsc = coreWin.casoraEsc;
 assert.equal(typeof coreEsc, 'function', 'core defines window.casoraEsc');
 
+const GUARD = /casoraEsc\s*(?:\|\||\?)|typeof\s+window\.casoraEsc/;
 const found = [];
+const unreached = [];
 for (const f of fs.readdirSync(LOCAL).filter((n) => n.endsWith('.js')).sort()) {
-  fs.readFileSync(new URL(f, LOCAL), 'utf8').split('\n').forEach((line, i) => {
-    const m = line.match(/\b(?:var|const|let)\s+esc\s*=\s*(.*window\.casoraEsc\s*(?:\|\||\?).*);\s*(?:\/\/.*)?$/);
-    if (m) found.push({ where: 'local/' + f + ':' + (i + 1), expr: m[1] });
+  const src = fs.readFileSync(new URL(f, LOCAL), 'utf8');
+  const lineAt = (pos) => src.slice(0, pos).split('\n').length;
+  const covered = new Set();
+  for (const m of src.matchAll(/\b(?:var|const|let)\s+esc\s*=\s*/g)) {
+    const start = m.index + m[0].length;
+    let depth = 0, end = -1;
+    for (let k = start; k < src.length; k++) {
+      const c = src[k];
+      if ('({['.includes(c)) depth++;
+      else if (')}]'.includes(c)) depth--;
+      else if (c === ';' && depth === 0) { end = k; break; }
+    }
+    assert.ok(end > 0, 'local/' + f + ':' + lineAt(m.index) + ': esc declaration without an end');
+    const expr = src.slice(start, end);
+    if (!GUARD.test(expr)) continue;
+    found.push({ where: 'local/' + f + ':' + lineAt(m.index), expr });
+    for (let l = lineAt(m.index); l <= lineAt(end); l++) covered.add(l);
+  }
+  src.split('\n').forEach((line, i) => {
+    if (GUARD.test(line) && !covered.has(i + 1)) unreached.push('local/' + f + ':' + (i + 1));
   });
 }
-assert.ok(found.length > 30, 'found a plausible number of esc fallbacks, got ' + found.length);
+assert.equal(unreached.length, 0, 'a casoraEsc fallback the test cannot run: ' + unreached.join(', '));
+assert.ok(found.length > 0, 'found esc fallbacks');
 
 const NASTY = '& < > " \'';
 const bad = [];
