@@ -526,24 +526,24 @@
   // One ha-map element, set up once for every Casora map: HA's connection (outside HA's own context there is no token),
   // the theme, the properties and style in o, and, as soon as the engine shows, its gestures off and o.ml / o.leaf
   // (CSS text) in the shadow root, one style element per map. o.hass (optional) is the caller's hass, else the page's.
-  // hook() is polled by the caller (it also sets the engine up on first sight); it returns { ml, lf }.
+  // hook() is polled by the caller (it sets up the first engine it sees, once); it returns { ml, lf }.
   // Without o.leaf the Leaflet engine is left alone and lf stays null.
   var ML_GESTURES = ['dragPan', 'scrollZoom', 'boxZoom', 'doubleClickZoom', 'touchZoomRotate', 'keyboard', 'dragRotate', 'touchPitch'];
   var LEAF_GESTURES = ['dragging', 'touchZoom', 'doubleClickZoom', 'scrollWheelZoom', 'boxZoom', 'keyboard', 'tap'];
   var haMapCreate = function (o) {
     var ha = document.querySelector('home-assistant'), hass = o.hass || (ha && ha.hass);
-    var m = document.createElement('ha-map'), hooked = null, styled = false;
+    var m = document.createElement('ha-map'), hooked = false;
     if (hass) m._connection = { connection: hass.connection, hassUrl: function (u) { return hass.hassUrl(u); } };
     m.themeMode = o.theme;
     Object.assign(m, o.props);
     m.style.cssText = o.style;
     var hook = function () {
       var ml = mlOf(m), lf = o.leaf == null ? null : leafOf(m), e = ml || lf;
-      if (e && e !== hooked) {
-        hooked = e;
+      if (e && !hooked) {
+        hooked = true;
         (ml ? ML_GESTURES : LEAF_GESTURES).forEach(function (x) { if (e[x] && e[x].disable) e[x].disable(); });
         var css = ml ? o.ml : o.leaf;
-        if (css && !styled && m.shadowRoot) { styled = true; var st = document.createElement('style'); st.textContent = css; m.shadowRoot.appendChild(st); }
+        if (css && m.shadowRoot) { var st = document.createElement('style'); st.textContent = css; m.shadowRoot.appendChild(st); }
       }
       return { ml: ml, lf: lf };
     };
