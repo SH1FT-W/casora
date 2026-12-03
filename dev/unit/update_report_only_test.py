@@ -6,8 +6,7 @@
 - The entity offers RELEASE_NOTES only, no INSTALL, and defines no async_install.
 - update.py / update_source.py / updates.py contain no install code (zip, swap, stop listener,
   repair issue, download of release files).
-- Setup, a check and the release notes leave custom_components untouched; setup only removes the
-  former self-updater's leftovers outside custom_components (staging area, install history).
+- Setup, a check and the release notes leave custom_components untouched.
 - B-PY-16: the entity is added without waiting for GitHub, the first check runs in the background.
 - HA rejects update.install for an explicitly named entity without INSTALL; the updates popup
   therefore only installs entities with supported_features & 1.
@@ -134,11 +133,6 @@ async def runtime_checks() -> None:
         json.dump({"version": update.VERSION}, fh)
     with open(os.path.join(target, "panel", "casora-studio.js"), "w") as fh:
         fh.write("// loader\n")
-    # Leftovers of the former self-updater.
-    os.makedirs(hass.config.path(update.LEGACY_STAGE_DIR, "panel"))
-    os.makedirs(hass.config.path(".storage"))
-    with open(hass.config.path(".storage", update.LEGACY_HISTORY_FILE), "w") as fh:
-        json.dump({"data": {"installs": []}}, fh)
     before = tree(hass.config.path("custom_components"))
 
     added: list = []
@@ -146,8 +140,6 @@ async def runtime_checks() -> None:
                                    lambda ents, **k: added.append((ents, k)))
     check("setup: own entity without HACS", len(added) == 1 and len(added[0][0]) == 1)
     check("B-PY-16: no update_before_add", added and added[0][1] == {}, repr(added))
-    check("setup: staging leftover removed", not os.path.exists(hass.config.path(update.LEGACY_STAGE_DIR)))
-    check("setup: install history removed", not os.path.exists(hass.config.path(".storage", update.LEGACY_HISTORY_FILE)))
 
     ent = added[0][0][0]
     ent.async_write_ha_state = lambda: None
@@ -176,19 +168,5 @@ async def runtime_checks() -> None:
 
 static_checks()
 asyncio.run(runtime_checks())
-# Old version zips of the self-updater: all but the newest go, dashboard backups stay.
-with tempfile.TemporaryDirectory() as _d:
-    _b = os.path.join(_d, "casora_sicherungen"); os.makedirs(_b)
-    _names = ["casora_26.10.40_2026-10-18_101010.zip", "casora_26.10.58_2026-10-23_202020.zip",
-              "casora_26.10.58b1_2026-10-22_111111.zip", "umzug_2026-10-20_120000_home.json", "casora_notes.zip"]
-    for _i, _n in enumerate(_names):
-        _p = os.path.join(_b, _n); open(_p, "w").close(); os.utime(_p, (1_000_000 + _i, 1_000_000 + _i))
-    os.utime(os.path.join(_b, "casora_26.10.58_2026-10-23_202020.zip"), (2_000_000, 2_000_000))
-    update._remove_legacy_leftovers(_d)
-    _left = sorted(os.listdir(_b))
-    check("Versionssicherungen: nur die neueste bleibt, andere Dateien unberührt",
-          _left == ["casora_26.10.58_2026-10-23_202020.zip", "casora_notes.zip", "umzug_2026-10-20_120000_home.json"], _left)
-    check("Versionssicherungen: fehlender Ordner ist kein Fehler", update._prune_version_backups(os.path.join(_d, "nichts")) == [])
-
 print("\nALLES OK" if not fails else f"\n{len(fails)} FEHLER")
 sys.exit(1 if fails else 0)
