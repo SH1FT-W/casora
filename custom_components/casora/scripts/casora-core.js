@@ -15715,7 +15715,11 @@ window.casoraMenuGlass = {
     if (!cur || CASORA_HELPER.test(String(cur.entity_id || ''))) return null;
     var t = cur.last_changed ? Date.parse(cur.last_changed) : NaN;
     if (!isFinite(t)) return null;
-    var h0 = hass || (document.querySelector('home-assistant') || {}).hass, S0 = (h0 && h0.states) || {};
+    // The scan reads HA's own states, not the hass a template got (#282): button-card hands templates a states Proxy that
+    // watches every entity read through it, so scanning it made a popup stage redraw on any change in the house – its
+    // moons and range buttons were replaced several times a second and a mouse click between press and release was lost.
+    var hm = typeof document !== 'undefined' && document.querySelector ? (document.querySelector('home-assistant') || {}).hass : null;
+    var h0 = (hm && hm.states ? hm : null) || hass, S0 = (h0 && h0.states) || {};
     if (Date.now() - startC.at > 10000) {
       startC.at = Date.now(); startC.m = {}; startC.n = 0; startC.start = null;
       Object.keys(S0).forEach(function (k) {
