@@ -4,6 +4,26 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.1 – 04.12.2026
+
+### Neu
+- **Entitätslisten per Ziehen sortieren (#279):** Die Entitäts-Chips im Studio, zum Beispiel „Entitäten im Popup“ in den Popup-Einstellungen einer Kachel, lassen sich in eine neue Reihenfolge ziehen. Mit der Maus einen Chip ziehen; am Handy oder Tablet einen Chip gedrückt halten, bis er sich hebt, dann ziehen; mit der Tastatur einen Chip fokussieren und Alt mit Pfeil links oder rechts drücken. Listen, deren Reihenfolge Casora selbst bestimmt (zum Beispiel die Energieliste), bleiben wie sie sind.
+- **Termine mit Uhrzeit zuerst auf der Agenda-Kachel (#272):** Ein neuer Schalter „Agenda-Kachel: Termine mit Uhrzeit heute zuerst“ in den Studio-Einstellungen für Kalender. Ist er an, zeigt die Agenda-Kachel zuerst einen laufenden Termin mit Uhrzeit, dann einen späteren Termin heute und erst danach einen laufenden ganztägigen Termin. Standardmäßig aus. Danke an @ejetzass.
+- **Drei Nachkommastellen bei Fuel Prices (#285):** Preise aus der Fuel-Prices-Integration behalten überall in Tanken ihre echte dritte Nachkommastelle, sodass zwei Tankstellen mit 2,082 und 2,079 nicht mehr beide 2,08 zeigen. Tankerkönig und andere Quellen bleiben bei zwei Stellen. Danke an @ejetzass.
+
+### Behoben
+- **Cover ohne Position (#266, #281):** Ein Garagentor oder ein anderes Cover, das nur Auf und Zu kennt, bekam das Jalousie-Popup mit Positionsrad, und die Tasten schickten eine Position, die Home Assistant ablehnte. Das Popup zeigt jetzt den Zustand mit Auf und Zu (und Stopp, wenn das Cover stoppen kann). In einer Gruppe aus Jalousien und Garagentoren bewegen Rad und Prozent-Tasten nur die Jalousien mit Position.
+- **Verlorene Mausklicks in Popups (#282):** Am Desktop reagierten die Modus-Tasten einer Auswahl-Seite (zum Beispiel Abwesend und Urlaub bei Smart Heating Control) und die Tasten 24 Std / 7 Tage / 30 Tage oft nicht, während Tippen in der App funktionierte. Der obere Bereich des Popups wurde bei jeder Änderung im Haus neu gezeichnet; ein Mausklick, der auf so ein Neuzeichnen fiel, ging verloren. Er wird jetzt nur noch neu gezeichnet, wenn sich seine eigene Entität ändert.
+- **Auswahllisten in Popups (#279):** Die aufgeklappte Liste einer Auswahl-Zeile im Popup (zum Beispiel das Programm einer Waschmaschine) war durchsichtig und schwer lesbar. Sie hat jetzt den deckenden Hintergrund des Themes.
+- **Raum in der Popup-Vorschau des Studios (#279):** Die Popup-Vorschau im Studio zeigte über dem Titel „Zuhause“ für eine Kachel in einem Raum. Sie nennt jetzt den Raum, der bearbeitet wird.
+- **Gekürzte Namen beginnen groß (#283):** Schneidet Casora das Raumwort oder ein gemeinsames Wort ab („Kitchen cooking“ in der Kitchen), behielt der Rest in Englisch und anderen Sprachen seinen kleinen Anfangsbuchstaben. Er beginnt jetzt groß; Namen wie iPad oder eBike bleiben unverändert. Danke an @ejetzass.
+- **Eingetragener Klingelsensor (#276):** Der Klingelsensor einer Kamera, der als Auslöser eingetragen ist, heißt jetzt am Kamera-Badge und in der Glocke gleich „Hat geklingelt“. Danke an @ejetzass.
+- **Ignorieren-Auswahl der Glocke und die Seitenleiste (#296):** Das Fenster „Welches Gerät soll die Glocke ignorieren?“ im Studio lag halb unter der angedockten Seitenleiste von Home Assistant. Es beginnt jetzt rechts davon. Danke an @ejetzass.
+- **Escaping auf langsamen Geräten (#292):** Zwei Ausweich-Funktionen, die nur laufen, wenn Casoras Kern spät lädt, zeigen Namen mit <, & oder Anführungszeichen jetzt als Text. Danke an @ejetzass.
+
+### Unter der Haube
+- Der Hero steht nach einem Tab-Wechsel nach wenigen Durchläufen statt nach etwa 40 (#284), Kamera-Alarme, der Karten-Lader und die Lampen-Regel des Halte-Menüs liegen je an einer Stelle (#275, #280, #286), ungenutzter Code und Dateien sind entfernt, darunter das einmalige Aufräumen des früheren Selbst-Updaters (#290, #295), dazu mehrere Werkzeuge und Tests für Mitwirkende (#277, #278, #291, #298, #299, #300). Danke an @ejetzass.
+
 ## 26.11.39 – 30.11.2026
 
 ### Verbessert

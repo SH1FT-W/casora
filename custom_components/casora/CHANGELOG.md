@@ -4,6 +4,26 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.1 – 04.12.2026
+
+### New
+- **Sort entity lists by dragging (#279):** the entity chips in the Studio, for example "Entities in popup" in a tile's popup settings, can be dragged into a new order. With a mouse, drag a chip; on a phone or tablet, press and hold a chip until it lifts, then drag it; with the keyboard, focus a chip and press Alt with the left or right arrow key. Lists whose order Casora sets itself (for example the energy list) stay as they are.
+- **Timed first for the Agenda tile (#272):** a new switch "Agenda tile: timed events today first" in the Studio settings for calendars. With it on, the Agenda tile shows a running timed appointment first, then a timed appointment later today, and only then a running all-day event. Off by default. Thanks to @ejetzass.
+- **Three decimals for Fuel Prices (#285):** prices from the Fuel Prices integration keep their real third decimal everywhere in Tanken, so two stations at 2.082 and 2.079 no longer both read 2.08. Tankerkönig and other sources stay at two decimals. Thanks to @ejetzass.
+
+### Fixed
+- **Covers without a position (#266, #281):** a garage door or another cover that only knows open and close got the blind popup with a position wheel, and its buttons sent a position that Home Assistant refused. The popup now shows the state with Open and Close (and Stop, if the cover can stop). In a group of blinds and garage doors, the wheel and the percent buttons only move the blinds that have a position.
+- **Lost mouse clicks in popups (#282):** on the desktop, clicks on the mode buttons of a select page (for example Smart Heating Control's Away and Vacation) and on the 24 h / 7 days / 30 days buttons often did nothing, while taps in the app worked. The popup's top section was redrawn on any change in the house; a mouse click that fell on such a redraw was lost. It now only redraws when its own entity changes.
+- **Dropdowns in popups (#279):** the open choice list of a select row in a popup (for example a washing machine's program) was see-through and hard to read. It now has the theme's solid background.
+- **Room in the Studio's popup preview (#279):** the popup preview in the Studio said "Home" above the title for a tile in a room. It now names the room being edited.
+- **Short names start with a capital (#283):** when Casora cuts the room word or a word all names share ("Kitchen cooking" in the Kitchen), the rest kept its lowercase start in English and other languages. It now starts with a capital; names like iPad or eBike stay as they are. Thanks to @ejetzass.
+- **Listed doorbell sensor (#276):** a camera's doorbell sensor that you listed as a trigger now reads "Someone rang" on the camera badge and in the bell feed alike. Thanks to @ejetzass.
+- **Bell's ignore picker and the sidebar (#296):** the "Which device should the bell ignore?" sheet in the Studio sat half under Home Assistant's docked sidebar. It now starts right of it. Thanks to @ejetzass.
+- **Escaping on slow devices (#292):** two fallbacks that only run when Casora's core loads late now show names with <, & or quotes as text. Thanks to @ejetzass.
+
+### Under the hood
+- The Hero settles in a few runs after a tab change instead of about 40 (#284), camera alerts, the map loader and the hold menu's lamp rule each live in one place (#275, #280, #286), unused code and files are gone, including the one-time cleanup of the former self-updater (#290, #295), and several tools and tests for contributors (#277, #278, #291, #298, #299, #300). Thanks to @ejetzass.
+
 ## 26.11.39 – 30.11.2026
 
 ### Improved
