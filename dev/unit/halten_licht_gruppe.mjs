@@ -2,13 +2,20 @@
 // group's own brightness. HA reported 255 (100 %) for a group whose lit lamps were 74/204/204 – the dial said 29 %
 // or their average, the hold menu 100 % with the 100 % pill marked.
 //   node dev/unit/halten_licht_gruppe.mjs
-// @deckt: custom_components/casora/scripts/local/22-halten.js#leaves,model custom_components/casora/scripts/local/03-popups.js#level,v3Stage
+// @deckt: custom_components/casora/scripts/local/22-halten.js#model custom_components/casora/scripts/local/01-basis.js#casoraLightLamps custom_components/casora/scripts/local/03-popups.js#level,v3Stage
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 const read = (p) => fs.readFileSync(new URL('../../custom_components/casora/scripts/local/' + p, import.meta.url), 'utf8');
 const stages = [];
 const UI = { stage: (t, o) => { stages.push(o); return ''; }, quick: () => '', settings: () => '', esc: (x) => String(x), page: () => {} };
+const cut = (src, from, to, what) => {
+  const a = src.indexOf(from);
+  assert.ok(a > -1, 'marker not found: ' + what);
+  const b = src.indexOf(to, a);
+  assert.ok(b > -1, 'end marker not found: ' + what);
+  return src.slice(a, b);
+};
 const states = {};
 const hass = { states, entities: {}, devices: {}, areas: {}, callService: () => {} };
 const pop = { getAttribute: (k) => (k === 'data-casora-pv' ? 'v3' : null) };
@@ -19,11 +26,12 @@ globalThis.document = { querySelector: () => ({ hass }), documentElement: {}, ad
 globalThis.addEventListener = () => {};
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => 'soft' });
 globalThis.casoraLocale = () => 'de-DE';
-// The light popup block of 03-popups.js, then the hold menu.
+// The light popup block of 03-popups.js, the shared lamp rule of 01-basis.js, then the hold menu.
 const src = read('03-popups.js');
-const a = src.lastIndexOf('(function () {', src.indexOf('if (window._casoraLightSoft) return;'));
-const b = src.indexOf('\n})();', a) + 6;
-new Function(src.slice(a, b))();
+const lightFrom = src.lastIndexOf('(function () {', src.indexOf('if (window._casoraLightSoft) return;'));
+assert.ok(src.indexOf('if (window._casoraLightSoft) return;') > -1 && lightFrom > -1, 'marker not found: light popup block of 03-popups.js');
+new Function(cut(src.slice(lightFrom), '(function () {', '\n})();', 'end of the light popup block of 03-popups.js') + '\n})();')();
+new Function(cut(read('01-basis.js'), 'window.casoraLightLamps = function', 'window.casoraRoomTempOf = function', 'casoraLightLamps in 01-basis.js'))();
 new Function(read('22-halten.js'))();
 const L = window._casoraLightSoft, H = window._casoraHold;
 assert.equal(typeof window.casoraLightLevel, 'function', 'shared brightness');

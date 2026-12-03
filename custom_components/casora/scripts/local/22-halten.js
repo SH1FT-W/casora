@@ -24,15 +24,6 @@
   var TIMERS = 'sensor.casora_timers';
   var MINUTES = [[15, '15 Min.'], [30, '30 Min.'], [60, '1 Std.'], [120, '2 Std.']];
   var TOGGLE = /^(light|switch|input_boolean|fan|humidifier)$/;
-  // The lamps behind a light group, groups in it resolved (as _casoraLightScope's expand in 01-basis.js); only known ones.
-  var leaves = function (id, S, seen) {
-    seen = seen || {};
-    if (seen[id] || !S[id]) return [];
-    seen[id] = 1;
-    var ms = (S[id].attributes || {}).entity_id;
-    if (!Array.isArray(ms)) return [id];
-    return ms.reduce(function (acc, x) { return acc.concat(leaves(x, S, seen)); }, []);
-  };
 
   // ── Modell: was das Menü für eine Entität zeigt (ohne DOM) ────────────────
   // o: { admin, device, timers (Attribut timers von sensor.casora_timers oder null), unit,
@@ -105,8 +96,8 @@
         var cur = s === 'on' && num(a.brightness) != null ? Math.round(num(a.brightness) / 2.55) : null;
         // A light group: the value of the popup's dial (its lamps, window.casoraLightLevel in 03-popups.js), not the
         // group's own brightness – HA reported 100 % for a group whose lit lamps the dial averaged to 29 % (Prüfrunde w03-01).
-        if (s === 'on' && Array.isArray(a.entity_id) && typeof window.casoraLightLevel === 'function') {
-          var lamps = leaves(id, S);
+        if (s === 'on' && Array.isArray(a.entity_id) && typeof window.casoraLightLevel === 'function' && typeof window.casoraLightLamps === 'function') {
+          var lamps = window.casoraLightLamps(id, S);
           if (lamps.length) cur = window.casoraLightLevel(lamps, S);
         }
         if (dim) {
@@ -117,17 +108,16 @@
         // Lichtfarbe nur bei eingeschaltetem Licht (aus: kurz halten, Nutzerrunde).
         if (s === 'on' && modes.indexOf('color_temp') !== -1) {
           // The light popup's presets and its rule for the marked one (nearest preset, u05-07).
-          var LS = window._casoraLightSoft || {};
-          var kmin = num(a.min_color_temp_kelvin) || 2000, kmax = num(a.max_color_temp_kelvin) || 6500;
-          var cl = function (x) { return Math.max(kmin, Math.min(kmax, x)); };
-          var one = {}; one[id] = st;
-          var pr = LS.ctPresets ? LS.ctPresets([id], one) : [{ k: cl(2700), l: 'Warm' }, { k: cl(4000), l: 'Neutral' }, { k: cl(6000), l: 'Kalt' }];
-          var k = a.color_mode === 'color_temp' ? num(a.color_temp_kelvin) : null;
-          var best = LS.ctNearest ? LS.ctNearest(pr, k) : -1;
-          if (!LS.ctNearest && k != null) pr.forEach(function (p, i) { if (best < 0 || Math.abs(p.k - k) < Math.abs(pr[best].k - k)) best = i; });
-          m.quick.push({ kind: 'pills', label: 'Lichtfarbe', items: pr.map(function (p, i) {
-            return svc(p.l, null, 'light.turn_on', { color_temp_kelvin: p.k }, { on: i === best });
-          }) });
+          var LS = window._casoraLightSoft;
+          if (LS && LS.ctPresets && LS.ctNearest) {
+            var one = {}; one[id] = st;
+            var pr = LS.ctPresets([id], one);
+            var k = a.color_mode === 'color_temp' ? num(a.color_temp_kelvin) : null;
+            var best = LS.ctNearest(pr, k);
+            m.quick.push({ kind: 'pills', label: 'Lichtfarbe', items: pr.map(function (p, i) {
+              return svc(p.l, null, 'light.turn_on', { color_temp_kelvin: p.k }, { on: i === best });
+            }) });
+          }
         }
       } else if (dom === 'fan') {
         var pc = s === 'on' ? num(a.percentage) : null, fi = [];
