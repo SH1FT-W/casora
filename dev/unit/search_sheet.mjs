@@ -3,37 +3,13 @@
 // one sheet, each with its own markup, arrow keys, Enter, Esc, backdrop close, refocus and sidebar offset.
 // Expected: _searchSheet owns all of that once; a caller passes its texts, its rows(q) and onPick.
 //   node dev/unit/search_sheet.mjs
-import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadPanel } from './lib/testhaus.mjs';
 
-const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const noop = () => {};
 
-// ── Load the real panel class ────────────────────────────────────────────────
-let Panel = null;
-const stub = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : stub()), apply: () => stub(), construct: () => stub() });
-globalThis.window = globalThis;
-globalThis.location = { pathname: '/' };
-globalThis.matchMedia = (q) => ({ matches: /reduced-motion/.test(q), addEventListener: noop });
-globalThis.addEventListener = noop;
-globalThis.removeEventListener = noop;
-globalThis.setTimeout = () => 0;
-globalThis.requestAnimationFrame = () => 0;
-globalThis.fetch = () => Promise.reject(new Error('offline'));
-globalThis.HTMLElement = class {};
-globalThis.innerWidth = 1400;
-globalThis.innerHeight = 900;
-Object.defineProperty(globalThis, 'localStorage', { value: { getItem: () => null, setItem: noop, removeItem: noop }, configurable: true });
-globalThis.customElements = { get: () => Panel, define: (n, c) => { Panel = c; }, whenDefined: () => new Promise(noop) };
-const fix = (s) => s.replace(/import\.meta\.url/g, '"http://x/casora-panel.js?v=0"');
-const info = console.info;
-console.info = noop;
-globalThis.document = stub();
-new Function(fix(read('custom_components/casora/panel/casora-panel-types.js')))();
-new Function(fix(read('custom_components/casora/panel/casora-panel.js')))();
-console.info = info;
-assert.ok(Panel, 'panel class');
-const P = Panel.prototype;
+// ── The real panel class, from the shared loader ─────────────────────────────
+const { P } = await loadPanel();
 assert.equal(typeof P._searchSheet, 'function', 'the panel has _searchSheet');
 
 // ── A small DOM: elements, classes, events, focus ───────────────────────────
@@ -202,9 +178,19 @@ function open(extra = {}, panel = panelAt(0, false)) {
   assert.equal(byClass(box, 'uxmorerow').length, 0);
   assert.equal(focused && focused.id, 'uxopt1', 'focus moves to the first new row');
   assert.equal(docListeners.length, 1, 'keep: Esc still works');
+  assert.equal(box.style.left, '0px', 'keep: the sidebar offset is set again');
   rowsOf(box)[2].onclick();
   assert.deepEqual(picked.map((x) => x.n ?? 'more'), ['more', 2]);
   assert.equal(sheetEl(), null, 'a normal pick closes');
+  // keep, then Esc: a close without a pick, so onClose fires once (the keep did not count as a pick)
+  reset();
+  shown = 1;
+  const kept = open({ rows, onPick: () => { shown = 3; return 'keep'; } });
+  byClass(kept.box, 'uxmorerow')[0].onclick();
+  assert.equal(kept.calls.closed, 0, 'keep is no close');
+  press('Escape');
+  assert.equal(sheetEl(), null, 'Esc after keep closes');
+  assert.equal(kept.calls.closed, 1, 'onClose once after keep and Esc');
   console.log('search_sheet: keep ok');
 }
 
