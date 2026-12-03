@@ -14,6 +14,7 @@
 //   window._casoraSaver.words(lang, h, m)      → the time as people say it: [{ t, acc }] lines (nine languages)
 //   window._casoraSaver.dayShare(now, rise, set) → 0…1 share of the daylight that has passed, null at night
 //   window._casoraSaver.sky(share)             → the sky's colours for that share (null = night)
+//   window._casoraSaver.moonPhase(now)         → 0…1 share of the moon's cycle (0 = new, 0.5 = full, rising = waxing)
 //   window._casoraSaver.landSvg(scene, w, h)   → one drawn landscape (window._casoraSaver.SCENES)
 //   window._casoraSaver.html(kind, ctx)        → the screensaver's markup
 //   window._casoraSaver.mount(host, kind, o)   → draws into host and keeps it current; returns { update, destroy, kind }
@@ -108,6 +109,16 @@
     if (st.state === 'above_horizon') return { rise: rise - day, set: set };
     // By night: before midnight both are tomorrow's, after midnight both are today's.
     return n > set - day && rise > set ? { rise: rise - day, set: set - day } : { rise: rise, set: set };
+  };
+  // The moon's phase as astral 2.2 (astral.moon.phase, the library HA's Moon integration uses) has it: the moon's
+  // elongation from four correction terms. Worked from the instant, not the date. astral's +6.43° offset is kept so
+  // both agree to the day (astral counts 0…28 from there).
+  S.moonPhase = function (now) {
+    var jd = +now / 86400000 + 2440587.5, dt = Math.pow(jd - 2382148, 2) / (41048480 * 86400), t = (jd + dt - 2451545) / 36525, rad = Math.PI / 180;
+    var d = 297.85 + 445267.1115 * t - 0.00163 * t * t + t * t * t / 545868, m = 357.53 + 35999.0503 * t;
+    var m1 = 134.96 + 477198.8676 * t + 0.008997 * t * t + t * t * t / 69699;
+    var e = d + 6.29 * Math.sin(m1 * rad) - 2.1 * Math.sin(m * rad) + 1.27 * Math.sin((2 * d - m1) * rad) + 0.66 * Math.sin(2 * d * rad);
+    return (((e + 6.43) % 360 + 360) % 360) / 360;
   };
   var SKY = [
     [0, ['#2B3A67', '#7A6C9C', '#E8A07A', '#F6D2A2']], [0.12, ['#3E6FA8', '#7FAAD2', '#C9DDE6', '#F3E6CC']],
@@ -895,6 +906,18 @@
       var at = function (t) { var a = 1 - t; return [a * a * x0 + 2 * a * t * (W / 2) + t * t * x1, a * a * H + 2 * a * t * (top * 2 - H) + t * t * H]; };
       var pts = function (to) { var d = ''; for (var i = 0; i <= 60; i++) { var p = at(to * i / 60); d += (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); } return d; };
       var p = share == null ? null : at(share), q = moonAt == null ? null : at(moonAt);
+      // The moon keeps the night path from sunset to sunrise: a thin crescent is really up mostly by day. It is a
+      // picture, not a planetarium. A faint full disc always, the lit part on top: a half circle and a half ellipse
+      // (the line between light and dark), lit on the right while waxing (as seen from the north; mirrored south of
+      // the equator, and a missing latitude counts as north).
+      var ph = S.moonPhase(ctx.now), lit = (1 - Math.cos(2 * Math.PI * ph)) / 2;
+      var south = !!(ctx.hass && ctx.hass.config && ctx.hass.config.latitude < 0);
+      var litHtml = function (c) {
+        if (lit < 0.01) return '';
+        var k = Math.cos(2 * Math.PI * ph), right = (ph < 0.5) !== south;
+        return '<path class="cs-lit" d="M' + c[0].toFixed(1) + ' ' + (c[1] - 22).toFixed(1) + 'A22 22 0 0 ' + (right ? 1 : 0) + ' ' + c[0].toFixed(1) + ' ' + (c[1] + 22).toFixed(1)
+          + 'A' + (22 * Math.abs(k)).toFixed(2) + ' 22 0 0 ' + ((k > 0) === right ? 0 : 1) + ' ' + c[0].toFixed(1) + ' ' + (c[1] - 22).toFixed(1) + 'Z" fill="#F1F4FF"/>';
+      };
       // The minutes until the path's right end: sunset by day, the coming sunrise by night.
       var left = sun && share != null ? Math.round((sun.set - +ctx.now) / 60000) : span ? Math.max(0, Math.round((span.end - +ctx.now) / 60000)) : null;
       // Whole sentences with placeholders: the translation works on the finished text.
@@ -915,7 +938,7 @@
           + '<path d="' + pts(1) + '" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="3" stroke-dasharray="1 11" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
           + (p ? '<path class="cs-done" d="' + pts(share) + '" fill="none" stroke="#FFE9BE" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
             + '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="130" fill="url(#cs-glow)"/><circle class="cs-sun" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="27" fill="#FFF6DF"/>' : '')
-          + (q ? '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="96" fill="url(#cs-mglow)"/><circle class="cs-moon" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="22" fill="#F1F4FF"/>' : '')
+          + (q ? '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="96" fill="url(#cs-mglow)" opacity="' + (0.2 + 0.8 * lit).toFixed(2) + '"/><circle class="cs-moon" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="22" fill="#F1F4FF" fill-opacity=".16"/>' + litHtml(q) : '')
           + '</svg></div><div class="cs-ends"><span>' + esc(ends[0]) + ' <b>' + esc(hm(ends[1])) + '</b></span><span>' + esc(mid) + '</span><span>' + esc(ends[2]) + ' <b>' + esc(hm(ends[3])) + '</b></span></div>' : '')
         + '</div>';
     },

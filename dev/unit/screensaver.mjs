@@ -347,3 +347,80 @@ console.log('screensaver: sky labels by night ok');
   assert.equal(S.vars({ views: [{ cards: [{ variables: TWO }] }] }).casora_screensaver_calendar_range, '2w', 'read from the hero card');
 }
 console.log('screensaver: calendar two weeks ok');
+
+// The moon's phase: 0 = new, 0.5 = full, rising = waxing. Table made once with astral 2.2 (moon.phase(date) / 28, 00:00 UTC).
+{
+  const ASTRAL = [[2026, 12, 9, 0.0179], [2026, 12, 24, 0.5151], [2026, 12, 3, 0.8262], [2026, 12, 17, 0.2595], [2027, 1, 5, 0.9317], [2027, 3, 14, 0.2068],
+    [2027, 5, 29, 0.7790], [2027, 8, 2, 0.0012], [2027, 10, 21, 0.7068], [2028, 1, 1, 0.1456], [2028, 2, 29, 0.1262], [2028, 4, 15, 0.7151],
+    [2028, 6, 30, 0.2845], [2028, 9, 9, 0.6706], [2028, 11, 23, 0.2373], [2029, 1, 18, 0.1234], [2029, 3, 3, 0.6068], [2029, 5, 27, 0.4873],
+    [2029, 7, 12, 0.0290], [2029, 10, 6, 0.9484], [2029, 12, 25, 0.6484], [2030, 2, 8, 0.1929], [2030, 4, 20, 0.5901], [2030, 6, 15, 0.4873],
+    [2030, 9, 1, 0.1262], [2030, 12, 12, 0.5790]];
+  const gap = (a, b) => { const d = Math.abs(a - b); return Math.min(d, 1 - d); };
+  for (const [y, m, d, want] of ASTRAL) {
+    const got = S.moonPhase(Date.UTC(y, m - 1, d));
+    assert.ok(got >= 0 && got < 1 && gap(got, want) <= 0.5 / 29.53, y + '-' + m + '-' + d + ': ' + got + ' vs astral ' + want);
+  }
+  assert.ok(gap(S.moonPhase(Date.UTC(2026, 11, 24)), 0.5) < 0.03, 'full moon of 24 Dec 2026');
+  assert.ok(gap(S.moonPhase(Date.UTC(2026, 11, 9)), 0) < 0.03, 'new moon of 9 Dec 2026');
+  assert.ok(S.moonPhase(Date.UTC(2026, 11, 12)) < 0.25 && S.moonPhase(Date.UTC(2026, 11, 12)) > 0, 'waxing: the share rises');
+  assert.ok(S.moonPhase(Date.UTC(2026, 11, 12, 12)) > S.moonPhase(Date.UTC(2026, 11, 12)), 'it follows the hour, not the date');
+}
+console.log('screensaver: moon phase ok');
+
+// The moon as drawn at night: the lit part's side, the faint disc, the glow.
+{
+  const nightCtx = (ms, o) => {
+    const sunN = { rise: ms - 20 * 3600000, set: ms - 5 * 3600000 };
+    return ctx({ now: new Date(ms), sun: sunN, wx: null, ...o });
+  };
+  // The lit part (class cs-lit) as x extent around the moon's centre: arcs from the top to the bottom of the disc.
+  const moon = (ms, o) => {
+    const h = S.html('himmel', nightCtx(ms, o));
+    const disc = h.match(/<circle class="cs-moon" cx="([\d.]+)" cy="[\d.]+" r="([\d.]+)"/);
+    assert.ok(disc, 'a faint disc is always there');
+    const cx = Number(disc[1]), r = Number(disc[2]);
+    const lit = h.match(/<path class="cs-lit" d="([^"]+)"/);
+    const glow = Number(h.match(/r="96" fill="url\(#cs-mglow\)" opacity="([\d.]+)"/)[1]);
+    let left = 0, right = 0;
+    if (lit) {
+      let y0 = 0;
+      for (const a of lit[1].matchAll(/([ML]) ?([\d.]+) ([\d.]+)|A ?([\d.]+) ([\d.]+) 0 0 ([01]) ([\d.]+) ([\d.]+)/g)) {
+        if (a[1]) { y0 = Number(a[3]); continue; }
+        const bulge = Number(a[4]) * (a[6] === '1' ? 1 : -1) * (Number(a[8]) > y0 ? 1 : -1);
+        left = Math.max(left, -bulge); right = Math.max(right, bulge);
+        y0 = Number(a[8]);
+      }
+    }
+    return { cx, r, left, right, glow, lit: !!lit };
+  };
+  const crescentUp = Date.UTC(2026, 11, 12, 20), crescentDown = Date.UTC(2026, 11, 5, 20), gibbousUp = Date.UTC(2026, 11, 20, 20);
+  let m = moon(crescentUp);
+  assert.ok(m.lit && m.right > m.r - 1e-6 && m.left < 1e-6, 'north, waxing crescent: lit on the right only');
+  m = moon(crescentDown);
+  assert.ok(m.lit && m.left > m.r - 1e-6 && m.right < 1e-6, 'north, waning crescent: lit on the left only');
+  m = moon(gibbousUp);
+  assert.ok(m.right > m.left && m.left > 0, 'north, waxing gibbous: both sides, more on the right');
+  m = moon(Date.UTC(2026, 11, 17, 12));
+  assert.ok(m.right > m.r - 1e-6 && m.left < m.r / 3, 'first quarter: the right half');
+  m = moon(Date.UTC(2026, 11, 24, 1, 28));
+  assert.ok(m.left > m.r - 0.5 && m.right > m.r - 0.5, 'full moon: the whole disc lit');
+  m = moon(Date.UTC(2026, 11, 9, 0, 30));
+  assert.ok(!m.lit || (m.left < 0.5 && m.right < 0.5), 'new moon: only the faint disc');
+  const full = moon(Date.UTC(2026, 11, 24, 1, 28)).glow, thin = moon(crescentUp).glow;
+  assert.ok(thin < full && thin > 0 && moon(Date.UTC(2026, 11, 9, 0, 30)).glow < thin, 'the glow is weaker the less is lit');
+  // South of the equator (hass.config.latitude < 0) the lit side is mirrored; no latitude or no config: north.
+  const at = (lat) => ({ hass: { ...hass, config: lat === undefined ? {} : { latitude: lat } } });
+  m = moon(crescentUp, at(-33.9));
+  assert.ok(m.left > m.r - 1e-6 && m.right < 1e-6, 'south, waxing crescent: lit on the left');
+  m = moon(crescentDown, at(-33.9));
+  assert.ok(m.right > m.r - 1e-6 && m.left < 1e-6, 'south, waning crescent: lit on the right');
+  m = moon(gibbousUp, at(-1));
+  assert.ok(m.left > m.right && m.right > 0, 'south, waxing gibbous: more on the left');
+  for (const o of [at(undefined), at(0), at(52.4), { hass }, { hass: { ...hass, config: { latitude: 'x' } } }]) {
+    m = moon(crescentUp, o);
+    assert.ok(m.right > m.r - 1e-6 && m.left < 1e-6, 'no usable latitude, or north: drawn as north');
+  }
+  assert.ok(!/cs-lit/.test(S.html('himmel', base2())), 'by day: no moon');
+  function base2() { return ctx({}); }
+}
+console.log('screensaver: moon drawn ok');
