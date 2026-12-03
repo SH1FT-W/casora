@@ -151,7 +151,7 @@ export function isHtmlText(v) {
 }
 const tokHtml = (t) => (t.t === 'str' && isHtmlText(t.v)) || (t.t === 'tpl' && t.parts.some(isHtmlText));
 
-function matchIndex(toks) {
+export function matchIndex(toks) {
   const m = new Array(toks.length).fill(-1);
   const st = [];
   toks.forEach((t, i) => {
@@ -162,7 +162,7 @@ function matchIndex(toks) {
   return m;
 }
 
-const exprText = (src, toks) => (toks.length ? src.slice(toks[0].s, toks[toks.length - 1].e) : '').replace(/\s+/g, ' ').trim();
+export const exprText = (src, toks) => (toks.length ? src.slice(toks[0].s, toks[toks.length - 1].e) : '').replace(/\s+/g, ' ').trim();
 const containsHtml = (toks) => toks.some((t) => tokHtml(t) || (t.t === 'tpl' && t.exprs.some((x) => containsHtml(x.toks))));
 
 // Split at top-level occurrences of the given punctuators.
@@ -440,7 +440,7 @@ export const TEMPLATES = 'dashboards/casora/button_card_templates.json';
 // Fields whose plain string result button-card renders as HTML.
 const HTML_FIELDS = /(?:^|\.)(?:name|label|state_display|custom_fields\.[\w-]+|state\[\d+\]\.(?:name|label|state_display))$/;
 
-function lineOf(src, pos) { let n = 1; for (let i = 0; i < pos && i < src.length; i++) if (src.charCodeAt(i) === 10) n++; return n; }
+export function lineOf(src, pos) { let n = 1; for (let i = 0; i < pos && i < src.length; i++) if (src.charCodeAt(i) === 10) n++; return n; }
 
 export const ALLOW_DIR = path.join(ROOT, 'tools/html-escape-allow');
 export function loadAllow(dir = ALLOW_DIR) {
@@ -459,7 +459,7 @@ export function loadAllow(dir = ALLOW_DIR) {
 }
 
 // where: for card templates the field path; an entry "file#casora_x" only covers template casora_x.
-function allowed(allow, file, text, where = '') {
+export function allowed(allow, file, text, where = '') {
   const tpl = where ? file + '#' + where.split(/[.[]/)[0] : null;
   for (const a of allow) {
     const fileOk = a.f === file || (tpl && a.f === tpl) || (a.f.endsWith('*') && file.startsWith(a.f.slice(0, -1)));

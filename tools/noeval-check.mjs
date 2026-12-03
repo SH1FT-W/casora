@@ -27,7 +27,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lex } from './html-escape-check.mjs';
+import { lex, matchIndex, exprText, lineOf, allowed } from './html-escape-check.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 export const SCRIPT_DIRS = ['custom_components/casora/scripts', 'custom_components/casora/scripts/local', 'custom_components/casora/panel'];
@@ -36,18 +36,6 @@ export const ALLOW_DIR = path.join(ROOT, 'tools/noeval-allow');
 
 const OPEN = { '(': ')', '[': ']', '{': '}' };
 const CLOSE = { ')': '(', ']': '[', '}': '{' };
-function matchIndex(toks) {
-  const m = new Array(toks.length).fill(-1);
-  const st = [];
-  toks.forEach((t, i) => {
-    if (t.t !== 'p') return;
-    if (OPEN[t.v]) st.push(i);
-    else if (CLOSE[t.v]) { const o = st.pop(); if (o !== undefined) { m[o] = i; m[i] = o; } }
-  });
-  return m;
-}
-const exprText = (src, toks) => (toks.length ? src.slice(toks[0].s, toks[toks.length - 1].e) : '').replace(/\s+/g, ' ').trim();
-function lineOf(src, pos) { let n = 1; for (let i = 0; i < pos && i < src.length; i++) if (src.charCodeAt(i) === 10) n++; return n; }
 
 // Split a token range at top-level occurrences of the given punctuators.
 function splitTop(toks, ops, m) {
@@ -429,19 +417,6 @@ export function loadAllow(dir = ALLOW_DIR) {
     const re = expr.startsWith('re:') ? new RegExp(expr.slice(3)) : null;
     return { f, expr, re, reason, max, used: 0, line: l };
   });
-}
-function allowed(allow, file, text, where = '') {
-  const tpl = where ? file + '#' + where.split(/[.[]/)[0] : null;
-  for (const a of allow) {
-    const fileOk = a.f === file || (tpl && a.f === tpl) || (a.f.endsWith('*') && file.startsWith(a.f.slice(0, -1)));
-    if (!fileOk) continue;
-    if (a.re ? a.re.test(text) : a.expr === text) {
-      a.used++;
-      if (a.max != null && a.used > a.max) { a.over = true; return false; }
-      return true;
-    }
-  }
-  return false;
 }
 
 // ── Scan ──────────────────────────────────────────────────────────────────────────────────────────────────────────
