@@ -14,9 +14,21 @@ class FakeDate extends Date {
   static now() { return clock; }
 }
 const timers = [];
+// The screensaver builds new Intl.DateTimeFormat objects on every redraw (several per call). The test redraws about 170000
+// times; each object holds native ICU memory that V8 does not count, so it frees it late and the process peaked at 2.4 GB.
+// One shared object per locale and options keeps the same results (same class, same data) at a small fraction of the memory.
+const formats = new Map();
+class CachedDateTimeFormat {
+  constructor(locales, options) {
+    const key = JSON.stringify([locales, options]);
+    if (!formats.has(key)) formats.set(key, new Intl.DateTimeFormat(locales, options));
+    return formats.get(key);
+  }
+}
+const CachedIntl = Object.create(Intl, { DateTimeFormat: { value: CachedDateTimeFormat } });
 const doc = { getElementById: () => ({}), querySelector: () => null, head: { appendChild() {} }, createElement: () => ({ style: {} }) };
 const win = { matchMedia: () => ({ matches: false }) };
-const box = { window: win, document: doc, console, Intl, Date: FakeDate, Math, parseFloat, isFinite, isNaN, parseInt, String, Number, JSON, Object, Array,
+const box = { window: win, document: doc, console, Intl: CachedIntl, Date: FakeDate, Math, parseFloat, isFinite, isNaN, parseInt, String, Number, JSON, Object, Array,
   setInterval: (fn) => { timers.push(fn); return timers.length; }, clearInterval() {}, location: { search: '?casora_saver=0', pathname: '/' } };
 vm.createContext(box);
 vm.runInContext(read('custom_components/casora/scripts/local/46-screensaver.js'), box);
