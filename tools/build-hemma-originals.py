@@ -6,8 +6,8 @@
 Liest jede Fassung jeder Datei unter dashboards/templates/button_cards (alle Commits,
 die zu v2.1.2 geführt haben) und schreibt panel/hemma-originals.json:
 {"hemma_camera": ["k3j9x…", …], …}. Der Umzugsassistent erkennt daran, ob ein Nutzer
-eine Hemma-Vorlage verändert hat. Gehasht wird mit der Funktion aus dem Studio selbst
-(stable + FNV-1a aus casora-panel.js, geladen von tools/hash-templates.mjs), damit Build und Laufzeit übereinstimmen.
+eine Hemma-Vorlage verändert hat. Gehasht wird mit derselben Funktion wie im Studio
+(stable + FNV-1a, siehe tools/hash-templates.mjs), damit Build und Laufzeit übereinstimmen.
 """
 import datetime
 import json

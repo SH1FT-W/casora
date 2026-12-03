@@ -5,7 +5,7 @@
 cd "$(dirname "$0")/../.." || exit 2
 CC=custom_components/casora
 PY="uv run --python 3.14"
-YAML="$PY --with pyyaml>=6,<7"  # pin keeps yaml.safe_dump output stable
+YAML=(uv run --python 3.14 --with "pyyaml>=6,<7" python)  # pin keeps yaml.safe_dump output stable
 OUTPUTS=(
   dashboards/casora/button_card_templates.json  # build-templates.py may write its source back
   $CC/panel/casora-templates.json $CC/panel/umbenennung.json
@@ -16,11 +16,11 @@ OUTPUTS=(
 { python3 tools/build-templates.py \
   && python3 tools/build-i18n.py \
   && $PY tools/build-panel-i18n.py \
-  && $YAML python tools/build-nebel-theme.py \
-  && $YAML python tools/build-color-themes.py \
+  && "${YAML[@]}" tools/build-nebel-theme.py \
+  && "${YAML[@]}" tools/build-color-themes.py \
   ; } >/dev/null || { echo "a builder failed" >&2; exit 2; }
 stale=$(git status --porcelain --untracked-files=all -- "${OUTPUTS[@]}")
 [ -z "$stale" ] && { echo "Built files are current"; exit 0; }
 echo "$stale"
-echo "These Built files do not match HEAD: rebuild with the builders in tools/ (build-templates, build-i18n, build-panel-i18n, build-nebel-theme, build-color-themes) and commit."
+echo "These Built files do not match HEAD: rebuild them with the builders this script runs and commit."
 exit 1

@@ -15,7 +15,8 @@ COMMIT="$(git rev-parse HEAD)"
 WT="${CASORA_GATE_WT:-$(dirname "$REPO")/casora-gate}"
 
 if [ -d "$WT/.git" ] || [ -f "$WT/.git" ]; then
-  git -C "$WT" checkout -q --detach "$COMMIT" || exit 2
+  # -f: files an earlier gate rebuilt here (a red built-files step) must not block the next commit.
+  git -C "$WT" checkout -q -f --detach "$COMMIT" || exit 2
 else
   git worktree add -q --detach "$WT" "$COMMIT" || exit 2
 fi
