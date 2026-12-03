@@ -4625,17 +4625,17 @@ const STUDIO_ICONS = {
 };
 // One icon table: window.CASORA_ICONS (scripts/casora-icons.js, imported by casoraIconsReady below), the Studio-only
 // glyphs above and the bundled files of casora-panel-types.js (CASORA_EXTRA_ICONS). No copy of a shared icon here.
-const iconData = (k) => STUDIO_ICONS[k] || (window.CASORA_ICONS || {})[k] || (window.CASORA_EXTRA_ICONS || {})[k];
+const iconTables = () => [STUDIO_ICONS, window.CASORA_ICONS || {}, window.CASORA_EXTRA_ICONS || {}];
+const iconData = (k) => iconTables().map((t) => t[k]).find(Boolean);
 // The list of the icon fields; read at draw time, the shared table may arrive after this file.
-const casoraIconList = () => Array.from(new Set(Object.keys(window.CASORA_ICONS || {}).concat(Object.keys(window.CASORA_EXTRA_ICONS || {}))))
-  .filter((k) => iconData(k) && !(k in STUDIO_ICONS));
+const casoraIconList = () => Array.from(new Set(iconTables().slice(1).flatMap(Object.keys))).filter((k) => iconData(k) && !(k in STUDIO_ICONS));
 // A Studio opened straight (no dashboard before it) has no shared table: _load waits for this import before the
 // first draw. While it runs the table is empty; a failed import is tried again on the next load.
 let casoraIconsLoad = null;
 const casoraIconsReady = () => {
   if (window.CASORA_ICONS) return Promise.resolve();
   if (!casoraIconsLoad) {
-    casoraIconsLoad = window.casoraImportScript("casora-icons.js").catch(() => { casoraIconsLoad = null; });
+    casoraIconsLoad = (window.casoraImportScript || ((p) => import("/casora_scripts/" + p)))("casora-icons.js").catch(() => { casoraIconsLoad = null; });
   }
   return casoraIconsLoad;
 };
@@ -30847,7 +30847,7 @@ window.__casoraPanelInternals = {
   setupStep, hiddenFromAs,
   blankRoom, roomPhoto, slug, translit, expandConfig, expandAny, extractAny, retargetRoutes, mobileFromRooms,
   applyScenePick, confirmEntities, confirmNames, entityUsers, wrapCustomCard, hostCard, FINGERPRINT_KEY, fingerprintOf, refreshTemplates, templatePrint, TILE_TYPES, USER_TILE_TYPES,
-  fieldDefault, findType, tileTypeAny, newTile, previewHasError, casoraIconList, casoraIconsReady, isPetTracker, petName, isStatSensor, isPlantEntity, listCategory, TILE_MAIN_FIND, tileMissingEntity, tileEntityGone, iconUrl, studioIcon, roomGlyph, roomIconSrc, titleCase, clone, FLOW_TINT, isMobileConfig, applyKiosk, studioClockText, studioTimeText, studioClockDate, studioClockLine,
+  fieldDefault, findType, tileTypeAny, newTile, previewHasError, casoraIconList, casoraIconsReady, isIconPath, roomIconLabel, autoRoomGlyph, isPetTracker, petName, isStatSensor, isPlantEntity, listCategory, TILE_MAIN_FIND, tileMissingEntity, tileEntityGone, iconUrl, studioIcon, roomGlyph, roomIconSrc, titleCase, clone, FLOW_TINT, isMobileConfig, applyKiosk, studioClockText, studioTimeText, studioClockDate, studioClockLine,
   applyMotion, markPhoneManaged, applyFirstRun, CASORA_THEMES, ensureCustomFontCss, sceneBadgeOn, dropNavScenes,
   parseCardText, cardToText,
   isDefaultHomeName, homeRoomWord, shotLang, isHomeRoom, roomLabel, storedRoomName, HOME_ROOM_NAME, markAutoHome, isDefaultHome, setHomeName, badgeOrderOf, BADGE_ORDER_IDS,

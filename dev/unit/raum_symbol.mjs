@@ -4,30 +4,14 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
+import { loadPanel } from './lib/testhaus.mjs';
+
 const src = fs.readFileSync(new URL('../../custom_components/casora/panel/casora-panel.js', import.meta.url), 'utf8');
 const nav = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/04-navigation.js', import.meta.url), 'utf8');
-const one = (re) => { const m = re.exec(src); assert.ok(m, 'nicht gefunden: ' + re); return m[0]; };
-const block = (re) => {
-  const m = re.exec(src);
-  assert.ok(m, 'nicht gefunden: ' + re);
-  return src.slice(m.index, src.indexOf('\n};', m.index) + 3);
-};
-const code = [
-  block(/^const ROOM_GLYPHS = \{/m),
-  block(/^const ROOM_ICON_LABEL = \{/m),
-  one(/^const titleCase = (?:.|\n)*?;$/m),
-  one(/^const isIconPath = .*$/m),
-  one(/^const roomIconSrc = .*$/m),
-  one(/^const ownIconName = .*$/m),
-  one(/^const roomIconLabel = .*$/m),
-  block(/^const autoRoomGlyph = /m),
-  'const ICON_DEFAULT = "Default";',
-  'const STUDIO_ICONS = {}; window.CASORA_ICONS = { default: "data:default", bedroom: "data:bedroom", "kids-room": "data:kids" };',
-  'const iconData = (k) => STUDIO_ICONS[k] || window.CASORA_ICONS[k];',
-  block(/^const iconUrl = /m),
-  'return { isIconPath, roomIconSrc, roomIconLabel, autoRoomGlyph, iconUrl };',
-].join('\n');
-const { isIconPath, roomIconSrc, roomIconLabel, autoRoomGlyph, iconUrl } = new Function('window', code)({});
+const { I } = await loadPanel();
+const { isIconPath, roomIconSrc, roomIconLabel, autoRoomGlyph, iconUrl } = I;
+// The shared table the dashboards load (scripts/casora-icons.js), a few glyphs of it.
+window.CASORA_ICONS = { default: 'data:default', bedroom: 'data:bedroom', 'kids-room': 'data:kids' };
 
 // Bestehende Namen unverändert.
 assert.equal(roomIconSrc('bedroom'), '/casora_assets/icons/bedroom.svg');

@@ -2,8 +2,9 @@
 // itself before its first draw (a Studio opened straight has no dashboard scripts), keeps only its preview glyphs,
 // and the media script no longer swaps skip_next/skip_previous at run time.
 //   node dev/unit/studio_one_icon_table.mjs
-// @deckt: custom_components/casora/panel/casora-panel.js#_load,casoraIconList,casoraIconsReady,iconUrl
+// @deckt: custom_components/casora/panel/casora-panel.js#_load,casoraIconList,casoraIconsReady,iconUrl,iconData
 // @deckt: custom_components/casora/scripts/casora-icons.js#CASORA_ICONS
+// @deckt: custom_components/casora/scripts/local/05-standard-medien.js
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadPanel } from './lib/testhaus.mjs';
@@ -26,7 +27,7 @@ for (const n of ['kids-room', 'clock', 'carousel', 'garage', 'mailbox', 'stairs'
   assert.ok(table[n], n + ' is in casora-icons.js');
 }
 
-const { I } = await loadPanel();
+const { I, P } = await loadPanel();
 delete globalThis.CASORA_ICONS;
 
 // A Studio without the shared table asks for casora-icons.js before _load goes on to draw anything.
@@ -38,7 +39,6 @@ const fake = {
   _saving: false, _dashUrl: 'x', _wireLeaveGuard() {}, _isDirty: () => false,
   _gateOnReqs: async () => { gated = true; return true; },
 };
-const { P } = await loadPanel();
 const done = P._load.call(fake);
 await new Promise((r) => setImmediate(r));
 assert.deepEqual(imports, ['casora-icons.js'], 'the Studio requests the shared icon table');
