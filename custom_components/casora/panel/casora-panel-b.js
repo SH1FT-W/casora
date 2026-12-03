@@ -348,17 +348,6 @@
       try { return localStorage.getItem(LEGACY) !== "1"; } catch (e) { return true; }
     };
 
-    P._bSetOn = function (on) {
-      try { if (on) localStorage.removeItem(LEGACY); else localStorage.setItem(LEGACY, "1"); } catch (e) { /* session only */ }
-      this._bOpen = false;
-      this._bApply();
-      if (this._state) {
-        this._renderForm();
-        this._rebuildPreview();
-      }
-      this._bRefit();
-    };
-
     // The layout changed: refit the preview.
     P._bRefit = function () {
       requestAnimationFrame(() => {
