@@ -97,7 +97,10 @@ class HATest(unittest.IsolatedAsyncioTestCase):
                 sent.append(msg)
 
         fn = getattr(websocket_list_entities_for_display, "__wrapped__", websocket_list_entities_for_display)
-        fn(self.hass, Conn(), {"id": 1, "type": "config/entity_registry/list_for_display"})
+        msg = {"id": 1, "type": "config/entity_registry/list_for_display"}
+        # Through the command's own schema, as the websocket does: from 2026.12 it fills the include/exclude defaults.
+        schema = getattr(websocket_list_entities_for_display, "_ws_schema", None)
+        fn(self.hass, Conn(), schema(msg) if callable(schema) else msg)
         res = json.loads(sent[0])["result"]
         return {e["ei"]: e for e in res["entities"]} | {"__categories__": res["entity_categories"]}
 
