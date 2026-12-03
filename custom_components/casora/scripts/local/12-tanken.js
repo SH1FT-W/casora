@@ -18,8 +18,8 @@
   var fmt = function (n, d) { return Number(n).toLocaleString(loc(), { minimumFractionDigits: d, maximumFractionDigits: d }); };
   // Two decimals (the tenth-of-a-cent „9“ drops), except the Fuel Prices integration: it delivers a real third decimal.
   // The source decides, never the digits.
-  var decs = function (src) { return src === 'fuel_prices' ? 3 : 2; };
-  var price = function (p, src) { return fmt(p, decs(src)); };
+  var decimalsFor = function (source) { return source === 'fuel_prices' ? 3 : 2; };
+  var price = function (p, source) { return fmt(p, decimalsFor(source)); };
   var km = function (d) { return fmt(d, 1) + ' km'; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var GAS = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M19.77,7.23L19.78,7.22L16.06,3.5L15,4.56L17.11,6.67C16.17,7.03 15.5,7.93 15.5,9A2.5,2.5 0 0,0 18,11.5C18.36,11.5 18.69,11.42 19,11.29V18.5A1,1 0 0,1 18,19.5A1,1 0 0,1 17,18.5V14A2,2 0 0,0 15,12H14V5A2,2 0 0,0 12,3H6A2,2 0 0,0 4,5V21H14V13.5H15.5V18.5A2.5,2.5 0 0,0 18,21A2.5,2.5 0 0,0 20.5,18.5V9C20.5,8.31 20.22,7.68 19.77,7.23M12,10H6V5H12V10M18,10A1,1 0 0,1 17,9A1,1 0 0,1 18,8A1,1 0 0,1 19,9A1,1 0 0,1 18,10Z'/%3E%3C/svg%3E";
@@ -276,7 +276,7 @@
     }
     return '<div ' + wrap + 'background:' + color(s) + '" data-logo="kuerzel">' + abbr(true) + '</div>';
   };
-  var sup = function (p, src) { return esc(price(p, src)); };
+  var sup = function (p, source) { return esc(price(p, source)); };
   var short = function (n) {
     // „Freie Tankstelle Mühlweg“ → „Mühlweg“: Gattungswörter weg, letztes Wort bleibt.
     var w = String(n || '').split(/\s+/).filter(function (x) { return !/^(freie|tankstelle|tankpunkt|tankhof|autohof|stadttankstelle)$/i.test(x); });
@@ -341,7 +341,7 @@
   var mountDay = function (I) {
     var slot = V && V.inner.querySelector('.ct-day-chart');
     if (!slot) return;
-    var cfg = { type: 'custom:casora-chart', kind: 'bar', points: dayPoints(I, tok()), unit: '€', decimals: decs(I.source), height: 120 };
+    var cfg = { type: 'custom:casora-chart', kind: 'bar', points: dayPoints(I, tok()), unit: '€', decimals: decimalsFor(I.source), height: 120 };
     customElements.whenDefined('casora-chart').then(function () {
       if (!slot.isConnected) return;
       var el = document.createElement('casora-chart');
