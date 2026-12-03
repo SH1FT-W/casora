@@ -405,7 +405,7 @@ console.log('screensaver: moon phase ok');
   m = moon(Date.UTC(2026, 11, 24, 1, 28));
   assert.ok(m.left > m.r - 0.5 && m.right > m.r - 0.5, 'full moon: the whole disc lit');
   m = moon(Date.UTC(2026, 11, 9, 0, 30));
-  assert.ok(!m.lit || (m.left < 0.5 && m.right < 0.5), 'new moon: only the faint disc');
+  assert.ok(!m.lit, 'new moon: only the faint disc');
   const full = moon(Date.UTC(2026, 11, 24, 1, 28)).glow, thin = moon(crescentUp).glow;
   assert.ok(thin < full && thin > 0 && moon(Date.UTC(2026, 11, 9, 0, 30)).glow < thin, 'the glow is weaker the less is lit');
   // South of the equator (hass.config.latitude < 0) the lit side is mirrored; no latitude or no config: north.
@@ -420,7 +420,7 @@ console.log('screensaver: moon phase ok');
     m = moon(crescentUp, o);
     assert.ok(m.right > m.r - 1e-6 && m.left < 1e-6, 'no usable latitude, or north: drawn as north');
   }
-  assert.ok(!/cs-lit/.test(S.html('himmel', base2())), 'by day: no moon');
-  function base2() { return ctx({}); }
+  const byDay = S.html('himmel', ctx({}));
+  assert.ok(!/cs-lit/.test(byDay) && !/cs-moon/.test(byDay), 'by day: no moon');
 }
 console.log('screensaver: moon drawn ok');
