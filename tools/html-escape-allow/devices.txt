@@ -39,7 +39,6 @@ custom_components/casora/scripts/local/12-tanken.js | c | colour token of the co
 custom_components/casora/scripts/local/12-tanken.js | pos | number (position on the price scale) | 1
 custom_components/casora/scripts/local/12-tanken.js | out | markup built in verdict() from escaped texts | 1
 custom_components/casora/scripts/local/12-tanken.js | K.mark(x, 38, k.dark) | markup: K.mark escapes brand, name and logo URL | 1
-custom_components/casora/scripts/local/12-tanken.js | sup(x.p, I.source) | escaped price (sup → esc(price())) | 1
 custom_components/casora/scripts/local/12-tanken.js | re:^f1\(.*\)$ | number with one decimal (f1 → toFixed) | 22
 custom_components/casora/scripts/local/12-tanken.js | re:^(?:col|\(col === 'none' \? SUBC : col\))$ | colour constant of the code ('none', k.GOOD, MUTE) | 2
 custom_components/casora/scripts/local/12-tanken.js | shadow | style attribute constant of the code | 1
