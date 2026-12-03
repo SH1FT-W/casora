@@ -20913,7 +20913,7 @@
       "casora_popup_fuel_prices"
     ],
     "variables": {
-      "icon": "mdi:gas-station",
+      "icon": "gas",
       "casora_default_name": "Tankpreise",
       "mobile_filter_category": "unfiltered",
       "active_override": false
