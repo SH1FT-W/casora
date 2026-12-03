@@ -4,17 +4,9 @@
 // where the hold menu's old copy of the rule differed, so the test goes red with that copy.
 //   node dev/unit/halten_lampen_wie_badge.mjs
 // @deckt: custom_components/casora/scripts/local/01-basis.js#casoraLightLamps,_casoraLightScope custom_components/casora/scripts/local/22-halten.js#model
-import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { read, cut, loadLightPopup } from './lib/light_popup_env.mjs';
 
-const read = (p) => fs.readFileSync(new URL('../../custom_components/casora/scripts/local/' + p, import.meta.url), 'utf8');
-const cut = (src, from, to, what) => {
-  const a = src.indexOf(from);
-  assert.ok(a > -1, 'marker not found: ' + what);
-  const b = src.indexOf(to, a);
-  assert.ok(b > -1, 'end marker not found: ' + what);
-  return src.slice(a, b);
-};
 const states = {};
 const hass = { states, entities: {}, devices: {}, areas: {}, callService: () => {} };
 globalThis.window = globalThis;
@@ -22,10 +14,7 @@ globalThis.document = { querySelector: () => ({ hass }), documentElement: {}, ad
 globalThis.addEventListener = () => {};
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => 'soft' });
 globalThis.casoraLocale = () => 'de-DE';
-const pop = read('03-popups.js');
-const lightFrom = pop.lastIndexOf('(function () {', pop.indexOf('if (window._casoraLightSoft) return;'));
-assert.ok(pop.indexOf('if (window._casoraLightSoft) return;') > -1 && lightFrom > -1, 'marker not found: light popup block of 03-popups.js');
-new Function(cut(pop.slice(lightFrom), '(function () {', '\n})();', 'end of the light popup block of 03-popups.js') + '\n})();')();
+loadLightPopup();
 new Function(cut(read('01-basis.js'), 'window._casoraLightScope = function', 'window.casoraRoomTempOf = function', '_casoraLightScope in 01-basis.js'))();
 new Function(read('22-halten.js'))();
 const H = window._casoraHold;
