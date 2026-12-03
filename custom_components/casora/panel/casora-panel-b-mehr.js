@@ -1273,102 +1273,30 @@
       const root = this.shadowRoot;
       const old = root.querySelector(".msearch");
       if (old) { old.querySelector("input").focus(); return; }
-      const from = root.activeElement;
       const items = this._mSearchItems();
-      const wrapEl = document.createElement("div");
-      wrapEl.className = "msearch";
-      wrapEl.innerHTML = '<div class="mbox" role="dialog" aria-modal="true"><div class="mfield">' + svg("search", 2.2)
-        + '<input type="text" enterkeyhint="go" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="mres" aria-autocomplete="list">'
-        + '<span class="mesc">esc</span></div><div class="mres" id="mres" role="listbox"></div></div>';
-      const input = wrapEl.querySelector("input");
-      input.placeholder = tr("Search rooms, tiles, settings…");
-      input.setAttribute("aria-label", tr("Search"));
-      input.setAttribute("data-no-i18n", "");
-      if (isPhone(this)) wrapEl.querySelector(".mesc").remove();
-      const res = wrapEl.querySelector(".mres");
-      let list = [], at = 0;
-      const close = (refocus) => {
-        document.removeEventListener("keydown", esc, true);
-        wrapEl.remove();
-        if (refocus && from && from.focus) from.focus();
-      };
-      const run = (it) => { close(false); try { it.run(); } catch (e) { console.warn("Casora Studio:", e); } };
-      const paint = () => {
-        res.innerHTML = "";
-        const q = input.value.trim();
+      const rows = (q) => {
+        let list;
         if (!q) {
           const pick = ["a:photo", "a:addtile", "a:scene", "a:rewind", "a:look"];
           list = pick.map((id) => items.find((x) => x.id === id)).filter(Boolean)
             .concat(items.filter((x) => x.kind === "room"));
         } else list = searchRank(items, q, 40);
-        at = Math.min(at, Math.max(0, list.length - 1));
-        if (!list.length) {
-          const e = document.createElement("div");
-          e.className = "mempty";
-          e.textContent = tr("Nothing found. Try a room, a device or “Rewind”.");
-          e.setAttribute("data-no-i18n", "");
-          res.appendChild(e);
-          input.removeAttribute("aria-activedescendant");
-          return;
-        }
+        if (!list.length) return [{ empty: tr("Nothing found. Try a room, a device or “Rewind”.") }];
+        const out = [];
         let lastHead = null;
-        list.forEach((it, k) => {
+        list.forEach((it) => {
           const head = !q ? (it.kind === "room" ? tr("Rooms") : tr("Frequent")) : null;
-          if (head && head !== lastHead) {
-            lastHead = head;
-            const h = document.createElement("div");
-            h.className = "mhead";
-            h.textContent = head;
-            h.setAttribute("data-no-i18n", "");
-            res.appendChild(h);
-          }
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "mrow" + (k === at ? " on" : "");
-          b.id = "mopt" + k;
-          b.setAttribute("role", "option");
-          b.setAttribute("aria-selected", k === at ? "true" : "false");
-          b.setAttribute("data-no-i18n", "");
-          b.innerHTML = '<span class="mtx"><b></b><span class="msub"></span></span><span class="mkind"></span>';
-          b.querySelector("b").textContent = it.label;
-          b.querySelector(".msub").textContent = it.path || it.sub || "";
-          b.querySelector(".mkind").textContent = tr(KIND[it.kind] || "");
-          b.onpointermove = () => { if (at !== k) { at = k; mark(); } };
-          b.onclick = () => run(it);
-          res.appendChild(b);
+          if (head && head !== lastHead) { lastHead = head; out.push({ head }); }
+          out.push({ name: it.label, sub: it.path || it.sub || "", kind: tr(KIND[it.kind] || ""), item: it });
         });
-        mark();
+        return out;
       };
-      const mark = () => {
-        res.querySelectorAll(".mrow").forEach((b, k) => { b.classList.toggle("on", k === at); b.setAttribute("aria-selected", k === at ? "true" : "false"); });
-        input.setAttribute("aria-activedescendant", "mopt" + at);
-        const cur = res.querySelector("#mopt" + at);
-        if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest" });
-      };
-      input.addEventListener("input", () => { at = 0; paint(); });
-      input.addEventListener("keydown", (ev) => {
-        if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
-          ev.preventDefault();
-          if (!list.length) return;
-          at = (at + (ev.key === "ArrowDown" ? 1 : -1) + list.length) % list.length;
-          mark();
-        } else if (ev.key === "Enter") {
-          ev.preventDefault();
-          if (list[at]) run(list[at]);
-        }
+      // Focus immediately, also on a phone: otherwise letters typed right after the click landed on the button
+      // (and in HA shortcuts).
+      this._searchSheet({
+        cls: "", ids: "m", label: tr("Search"), placeholder: tr("Search rooms, tiles, settings…"), rows, focusOnPhone: true,
+        onPick: (it) => { try { it.run(); } catch (e) { console.warn("Casora Studio:", e); } },
       });
-      const esc = (ev) => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); close(true); } };
-      document.addEventListener("keydown", esc, true);
-      wrapEl.addEventListener("pointerdown", (ev) => { if (ev.target === wrapEl) close(true); });
-      root.appendChild(wrapEl);
-      // per-03 (10.10.2026): area only right of the docked HA sidebar – otherwise the box
-      // (window center) sat half under it on a 1024 tablet.
-      wrapEl.style.left = Math.max(0, Math.round(this.getBoundingClientRect().left)) + "px";
-      paint();
-      // Focus immediately: otherwise letters typed right after the click landed on the button
-      // (and in HA shortcuts). The second attempt catches focus thieves (toast, popover) afterwards.
-      input.focus();
-      setTimeout(() => { if (wrapEl.isConnected && root.activeElement !== input) input.focus(); }, 20);
     };
 
     // ── QR code "Open on phone" ─────────────────────────────────────────────
