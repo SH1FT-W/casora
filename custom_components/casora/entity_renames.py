@@ -251,10 +251,6 @@ async def async_follow_renames(hass: HomeAssistant, mapping: dict[str, str]) -> 
     return changed
 
 
-async def async_follow_rename(hass: HomeAssistant, old: str, new: str) -> list[str]:
-    return await async_follow_renames(hass, {old: new})
-
-
 @callback
 def async_setup_entity_renames(hass: HomeAssistant) -> None:
     """Listen for entity ID changes while the entry is loaded (async_unload_entity_renames stops it)."""

@@ -4433,7 +4433,6 @@ const MENU_OUT = [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "s
 // macOS decelerates into place and never travels past the target.
 const EASE = "cubic-bezier(.32,.72,0,1)";
 const SEG_EASE = "cubic-bezier(.36,0,.16,1)";
-const SEG_MS = 380;
 
 const ROOM_FADE = [{ opacity: 0, filter: "blur(7px)" }, { opacity: 1, filter: "blur(0px)" }];
 const ROOM_MOTION = 1.35;
@@ -4811,8 +4810,6 @@ const weatherFillOn = () => {
 };
 // Circle of an unlocked lock tile, as casora_lock colors it (Weich: the warning orange; Prüfrunde d01-02).
 const LOCK_UNLOCKED_TINT = "var(--casora-lock-unlocked-color, var(--casora-popup-primary-color, #00c3d0))";
-// Open lock (z3): the same tint under the name the preview code uses.
-const LOCK_OPEN_TINT = LOCK_UNLOCKED_TINT;
 // Inactive icon colour as the dashboard mixes it (casora_entity #img-cell::before): the theme's off ink
 // at --casora-icon-off-mix over the device colour – Weich draws every off icon in its off grey.
 const offInk = (c) => "color-mix(in srgb, var(--casora-icon-off-ink, transparent) var(--casora-icon-off-mix, 0%), " + c + ")";
@@ -17431,11 +17428,6 @@ class CasoraPanel extends HTMLElement {
     return null;
   }
 
-  _fieldLabelFor(key) {
-    const f = this._fieldFor(key);
-    return f ? f.label : null;
-  }
-
   // Der Handy-Abschnitt zu diesem Raum, wenn er die Favoriten sind (nur bei Home).
   _favSection(room) {
     const pair = this._pair;
@@ -18123,7 +18115,6 @@ class CasoraPanel extends HTMLElement {
     this._markDirty();
     const rooms = this._state.compact.rooms;
     const before = this._tabRects();
-    const prevSel = this._prevSel;
     const el = document.createElement("div");
     el.className = "tabs";
 
@@ -18348,7 +18339,6 @@ class CasoraPanel extends HTMLElement {
         );
       });
     }
-    this._prevSel = this._room;
     this._syncTitles();
     if (this._syncTop) this._syncTop();
   }

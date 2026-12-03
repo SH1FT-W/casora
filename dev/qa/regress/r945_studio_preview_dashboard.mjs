@@ -1,6 +1,6 @@
 // @zustand: arbeit
 // @parallel: ui
-// @deckt: custom_components/casora/panel/casora-panel.js#_paintTile,_paintBadge,_miniModel,_phoneRoomSceneList,_dashHelpersLoad,solidToggle,offInk,LOCK_OPEN_TINT, custom_components/casora/panel/casora-panel-types.js#casoraTileIconUrl,casoraTileIsOffline
+// @deckt: custom_components/casora/panel/casora-panel.js#_paintTile,_paintBadge,_miniModel,_phoneRoomSceneList,_dashHelpersLoad,solidToggle,offInk, custom_components/casora/panel/casora-panel-types.js#casoraTileIconUrl,casoraTileIsOffline
 // Review 26.11.2026 (z3: u04-02, d02-04, d02-05): the Studio preview looked unlike the dashboard. Desktop: the open
 // lock teal with a dark switch, the scenes badge a pale stack. Phone, room page: every TV, Apple TV, PlayStation and
 // the cameras tile with the speaker/doorbell symbol, the dark lamp with a yellow symbol, the offline camera without
