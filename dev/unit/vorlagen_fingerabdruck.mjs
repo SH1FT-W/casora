@@ -3,18 +3,11 @@
 // als „vom Nutzer geändert“ markieren.  node dev/unit/vorlagen_fingerabdruck.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { grab as grabFrom } from '../../tools/panel-grab.mjs';
 
 const src = fs.readFileSync(new URL('../../custom_components/casora/panel/casora-panel.js', import.meta.url), 'utf8');
 
-// Top-level-Definition (bis zur schließenden Klammer auf Spalte 0) herausschneiden.
-function grab(re) {
-  const m = re.exec(src);
-  assert.ok(m, 'nicht gefunden: ' + re);
-  const end = src.indexOf('\n}', m.index);
-  const semi = src.indexOf('\n};', m.index);
-  const stop = semi >= 0 && semi <= end ? semi + 3 : end + 2;
-  return src.slice(m.index, stop);
-}
+const grab = (re) => grabFrom(src, re);
 const one = (re) => { const m = re.exec(src); assert.ok(m, 'nicht gefunden: ' + re); return m[0]; };
 const code = [
   one(/^const clone = .*$/m),

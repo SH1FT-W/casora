@@ -1,4 +1,4 @@
-// @deckt: custom_components/casora/panel/casora-panel.js#stable,hashStr
+// @deckt: custom_components/casora/panel/casora-panel.js#stable,hashStr, tools/panel-grab.mjs
 // hemma-originals.json holds fingerprints that tools/hash-templates.mjs made with the panel's own stable() + hashStr().
 // The move assistant compares them at run time, so a change to either function makes every Hemma template look edited.
 // The fixture is one real Hemma original (hemma_menu_icon, the same body Casora shipped as casora_menu_icon in bf31de789).
