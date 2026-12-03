@@ -625,20 +625,7 @@ window._casoraLightScope = function (entity, states, hass, vars) {
       }
     }
   }
-  var expand = function (x, seen) {
-    seen = seen || {};
-    if (!x || seen[x]) return [];
-    seen[x] = 1;
-    if (!S[x]) return [];
-    var ms = membersOf(x);
-    if (isArr(ms)) {
-      // A group whose members do not exist is itself the one lamp.
-      var r = [];
-      ms.forEach(function (m) { expand(m, seen).forEach(function (y) { r.push(y); }); });
-      return r.length ? r : (String(x).indexOf('light.') === 0 ? [x] : []);
-    }
-    return String(x).indexOf('light.') === 0 ? [x] : [];
-  };
+  var expand = function (x) { return window.casoraLightLamps(x, S); };
   var topLevelIds = membersOf(groupId) || [];
   // Rooms only when at least two members are groups themselves (27.10.2026).
   var hasRooms = !unit && variables.group_rooms === true && topLevelIds.length > 1
@@ -706,6 +693,24 @@ window._casoraLightScope = function (entity, states, hass, vars) {
   if (!lightIds.length && groupId && S[groupId] && String(groupId).indexOf('light.') === 0) lightIds.push(groupId);
   return { variables: variables, unit: unit, pgOff: pgOff, groupId: groupId, autoIdx: autoIdx, topLevelIds: topLevelIds, hasRooms: hasRooms,
     rooms: rooms, roomsAuto: roomsAuto, lightIds: lightIds, expand: expand, areaName: areaName, toTitle: toTitle };
+};
+/* The lamps behind an id (GLOSSARY „Lamp“): groups in it resolved, only known `light.` entities; a group whose members
+   do not exist is itself the one lamp. One rule for the light scope above and the hold menu. */
+window.casoraLightLamps = function (id, states) {
+  var S = states || {}, seen = {};
+  var go = function (x) {
+    if (!x || seen[x]) return [];
+    seen[x] = 1;
+    if (!S[x]) return [];
+    var ms = S[x].attributes && S[x].attributes.entity_id;
+    if (Array.isArray(ms)) {
+      var r = [];
+      ms.forEach(function (m) { go(m).forEach(function (y) { r.push(y); }); });
+      return r.length ? r : (String(x).indexOf('light.') === 0 ? [x] : []);
+    }
+    return String(x).indexOf('light.') === 0 ? [x] : [];
+  };
+  return go(id);
 };
 /* The count every light surface shows (badge, tile, popup status line, Studio preview), from _casoraLightScope:
    always lamps – for a room, a room group with sub-groups and the whole house alike (owner, 01.11.2026: rooms were
