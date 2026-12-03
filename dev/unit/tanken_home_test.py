@@ -165,10 +165,7 @@ def main() -> None:
             check(f"{label}: sensor name", s.name == "Zuhause günstigster Preis E10")
             check(f"{label}: origin is home", s._data.get("origin") == "home")
             check(f"{label}: price from the source", s.native_value is not None)
-            if label == "Tankerkoenig key":
-                check("key: Tankerkoenig radius used", s._data.get("radius_km") == 5.0)
-            else:
-                check(f"{label}: no radius", s._data.get("radius_km") is None)
+            check(f"{label}: the Studio radius is used", s._data.get("radius_km") == 5.0)
 
     # ── 3) A Connected E10 car away plus Home E10: two sensors, the Home one stays at home ──────────────
     ents, states = fuel_prices_source()

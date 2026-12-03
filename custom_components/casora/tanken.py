@@ -574,14 +574,15 @@ class Tanken:
     def home_data(self, fuel: str) -> dict[str, Any]:
         """Home fuel type: no car, the position is always home."""
         lat, lng = self.home_position()
-        return self._data(fuel, f"home_{fuel}", "home", lat, lng)
+        return self._data(fuel, f"home_{fuel}", "home", lat, lng, home=True)
 
-    def _data(self, fuel: str, key: str, kind: str, lat: float, lng: float) -> dict[str, Any]:
+    def _data(self, fuel: str, key: str, kind: str, lat: float, lng: float, home: bool = False) -> dict[str, Any]:
+        # Home fuel type: the Studio radius with every source. Car: the integration sources list all their stations.
         src = self.source
         if src == "integration":
-            raw, at, radius = self._integration_raw(), dt_util.utcnow().isoformat(), None
+            raw, at, radius = self._integration_raw(), dt_util.utcnow().isoformat(), self.cfg["radius"] if home else None
         elif src == "fuel_prices":
-            raw, radius = self._fuelprices_raw(), None
+            raw, radius = self._fuelprices_raw(), self.cfg["radius"] if home else None
             times = [s["updated"] for s in raw if fuel in s["prices"] and s["updated"]]
             at = max(times).isoformat() if times else None
         else:
@@ -596,7 +597,10 @@ class Tanken:
         sample = price
         if src == "fuel_prices":
             # Only stations refreshed within the last hour feed the curve; the list shows all.
-            fresh_prices = [s["prices"][fuel] for s in raw if s["fresh"] and fuel in s["prices"]]
+            # A radius (Home fuel type) cuts the curve to the same stations as the list.
+            fresh_prices = [s["prices"][fuel] for s in raw if s["fresh"] and fuel in s["prices"]
+                            and (radius is None or s["lat"] is None
+                                 or km_between(lat, lng, s["lat"], s["lng"]) <= radius + 0.05)]
             sample = min(fresh_prices) if fresh_prices else None
         hist = self.hist.setdefault(key, {})
         now = dt_util.utcnow()
