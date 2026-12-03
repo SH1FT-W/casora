@@ -108,6 +108,15 @@ class TankenRadiusRule(unittest.TestCase):
                 expected = min(p for n, _, p in (NEAR, FAR) if n in listed)
                 self.assertEqual(d["price"], expected)
 
+    def test_connected_car_curve_sample_ignores_the_radius_with_every_source(self):
+        for name, (build, _, listed) in SOURCES.items():
+            with self.subTest(source=name):
+                tk = build()
+                tk.data_for(CAR)
+                # Fuel Prices: the fresh far station still feeds the car's curve; the others sample the list price.
+                expected = min(p for n, _, p in (NEAR, FAR) if n in listed)
+                self.assertEqual(curve_sum(tk, "D_e10"), expected)
+
 
 if __name__ == "__main__":
     unittest.main()

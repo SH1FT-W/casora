@@ -225,6 +225,18 @@ def parse_list(data: Any) -> list[dict[str, Any]]:
     return out
 
 
+def station_km(lat0: float | None, lng0: float | None, s: dict[str, Any]) -> float | None:
+    """Distance to a station in km, rounded to 0.1; None when either position is unknown."""
+    if lat0 is None or s.get("lat") is None:
+        return None
+    return round(km_between(lat0, lng0, s["lat"], s["lng"]), 1)
+
+
+def in_radius(d: float | None, radius: float | None) -> bool:
+    """The one radius rule for the station list and the day curve; unknown distance stays in."""
+    return d is None or radius is None or d <= radius + 0.05
+
+
 def stations_for(raw: list[dict[str, Any]], fuel: str, lat0: float | None, lng0: float | None,
                  radius: float | None) -> list[dict[str, Any]]:
     """Stationen für einen Kraftstoff, relativ zum Standort; günstigste offene zuerst."""
@@ -233,12 +245,12 @@ def stations_for(raw: list[dict[str, Any]], fuel: str, lat0: float | None, lng0:
         p = s.get("prices", {}).get(fuel)
         if p is None:
             continue
-        d = x = y = None
-        if lat0 is not None and s.get("lat") is not None:
-            d = round(km_between(lat0, lng0, s["lat"], s["lng"]), 1)
+        d = station_km(lat0, lng0, s)
+        if not in_radius(d, radius):
+            continue
+        x = y = None
+        if d is not None:
             x, y = offset_km(lat0, lng0, s["lat"], s["lng"])
-            if radius is not None and d > radius + 0.05:
-                continue
         out.append({"n": s.get("name") or s.get("brand") or "", "b": s.get("brand") or "", "p": p,
                     "o": bool(s.get("open", True)), "d": d, "x": x, "y": y,
                     # Echte Lage für die HA-Karte im Popup (4 Stellen ≈ 10 m).
@@ -577,12 +589,14 @@ class Tanken:
         return self._data(fuel, f"home_{fuel}", "home", lat, lng, home=True)
 
     def _data(self, fuel: str, key: str, kind: str, lat: float, lng: float, home: bool = False) -> dict[str, Any]:
-        # Home fuel type: the Studio radius with every source. Car: the integration sources list all their stations.
+        # Home fuel type: the Studio radius with every source. Car (also one parked at home, kind "home"):
+        # the integration sources list all their stations.
         src = self.source
+        home_radius = self.cfg["radius"] if home else None
         if src == "integration":
-            raw, at, radius = self._integration_raw(), dt_util.utcnow().isoformat(), self.cfg["radius"] if home else None
+            raw, at, radius = self._integration_raw(), dt_util.utcnow().isoformat(), home_radius
         elif src == "fuel_prices":
-            raw, radius = self._fuelprices_raw(), self.cfg["radius"] if home else None
+            raw, radius = self._fuelprices_raw(), home_radius
             times = [s["updated"] for s in raw if fuel in s["prices"] and s["updated"]]
             at = max(times).isoformat() if times else None
         else:
@@ -599,8 +613,7 @@ class Tanken:
             # Only stations refreshed within the last hour feed the curve; the list shows all.
             # A radius (Home fuel type) cuts the curve to the same stations as the list.
             fresh_prices = [s["prices"][fuel] for s in raw if s["fresh"] and fuel in s["prices"]
-                            and (radius is None or s["lat"] is None
-                                 or km_between(lat, lng, s["lat"], s["lng"]) <= radius + 0.05)]
+                            and in_radius(station_km(lat, lng, s), radius)]
             sample = min(fresh_prices) if fresh_prices else None
         hist = self.hist.setdefault(key, {})
         now = dt_util.utcnow()
