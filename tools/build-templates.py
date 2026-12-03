@@ -28,7 +28,7 @@ from phone_room_badges import derive as derive_phone_room, write_source  # noqa:
 # Raumseite am Handy = Raum-Kopf am Desktop: casora_mobile_sensor_chips folgt casora_room
 # (tools/phone_room_badges.py) – auch in der Quelle, damit beide nie auseinanderlaufen.
 if derive_phone_room(overlay):
-    write_source(overlay)
+    write_source(overlay, SRC)
     print("casora_mobile_sensor_chips aus casora_room nachgezogen")
 
 bundle = json.load(open(OUT, encoding="utf-8"))

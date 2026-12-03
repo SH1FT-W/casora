@@ -214,7 +214,7 @@ def derive(templates: dict) -> bool:
     return json.dumps(chips, sort_keys=True, ensure_ascii=False) != before
 
 
-def write_source(templates: dict, path: str = SRC) -> None:
+def write_source(templates: dict, path: str) -> None:
     """Write the template source as the maintainer formats it: indent 2, one final newline (CLAUDE.md)."""
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(json.dumps(templates, ensure_ascii=False, indent=2) + "\n")
@@ -231,7 +231,7 @@ def main() -> int:
         print("Handy-Raum-Badges: aktuell")
         return 0
     if changed:
-        write_source(data)
+        write_source(data, SRC)
         print("casora_mobile_sensor_chips aus casora_room nachgezogen")
     else:
         print("Handy-Raum-Badges: aktuell")
