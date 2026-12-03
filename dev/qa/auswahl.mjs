@@ -105,7 +105,7 @@ const UI_FILE = /^(custom_components\/casora\/(scripts|panel)\/|dashboards\/)/;
 function fallback(f) {
   if (/^custom_components\/casora\/panel\/casora-panel-(umzug|import|assist|welcome)\.js$/.test(f)) return [['frisch', 'arbeit'], 'Umzug/Import/Assistent'];
   if (/^custom_components\/casora\/(.*\.py|ki\/)|^tools\/build-(panel-)?i18n\.py$/.test(f)) return [['frisch', 'arbeit'], 'Python/Setup'];
-  if (/^custom_components\/casora\/(theme_.*\.yaml|assets\/|translations\/)|^www\//.test(f)) return [['arbeit'], 'Theme/Bilder/Texte'];
+  if (/^custom_components\/casora\/(theme_.*\.yaml|assets\/|translations\/)/.test(f)) return [['arbeit'], 'Theme/Bilder/Texte'];
   if (/^(custom_components\/casora\/(panel|scripts)\/|dashboards\/|custom_components\/casora\/.*\.yaml$)/.test(f)) return [['arbeit'], 'Dashboard/Panel'];
   if (/^dev\/stress\//.test(f)) return [['stress'], 'Stresshaus'];
   return [STATES, 'unbekannt – sicherheitshalber alles'];
