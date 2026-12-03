@@ -217,10 +217,11 @@
     for (var i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
     return true;
   };
-  var brandSweep = function () {
+  // root: where to look for brand images (the open popup); without it the whole HA tree.
+  var brandSweep = function (root) {
     var ha = document.querySelector('home-assistant');
     var hass = ha && ha.hass; if (!hass || !hass.fetchWithAuth) return;
-    deep(ha.shadowRoot, 'img[src*="brands.home-assistant.io/_/"]', []).forEach(function (img) {
+    deep(root || ha.shadowRoot, 'img[src*="brands.home-assistant.io/_/"]', []).forEach(function (img) {
       var m = String(img.getAttribute('src')).match(/brands\.home-assistant\.io\/_\/([^/]+)\/(dark_)?icon/);
       if (!m) return;
       var d = m[1];
@@ -247,6 +248,7 @@
         var b = x[0], ph = x[1];
         if (b && ph && sameBytes(b.buf, ph.buf)) BR[d] = 'missing';
         else BR[d] = b ? URL.createObjectURL(b.blob) : false;
+        // Other callers skip a domain while its fetch runs, so the finished fetch fixes the whole tree.
         brandSweep();
       }).catch(function () { BR[d] = false; brandSweep(); });
     });
@@ -260,7 +262,8 @@
     var o = P.open;
     P.open = function () {
       var r = o.apply(this, arguments);
-      [300, 1000, 2500, 5000].forEach(function (t) { setTimeout(brandSweep, t); });
+      // Searched from the popup; one that closed meanwhile has no brand images left to fix.
+      [300, 1000, 2500, 5000].forEach(function (t) { setTimeout(function () { var s = window.casoraPopup.surface; if (s) brandSweep(s); }, t); });
       return r;
     };
     P._hbWrapped = true;
