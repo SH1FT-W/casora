@@ -15,8 +15,6 @@ from __future__ import annotations
 
 import logging
 import os
-import re
-import shutil
 from datetime import timedelta
 from typing import Any
 
@@ -57,45 +55,6 @@ DATA_HACS_ID = "update_hacs_repo_id"
 STORE_MARKETPLACE = "marketplace"
 STORE_HACS = "hacs"
 STORE_DOMAINS = (STORE_MARKETPLACE, STORE_HACS)
-# Leftovers of the former self-updater (last shipped in 26.10.59), both outside custom_components:
-# the staging area and the install history store. Setup deletes them once; keep this
-# for one release, then drop it (by then every install has run it).
-LEGACY_STAGE_DIR = "casora_update_neu"
-LEGACY_HISTORY_FILE = f"{DOMAIN}.update_history"
-# Before every install the self-updater zipped the running version into casora_sicherungen
-# ("casora_<version>_<YYYY-MM-DD_HHMMSS>.zip", 20-35 MB each). The newest stays as a fallback; dashboard backups
-# in the same folder (umzug_…, umstellen_…, Hemma) have other names and are never touched.
-LEGACY_BACKUP_DIR = "casora_sicherungen"
-LEGACY_BACKUP_ZIP = re.compile(r"^casora_\d+\.\d+\.\d+(b\d+)?_\d{4}-\d{2}-\d{2}_\d{6}\.zip$")
-
-
-def _remove_legacy_leftovers(config_dir: str) -> None:
-    shutil.rmtree(os.path.join(config_dir, LEGACY_STAGE_DIR), ignore_errors=True)
-    try:
-        os.remove(os.path.join(config_dir, ".storage", LEGACY_HISTORY_FILE))
-    except OSError:
-        pass
-    _prune_version_backups(os.path.join(config_dir, LEGACY_BACKUP_DIR))
-
-
-def _prune_version_backups(folder: str) -> list[str]:
-    """Delete the self-updater's version zips except the newest; returns the removed names."""
-    try:
-        names = [n for n in os.listdir(folder) if LEGACY_BACKUP_ZIP.match(n)
-                 and os.path.isfile(os.path.join(folder, n))]
-    except OSError:
-        return []
-    names.sort(key=lambda n: os.path.getmtime(os.path.join(folder, n)))
-    removed = []
-    for n in names[:-1]:
-        try:
-            os.remove(os.path.join(folder, n))
-            removed.append(n)
-        except OSError:
-            continue
-    if removed:
-        _LOGGER.info("Casora: removed %d old version backups from %s (kept the newest)", len(removed), folder)
-    return removed
 
 
 def store_of(hass: HomeAssistant, repo_id: str) -> str | None:
@@ -229,8 +188,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
                 reg.async_remove(old)
         except Exception as err:  # noqa: BLE001 – cleanup must never break the startup
             _LOGGER.debug("Casora: alte Update-Entität nicht entfernt: %s", err)
-    # Only deletes leftovers of the former self-updater; harmless when there are none.
-    await hass.async_add_executor_job(_remove_legacy_leftovers, hass.config.config_dir)
     if not hacs:
         # Not update_before_add: without internet that would delay Casora's startup by up to 20 s.
         async_add_entities([CasoraUpdate(hass, entry)])
