@@ -103,7 +103,8 @@ const HSTATE = { entity_id: 'sensor.casora_tanken_zuhause_e10', state: '1.742', 
     center: [54.3, 10.0], stations: [{ n: 'Tank A', b: 'Aral', p: 1.742, o: true, d: 1.2, x: 0.5, y: 0.5, lat: 54.31, lng: 10.01 }] } };
 const home = { [HSTATE.entity_id]: HSTATE };
 const pricesOnly = KT.viewHtml(HSTATE.entity_id, home, 'guenstig', false, 0, {});
-assert.ok(pricesOnly.includes('ab 1,74 €'), 'the view shows the price of the Home fuel type');
+// source fuel_prices: 2 decimals here, 3 once the view's three-decimals rule for the Fuel Prices integration is in; both are right.
+assert.match(pricesOnly, /ab (1,74|1,742) €/, 'the view shows the price of the Home fuel type');
 assert.ok(!pricesOnly.includes('Tank knapp') && !pricesOnly.includes('Tank fast leer'), 'no tank verdict for a Home fuel type');
 const withCar = KT.viewHtml(HSTATE.entity_id, home, 'guenstig', false, 0, { tank: 10, range: 40 });
 assert.ok(withCar.includes('Tank knapp'), 'the same view with a tank level does say so (the check is not empty)');

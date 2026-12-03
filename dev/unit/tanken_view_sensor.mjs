@@ -48,7 +48,9 @@ const K = win._casoraTank;
 
 // 1) The view draws from a sensor id, with no car device anywhere (no _casoraCar, no car entities).
 const html = K.viewHtml(SID, STATES, 'guenstig', false, 0, {});
-assert.ok(html.includes('ab 1,75 €'), 'the view shows the price of the sensor it was given');
+// A fuel_prices sensor: 2 decimals here, 3 once the view's three-decimals rule for the Fuel Prices integration is in; both are right.
+const PRICE = /ab (1,75|1,749) €/;
+assert.match(html, PRICE, 'the view shows the price of the sensor it was given');
 
 // 1b) Opens into the popup it is given: the box lands in that popup, not in the open casoraPopup.
 const given = fakePop();
@@ -74,7 +76,7 @@ win.casoraPopup = undefined;
 
 // 3) The view never reads a car: with a car module that throws on every call, the sensor view still works.
 win._casoraCar = { map() { throw new Error('view looked up a car'); }, read() { throw new Error('view read a car'); } };
-assert.ok(K.viewHtml(SID, STATES, 'guenstig', false, 0, {}).includes('ab 1,75 €'), 'the view renders without the car module');
+assert.match(K.viewHtml(SID, STATES, 'guenstig', false, 0, {}), PRICE, 'the view renders without the car module');
 const quiet = fakePop();
 assert.equal(K.open(SID, quiet, () => ({})), true);
 K.leave(true);
