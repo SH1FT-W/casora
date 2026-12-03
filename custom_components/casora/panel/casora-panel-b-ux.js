@@ -831,143 +831,69 @@
       if (root.querySelector(".uxadd")) { root.querySelector(".uxadd input").focus(); return; }
       // Immer nur ein Blatt: am Handy schließt das Inhalt-Blatt, bevor dieses aufgeht.
       if (this.classList.contains("phone") && this.classList.contains("binsp")) this._bClose();
-      const phone = this.classList.contains("phone");
-      const from = root.activeElement;
       const room = room$(this);
       const roomName = this._uxRoomName();
       const I = W.__casoraPanelInternals || {};
       const overview = !!(room && I.isHomeRoom && I.isHomeRoom(room, rooms$(this)) && !(this._roomArea && this._roomArea(room)));
       const all = this._uxDevices();
-      const box = document.createElement("div");
-      box.className = "msearch uxadd";
-      box.innerHTML = '<div class="mbox" role="dialog" aria-modal="true"><div class="uxaddh"><b></b></div><div class="mfield">'
-        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>'
-        + '<input type="text" enterkeyhint="go" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="uxres" aria-autocomplete="list">'
-        + '<span class="mesc">esc</span></div><div class="mres" id="uxres" role="listbox"></div><div class="uxmore"></div></div>';
-      box.setAttribute("data-no-i18n", "");
-      box.querySelector(".uxaddh b").textContent = tr(o.title || "What should go on the dashboard?");
-      box.querySelector(".mbox").setAttribute("aria-label", tr(o.title || "What should go on the dashboard?"));
-      const input = box.querySelector("input");
-      input.placeholder = tr("Search a device, e.g. floor lamp");
-      input.setAttribute("aria-label", tr("Search a device"));
-      if (phone) box.querySelector(".mesc").remove();
-      const res = box.querySelector(".mres");
-      let list = [], at = 0, moreOpen = false;
-      let picked = false;
-      const close = (refocus) => {
-        document.removeEventListener("keydown", esc, true);
-        box.remove();
-        if (refocus && from && from.focus) from.focus();
-        if (o.onClose && !picked) o.onClose();
-      };
-      const pick = (c) => { picked = true; close(false); if (c.typeOnly) this._uxAddType(c.type); else if (o.onPick) o.onPick(c); else this._uxAddDevice(c); };
       const addTypes = ((I.TILE_TYPES || []).filter((t) => !t.hidden && (!t.onlyIf || t.onlyIf(this._hass))));
-      const mark = () => {
-        res.querySelectorAll(".mrow").forEach((b, k) => { b.classList.toggle("on", k === at); b.setAttribute("aria-selected", k === at ? "true" : "false"); });
-        input.setAttribute("aria-activedescendant", "uxopt" + at);
-        const cur = res.querySelector("#uxopt" + at);
-        if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest" });
+      let moreOpen = false;
+      const title = tr(o.title || "What should go on the dashboard?");
+      const devRow = (c, list) => {
+        const where = c.area || tr("No area");
+        // Same name and area twice ("Operation state · No area"): the device tells them apart (T14).
+        const twin = c.dev && list.some((x) => x !== c && !x.typeOnly && x.name === c.name && (x.area || "") === (c.area || ""));
+        const w2 = twin ? where + " \u00b7 " + c.dev : where;
+        // Für Profis: die Entitäts-ID beim Zeigen.
+        return { name: c.name, sub: c.fresh ? w2 : w2 + " \u00b7 " + tr("already has a tile"), kind: c.kind, title: c.entity, item: c };
       };
-      const head = (t) => { const d = document.createElement("div"); d.className = "mhead"; d.textContent = t; res.appendChild(d); };
-      const row = (c, k) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "mrow" + (k === at ? " on" : "");
-        b.id = "uxopt" + k;
-        b.setAttribute("role", "option");
-        b.innerHTML = '<span class="mtx"><b></b><span class="msub"></span></span><span class="mkind"></span>';
-        b.querySelector("b").textContent = c.name;
-        if (c.typeOnly) {
-          b.querySelector(".msub").textContent = tr("New tile of this type");
-          b.querySelector(".mkind").textContent = tr("Tile type");
-        } else {
-          const where = c.area || tr("No area");
-          // Same name and area twice ("Operation state · No area"): the device tells them apart (T14).
-          const twin = c.dev && list.some((o) => o !== c && !o.typeOnly && o.name === c.name && (o.area || "") === (c.area || ""));
-          const w2 = twin ? where + " \u00b7 " + c.dev : where;
-          b.querySelector(".msub").textContent = c.fresh ? w2 : w2 + " \u00b7 " + tr("already has a tile");
-          b.querySelector(".mkind").textContent = c.kind;
-          // Für Profis: die Entitäts-ID beim Zeigen.
-          b.title = c.entity;
-        }
-        b.onpointermove = () => { if (at !== k) { at = k; mark(); } };
-        b.onclick = () => pick(c);
-        res.appendChild(b);
-      };
-      const paint = () => {
-        res.innerHTML = "";
-        const q = input.value.trim();
+      const typeRow = (c) => ({ name: c.name, sub: tr("New tile of this type"), kind: tr("Tile type"), item: c });
+      const rows = (q) => {
+        const out = [];
         if (q) {
           const devs = rankDevices(all, q, 40);
           // Tile types by name and everyday words ("Abfall", "Diagramm"), below the devices (E03).
           const kinds = o.onPick ? [] : rankTypes(addTypes, q, 4).map((t) => ({ typeOnly: true, type: t.id, name: tr(t.label), entity: "" }));
-          list = devs.concat(kinds);
-          at = Math.min(at, Math.max(0, list.length - 1));
-          if (!list.length) {
-            const e = document.createElement("div");
-            e.className = "mempty";
-            e.textContent = tr("No device found. Try another word, or pick a tile type below.");
-            res.appendChild(e);
-          }
-          devs.forEach(row);
+          const list = devs.concat(kinds);
+          if (!list.length) out.push({ empty: tr("No device found. Try another word, or pick a tile type below.") });
+          devs.forEach((c) => out.push(devRow(c, list)));
           if (kinds.length) {
-            if (devs.length) head(tr("Tile types"));
-            kinds.forEach((c, k) => row(c, devs.length + k));
+            if (devs.length) out.push({ head: tr("Tile types") });
+            kinds.forEach((c) => out.push(typeRow(c)));
           }
-        } else {
-          // Leer: was neu ist und noch keine Kachel hat – im Raum bzw. in der Übersicht nach Raum.
-          // Scenes are no new devices (E15): they stay findable by search.
-          const fresh = all.filter((c) => c.fresh && (c.suggested || c.loose) && !c.scene);
-          if (overview) {
-            list = [];
-            const order = rooms$(this).map((r, i) => i);
-            const groups = new Map();
-            fresh.forEach((c) => { const k = c.roomIndex; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); });
-            const keys = [...groups.keys()].sort((a, b) => (a < 0 ? 999 : order.indexOf(a)) - (b < 0 ? 999 : order.indexOf(b)));
-            keys.forEach((k) => { groups.get(k).slice(0, 6).forEach((c) => list.push(c)); });
-            let last = null;
-            list.forEach((c, k) => {
-              const t = c.roomIndex >= 0 ? fill(tr("New in {room} – no tile yet"), { room: this._roomLabel(rooms$(this)[c.roomIndex]) })
-                : tr("Without a room – no tile yet");
-              if (t !== last) { last = t; head(t); }
-              row(c, k);
-            });
-          } else {
-            const part = newInRoom(all, this._room, 6);
-            list = moreOpen ? part.shown.concat(part.rest) : part.shown;
-            head(fill(tr("New in {room} – no tile yet"), { room: roomName }));
-            list.forEach(row);
-            if (part.rest.length && !moreOpen) {
-              const b = document.createElement("button");
-              b.type = "button";
-              b.className = "uxmorerow";
-              b.textContent = fill(tr("+{n} more"), { n: part.rest.length });
-              b.setAttribute("aria-expanded", "false");
-              b.onclick = () => { moreOpen = true; paint(); const r = res.querySelector("#uxopt" + part.shown.length); if (r) r.focus(); };
-              res.appendChild(b);
-            }
-          }
-          if (!list.length) {
-            const e = document.createElement("div");
-            e.className = "mempty";
-            e.textContent = fill(tr(emptyRoomText(overview || !!(this._roomArea && this._roomArea(room)))), { room: roomName });
-            res.appendChild(e);
-          }
-          at = Math.min(at, Math.max(0, list.length - 1));
+          return out;
         }
-        mark();
+        // Leer: was neu ist und noch keine Kachel hat – im Raum bzw. in der Übersicht nach Raum.
+        // Scenes are no new devices (E15): they stay findable by search.
+        const fresh = all.filter((c) => c.fresh && (c.suggested || c.loose) && !c.scene);
+        let list;
+        if (overview) {
+          list = [];
+          const order = rooms$(this).map((r, i) => i);
+          const groups = new Map();
+          fresh.forEach((c) => { const k = c.roomIndex; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); });
+          const keys = [...groups.keys()].sort((a, b) => (a < 0 ? 999 : order.indexOf(a)) - (b < 0 ? 999 : order.indexOf(b)));
+          keys.forEach((k) => { groups.get(k).slice(0, 6).forEach((c) => list.push(c)); });
+          let last = null;
+          list.forEach((c) => {
+            const t = c.roomIndex >= 0 ? fill(tr("New in {room} – no tile yet"), { room: this._roomLabel(rooms$(this)[c.roomIndex]) })
+              : tr("Without a room – no tile yet");
+            if (t !== last) { last = t; out.push({ head: t }); }
+            out.push(devRow(c, list));
+          });
+        } else {
+          const part = newInRoom(all, this._room, 6);
+          list = moreOpen ? part.shown.concat(part.rest) : part.shown;
+          out.push({ head: fill(tr("New in {room} – no tile yet"), { room: roomName }) });
+          list.forEach((c) => out.push(devRow(c, list)));
+          if (part.rest.length && !moreOpen) out.push({ more: fill(tr("+{n} more"), { n: part.rest.length }), item: { more: true } });
+        }
+        if (!list.length) out.push({ empty: fill(tr(emptyRoomText(overview || !!(this._roomArea && this._roomArea(room)))), { room: roomName }) });
+        return out;
       };
       // Unten klein: die übrigen Wege (Typauswahl bleibt erreichbar).
-      const more = box.querySelector(".uxmore");
-      const extra = (label, run, ok) => {
-        if (ok === false || o.onPick) return;
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "uxlink";
-        b.textContent = tr(label);
-        b.onclick = () => { close(false); run(); };
-        more.appendChild(b);
-      };
+      const footer = [];
+      const extra = (label, run, ok) => { if (ok !== false && !o.onPick) footer.push({ label: tr(label), run }); };
       extra("Other tile type…", () => this._uxAddByType());
       extra("Carousel…", () => { const r = room$(this); if (r && this._addCarousel) this._addCarousel(r); });
       extra("Scene from the current state…", () => this._bSceneFromState(), typeof this._bSceneFromState === "function"
@@ -977,28 +903,14 @@
       // 1.5: Community (casora-panel-community.js) – Community-Karten und Kartenwunsch.
       extra("Community cards…", () => this._comCatalog(), typeof this._comCatalog === "function");
       extra("Request a card…", () => this._comWish(), typeof this._comWish === "function");
-      input.addEventListener("input", () => { at = 0; paint(); });
-      input.addEventListener("keydown", (ev) => {
-        if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
-          ev.preventDefault();
-          if (!list.length) return;
-          at = (at + (ev.key === "ArrowDown" ? 1 : -1) + list.length) % list.length;
-          mark();
-        } else if (ev.key === "Enter") {
-          ev.preventDefault();
-          if (list[at]) pick(list[at]);
-        }
+      this._searchSheet({
+        cls: "uxadd", ids: "ux", label: tr("Search a device"), title, placeholder: tr("Search a device, e.g. floor lamp"),
+        rows, footer, onClose: o.onClose, focusOnPhone: false,
+        onPick: (c) => {
+          if (c.more) { moreOpen = true; return "keep"; }
+          if (c.typeOnly) this._uxAddType(c.type); else if (o.onPick) o.onPick(c); else this._uxAddDevice(c);
+        },
       });
-      const esc = (ev) => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); close(true); } };
-      document.addEventListener("keydown", esc, true);
-      box.addEventListener("pointerdown", (ev) => { if (ev.target === box) close(true); });
-      root.appendChild(box);
-      // per-03 (10.10.2026): Fläche erst rechts der angedockten HA-Seitenleiste – sonst lag der Kasten
-      // (Fenstermitte) am Tablet 1024 halb darunter.
-      box.style.left = Math.max(0, Math.round(this.getBoundingClientRect().left)) + "px";
-      paint();
-      // Am Handy nicht gleich die Tastatur: erst sehen, was neu ist.
-      if (!phone) setTimeout(() => input.focus(), 20);
     };
 
     // Gerät gewählt: Kachelart steht fest; liegt das Gerät in einem anderen Raum, kurz fragen wohin.
