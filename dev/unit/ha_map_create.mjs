@@ -55,11 +55,11 @@ const lf2 = gesture(LFG);
 c.el._engine = { leafletMap: lf2 };
 assert.equal(c.hook().lf, null);
 assert.ok(LFG.every((g) => lf2[g].off === 0));
-// HA replaces its engine object: gestures go off again, but the shadow root keeps its one Casora <style>.
+// A later engine object (HA replacing its engine) is left alone, as before: gestures off for the first one only.
 const ml2 = { project() {}, ...gesture(MLG) };
 a.el._engine = { _map: ml2 };
 a.hook();
-assert.ok(MLG.every((g) => ml2[g].off === 1), 'the new engine has its gestures off');
+assert.ok(MLG.every((g) => ml2[g].off === 0));
 assert.equal(a.el.shadowRoot.kids.length, 1, 'one style element per map');
 
 // The caller may pass its own hass (the map tile gets one in _build); without it the page's hass is used.
