@@ -98,7 +98,7 @@ PY
 
 name_fuer() {
   local n="${HA_NAME:-ha-$(basename "$(dirname "$1")")}"
-  n="$(echo "$n" | tr -c 'a-zA-Z0-9_.-\n' '-')"
+  n="$(echo "$n" | tr -c 'a-zA-Z0-9_.\n-' '-')"
   echo "$n"
 }
 
