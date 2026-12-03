@@ -13,7 +13,7 @@
   // TodoListEntityFeature: create 1, delete 2, update 4, due date 16, description 64.
   var FEAT = { create: 1, remove: 2, update: 4, due: 16, desc: 64 };
   try { T.sel = localStorage.getItem(KEY) || 'all'; } catch (e) { /* the default */ }
-  var esc = function (t) { return (window.casoraEsc || String)(t); };
+  var esc = function (t) { return (window.casoraEsc || function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); })(t); };
   var Sh = function () { return window._casoraShopping; };
   var hassNow = function () { var ha = document.querySelector('home-assistant'); return (ha && ha.hass) || null; };
   var has = function (st, bit) { return !!(Number(((st || {}).attributes || {}).supported_features) & bit); };

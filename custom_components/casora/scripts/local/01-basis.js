@@ -3251,7 +3251,7 @@ window.casoraBadgeOffline = function (state) {
 };
 window.casoraBadgeOfflineColor = 'var(--casora-badge-offline-color, var(--disabled-text-color))';
 window.casoraBadgeOfflineName = function (title) {
-  var esc = window.casoraEsc || function (t) { return String(t == null ? '' : t); };
+  var esc = window.casoraEsc || function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   return '<div class="badge-wrap casora-badge-offline"><div class="badge-title">' + esc(title) + '</div>'
     + '<div class="badge-sub">' + esc('Offline') + '</div></div>';
 };
