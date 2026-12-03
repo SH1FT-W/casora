@@ -2313,6 +2313,7 @@
     "Test now": "Nu testen",
     "2 · Area": "2 · Gebied",
     "Around home, or around the car while it is out and about (if it reports its location). Between 1 and 25 km.": "Rond huis, of rond de auto als die onderweg is (als hij zijn locatie meldt). Tussen 1 en 25 km.",
+    "Nearby always uses this radius around home, with every price source. The Fuel Prices integration only has stations inside its own area.": "In de buurt gebruikt deze straal rond huis altijd, bij elke prijsbron. De Fuel Prices-integratie heeft alleen tankstations in haar eigen gebied.",
     "Radius": "Straal",
     "Around home": "Rond huis",
     "Last request {t}: {n} gas stations.": "Laatste aanvraag {t}: {n} tankstations.",

@@ -1229,7 +1229,8 @@
         r3.row.appendChild(c3);
         // 2 · Radius
         const g2 = this._flowGroup(host, { header: t("2 · Area"),
-          footer: t("Around home, or around the car while it is out and about (if it reports its location). Between 1 and 25 km.") });
+          footer: t("Around home, or around the car while it is out and about (if it reports its location). Between 1 and 25 km.")
+            + " " + t("Nearby always uses this radius around home, with every price source. The Fuel Prices integration only has stations inside its own area.") });
         const rr = this._flowRow(g2, { title: t("Radius"), sub: t("Around home") });
         const wrap = el("div", "cs-num");
         const rin = el("input", "cs-tk-radius");

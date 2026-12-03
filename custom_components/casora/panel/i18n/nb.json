@@ -2313,6 +2313,7 @@
 "Test now":"Test nå",
 "2 · Area":"2 · Radius",
 "Around home, or around the car while it is out and about (if it reports its location). Between 1 and 25 km.":"Rundt hjemmet, eller rundt bilen når den er ute og kjører (hvis den melder posisjonen sin). Mellom 1 og 25 km.",
+"Nearby always uses this radius around home, with every price source. The Fuel Prices integration only has stations inside its own area.":"«I nærheten» bruker alltid denne radiusen rundt hjemmet, med hver prisskilde. Fuel Prices-integrasjonen har bare bensinstasjoner i sitt eget område.",
 "Radius":"Radius",
 "Around home":"Rundt hjemmet",
 "Last request {t}: {n} gas stations.":"Siste forespørsel {t}: {n} bensinstasjoner.",

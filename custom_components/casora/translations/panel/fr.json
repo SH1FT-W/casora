@@ -2313,6 +2313,7 @@
     "Test now": "Tester maintenant",
     "2 · Area": "2 · Rayon",
     "Around home, or around the car while it is out and about (if it reports its location). Between 1 and 25 km.": "Autour de la maison, ou autour de la voiture quand elle est en route (si elle signale sa position). Entre 1 et 25 km.",
+    "Nearby always uses this radius around home, with every price source. The Fuel Prices integration only has stations inside its own area.": "« À proximité » utilise toujours ce rayon autour de la maison, avec chaque source de prix. L'intégration Fuel Prices n'a que des stations-service dans sa propre zone.",
     "Radius": "Rayon",
     "Around home": "Autour de la maison",
     "Last request {t}: {n} gas stations.": "Dernière requête {t} : {n} stations-service.",

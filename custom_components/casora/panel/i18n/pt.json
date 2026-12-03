@@ -2313,6 +2313,7 @@
 "Test now":"Testar agora",
 "2 · Area":"2 · Raio",
 "Around home, or around the car while it is out and about (if it reports its location). Between 1 and 25 km.":"À volta de casa, ou à volta do carro quando está fora (se comunicar a localização). Entre 1 e 25 km.",
+"Nearby always uses this radius around home, with every price source. The Fuel Prices integration only has stations inside its own area.":"«Nas proximidades» usa sempre este raio à volta de casa, com qualquer fonte de preços. A integração Fuel Prices só tem postos dentro da sua própria área.",
 "Radius":"Raio",
 "Around home":"À volta de casa",
 "Last request {t}: {n} gas stations.":"Última consulta {t}: {n} postos.",
