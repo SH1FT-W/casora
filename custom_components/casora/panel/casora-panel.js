@@ -23465,7 +23465,7 @@ class CasoraPanel extends HTMLElement {
   // the repaint; a caller passes its texts and rows(q).
   //   cls, ids   the caller's class on the sheet ("uxadd") and id prefix ("ux": #uxres, #uxopt0, .uxmorerow, .uxlink)
   //   label      accessible name of the input
-  //   title, sub optional head lines; placeholder
+  //   title, sub optional head lines (class <cls>h, so "uxaddh"); placeholder
   //   rows(q)    [ { head } | { empty } | { name, sub, kind, title, item, data } | { more, item } ], q trimmed;
   //              { more } is a link after the list, not an arrow-key row
   //   onPick(item)  the sheet is closed first; returning "keep" opens it again and repaints (rows(q) is asked again)
@@ -23517,15 +23517,15 @@ class CasoraPanel extends HTMLElement {
     }
 
     let list = [], els = [], at = 0, picked = false;
-    const esc = (ev) => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); close(true); } };
+    const onEsc = (ev) => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); close(true); } };
     const attach = () => {
-      document.addEventListener("keydown", esc, true);
+      document.addEventListener("keydown", onEsc, true);
       root.appendChild(box);
       // per-03 (10.10.2026): start right of the docked HA sidebar – the sheet fills the window, so its centred box sat
       // half under the sidebar on a 1024 tablet.
       box.style.left = Math.max(0, Math.round(this.getBoundingClientRect().left)) + "px";
     };
-    const detach = () => { document.removeEventListener("keydown", esc, true); box.remove(); };
+    const detach = () => { document.removeEventListener("keydown", onEsc, true); box.remove(); };
     const close = (refocus) => {
       detach();
       if (refocus && from && from.focus) from.focus();
@@ -23545,7 +23545,7 @@ class CasoraPanel extends HTMLElement {
         picked = false;
         attach();
         paint();
-        if (els[prev]) els[prev].focus();
+        (els[prev] || input).focus();
       }
     };
     const paint = () => {
