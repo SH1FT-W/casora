@@ -1,5 +1,7 @@
 // The hold menu of a light group reads its lamps from the same rule as the light badge (casoraLightLamps), so both
 // see the same lamps: (a) a nested group whose members are all gone, (b) an old-style group that holds a switch.
+// Both are made-up states (a HA light group holds only lights, and one with no members left is unavailable); they are
+// where the hold menu's old copy of the rule differed, so the test goes red with that copy.
 //   node dev/unit/halten_lampen_wie_badge.mjs
 // @deckt: custom_components/casora/scripts/local/01-basis.js#casoraLightLamps,_casoraLightScope custom_components/casora/scripts/local/22-halten.js#model
 import fs from 'node:fs';
