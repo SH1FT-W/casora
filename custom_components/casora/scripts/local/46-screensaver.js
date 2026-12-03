@@ -1070,7 +1070,7 @@
       var mins = Math.round((m.next.start - now) / 60000);
       title = m.next.title;
       sub = sameDay(m.next.start, now) ? (mins >= 60 ? T('in {h} Std. {m} Min.'.replace('{h}', Math.floor(mins / 60)).replace('{m}', mins % 60)) : T('in {m} Min.'.replace('{m}', mins)))
-        : sameDay(m.next.start, tomorrow) ? T('Morgen') + ' · ' + clockOf(m.next.start) : dayName(m.next.start) + ' ' + clockOf(m.next.start);
+        : sameDay(m.next.start, tomorrow) ? window.casoraDayWord(1, { tr: T }) + ' · ' + clockOf(m.next.start) : dayName(m.next.start) + ' ' + clockOf(m.next.start);
     } else {
       title = (ctx.events || []).some(function (e) { return !e.allDay && sameDay(e.start, now); }) ? T('Heute nichts mehr') : T('Heute keine Termine');
     }
