@@ -21,7 +21,7 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 - **Ignorieren-Auswahl der Glocke und die Seitenleiste (#296):** Das Fenster „Welches Gerät soll die Glocke ignorieren?“ im Studio lag halb unter der angedockten Seitenleiste von Home Assistant. Es beginnt jetzt rechts davon. Danke an @ejetzass.
 - **Escaping auf langsamen Geräten (#292):** Zwei Ausweich-Funktionen, die nur laufen, wenn Casoras Kern spät lädt, zeigen Namen mit <, & oder Anführungszeichen jetzt als Text. Danke an @ejetzass.
 
-### Unter der Haube
+### Qualität
 - Der Hero steht nach einem Tab-Wechsel nach wenigen Durchläufen statt nach etwa 40 (#284), Kamera-Alarme, der Karten-Lader und die Lampen-Regel des Halte-Menüs liegen je an einer Stelle (#275, #280, #286), ungenutzter Code und Dateien sind entfernt, darunter das einmalige Aufräumen des früheren Selbst-Updaters (#290, #295), dazu mehrere Werkzeuge und Tests für Mitwirkende (#277, #278, #291, #298, #299, #300). Danke an @ejetzass.
 
 ## 26.11.39 – 30.11.2026

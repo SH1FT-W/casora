@@ -21,7 +21,7 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 - **Bell's ignore picker and the sidebar (#296):** the "Which device should the bell ignore?" sheet in the Studio sat half under Home Assistant's docked sidebar. It now starts right of it. Thanks to @ejetzass.
 - **Escaping on slow devices (#292):** two fallbacks that only run when Casora's core loads late now show names with <, & or quotes as text. Thanks to @ejetzass.
 
-### Under the hood
+### Quality
 - The Hero settles in a few runs after a tab change instead of about 40 (#284), camera alerts, the map loader and the hold menu's lamp rule each live in one place (#275, #280, #286), unused code and files are gone, including the one-time cleanup of the former self-updater (#290, #295), and several tools and tests for contributors (#277, #278, #291, #298, #299, #300). Thanks to @ejetzass.
 
 ## 26.11.39 – 30.11.2026
