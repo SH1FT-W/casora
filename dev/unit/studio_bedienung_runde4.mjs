@@ -56,7 +56,8 @@ assert.ok(mehr.includes('tr("Only together with “{line}” – use Undo for bo
 // 3) Tastatur: Einbuchstaben-Kürzel abgefangen, Suche sofort fokussiert
 assert.ok(/String\(ev\.key \|\| ""\)\.length !== 1/.test(mehr) && /isContentEditable\)\) return;\n\s*ev\.preventDefault\(\);\n\s*\}\);/.test(mehr),
   'Buchstaben ohne Eingabefeld: preventDefault (HA ignoriert dann a/e/c/d/m)');
-assert.ok(/paint\(\);\n[^\n]*\n[^\n]*\n\s*input\.focus\(\);/.test(mehr), 'Suchfeld bekommt den Fokus sofort');
+// The search field gets focus at once, phone too: _searchSheet does it (dev/unit/search_sheet.mjs), the search asks for it.
+assert.ok(/ids: "m",[^\n]*focusOnPhone: true/.test(mehr), 'Suchfeld bekommt den Fokus sofort (auch am Handy)');
 
 // 4) Ausgeblendete Räume
 const b = read('panel/casora-panel-b.js');
