@@ -12,7 +12,9 @@ const popSrc = fs.readFileSync(new URL('../../custom_components/casora/scripts/l
 const lightMark = popSrc.indexOf('if (window._casoraLightSoft) return;');
 assert.ok(lightMark > -1, 'marker not found: light popup block of 03-popups.js');
 const lightFrom = popSrc.lastIndexOf('(function () {', lightMark);
-new Function(popSrc.slice(lightFrom, popSrc.indexOf('\n})();', lightFrom) + 6))();
+const lightTo = popSrc.indexOf('\n})();', lightFrom);
+assert.ok(lightFrom > -1 && lightTo > -1, 'marker not found: start or end of the light popup block of 03-popups.js');
+new Function(popSrc.slice(lightFrom, lightTo + 6))();
 new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/22-halten.js', import.meta.url), 'utf8'))();
 const H = window._casoraHold;
 const st = (id, state, attributes) => ({ entity_id: id, state, attributes: attributes || {} });
@@ -223,4 +225,8 @@ assert.equal(m.main.t, 'Öffnen', 'ohne Kachelart: Öffnen wie Tippen');
 const km = H.model(KS['camera.pforte_sub'], { tapPopup: true, extra: ex, states: KS, kind: 'doorbell' }).main;
 assert.deepEqual([km.t, km.ic], ['Öffnen', 'mdi:arrow-top-right'], 'Klingel: „Öffnen“ wie Frigate und Kaffee');
 assert.deepEqual(H.extras(kh, 'camera.pforte_sub', 'casora_camera', {}), [], 'normale Kamera-Kachel: keine Klingel-Einträge');
+// Without the light popup block (03-popups.js failed to load) the menu still builds, just without Lichtfarbe.
+delete window._casoraLightSoft;
+m = H.model(st('light.a', 'on', { supported_color_modes: ['color_temp'], brightness: 128, color_mode: 'color_temp', color_temp_kelvin: 2700 }), { timers: {} });
+assert.deepEqual(m.quick.map((q) => q.label), ['Helligkeit'], 'ohne Licht-Popup: keine Lichtfarbe, kein Fehler');
 console.log('halten: ok');

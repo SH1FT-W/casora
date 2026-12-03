@@ -109,13 +109,15 @@
         if (s === 'on' && modes.indexOf('color_temp') !== -1) {
           // The light popup's presets and its rule for the marked one (nearest preset, u05-07).
           var LS = window._casoraLightSoft;
-          var one = {}; one[id] = st;
-          var pr = LS.ctPresets([id], one);
-          var k = a.color_mode === 'color_temp' ? num(a.color_temp_kelvin) : null;
-          var best = LS.ctNearest(pr, k);
-          m.quick.push({ kind: 'pills', label: 'Lichtfarbe', items: pr.map(function (p, i) {
-            return svc(p.l, null, 'light.turn_on', { color_temp_kelvin: p.k }, { on: i === best });
-          }) });
+          if (LS && LS.ctPresets && LS.ctNearest) {
+            var one = {}; one[id] = st;
+            var pr = LS.ctPresets([id], one);
+            var k = a.color_mode === 'color_temp' ? num(a.color_temp_kelvin) : null;
+            var best = LS.ctNearest(pr, k);
+            m.quick.push({ kind: 'pills', label: 'Lichtfarbe', items: pr.map(function (p, i) {
+              return svc(p.l, null, 'light.turn_on', { color_temp_kelvin: p.k }, { on: i === best });
+            }) });
+          }
         }
       } else if (dom === 'fan') {
         var pc = s === 'on' ? num(a.percentage) : null, fi = [];

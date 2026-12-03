@@ -5,7 +5,7 @@
 //  u05-07: a light at 5524 K – the light popup marks „Kalt“ (nearest preset 2700/4000/6000), the hold menu nothing
 //          (only ±150 K around its own values, Neutral at 4400 K).
 //   node dev/unit/stufen_lichtfarbe_gleich.mjs
-// @deckt: custom_components/casora/scripts/local/01-basis.js#casoraFanLevel,CASORA_FAN_LEVELS,casoraLightLamps custom_components/casora/scripts/local/22-halten.js#H.model custom_components/casora/scripts/local/03-popups.js#ctPresets,ctNearest,lampTones dashboards/casora/button_card_templates.json#casora_air_purifier,casora_fan
+// @deckt: custom_components/casora/scripts/local/01-basis.js#casoraFanLevel,CASORA_FAN_LEVELS custom_components/casora/scripts/local/22-halten.js#H.model custom_components/casora/scripts/local/03-popups.js#ctPresets,ctNearest,lampTones dashboards/casora/button_card_templates.json#casora_air_purifier,casora_fan
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -22,7 +22,9 @@ new Function(basis.slice(f0, basis.indexOf('window.casoraPopupTitle = function',
 const pop = read('custom_components/casora/scripts/local/03-popups.js');
 assert.ok(pop.indexOf('if (window._casoraLightSoft) return;') > -1, 'marker not found: light popup block of 03-popups.js');
 const a = pop.lastIndexOf('(function () {', pop.indexOf('if (window._casoraLightSoft) return;'));
-new Function(pop.slice(a, pop.indexOf('\n})();', a) + 6))();
+const z = pop.indexOf('\n})();', a);
+assert.ok(a > -1 && z > -1, 'marker not found: start or end of the light popup block of 03-popups.js');
+new Function(pop.slice(a, z + 6))();
 new Function(read('custom_components/casora/scripts/local/22-halten.js'))();
 const H = window._casoraHold;
 const st = (id, state, attributes) => ({ entity_id: id, state, attributes: attributes || {} });
