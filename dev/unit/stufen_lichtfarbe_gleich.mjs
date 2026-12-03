@@ -8,6 +8,7 @@
 // @deckt: custom_components/casora/scripts/local/01-basis.js#casoraFanLevel,CASORA_FAN_LEVELS custom_components/casora/scripts/local/22-halten.js#H.model custom_components/casora/scripts/local/03-popups.js#ctPresets,ctNearest,lampTones dashboards/casora/button_card_templates.json#casora_air_purifier,casora_fan
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadLightPopup } from './lib/light_popup_env.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 globalThis.window = globalThis;
@@ -19,12 +20,7 @@ globalThis.casoraLocale = () => 'de-DE';
 const basis = read('custom_components/casora/scripts/local/01-basis.js');
 const f0 = basis.indexOf('window.CASORA_FAN_LEVELS');
 new Function(basis.slice(f0, basis.indexOf('window.casoraPopupTitle = function', f0)))();
-const pop = read('custom_components/casora/scripts/local/03-popups.js');
-assert.ok(pop.indexOf('if (window._casoraLightSoft) return;') > -1, 'marker not found: light popup block of 03-popups.js');
-const a = pop.lastIndexOf('(function () {', pop.indexOf('if (window._casoraLightSoft) return;'));
-const z = pop.indexOf('\n})();', a);
-assert.ok(a > -1 && z > -1, 'marker not found: start or end of the light popup block of 03-popups.js');
-new Function(pop.slice(a, z + 6))();
+loadLightPopup();
 new Function(read('custom_components/casora/scripts/local/22-halten.js'))();
 const H = window._casoraHold;
 const st = (id, state, attributes) => ({ entity_id: id, state, attributes: attributes || {} });

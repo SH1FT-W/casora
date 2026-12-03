@@ -2,19 +2,14 @@
 // @deckt: custom_components/casora/scripts/local/22-halten.js#H.model custom_components/casora/scripts/local/03-popups.js#ctPresets,ctNearest
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadLightPopup } from './lib/light_popup_env.mjs';
 globalThis.window = globalThis;
 globalThis.document = { querySelector: () => null, addEventListener: () => {} };
 globalThis.addEventListener = () => {};
 globalThis.casoraLocale = () => 'de-DE'; // Uhrzeit nicht von der Systemsprache abhängig (GitHub läuft auf Englisch)
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => 'soft' });
 // The light popup's presets (the hold menu's Lichtfarbe), then the hold menu.
-const popSrc = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/03-popups.js', import.meta.url), 'utf8');
-const lightMark = popSrc.indexOf('if (window._casoraLightSoft) return;');
-assert.ok(lightMark > -1, 'marker not found: light popup block of 03-popups.js');
-const lightFrom = popSrc.lastIndexOf('(function () {', lightMark);
-const lightTo = popSrc.indexOf('\n})();', lightFrom);
-assert.ok(lightFrom > -1 && lightTo > -1, 'marker not found: start or end of the light popup block of 03-popups.js');
-new Function(popSrc.slice(lightFrom, lightTo + 6))();
+loadLightPopup();
 new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/22-halten.js', import.meta.url), 'utf8'))();
 const H = window._casoraHold;
 const st = (id, state, attributes) => ({ entity_id: id, state, attributes: attributes || {} });
