@@ -1,15 +1,10 @@
-// Hasht Vorlagen exakt wie das Studio (casora-panel.js: stable + hashStr).
+// Hasht Vorlagen mit dem Studio-Code selbst (casora-panel.js: stable + hashStr).
 // Eingabe (stdin): [{name, bodies: [json…]}]  Ausgabe: {name: [hash…]}
-function stable(x) {
-  if (x === null || typeof x !== "object") return JSON.stringify(x);
-  if (Array.isArray(x)) return "[" + x.map(stable).join(",") + "]";
-  return "{" + Object.keys(x).sort().map((k) => JSON.stringify(k) + ":" + stable(x[k])).join(",") + "}";
-}
-const hashStr = (str) => {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
-  return (h >>> 0).toString(36);
-};
+import fs from "node:fs";
+// stable() and hashStr() come from the panel source itself, so there is no second copy to drift.
+const src = fs.readFileSync(new URL("../custom_components/casora/panel/casora-panel.js", import.meta.url), "utf8");
+const grab = (re) => { const i = src.search(re); const j = src.indexOf("\n}", i); const k = src.indexOf("\n};", i); return src.slice(i, k >= 0 && k <= j ? k + 3 : j + 2); };
+const { stable, hashStr } = new Function(grab(/^function stable\(/m) + "\n" + grab(/^const hashStr = /m) + "\nreturn { stable, hashStr };")();
 let input = "";
 process.stdin.on("data", (d) => { input += d; });
 process.stdin.on("end", () => {
