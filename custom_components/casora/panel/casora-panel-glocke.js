@@ -189,6 +189,8 @@
     document.addEventListener("keydown", esc, true);
     box.addEventListener("pointerdown", (ev) => { if (ev.target === box) close(true); });
     root.appendChild(box);
+    // Start right of HA's docked sidebar; the sheet fills the window, so the centred box sat half under it.
+    box.style.left = Math.max(0, Math.round(panel.getBoundingClientRect().left)) + "px";
     paint();
     // Am Handy nicht gleich die Tastatur: erst die Liste sehen.
     if (!phone) setTimeout(() => input.focus(), 20);
