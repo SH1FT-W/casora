@@ -3,6 +3,7 @@
 // a browser renderer peaked at 1.2 GB over 50000 ticks, 0.2 GB with one format per language and options).
 // All scripts/local/*.js load into one sandbox window with a fake clock. Every timer they start while loading (and
 // the ones the drivers below start) runs 20 ticks; after its first tick no Intl object may be built again.
+// Every timer call site in a script with Intl is either driven here or listed in NOT_DRIVEN with its reason.
 // The screensaver's language change must still switch the text.
 //   node dev/unit/timer_no_new_intl.mjs
 process.env.TZ = 'Europe/Berlin';
@@ -13,11 +14,85 @@ import vm from 'node:vm';
 const DIR = new URL('../../custom_components/casora/scripts/local/', import.meta.url);
 const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.js')).sort();
 
-// Scripts that contain Intl and start timers, but only inside a tile or popup the sandbox does not build.
+// Timers the sandbox does not start, per script: one reason each (no line numbers: they move with every edit). A script
+// that mentions Intl has all its timer call sites accounted for: driven here + listed here = all of them.
 const NOT_DRIVEN = {
-  '12-tanken.js': 'poll starts when the fuel popup opens (popup DOM)',
-  '13-schloss.js': 'poll starts in the lock popup view (popup DOM)',
-  '23-frigate.js': 'sweep starts when a Frigate tile mounts (tile DOM and a subscription)',
+  '01-basis.js': [
+    'scene colour watch: delayed repaints after a scene event (needs a live subscription)',
+    'popup title card: off-screen card stage (popup DOM)',
+    'popup title card: removal 1.5 s later',
+    'popup title card: fallback if the card never reports back',
+    'chart tap tick: started when a popup chart slot mounts',
+    'chart init: retry loop until the chart exists',
+    'chart init: first try',
+    'stage card: delayed start (card DOM)',
+    'stage card: tick after the card is made',
+    'stage chart: delayed start (popup DOM)',
+    'stage chart: retry loop',
+    'stage chart: first try',
+    'reopen of a chart: delayed start (popup DOM)',
+    'assistant request: timeout, started when a question is sent',
+    'assistant recording: time limit, started when recording starts',
+    'assistant recording stop: cleanup delay',
+    'assistant window watch: started when the assistant window opens',
+    'assistant window: wait loop until its log exists',
+    'badge rows: retry until the card has rendered',
+    'badge row drag: settle after the first move',
+    'badge row drag: second settle',
+    'badge row drag: removes the click eater after a real drag',
+    'badge row: first measurement after mount',
+    'startup of a feature: delayed start inside a callback',
+    'resume check after the page was hidden: started by a visibility event',
+    'resume check after a page restore: started by a pageshow event',
+    'resize: remeasure after the last resize event',
+  ],
+  '06-kalender.js': [
+    'repaint after a change: started by a calendar event',
+    'popup watch: started when the calendar popup opens (popup DOM)',
+    'popup focus: started when the calendar popup opens (popup DOM)',
+    'reload after an edit: started by a save in the popup',
+    'second kick when the local scripts are loaded: only after another script set the flag',
+  ],
+  '12-tanken.js': [
+    'map load timeout: only when the fuel popup loads the map',
+    'popup wait: starts when the fuel popup opens (popup DOM)',
+    'separator scan: starts in the fuel popup render',
+    'poll: starts when the fuel popup opens (popup DOM)',
+  ],
+  '13-schloss.js': [
+    'poll: starts in the lock popup view (popup DOM)',
+    'refetch after a move: starts inside the lock poll',
+  ],
+  '23-frigate.js': [
+    'download link removal: started by a download click',
+    'download link removal, second: started by a download click',
+    'retry gap: started when a tile asks again too early',
+    'redraw delay: started when a tile mounts',
+    'sweep, repeat: started inside a sweep',
+    'sweep, every 2 s: starts when a Frigate tile mounts (tile DOM and a subscription)',
+    'sweep, first run: starts when a Frigate tile mounts',
+    'look, repeat: loops until the tile player exists',
+    'look, repeat in the else branch: same loop',
+    'stream probe timeout: started when a tile mounts',
+    'stream wait timeout: started when a tile mounts',
+    'look after a streams event: started by the player',
+    'look after a delay: started when a tile mounts',
+    'message reset: started when a tile shows a message',
+    'player tick: started when the player mounts',
+    'player tick, every 10 s: started when the player mounts',
+    'overlay hide: started when the player shows its overlay',
+    'seek delay: started by a click on the timeline',
+    'chip fix: started when chips are built (four delays from one line)',
+    'recording view retry: started when the recording view opens',
+    'scroll into view: started when a tile is picked',
+    'chip fix after a change: started by a tile event',
+    'look after a change: started by a tile event',
+  ],
+  '46-screensaver.js': [
+    'camera picture refresh: builds only a URL, no Intl',
+    'fade-out after a touch: only hides the layer',
+    'fade-out after a wake: only hides the layer',
+  ],
 };
 
 let clock = +new Date(2026, 10, 26, 14, 0);
@@ -36,6 +111,9 @@ const any = (over = {}) => new Proxy(function () {}, {
   get: (t, k) => k in over ? over[k] : k === Symbol.toPrimitive ? () => '' : k === 'length' ? 0 : k === 'then' ? () => any() : any(),
   apply: () => any(), construct: () => any(), set: () => true });
 
+// The call site of a timer: the first stack frame inside one of the scripts (the vm filename is the script name).
+const site = () => (new Error().stack.match(/\(?(\d\d-[\w-]+\.js:\d+:\d+)\)?/) || [])[1] || 'unknown';
+
 let locale = 'de-DE';
 let hass = null;
 const timers = [];
@@ -52,7 +130,7 @@ const win = {
   MutationObserver: class { observe() {} disconnect() {} }, ResizeObserver: class { observe() {} disconnect() {} }, IntersectionObserver: class { observe() {} disconnect() {} },
   performance: { now: () => clock },
   casoraLocale: () => locale,
-  setInterval: (f) => (timers.push({ f, every: true, file: cur }), timers.length), setTimeout: (f) => (timers.push({ f, every: false, file: cur }), timers.length),
+  setInterval: (f) => (timers.push({ f, every: true, file: cur, site: site() }), timers.length), setTimeout: (f) => (timers.push({ f, every: false, file: cur, site: site() }), timers.length),
   clearInterval() {}, clearTimeout() {},
 };
 win.window = win.globalThis = win.self = win.top = win.parent = win;
@@ -74,6 +152,9 @@ const hosts = [['himmel', {}], ['kalender', {}], ['kalender', { casora_screensav
   return host;
 });
 
+// The night clock (a wake at night) starts its own redraw timer inside show(); its stage is a stand-in.
+S.show({}, true);
+
 // ── Driver: the camera timeline in the camera popup (redraws every minute from its cache) ───────────────────
 cur = '47-media-extra.js';
 const day = +new Date(2026, 10, 26);
@@ -93,6 +174,7 @@ const started = timers.slice();
 assert.ok(started.length > 20, 'the scripts start timers while loading (' + started.length + ')');
 const firstHtml = hosts.map((h) => h.innerHTML);
 let driven = 0;
+const drivenSites = new Set(started.map((t) => t.site));
 for (const t of started) {
   let f = t.f;
   for (let i = 0; i < 20 && typeof f === 'function'; i++) {
@@ -101,20 +183,24 @@ for (const t of started) {
     f();
     await flush();
     const next = timers.splice(mark).pop();
+    if (next) drivenSites.add(next.site);
     if (i > 0) assert.equal(built, before, t.file + ': tick ' + (i + 1) + ' of a ' + (t.every ? 'setInterval' : 'setTimeout') + ' built ' + (built - before) + ' new Intl object(s)');
     f = t.every ? f : next && next.f;
   }
   driven++;
 }
-const ranBy = new Set(started.map((t) => t.file));
 
-// Every script with Intl and a timer has a driven timer, or is listed above with its reason.
+// Every script with Intl: its timer call sites (as the static rule counts them) = driven here + listed above. A new
+// timer in such a script fails until it is driven or listed; a listed timer that is driven now must come off the list.
 for (const f of files) {
   const src = fs.readFileSync(new URL(f, DIR), 'utf8');
-  if (!/\bIntl\b/.test(src) || !/\bset(Interval|Timeout)\(/.test(src)) continue;
-  assert.ok(ranBy.has(f) || NOT_DRIVEN[f], f + ' has Intl and timers: drive one, or list it in NOT_DRIVEN with the reason');
+  const total = (src.match(/\bset(Interval|Timeout)\(/g) || []).length;
+  const hasIntl = /\bIntl\b/.test(src) && total > 0;
+  if (!hasIntl) { assert.ok(!NOT_DRIVEN[f], f + ' has no Intl or no timer: remove it from NOT_DRIVEN'); continue; }
+  const ran = [...drivenSites].filter((x) => x.startsWith(f + ':')).length;
+  const listed = (NOT_DRIVEN[f] || []).length;
+  assert.equal(ran + listed, total, f + ': ' + total + ' timer call sites, ' + ran + ' driven, ' + listed + ' listed in NOT_DRIVEN (a new timer: drive it or list it with the reason; a driven one: take it off the list)');
 }
-for (const f of Object.keys(NOT_DRIVEN)) assert.ok(!ranBy.has(f), f + ' is driven now: take it out of NOT_DRIVEN');
 
 // The drivers reached the code they stand for: first ticks did build formats, and the text is the language's.
 assert.ok(firstHtml.every((h) => h.length > 0), 'the screensaver drew its three screens');
@@ -133,4 +219,4 @@ for (let i = 0; i < 20; i++) draw();
 assert.equal(built, afterEn, 'English redraws build no new Intl object');
 locale = 'de-DE';
 assert.match(draw()[0], /Donnerstag/, 'back to German: the German text again');
-console.log('ok timer_no_new_intl (' + driven + ' timers, ' + Object.keys(NOT_DRIVEN).length + ' scripts not driven)');
+console.log('ok timer_no_new_intl (' + driven + ' timers, ' + Object.values(NOT_DRIVEN).flat().length + ' timers listed as not driven)');
