@@ -788,8 +788,11 @@
     + '.cs-sv .cs-tick.cs-day{color:var(--ink2);font-weight:700;letter-spacing:.07em;text-transform:uppercase;}'
     + '.cs-sv .cs-tick.cs-day::before{content:"";position:absolute;left:50%;top:calc(-' + u(46) + ' - var(--cs-td, 0cqmin));width:' + u(2) + ';height:calc(' + u(40) + ' + var(--cs-td, 0cqmin));margin-left:-' + u(1) + ';border-radius:99px;background:var(--ink2);}'
     // An appointment on the line: from its start to its end, set off from the line by a ring in the ground's colour.
-    + '.cs-sv .cs-seg{position:absolute;bottom:calc(var(--cs-ly) - ' + u(8) + ');height:' + u(16) + ';min-width:' + u(16) + ';border-radius:99px;background:var(--ink);box-shadow:0 0 0 ' + u(3) + ' var(--cs-gr);}'
-    + '.cs-sv .cs-seg.cs-past{background:color-mix(in srgb, var(--ink) 45%, var(--cs-gr));}'
+    + '.cs-sv .cs-seg{--cs-b:var(--cs-n, var(--ink));position:absolute;bottom:calc(var(--cs-ly) - ' + u(8) + ');height:' + u(16) + ';min-width:' + u(16) + ';border-radius:99px;background:var(--cs-b);box-shadow:0 0 0 ' + u(3) + ' var(--cs-gr);}'
+    + '.cs-sv.cs-light .cs-seg{--cs-b:var(--cs-d, var(--ink))}'
+    + '.cs-sv .cs-seg.cs-past{background:color-mix(in srgb, var(--cs-b) 45%, var(--cs-gr));}'
+    // Cut by the window's edge: square there, round where it really ends.
+    + '.cs-sv .cs-seg.cs-cl{border-top-left-radius:0;border-bottom-left-radius:0;}.cs-sv .cs-seg.cs-cr{border-top-right-radius:0;border-bottom-right-radius:0;}'
     + '.cs-sv .cs-now{position:absolute;bottom:calc(var(--cs-ly) - ' + u(16) + ');width:' + u(32) + ';height:' + u(32) + ';margin-left:-' + u(16) + ';border-radius:50%;background:var(--ink);border:' + u(7) + ' solid var(--acc);box-shadow:0 0 0 ' + u(12) + ' color-mix(in srgb, var(--acc) 26%, transparent);}'
     // A plate stands on a thin post at its first appointment's start, like a flag; the corner at the post is tight.
     + '.cs-sv .cs-stem{position:absolute;bottom:calc(var(--cs-ly) + ' + u(11) + ' + var(--cs-pu, 0cqmin));width:' + u(2) + ';height:' + u(37) + ';border-radius:99px;background:var(--ink3);}'
@@ -1289,6 +1292,8 @@
     // By the whole minute: the line moves on with the clock's digits, not with every repaint in between.
     var now = Math.floor(+ctx.now / 60000) * 60000, m = S.dayLine(ctx.events, now, { hass: ctx.hass, cals: ctx.cals, settings: ctx.settings }), cals = ctx.cals || [];
     var tone = function (e) { var i = cals.indexOf(e.cal); return TONES[(i < 0 ? 0 : i) % TONES.length]; };
+    // A Bar's calendar tones: the night one and its darker day shade (CSS picks); ink when the calendar is not known.
+    var barTone = function (e) { var i = cals.indexOf(e.cal) % TONES.length; return i < 0 ? '' : ';--cs-n:' + TONES[i] + ';--cs-d:' + DAY_TONES[i]; };
     // The headline: what is running leads (until when), else the next one (in how long; tomorrow or a later day
     // with its time), else a calm line.
     var title, sub = '';
@@ -1325,9 +1330,9 @@
       // Running: solid up to now, light after it (a share of the drawn part).
       if (it.x <= m.now && it.x2 > m.now && b > a) {
         var share = pct((m.now - a) / (b - a) * 100) + '%';
-        st += ';background:linear-gradient(90deg, var(--ink) ' + share + ', color-mix(in srgb, var(--ink) 40%, var(--cs-gr)) ' + share + ')';
+        st += ';background:linear-gradient(90deg, var(--cs-b) ' + share + ', color-mix(in srgb, var(--cs-b) 40%, var(--cs-gr)) ' + share + ')';
       }
-      return '<div class="cs-seg' + (it.past ? ' cs-past' : '') + '" style="left:' + pct(a) + '%;width:' + pct(b - a) + '%' + esc(st) + '"></div>';
+      return '<div class="cs-seg' + (it.past ? ' cs-past' : '') + (it.x < 0 ? ' cs-cl' : '') + (it.x2 > 100 ? ' cs-cr' : '') + '" style="left:' + pct(a) + '%;width:' + pct(b - a) + '%' + esc(barTone(it.e) + st) + '"></div>';
     }).join('');
     var used = {};
     var lay = function (name) {
@@ -1351,6 +1356,9 @@
   };
   // Seven days side by side: weather, appointments, waste. Today stands out.
   var TONES = ['#4E9E95', '#5B8FC9', '#6AAE78', '#DE8A4E', '#E8B04A'];
+  // The same tones, darker, for a Bar on the day ground (each at least 3:1 there; dev/unit/screensaver_dayline_colors.mjs).
+  var DAY_TONES = ['#2F7F76', '#3A6FA8', '#3F8A4F', '#B5601F', '#9A6F10'];
+  S.barTones = { night: TONES, day: DAY_TONES };
   var norm = function (s) { return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(); };
   DRAW.woche = function (ctx) {
     var ev = ctx.events || [], bins = ctx.bins || [], daily = ctx.daily || [];
