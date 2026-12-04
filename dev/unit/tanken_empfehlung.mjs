@@ -1,4 +1,4 @@
-// Tanken im Auto-Popup (1.2): Empfehlungslogik und Kürzel-Kreise ohne Browser.
+// Tanken im Auto-Popup (1.2): Empfehlungslogik ohne Browser.
 //   node dev/unit/tanken_empfehlung.mjs
 // Erwartet: Lernphase → Hinweis statt Empfehlung, Tank knapp → „Jetzt tanken“, abends im Schnitt
 // mindestens 2 ct günstiger → „Warte bis heute Abend“, Preis am Tief → „Jetzt tanken“, sonst „Kein
@@ -73,12 +73,6 @@ assert.equal(K.advice({ ...base, typical: null, low: null, learn: 3 }).kind, 'le
 
 // Keine offene Tankstelle.
 assert.equal(K.advice({ ...base, price: null }).kind, 'keine');
-
-// Kürzel-Kreise statt Markenlogos.
-assert.equal(K.abbr({ b: 'Freie', n: 'Freie Tankstelle Mühlweg' }), 'FM');
-assert.equal(K.abbr({ b: '', n: 'Autohof Nord' }), 'AN');
-assert.equal(K.abbr({ b: 'Bahnhof-Tankstelle', n: '' }), 'BT');
-assert.equal(K.abbr({ b: 'Marke', n: 'Einzelname' }), 'MA');
 
 // Empty list: the "first prices come soon" line belongs to the key source only (it polls every 10 minutes).
 const SOON = 'Casora fragt alle 10 Minuten';
