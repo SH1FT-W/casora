@@ -1313,7 +1313,7 @@
         var share = pct((m.now - a) / (b - a) * 100) + '%';
         st += ';background:linear-gradient(90deg, var(--ink) ' + share + ', color-mix(in srgb, var(--ink) 40%, var(--cs-gr)) ' + share + ')';
       }
-      return '<div class="cs-seg' + (it.past ? ' cs-past' : '') + '" style="left:' + pct(a) + '%;width:' + pct(b - a) + '%' + st + '"></div>';
+      return '<div class="cs-seg' + (it.past ? ' cs-past' : '') + '" style="left:' + pct(a) + '%;width:' + pct(b - a) + '%' + esc(st) + '"></div>';
     }).join('');
     var used = {};
     var lay = function (name) {
@@ -1332,7 +1332,7 @@
     };
     var wide = lay('wide'), tall = lay('tall');
     return '<div class="cs-in">' + head(ctx, title, sub, true)
-      + '<div class="cs-body" style="--cs-nw:' + Number(used.wide) + ';--cs-nt:' + Number(used.tall) + ';--cs-pu:' + u(lp.plateUp) + ';--cs-td:' + u(lp.tickDown) + '"><div class="cs-line"><u style="left:' + pct(m.now) + '%"></u></div>'
+      + '<div class="cs-body" style="--cs-nw:' + Number(used.wide) + ';--cs-nt:' + Number(used.tall) + ';--cs-pu:' + esc(u(lp.plateUp)) + ';--cs-td:' + esc(u(lp.tickDown)) + '"><div class="cs-line"><u style="left:' + pct(m.now) + '%"></u></div>'
       + ticks + segs + wide + tall + '<div class="cs-now" style="left:' + pct(m.now) + '%"></div></div></div>';
   };
   // Seven days side by side: weather, appointments, waste. Today stands out.
