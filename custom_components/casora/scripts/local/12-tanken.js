@@ -184,11 +184,13 @@
       .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   };
   K.brand = function (s) {
-    var b = norm(s && s.b), w = ' ' + b + ' ', c = b.replace(/ /g, '');
+    var b = norm(s && s.b), byName = !b;
+    if (byName) b = norm(s && s.n);  // source sends no brand: whole words of the name only
+    var w = ' ' + b + ' ', c = b.replace(/ /g, '');
     if (!b) return null;
     for (var i = 0; i < BRANDS.length; i++) for (var j = 0; j < BRANDS[i][0].length; j++) {
       var a = BRANDS[i][0][j];
-      if (w.indexOf(' ' + a + ' ') >= 0 || (a.length >= 4 && a.indexOf(' ') < 0 && c.indexOf(a) === 0)) return BRANDS[i];
+      if (w.indexOf(' ' + a + ' ') >= 0 || (!byName && a.length >= 4 && a.indexOf(' ') < 0 && c.indexOf(a) === 0)) return BRANDS[i];
     }
     return null;
   };
@@ -251,7 +253,7 @@
     if (lg && st !== 0) {
       // Weißer Grund nur hinter dem Logo, ohne Rand – wie die Update-Logos (1.5.2).
       return '<div ' + wrap + 'background:#fff;'
-        + (dark ? 'filter:brightness(.84) saturate(.9);' : '') + '" data-logo="bild" data-b="' + esc(s.b) + '">'
+        + (dark ? 'filter:brightness(.84) saturate(.9);' : '') + '" data-logo="bild" data-b="' + esc(m[0][0]) + '">'
         + '<img src="' + esc(lg) + '" data-u="' + esc(lg) + '" alt="" decoding="async" referrerpolicy="no-referrer" '
         + 'onload="window._casoraTank.lg(this)" onerror="window._casoraTank.lg(this,1)" '
         + 'style="position:absolute;' + fit(st || 1, m[2]) + 'display:block;opacity:' + (st ? 1 : 0) + ';transition:opacity .18s">' + pumpHtml(false) + '</div>';
