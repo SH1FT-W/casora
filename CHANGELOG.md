@@ -4,6 +4,15 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.3 – 04.12.2026
+
+### Fixed
+- **Day line headline (#303):** a running appointment was sometimes counted as the next one, and the headline counted down into the minus ("in -12 min"), in other languages in German. It now reads as running ("now · until …"). In the minute an appointment ends, the calendar tile, greeting line and screensavers move on to the next one. Thanks to @ejetzass.
+- **Sun before sunrise in the Sky screensaver (#304):** just before sunrise the sun could jump to three quarters of its arc. Day and night now follow the times of the sun, not its state, which Home Assistant changes at a slightly different moment. Thanks to @ejetzass.
+
+### Quality
+- The Studio draws its icons from the same table as the dashboards, which makes the Studio about 277 KB smaller (#297). Thanks to @ejetzass.
+
 ## 26.12.2 – 04.12.2026
 
 ### Fixed
