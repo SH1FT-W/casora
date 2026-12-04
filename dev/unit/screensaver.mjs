@@ -63,6 +63,27 @@ assert.ok(S.dayShare(new Date('2026-11-10T16:42:00'), t.rise, t.set) > 0.9, 'by 
 t = S.sunTimes(sun('below_horizon', '2026-11-11T07:24:00', '2026-11-11T17:03:00'), new Date('2026-11-10T22:00:00'));
 assert.equal(S.dayShare(new Date('2026-11-10T22:00:00'), t.rise, t.set), null, 'evening: night');
 assert.equal(S.sunTimes({ states: {} }, new Date()), null, 'no sun entity');
+t = S.sunTimes(sun('above_horizon', '2026-12-04T07:20:00Z', '2026-12-04T15:30:00Z'), new Date('2026-12-04T07:19:40Z'));
+assert.equal(S.dayShare(new Date('2026-12-04T07:19:40Z'), t.rise, t.set), null, '20 s before sunrise, state already up: night');
+// HA flips the state and the attributes at different moments: every minute of a day, the state up to 10 min early or late,
+// the sun sits where it truly is (null by night) and the night keeps its span.
+const DAY = 864e5, MIN = 6e4, DAYS = [-1, 0, 1, 2];
+const onDay = (hm, k) => Date.parse('2026-06-21T' + hm + ':00Z') + k * DAY;
+// sun.sun as HA shows it: the coming rise and set, the state flipped flipMin minutes late (early if negative).
+const haSun = (now, rise, set, flipMin) => {
+  const next = (hm) => new Date(onDay(hm, DAYS.find((k) => onDay(hm, k) > now))).toISOString();
+  const up = DAYS.some((k) => onDay(rise, k) + flipMin * MIN <= now && now < onDay(set, k) + flipMin * MIN);
+  return sun(up ? 'above_horizon' : 'below_horizon', next(rise), next(set));
+};
+for (const [rise, set] of [['07:20', '15:30'], ['03:30', '19:45']]) {
+  for (const flipMin of [-10, 0, 10]) for (let m = 0; m < 1440; m++) {
+    const now = onDay('00:00', 0) + m * MIN, times = S.sunTimes(haSun(now, rise, set, flipMin), new Date(now));
+    const share = S.dayShare(now, times.rise, times.set), why = ' (rise ' + rise + ', minute ' + m + ', state flip ' + flipMin + ' min)';
+    if (onDay(rise, 0) <= now && now < onDay(set, 0)) assert.ok(share != null && Math.abs(share - (now - onDay(rise, 0)) / (onDay(set, 0) - onDay(rise, 0))) < 0.01, 'day share' + why);
+    else assert.equal(share, null, 'night' + why);
+    if (share == null) assert.notEqual(S.nightSpan(now, times.rise, times.set), null, 'night span' + why);
+  }
+}
 
 // Drawn landscapes: ten, each a closed picture, the same every time.
 assert.equal(S.SCENES.length, 10);
