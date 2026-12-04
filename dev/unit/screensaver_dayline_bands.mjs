@@ -40,8 +40,10 @@ const NOW = at(20, 19, 0);
   const only = S.dayLine([allday('Holiday', 20, 20), ev('Hotel', 20, 14, 0, 52 * 60), ev('Dinner', 20, 20, 0, 60)], NOW);
   assert.equal(only.lead.title, 'Dinner');
   assert.equal(S.dayLine([allday('Holiday', 20, 20), ev('Hotel', 20, 14, 0, 52 * 60)], NOW).lead, null, 'Bands only: nobody leads');
-  assert.deepEqual(headOf(draw([allday('Holiday', 20, 20), ev('Hotel', 20, 14, 0, 52 * 60)], NOW)), ['Heute keine Termine', ''], 'and the headline stays calm');
-  // No Bars for them in the markup either .
+  assert.deepEqual(headOf(draw([allday('Holiday', 20, 20)], NOW)), ['Heute keine Termine', ''], 'only an all-day item today: the headline stays calm');
+  // A timed appointment over 24 h that started today is still something today, though it is no Bar and no lead.
+  assert.deepEqual(headOf(draw([allday('Holiday', 20, 20), ev('Hotel', 20, 14, 0, 52 * 60)], NOW)), ['Heute nichts mehr', ''], 'a long timed one that started today: nothing more, not no appointments');
+  // No Bars for them in the markup either.
   const html = draw([allday('Holiday', 20, 20), ev('Hotel', 20, 14, 0, 52 * 60), ev('Dinner', 20, 20, 0, 60)], NOW);
   assert.equal((html.match(/class="cs-seg/g) || []).length, 1, 'the Bar of Dinner only');
 }
@@ -116,4 +118,27 @@ const endsIn = (lang, events) => {
     if (exact[lang]) assert.deepEqual([['School holiday', ends['School holiday']], ['Hotel', ends.Hotel]], exact[lang], lang);
   }
 }
+// ---- 5. A sliver of a Band is counted in "+N", not drawn as a stripe nobody can see ----
+{
+  // The window runs from 16:00 to Saturday 10:00. A 25 h appointment that ends at 16:05 and one that starts at 09:55 Saturday
+  // leave 5 minutes of the window each; a 2 h one is wide enough.
+  const sliver = [ev('Ends now', 19, 15, 5, 25 * 60), ev('Starts late', 21, 9, 55, 26 * 60)];
+  const m = S.dayLine(sliver, NOW).bands;
+  assert.deepEqual([m.list.length, m.rows, m.more, m.h], [0, 0, 2, 0], 'both are counted, no row is made for them');
+  const html = draw(sliver, NOW);
+  assert.deepEqual([bandsOf(html).length, moreOf(html)], [0, 2], 'the markup draws none and counts two');
+  const wide = S.dayLine([ev('Ends soon', 19, 16, 0, 26 * 60)], NOW).bands;
+  assert.deepEqual([wide.list.length, wide.more], [1, 0], 'two hours of the window are drawn');
+  // A Band in row 0 that the count "+N" leaves no room: the other Bands fill 3 rows and one more is counted, so row 0 stops
+  // before the count, and a Band that starts inside that stop is counted too.
+  const rows = [allday('First', 20, 20, 'a'), allday('Second', 20, 21, 'b'), allday('Third', 20, 21, 'c'), allday('Fourth', 20, 21, 'a')];
+  const late = ev('Starts under the count', 21, 9, 0, 26 * 60);
+  const cut = S.dayLine(rows.concat([late]), NOW).bands;
+  assert.deepEqual(cut.list.map((b) => b.e.title).sort(), ['First', 'Second', 'Third'], 'the one under the count is not drawn');
+  assert.equal(cut.more, 2, 'and it is counted with the one that found no row');
+  assert.equal(moreOf(draw(rows.concat([late]), NOW)), 2);
+  // Without a count, the same Band is drawn (row 0 reaches the line's end).
+  assert.equal(S.dayLine([rows[0], late], NOW).bands.list.length, 2, 'no count: nothing stops it');
+}
+
 console.log('ok screensaver_dayline_bands');

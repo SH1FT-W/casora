@@ -54,4 +54,18 @@ const hass = { callApi: (m, url) => { asked.push(decodeURIComponent(url)); retur
 S.events(hass, ['calendar.a'], 8, new Date(2026, 9, 24));
 const q = asked[0].match(/start=([^&]+)&end=(.+)$/);
 assert.equal(new Date(q[2]).getTime(), new Date(2026, 10, 1).getTime(), 'eight days from the 24th end at midnight of the 1st');
+// A Band is longer than a day by the clock, not by the stopwatch: on the night the clocks go back (25.10.2026) a day has
+// 25 hours. 24 clock hours stay a Bar, 25 are a Band, and a one-day all-day item never says "until".
+{
+  const at = new Date(2026, 9, 24, 20, 0), mk = (title, a, b, allDay) => ({ title, start: +a, end: +b, allDay });
+  const evs = [mk('Day shift', new Date(2026, 9, 24, 12, 0), new Date(2026, 9, 25, 12, 0), false), mk('Long trip', new Date(2026, 9, 24, 12, 0), new Date(2026, 9, 25, 13, 0), false),
+    mk('Sunday', new Date(2026, 9, 25, 0, 0), new Date(2026, 9, 26, 0, 0), true)];
+  const m = S.dayLine(evs, +at);
+  assert.deepEqual(m.items.map((i) => i.e.title), ['Day shift'], '24 hours by the clock (25 on the stopwatch) are still a Bar');
+  assert.deepEqual(m.bands.list.map((b) => b.e.title).sort(), ['Long trip', 'Sunday']);
+  const html = S.html('linie', ctx(at, { events: evs }));
+  const end = (t) => html.match(new RegExp('<b data-no-i18n>' + t + '</b>(?:<small>(.*?)</small>)?'))[1] || '';
+  assert.equal(end('Sunday'), '', 'a one-day all-day item says no end, on a 25-hour day too');
+  assert.match(end('Long trip'), /^bis /, 'a Band that runs past the window says until when');
+}
 console.log('screensaver_sommerzeit: ok');
