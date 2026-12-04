@@ -15,7 +15,7 @@
 // werden erkannt, alle Logos sitzen gleich groß im selben hellen Kreis, ein Platzhalter (16-px-Globus) oder ein
 // Ladefehler fällt auf die Zapfsäule zurück (nie Kürzel). Die Logo-Adressen
 // werden im Test abgefangen (eigenes Bild), damit nichts vom Netz abhängt.
-// Karte 1.2.1 (Entwurf A): Fläche 200 px am Handy, 220 px am Desktop; Zoom aus Radius und Fläche, der Kreis hat
+// Karte 1.2.1 (Entwurf A): Fläche quadratisch, so breit wie die Spalte, Kreis genau in der Mitte; Zoom aus Radius und Fläche, der Kreis hat
 // genau den eingestellten Radius; jede Station ist ein Punkt am echten Ort, höchstens 4 Preis-Pillen (günstigste
 // Orte), ganz in der Fläche, ohne Überlappung, nicht auf dem OSM-Hinweis. Szene mit vielen Stationen (gleiche
 // Preise, zwei am selben Ort, eine zu, mehrere am Rand) für HA-Karte und Punktkarte.
@@ -107,7 +107,7 @@ const mapState = (pg) => pg.evaluate(async () => {
   const R = (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
   const pinsIn = (root) => Array.from(root ? root.querySelectorAll('g.ct-pin') : []).map((g) => { const r = g.querySelector('rect').getBoundingClientRect();
     return { t: g.textContent.trim(), cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width }; });
-  const out = { box: box && R(box), fallbackPins: pinsIn(box && box.querySelector('svg.ct-map')), state: layer ? layer.dataset.state : null };
+  const out = { box: box && { ...R(box), col: box.parentElement.getBoundingClientRect().width }, fallbackPins: pinsIn(box && box.querySelector('svg.ct-map')), state: layer ? layer.dataset.state : null };
   if (layer) {
     const m = layer.querySelector('ha-map');
     out.layer = R(layer);
@@ -306,7 +306,8 @@ for (const vp of [{ name: 'Desktop', width: 1440, height: 900 }, { name: 'Handy'
     const ms = await mapState(page);
     await check(vp.name + ': ohne Mittelpunkt (älterer Stand) nur die Punktkarte mit Pillen',
       ms.box && ms.box.h > 100 && ms.fallbackPins.length === 4 && (ms.state === null || ms.visible === false), ms);
-    await check(vp.name + ': Karte ' + (vp.mobile ? '200' : '220') + ' px hoch', ms.box && Math.abs(ms.box.h - (vp.mobile ? 200 : 220)) < 1, ms.box);
+    // Map box is square and as wide as its column (no fixed height any more).
+    await check(vp.name + ': Karte quadratisch und so breit wie die Spalte', ms.box && Math.abs(ms.box.w - ms.box.h) <= 1 && Math.abs(ms.box.w - ms.box.col) <= 1, ms.box);
   }
   await check(vp.name + ': Am günstigsten (3 Kacheln), Punktkarte, Umschalter, Liste, Quelle',
     p && p.top === 3 && p.map === 1 && p.seg.join('|') === 'Günstigste|Nächste|Offen' && p.list.length === 5
@@ -433,9 +434,10 @@ for (const vp of [{ name: 'Desktop', width: 1440, height: 900 }, { name: 'Handy'
     const gc = await geom(page, 'ha');
     if (mc.state === 'ok' && gc) {
       await checkA(vp.name + ' HA-Karte, viele Stationen', gc, { dots: mc.expectDots, r: mc.expectR }, mc.att);
-      const fr = Math.min(gc.area.w, gc.area.h - 20) / 2 - 8;
-      await check(vp.name + ' HA-Karte: Umkreis füllt die Fläche (Radius aus Fläche, ±2 px), Mitte über dem OSM-Hinweis',
-        Math.abs(gc.r - fr) <= 2 && Math.abs(gc.center[1] - (gc.area.y + (gc.area.h - 20) / 2)) <= 2, { r: gc.r, fr, center: gc.center, area: gc.area });
+      // Like frame() in 12-tanken.js: square box, circle in its exact centre, r = min(W, H) / 2 - 8.
+      const fr = Math.min(gc.area.w, gc.area.h) / 2 - 8;
+      await check(vp.name + ' HA-Karte: Umkreis füllt die Fläche (Radius aus Fläche, ±2 px), Mitte = Mitte der Fläche (±1 px)',
+        Math.abs(gc.area.w - gc.area.h) <= 1 && Math.abs(gc.r - fr) <= 2 && Math.abs(gc.center[0] - (gc.area.x + gc.area.w / 2)) <= 1 && Math.abs(gc.center[1] - (gc.area.y + gc.area.h / 2)) <= 1, { r: gc.r, fr, center: gc.center, area: gc.area });
       await check(vp.name + ' HA-Karte: zwei am selben Ort mit Doppelring, geschlossene gestrichelt', gc.rings >= 1 && gc.dashed === 1, gc);
       await check(vp.name + ' HA-Karte: OSM-Hinweis ' + (process.env.R89_DARK === '1' ? 'dunkel' : 'hell') + ' hinterlegt',
         mc.att && (process.env.R89_DARK === '1' ? /rgba\(28, 24, 21/.test(mc.att.bg) : /rgba\(255, 255, 255/.test(mc.att.bg)), mc.att);
@@ -448,9 +450,10 @@ for (const vp of [{ name: 'Desktop', width: 1440, height: 900 }, { name: 'Handy'
     await tap(page, ROW_SEL);
     await page.waitForTimeout(800);
     const gp = await geom(page, 'punkt');
-    const fr = gp ? Math.min(gp.area.w, gp.area.h - 20) / 2 - 8 : 0, sc = fr / 5;
+    const fr = gp ? Math.min(gp.area.w, gp.area.h) / 2 - 8 : 0, sc = fr / 5;
     await checkA(vp.name + ' Punktkarte, viele Stationen', gp, { dots: gp && gp.center ? crowd.map((x) => [gp.center[0] + x.x * sc, gp.center[1] - x.y * sc]) : [], r: fr }, null);
-    await check(vp.name + ' Punktkarte: ' + (vp.mobile ? '200' : '220') + ' px hoch', gp && Math.abs(gp.area.h - (vp.mobile ? 200 : 220)) < 1, gp && gp.area);
+    await check(vp.name + ' Punktkarte: quadratisch, Mitte = Mitte der Fläche (±1 px)', gp && gp.center && Math.abs(gp.area.w - gp.area.h) <= 1
+      && Math.abs(gp.center[0] - (gp.area.x + gp.area.w / 2)) <= 1 && Math.abs(gp.center[1] - (gp.area.y + gp.area.h / 2)) <= 1, gp && { area: gp.area, center: gp.center });
     if (process.env.R89_BILD) await page.screenshot({ path: `${process.env.CASORA_OUT}/r89_${vp.name.replace(/\W+/g, '_')}_punktkarte_viele.png` });
   }
   if (process.env.R89_BILD) await page.screenshot({ path: `${process.env.CASORA_OUT}/r89_${vp.name.replace(/\W+/g, '_')}_karte.png` });
