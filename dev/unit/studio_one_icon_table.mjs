@@ -27,6 +27,10 @@ for (const n of ['kids-room', 'clock', 'carousel', 'garage', 'mailbox', 'stairs'
   assert.ok(table[n], n + ' is in casora-icons.js');
 }
 
+// clock keeps the dashboard's outline clock with hour marks (assets/icons/clock.svg), not the Studio's filled one
+// (owner, 04.12.2026: "wir bleiben bei A").
+assert.equal(d('clock'), fs.readFileSync(new URL('assets/icons/clock.svg', root), 'utf8'), 'clock is the dashboard clock.svg');
+
 const { I, P } = await loadPanel();
 delete globalThis.CASORA_ICONS;
 
