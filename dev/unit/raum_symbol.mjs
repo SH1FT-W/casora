@@ -4,29 +4,14 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
+import { loadPanel } from './lib/testhaus.mjs';
+
 const src = fs.readFileSync(new URL('../../custom_components/casora/panel/casora-panel.js', import.meta.url), 'utf8');
 const nav = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/04-navigation.js', import.meta.url), 'utf8');
-const one = (re) => { const m = re.exec(src); assert.ok(m, 'nicht gefunden: ' + re); return m[0]; };
-const block = (re) => {
-  const m = re.exec(src);
-  assert.ok(m, 'nicht gefunden: ' + re);
-  return src.slice(m.index, src.indexOf('\n};', m.index) + 3);
-};
-const code = [
-  block(/^const ROOM_GLYPHS = \{/m),
-  block(/^const ROOM_ICON_LABEL = \{/m),
-  one(/^const titleCase = (?:.|\n)*?;$/m),
-  one(/^const isIconPath = .*$/m),
-  one(/^const roomIconSrc = .*$/m),
-  one(/^const ownIconName = .*$/m),
-  one(/^const roomIconLabel = .*$/m),
-  block(/^const autoRoomGlyph = /m),
-  'const ICON_DEFAULT = "Default";',
-  'const ICON_DATA = { default: "data:default", bedroom: "data:bedroom", "kids-room": "data:kids" };',
-  block(/^const iconUrl = /m),
-  'return { isIconPath, roomIconSrc, roomIconLabel, autoRoomGlyph, iconUrl };',
-].join('\n');
-const { isIconPath, roomIconSrc, roomIconLabel, autoRoomGlyph, iconUrl } = new Function(code)();
+const { I } = await loadPanel();
+const { isIconPath, roomIconSrc, roomIconLabel, autoRoomGlyph, iconUrl } = I;
+// The shared table the dashboards load (scripts/casora-icons.js), a few glyphs of it.
+window.CASORA_ICONS = { default: 'data:default', bedroom: 'data:bedroom', 'kids-room': 'data:kids' };
 
 // Bestehende Namen unverändert.
 assert.equal(roomIconSrc('bedroom'), '/casora_assets/icons/bedroom.svg');
@@ -61,7 +46,8 @@ assert.equal(autoRoomGlyph('Raum 101'), 'home');
 
 // Mitgeliefert: Datei, Panel-Daten und Handy-Navigation kennen das Symbol.
 assert.ok(fs.existsSync(new URL('../../custom_components/casora/assets/icons/kids-room.svg', import.meta.url)));
-assert.ok(/^ {2}"kids-room": "data:image\/svg\+xml,[^"#]+",$/m.test(src), 'ICON_DATA kids-room ohne # im data:-URI');
+const icons = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-icons.js', import.meta.url), 'utf8');
+assert.ok(/^ {4}'kids-room': 'data:image\/svg\+xml,[^'#]+',$/m.test(icons), 'casora-icons.js kids-room ohne # im data:-URI');
 assert.ok(/"kids-room": "Kinderzimmer"/.test(src), 'ICON_NAMES_DE');
 assert.ok(/kinderzimmer: SFI \+ 'kids-room\.svg'/.test(nav), '04-navigation ROOM_ICON');
 // Handy-Navigation nimmt jeden Pfad, der mit / beginnt, als Maske.
