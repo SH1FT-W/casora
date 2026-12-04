@@ -196,13 +196,16 @@ for (const t of started) {
 for (const f of files) {
   const src = fs.readFileSync(new URL(f, DIR), 'utf8');
   const lines = src.split('\n');
-  const calls = lines.map((l, i) => (l.match(/\bset(Interval|Timeout)\(/g) || []).length ? i + 1 : 0).filter(Boolean);
-  const total = (src.match(/\bset(Interval|Timeout)\(/g) || []).length;
+  const MARK = /^\s*\/\/ timer-intl: \S/; // a whole comment line, with a reason
+  const TIMER = /\bset(Interval|Timeout)\(/g;
+  const code = (l) => !/^\s*\/\//.test(l); // a commented-out timer is no call site
+  const calls = lines.map((l, i) => (code(l) && (l.match(TIMER) || []).length ? i + 1 : 0)).filter(Boolean);
+  const total = lines.filter(code).reduce((n, l) => n + (l.match(TIMER) || []).length, 0);
   const hasIntl = /\bIntl\b/.test(src) && total > 0;
-  lines.forEach((l, i) => { if (/\/\/ timer-intl:/.test(l)) assert.match(l, /\/\/ timer-intl: \S/, f + ':' + (i + 1) + ': a timer-intl marker needs a reason'); });
-  const marked = calls.filter((n) => /\/\/ timer-intl: \S/.test(lines[n - 2] || '')).length;
+  lines.forEach((l, i) => { if (/^\s*\/\/ timer-intl:/.test(l)) assert.match(l, MARK, f + ':' + (i + 1) + ': a timer-intl marker needs a reason'); });
+  const marked = calls.filter((n) => MARK.test(lines[n - 2] || '')).length;
   if (!hasIntl) { assert.ok(!NOT_DRIVEN[f], f + ' has no Intl or no timer: remove it from NOT_DRIVEN'); continue; }
-  assert.ok(!calls.some((n) => /\/\/ timer-intl: \S/.test(lines[n - 2] || '') && [...drivenSites].some((x) => x.startsWith(f + ':' + n + ':'))), f + ': a marked timer is driven here now: take its marker off');
+  assert.ok(!calls.some((n) => MARK.test(lines[n - 2] || '') && [...drivenSites].some((x) => x.startsWith(f + ':' + n + ':'))), f + ': a marked timer is driven here now: take its marker off');
   const ran = [...drivenSites].filter((x) => x.startsWith(f + ':')).length;
   const listed = (NOT_DRIVEN[f] || []).length;
   assert.equal(ran + listed + marked, total, f + ': ' + total + ' timer call sites, ' + ran + ' driven, ' + listed + ' listed in NOT_DRIVEN, ' + marked + ' marked (a new timer: drive it, list it or mark it with the reason; a driven one: take it off the list or the marker)');
