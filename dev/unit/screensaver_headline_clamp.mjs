@@ -44,4 +44,12 @@ for (const [sel, lines] of [['.cs-sv .cs-sum b', 2], ['.cs-sv .cs-meta h2', 3]])
     assert.ok(Number(v) >= 1.15, sel + ': line height ' + v + ' leaves too little room for descenders (g, p, y) of the last line');
   }
 }
+// Each line is .15em taller than before (the .08em padding is gone, so a block of N lines grows by N x .15em - .08em).
+// A bottom margin of -.15em takes back about one line's worth, so the text below the headline moves by under .1em
+// for one line and a little more for the longest title, instead of by up to .3em.
+{
+  const mb = (sel) => declsOf(sel).filter(([p]) => p === 'margin-bottom').map(([, v]) => v).pop();
+  assert.match(mb('.cs-sv .cs-sum b'), /^calc\([\d.]+cqmin - \.15em\)$/, 'day line headline: its bottom margin gives back .15em');
+  assert.equal(mb('.cs-sv .cs-meta h2'), '-.15em', 'music title: its bottom margin gives back .15em');
+}
 console.log('screensaver_headline_clamp: ok');
