@@ -97,8 +97,9 @@
     if (!isFinite(r) || !isFinite(s) || s <= r || n < r || n > s) return null;
     return (n - r) / (s - r);
   };
-  // Sunrise and sunset of today from sun.sun (next_rising / next_setting are always the coming ones). The state is not
-  // read: HA flips it and the attributes at different moments, but the attributes agree with each other.
+  // The sun's day around now from sun.sun: today's rise and set by day, the coming night's ends by night (next_rising /
+  // next_setting are always the coming ones). The state is not read: HA flips it and the attributes at different moments,
+  // but the attributes agree with each other.
   S.sunTimes = function (hass, now) {
     var st = hass && hass.states && hass.states['sun.sun'];
     if (!st) return null;
