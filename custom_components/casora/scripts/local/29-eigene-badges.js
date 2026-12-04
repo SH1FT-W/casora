@@ -191,14 +191,14 @@
       var runs = String(b.tap || '') === 'run' && entity && entity.entity_id && window.casoraRunService
         && !!window.casoraRunService(String(entity.entity_id)) && st !== 'unavailable';
       if (runs) {
-        if (!out.title) out.title = (entity.attributes && entity.attributes.friendly_name) || entity.entity_id;
+        if (!out.title) out.title = (entity.attributes && (window.casoraEntityName ? window.casoraEntityName.of(hass, entity.entity_id, entity.attributes.friendly_name) : entity.attributes.friendly_name)) || entity.entity_id;
         var going = /^script\./.test(String(entity.entity_id)) && st === 'on';
         out.sub = going ? 'Läuft' : 'Bereit';
         out.active = /^script\./.test(String(entity.entity_id)) ? going : true;
         return out;
       }
       if (!entity || !entity.entity_id || DEAD.indexOf(st) !== -1) { out.hide = true; return out; }
-      if (!out.title) out.title = (entity.attributes && entity.attributes.friendly_name) || entity.entity_id;
+      if (!out.title) out.title = (entity.attributes && (window.casoraEntityName ? window.casoraEntityName.of(hass, entity.entity_id, entity.attributes.friendly_name) : entity.attributes.friendly_name)) || entity.entity_id;
       out.sub = stateText(entity, hass);
       out.active = isFinite(parseFloat(st)) ? true : OFF.indexOf(st) === -1;
       return out;
@@ -218,7 +218,7 @@
     },
     popupTitle: function (b, entity) {
       var n = String((b && b.name) || '').trim();
-      return n || (entity && entity.attributes && entity.attributes.friendly_name) || (entity && entity.entity_id) || 'Badge';
+      return n || (entity && entity.attributes && (window.casoraEntityName ? window.casoraEntityName.of(null, entity.entity_id, entity.attributes.friendly_name) : entity.attributes.friendly_name)) || (entity && entity.entity_id) || 'Badge';
     },
     // tap_action of one badge: own_popup = the template's popup action (null: nothing of its own); popup = HA more-info (Casora routes it to the device's page, casora-core.js),
     // navigate = the room's page (phone: its filter), else nothing.

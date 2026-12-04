@@ -591,7 +591,7 @@
         var sic = (st.attributes && st.attributes.icon) || 'mdi:palette-outline';
         if (window.casoraFilledIcon) sic = window.casoraFilledIcon(sic);
         var SCx = window._casoraSC;
-        list.push({ id: id, icon: sic, label: (st.attributes && st.attributes.friendly_name) || id,
+        list.push({ id: id, icon: sic, label: (st.attributes && (window.casoraEntityName ? window.casoraEntityName.of(h, id, st.attributes.friendly_name) : st.attributes.friendly_name)) || id,
           color: window.casoraSceneColor ? window.casoraSceneColor(id) : null,
           /* Aktive Szene wie der offene Raum hinterlegt (1.2) – dieselbe Regel wie die Szenen-Badge („Keine aktiv“). */
           on: !!(SCx && SCx.isActive && SCx.isActive(id, h.states)),

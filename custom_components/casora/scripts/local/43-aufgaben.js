@@ -17,7 +17,7 @@
   var Sh = function () { return window._casoraShopping; };
   var hassNow = function () { var ha = document.querySelector('home-assistant'); return (ha && ha.hass) || null; };
   var has = function (st, bit) { return !!(Number(((st || {}).attributes || {}).supported_features) & bit); };
-  T.nameOf = function (states, id) { var s = states && states[id]; return (s && s.attributes && s.attributes.friendly_name) || id; };
+  T.nameOf = function (states, id) { var s = states && states[id]; return (s && s.attributes && (window.casoraEntityName ? window.casoraEntityName.of(null, id, s.attributes.friendly_name) : s.attributes.friendly_name)) || id; };
   T.ids = function (states, vars) {
     var S = states || {}, own = vars && vars.lists;
     var ok = function (id) { return !!S[id] && S[id].state !== 'unavailable' && S[id].state !== 'unknown'; };

@@ -79,7 +79,7 @@
       // A meter disabled in HA stays in the settings but counts nothing any more.
       if (R[id] && R[id].disabled_by) return;
       seen[id] = true;
-      var fr = String(((S[id] || {}).attributes || {}).friendly_name || '').trim();
+      var fr = String((window.casoraEntityName ? window.casoraEntityName.of(null, id, ((S[id] || {}).attributes || {}).friendly_name) : ((S[id] || {}).attributes || {}).friendly_name) || '').trim();
       var name = cons[id] || String(d.name || '').trim() || (fr ? fr.replace(NAME_TAIL, '').trim() || fr : '')
         || id.replace(/^[^.:]*[.:]/, '').replace(/_/g, ' ');
       out.push({ id: id, name: name, parent: typeof d.included_in_stat === 'string' && d.included_in_stat ? d.included_in_stat : null });

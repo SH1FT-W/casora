@@ -48,7 +48,7 @@
   var catOf = function (h, id) { return String(id).indexOf('device_tracker.') === 0 ? null : (reg(h, id).entity_category || null); };
   var devName = function (d) { return d ? (d.name_by_user || d.name || '') : ''; };
   Z.nameOf = function (h, id) {
-    var st = h.states[id], fn = (st && st.attributes && st.attributes.friendly_name) || id;
+    var st = h.states[id], fn = (st && st.attributes && (window.casoraEntityName ? window.casoraEntityName.of(h, id, st.attributes.friendly_name) : st.attributes.friendly_name)) || id;
     return String(fn);
   };
   // Kurzname in der Geräteliste („Wohnzimmer Temperatur“ → „Temperatur“ beim Gerät „Wohnzimmer“).

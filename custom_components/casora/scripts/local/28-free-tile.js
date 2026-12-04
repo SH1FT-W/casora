@@ -177,7 +177,7 @@
     return a.icon || 'mdi:circle-small';
   };
   var nameOf = function (st, id) {
-    return String((st && st.attributes && st.attributes.friendly_name) || id || '');
+    return String((st && st.attributes && (window.casoraEntityName ? window.casoraEntityName.of(null, id, st.attributes.friendly_name) : st.attributes.friendly_name)) || id || '');
   };
 
   // Popup header: circle in the domain tone, sand when off (DP-15).

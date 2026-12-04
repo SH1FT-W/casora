@@ -302,7 +302,7 @@
     ring.hidden = false;
     ring.style.setProperty('--ring', color(level(V.id, s)));
     ring.toggleAttribute('off', dead(s));
-    var ttl = sr.querySelector('.header-title'), nm = (e.attributes && e.attributes.friendly_name) || V.id;
+    var ttl = sr.querySelector('.header-title'), nm = (e.attributes && (window.casoraEntityName ? window.casoraEntityName.of(null, V.id, e.attributes.friendly_name) : e.attributes.friendly_name)) || V.id;
     if (ttl && ttl.textContent !== nm) ttl.textContent = nm;
   };
   var render = function (keepScroll) {
@@ -425,7 +425,7 @@
     if (!V) return;
     var id = V.id, h = hass();
     if (!h) return;
-    var e = states()[id] || {}, nm = (e.attributes && e.attributes.friendly_name) || id;
+    var e = states()[id] || {}, nm = (e.attributes && (window.casoraEntityName ? window.casoraEntityName.of(h, id, e.attributes.friendly_name) : e.attributes.friendly_name)) || id;
     var go = function () { h.callService('lock', svc, { entity_id: id }); };
     if (svc === 'open') {
       // Tür öffnen fragt immer (wie bisher im Schloss-Popup).

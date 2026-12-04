@@ -92,7 +92,7 @@
     var prev = P.current;
     var st = h.states[id];
     P.open({
-      title: 'Farbe', eyebrow: (st.attributes && st.attributes.friendly_name) || id,
+      title: 'Farbe', eyebrow: (st.attributes && (window.casoraEntityName ? window.casoraEntityName.of(h, id, st.attributes.friendly_name) : st.attributes.friendly_name)) || id,
       content: { type: 'vertical-stack', cards: [
         { type: 'custom:casora-color-wheel', entity: id, targets: ids },
         card(id, '[[[ return window._casoraColorWheel ? window._casoraColorWheel.bright(entity) : ""; ]]]', '0 26px 22px 26px'),

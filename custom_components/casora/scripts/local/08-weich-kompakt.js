@@ -304,7 +304,7 @@
   };
   var nameOf = function (states, id) {
     var e = states[id]; if (!e) return id;
-    return String(e.attributes.title || e.attributes.friendly_name || id).replace(/\s+(Update|Firmware|Software-Aktualisierung)$/i, '').trim() || id;
+    return String(e.attributes.title || (window.casoraEntityName ? window.casoraEntityName.of(null, id, e.attributes.friendly_name) : e.attributes.friendly_name) || id).replace(/\s+(Update|Firmware|Software-Aktualisierung)$/i, '').trim() || id;
   };
   // Symbol rechts startet das Update (mit Rückfrage „Starten“), ein Tipp auf die Zeile öffnet die Details.
   // Nur wenn die Integration installieren kann (UpdateEntityFeature.INSTALL) und gerade nichts läuft.
@@ -434,7 +434,7 @@
         // Dial: one segment per pending update (red with an AI warning, orange otherwise), all green when up to date.
         segs: n7 ? pend.map(function (id) {
           var a = states[id].attributes || {};
-          return { ok: false, tone: window._casoraUpdAiBlocked && window._casoraUpdAiBlocked(id, states) ? 'bad' : 'warn', label: a.title || a.friendly_name || id };
+          return { ok: false, tone: window._casoraUpdAiBlocked && window._casoraUpdAiBlocked(id, states) ? 'bad' : 'warn', label: a.title || (window.casoraEntityName ? window.casoraEntityName.of(null, id, a.friendly_name) : a.friendly_name) || id };
         }) : null,
       });
     }

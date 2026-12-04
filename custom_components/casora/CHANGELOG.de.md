@@ -7,7 +7,7 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 ## Unreleased
 
 ### Behoben
-- **Raumnamen im Heizungs-Popup:** Seit Home Assistant 2026.11 steht vor einem selbst benannten Thermostat der Gerätename, die Raumliste einer Heizungsgruppe zeigte deshalb „Flur Fußbodenheizung Flur“. Die Zeilen zeigen wieder den kurzen Namen („Flur“).
+- **Doppelte Gerätenamen:** Seit Home Assistant 2026.11 steht vor einer selbst benannten Entität der Gerätename, ein Thermostat „Fußbodenheizung Flur“ am Gerät „Flur“ hieß deshalb „Flur Fußbodenheizung Flur“. Kacheln, Badges, Popup-Titel und -Zeilen, die Suche, Rückfragen und Benachrichtigungen zeigen wieder den eigenen Namen, wenn er den Gerätenamen schon enthält; die Raumliste einer Heizungsgruppe zeigt den kurzen Namen („Flur“). Ein Name ohne den Gerätenamen bleibt, wie Home Assistant ihn liefert („Flur Thermostat“).
 
 ## 26.12.1 – 04.12.2026
 

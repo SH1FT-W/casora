@@ -350,7 +350,7 @@
     var ex = (Array.isArray(extra) ? extra : []).filter(function (id) { return typeof id === 'string'; });
     var exH = ex.filter(function (id) { return dcOf(id) === 'humidity'; }), exT = ex.filter(function (id) { return exH.indexOf(id) < 0; });
     var ts = uniq([o.t_id].concat(exT, own.t)).slice(0, 4), h = uniq([o.rh_id].concat(exH, own.rh))[0];
-    var fn = function (id) { return String((S[id].attributes || {}).friendly_name || id).trim(); };
+    var fn = function (id) { return String((window.casoraEntityName ? window.casoraEntityName.of(hass, id, (S[id].attributes || {}).friendly_name) : (S[id].attributes || {}).friendly_name) || id).trim(); };
     if (ts.length > 1) return ts.map(function (id, i) { return { entity: id, name: fn(id), color: OUT_TONES[i], unit: unitOf(hass, id), guides: null }; });
     var ser = [];
     if (ts[0]) ser.push({ entity: ts[0], name: 'Temperatur', color: OUT_TONES[0], unit: unitOf(hass, ts[0]), guides: null });
@@ -1286,7 +1286,7 @@ window._hpMultiTap = function (ev, kind) {
       if (ent && watch.indexOf(ent) < 0 && states[ent]) watch.push(ent);
       var icon = variables[p + 'icon'] ? String(variables[p + 'icon']) : 'mdi:gesture-tap-button';
       if (icon.indexOf(':') < 0) icon = 'mdi:' + icon;
-      var row = { icon: icon, iconTone: 'accent', label: lbl || (ent && states[ent] && states[ent].attributes.friendly_name) || svc || ent };
+      var row = { icon: icon, iconTone: 'accent', label: lbl || (ent && states[ent] && (window.casoraEntityName ? window.casoraEntityName.of(null, ent, states[ent].attributes.friendly_name) : states[ent].attributes.friendly_name)) || svc || ent };
       // Service and toggle buttons are action rows (no arrow), an entity opens its page (›).
       if (a === 'call-service' && svc && svc.indexOf('.') > 0) {
         row.svc = { domain: svc.split('.')[0], service: svc.split('.')[1], data: variables[p + 'service_data'] || {} }; row.noChev = true;

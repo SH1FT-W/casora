@@ -1,4 +1,4 @@
-// @deckt: custom_components/casora/scripts/local/03-popups.js#F.info
+// @deckt: custom_components/casora/scripts/local/03-popups.js#F.info,custom_components/casora/scripts/casora-core.js#casoraEntityName
 // Since HA 2026.11 a user-given entity name carries the device's name in front of it in friendly_name
 // ("Flur" + "Fußbodenheizung Flur" → "Flur Fußbodenheizung Flur"). The heating popup's room rows showed that whole
 // text; they show the entity's own part again, without the leading kind word ("Flur").
@@ -10,6 +10,11 @@ const a = src.indexOf('(function () {\n  if (window._casoraFbh) return;');
 const b = src.indexOf('\n})();', a);
 const w = { addEventListener() {}, _casoraUI: { row: {}, tokens: {} } };
 const doc = { querySelector: () => ({ hass: { config: { unit_system: { temperature: '°C' } } } }) };
+// The shared name helper (casora-core.js): F.info takes the entity's own name from it.
+const core = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');
+const ca = core.indexOf('// casora-entity-name:begin'), cb = core.indexOf('// casora-entity-name:end');
+assert.ok(ca > 0 && cb > ca, 'helper block exists');
+new Function('window', 'document', core.slice(ca, cb))(w, doc);
 new Function('window', 'document', src.slice(a, b + 6))(w, doc);
 const F = w._casoraFbh;
 const st = (n) => ({ state: 'heat', attributes: { friendly_name: n } });

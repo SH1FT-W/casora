@@ -174,7 +174,7 @@
       if (typeof id !== 'string' || !id || seen.has(id)) return;
       seen.add(id);
       const st = S[id], a = (st && st.attributes) || {};
-      out.push({ entity: id, label: names[id] || a.friendly_name || id,
+      out.push({ entity: id, label: names[id] || (window.casoraEntityName ? window.casoraEntityName.of(null, id, a.friendly_name) : a.friendly_name) || id,
         icon: a.icon || TECH_ICON[id.split('.')[0]] || 'mdi:power-plug', alarm: !!alarm[id], confirm: !!confirm[id] });
     });
     return out;

@@ -254,7 +254,7 @@
   function device(rec, states) {
     if (rec.kind === 'player') {
       var s = states[rec.entity];
-      return String((s && s.attributes && s.attributes.friendly_name) || rec.source || '').trim();
+      return String((s && s.attributes && (window.casoraEntityName ? window.casoraEntityName.of(null, rec.entity, s.attributes.friendly_name) : s.attributes.friendly_name)) || rec.source || '').trim();
     }
     return String(rec.source || '').trim();
   }

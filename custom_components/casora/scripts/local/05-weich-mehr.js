@@ -505,7 +505,7 @@
           var id = a[0], dom = String(id).split('.')[0];
           if (!states[id]) return;
           var nm = a[1] || (a[2] && hass && hass.entities && hass.entities[a[2]] && hass.entities[a[2]].name)
-            || (states[id].attributes || {}).friendly_name || id;
+            || (window.casoraEntityName ? window.casoraEntityName.of(hass, id, (states[id].attributes || {}).friendly_name) : (states[id].attributes || {}).friendly_name) || id;
           grows.push({ entity: a[2] || id, icon: 'access_point', iconTone: 'accent', label: nm, action: 'Neu starten', confirm: true,
             svc: dom === 'button' ? { domain: 'button', service: 'press', target: { entity_id: id } }
                                   : { domain: 'homeassistant', service: 'turn_on', target: { entity_id: id } } });
@@ -1654,7 +1654,7 @@
       var home = homeW();
       var anm = function (id) {
         var a = (states[id] && states[id].attributes) || {};
-        var t = String(a.friendly_name || (hass && hass.entities && hass.entities[id] && hass.entities[id].name) || id);
+        var t = String((window.casoraEntityName ? window.casoraEntityName.of(hass, id, a.friendly_name) : a.friendly_name) || (hass && hass.entities && hass.entities[id] && hass.entities[id].name) || id);
         return window.casoraCleanName ? window.casoraCleanName(t) : (t.replace(/\s*((aktuelle|momentane)\s+leistung|current\s+(power|consumption)|power|leistung)$/i, '').trim() || t);
       };
       var arows2 = E.consOrder(A.top.map(function (x) { return { id: x.id, w: x.w, skip: x.w == null ? 'off' : '' }; })).map(function (x) {
@@ -1672,7 +1672,7 @@
       var R = window._casoraPowerSum(C.sum, states);
       var nm = function (id) {
         var a = (states[id] && states[id].attributes) || {};
-        var t = String(a.friendly_name || (hass && hass.entities && hass.entities[id] && hass.entities[id].name) || id);
+        var t = String((window.casoraEntityName ? window.casoraEntityName.of(hass, id, a.friendly_name) : a.friendly_name) || (hass && hass.entities && hass.entities[id] && hass.entities[id].name) || id);
         return t.replace(/\s*(power|leistung)$/i, '').trim() || t;
       };
       var WHY = { off: 'Nicht erreichbar', nopower: 'Keine Leistung', parent: 'Steckt hinter' };

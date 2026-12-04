@@ -377,7 +377,7 @@
     var a = best.st.attributes;
     var dur = Number(a.media_duration), pos = Number(a.media_position), at = Date.parse(a.media_position_updated_at || '');
     if (isFinite(pos) && !isNaN(at)) pos = Math.min(isFinite(dur) ? dur : pos + 1e9, pos + (Date.now() - at) / 1000);
-    return { title: String(a.media_title), artist: String(a.media_artist || a.media_album_name || a.app_name || ''), where: String(a.friendly_name || ''),
+    return { title: String(a.media_title), artist: String(a.media_artist || a.media_album_name || a.app_name || ''), where: String((window.casoraEntityName ? window.casoraEntityName.of(null, best.st.entity_id, a.friendly_name) : a.friendly_name) || ''),
       cover: a.entity_picture_local || a.entity_picture || '', dur: isFinite(dur) && dur > 0 ? dur : null, pos: isFinite(pos) && pos >= 0 ? pos : null };
   };
   // The house's power right now from Home Assistant's energy settings (00-finder.js): watts, signed as HA keeps them
@@ -437,7 +437,7 @@
     if (!(CD && CD.notSurveillance && CD.notSurveillance(hass, id, true))) return '';
     return CD.isPrinter && CD.isPrinter(hass, id) && !CD.notSurveillance(hass, id, false) ? 'printer' : 'map';
   };
-  var camName = function (hass, id) { return String((((hass && hass.states) || {})[id].attributes || {}).friendly_name || id.slice(7)); };
+  var camName = function (hass, id) { return String((window.casoraEntityName ? window.casoraEntityName.of(hass, id, (((hass && hass.states) || {})[id].attributes || {}).friendly_name) : (((hass && hass.states) || {})[id].attributes || {}).friendly_name) || id.slice(7)); };
   // Every camera the Studio offers (not a diagnostic one): [{ id, name, auto, why }], auto = „Automatic“ takes it.
   S.cameraChoices = function (hass) {
     var S0 = (hass && hass.states) || {}, R = (hass && hass.entities) || {};
@@ -1598,7 +1598,7 @@
     var cn = document.createElement('div');
     cn.className = 'cs-sv-cn';
     cn.setAttribute('data-no-i18n', '');
-    cn.textContent = String((st.attributes || {}).friendly_name || id);
+    cn.textContent = String((window.casoraEntityName ? window.casoraEntityName.of(null, id, (st.attributes || {}).friendly_name) : (st.attributes || {}).friendly_name) || id);
     box.appendChild(cn);
     box._close = function () { clearInterval(timer); box.remove(); if (layer && layer._close === box._close) layer._close = null; };
     box.addEventListener('click', function () { haptic('light'); box._close(); });

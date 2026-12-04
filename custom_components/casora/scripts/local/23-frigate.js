@@ -1873,7 +1873,7 @@
   var camName = function (hass, cam) {
     if (tileNames[cam]) return tileNames[cam];
     var st = hass && hass.states && hass.states[cam];
-    return String((st && st.attributes && st.attributes.friendly_name) || (info[cam] && info[cam].name) || cam || '');
+    return String((st && st.attributes && (window.casoraEntityName ? window.casoraEntityName.of(hass, cam, st.attributes.friendly_name) : st.attributes.friendly_name)) || (info[cam] && info[cam].name) || cam || '');
   };
   F.camName = camName;
   // Zurück zum Kamera-Popup, wenn etwas aus dem Halten-Menü geöffnet wurde: die Kachel antippen (gleiches Popup).

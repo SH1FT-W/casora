@@ -115,7 +115,7 @@
       var kind = B.kind(s, timeout, states);
       var line = s ? mediaLine(s.attributes) : '';
       return {
-        id: id, i: i, kind: kind, word: B.word(s), name: nameOf(id, s), icon: iconOf(id, s),
+        id: id, i: i, kind: kind, word: B.word(s), name: (window.casoraEntityName ? window.casoraEntityName.of(null, id, nameOf(id, s)) : nameOf(id, s)), icon: iconOf(id, s),
         room: roomOf(id, hass), line: kind === 'rest' ? '' : line,
         playing: !!s && low(s.state) === 'playing',
         // Play/pause only for real playback: a TV that is "on" (webOS: live channel as media_title) gets "An" instead.

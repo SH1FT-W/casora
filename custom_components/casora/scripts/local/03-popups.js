@@ -289,7 +289,7 @@
       var it = byId[id];
       if (it && String(it.to) !== String(a.latest_version)) it = null;
       var key = !it ? 'none' : it.status === 'running' ? 'running' : it.status === 'error' ? 'error' : (LV[it.level] ? it.level : 'unknown');
-      return { id: id, it: it, key: key, name: h.nameOf ? h.nameOf(id) : (a.friendly_name || id) };
+      return { id: id, it: it, key: key, name: h.nameOf ? h.nameOf(id) : ((window.casoraEntityName ? window.casoraEntityName.of(null, id, a.friendly_name) : a.friendly_name) || id) };
     }).sort(function (x, y) { return (RANK[x.key] - RANK[y.key]) || x.name.localeCompare(y.name); });
 
     window._casoraUpdAiSweep();
@@ -511,9 +511,9 @@
     var fn = (states[id] && states[id].attributes.friendly_name) || id;
     // HA 2026.11+: a user-given entity name carries the device's name in front („Flur Fußbodenheizung Flur“). When the
     // friendly name is exactly „<device> <own name>“, the row takes the own name (docs/ha-annahmen.md, FriendlyName).
-    var own = String((reg[id] && reg[id].name) || '').trim(), dv = dev && hass.devices && hass.devices[dev];
-    var dn = String((dv && (dv.name_by_user || dv.name)) || '').trim();
-    if (own && dn && String(fn).trim().toLowerCase() === (dn + ' ' + own).toLowerCase()) fn = own;
+    // Any such name, not only a doubled one as casoraEntityName shows it: the row names the room, the kind word goes below.
+    var own = window.casoraEntityName ? window.casoraEntityName.own(hass, id, fn) : '';
+    if (own) fn = own;
     o.name = String(fn).replace(/^(Fu(ß|ss)bodenheizung|Room Climate)\s*/i, '').trim() || fn;
     return o;
   };
@@ -3860,7 +3860,7 @@
   };
   var nameOf = function (states, id) {
     var e = states[id]; if (!e) return id.replace(/^update\./, '');
-    return String(e.attributes.title || e.attributes.friendly_name || id).replace(/\s+(Update|Firmware|Software-Aktualisierung)$/i, '').trim() || id;
+    return String(e.attributes.title || (window.casoraEntityName ? window.casoraEntityName.of(null, id, e.attributes.friendly_name) : e.attributes.friendly_name) || id).replace(/\s+(Update|Firmware|Software-Aktualisierung)$/i, '').trim() || id;
   };
   var deep = function (root, sel, out) {
     out = out || [];
@@ -4099,7 +4099,7 @@
       if (sum && sum.length > 90) sum = sum.slice(0, 88).replace(/\s+\S*$/, '') + ' …';
       return {
         entity: id, iconTone: 'rgba(0,0,0,0)', image: h.logoOf ? h.logoOf(id) : null, logo: true,
-        label: String(a.title || a.friendly_name || id).replace(/\s+Update$/i, ''),
+        label: String(a.title || (window.casoraEntityName ? window.casoraEntityName.of(null, id, a.friendly_name) : a.friendly_name) || id).replace(/\s+Update$/i, ''),
         sub: [ver, sum].filter(Boolean),
         action: a.in_progress ? 'Wird aktualisiert' : 'Aktualisieren', actionTone: 'accent', actionBusy: !!a.in_progress,
         /* 1.0.5: am Handy runder Download-Knopf statt Text (casora-core .hui-actx). */
@@ -4133,7 +4133,7 @@
     return X.restartIds(states).map(function (id) {
       var a = states[id].attributes || {};
       return { entity: id, iconTone: 'rgba(0,0,0,0)', image: h && h.logoOf ? h.logoOf(id) : null, logo: true,
-        label: String(a.title || a.friendly_name || id).replace(/\s+Update$/i, ''),
+        label: String(a.title || (window.casoraEntityName ? window.casoraEntityName.of(null, id, a.friendly_name) : a.friendly_name) || id).replace(/\s+Update$/i, ''),
         sub: a.installed_version || null, value: 'Neustart erforderlich', valueTone: 'warn', valueIcon: 'mdi:restart',
         svc: { domain: 'homeassistant', service: 'restart' }, confirm: 'Neustart' };
     });
@@ -4567,7 +4567,7 @@
   S.short = function (n, r) { return short(n, r); };
   var nameOf = function (id, states) {
     var st = states[id];
-    return (st && st.attributes && st.attributes.friendly_name) || id.split('.').pop().replace(/_/g, ' ');
+    return (st && st.attributes && (window.casoraEntityName ? window.casoraEntityName.of(null, id, st.attributes.friendly_name) : st.attributes.friendly_name)) || id.split('.').pop().replace(/_/g, ' ');
   };
 
   /* Bereich eines Raums: Registry der Gruppe, sonst einer Leuchte, sonst ein

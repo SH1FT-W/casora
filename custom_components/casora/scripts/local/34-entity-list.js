@@ -57,7 +57,7 @@
 
   // Display name: a leading number used to sort a group or label ("1 - Januar", "03. März") is dropped.
   L.nameOf = function (st, id) {
-    var n = String((st && st.attributes && st.attributes.friendly_name) || id || '').trim();
+    var n = String((st && st.attributes && (window.casoraEntityName ? window.casoraEntityName.of(null, id, st.attributes.friendly_name) : st.attributes.friendly_name)) || id || '').trim();
     var m = /^\d{1,3}\s*[-–.:)]\s*(\S.*)$/.exec(n);
     n = m ? m[1] : n;
     // No device codes in names (§13, review 2 DD-31).

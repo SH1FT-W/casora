@@ -21,7 +21,7 @@
   var reg = function (hass, id) { return (hass && hass.entities && hass.entities[id]) || {}; };
   var nameOf = function (hass, id) {
     var s = hass && hass.states && hass.states[id];
-    var n = (s && s.attributes && s.attributes.friendly_name) || String(id).split('.').pop().replace(/_/g, ' ');
+    var n = (s && s.attributes && (window.casoraEntityName ? window.casoraEntityName.of(hass, id, s.attributes.friendly_name) : s.attributes.friendly_name)) || String(id).split('.').pop().replace(/_/g, ' ');
     return window.casoraCleanName ? (window.casoraCleanName(n) || n) : n;
   };
   var areaOf = function (hass, id) {

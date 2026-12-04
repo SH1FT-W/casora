@@ -16,7 +16,7 @@
   };
   var nameOf = function (id, states, room) {
     var st = states[id];
-    var n = String((st && st.attributes && st.attributes.friendly_name) || id.replace(/^scene\./, '').replace(/_/g, ' '));
+    var n = String((st && st.attributes && (window.casoraEntityName ? window.casoraEntityName.of(null, id, st.attributes.friendly_name) : st.attributes.friendly_name)) || id.replace(/^scene\./, '').replace(/_/g, ' '));
     if (room) {
       var r = n.replace(new RegExp('^\\s*' + String(room).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[·:\\-–]?\\s*', 'i'), '').trim();
       if (r) n = r;

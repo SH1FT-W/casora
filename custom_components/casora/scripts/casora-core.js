@@ -94,6 +94,52 @@
   };
 })();
 
+// casora-entity-name:begin – the name of an entity as Casora shows it (display only, never for matching).
+// Since HA 2026.11 a name the user gave an entity carries the device's name in front of it in friendly_name
+// (docs/ha-annahmen.md, FriendlyName): device „Flur“ + „Fußbodenheizung Flur“ → „Flur Fußbodenheizung Flur“.
+//   casoraEntityName(hass, id, states)   friendly name, or the entity's own name when the friendly name is exactly
+//                                        „<device> <own name>“ and the own name already holds the device's name as
+//                                        whole word(s) (the doubled case). „Flur Thermostat“ stays: the device says
+//                                        where it is. Without a friendly name the id; without the registry unchanged.
+//   casoraEntityName.of(hass, id, fn)    the same for a friendly name the caller already read ('' stays '').
+//   casoraEntityName.own(hass, id, fn)   the own name when fn is exactly „<device> <own name>“, else '' (for callers
+//                                        that cut more, e.g. the heating popup's room rows).
+// hass may be missing: the home-assistant element's hass is taken then.
+(function () {
+  var flat = function (s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); };
+  var words = function (s) { return ' ' + flat(String(s).toLowerCase().replace(/[\-_\/.,;:()|+&]+/g, ' ')) + ' '; };
+  var live = function () {
+    try { var el = document.querySelector('home-assistant'); return (el && el.hass) || null; } catch (_) { return null; }
+  };
+  // { own, dev } when fn is exactly „<device> <own name>“ (case and spacing aside), else null.
+  var parts = function (hass, id, fn) {
+    fn = flat(fn);
+    if (!fn || !id) return null;
+    hass = hass || live();
+    var e = hass && hass.entities && hass.entities[id];
+    var own = flat(e && e.name);
+    if (!own || !e.device_id) return null;
+    var d = hass.devices && hass.devices[e.device_id];
+    var dev = flat(d && (d.name_by_user || d.name));
+    if (!dev || fn.toLowerCase() !== (dev + ' ' + own).toLowerCase()) return null;
+    return { own: own, dev: dev };
+  };
+  var of = function (hass, id, fn) {
+    var p = parts(hass, id, fn);
+    if (p && words(p.own).indexOf(words(p.dev)) > -1) return p.own;
+    return fn == null ? '' : String(fn);
+  };
+  var name = function (hass, id, states) {
+    var S = states || (hass && hass.states) || ((hass = hass || live()) && hass.states) || {};
+    var st = S[id];
+    return of(hass, id, st && st.attributes && st.attributes.friendly_name) || String(id == null ? '' : id);
+  };
+  name.of = of;
+  name.own = function (hass, id, fn) { var p = parts(hass, id, fn); return p ? p.own : ''; };
+  window.casoraEntityName = name;
+})();
+// casora-entity-name:end
+
 // button-card renders a plain name or label (text from the card config, the entity's friendly_name as fallback)
 // and its default state text as HTML. For Casora's cards these are text: escape them – only characters that are
 // not escaped yet, so a value Casora code already escaped stays as it is. Names, labels and states from a
@@ -817,7 +863,7 @@ window.casoraHaptic = window.casoraHaptic || function (kind) {
     var names = confirmNames();
     var own = cfg.name && typeof cfg.name === 'string' && cfg.name.indexOf('[[[') < 0 && cfg.name;
     var name = (cfg.__byId ? (typeof names[id] === 'string' && names[id]) || own : own || (typeof names[id] === 'string' && names[id]))
-      || (st && st.attributes && st.attributes.friendly_name) || id;
+      || (st && st.attributes && (window.casoraEntityName ? window.casoraEntityName.of(null, id, st.attributes.friendly_name) : st.attributes.friendly_name)) || id;
     var svc = String(act.perform_action || act.service || '');
     var s = st ? String(st.state) : '';
     // Position (Regler, „25 %“ … im Cover-Popup): kleiner als jetzt = schließen, sonst öffnen.
@@ -952,7 +998,7 @@ window.casoraHaptic = window.casoraHaptic || function (kind) {
     var states = (h && h.hass && h.hass.states) || {};
     var names = confirmNames();
     var key = ids.slice().sort().join(',');
-    var fn = function (x) { var st = states[x]; return (st && st.attributes && st.attributes.friendly_name) || x; };
+    var fn = function (x) { var st = states[x], n = st && st.attributes && st.attributes.friendly_name; return (n && (window.casoraEntityName ? window.casoraEntityName.of(h && h.hass, x, n) : n)) || x; };
     var list = ids.slice(0, 3).map(fn).join(', ') + (ids.length > 3 ? ' +' + (ids.length - 3) : '');
     return { name: w.name, verb: w.verb, title: (typeof names[key] === 'string' && names[key]) || T(ids.length + ' Geräte'),
       text: list + ' – ' + T('Wirklich ' + w.verb.toLowerCase() + '?') };
@@ -1147,11 +1193,11 @@ window.casoraHaptic = window.casoraHaptic || function (kind) {
     var locks = [], gates = 0, doors = 0, windows = 0, doorsT = 0, windowsT = 0;
     // Namen der Öffnungen je Art (bis drei Öffnungen nennt die Rückfrage sie beim Namen, 07.10.2026).
     var nm = { d: [], g: [], w: [], wt: [], dt: [] };
-    var nameOf = function (id) { return String(((S[id] || {}).attributes || {}).friendly_name || id).trim(); };
+    var nameOf = function (id) { return String((window.casoraEntityName ? window.casoraEntityName.of(hass, id, ((S[id] || {}).attributes || {}).friendly_name) : ((S[id] || {}).attributes || {}).friendly_name) || id).trim(); };
     flat.forEach(function (id) {
       var e = S[id] || {}, s = String(e.state || '').toLowerCase(), a = e.attributes || {};
       var dom = id.split('.')[0];
-      if (dom === 'lock') { if (s === 'unlocked' || s === 'unlocking' || s === 'open' || s === 'opening') locks.push(a.friendly_name || id); }
+      if (dom === 'lock') { if (s === 'unlocked' || s === 'unlocking' || s === 'open' || s === 'opening') locks.push(nameOf(id)); }
       else if (dom === 'cover') {
         // A gate within security.closed_up_to counts as closed (issue 138, window.casoraCoverOpen in 34-security-covers.js).
         var gOpen = window.casoraCoverOpen ? window.casoraCoverOpen(e, 'gate') : (s === 'open' || s === 'opening');
@@ -3122,7 +3168,7 @@ window.casoraMenuGlass = {
 
       var eid = variables['action_' + idx + '_entity'];
       var attrs = (states[eid] && states[eid].attributes) || {};
-      var name = String(attrs.friendly_name || eid || '');
+      var name = String((window.casoraEntityName ? window.casoraEntityName.of(null, eid, attrs.friendly_name) : attrs.friendly_name) || eid || '');
       var p = String(prefix || '').trim();
 
       if (p && name.toLowerCase().indexOf(p.toLowerCase() + ' ') === 0) {
@@ -3960,11 +4006,11 @@ window.casoraMenuGlass = {
           kind: 'player',
           entity: eid,
           art: art,
-          title: title || norm(a.friendly_name) || 'Medien',
+          title: title || norm((window.casoraEntityName ? window.casoraEntityName.of(null, eid, a.friendly_name) : a.friendly_name)) || 'Medien',
           // Echter Medientitel (ohne Ersatz durch den Gerätenamen) – Weich gruppiert danach.
           mtitle: title,
           subtitle: artist,
-          source: norm(a.app_name || a.source || a.friendly_name),
+          source: norm(a.app_name || a.source || (window.casoraEntityName ? window.casoraEntityName.of(null, eid, a.friendly_name) : a.friendly_name)),
           started: ms(s.last_changed),
           state: st,
           playing: st === 'playing' || st === 'buffering',
@@ -4012,7 +4058,7 @@ window.casoraMenuGlass = {
           title: title,
           subtitle: norm(a.user),
           // Friendly name ("PS5"), not a.source (verbose "PlayStation Network").
-          source: norm(a.friendly_name) || norm(a.source) || 'PlayStation',
+          source: norm((window.casoraEntityName ? window.casoraEntityName.of(null, eid, a.friendly_name) : a.friendly_name)) || norm(a.source) || 'PlayStation',
           started: ms(s.last_changed),
           state: stateIsTitle ? 'playing' : st,
           playing: stateIsTitle ? true : st === 'playing',
@@ -6190,7 +6236,7 @@ window.casoraMenuGlass = {
           if (SC.prefetch) { try { SC.prefetch(ids, hass.states); } catch (_) {} }
           return ids.map((id) => ({
             id: id,
-            label: (hass.states[id].attributes || {}).friendly_name
+            label: (window.casoraEntityName ? window.casoraEntityName.of(hass, id, (hass.states[id].attributes || {}).friendly_name) : (hass.states[id].attributes || {}).friendly_name)
               || id.replace('scene.', '').replace(/_/g, ' '),
             icon: window.casoraFilledIcon((hass.states[id].attributes || {}).icon || 'mdi:layers'),
             active: SC.isActive ? !!SC.isActive(id, hass.states) : false,
@@ -6242,7 +6288,7 @@ window.casoraMenuGlass = {
         })
         .map((id) => ({
           id: id,
-          label: (states[id].attributes || {}).friendly_name
+          label: (window.casoraEntityName ? window.casoraEntityName.of(null, id, (states[id].attributes || {}).friendly_name) : (states[id].attributes || {}).friendly_name)
             || id.replace('scene.', '').replace(/_/g, ' '),
           icon: (states[id].attributes || {}).icon || 'mdi:layers',
           active: false,
@@ -15835,7 +15881,7 @@ window.casoraMenuGlass = {
         const at = window.casoraDetectionAt(id, value, item.previous, st && st.last_changed, hass);
         item.previous = value;
         if (at !== null) item.at = at;
-        if (item.at && now - item.at <= span && (!listed || item.at > listed.at)) listed = { at: item.at, name: /ding|doorbell|button/.test(id) ? 'Hat geklingelt' : ((st && st.attributes && st.attributes.friendly_name) || id) + ' erkannt' };
+        if (item.at && now - item.at <= span && (!listed || item.at > listed.at)) listed = { at: item.at, name: /ding|doorbell|button/.test(id) ? 'Hat geklingelt' : ((st && st.attributes && (window.casoraEntityName ? window.casoraEntityName.of(hass, id, st.attributes.friendly_name) : st.attributes.friendly_name)) || id) + ' erkannt' };
       });
     });
     if (listed) expiry = Math.min(expiry, listed.at + span + 1);
@@ -16370,7 +16416,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   }
 
   function nameOf(st) {
-    return (st && st.attributes && st.attributes.friendly_name) || (st && st.entity_id) || '';
+    return (st && st.attributes && (window.casoraEntityName ? window.casoraEntityName.of(null, st.entity_id, st.attributes.friendly_name) : st.attributes.friendly_name)) || (st && st.entity_id) || '';
   }
 
   function tidyName(n) {

@@ -256,7 +256,8 @@
     var seen = {}, sceneSeen = {}, lib = (cfg && cfg.button_card_templates) || {};
     var sees = function (id) { return !window.casoraSeesEntity || window.casoraSeesEntity(id, user); };
     var ownName = function (id) { var st = states[id]; return (st && st.attributes && plain(st.attributes.friendly_name)) || ''; };
-    var nameOf = function (id, card) { return plain(card && card.name) || ownName(id) || id; };
+    // Shown without the device's name HA puts in front of a name that already holds it; the full name stays an alias.
+    var nameOf = function (id, card) { return plain(card && card.name) || plain((window.casoraEntityName ? window.casoraEntityName.of(hass, id, ownName(id)) : ownName(id))) || id; };
     // Also found by the entity's own name ("WZ Rollo" for a tile named "Rollo" in its room) and the weather by "Wetter".
     var aliasOf = function (id, name) {
       var out = [ownName(id)];

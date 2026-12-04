@@ -118,7 +118,7 @@
   };
 
   // ── Popup ──────────────────────────────────────────────────────────────────────────────
-  var nameOf = function (id, S) { return String(((S[id] || {}).attributes || {}).friendly_name || id); };
+  var nameOf = function (id, S) { return String((window.casoraEntityName ? window.casoraEntityName.of(null, id, ((S[id] || {}).attributes || {}).friendly_name) : ((S[id] || {}).attributes || {}).friendly_name) || id); };
   // The state word as the detector's tile says it (18-ziele.js: smoke „Rauch“/„Normal“, moisture „Nass“/„Trocken“).
   var WORD = { smoke: ['Rauch', 'Normal'], gas: ['Gas', 'Normal'], co: ['Kohlenmonoxid', 'Normal'], water: ['Nass', 'Trocken'] };
   var ICON = { smoke: 'mdi:smoke-detector-variant', gas: 'mdi:meter-gas', co: 'mdi:molecule-co', water: 'mdi:water' };

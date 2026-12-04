@@ -571,7 +571,7 @@ window._casoraLightScope = function (entity, states, hass, vars) {
     else if (picked.length > 1 && picked.some(function (x) { return isArr(membersOf(x)); })) {
       var mm = function (x) { return (membersOf(x) || []).filter(function (y) { return typeof y === 'string' && S[y]; }); };
       var pr = picked.filter(function (x) { return S[x]; }).map(function (x) {
-        return { name: String((S[x].attributes || {}).friendly_name || x), rid: x, lights: mm(x).length ? mm(x) : [x] };
+        return { name: String((window.casoraEntityName ? window.casoraEntityName.of(null, x, (S[x].attributes || {}).friendly_name) : (S[x].attributes || {}).friendly_name) || x), rid: x, lights: mm(x).length ? mm(x) : [x] };
       });
       var pids = pr.reduce(function (acc, r) { return acc.concat(r.lights.filter(function (y) { return acc.indexOf(y) < 0; })); }, []);
       if (pids.length) { vx.popup_group = pids[0]; vx.lights = pids; vx.house = true; vx.house_rooms = pr; }
@@ -642,7 +642,7 @@ window._casoraLightScope = function (entity, states, hass, vars) {
     var ex = (membersOf(rid) || []).filter(function (x) { return S[x]; });
     return {
       name: (window._casoraRoomOf ? window._casoraRoomOf(rid) : null) || areaName(rid)
-        || (S[rid] && S[rid].attributes && S[rid].attributes.friendly_name) || toTitle(String(rid).split('.').pop()),
+        || (S[rid] && S[rid].attributes && (window.casoraEntityName ? window.casoraEntityName.of(null, rid, S[rid].attributes.friendly_name) : S[rid].attributes.friendly_name)) || toTitle(String(rid).split('.').pop()),
       // Members that do not exist are no nameless „Aus“ row; without any, the room group is the one row.
       lights: ex.length ? ex : (S[rid] ? [rid] : [])
     };
@@ -681,7 +681,7 @@ window._casoraLightScope = function (entity, states, hass, vars) {
         var at = null;
         names.forEach(function (n) { if (!at) at = hr.filter(function (r) { return key(r.name) === key(n); })[0] || null; });
         if (at) at.lights.push(x);
-        else hr.push({ name: names[names.length - 1] || String((S[x].attributes || {}).friendly_name || x), rid: null, lights: [x] });
+        else hr.push({ name: names[names.length - 1] || String((window.casoraEntityName ? window.casoraEntityName.of(null, x, (S[x].attributes || {}).friendly_name) : (S[x].attributes || {}).friendly_name) || x), rid: null, lights: [x] });
       });
     }
     if (hr.length > 1) { rooms = hr; topLevelIds = hr.map(function (r) { return r.rid; }); roomsAuto = true; }
@@ -1105,7 +1105,7 @@ window._casoraColGap = window._casoraColGap || function (keys) {
     var out = rows.slice();
     if (!low.length) { out.splice(idx, 1); return out; }
     low.sort(function (a, b) { return (a.pct == null ? -1 : a.pct) - (b.pct == null ? -1 : b.pct); });
-    var nm = function (st) { return (api && api.nameOf ? api.nameOf(st) : ((st.attributes || {}).friendly_name || st.entity_id)); };
+    var nm = function (st) { return (api && api.nameOf ? api.nameOf(st) : ((window.casoraEntityName ? window.casoraEntityName.of(null, st.entity_id, (st.attributes || {}).friendly_name) : (st.attributes || {}).friendly_name) || st.entity_id)); };
     var r = Object.assign({}, out[idx]);
     // Akku-Stufen (05.10.2026, window.casoraBattery): ≤ 10 % „fast leer“ und rot, sonst „schwach“ und orange.
     var crit = window.casoraBattery ? window.casoraBattery.CRIT : 10;
@@ -1193,7 +1193,7 @@ window._casoraColGap = window._casoraColGap || function (keys) {
       var el = document.createElement('button-card');
       try { el.setConfig(JSON.parse(JSON.stringify(found))); } catch (e) { return done(false); }
       // Popup title as before (the name used to sit in the config): a property of the element, never evaluated.
-      if (!hint && built) hint = String((h.states[entityId].attributes || {}).friendly_name || entityId);
+      if (!hint && built) hint = String((window.casoraEntityName ? window.casoraEntityName.of(h, entityId, (h.states[entityId].attributes || {}).friendly_name) : (h.states[entityId].attributes || {}).friendly_name) || entityId);
       if (hint) el._casoraTitleHint = hint;
       el.hass = h;
       el.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;';
@@ -1235,7 +1235,7 @@ window._casoraColGap = window._casoraColGap || function (keys) {
     openViaCard(id, function (ok) {
       if (!ok && window.casoraPopup) window.casoraPopup.moreInfo(id);
     }, { type: 'custom:button-card', template: 'casora_light', entity: id, variables: { icon: 'light' },
-         _title: String((st.attributes && st.attributes.friendly_name) || id) });
+         _title: String((st.attributes && (window.casoraEntityName ? window.casoraEntityName.of(null, id, st.attributes.friendly_name) : st.attributes.friendly_name)) || id) });
   }, true);
 
   // ── Popup-Verlaufsdiagramme (Pflanzen, Luftreiniger, Batterien …) ─────────

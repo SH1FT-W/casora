@@ -635,7 +635,7 @@
         for (var i = 1; i <= 6 && out.length < 3; i++) {
           var p = 'action_' + i + '_', a = V[p + 'action'], ent = real(V[p + 'entity']), svn = V[p + 'service'];
           if (V[p + 'enabled'] === false || typeof a !== 'string' || /\[\[\[/.test(a)) continue;
-          var lbl = typeof V[p + 'label'] === 'string' && !/\[\[\[/.test(V[p + 'label']) ? V[p + 'label'] : (ent && S[ent] && S[ent].attributes.friendly_name) || svn || ent;
+          var lbl = typeof V[p + 'label'] === 'string' && !/\[\[\[/.test(V[p + 'label']) ? V[p + 'label'] : (ent && S[ent] && (window.casoraEntityName ? window.casoraEntityName.of(null, ent, S[ent].attributes.friendly_name) : S[ent].attributes.friendly_name)) || svn || ent;
           var ic = typeof V[p + 'icon'] === 'string' && V[p + 'icon'] ? (V[p + 'icon'].indexOf(':') < 0 ? 'mdi:' + V[p + 'icon'] : V[p + 'icon']) : 'mdi:gesture-tap-button';
           if (a === 'call-service' && typeof svn === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(svn)) {
             var sd = V[p + 'service_data'] && typeof V[p + 'service_data'] === 'object' ? V[p + 'service_data'] : {};
@@ -928,7 +928,7 @@
     host.attachShadow({ mode: 'open' });
     var phone = isPhone();
     var r = tile.getBoundingClientRect(), rad = cardRadius(tile);
-    var name = tileText(tile, '#name') || (id ? (h.states[id].attributes || {}).friendly_name || id : '');
+    var name = tileText(tile, '#name') || (id ? (window.casoraEntityName ? window.casoraEntityName.of(h, id, (h.states[id].attributes || {}).friendly_name) : (h.states[id].attributes || {}).friendly_name) || id : '');
     cur = { tile: tile, detail: detail, id: id, phone: phone, name: name, armed: false, opened: Date.now() };
     lastName = name;
     host.shadowRoot.innerHTML = '<style>' + CSS + '</style><div class="veil"></div><div class="lift"></div>'
