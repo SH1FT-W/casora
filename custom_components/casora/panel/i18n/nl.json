@@ -2,6 +2,8 @@
 "exact":{
 "Hide when the title contains":"Verbergen als de titel bevat",
 "Separate entries with commas. An entry is a word or a phrase and matches whole words only; capitals do not matter. The calendar popup still shows them.":"Scheid items met een komma. Een item is een woord of een woordgroep en past alleen op hele woorden; hoofdletters tellen niet. Het agendavenster toont ze nog steeds.",
+"Hide on screensavers when the title contains":"Verbergen op de schermbeveiliging als de titel bevat",
+"Like above, but only on the screensavers. The calendar tile, the greeting and the calendar popup still show them.":"Zoals hierboven, maar alleen op de schermbeveiliging. De agendategel, de begroeting en het agendavenster tonen ze nog steeds.",
 "Add sensor or event":"Sensor of gebeurtenis toevoegen",
 "Camera detections":"Cameradetecties",
 "Detection from":"Detectie van",

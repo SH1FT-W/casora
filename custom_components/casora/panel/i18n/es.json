@@ -2,6 +2,8 @@
 "exact":{
 "Hide when the title contains":"Ocultar si el título contiene",
 "Separate entries with commas. An entry is a word or a phrase and matches whole words only; capitals do not matter. The calendar popup still shows them.":"Separa las entradas con comas. Una entrada es una palabra o una frase y solo coincide con palabras completas; las mayúsculas no importan. La ventana del calendario sigue mostrándolas.",
+"Hide on screensavers when the title contains":"Ocultar en los salvapantallas si el título contiene",
+"Like above, but only on the screensavers. The calendar tile, the greeting and the calendar popup still show them.":"Como arriba, pero solo en los salvapantallas. La tarjeta de calendario, el saludo y la ventana del calendario siguen mostrándolos.",
 "Add sensor or event":"Añadir sensor o evento",
 "Camera detections":"Detecciones de cámara",
 "Detection from":"Detección de",

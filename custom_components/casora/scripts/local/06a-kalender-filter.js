@@ -23,12 +23,13 @@
     return false;
   };
   // The entries (word lists) that hold at least one word; the Studio uses the count for its "filter on" summary.
-  window.casoraCalendarFilterEntries = function (settings) {
+  // saver (screensavers only): the Screensaver filter's words (calendar_filter_screensaver) count too.
+  window.casoraCalendarFilterEntries = function (settings, saver) {
     var saved = settings || (window.casoraSettings ? window.casoraSettings() : {});
-    return String((saved && saved.calendar_filter) || '').split(',').map(words).filter(function (e) { return e.length; });
+    return String((saved && saved.calendar_filter) || '').concat(saver ? ',' + ((saved && saved.calendar_filter_screensaver) || '') : '').split(',').map(words).filter(function (e) { return e.length; });
   };
-  window.casoraCalendarAllows = function (title, settings) {
-    var entries = window.casoraCalendarFilterEntries(settings);
+  window.casoraCalendarAllows = function (title, settings, saver) {
+    var entries = window.casoraCalendarFilterEntries(settings, saver);
     var text = words(title);
     return !entries.some(function (entry) { return hasPhrase(text, entry); });
   };

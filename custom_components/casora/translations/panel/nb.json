@@ -3,6 +3,8 @@
   "exact": {
     "Hide when the title contains": "Skjul når tittelen inneholder",
     "Separate entries with commas. An entry is a word or a phrase and matches whole words only; capitals do not matter. The calendar popup still shows them.": "Skill oppføringene med komma. En oppføring er et ord eller en frase og passer bare på hele ord; store og små bokstaver spiller ingen rolle. Kalender-popupen viser dem fortsatt.",
+    "Hide on screensavers when the title contains": "Skjul på skjermsparerne når tittelen inneholder",
+    "Like above, but only on the screensavers. The calendar tile, the greeting and the calendar popup still show them.": "Som over, men bare på skjermsparerne. Kalenderflisen, hilsenen og kalender-popupen viser dem fortsatt.",
     "Add sensor or event": "Legg til sensor eller hendelse",
     "Camera detections": "Kameradeteksjoner",
     "Detection from": "Deteksjon fra",
