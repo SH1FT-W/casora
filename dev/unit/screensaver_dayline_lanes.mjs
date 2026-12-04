@@ -155,6 +155,16 @@ assert.equal(S.lanePlace(0).tickDown, 0);
       spans.sort((a, b) => a[0] - b[0]);
       spans.forEach((s, i) => { if (i) assert.ok(s[0] >= spans[i - 1][1] - 1e-9, 'day ' + day + ': bars in one lane do not touch'); });
     }
+    // As drawn, in units, in the tall layout (a 9:16 box is 820 units wide: cqmin is its width) and in wide boxes
+    // (the wider, the more room): a bar is at least 16 wide and carries a 3 ring; the rings of two bars never touch.
+    for (const aspect of [9 / 16, 3 / 4, 1, 4 / 3, 16 / 9, 21 / 9]) {
+      const bw = 820 * Math.max(1, aspect) - 2 * cq(body[1]), byLaneU = {};
+      m.items.forEach((it) => { if (it.lane >= 0) (byLaneU[it.lane] = byLaneU[it.lane] || []).push([Math.max(0, it.x) / 100 * bw, Math.min(100, it.x2) / 100 * bw]); });
+      for (const spans of Object.values(byLaneU)) {
+        spans.sort((a, b) => a[0] - b[0]);
+        spans.forEach(([a], i) => { if (i) assert.ok(a - 3 > Math.max(spans[i - 1][1], spans[i - 1][0] + 16) + 3, 'day ' + day + ', box ' + aspect.toFixed(2) + ': the rings of two bars do not touch'); });
+      }
+    }
     // Only an appointment with all 11 lanes taken goes without a bar.
     m.items.forEach((it) => { if (it.lane < 0) assert.equal(m.lanes, 11); });
     checkGeometry(m.lanes || 1);
