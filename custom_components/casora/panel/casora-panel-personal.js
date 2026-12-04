@@ -483,7 +483,7 @@
         row(g, "Hide when the title contains", [txt(S.calendar_filter, "", (v) => { S.calendar_filter = v; redrawCalendar(); })],
           "Separate entries with commas. An entry is a word or a phrase and matches whole words only; capitals do not matter. The calendar popup still shows them.");
         row(g, "Hide on screensavers when the title contains", [txt(S.calendar_filter_screensaver, "", (v) => { S.calendar_filter_screensaver = v; redrawCalendar(); })],
-          "Like above, but only on the screensavers. The calendar tile, the greeting and the calendar popup still show them.");
+          "Like above, but only on the screensavers. The Agenda tile, the greeting and the calendar popup still show them.");
         // Timed first: the Agenda tile ranks a timed event above a running all-day one. Off by default.
         swRow(g, "Agenda tile: timed events today first", !!S.calendar_options.timed_first, (on) => { S.calendar_options.timed_first = on; redrawCalendar(); },
           "Shows a timed event later today before an all-day event that is running.");

@@ -3,7 +3,7 @@
 "Hide when the title contains":"Ausblenden, wenn der Titel enthält",
 "Separate entries with commas. An entry is a word or a phrase and matches whole words only; capitals do not matter. The calendar popup still shows them.":"Einträge mit Komma trennen. Ein Eintrag ist ein Wort oder eine Wortgruppe und passt nur auf ganze Wörter; Groß- und Kleinschreibung zählt nicht. Das Kalender-Popup zeigt sie weiter.",
 "Hide on screensavers when the title contains":"Auf Bildschirmschonern ausblenden, wenn der Titel enthält",
-"Like above, but only on the screensavers. The calendar tile, the greeting and the calendar popup still show them.":"Wie oben, aber nur auf den Bildschirmschonern. Die Kalenderkachel, die Begrüßung und das Kalender-Popup zeigen sie weiter.",
+"Like above, but only on the screensavers. The Agenda tile, the greeting and the calendar popup still show them.":"Wie oben, aber nur auf den Bildschirmschonern. Die Agenda-Kachel, die Begrüßung und das Kalender-Popup zeigen sie weiter.",
 "Add sensor or event":"Sensor oder Ereignis hinzufügen",
 "Camera detections":"Kameraerkennung",
 "Detection from":"Erkennung von",
