@@ -1291,9 +1291,11 @@
   DRAW.linie = function (ctx) {
     // By the whole minute: the line moves on with the clock's digits, not with every repaint in between.
     var now = Math.floor(+ctx.now / 60000) * 60000, m = S.dayLine(ctx.events, now, { hass: ctx.hass, cals: ctx.cals, settings: ctx.settings }), cals = ctx.cals || [];
-    var tone = function (e) { var i = cals.indexOf(e.cal); return TONES[(i < 0 ? 0 : i) % TONES.length]; };
+    // The tone's index of an appointment's calendar (-1 when the calendar is not known).
+    var toneIx = function (e) { var i = cals.indexOf(e.cal); return i < 0 ? -1 : i % TONES.length; };
+    var tone = function (e) { return TONES[Math.max(0, toneIx(e))]; };
     // A Bar's calendar tones: the night one and its darker day shade (CSS picks); ink when the calendar is not known.
-    var barTone = function (e) { var i = cals.indexOf(e.cal) % TONES.length; return i < 0 ? '' : ';--cs-n:' + TONES[i] + ';--cs-d:' + DAY_TONES[i]; };
+    var barTone = function (e) { var i = toneIx(e); return i < 0 ? '' : ';--cs-n:' + TONES[i] + ';--cs-d:' + DAY_TONES[i]; };
     // The headline: what is running leads (until when), else the next one (in how long; tomorrow or a later day
     // with its time), else a calm line.
     var title, sub = '';
@@ -1539,7 +1541,9 @@
     var starts = [];
     for (var j = 0; j <= g.weeks * 7; j++) starts.push(window.casoraDayStart(g.start, zoneHass, j));
     var nowK = shownYmd(ctx.now, zoneHass);
-    var tone = function (e) { var i = cals.indexOf(e.cal); return TONES[(i < 0 ? 0 : i) % TONES.length]; };
+    // The tone's index of an appointment's calendar (-1 when the calendar is not known).
+    var toneIx = function (e) { var i = cals.indexOf(e.cal); return i < 0 ? -1 : i % TONES.length; };
+    var tone = function (e) { return TONES[Math.max(0, toneIx(e))]; };
     var month = fmt(loc(), { month: 'long', timeZone: window.casoraTimeZone(zoneHass) }).format(ctx.now);
     // The big thing: the month and its year, or the two weeks' first and last day (--cs-n: its length, the
     // stylesheet fits the size to it).

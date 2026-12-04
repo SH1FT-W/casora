@@ -47,6 +47,13 @@ const check = (tones, g, name) => tones.forEach((hex, i) => {
 check(T.night, NIGHT, 'night');
 check(T.day, DAY, 'day');
 
+// 2b. The ring is what keeps a Bar apart from the line under it: it is drawn in the ground color (--cs-gr, which both
+// grounds define and the contrast check above reads), and it has a width.
+{
+  const seg = rule('.cs-sv .cs-seg');
+  assert.match(seg, /box-shadow:0 0 0 [^;]*[1-9][^;]* var\(--cs-gr\)/, 'a Bar is ringed in the ground color: ' + seg);
+  assert.ok(NIGHT.ring && DAY.ring, 'both grounds define --cs-gr');
+}
 // 3. Each Bar has the color of its calendar; two appointments of one calendar share it.
 {
   const html = draw([ev('A1', 'calendar.a', 20, 14, 0, 30), ev('B1', 'calendar.b', 20, 16, 0, 30), ev('A2', 'calendar.a', 20, 18, 0, 30)], at(20, 13, 0));
