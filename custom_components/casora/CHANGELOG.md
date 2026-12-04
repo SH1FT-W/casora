@@ -8,6 +8,7 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
 ### Fixed
 - **Doubled device names:** since Home Assistant 2026.11 an entity you named yourself carries its device name in front, so a thermostat named "Underfloor heating Hallway" on the device "Hallway" read "Hallway Underfloor heating Hallway". Tiles, badges, popup titles and rows, the search, confirmations and notifications show your own name again when it already contains the device name; the room list of a heating group shows the short name ("Hallway"). A name that does not contain the device name stays as Home Assistant gives it ("Hallway Thermostat").
+- **Screensaver memory on wall tablets (#302):** the screensaver built new date formats on every redraw, which held memory until the browser freed it late. It now keeps one per language. Thanks to @ejetzass.
 
 ## 26.12.1 – 04.12.2026
 

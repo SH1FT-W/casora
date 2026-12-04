@@ -8,6 +8,7 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
 ### Behoben
 - **Doppelte Gerätenamen:** Seit Home Assistant 2026.11 steht vor einer selbst benannten Entität der Gerätename, ein Thermostat „Fußbodenheizung Flur“ am Gerät „Flur“ hieß deshalb „Flur Fußbodenheizung Flur“. Kacheln, Badges, Popup-Titel und -Zeilen, die Suche, Rückfragen und Benachrichtigungen zeigen wieder den eigenen Namen, wenn er den Gerätenamen schon enthält; die Raumliste einer Heizungsgruppe zeigt den kurzen Namen („Flur“). Ein Name ohne den Gerätenamen bleibt, wie Home Assistant ihn liefert („Flur Thermostat“).
+- **Speicher des Bildschirmschoners auf Wandtablets (#302):** Der Bildschirmschoner baute bei jedem Neuzeichnen neue Datumsformate, deren Speicher der Browser erst spät freigab. Er behält jetzt eines je Sprache. Danke an @ejetzass.
 
 ## 26.12.1 – 04.12.2026
 
