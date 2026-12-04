@@ -557,7 +557,13 @@
   };
   var kw = function (w) { var a = Math.abs(w); return a >= 1000 ? (a / 1000).toLocaleString(loc(), { maximumFractionDigits: 1 }) + ' kW' : Math.round(a) + ' W'; };
   var wxIcon = function (cond) { return '/casora_assets/weather/' + (WX[cond] || 'cloudy-fill') + '.svg'; };
-  var dayName = function (ts, short) { return new Intl.DateTimeFormat(loc(), { weekday: short ? 'short' : 'long' }).format(new Date(ts)); };
+  // One Intl.DateTimeFormat per language and options: a new one per redraw holds native memory that is freed late.
+  var fmts = {};
+  var fmt = function (lang, opts) {
+    var key = lang + JSON.stringify(opts);
+    return fmts[key] || (fmts[key] = new Intl.DateTimeFormat(lang, opts));
+  };
+  var dayName = function (ts, short) { return fmt(loc(), { weekday: short ? 'short' : 'long' }).format(new Date(ts)); };
   var sameDay = function (a, b) { var x = new Date(a), y = new Date(b); return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate(); };
 
   // 12 hours like the dashboard's clock (#191): the dashboard's „12-hour clock“ switch (use_12h) first, then the HA
@@ -569,7 +575,7 @@
     var f = hass && hass.locale && hass.locale.time_format;
     if (f === '12') return true;
     if (f === '24') return false;
-    try { return !!new Intl.DateTimeFormat((hass && hass.locale && hass.locale.language) || (hass && hass.language) || loc(), { hour: 'numeric' }).resolvedOptions().hour12; } catch (e) { return false; }
+    try { return !!fmt((hass && hass.locale && hass.locale.language) || (hass && hass.language) || loc(), { hour: 'numeric' }).resolvedOptions().hour12; } catch (e) { return false; }
   };
   // Set by S.html for the screensaver being drawn: whether its times read in 12 hours.
   var h12 = false;
@@ -579,10 +585,10 @@
     return (h12 ? String(h) : String(h).padStart(2, '0')) + ':' + String(now.getMinutes()).padStart(2, '0');
   };
   var dateText = function (now) {
-    var d = new Intl.DateTimeFormat(loc(), { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
+    var d = fmt(loc(), { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
     return d.charAt(0).toUpperCase() + d.slice(1);
   };
-  var hm = function (ts) { return new Intl.DateTimeFormat(loc(), h12 ? { hour: 'numeric', minute: '2-digit', hour12: true } : { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ts)); };
+  var hm = function (ts) { return fmt(loc(), h12 ? { hour: 'numeric', minute: '2-digit', hour12: true } : { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ts)); };
 
   // ── Drawing ──────────────────────────────────────────────────────────────
   // One unit is a hundredth of the box's shorter side (cqmin), so a preview and a wall tablet look the same.
@@ -1247,7 +1253,7 @@
   // 16.–29. November, en 16–29 November); two months take their short names (30. Nov. – 13. Dez.).
   S.spanText = function (from, to) {
     var a = new Date(+from), b = new Date(+to);
-    var f = new Intl.DateTimeFormat(loc(), { day: 'numeric', month: a.getMonth() === b.getMonth() ? 'long' : 'short' });
+    var f = fmt(loc(), { day: 'numeric', month: a.getMonth() === b.getMonth() ? 'long' : 'short' });
     // Across New Year Intl would add both years: the two days on their own then, the year stays out of the title.
     var text = typeof f.formatRange === 'function' && a.getFullYear() === b.getFullYear() ? f.formatRange(a, b) : f.format(a) + ' – ' + f.format(b);
     return text.charAt(0).toUpperCase() + text.slice(1);
@@ -1256,7 +1262,7 @@
     var g = S.calGrid(ctx.now, ctx.hass, ctx.vars), ev = ctx.events || [], cals = ctx.cals || [];
     var y = g.start.getFullYear(), m = g.start.getMonth(), d = g.start.getDate();
     var tone = function (e) { var i = cals.indexOf(e.cal); return TONES[(i < 0 ? 0 : i) % TONES.length]; };
-    var month = new Intl.DateTimeFormat(loc(), { month: 'long' }).format(ctx.now);
+    var month = fmt(loc(), { month: 'long' }).format(ctx.now);
     // The big thing: the month and its year, or the two weeks' first and last day (--cs-n: its length, the
     // stylesheet fits the size to it).
     var span = g.two ? S.spanText(g.start, new Date(y, m, d + 13)) : '';
