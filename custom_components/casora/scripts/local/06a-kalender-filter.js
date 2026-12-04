@@ -26,7 +26,9 @@
   // saver (screensavers only): the Screensaver filter's words (calendar_filter_screensaver) count too.
   window.casoraCalendarFilterEntries = function (settings, saver) {
     var saved = settings || (window.casoraSettings ? window.casoraSettings() : {});
-    return String((saved && saved.calendar_filter) || '').concat(saver ? ',' + ((saved && saved.calendar_filter_screensaver) || '') : '').split(',').map(words).filter(function (e) { return e.length; });
+    var text = String((saved && saved.calendar_filter) || '');
+    if (saver) text += ',' + String((saved && saved.calendar_filter_screensaver) || '');
+    return text.split(',').map(words).filter(function (e) { return e.length; });
   };
   window.casoraCalendarAllows = function (title, settings, saver) {
     var entries = window.casoraCalendarFilterEntries(settings, saver);
