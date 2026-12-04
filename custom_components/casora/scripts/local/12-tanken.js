@@ -219,7 +219,7 @@
     return 'left:' + ins + '%;top:' + ins + '%;width:' + (100 - 2 * ins) + '%;height:' + (100 - 2 * ins) + '%;'
       + 'object-fit:' + (o.crop ? 'cover;object-position:left center;' : 'contain;') + (o.zoom ? 'transform:scale(' + o.zoom + ');' : '');
   };
-  // Ohne Logo (keine Marke, Bild lädt nicht): die neutrale Zapfsäule, nie Kürzel.
+  // No logo (no brand, or the image fails to load): the neutral pump icon, never initials.
   var FILL = 'var(--casora-soft-control-fill, rgba(140,115,90,0.10))';
   var pumpHtml = function (show) {
     return '<span style="position:absolute;inset:0;margin:auto;width:52%;height:52%;display:' + (show ? 'block' : 'none') + ';background:var(--casora-soft-sub, currentColor);'
@@ -337,7 +337,7 @@
         + '<div style="font-size:12px;font-weight:500;color:' + k.SUB + '">' + (x.d != null ? esc(km(x.d)) : '&nbsp;') + '</div></div>';
     }).join('') + '</div>';
   };
-  // Fläche der Karte (Punktkarte und HA-Karte gleich): Mitte des Kastens, Umkreis = halbe kleinere Seite abzüglich Rand.
+  // Area of the map (dot map and HA map alike): the centre of the box, radius = half the smaller side minus the margin.
   var frame = function (W, H) { return { cx: W / 2, cy: H / 2, r: Math.max(20, Math.min(W, H) / 2 - 8) }; };
   /* Umkreis, Stationen und Preise (SVG, 1.2.1 Entwurf A). at(p) → [x, y] in Pixeln; onMap: über der HA-Karte
      (Pillen mit leichtem Schatten); avoid: Rechteck des OSM-Hinweises { x, y, w, h } oder null.
@@ -427,7 +427,7 @@
     return I.radius || Math.max.apply(null, pts.map(function (x) { return Math.max(Math.abs(x.x), Math.abs(x.y)); }).concat([1]));
   };
   // Punktkarte ohne Kartendienst (Rückfall, liegt immer unter der HA-Karte): Umkreis, eigener Standort, Preise als Pillen.
-  // Die Bühne (Handbuch §4): quadratisch, so breit wie ihre Spalte.
+  // The Stage (handbook §4): square, as wide as its column.
   var map = function (I, k, w) {
     var pts = I.stations.filter(function (x) { return x.x != null && x.y != null; });
     if (!pts.length) return '';
@@ -661,7 +661,7 @@
     if (sort === 'naechste') s.sort(function (a, b) { return (a.d == null ? 999 : a.d) - (b.d == null ? 999 : b.d); });
     else if (sort === 'offen') s = s.filter(function (x) { return x.o; });
     var dark = tok().dark;
-    // Jede Zeile bekommt einen Platzhalter als Bild; danach tritt der einheitliche Logo-Kreis an seine Stelle.
+    // Each row gets a placeholder image; the uniform logo circle then takes its place.
     var rowsOf = function (rows) {
       return UI.group(rows.map(function (x, i) {
         return { image: LEAD + i, imageFit: 'cover', label: x.n || x.b || '?',
@@ -669,7 +669,7 @@
           value: I.fmt(x.p) + ' €' };
       }), null).replace(/<img src="casora-tank-logo:(\d+)"[^>]*>/g, function (m, i) { return K.mark(rows[+i], 38, dark); });
     };
-    // §6: ab 12 Zeilen die ersten 12 und „Alle (n)“; der Rest klappt an Ort und Stelle auf (wie die Batterieliste).
+    // §6: above 12 rows show the first 12 and "Alle (n)"; the rest unfolds in place (like the battery list).
     var out = rowsOf(s.slice(0, 12));
     if (s.length > 12) out += '<div style="height:8px"></div>' + UI.more('tank-all', rowsOf(s.slice(12)), { keep: true, label: 'Alle ' + s.length + ' anzeigen', less: 'Weniger anzeigen' });
     if (!s.length) out = UI.group([{ icon: 'mdi:gas-station-off-outline', iconTone: 'rgba(255,255,255,0.18)', label: 'Gerade keine offen' }], null);
@@ -710,37 +710,34 @@
         + (why ? '<div style="font-size:13px;font-weight:500;color:' + k.SUB + ';line-height:1.45;margin-top:6px">' + esc(why) + '</div>' : '')
         + '</div>' + sp(18) + foot + '</div>';
     }
-    // Aufbau nach Handbuch §2/§4/§7.1: links die Bühne (Karte, ohne Überschrift) und die Empfehlung (sie trägt den Tageslauf,
-    // also den Verlauf); rechts die Listen: Am günstigsten, In der Nähe. Die Aufteilung gibt colBalance vor (Regel A/B).
-    var CB = UI.colBalance, GAP = 18, wideW = bw ? (bw - 26) / 2 : 0, m = map(I, k, wideW);
-    var dy = day(I, A, k);
-    var adv = A.kind === 'ohne' ? '' : UI.label('Empfehlung') + verdict(A, I, k) + (dy ? sp(10) + dy : '');
+    // Layout after handbook §2/§4/§7.1: left the Stage (map, no heading) and the tip (it carries the day curve, so it is the
+    // Verlauf); right the lists: cheapest, nearby. colBalance decides how many right items move left (Rule A).
+    var CB = UI.colBalance, SEC_GAP = 18, COL_GAP = 26; // = --casora-popup-sec-gap / --casora-popup-col-gap (core has no JS constant)
+    var m = map(I, k, wide ? (bw ? (bw - COL_GAP) / 2 : 0) : bw);
+    var curve = day(I, A, k);
+    var tip = A.kind === 'ohne' ? '' : UI.label('Empfehlung') + verdict(A, I, k) + (curve ? sp(10) + curve : '');
     var seg = '<div class="ct-seg">' + UI.segments(SORTS.map(function (s) { return { label: s[1], active: s[0] === sort }; }), null) + '</div>';
     var items = [UI.label('Am günstigsten') + top3(I, k), UI.label('In der Nähe') + seg + sp(12) + '<div class="ct-list">' + list(I, sort) + '</div>'];
-    var plan = { k: 0, one: false }, markHtml = '';
-    if (wide && CB && (m || adv)) {
-      var bid = CB.id('tanken', {}, (m ? 'map' : '') + '|' + (adv ? A.kind === 'lernen' ? 'learn' : 'adv' : '') + '|' + items.length, K.sensorId(p, states));
-      plan = CB.split(bid, items.length);
-      var regHtml = CB.reg(bid, { k: plan.k, one: plan.one, reuse: true,
+    var twoCols = wide && (m || tip), moved = 0, markHtml = '';
+    if (twoCols && CB) {
+      var balId = CB.id('tanken', {}, (m ? 'map' : '') + '|' + (A.kind === 'lernen' ? 'learn' : tip ? 'adv' : '') + '|' + items.length, id);
+      moved = CB.split(balId, items.length).k;
+      markHtml = '<style>' + CB.reg(balId, { k: moved, reuse: true,
         // The parts as drawn now: the left fixed ones, then the right items (heights in px).
         measure: function (root) {
           var ht = function (e) { return Math.round(e.getBoundingClientRect().height); };
           var fx = [].map.call(root.querySelectorAll('[data-ct-h]'), ht), it = [].map.call(root.querySelectorAll('[data-ct-i]'), ht);
-          return fx.length ? { head: fx.reduce(function (t, h) { return t + h; }, 0) + (fx.length - 1) * GAP, items: it, gap: GAP, tail: 0 } : null;
+          return fx.length ? { head: fx.reduce(function (t, h) { return t + h; }, 0) + (fx.length - 1) * SEC_GAP, items: it, gap: SEC_GAP, tail: 0 } : null;
         },
         // colBalance has stored the measured heights: draw again, K.html reads the new plan.
-        apply: function () { render(true); } });
-      markHtml = '<style>' + regHtml + '</style>';
+        apply: function () { render(true); } }) + '</style>';
     }
-    var oneCol = wide && (plan.one || !(m || adv));
-    if (oneCol && m && bw) m = map(I, k, Math.min(bw, 552));
-    var fixed = [m, adv].filter(Boolean).map(function (partHtml) { return '<div data-ct-h="">' + partHtml + '</div>'; });
-    var rest = items.map(function (partHtml) { return '<div data-ct-i="">' + partHtml + '</div>'; });
-    var colHtml = function (a) { return a.join(sp(GAP)); };
-    var bodyHtml = !wide ? colHtml(fixed.concat(rest))
-      : oneCol ? '<div style="max-width:552px;margin:0 auto">' + colHtml(fixed.concat(rest)) + '</div>'
-      : '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--casora-popup-col-gap, 26px);align-items:start">'
-        + '<div class="ct-l">' + colHtml(fixed.concat(rest.slice(0, plan.k))) + '</div><div class="ct-r">' + colHtml(rest.slice(plan.k)) + '</div></div>';
+    var part = function (mark) { return function (partHtml) { return '<div ' + mark + '="">' + partHtml + '</div>'; }; };
+    var fixed = [m, tip].filter(Boolean).map(part('data-ct-h')), rest = items.map(part('data-ct-i'));
+    var column = function (parts) { return parts.join(sp(SEC_GAP)); };
+    var bodyHtml = !twoCols ? column(fixed.concat(rest))
+      : '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--casora-popup-col-gap, ' + COL_GAP + 'px);align-items:start">'
+        + '<div class="ct-l">' + column(fixed.concat(rest.slice(0, moved))) + '</div><div class="ct-r">' + column(rest.slice(moved)) + '</div></div>';
     return '<div style="font-family:' + k.T.font + '">' + head + bodyHtml + sp(18) + foot + markHtml + '</div>';
   };
 

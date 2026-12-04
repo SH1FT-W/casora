@@ -3,14 +3,10 @@
 // Erwartet: Lernphase → Hinweis statt Empfehlung, Tank knapp → „Jetzt tanken“, abends im Schnitt
 // mindestens 2 ct günstiger → „Warte bis heute Abend“, Preis am Tief → „Jetzt tanken“, sonst „Kein
 // großer Unterschied“; no day curve after the learning days: no tip (kind ohne); ohne Sensor keine Zeile.
-import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadTanken } from './lib/tanken_env.mjs';
 
-globalThis.window = globalThis;
-globalThis.document = { querySelector: () => ({ hass: { entities: {}, locale: { language: 'de' } } }), addEventListener: () => {} };
-const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/12-tanken.js', import.meta.url), 'utf8');
-new Function(src)();
-const K = window._casoraTank;
+const K = loadTanken();
 assert.ok(K && typeof K.advice === 'function');
 
 // Typischer Tag: tagsüber 1,75 €, ab 19 Uhr 1,69 €, nachts 1,72 €.

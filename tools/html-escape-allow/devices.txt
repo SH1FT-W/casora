@@ -46,6 +46,9 @@ custom_components/casora/scripts/local/12-tanken.js | re:^(?:ground|line)$ | col
 custom_components/casora/scripts/local/12-tanken.js | re:^pins\(I, k, W, H, function \(p\) | SVG markup from pins() (numbers, colours of the code, escaped prices) | 2
 custom_components/casora/scripts/local/12-tanken.js | re:^(?:head|foot|seg)$ | markup built in K.html from UI builders and escaped texts | 5
 custom_components/casora/scripts/local/12-tanken.js | re:^sp\(\d+\)$ | markup: spacer with a fixed height | 3
+custom_components/casora/scripts/local/12-tanken.js | re:^CB\.reg\(balId, | CSS comment of colBalance (measuring mark) | 1
+custom_components/casora/scripts/local/12-tanken.js | mark | attribute name constant of the code (data-ct-h / data-ct-i) | 1
+custom_components/casora/scripts/local/12-tanken.js | re:^column\( | markup of the view's parts joined with spacers | 2
 custom_components/casora/scripts/local/12-tanken.js | list(I, sort) | markup from UI.group (escapes its rows) with K.mark logos | 1
 custom_components/casora/scripts/local/12-tanken.js | re:^v\.(?:ring|head\.st)$ | markup saved from the popup's own header before (restored as it was) | 2
 # 13-schloss.js
