@@ -128,6 +128,7 @@
     "gestern": "hier",
     "morgen": "demain",
     "jetzt": "maintenant",
+    "beginnt jetzt": "commence maintenant",
     "gerade eben": "à l'instant",
     "Gerade eben": "À l'instant",
     "ganztägig": "toute la journée",
@@ -3954,6 +3955,22 @@
     [
       "^noch (\\d+)[  ]s$",
       "encore {1} s"
+    ],
+    [
+      "^noch (\\d+) Std\\.$",
+      "encore {1} h"
+    ],
+    [
+      "^noch (\\d+) Std\\. (\\d+) Min\\.$",
+      "encore {1} h {2} min"
+    ],
+    [
+      "^endet in (\\d+) Min\\.$",
+      "se termine dans {1} min"
+    ],
+    [
+      "^um (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "à {1}"
     ],
     [
       "^noch (\\d+)[  ]Min\\.$",

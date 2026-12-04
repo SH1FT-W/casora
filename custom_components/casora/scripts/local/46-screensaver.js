@@ -680,7 +680,10 @@
   var M = 72;
   // The day line's window and its plates (#233): hours before and after now, the gap between two plates, and per
   // layout a plate's width (both in % of the line) and how many rows a plate holds.
-  var LINE = { back: 3, ahead: 15, gap: 1.2, wide: { w: 24, rows: 5 }, tall: { w: 34, rows: 8 } };
+  var LINE = { back: 3, ahead: 15, gap: 1.2, wide: { w: 24, rows: 5 }, tall: { w: 34, rows: 8 }, laneGap: 1, maxLanes: 11 };
+  // A bar's least drawn width in % of the line: its min-width (16) plus the ring (3) on each side, over the body's
+  // width in the worst case, a square box (820 units wide, minus the body's side margins M).
+  LINE.minW = (16 + 2 * 3) / (820 - 2 * M) * 100;
   S.LINE = LINE;
   var CSS = '.cs-sv{position:absolute;inset:0;overflow:hidden;container-type:size;text-align:left;'
     + '--ink:#F7F1E8;--ink2:rgba(247,241,232,.72);--ink3:rgba(247,241,232,.42);--plate:rgba(255,255,255,.09);--line:rgba(255,255,255,.17);--acc:#E08A5C;color:var(--ink);'
@@ -773,17 +776,17 @@
     // What is over is the quiet part and fades out at the left; what comes carries the accent.
     + '.cs-sv .cs-line{position:absolute;left:0;right:0;bottom:calc(var(--cs-ly) - ' + u(5) + ');height:' + u(10) + ';border-radius:99px;background:linear-gradient(90deg, transparent 0%, var(--line) 9%);}'
     + '.cs-sv .cs-line u{position:absolute;right:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg, var(--acc) 0%, var(--acc) 62%, color-mix(in srgb, var(--acc) 38%, transparent) 100%);}'
-    + '.cs-sv .cs-tick{position:absolute;top:calc(100% - var(--cs-ly) + ' + u(26) + ');width:' + u(80) + ';margin-left:-' + u(40) + ';text-align:center;font-size:' + u(22) + ';font-weight:600;color:var(--ink3);font-variant-numeric:tabular-nums;}'
+    + '.cs-sv .cs-tick{position:absolute;top:calc(100% - var(--cs-ly) + ' + u(26) + ' + var(--cs-td, 0cqmin));width:' + u(80) + ';margin-left:-' + u(40) + ';text-align:center;font-size:' + u(22) + ';font-weight:600;color:var(--ink3);font-variant-numeric:tabular-nums;}'
     // Midnight: the coming day's name, and a notch through the line.
     + '.cs-sv .cs-tick.cs-day{color:var(--ink2);font-weight:700;letter-spacing:.07em;text-transform:uppercase;}'
-    + '.cs-sv .cs-tick.cs-day::before{content:"";position:absolute;left:50%;top:-' + u(46) + ';width:' + u(2) + ';height:' + u(40) + ';margin-left:-' + u(1) + ';border-radius:99px;background:var(--ink2);}'
+    + '.cs-sv .cs-tick.cs-day::before{content:"";position:absolute;left:50%;top:calc(-' + u(46) + ' - var(--cs-td, 0cqmin));width:' + u(2) + ';height:calc(' + u(40) + ' + var(--cs-td, 0cqmin));margin-left:-' + u(1) + ';border-radius:99px;background:var(--ink2);}'
     // An appointment on the line: from its start to its end, set off from the line by a ring in the ground's colour.
     + '.cs-sv .cs-seg{position:absolute;bottom:calc(var(--cs-ly) - ' + u(8) + ');height:' + u(16) + ';min-width:' + u(16) + ';border-radius:99px;background:var(--ink);box-shadow:0 0 0 ' + u(3) + ' var(--cs-gr);}'
     + '.cs-sv .cs-seg.cs-past{background:color-mix(in srgb, var(--ink) 45%, var(--cs-gr));}'
     + '.cs-sv .cs-now{position:absolute;bottom:calc(var(--cs-ly) - ' + u(16) + ');width:' + u(32) + ';height:' + u(32) + ';margin-left:-' + u(16) + ';border-radius:50%;background:var(--ink);border:' + u(7) + ' solid var(--acc);box-shadow:0 0 0 ' + u(12) + ' color-mix(in srgb, var(--acc) 26%, transparent);}'
     // A plate stands on a thin post at its first appointment's start, like a flag; the corner at the post is tight.
-    + '.cs-sv .cs-stem{position:absolute;bottom:calc(var(--cs-ly) + ' + u(11) + ');width:' + u(2) + ';height:' + u(37) + ';border-radius:99px;background:var(--ink3);}'
-    + '.cs-sv .cs-ev{position:absolute;bottom:calc(var(--cs-ly) + ' + u(40) + ');width:var(--cs-pw);display:flex;flex-direction:column;padding:' + u(6) + ';'
+    + '.cs-sv .cs-stem{position:absolute;bottom:calc(var(--cs-ly) + ' + u(11) + ' + var(--cs-pu, 0cqmin));width:' + u(2) + ';height:' + u(37) + ';border-radius:99px;background:var(--ink3);}'
+    + '.cs-sv .cs-ev{position:absolute;bottom:calc(var(--cs-ly) + ' + u(40) + ' + var(--cs-pu, 0cqmin));width:var(--cs-pw);display:flex;flex-direction:column;padding:' + u(6) + ';'
     +   'background:var(--cs-pl);border:' + u(1.5) + ' solid var(--cs-pe);border-radius:' + u(24) + ' ' + u(24) + ' ' + u(24) + ' ' + u(6) + ';box-shadow:var(--cs-sh);}'
     + '.cs-sv .cs-r{min-width:0;padding:' + u(7) + ' ' + u(14) + ' ' + u(8) + ';border-radius:' + u(18) + ';display:flex;flex-direction:column;gap:' + u(1) + ';}'
     + '.cs-sv .cs-r{position:relative;}.cs-sv .cs-r + .cs-r{margin-top:' + u(2) + ';}.cs-sv .cs-r + .cs-r::before{content:"";position:absolute;left:' + u(14) + ';right:' + u(14) + ';top:-' + u(1) + ';height:1px;background:var(--cs-pe);}'
@@ -1217,9 +1220,31 @@
     }
     var lead = running || next;
     var items = timed.filter(function (e) { return e.start < to && endOf(e) > from; }).slice(0, 24).map(function (e) {
-      return { e: e, x: pos(e.start), x2: pos(endOf(e)), past: endOf(e) <= t, lead: e === lead };
+      return { e: e, x: pos(e.start), x2: pos(endOf(e)), past: endOf(e) <= t, lead: e === lead, lane: 0 };
     });
-    return { from: from, to: to, now: pos(t), pos: pos, running: running, next: next, lead: lead, items: items };
+    // Lanes: each bar takes the first lane that is free at its start (its drawn width counts, a short one has
+    // LINE.minW, plus LINE.laneGap); lane 0 is on the line, then below, above, below ... A bar beyond the last lane gets -1.
+    var freeAt = [], lanes = 0;
+    items.forEach(function (it) {
+      var a = Math.max(0, it.x), b = Math.min(100, it.x2), k = 0;
+      while (k < freeAt.length && freeAt[k] > a) k++;
+      if (k >= LINE.maxLanes) { it.lane = -1; return; }
+      freeAt[k] = Math.max(b, a + LINE.minW) + LINE.laneGap;
+      it.lane = k;
+      lanes = Math.max(lanes, k + 1);
+    });
+    return { from: from, to: to, now: pos(t), pos: pos, running: running, next: next, lead: lead, items: items, lanes: lanes };
+  };
+  // Where the lanes stand, in units from the line's centre (up is positive): `up` lanes above (the even ones from 2),
+  // `down` below (the odd ones). Each side has the room of two lanes; with more, the lanes get thinner.
+  // plateUp: how far plates and posts move up, tickDown: how far the hour numbers move down.
+  S.lanePlace = function (up, down) {
+    var n = Math.max(up, down), g = n ? Math.min(20, 40 / n) : 20, h = Math.max(5, Math.min(13, g - 6));
+    var top = up ? 10 + (up - 1) * g + h : 0;
+    return {
+      g: g, h: h, plateUp: up ? top + 3 - 11 : 0, tickDown: down ? 12 + down * g - 18 : 0,
+      at: function (k) { return k === 0 ? { bottom: -8, height: 16 } : k % 2 ? { bottom: -(12 + (k + 1) / 2 * g), height: h } : { bottom: 10 + (k / 2 - 1) * g, height: h }; }
+    };
   };
   // The plates: an appointment gets a plate of width w (%) at its start; those that begin while that plate would
   // still stand there share it, a row each, the earliest on top (close appointments never shrink to a dot without
@@ -1250,15 +1275,19 @@
     // The headline: what is running leads (until when), else the next one (in how long; tomorrow or a later day
     // with its time), else a calm line.
     var title, sub = '';
+    // A length of time: "25 Min.", "1 Std.", "1 Std. 20 Min.".
+    var span = function (mins) { return mins < 60 ? mins + ' Min.' : Math.floor(mins / 60) + ' Std.' + (mins % 60 ? ' ' + (mins % 60) + ' Min.' : ''); };
     if (m.running) {
-      var end = endOf(m.running);
+      var end = endOf(m.running), left = Math.max(1, Math.round((end - now) / 60000));
       title = m.running.title;
-      sub = T('jetzt') + ' · ' + T('bis {t}'.replace('{t}', (sameShownDay(end, now) ? '' : shownDayName(end, true) + ' ') + clockOf(end)));
+      sub = (now - m.running.start) / 60000 < 1 ? T('beginnt jetzt') : left <= 10 ? T('endet in {m} Min.'.replace('{m}', left))
+        : left < 120 ? T('noch ' + span(left)) : T('bis {t}'.replace('{t}', (sameShownDay(end, now) ? '' : shownDayName(end, true) + ' ') + clockOf(end)));
     } else if (m.next) {
-      var mins = Math.round((m.next.start - now) / 60000);
+      var mins = Math.max(1, Math.round((m.next.start - now) / 60000)), nd = shownDayName(m.next.start);
       title = m.next.title;
-      sub = sameShownDay(m.next.start, now) ? (mins >= 60 ? T('in {h} Std. {m} Min.'.replace('{h}', Math.floor(mins / 60)).replace('{m}', mins % 60)) : T('in {m} Min.'.replace('{m}', mins)))
-        : isShownTomorrow(m.next.start, now) ? window.casoraDayWord(1, { tr: T }) + ' · ' + clockOf(m.next.start) : shownDayName(m.next.start) + ' ' + clockOf(m.next.start);
+      sub = sameShownDay(m.next.start, now) ? (mins < 120 ? T('in ' + span(mins)) : T('um ' + clockOf(m.next.start)))
+        : isShownTomorrow(m.next.start, now) ? (window.casoraDayWord ? window.casoraDayWord(1, { tr: T }) : T('Morgen')) + ' ' + T('um ' + clockOf(m.next.start))
+        : nd.charAt(0).toLocaleUpperCase(loc()) + nd.slice(1) + ' ' + T('um ' + clockOf(m.next.start));
     } else {
       title = (ctx.events || []).some(function (e) { return !e.allDay && sameShownDay(e.start, now); }) ? T('Heute nichts mehr') : T('Heute keine Termine');
     }
@@ -1271,9 +1300,19 @@
       if (zt[1] || hq % 3) continue;
       ticks += '<div class="cs-tick' + (hq ? '' : ' cs-day') + '" style="left:' + pct(m.pos(q)) + '%">' + esc(hq ? hq : shownDayName(q, true)) + '</div>';
     }
+    var down = 0, up = 0;
+    for (var k = 1; k < m.lanes; k++) { if (k % 2) down++; else up++; }
+    var lp = S.lanePlace(up, down);
     var segs = m.items.map(function (it) {
-      var a = Math.max(0, it.x), b = Math.min(100, it.x2);
-      return '<div class="cs-seg' + (it.past ? ' cs-past' : '') + '" style="left:' + pct(a) + '%;width:' + pct(b - a) + '%"></div>';
+      if (it.lane < 0) return '';
+      var a = Math.max(0, it.x), b = Math.min(100, it.x2), pos = lp.at(it.lane), st = '';
+      if (it.lane) st = ';bottom:calc(var(--cs-ly) + ' + u(pos.bottom) + ');height:' + u(pos.height);
+      // Running: solid up to now, light after it (a share of the drawn part).
+      if (it.x <= m.now && it.x2 > m.now && b > a) {
+        var share = pct((m.now - a) / (b - a) * 100) + '%';
+        st += ';background:linear-gradient(90deg, var(--ink) ' + share + ', color-mix(in srgb, var(--ink) 40%, var(--cs-gr)) ' + share + ')';
+      }
+      return '<div class="cs-seg' + (it.past ? ' cs-past' : '') + '" style="left:' + pct(a) + '%;width:' + pct(b - a) + '%' + st + '"></div>';
     }).join('');
     var used = {};
     var lay = function (name) {
@@ -1292,7 +1331,7 @@
     };
     var wide = lay('wide'), tall = lay('tall');
     return '<div class="cs-in">' + head(ctx, title, sub, true)
-      + '<div class="cs-body" style="--cs-nw:' + Number(used.wide) + ';--cs-nt:' + Number(used.tall) + '"><div class="cs-line"><u style="left:' + pct(m.now) + '%"></u></div>'
+      + '<div class="cs-body" style="--cs-nw:' + Number(used.wide) + ';--cs-nt:' + Number(used.tall) + ';--cs-pu:' + u(lp.plateUp) + ';--cs-td:' + u(lp.tickDown) + '"><div class="cs-line"><u style="left:' + pct(m.now) + '%"></u></div>'
       + ticks + segs + wide + tall + '<div class="cs-now" style="left:' + pct(m.now) + '%"></div></div></div>';
   };
   // Seven days side by side: weather, appointments, waste. Today stands out.
