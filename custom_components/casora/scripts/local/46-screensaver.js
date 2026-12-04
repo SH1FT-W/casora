@@ -1029,8 +1029,9 @@
       }, t);
       var pickEv = pick ? (timed.filter(function (e) { return e.start === +pick.start && e.title === pick.name; })[0]
         || { title: pick.name, start: +pick.start, end: +pick.end, allDay: false, on: pick.on, cal: pick.cal && pick.cal.entity }) : null;
-      running = pickEv && pickEv.on ? pickEv : null;
-      next = pickEv && !pickEv.on ? pickEv : null;
+      // Running or not is the pick's answer: the list's copy of the same appointment has no `on`.
+      running = pickEv && pick.on ? pickEv : null;
+      next = pickEv && !pick.on ? pickEv : null;
     }
     var lead = running || next;
     var items = timed.filter(function (e) { return e.start < to && endOf(e) > from; }).slice(0, 24).map(function (e) {
