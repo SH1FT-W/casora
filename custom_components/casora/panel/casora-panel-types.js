@@ -955,7 +955,9 @@ window.CASORA_EXTRA_ICONS = Object.fromEntries([
     // Football: text ("Sat 18:30 · vs …") from window._casoraFootball (scripts/local/11-fussball.js).
     if (!fussball && !window._casoraFootball && tn.includes("casora_football")) {
       fussball = true;
-      (window.casoraImportScript || ((p) => import("/casora_scripts/" + p)))("local/11-fussball.js").catch(() => {});
+      // After the finder: the football text takes its day words from window.casoraDayWord (00-finder.js).
+      const imp = window.casoraImportScript || ((p) => import("/casora_scripts/" + p));
+      imp("local/00-finder.js").catch(() => {}).then(() => imp("local/11-fussball.js")).catch(() => {});
     }
     if (medien || (window._casoraVent && window._casoraSolar)) return;
     if (!tn.some((n) => n === "casora_vent" || n === "casora_solar_tip")) return;

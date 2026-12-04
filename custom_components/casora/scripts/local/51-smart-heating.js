@@ -513,9 +513,7 @@
       + 'border-radius:var(--casora-popup-row-radius, 24px);padding:8px 8px 12px;">' + rowsHtml + ticksHtml + '</div>';
   };
   var dayTitle = function (w, today) {
-    if (w === today) return 'Heute';
-    if ((today + 1) % 7 === w) return 'Morgen';
-    return LONG[w];
+    return window.casoraDayWord((w - today + 7) % 7) || LONG[w];
   };
 
   // Profiles: one row each with its days; tapping an inactive one turns it on (the room's profile select).

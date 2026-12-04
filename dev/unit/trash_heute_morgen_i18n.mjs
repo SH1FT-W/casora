@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { phrases } from './lib/i18n_phrases.mjs';
+import { loadDayWord } from './lib/day_word.mjs';
 
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-i18n.js', import.meta.url), 'utf8');
 function translator(lang) {
@@ -18,8 +19,20 @@ function translator(lang) {
 
 // The strings the tile builds for days 0 and 1 (casora_trash state_display).
 const T = JSON.parse(fs.readFileSync(new URL('../../dashboards/casora/button_card_templates.json', import.meta.url), 'utf8'));
-const sd = T.casora_trash.state_display;
-assert.ok(sd.includes("dayAnd('Heute')") && sd.includes("dayAnd('Morgen')"), 'tile still builds "Heute/Morgen <bin>" (#175: through dayAnd)');
+const code = T.casora_trash.state_display.replace(/^\s*\[\[\[/, '').replace(/\]\]\]\s*$/, '');
+const tileText = (days) => {
+  const asked = [];
+  globalThis.window = {
+    _casoraTrashFetch: () => {},
+    casoraTr: (s) => { asked.push(s); return s; },
+    casoraDevice: { waste: () => ({ days, next: { label: 'Restmüll' }, bins: [{}] }) },
+  };
+  loadDayWord(globalThis.window);
+  new Function('hass', 'variables', 'entity', code)({}, {}, null);
+  return asked[0];
+};
+assert.equal(tileText(0), 'Heute Restmüll', 'tile hands "Heute <bin>" to the translator (#175: through dayAnd)');
+assert.equal(tileText(1), 'Morgen Restmüll');
 
 const en = translator('en');
 assert.equal(en('Heute Restmüll'), 'General waste today');

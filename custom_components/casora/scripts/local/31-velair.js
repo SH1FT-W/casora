@@ -567,9 +567,8 @@
   };
 
   var dayTitle = function (w, today) {
-    if (w === today) return 'Heute';
-    if (WD[(WD.indexOf(today) + 1) % 7] === w) return 'Morgen';
-    return LONG[w];
+    var ahead = (WD.indexOf(w) - WD.indexOf(today) + 7) % 7;   // 0 = today, 1 = tomorrow
+    return window.casoraDayWord(ahead) || LONG[w];
   };
   var slotIcon = function (b) {
     var a = (b && b.action) || 'set_temperature';
