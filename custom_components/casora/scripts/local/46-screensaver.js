@@ -97,17 +97,16 @@
     if (!isFinite(r) || !isFinite(s) || s <= r || n < r || n > s) return null;
     return (n - r) / (s - r);
   };
-  // Sunrise and sunset of today from sun.sun (next_rising / next_setting are always the coming ones).
+  // Sunrise and sunset of today from sun.sun (next_rising / next_setting are always the coming ones). The state is not
+  // read: HA flips it and the attributes at different moments, but the attributes agree with each other.
   S.sunTimes = function (hass, now) {
     var st = hass && hass.states && hass.states['sun.sun'];
     if (!st) return null;
     var rise = Date.parse(st.attributes.next_rising), set = Date.parse(st.attributes.next_setting), day = 86400000;
     if (isNaN(rise) || isNaN(set)) return null;
-    var n = +now;
-    // By day the coming sunrise is tomorrow's: today's was a day earlier (close enough for a picture).
-    if (st.state === 'above_horizon') return { rise: rise - day, set: set };
-    // By night: before midnight both are tomorrow's, after midnight both are today's.
-    return n > set - day && rise > set ? { rise: rise - day, set: set - day } : { rise: rise, set: set };
+    // The sunset comes first: it is day, and the coming sunrise is tomorrow's (today's was a day earlier, close enough
+    // for a picture). The sunrise comes first: it is night, both are the next ones.
+    return set < rise ? { rise: rise - day, set: set } : { rise: rise, set: set };
   };
   var SKY = [
     [0, ['#2B3A67', '#7A6C9C', '#E8A07A', '#F6D2A2']], [0.12, ['#3E6FA8', '#7FAAD2', '#C9DDE6', '#F3E6CC']],

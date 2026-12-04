@@ -63,6 +63,21 @@ assert.ok(S.dayShare(new Date('2026-11-10T16:42:00'), t.rise, t.set) > 0.9, 'by 
 t = S.sunTimes(sun('below_horizon', '2026-11-11T07:24:00', '2026-11-11T17:03:00'), new Date('2026-11-10T22:00:00'));
 assert.equal(S.dayShare(new Date('2026-11-10T22:00:00'), t.rise, t.set), null, 'evening: night');
 assert.equal(S.sunTimes({ states: {} }, new Date()), null, 'no sun entity');
+// HA flips the state and the attributes at different moments: every minute of a day, the state up to 10 min early or late,
+// the sun sits where it truly is (null by night) and the night keeps its span.
+for (const [r, s] of [['07:20', '15:30'], ['03:30', '19:45']]) {
+  const day = 864e5, min = 6e4, at = (k, h) => Date.parse('2026-06-21T' + h + ':00Z') + k * day;
+  for (const off of [-10, 0, 10]) for (let m = 0; m < 1440; m++) {
+    const now = Date.parse('2026-06-21T00:00:00Z') + m * min, ks = [-1, 0, 1, 2];
+    const next = (h) => new Date(at(ks.find((k) => at(k, h) > now), h)).toISOString();
+    const up = ks.some((k) => at(k, r) + off * min <= now && now < at(k, s) + off * min);
+    const q = sun(up ? 'above_horizon' : 'below_horizon', next(r), next(s)), x = S.sunTimes(q, new Date(now));
+    const share = S.dayShare(now, x.rise, x.set), why = ' (rise ' + r + ', minute ' + m + ', state flip ' + off + ' min)';
+    if (at(0, r) <= now && now < at(0, s)) assert.ok(share != null && Math.abs(share - (now - at(0, r)) / (at(0, s) - at(0, r))) < 0.01, 'day share' + why);
+    else assert.equal(share, null, 'night' + why);
+    if (share == null) assert.notEqual(S.nightSpan(now, x.rise, x.set), null, 'night span' + why);
+  }
+}
 
 // Drawn landscapes: ten, each a closed picture, the same every time.
 assert.equal(S.SCENES.length, 10);
