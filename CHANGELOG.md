@@ -4,6 +4,11 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## Unreleased
+
+### Fixed
+- **Room names in the heating popup:** since Home Assistant 2026.11 a thermostat you named yourself carries its device name in front, so the room list of a heating group read "Hallway Underfloor heating Hallway". The rows show the short name again ("Hallway").
+
 ## 26.12.1 – 04.12.2026
 
 ### New

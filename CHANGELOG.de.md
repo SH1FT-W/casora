@@ -4,6 +4,11 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## Unreleased
+
+### Behoben
+- **Raumnamen im Heizungs-Popup:** Seit Home Assistant 2026.11 steht vor einem selbst benannten Thermostat der Gerätename, die Raumliste einer Heizungsgruppe zeigte deshalb „Flur Fußbodenheizung Flur“. Die Zeilen zeigen wieder den kurzen Namen („Flur“).
+
 ## 26.12.1 – 04.12.2026
 
 ### Neu

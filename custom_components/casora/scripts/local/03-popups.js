@@ -509,6 +509,11 @@
       o.demand = pick(/_pi_heating_demand$/);
     }
     var fn = (states[id] && states[id].attributes.friendly_name) || id;
+    // HA 2026.11+: a user-given entity name carries the device's name in front („Flur Fußbodenheizung Flur“). When the
+    // friendly name is exactly „<device> <own name>“, the row takes the own name (docs/ha-annahmen.md, FriendlyName).
+    var own = String((reg[id] && reg[id].name) || '').trim(), dv = dev && hass.devices && hass.devices[dev];
+    var dn = String((dv && (dv.name_by_user || dv.name)) || '').trim();
+    if (own && dn && String(fn).trim().toLowerCase() === (dn + ' ' + own).toLowerCase()) fn = own;
     o.name = String(fn).replace(/^(Fu(ß|ss)bodenheizung|Room Climate)\s*/i, '').trim() || fn;
     return o;
   };
