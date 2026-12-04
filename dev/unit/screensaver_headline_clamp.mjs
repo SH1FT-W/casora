@@ -15,16 +15,33 @@ vm.runInContext(read('custom_components/casora/scripts/casora-core.js').match(/\
 vm.runInContext(read('custom_components/casora/scripts/local/46-screensaver.js'), box);
 const CSS = win._casoraSaver.CSS;
 
-const rule = (sel) => {
-  const i = CSS.indexOf(sel + '{');
-  assert.ok(i >= 0, sel + ' is styled');
-  return CSS.slice(i, CSS.indexOf('}', i));
+// Every declaration block of the stylesheet, also those inside @container and @media, in source order.
+const blocks = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+  sels: m[1].split(',').map((x) => x.trim()),
+  decls: m[2].split(';').map((d) => d.split(':')).filter((d) => d.length > 1).map((d) => [d[0].trim(), d.slice(1).join(':').trim()]),
+}));
+const declsOf = (sel) => blocks.filter((b) => b.sels.includes(sel)).flatMap((b) => b.decls);
+const zero = (v) => /^0(\.0+)?([a-z%]*)$/.test(v);
+// The bottom padding a declaration sets, or null when it sets none (longhand, block-end, shorthand of 1 to 4 values).
+const bottomPadding = ([prop, val]) => {
+  if (prop === 'padding-bottom' || prop === 'padding-block-end') return val;
+  if (prop === 'padding-block') return val.split(/\s+/).pop();
+  if (prop === 'padding') { const v = val.split(/\s+/); return v.length < 3 ? v[0] : v[2]; }
+  return null;
 };
 for (const [sel, lines] of [['.cs-sv .cs-sum b', 2], ['.cs-sv .cs-meta h2', 3]]) {
-  const r = rule(sel);
-  assert.match(r, new RegExp('-webkit-line-clamp:' + lines + '[;}]'), sel + ' clamps to ' + lines + ' lines');
-  assert.doesNotMatch(r, /padding-bottom/, sel + ': no padding below the last line, else line ' + (lines + 1) + ' shows in it');
-  const lh = Number(r.match(/line-height:([\d.]+)/)[1]);
-  assert.ok(lh >= 1.15, sel + ': line height ' + lh + ' leaves room for descenders (g, p, y) of the last line');
+  const ds = declsOf(sel);
+  assert.ok(ds.length, sel + ' is styled');
+  assert.ok(ds.some(([p, v]) => p === '-webkit-line-clamp' && v === String(lines)), sel + ' clamps to ' + lines + ' lines');
+  for (const d of ds) {
+    const pb = bottomPadding(d);
+    assert.ok(pb === null || zero(pb), sel + ': `' + d[0] + ':' + d[1] + '` pads below the last line, so line ' + (lines + 1) + ' shows in it');
+  }
+  const lhs = ds.filter(([p]) => p === 'line-height').map(([, v]) => v);
+  assert.ok(lhs.length, sel + ' sets a line-height');
+  for (const v of lhs) {
+    assert.match(v, /^[\d.]+$/, sel + ': line-height `' + v + '` must be a plain number (the test cannot judge another unit)');
+    assert.ok(Number(v) >= 1.15, sel + ': line height ' + v + ' leaves too little room for descenders (g, p, y) of the last line');
+  }
 }
 console.log('screensaver_headline_clamp: ok');
