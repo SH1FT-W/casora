@@ -3,7 +3,8 @@
 // a browser renderer peaked at 1.2 GB over 50000 ticks, 0.2 GB with one format per language and options).
 // All scripts/local/*.js load into one sandbox window with a fake clock. Every timer they start while loading (and
 // the ones the drivers below start) runs 20 ticks; after its first tick no Intl object may be built again.
-// Every timer call site in a script with Intl is either driven here or listed in NOT_DRIVEN with its reason.
+// Every timer call site in a script with Intl is either driven here, listed in NOT_DRIVEN with its reason, or marked in
+// the script itself: a comment `// timer-intl: <reason>` on the line directly above the call (the reason must not be empty).
 // The screensaver's language change must still switch the text.
 //   node dev/unit/timer_no_new_intl.mjs
 process.env.TZ = 'Europe/Berlin';
@@ -194,12 +195,17 @@ for (const t of started) {
 // timer in such a script fails until it is driven or listed; a listed timer that is driven now must come off the list.
 for (const f of files) {
   const src = fs.readFileSync(new URL(f, DIR), 'utf8');
+  const lines = src.split('\n');
+  const calls = lines.map((l, i) => (l.match(/\bset(Interval|Timeout)\(/g) || []).length ? i + 1 : 0).filter(Boolean);
   const total = (src.match(/\bset(Interval|Timeout)\(/g) || []).length;
   const hasIntl = /\bIntl\b/.test(src) && total > 0;
+  lines.forEach((l, i) => { if (/\/\/ timer-intl:/.test(l)) assert.match(l, /\/\/ timer-intl: \S/, f + ':' + (i + 1) + ': a timer-intl marker needs a reason'); });
+  const marked = calls.filter((n) => /\/\/ timer-intl: \S/.test(lines[n - 2] || '')).length;
   if (!hasIntl) { assert.ok(!NOT_DRIVEN[f], f + ' has no Intl or no timer: remove it from NOT_DRIVEN'); continue; }
+  assert.ok(!calls.some((n) => /\/\/ timer-intl: \S/.test(lines[n - 2] || '') && [...drivenSites].some((x) => x.startsWith(f + ':' + n + ':'))), f + ': a marked timer is driven here now: take its marker off');
   const ran = [...drivenSites].filter((x) => x.startsWith(f + ':')).length;
   const listed = (NOT_DRIVEN[f] || []).length;
-  assert.equal(ran + listed, total, f + ': ' + total + ' timer call sites, ' + ran + ' driven, ' + listed + ' listed in NOT_DRIVEN (a new timer: drive it or list it with the reason; a driven one: take it off the list)');
+  assert.equal(ran + listed + marked, total, f + ': ' + total + ' timer call sites, ' + ran + ' driven, ' + listed + ' listed in NOT_DRIVEN, ' + marked + ' marked (a new timer: drive it, list it or mark it with the reason; a driven one: take it off the list or the marker)');
 }
 
 // The drivers reached the code they stand for: first ticks did build formats, and the text is the language's.
