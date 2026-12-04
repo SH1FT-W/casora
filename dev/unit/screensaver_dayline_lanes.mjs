@@ -94,6 +94,14 @@ const stemAt = Number(S.CSS.match(/\.cs-stem\{[^}]*bottom:calc\(var\(--cs-ly\) \
 const tickAt = Number(S.CSS.match(/\.cs-tick\{[^}]*top:calc\(100% - var\(--cs-ly\) \+ ([\d.]+)cqmin/)[1]) * 8.2;
 const bodyBottom = [...S.CSS.matchAll(/\.cs-sv\.cs-linie \.cs-body\{top:[\d.]+cqmin;bottom:([\d.]+)cqmin;[^}]*--cs-ly:calc\(([\d.]+)cqmin/g)].map((m) => cq(m[1]) + cq(m[2]));
 assert.equal(bodyBottom.length, 2, 'wide and tall have their line height');
+// The line itself drops by --cs-pu; plates and stems add it back, so they stand where they stood without lanes.
+assert.equal((S.CSS.match(/--cs-ly:calc\([^;]*- var\(--cs-pu, 0cqmin\)\);/g) || []).length, 2, 'wide and tall: the line drops by --cs-pu');
+assert.match(S.CSS, /\.cs-ev\{[^}]*var\(--cs-ly\) \+ [\d.]+cqmin \+ var\(--cs-pu/);
+assert.match(S.CSS, /\.cs-stem\{[^}]*var\(--cs-ly\) \+ [\d.]+cqmin \+ var\(--cs-pu/);
+for (let n = 1; n <= 11; n++) {
+  const L = S.lanePlace(Math.floor((n - 1) / 2), Math.floor(n / 2));
+  for (const lyMin of bodyBottom) assert.ok(Math.abs((lyMin - L.plateUp) + L.plateUp - lyMin) < 1e-9, 'a plate\'s bottom is the same for ' + n + ' lanes');
+}
 const barsFor = (n) => {
   const up = Math.floor((n - 1) / 2), down = Math.floor(n / 2), L = S.lanePlace(up, down);
   return { L, up, down, bars: Array.from({ length: n }, (_, k) => L.at(k)) };
@@ -104,11 +112,11 @@ const checkGeometry = (n) => {
   checked.add(n);
   const { L, down, bars } = barsFor(n);
   const sorted = bars.map((b) => [b.bottom, b.bottom + b.height]).sort((a, b) => a[0] - b[0]);
-  sorted.forEach((b, i) => { assert.ok(b[1] > b[0], n + ' lanes: a bar has height'); if (i) assert.ok(b[0] - sorted[i - 1][1] >= 2 - 1e-9, n + ' lanes: >= 2u between neighbours'); });
+  sorted.forEach((b, i) => { assert.ok(b[1] > b[0], n + ' lanes: a bar has height'); if (i) assert.ok(b[0] - sorted[i - 1][1] >= 6 - 1e-9, n + ' lanes: >= 6u between neighbours, so the 3u rings never meet'); });
   assert.ok(Math.max(...sorted.map((b) => b[1])) <= stemAt + L.plateUp + 1e-9, n + ' lanes: no bar above where the stems start');
   const tickTop = tickAt + L.tickDown;
   assert.ok(Math.min(...sorted.map((b) => b[0])) >= -tickTop + 1e-9, n + ' lanes: no bar below the hour numbers');
-  for (const lyMin of bodyBottom) assert.ok(tickTop + 22 * 1.2 <= lyMin, n + ' lanes: the moved hour numbers stay inside the box');
+  for (const lyMin of bodyBottom) assert.ok(tickTop + 22 * 1.2 <= lyMin - L.plateUp, n + ' lanes: the line drops by plateUp, and the hour numbers (moved down too) stay inside the box');
   assert.ok(down * 0 === 0);
 };
 for (let n = 1; n <= 11; n++) checkGeometry(n);

@@ -772,7 +772,7 @@
     // whole stands in the middle), --cs-pw: a plate's width (S.LINE).
     + '.cs-sv.cs-linie{background:linear-gradient(160deg, #173335 0%, #0F2224 100%);--acc:#7FD0C4;--cs-pl:#21403F;--cs-pe:rgba(255,255,255,.17);--cs-gr:#132A2C;--cs-sh:none;}'
     + '.cs-sv.cs-linie.cs-light{background:linear-gradient(160deg, #E4EEEA 0%, #D2E3DD 100%);--acc:#2F7F76;--cs-pl:#F7FBF9;--cs-pe:rgba(42,37,32,.24);--cs-gr:#DBE8E3;--cs-sh:0 ' + u(3) + ' ' + u(14) + ' rgba(28,44,40,.1);}'
-    + '.cs-sv.cs-linie .cs-body{top:' + u(250) + ';bottom:' + u(50) + ';--cs-pw:' + LINE.wide.w + '%;--cs-ly:calc(' + u(84) + ' + (' + LINE.wide.rows + ' - var(--cs-nw, 1)) * ' + u(35.5) + ');}'
+    + '.cs-sv.cs-linie .cs-body{top:' + u(250) + ';bottom:' + u(50) + ';--cs-pw:' + LINE.wide.w + '%;--cs-ly:calc(' + u(84) + ' + (' + LINE.wide.rows + ' - var(--cs-nw, 1)) * ' + u(35.5) + ' - var(--cs-pu, 0cqmin));}'
     // What is over is the quiet part and fades out at the left; what comes carries the accent.
     + '.cs-sv .cs-line{position:absolute;left:0;right:0;bottom:calc(var(--cs-ly) - ' + u(5) + ');height:' + u(10) + ';border-radius:99px;background:linear-gradient(90deg, transparent 0%, var(--line) 9%);}'
     + '.cs-sv .cs-line u{position:absolute;right:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg, var(--acc) 0%, var(--acc) 62%, color-mix(in srgb, var(--acc) 38%, transparent) 100%);}'
@@ -939,7 +939,7 @@
     + '@container (aspect-ratio < 1){.cs-sv .cs-top{flex-direction:column;}.cs-sv .cs-wx{text-align:left;padding-top:0;}.cs-sv .cs-wx .cs-t{justify-content:flex-start;}'
     + '.cs-sv .cs-top .cs-time{font-size:' + u(190) + ';}.cs-sv .cs-words{font-size:' + u(118) + ';}.cs-sv .sv-bar{flex-direction:column;align-items:flex-start;}.cs-sv .cs-name{text-align:left;}'
     + '.cs-sv .sv-bar .cs-time{font-size:' + u(160) + ';}'
-    + '.cs-sv .sv-head{flex-direction:column-reverse;gap:' + u(34) + ';}.cs-sv .sv-head .cs-clock:last-child{text-align:left;}.cs-sv .cs-body{top:' + u(420) + ';}.cs-sv.cs-linie .cs-body{top:' + u(420) + ';bottom:' + u(60) + ';--cs-pw:' + LINE.tall.w + '%;--cs-ly:calc(' + u(168) + ' + (' + LINE.tall.rows + ' - var(--cs-nt, 1)) * ' + u(31) + ');}.cs-sv.cs-woche .cs-body{top:' + u(400) + ';}'
+    + '.cs-sv .sv-head{flex-direction:column-reverse;gap:' + u(34) + ';}.cs-sv .sv-head .cs-clock:last-child{text-align:left;}.cs-sv .cs-body{top:' + u(420) + ';}.cs-sv.cs-linie .cs-body{top:' + u(420) + ';bottom:' + u(60) + ';--cs-pw:' + LINE.tall.w + '%;--cs-ly:calc(' + u(168) + ' + (' + LINE.tall.rows + ' - var(--cs-nt, 1)) * ' + u(31) + ' - var(--cs-pu, 0cqmin));}.cs-sv.cs-woche .cs-body{top:' + u(400) + ';}'
     // Weather: the clock leaves, the days go under the current weather, the curve stays at the bottom.
     + '.cs-sv.cs-wetter .cs-corner{display:none;}.cs-sv .cs-wk{left:' + u(M) + ';right:' + u(M) + ';width:auto;top:' + u(400) + ';}.cs-sv .cs-wd{height:' + u(64) + ';}'
     // Week: seven rows instead of seven columns.
@@ -1237,13 +1237,14 @@
   };
   // Where the lanes stand, in units from the line's centre (up is positive): `up` lanes above (the even ones from 2),
   // `down` below (the odd ones). Each side has the room of two lanes; with more, the lanes get thinner.
-  // plateUp: how far plates and posts move up, tickDown: how far the hour numbers move down.
+  // Bars of neighbouring lanes are 6 apart (the 3 rings never meet). plateUp: how far the line drops, so the plates
+  // and posts, which add it back, stay where they are; tickDown: how far the hour numbers move down on the line.
   S.lanePlace = function (up, down) {
-    var n = Math.max(up, down), g = n ? Math.min(20, 40 / n) : 20, h = Math.max(5, Math.min(13, g - 6));
-    var top = up ? 10 + (up - 1) * g + h : 0;
+    var n = Math.max(up, down), g = n ? Math.min(20, 40 / n) : 20, h = Math.max(2, Math.min(13, g - 6));
+    var top = up ? 14 + (up - 1) * g + h : 0;
     return {
       g: g, h: h, plateUp: up ? top + 3 - 11 : 0, tickDown: down ? 12 + down * g - 18 : 0,
-      at: function (k) { return k === 0 ? { bottom: -8, height: 16 } : k % 2 ? { bottom: -(12 + (k + 1) / 2 * g), height: h } : { bottom: 10 + (k / 2 - 1) * g, height: h }; }
+      at: function (k) { return k === 0 ? { bottom: -8, height: 16 } : k % 2 ? { bottom: -(12 + (k + 1) / 2 * g), height: h } : { bottom: 14 + (k / 2 - 1) * g, height: h }; }
     };
   };
   // The plates: an appointment gets a plate of width w (%) at its start; those that begin while that plate would
