@@ -3957,19 +3957,19 @@
       "faltam {1} s"
     ],
     [
-      "^noch (\\d+) Std\\.$",
-      "faltam {1} h"
+      "^noch (\\d+)[  ]Std\\.$",
+      "faltam {1} h"
     ],
     [
-      "^noch (\\d+) Std\\. (\\d+) Min\\.$",
-      "faltam {1} h {2} min"
+      "^noch (\\d+)[  ]Std\\. (\\d+)[  ]Min\\.$",
+      "faltam {1} h {2} min"
     ],
     [
-      "^endet in (\\d+) Min\\.$",
-      "termina em {1} min"
+      "^endet in (\\d+)[  ]Min\\.$",
+      "termina em {1} min"
     ],
     [
-      "^um (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "^um (\\d{1,2}:\\d{2}.*)$",
       "às {1}"
     ],
     [

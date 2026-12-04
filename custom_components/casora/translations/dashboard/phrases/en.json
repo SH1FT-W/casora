@@ -3939,19 +3939,19 @@
       "{1} s left"
     ],
     [
-      "^noch (\\d+) Std\\.$",
-      "{1} h left"
+      "^noch (\\d+)[  ]Std\\.$",
+      "{1} h left"
     ],
     [
-      "^noch (\\d+) Std\\. (\\d+) Min\\.$",
-      "{1} h {2} min left"
+      "^noch (\\d+)[  ]Std\\. (\\d+)[  ]Min\\.$",
+      "{1} h {2} min left"
     ],
     [
-      "^endet in (\\d+) Min\\.$",
-      "ends in {1} min"
+      "^endet in (\\d+)[  ]Min\\.$",
+      "ends in {1} min"
     ],
     [
-      "^um (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "^um (\\d{1,2}:\\d{2}.*)$",
       "at {1}"
     ],
     [

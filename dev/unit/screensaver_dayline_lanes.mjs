@@ -64,7 +64,24 @@ for (const [lang, locale, col] of [['en', 'en-GB', 3], ['nl', 'nl-NL', 4]]) {
   assert.match(sub, /^at 7:20\s?PM$/, '12 h clock: ' + sub);
 }
 
+// 1b. "um <clock>" in every language, 12 h and 24 h: no German "um" is left (a 12 h clock prints "p.m." or "p. m." after the digits).
+{
+  const locales = { en: 'en-GB', nl: 'nl-NL', es: 'es-ES', fr: 'fr-FR', it: 'it-IT', pl: 'pl-PL', pt: 'pt-PT', nb: 'nb-NO' };
+  const cases = [[hour(19, 20, 45), at(20, 16, 0)], [[ev('Termin', 21, 9, 0, 45)], at(20, 21, 30)], [[ev('Termin', 23, 10, 0, 60)], at(21, 10, 0)]];
+  for (const lang of Object.keys(locales)) {
+    win.casoraTr = translator(lang);
+    win.casoraLocale = () => locales[lang];
+    try {
+      for (const fmt of ['12', '24']) for (const [events, now] of cases) {
+        const sub = S.html('linie', S.context({ hass: { ...hass, locale: { time_format: fmt } }, now: new Date(now), vars: {}, sun: null, wx: null, rooms: [], cals: [], events })).match(/class="cs-sum cs-accent"><b>.*?<\/b>(.*?)<\/div>/)[1];
+        assert.ok(!/(^| )um /.test(sub), lang + ' ' + fmt + ' h: no German "um" left: "' + sub + '"');
+      }
+    } finally { delete win.casoraTr; delete win.casoraLocale; }
+  }
+}
+
 // 2. Lanes: where the numbers come from (CSS and model agree, so a CSS change breaks this test, not the screen).
+// The CSS writes units as u(n) = n/8.2 cqmin; a square box is 820 units wide.
 const cq = (s) => Number(s) * 8.2;
 const body = S.CSS.match(/\.cs-sv \.cs-body\{position:absolute;left:([\d.]+)cqmin;right:([\d.]+)cqmin/);
 const seg = S.CSS.match(/\.cs-sv \.cs-seg\{[^}]*min-width:([\d.]+)cqmin[^}]*box-shadow:0 0 0 ([\d.]+)cqmin/);
@@ -98,35 +115,26 @@ assert.equal(bodyBottom.length, 2, 'wide and tall have their line height');
 assert.equal((S.CSS.match(/--cs-ly:calc\([^;]*- var\(--cs-pu, 0cqmin\)\);/g) || []).length, 2, 'wide and tall: the line drops by --cs-pu');
 assert.match(S.CSS, /\.cs-ev\{[^}]*var\(--cs-ly\) \+ [\d.]+cqmin \+ var\(--cs-pu/);
 assert.match(S.CSS, /\.cs-stem\{[^}]*var\(--cs-ly\) \+ [\d.]+cqmin \+ var\(--cs-pu/);
-for (let n = 1; n <= 11; n++) {
-  const L = S.lanePlace(Math.floor((n - 1) / 2), Math.floor(n / 2));
-  for (const lyMin of bodyBottom) assert.ok(Math.abs((lyMin - L.plateUp) + L.plateUp - lyMin) < 1e-9, 'a plate\'s bottom is the same for ' + n + ' lanes');
-}
-const barsFor = (n) => {
-  const up = Math.floor((n - 1) / 2), down = Math.floor(n / 2), L = S.lanePlace(up, down);
-  return { L, up, down, bars: Array.from({ length: n }, (_, k) => L.at(k)) };
-};
 const checked = new Set();
 const checkGeometry = (n) => {
   if (checked.has(n)) return;
   checked.add(n);
-  const { L, down, bars } = barsFor(n);
+  const L = S.lanePlace(n), bars = Array.from({ length: n }, (_, k) => L.at(k));
   const sorted = bars.map((b) => [b.bottom, b.bottom + b.height]).sort((a, b) => a[0] - b[0]);
   sorted.forEach((b, i) => { assert.ok(b[1] > b[0], n + ' lanes: a bar has height'); if (i) assert.ok(b[0] - sorted[i - 1][1] >= 6 - 1e-9, n + ' lanes: >= 6u between neighbours, so the 3u rings never meet'); });
   assert.ok(Math.max(...sorted.map((b) => b[1])) <= stemAt + L.plateUp + 1e-9, n + ' lanes: no bar above where the stems start');
   const tickTop = tickAt + L.tickDown;
   assert.ok(Math.min(...sorted.map((b) => b[0])) >= -tickTop + 1e-9, n + ' lanes: no bar below the hour numbers');
   for (const lyMin of bodyBottom) assert.ok(tickTop + 22 * 1.2 <= lyMin - L.plateUp, n + ' lanes: the line drops by plateUp, and the hour numbers (moved down too) stay inside the box');
-  assert.ok(down * 0 === 0);
 };
 for (let n = 1; n <= 11; n++) checkGeometry(n);
-assert.equal(JSON.stringify(S.lanePlace(0, 0).at(0)), JSON.stringify({ bottom: -8, height: 16 }), 'lane 0 is today\'s bar');
-assert.equal(S.lanePlace(0, 0).plateUp, 0);
-assert.equal(S.lanePlace(0, 0).tickDown, 0);
+assert.equal(JSON.stringify(S.lanePlace(0).at(0)), JSON.stringify({ bottom: -8, height: 16 }), 'lane 0 is today\'s bar');
+assert.equal(S.lanePlace(0).plateUp, 0);
+assert.equal(S.lanePlace(0).tickDown, 0);
 
 // 4. 1000 random days: no bar lies on or touches another in its lane.
 {
-  let seed = 808;
+  let seed = 4711;
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   const now = at(20, 12, 0);
   let maxSeen = 0;
@@ -167,10 +175,8 @@ assert.equal(S.lanePlace(0, 0).tickDown, 0);
   const plain = draw([ev('A', 20, 14, 0, 60)], at(20, 13, 0)).match(/class="cs-body" style="([^"]*)"/)[1];
   assert.ok(!/--cs-pu:[1-9]/.test(plain) && !/--cs-td:[1-9]/.test(plain), 'one lane: nothing moves: ' + plain);
   const three = draw([ev('A', 20, 14, 0, 60), ev('B', 20, 14, 10, 60), ev('C', 20, 14, 20, 60)], at(20, 13, 0)).match(/class="cs-body" style="([^"]*)"/)[1];
-  assert.match(three, /--cs-pu:[1-9][\d.]*cqmin/, 'a lane above: the plates move up');
+  assert.match(three, /--cs-pu:[1-9][\d.]*cqmin/, 'a lane above: the line drops (the plates add it back)');
   assert.match(three, /--cs-td:[1-9][\d.]*cqmin/, 'a lane below: the hour numbers move down');
-  assert.match(S.CSS, /\.cs-stem\{[^}]*var\(--cs-pu/);
-  assert.match(S.CSS, /\.cs-ev\{[^}]*var\(--cs-pu/);
   assert.match(S.CSS, /\.cs-tick\{[^}]*var\(--cs-td/);
 }
 console.log('ok screensaver_dayline_lanes');

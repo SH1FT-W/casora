@@ -3957,19 +3957,19 @@
       "quedan {1} s"
     ],
     [
-      "^noch (\\d+) Std\\.$",
-      "quedan {1} h"
+      "^noch (\\d+)[  ]Std\\.$",
+      "quedan {1} h"
     ],
     [
-      "^noch (\\d+) Std\\. (\\d+) Min\\.$",
-      "quedan {1} h {2} min"
+      "^noch (\\d+)[  ]Std\\. (\\d+)[  ]Min\\.$",
+      "quedan {1} h {2} min"
     ],
     [
-      "^endet in (\\d+) Min\\.$",
-      "termina en {1} min"
+      "^endet in (\\d+)[  ]Min\\.$",
+      "termina en {1} min"
     ],
     [
-      "^um (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "^um (\\d{1,2}:\\d{2}.*)$",
       "a las {1}"
     ],
     [

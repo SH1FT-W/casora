@@ -3957,19 +3957,19 @@
       "nog {1} s"
     ],
     [
-      "^noch (\\d+) Std\\.$",
+      "^noch (\\d+)[  ]Std\\.$",
       "nog {1} u"
     ],
     [
-      "^noch (\\d+) Std\\. (\\d+) Min\\.$",
-      "nog {1} u {2} min"
+      "^noch (\\d+)[  ]Std\\. (\\d+)[  ]Min\\.$",
+      "nog {1} u {2} min"
     ],
     [
-      "^endet in (\\d+) Min\\.$",
-      "eindigt over {1} min"
+      "^endet in (\\d+)[  ]Min\\.$",
+      "eindigt over {1} min"
     ],
     [
-      "^um (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "^um (\\d{1,2}:\\d{2}.*)$",
       "om {1}"
     ],
     [

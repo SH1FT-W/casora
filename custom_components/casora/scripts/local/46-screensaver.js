@@ -1235,15 +1235,17 @@
     });
     return { from: from, to: to, now: pos(t), pos: pos, running: running, next: next, lead: lead, items: items, lanes: lanes };
   };
-  // Where the lanes stand, in units from the line's centre (up is positive): `up` lanes above (the even ones from 2),
-  // `down` below (the odd ones). Each side has the room of two lanes; with more, the lanes get thinner.
+  // Where `lanes` lanes stand, in units from the line's centre (up is positive): the odd lanes below the line, the even
+  // ones from 2 above it. Each side has the room of two lanes (40, pitch 20 at most); with more, the lanes get thinner.
   // Bars of neighbouring lanes are 6 apart (the 3 rings never meet). plateUp: how far the line drops, so the plates
   // and posts, which add it back, stay where they are; tickDown: how far the hour numbers move down on the line.
-  S.lanePlace = function (up, down) {
-    var n = Math.max(up, down), g = n ? Math.min(20, 40 / n) : 20, h = Math.max(2, Math.min(13, g - 6));
-    var top = up ? 14 + (up - 1) * g + h : 0;
+  // The numbers mirror the CSS: lane 0 is the .cs-seg (bottom -8, height 16), 12 is under it, 14 over it, 11 is where
+  // a post starts and 3 its ring, 18 is the hour numbers' distance (26) less the 8 they keep below the lowest lane.
+  S.lanePlace = function (lanes) {
+    var down = Math.floor(lanes / 2), up = Math.max(0, Math.floor((lanes - 1) / 2)), n = Math.max(up, down);
+    var g = n ? Math.min(20, 40 / n) : 20, h = Math.max(2, Math.min(13, g - 6));
     return {
-      g: g, h: h, plateUp: up ? top + 3 - 11 : 0, tickDown: down ? 12 + down * g - 18 : 0,
+      plateUp: up ? 14 + (up - 1) * g + h + 3 - 11 : 0, tickDown: down ? 12 + down * g - 18 : 0,
       at: function (k) { return k === 0 ? { bottom: -8, height: 16 } : k % 2 ? { bottom: -(12 + (k + 1) / 2 * g), height: h } : { bottom: 14 + (k / 2 - 1) * g, height: h }; }
     };
   };
@@ -1301,9 +1303,7 @@
       if (zt[1] || hq % 3) continue;
       ticks += '<div class="cs-tick' + (hq ? '' : ' cs-day') + '" style="left:' + pct(m.pos(q)) + '%">' + esc(hq ? hq : shownDayName(q, true)) + '</div>';
     }
-    var down = 0, up = 0;
-    for (var k = 1; k < m.lanes; k++) { if (k % 2) down++; else up++; }
-    var lp = S.lanePlace(up, down);
+    var lp = S.lanePlace(m.lanes);
     var segs = m.items.map(function (it) {
       if (it.lane < 0) return '';
       var a = Math.max(0, it.x), b = Math.min(100, it.x2), pos = lp.at(it.lane), st = '';

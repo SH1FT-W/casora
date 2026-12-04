@@ -3950,19 +3950,19 @@
       "{1} s igjen"
     ],
     [
-      "^noch (\\d+) Std\\.$",
-      "{1} t igjen"
+      "^noch (\\d+)[  ]Std\\.$",
+      "{1} t igjen"
     ],
     [
-      "^noch (\\d+) Std\\. (\\d+) Min\\.$",
-      "{1} t {2} min igjen"
+      "^noch (\\d+)[  ]Std\\. (\\d+)[  ]Min\\.$",
+      "{1} t {2} min igjen"
     ],
     [
-      "^endet in (\\d+) Min\\.$",
-      "slutter om {1} min"
+      "^endet in (\\d+)[  ]Min\\.$",
+      "slutter om {1} min"
     ],
     [
-      "^um (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "^um (\\d{1,2}:\\d{2}.*)$",
       "kl. {1}"
     ],
     [
