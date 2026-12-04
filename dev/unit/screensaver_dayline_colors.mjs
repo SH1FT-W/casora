@@ -74,11 +74,11 @@ check(T.day, DAY, 'day');
   const s = segs(draw([ev('A', 'calendar.zzz', 20, 14, 0, 30)], at(20, 13, 0)))[0];
   assert.ok(!/--cs-n|--cs-d/.test(s.st), 'ink: ' + s.st);
 }
-// 5. A Bar cut by the window's edge ends square there; where it really ends it stays round.
+// 5. A Bar cut by the window's edge ends square there; where it really ends it stays round. (Over 24 h it would be a Band.)
 {
   const now = at(20, 12, 0);
-  const html = draw([ev('Early', 'calendar.a', 20, 0, 0, 12 * 60 + 60), ev('Late', 'calendar.a', 20, 20, 0, 24 * 60), ev('Inside', 'calendar.a', 20, 13, 0, 30), ev('Both', 'calendar.b', 19, 0, 0, 5 * 24 * 60)], now);
-  const [both, early, inside, late] = segs(html).map((x) => x.cls);
+  const html = draw([ev('Early', 'calendar.a', 20, 0, 0, 12 * 60 + 60), ev('Late', 'calendar.a', 20, 20, 0, 24 * 60), ev('Inside', 'calendar.a', 20, 13, 0, 30), ev('Both', 'calendar.b', 20, 6, 0, 23 * 60)], now);
+  const [early, both, inside, late] = segs(html).map((x) => x.cls);
   assert.match(early, /\bcs-cl\b/); assert.ok(!/cs-cr/.test(early), 'ends inside: round on the right: ' + early);
   assert.match(late, /\bcs-cr\b/); assert.ok(!/cs-cl/.test(late), 'starts inside: round on the left: ' + late);
   assert.ok(!/cs-c[lr]/.test(inside), 'inside: both ends round');
