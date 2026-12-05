@@ -33,7 +33,7 @@ assert.ok(/_bindSheetDrag\(surface, grab, content\) \{[\s\S]{0,400}if \(e\._caso
 // pointer events back, or the ring never gets the finger and the phone sheet drags instead (single cover).
 assert.ok(/var STAGE_CSS = 'ha-card\.disabled\{pointer-events:auto!important;\}'/.test(core), 'stage re-enables a disabled popup card');
 assert.ok(/_overWidget\(ev\) \{[\s\S]*?contains\('hui-dl'\)/.test(core), 'dial is content for the background tap');
-// A tap without turning commits nothing; turning is relative to the start (no jump to the finger).
+// Turning is relative to the start (no jump to the finger).
 const gest = cut("    var DIAL_HOLD = 260", "    document.addEventListener('touchcancel', tdialEnd, true);");
 // A tap commits only from the ring, away from the knob, and only if the finger never left the slop.
 const { dialTap } = new Function('dialFrom', cut('    var DIAL_HOLD = 260', '    // Is the dial free') + '\nreturn { dialTap };')(dialFrom);
