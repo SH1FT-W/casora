@@ -9101,6 +9101,7 @@ window.casoraMenuGlass = {
 
       /* Scroll-Hinweis: Attribut more-below nur, solange unten noch Inhalt liegt. */
       var moreCheck = () => {
+        window._casoraDialScrollTs = Date.now();
         var c = this.content;
         if (!c || !this.hasAttribute('open')) return;
         this._syncScrollStop();
@@ -12855,6 +12856,7 @@ window.casoraMenuGlass = {
     // slop, the moves until the decision): owner, iPhone 04.11.2026, the value jumped by 5–7 % on grabbing. A tap
     // on the ring away from the knob (the finger never moved over the slop, however long it rested) sets the value
     // there, like a mouse click; a touch at the knob is a grab and changes nothing. The sheet never takes a touch that began on the ring (_bindSheetDrag).
+    // A touch that starts within 400 ms of a scroll (the thumb stopping the sheet's momentum) is not a tap.
     // iOS/iPadOS (WebKit) decides scroll vs. page on the FIRST touchmove: if that one is not prevented, the page
     // scrolls and every later touchmove is non-cancelable (iPad 26.11.1: the dial never turned, the page
     // scrolled). So the dial claims the touch from its first move: a touch at the knob (finger-sized, at least
@@ -12863,8 +12865,8 @@ window.casoraMenuGlass = {
     // sheet scrolls), and finger jitter below the slop is held for the dial so resting first still works.
     var DIAL_HOLD = 260, DIAL_SLOP = 6, DIAL_KNOB_PX = 30;
     // The value a finger tap sets: the touchstart point on the ring, not at the knob, and the finger never moved over the slop.
-    var dialTap = function (el, b, x, y, knob, maxd) {
-      return knob || maxd > DIAL_SLOP ? null : dialFrom(el, b, x, y, true);
+    var dialTap = function (el, b, x, y, knob, maxd, scrolled) {
+      return knob || maxd > DIAL_SLOP || scrolled ? null : dialFrom(el, b, x, y, true);
     };
     // Is the dial free to take every touch on its ring? In a popup dialog (iPad, desktop) yes – the dialog scrolls
     // from anywhere off the ring; the phone sheet keeps its swipe rules (DH-02).
@@ -12911,6 +12913,9 @@ window.casoraMenuGlass = {
       n[f]('touchend', tdialEnd);
       n[f]('touchcancel', tdialEnd);
     };
+    // Scroll events fire for a finger scroll and for momentum alike (_casoraLastScrollTs covers finger moves only).
+    // A scroll inside a shadow root does not reach document: the popup's content scroll sets the same stamp.
+    document.addEventListener('scroll', function () { window._casoraDialScrollTs = Date.now(); }, { capture: true, passive: true });
     document.addEventListener('touchstart', function (ev) {
       // The same touch dispatched again from further out (button-card stops a touchstart on a card with actions
       // and sends its own – the cover's stage): not a new touch, keep the dial's (iPad: the cover never turned).
@@ -12931,7 +12936,7 @@ window.casoraMenuGlass = {
       ev._casoraDialRing = true;
       var tg = (ev.composedPath && ev.composedPath()[0]) || ev.target;
       tdial = { el: el, root: el.getRootNode(), tgt: tg, id: t.identifier, x0: t.clientX, y0: t.clientY, g0: g,
-        a: g.a, turned: 0, maxd: 0, from: from, pct: from == null ? 0 : from, knob: nearKnob, own: nearKnob || dialFree(el), turning: false, decided: false };
+        a: g.a, turned: 0, maxd: 0, scrolled: Date.now() - (window._casoraDialScrollTs || 0) < 400, from: from, pct: from == null ? 0 : from, knob: nearKnob, own: nearKnob || dialFree(el), turning: false, decided: false };
       tdialTarget(true);
       tdial.hold = setTimeout(function () { if (tdial && !tdial.decided) { tdial.decided = true; tdialGrab(); } }, DIAL_HOLD);
     }, { capture: true, passive: true });
@@ -13015,7 +13020,7 @@ window.casoraMenuGlass = {
       var cancel = ev && ev.type === 'touchcancel';
       if (!d.turning && cancel) return;
       sliderRelink(d);
-      var tap = cancel ? null : dialTap(d.el, d.el.getBoundingClientRect(), d.x0, d.y0, d.knob, d.maxd);
+      var tap = cancel ? null : dialTap(d.el, d.el.getBoundingClientRect(), d.x0, d.y0, d.knob, d.maxd, d.scrolled);
       if (!d.turning && tap == null) return;
       d.el.classList.remove('drag');
       if (cancel) { if (d.from != null) paint(d.el, d.from); return; }
