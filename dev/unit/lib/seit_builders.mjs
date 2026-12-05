@@ -25,7 +25,8 @@ export function loadSeitBuilders() {
     static now() { return clock.now; }
   }
   const root = { querySelector: (q) => (q === 'home-assistant' ? { get hass() { return clock.hass; } } : null), addEventListener() {} };
-  const win = { casoraLocale: () => clock.locale, casoraTr: (s) => s, addEventListener() {}, innerWidth: 1200 };
+  // casoraDayWord is core's ("Heute", "Morgen", else null: the caller falls back to the weekday name).
+  const win = { casoraLocale: () => clock.locale, casoraTr: (s) => s, casoraDayWord: (n) => (n === 0 ? 'Heute' : n === 1 ? 'Morgen' : null), addEventListener() {}, innerWidth: 1200 };
   new Function('window', 'document', timeSource)(win, root);   // casora-time.js, reading the root hass from clock.hass
   const run = (file, ...extra) => new Function('window', 'document', 'Date', 'customElements', read(file))(win, root, FakeDate, undefined, ...extra);
   const runLocal = (file) => { try { run('local/' + file); } catch (e) { if (!/00-finder|07-weich/.test(file)) throw e; } };   // 07: the rest needs a DOM
@@ -34,10 +35,11 @@ export function loadSeitBuilders() {
   const PET = win._casoraPet, AL = win._casoraAlarmSoft, P = win._casoraPerson, L = win._casoraLockView, Z = win._casoraZiele, SM = win._casoraSmartMeter, S = win._casoraShc;
 
   // Capture what the builders hand to the UI kit.
-  const got = { lines: [], stages: [], rows: [] };
+  const got = { lines: [], stages: [], rows: [], groups: [] };
   const ui = {
     line: (main, rest) => { got.lines.push([main, rest]); return ''; },
     stage: (kind, o) => { got.stages.push(o); return ''; },
+    group: (rows, head) => { got.groups.push([rows, head]); return ''; },
     v3: () => true, esc: (t) => String(t), soft: () => true, tokens: {},
     row: new Proxy({}, { get: (t, k) => (k === 'next' ? (o) => { got.rows.push(o); return ''; } : sink()) }),
   };
@@ -120,5 +122,54 @@ export function loadSeitBuilders() {
       return l && l[1].find((x) => /^seit /.test(x)) || null;
     },
   };
-  return { seit, clock, win };
+
+  // The lists and screens that show times without a "Seit" word, run the same way: each answers what the screen says
+  // with the clock at clock.now (the Display zone is read from clock.hass).
+  const lists = {
+    // The person (and pet) visit list, one visit from ms to ms + endAfter (null: still there): [day label, time, "bis" text].
+    visit: (ms, endAfter = 20 * 60000) => {
+      const end = endAfter == null ? null : ms + endAfter;
+      const html = P.lastHtml(win._casoraUI, [{ state: 'home', start: ms, end }], 'person.someone', clock.now);
+      const m = html.match(/tabular-nums;padding-top:2px;white-space:nowrap;">(?:<div[^>]*>([^<]*)<\/div>)?([^<]*)<\/div>/);
+      const until = (html.match(/<span>(bis [^<]*|jetzt hier)<\/span>/) || [])[1] || null;
+      return m ? [m[1] || '', m[2], until] : null;
+    },
+    // Several visits (newest first) for the day grouping: the day label ('' when none) and time of each.
+    visits: (list) => {
+      const html = P.lastHtml(win._casoraUI, list.map(([start, end]) => ({ state: 'home', start, end })), 'person.someone', clock.now);
+      return [...html.matchAll(/tabular-nums;padding-top:2px;white-space:nowrap;">(?:<div[^>]*>([^<]*)<\/div>)?([^<]*)<\/div>/g)].map((m) => [m[1] || '', m[2]]);
+    },
+    // The lock popup's "Heute" list with one event at ms: its time, or null when the list does not show it.
+    lockEvent: (ms) => {
+      const saved = clock.hass;
+      clock.hass = { ...(saved || {}), states: { 'lock.door': { entity_id: 'lock.door', state: 'locked', last_changed: iso(ms), attributes: { friendly_name: 'Door' } } } };
+      try {
+        const html = String(L.html('lock.door', [{ t: ms, s: 'locked', tr: null }], false));
+        return (html.match(/class="csl-ev"[\s\S]*?tabular-nums;padding-top:2px;white-space:nowrap;">([^<]*)</) || [])[1] || null;
+      } finally { clock.hass = saved; }
+    },
+    // Where the lock popup's logbook query starts (ISO).
+    lockFetchStart: () => {
+      let start = null;
+      const saved = clock.hass;
+      clock.hass = { ...(saved || {}), callWS: (q) => { start = q.start_time; return Promise.resolve([]); } };
+      try { L.fetch('lock.door'); } finally { clock.hass = saved; }
+      return start;
+    },
+    // The heating schedule screen: today's weekday (0 = Monday), the minute of the day the "now" mark stands at, and the slot
+    // marked as active. The week list and the slots come from a plain schedule: 00:00 eco, 01:00 comfort, 06:00 home, 22:00 eco.
+    heatToday: () => {
+      const id = 'climate.room';
+      const st = { entity_id: id, state: 'schedule', attributes: { room_name: 'Room', profile: 'work', profile_days: { work: { enabled: true, days: 'all' } },
+        schedule: { work: [{ time: '00:00', preset: 'eco' }, { time: '01:00', preset: 'comfort' }, { time: '06:00', preset: 'home' }, { time: '22:00', preset: 'eco' }] },
+        levels: { eco: 17, comfort: 21, home: 20 } } };
+      got.groups.length = 0;
+      const html = String(S.sec('plan', id, { [id]: st }, { states: { [id]: st } }, null));
+      const row = html.split('data-casora-mi="shc-day:climate.room|').slice(1).map((x) => x.match(/^(\d)[^]*?left:calc\(([\d.]+)% - 1px\)/)).find((m) => m && !/shc-day/.test(m[0]));
+      const slots = got.groups.map(([rows]) => rows).find((r) => r.some((x) => x.label && /^\d\d:\d\d–/.test(x.label))) || [];
+      const active = slots.find((x) => x.active);
+      return { weekday: row ? +row[1] : null, nowMinute: row ? Math.round(+row[2] * 14.4) : null, active: active ? active.label : null };
+    },
+  };
+  return { seit, lists, clock, win };
 }

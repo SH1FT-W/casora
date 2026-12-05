@@ -1,12 +1,13 @@
 // Difference test for the "Seit" texts: with the browser zone equal to Home Assistant's, every builder (alarm, person, pet,
-// lock, smart meter, goals, heating, media, switch and contacts templates) must say exactly what it said before the
+// lock, smart meter, goals, heating, media, switch and contacts templates, and the person visit list, the lock event list
+// and the heating schedule's today tab) must say exactly what it said before the
 // Display zone reached it. REF_* are the old functions, copied as they were (device clock, no zone). Every instant of
 // seitInstants is "now" once (every hour within 30 hours of a clock change, one hour on every 4th day elsewhere), with events 3, 30 and 100
 // hours before it (today, yesterday or the date, a weekday) and, for heating, 3, 14 and 40 hours after it; profile "server"
 // and "local" and the locales de-DE and en-US rotate per instant, so every pair meets every clock change.
 // One process per zone (the zone must be set before any Date is made).
 //   node dev/unit/seit_zone_difference.mjs
-// @deckt: custom_components/casora/scripts/local/07-weich-spezial.js#AL.since custom_components/casora/scripts/local/15-person.js#P.when custom_components/casora/scripts/local/26-haustier.js#P.sec custom_components/casora/scripts/local/13-schloss.js#L.when custom_components/casora/scripts/local/50-smart-meter.js#SM.sec custom_components/casora/scripts/local/18-ziele.js#when custom_components/casora/scripts/local/51-smart-heating.js#S.when,S.until custom_components/casora/scripts/casora-chart.js#C.hm dashboards/casora/button_card_templates.json#casora_media,casora_switch,casora_popup_contacts
+// @deckt: custom_components/casora/scripts/local/07-weich-spezial.js#AL.since custom_components/casora/scripts/local/15-person.js#P.when custom_components/casora/scripts/local/26-haustier.js#P.sec custom_components/casora/scripts/local/13-schloss.js#L.when custom_components/casora/scripts/local/50-smart-meter.js#SM.sec custom_components/casora/scripts/local/18-ziele.js#when custom_components/casora/scripts/local/51-smart-heating.js#S.when,S.until,S.weekday,S.minuteOf,P.lastHtml,L.html,L.fetch custom_components/casora/scripts/casora-chart.js#C.hm dashboards/casora/button_card_templates.json#casora_media,casora_switch,casora_popup_contacts
 import assert from 'node:assert/strict';
 import { runPerZone, nearClockChange } from './lib/zone_runner.mjs';
 
@@ -15,7 +16,7 @@ if (await runPerZone(import.meta.url, ZONES, 'seit_zone_difference', { parallel:
 const tz = process.env.CASORA_ZONE_CHILD;
 assert.ok([tz, 'Asia/Calcutta'].includes(Intl.DateTimeFormat().resolvedOptions().timeZone), 'the browser zone is ' + tz);   // Node names Kolkata by its old alias
 const { loadSeitBuilders } = await import('./lib/seit_builders.mjs');
-const { seit, clock } = loadSeitBuilders();
+const { seit, lists, clock } = loadSeitBuilders();
 
 // ---- the old functions, verbatim from before the Display zone (device clock) ----
 let loc = 'de-DE';
@@ -74,6 +75,19 @@ const REF_SWITCH = (lc, now) => { const d = new Date(lc), today = new Date(now);
 const REF_CONTACTS = (iso, now) => { const t = new Date(iso);
   return 'seit ' + (t.toDateString() === new Date(now).toDateString() ? t.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }) : t.toLocaleDateString(loc, { day: '2-digit', month: '2-digit' })); };
 
+// 15-person.js visit list (P.lastHtml): time, day label of the first visit of a day, "bis" time
+const REF_VISITS = (starts, now) => { const today = dayStart(now);
+  return starts.map((ms, i) => { const d = dayStart(ms), first = d !== today && (i === 0 || dayStart(starts[i - 1]) !== d), dd = Math.round((today - d) / 86400000);
+    return [first ? (dd === 1 ? 'Gestern' : new Date(ms).toLocaleDateString(loc, { weekday: 'short' }).replace(/\.$/, '')) : '', hm24(ms)]; }); };
+// 13-schloss.js "Heute" list: an event shows when it is on the device's today; its time is lockHm
+const REF_LOCK_EVENT = (ms, now) => (ms >= lockDay(now).getTime() ? lockHm(new Date(ms)) : null);
+// 13-schloss.js L.fetch: where the logbook query starts (yesterday's midnight)
+const REF_LOCK_START = (now) => lockDay(lockDay(now).getTime() - 1).toISOString();
+// 51-smart-heating.js S.weekday and the minute of the day of the schedule screen, with its slots (00:00 eco, 01:00 comfort, 06:00 home, 22:00 eco)
+const REF_HEAT_TODAY = (now) => { const nm = now.getHours() * 60 + now.getMinutes();
+  const active = [[0, 60, '00:00–01:00'], [60, 360, '01:00–06:00'], [360, 1320, '06:00–22:00'], [1320, 1440, '22:00–24:00']].find(([a, b]) => nm >= a && nm < b)[2];
+  return { weekday: (now.getDay() + 6) % 7, nowMinute: nm, active }; };
+
 const HOUR = 3600e3, MIN = 60e3;
 // Cheap sample of 2026 (a day of slack each side, at :30 so half-hour zones are covered): every hour near a clock change of
 // the process's zone, and one hour on every 4th day with the hour of day rotating (about 5 s per zone; an Intl formatter per call is the cost).
@@ -92,6 +106,10 @@ for (const t of seitInstants()) {
   const [profile, locale] = PAIRS[idx % 4];
   loc = locale; clock.locale = locale; clock.now = t; clock.hass = zoneHass(profile);
   const now = new Date(t);
+  eq('lockStart', lists.lockFetchStart(), REF_LOCK_START(t), `${now.toISOString()} ${profile} ${locale}`);
+  assert.deepEqual(lists.heatToday(), REF_HEAT_TODAY(now), `heatToday ${now.toISOString()} ${profile} ${locale}`);
+  const starts = [1, 3, 30, 31, 100].map((h) => t - h * HOUR);
+  assert.deepEqual(lists.visits(starts.map((x) => [x, null])), REF_VISITS(starts, t), `visits ${now.toISOString()} ${profile} ${locale}`);
   for (const back of [3 * HOUR, 30 * HOUR, 100 * HOUR]) {
     const ms = t - back, tag = `${now.toISOString()} -${back / HOUR}h ${profile} ${locale}`;
     eq('alarm', seit.alarm(ms), REF_ALARM(new Date(ms).toISOString(), now), tag);
@@ -99,6 +117,9 @@ for (const t of seitInstants()) {
     eq('person_hero', seit.person_hero(ms), 'seit ' + REF_PERSON(ms, t), tag);
     eq('pet', seit.pet(ms), 'Seit ' + REF_PERSON(ms, t), tag);
     eq('lock', seit.lock(ms), REF_LOCK(ms, t), tag);
+    assert.deepEqual(lists.visit(ms), [REF_VISITS([ms], t)[0][0], hm24(ms), 'bis ' + hm24(ms + 20 * MIN)], 'visit ' + tag);
+    eq('lockEvent', lists.lockEvent(ms), REF_LOCK_EVENT(ms, t), tag);
+    eq('lockEvent today', lists.lockEvent(t - back / 10), REF_LOCK_EVENT(t - back / 10, t), tag);
     eq('meter', seit.meter(ms), REF_METER(ms, t), tag);
     eq('goals', seit.goals(ms), REF_GOALS(ms, t), tag);
     // Templates: the relative forms ("vor n Min.") only appear within the hour, which these offsets never reach.

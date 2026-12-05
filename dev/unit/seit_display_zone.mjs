@@ -1,14 +1,15 @@
-// @deckt: custom_components/casora/scripts/local/07-weich-spezial.js#AL.since custom_components/casora/scripts/local/15-person.js#P.when custom_components/casora/scripts/local/26-haustier.js#P.sec custom_components/casora/scripts/local/13-schloss.js#L.when custom_components/casora/scripts/local/50-smart-meter.js#SM.sec custom_components/casora/scripts/local/18-ziele.js#when custom_components/casora/scripts/local/51-smart-heating.js#S.when,S.until custom_components/casora/scripts/casora-chart.js#C.hm dashboards/casora/button_card_templates.json#casora_media,casora_switch,casora_popup_contacts
+// @deckt: custom_components/casora/scripts/local/07-weich-spezial.js#AL.since custom_components/casora/scripts/local/15-person.js#P.when custom_components/casora/scripts/local/26-haustier.js#P.sec custom_components/casora/scripts/local/13-schloss.js#L.when custom_components/casora/scripts/local/50-smart-meter.js#SM.sec custom_components/casora/scripts/local/18-ziele.js#when custom_components/casora/scripts/local/51-smart-heating.js#S.when,S.until,S.weekday,S.minuteOf,P.lastHtml,L.html,L.fetch custom_components/casora/scripts/casora-chart.js#C.hm dashboards/casora/button_card_templates.json#casora_media,casora_switch,casora_popup_contacts
 // Every absolute "Seit HH:MM" text (and its date form for an older day) follows the Display zone: Home Assistant's
 // zone when the profile says "server", else the device's. The browser is in New York, Home Assistant in Amsterdam:
 // at 01:30 on 5 December in Amsterdam it is 19:30 on the 4th in New York, so hour AND date differ between the zones.
+// The person visit list, the lock event list and the heating schedule's today tab follow it too (second table).
 // One table over all builders (lib/seit_builders.mjs). Relative forms ("vor 5 Min.") are not in it; they stay as they were.
 //   node dev/unit/seit_display_zone.mjs
 process.env.TZ = 'America/New_York';
 import assert from 'node:assert/strict';
 import { loadSeitBuilders } from './lib/seit_builders.mjs';
 
-const { seit, clock } = loadSeitBuilders();
+const { seit, lists, clock } = loadSeitBuilders();
 clock.now = Date.UTC(2026, 11, 5, 0, 30);
 const hass = (profile, zone = 'Europe/Amsterdam') => ({ locale: { time_zone: profile }, config: { time_zone: zone } });
 
@@ -42,4 +43,28 @@ for (const [name, ms, server, local] of TABLE) {
   // A zone the browser does not know: the device zone, no throw.
   clock.hass = hass('server', 'Nowhere/Land'); same(seit[name](ms), local, `${name} ${new Date(ms).toISOString()}: unknown zone = device zone`);
 }
-console.log('seit_display_zone: ok (' + TABLE.length + ' cases x 4)');
+
+// The lists and screens with times but no "Seit" word: [name, call, text in the Display zone, text in the device zone].
+// Now is Saturday 01:30 in Amsterdam = Friday 19:30 in New York.
+const C2 = Date.UTC(2026, 11, 3, 11, 0);   // 12:00 in Amsterdam on the same day as C, 06:00 in New York on the same day as C
+const LISTS = [
+  // person / pet visit list: time, day label and "bis" follow the zone
+  ['visit A', () => lists.visit(A), ['', '00:20', 'bis 00:40'], ['', '18:20', 'bis 18:40']],
+  ['visit B', () => lists.visit(B), ['Gestern', '23:10', 'bis 23:30'], ['', '17:10', 'bis 17:30']],
+  ['visit C', () => lists.visit(C), ['Do', '13:00', 'bis 13:20'], ['Gestern', '07:00', 'bis 07:20']],
+  ['visit grouping', () => lists.visits([[A, null], [B, A], [C, C + 60000], [C2, C2 + 60000]]),
+    [['', '00:20'], ['Gestern', '23:10'], ['Do', '13:00'], ['', '12:00']], [['', '18:20'], ['', '17:10'], ['Gestern', '07:00'], ['', '06:00']]],
+  // lock popup: the "Heute" list holds today's events of the zone, with their times in it
+  ['lock event A', () => lists.lockEvent(A), '00:20', '18:20'],
+  ['lock event B', () => lists.lockEvent(B), null, '17:10'],
+  ['lock logbook start', () => lists.lockFetchStart(), '2026-12-03T23:00:00.000Z', '2026-12-03T05:00:00.000Z'],
+  // heating schedule screen: the today tab, the "now" mark and the highlighted slot
+  ['heating today', () => lists.heatToday(), { weekday: 5, nowMinute: 90, active: '01:00–06:00' }, { weekday: 4, nowMinute: 1170, active: '06:00–22:00' }],
+];
+for (const [name, call, server, local] of LISTS) {
+  clock.hass = hass('server'); assert.deepEqual(call(), server, `${name}: server profile = Display zone`);
+  clock.hass = hass('local'); assert.deepEqual(call(), local, `${name}: local profile = device zone`);
+  clock.hass = null; assert.deepEqual(call(), local, `${name}: no hass = device zone`);
+  clock.hass = hass('server', 'Nowhere/Land'); assert.deepEqual(call(), local, `${name}: unknown zone = device zone`);
+}
+console.log('seit_display_zone: ok (' + TABLE.length + ' + ' + LISTS.length + ' cases x 4)');

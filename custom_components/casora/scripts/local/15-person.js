@@ -51,12 +51,13 @@
 
   // ── Zeit ──────────────────────────────────────────────────────────────────
   var two = function (n) { return (n < 10 ? '0' : '') + n; };
-  var hm = function (ms) { var d = new Date(ms); return two(d.getHours()) + ':' + two(d.getMinutes()); };
-  var dayStart = function (ms) { var d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
-  // „19:18“ heute, „gestern 19:18“, sonst „Mo 19:18“, in the Display zone (casora-time.js; the visit list keeps hm above).
+  // Clock time in the Display zone (casora-time.js).
+  var hm = function (ms) { var w = window.casoraWall(ms); return two(w.hour) + ':' + two(w.minute); };
+  var dayStart = function (ms) { return window.casoraDayStart(ms); };
+  // „19:18“ heute, „gestern 19:18“, sonst „Mo 19:18“, in the Display zone (casora-time.js), like the visit list.
   P.when = function (ms, now) {
     now = now || Date.now();
-    var w = window.casoraWall(ms), t = two(w.hour) + ':' + two(w.minute);
+    var w = window.casoraWall(ms), t = hm(ms);
     if (ms >= window.casoraDayStart(now)) return t;
     if (ms >= window.casoraDayStart(now, undefined, -1)) return T('gestern') + ' ' + t;
     return ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(Date.UTC(w.year, w.month - 1, w.day)).getUTCDay()] + ' ' + t;
@@ -275,7 +276,7 @@
       body = items.map(function (s, i) {
         var d = dayStart(s.start), prev = items[i - 1], first = d !== today && (!prev || dayStart(prev.start) !== d);
         var dd = Math.round((today - d) / 86400000);
-        var day = first ? (dd === 1 ? T('Gestern') : new Date(s.start).toLocaleDateString(window.casoraLocale ? window.casoraLocale() : 'de-DE', { weekday: 'short' }).replace(/\.$/, '')) : '';
+        var day = first ? (dd === 1 ? T('Gestern') : new Date(s.start).toLocaleDateString(window.casoraLocale ? window.casoraLocale() : 'de-DE', { weekday: 'short', timeZone: window.casoraTimeZone() }).replace(/\.$/, '')) : '';
         var open = s.end == null, last = i === items.length - 1;
         // Teile einzeln, damit die Übersetzung sie erkennt („bis 16:42“, „8 Std. 21 Min.“).
         var info = '<span>' + esc(open ? T('jetzt hier') : T('bis ' + hm(s.end))) + '</span> · <span>' + esc(T(P.dur((s.end || now) - s.start))) + '</span>';
