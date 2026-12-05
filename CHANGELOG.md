@@ -4,6 +4,19 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.6 – 05.12.2026
+
+### New
+- **Calendar filter for the screensavers only (#310, #315):** under Studio › Settings › Calendars a second title filter hides events on the screensavers only; the Agenda tile, the greeting and the calendar popup still show them. Thanks to @ejetzass.
+
+### Improved
+- **Tap on a dial's ring (#316):** on touch devices a tap on the ring of a dial, away from the knob, now sets the value there, like a mouse click. A touch at the knob still grabs it, and a tap right after scrolling changes nothing. Thanks to @ejetzass.
+- **Screensaver and "since" times in your profile's time zone (#320):** when your Home Assistant profile uses the server's time zone, the screensaver clock, its dates and events and the "since" line of a tile now follow it, like the clock in the top bar. Thanks to @ejetzass.
+
+### Fixed
+- **Blinds popup (#317):** the words under the dial ("3 of 5 open") now follow the covers like the heading instead of keeping the count from when the popup opened. Thanks to @ejetzass.
+- **Guide and README (#319):** they now say exactly when the alarm asks before arming and disarming. Thanks to @ejetzass.
+
 ## 26.12.5 – 05.12.2026
 
 ### Fixed
