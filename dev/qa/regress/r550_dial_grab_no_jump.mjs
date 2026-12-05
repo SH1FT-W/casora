@@ -15,7 +15,8 @@
 // back and forth around 60–66 %): the value never rises above the start, no step between two painted values is
 // larger than 2 %, release sends one call with the shown value; a redraw while turning keeps the dragged value and
 // turning goes on; a hold at the knob without moving changes nothing; a tap on the ring away
-// from the knob (also a slow press) sets the tapped value with one call (a finger tap sets the value like a click). Real touch via CDP (Chromium) and iOS-style
+// from the knob (also a slow press) sets the tapped value with one call (a finger tap sets the value like a click),
+// unless the touch starts within 400 ms of a scroll of the sheet (the thumb stopping its momentum): then nothing changes. Real touch via CDP (Chromium) and iOS-style
 // synthetic touches (every move delivered; with a drift of the resting finger reported by the first move).
 // The lamp is faked in the browser, service calls are only recorded.
 import { open, casoraDashboard, dashboard, fakeStates, check, need, finish, usePage } from './lib.mjs';
@@ -208,6 +209,32 @@ for (const mode of ['cdp', 'ios']) {
       await check(`${tag}: a tap on the ring away from the knob (held ${hold} ms) sends one call with the tapped value (~${want} %)`, sent && Math.abs(Number(sent[1]) - want) <= 1, s);
       await reset(page, V);
     }
+    // (4) A tap that stops a scroll sets nothing: the sheet's content scrolls (a real scroll event, as momentum fires),
+    // a tap on the ring within 400 ms changes nothing and sends nothing; a tap after that sets the value.
+    await page.evaluate(() => {
+      const c = window.casoraPopup.element.shadowRoot.querySelector('.content');
+      window.__qaSpacer = document.createElement('div'); window.__qaSpacer.style.cssText = 'height:2000px;flex:none';
+      c.appendChild(window.__qaSpacer);
+    });
+    const scrollBy = (top) => page.evaluate((top) => new Promise((done) => {
+      window.casoraPopup.element.shadowRoot.querySelector('.content').scrollTop = top;
+      requestAnimationFrame(() => requestAnimationFrame(done));
+    }), top);
+    await scrollBy(5);
+    s = await state(page);
+    await finger(page, mode, pt(s.box, knobDeg(V) + 60), [], { hold: 60 });
+    await page.waitForTimeout(300);
+    s = await state(page);
+    await check(`${tag}: a tap on the ring right after a scroll (within 400 ms) changes nothing, sends nothing`, s.open && s.pct === V && s.calls.length === 0, s);
+    await page.waitForTimeout(600);
+    s = await state(page);
+    await finger(page, mode, pt(s.box, knobDeg(V) + 60), [], { hold: 60 });
+    await page.waitForTimeout(300);
+    s = await state(page);
+    const sent2 = s.calls.length === 1 && /^turn_on:\{"brightness_pct":(\d+)\}$/.exec(s.calls[0]);
+    await check(`${tag}: … the same tap after the scroll has stopped (> 400 ms) sends one call with the tapped value (~${want} %)`, sent2 && Math.abs(Number(sent2[1]) - want) <= 1, s);
+    await page.evaluate(() => { const c = window.casoraPopup.element.shadowRoot.querySelector('.content'); c.scrollTop = 0; window.__qaSpacer.remove(); });
+    await reset(page, V);
   }
 }
 await finish();
