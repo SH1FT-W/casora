@@ -46,6 +46,16 @@ if (browser === 'America/New_York') {
   const loc = columns(S.html('woche', ctx(hass('local'), NOW, { events })));
   assert.deepEqual(loc.map((c) => c.n), [5, 6, 7, 8, 9, 10, 11], 'profile local: the device days');
 
+  // Waste pickups: the tile counts days in the device zone (a pickup on Sunday is 1 day away on Saturday evening in
+  // New York), the week view in the Display zone, where it is Sunday already: the pickup stands in today's column.
+  win.casoraDevice = { waste: () => ({ bins: [{ label: 'Restmuell', days: 1 }, { label: 'Papier', days: 3 }] }) };
+  const binCols = (profile) => columns(S.html('woche', S.context({ hass: hass(profile), now: new Date(NOW), vars: {}, sun: null, rooms: [], events: [], hourly: [], media: null, energy: null, bell: [], people: [], cams: [], wx: null })));
+  const withBins = (cs) => cs.map((c, i) => [i, c.times.length]).filter((x) => x[1]).map((x) => x[0]);
+  assert.deepEqual(withBins(binCols('server')), [0, 2], 'server profile: Sunday (today) and Tuesday');
+  assert.deepEqual(binCols('server')[0].times, ['Restmuell Abholung']);
+  assert.deepEqual(withBins(binCols('local')), [1, 3], 'local profile: the device days count, no shift');
+  delete win.casoraDevice;
+
   // Month grid: today's cell is the 6th, and the request starts at Amsterdam midnight.
   const month = S.html('kalender', ctx(h, NOW, { kind: 'kalender' }));
   assert.deepEqual([...month.matchAll(/class="cs-kd cs-ktoday"><b>(\d+)</g)].map((m) => m[1]), ['6'], 'month: the Amsterdam day is marked');

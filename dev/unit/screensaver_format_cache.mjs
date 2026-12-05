@@ -10,16 +10,17 @@ import { loadSaverClock, loadCoreClock } from './lib/core_clock.mjs';
 import { loadSaver } from './lib/saver_box.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
-let built = 0;
+let built = 0, parsed = 0;
 class CountingDateTimeFormat extends Intl.DateTimeFormat {
   constructor(...a) { super(...a); built++; }
+  formatToParts(...a) { parsed++; return super.formatToParts(...a); }
 }
 const CountingIntl = Object.create(Intl, { DateTimeFormat: { value: CountingDateTimeFormat } });
 let locale = 'de-DE';
 const win = { matchMedia: () => ({ matches: false }), casoraLocale: () => locale };
-loadSaverClock(win);
+loadSaverClock(win, { intl: CountingIntl });
 const S = loadSaver(win, { intl: CountingIntl });
-const now = new Date(2026, 10, 26, 8, 13);
+let now = new Date(2026, 10, 26, 8, 13);
 const sun = { rise: +new Date(2026, 10, 26, 6, 44), set: +new Date(2026, 10, 26, 18, 50) };
 let hass = { states: {}, locale: { language: 'de' }, language: 'de' };
 const events = [{ cal: 'a', title: 'x', start: +new Date(2026, 10, 26, 9, 0), end: +new Date(2026, 10, 26, 10, 0) }];
@@ -32,6 +33,20 @@ assert.ok(after > 0, 'the redraw builds format objects at all (' + after + ')');
 for (let i = 0; i < 50; i++) draw();
 assert.equal(built, after, 'no new format object after the first redraw (' + (built - after) + ' more in 50 redraws)');
 assert.deepEqual(draw(), first, 'the cache leaves the output as it was');
+
+// The zone's wall clock (casora-time.js) is read by formatToParts, the dearest call there is: a redraw of the same
+// instant asks for none, and a redraw one second later only for that second (the day starts and ticks stay cached).
+parsed = 0;
+for (let i = 0; i < 20; i++) draw();
+assert.equal(parsed, 0, 'the same instant again: no formatToParts (' + parsed + ' in 20 redraws)');
+const t0 = +now;
+for (const kind of ['woche', 'kalender', 'linie', 'wort']) {
+  S.html(kind, ctx({}));
+  parsed = 0;
+  for (let i = 1; i <= 20; i++) { now = new Date(t0 + (kind.length * 1000 + i) * 1000); S.html(kind, ctx({})); }
+  assert.ok(parsed / 20 <= 3, kind + ': at most 3 formatToParts per redraw when the time moves (' + parsed / 20 + ')');
+}
+now = new Date(t0);
 
 // Another language: new text, not the cached German one.
 locale = 'en-US';

@@ -79,13 +79,14 @@
   try {
     await (window._casoraTimeImport || ((u) => import(u)))(new URL('./casora-time.js' + new URL(import.meta.url).search, import.meta.url).href);
   } catch (e) {
-    // Degraded, device zone only: just the three helpers callers need, so nothing throws.
+    // Degraded, device zone only: just the helpers callers need, so nothing throws.
     console.error('[casora-core] casora-time.js failed to load, the device zone is used:', e);
     if (!window.casoraTimeZone) window.casoraTimeZone = () => undefined;
     if (!window.casoraDayKey) {
       window.casoraDayKey = (t) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
     }
-    if (!window.casoraDayStart) window.casoraDayStart = (t, hass, n) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (n || 0)).getTime(); };
+    if (!window.casoraDayStart) window.casoraDayStart = (t, hass, n) => { const d = new Date(typeof t === 'string' ? t + 'T00:00:00' : t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (n || 0)).getTime(); };
+    if (!window.casoraWall) window.casoraWall = (t) => { const d = new Date(t); return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour: d.getHours(), minute: d.getMinutes(), second: d.getSeconds() }; };
   }
 }
 // casora-time:end

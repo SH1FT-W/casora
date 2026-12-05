@@ -11,7 +11,8 @@ export async function runPerZone(testUrl, zones, name, { parallel = false } = {}
     const p = spawn(process.execPath, [new URL(testUrl).pathname], { env: { ...process.env, TZ: tz, CASORA_ZONE_CHILD: tz }, stdio: 'inherit' });
     p.on('exit', (code, sig) => (code === 0 ? resolve() : reject(new Error(name + ' failed in ' + tz + ' (exit ' + code + ' ' + sig + ')'))));
   });
-  if (parallel) await Promise.all(zones.map(one));
+  // CASORA_ZONES_SERIAL=1 (set by dev/qa/unit-tests.sh, which already runs tests side by side): one zone at a time.
+  if (parallel && !process.env.CASORA_ZONES_SERIAL) await Promise.all(zones.map(one));
   else for (const tz of zones) await one(tz);
   console.log(name + ': ok (' + zones.join(', ') + ')');
   return true;
@@ -29,3 +30,7 @@ export function sampleInstants() {
   }
   return out;
 }
+// Whether an instant of sampleInstants is one of the every-6th-hour ones (the rest are the hourly ones of the clock-change months).
+export const isSixthHour = (t) => Math.round((t - 30 * 60e3 - (Date.UTC(2026, 0, 1) - 24 * 3600e3)) / 3600e3) % 6 === 0;
+// Whether a clock change of the process's zone lies within 30 hours of the instant.
+export const nearClockChange = (t) => new Date(t - 30 * 3600e3).getTimezoneOffset() !== new Date(t + 30 * 3600e3).getTimezoneOffset();

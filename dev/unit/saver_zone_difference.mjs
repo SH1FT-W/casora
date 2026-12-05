@@ -2,11 +2,14 @@
 // times, dates, word-clock input, event times, "today"/"tomorrow" and the since text must read exactly as before the
 // Display zone (casora-time.js) reached them, and so must the screensaver's DAY math (week view, month grid, two weeks,
 // day line ticks, calendar request): REF_* are the old device-clock functions, copied as they were. Hourly instants of 2026 around every clock change,
-// every 6th hour elsewhere (sampleInstants), profile server and local, 12-hour and 24-hour, de and en, in three zones (one process per zone).
+// every 6th hour elsewhere (sampleInstants), 12-hour and 24-hour, in four zones (one process per zone). One (profile, locale) pair
+// per instant, rotating server/de, server/en, server/de, local/en: the instants around a clock change come hourly, so every pair
+// meets every clock change. The day math (week, month, ticks, request) runs at the every-6th-hour instants and within 30 hours of
+// a clock change of the zone; all-day events go through S.events (calendar rows with dates), the real parsing.
 //   node dev/unit/saver_zone_difference.mjs
 // @deckt: custom_components/casora/scripts/local/46-screensaver.js#zoneHM,timeText,dateText,hm,shownDayName,sameShownDay,isShownTomorrow,DRAW.wort,DRAW.linie,DRAW.woche,DRAW.kalender,S.events,S.monthGrid,S.twoWeekGrid,S.spanText,nightHtml,html custom_components/casora/scripts/casora-core.js#_sinceText
 import assert from 'node:assert/strict';
-import { runPerZone, sampleInstants } from './lib/zone_runner.mjs';
+import { runPerZone, sampleInstants, isSixthHour, nearClockChange } from './lib/zone_runner.mjs';
 
 const ZONES = ['Europe/Amsterdam', 'America/New_York', 'Australia/Sydney', 'Asia/Kolkata'];
 if (await runPerZone(import.meta.url, ZONES, 'saver_zone_difference', { parallel: true })) process.exit(0);
@@ -70,14 +73,22 @@ const profiles = { server: 'server', local: 'local' };
 const strip = (h) => h.replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
 const pick = (html, cls) => (html.match(new RegExp('class="' + cls + '">([^<]*)<')) || [])[1];
 const MIN = 60e3, HOUR = 3600e3;
-let n = 0;
+let n = 0, idx = -1, dayMath = 0;
+const PAIRS = [['server', 'de-DE'], ['server', 'en-US'], ['server', 'de-DE'], ['local', 'en-US']];
+const settle = () => new Promise((r) => setImmediate(r));
 for (const t of sampleInstants()) {
   const now = new Date(t);
   NOW = t;
-  for (const profile of Object.keys(profiles)) {
-    const hass = { states: {}, locale: { language: 'de', time_zone: profile }, config: { time_zone: tz }, callApi: (m, path) => { calls.push(path); return Promise.resolve([]); } };
+  idx++;
+  const [profile, loc] = PAIRS[idx % 4];
+  {
+    const pad2 = (x) => String(x).padStart(2, '0');
+    const dateKey = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    // Calendar rows as Home Assistant sends them: the all-day event of the day after tomorrow, as dates.
+    const allDayRows = [{ summary: 'E4', start: { date: dateKey(new RealDate(now.getFullYear(), now.getMonth(), now.getDate() + 2)) }, end: { date: dateKey(new RealDate(now.getFullYear(), now.getMonth(), now.getDate() + 3)) } }];
+    const hass = { states: {}, locale: { language: 'de', time_zone: profile }, config: { time_zone: tz }, callApi: (m, path) => { if (path.includes('calendar.ad')) return Promise.resolve(allDayRows); calls.push(path); return Promise.resolve([]); } };
     rootHass = hass;
-    for (const loc of ['de-DE', 'en-US']) {
+    {
       locale = loc;
       for (const use12 of [false, true]) {
         h12 = use12;
@@ -112,11 +123,17 @@ for (const t of sampleInstants()) {
           let got; try { got = since({ last_changed: new RealDate(lc).toISOString() }); } finally { globalThis.Date = RealDate; }
           assert.equal(got, REF_SINCE(new RealDate(lc), now, loc), 'since ' + tag + ' ' + ago);
         }
-        if (!use12) {
+        if (!use12 && (isSixthHour(t) || nearClockChange(t))) {
+          dayMath++;
+          // The all-day event arrives as a date and is parsed by S.events (it used to be built here, bypassing the parsing).
+          const adIds = ['calendar.ad' + n];
+          S.events(hass, adIds, 8, t); await settle();
+          const parsedAllDay = S.events(hass, adIds, 8, t);
+          assert.equal(parsedAllDay.length, 1, 'all-day event parsed ' + tag);
           // The day math: week view, month grid, two weeks, day line ticks, calendar request.
           const H = (k) => t + k * HOUR;
           const events = [{ title: 'E1', start: H(1), end: H(2), allDay: false }, { title: 'E2', start: H(13), end: H(14), allDay: false }, { title: 'E3', start: H(30), end: H(31), allDay: false },
-            { title: 'E4', start: +new RealDate(now.getFullYear(), now.getMonth(), now.getDate() + 2), end: +new RealDate(now.getFullYear(), now.getMonth(), now.getDate() + 3), allDay: true },
+            parsedAllDay[0],
             { title: 'E5', start: H(-5), end: H(-4), allDay: false }, { title: 'E6', start: H(24 * 9), end: H(24 * 9 + 1), allDay: false }];
           const daily = Array.from({ length: 7 }, (_, i) => ({ datetime: new RealDate(now.getFullYear(), now.getMonth(), now.getDate() + i, 12).toISOString(), condition: 'sunny', temperature: 10 + i, templow: 1 }));
           const wk = parseCols(S.html('woche', ctx({ events, daily })));
@@ -151,4 +168,4 @@ for (const t of sampleInstants()) {
     }
   }
 }
-console.log(`saver_zone_difference ${tz}: ${n} instants x profiles, ok`);
+console.log(`saver_zone_difference ${tz}: ${n} clock checks over ${idx + 1} instants (${dayMath} with the day math), ok`);

@@ -78,6 +78,9 @@ assert.match(html, /class="cs-time">08:05</, 'the screensaver draws in the devic
 assert.equal(w2.casoraDayStart(NOW, hass, 0), Date.UTC(2026, 10, 11, 5), 'degraded day start: New York midnight');
 assert.equal(w2.casoraDayStart(Date.UTC(2026, 2, 7, 12), hass, 1), Date.UTC(2026, 2, 8, 5), 'degraded day start, a day on');
 assert.equal(w2.casoraDayStart(Date.UTC(2026, 2, 7, 12), hass, 2), Date.UTC(2026, 2, 9, 4), 'whole days across the clock change (23 hours)');
+assert.equal(w2.casoraDayStart('2026-03-08', hass), Date.UTC(2026, 2, 8, 5), 'degraded day start: a date key is that date at New York midnight');
+assert.equal(w2.casoraDayStart('2026-03-09', hass), Date.UTC(2026, 2, 9, 4), 'degraded date key after the clock change');
+assert.deepEqual(w2.casoraWall(NOW, hass), { year: 2026, month: 11, day: 11, hour: 8, minute: 5, second: 0 }, 'degraded wall clock: the device zone');
 const week = S.html('woche', S.context({ hass, now: new Date(NOW), vars: {}, sun: null, rooms: [], cals: [], events: [{ title: 'Ev', start: NOW + 3600e3, end: NOW + 7200e3, allDay: false }], bins: [], daily: [], hourly: [], media: null, energy: null, bell: [], people: [], cams: [], wx: null }));
 assert.deepEqual([...week.matchAll(/class="cs-n">(\d+)</g)].map((m) => Number(m[1])), [11, 12, 13, 14, 15, 16, 17], 'the week view draws seven device days after a failed load');
 assert.match(week, /<b data-no-i18n>Ev<\/b><span>09:05</, 'with the event in today\'s column');

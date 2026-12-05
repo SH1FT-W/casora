@@ -47,7 +47,8 @@ export function loadCoreSince(window, document, { time = true } = {}) {
 
 // For tests that run a local module (the screensaver) on its own: only the Display zone helpers (casora-time.js),
 // no core. No root hass (callers pass theirs).
-export const loadSaverClock = (window) => {
-  new Function('window', 'document', timeSource)(window, { querySelector: () => null });
+// intl: a stand-in for Intl (a test that counts formatter calls).
+export const loadSaverClock = (window, { intl = Intl } = {}) => {
+  new Function('window', 'document', 'Intl', timeSource)(window, { querySelector: () => null }, intl);
   return window;
 };

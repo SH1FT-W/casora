@@ -93,6 +93,36 @@ const havana = { locale: { time_zone: 'server' }, config: { time_zone: 'America/
 assert.equal(start('2026-03-08T12:00:00Z', havana), ms('2026-03-08T05:00:00Z'), 'no midnight: the first instant of the day (01:00 CDT)');
 assert.equal(start('2026-11-01T12:00:00Z', havana), ms('2026-11-01T04:00:00Z'), 'midnight twice: the first one');
 assert.equal(start('2026-03-07T12:00:00Z', havana, 1), ms('2026-03-08T05:00:00Z'), 'the same through n');
+// A date key "YYYY-MM-DD" (an all-day event) is that date's own midnight in the Display zone, whatever the device zone is.
+const kiri = { locale: { time_zone: 'server' }, config: { time_zone: 'Pacific/Kiritimati' } };    // UTC+14
+const pago = { locale: { time_zone: 'server' }, config: { time_zone: 'Pacific/Pago_Pago' } };     // UTC-11
+assert.equal(win.casoraDayStart('2026-12-10', server), ms('2026-12-09T23:00:00Z'), 'date key: Amsterdam midnight of the 10th');
+assert.equal(win.casoraDayStart('2026-12-10', kiri), ms('2026-12-09T10:00:00Z'), 'date key: UTC+14');
+assert.equal(win.casoraDayStart('2026-12-10', pago), ms('2026-12-10T11:00:00Z'), 'date key: UTC-11');
+assert.equal(win.casoraDayStart('2026-12-10', local), ms('2026-12-10T05:00:00Z'), 'date key, profile local: the device (New York) midnight');
+assert.equal(win.casoraDayStart('2026-12-10', server, 1), ms('2026-12-10T23:00:00Z'), 'date key plus n');
+assert.equal(win.casoraDayStart('2026-03-29', server), ms('2026-03-28T23:00:00Z'), 'date key: the spring day starts at 23:00 UTC');
+assert.equal(win.casoraDayStart('2026-03-30', server), ms('2026-03-29T22:00:00Z'), 'date key: the day after it');
+assert.equal(win.casoraDayStart('2026-03-08', havana), ms('2026-03-08T05:00:00Z'), 'date key: a day without a midnight');
+// casoraWall: the wall clock of an instant in the Display zone.
+assert.deepEqual(win.casoraWall(ms('2026-01-15T23:30:45Z'), server), { year: 2026, month: 1, day: 16, hour: 0, minute: 30, second: 45 }, 'Amsterdam wall clock, past midnight');
+assert.deepEqual(win.casoraWall(new Date('2026-01-15T23:30:45Z'), local), { year: 2026, month: 1, day: 15, hour: 18, minute: 30, second: 45 }, 'device wall clock (New York)');
+assert.equal(win.casoraWall(ms('2026-01-15T23:30:00Z'), kiri).hour, 13, 'UTC+14');
+// Cached: no formatter per call, and a day start asked again does no formatting at all.
+let calls = 0;
+const ftp = Intl.DateTimeFormat.prototype.formatToParts;
+Intl.DateTimeFormat.prototype.formatToParts = function (...a) { calls++; return ftp.apply(this, a); };
+win.casoraDayStart(ms('2026-12-05T12:00:00Z'), server, 3);
+const first = calls;
+for (let i = 0; i < 50; i++) win.casoraDayStart(ms("2026-12-05T12:00:00Z"), server, 3);
+assert.equal(calls, first, 'a repeated day start formats nothing again');
+calls = 0;
+win.casoraDayStart('2026-12-21', server);
+assert.equal(calls, 2, 'a day away from a clock change: two offset probes and no filter pass');
+calls = 0;
+for (let i = 0; i < 20; i++) win.casoraWall(ms('2026-12-05T12:00:00Z') + 60e3, server);
+assert.equal(calls, 1, 'the same instant asked again is not formatted again');
+Intl.DateTimeFormat.prototype.formatToParts = ftp;
 // Brute force: the first 15-minute step of the day's key, in zones with a clock change, a half hour, and a quarter hour.
 const dayOf = (iso) => iso.slice(0, 10);
 let checked = 0;
