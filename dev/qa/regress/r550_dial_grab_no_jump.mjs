@@ -1,6 +1,6 @@
 // @zustand: arbeit
 // @parallel: ui
-// @deckt: custom_components/casora/scripts/casora-core.js#sliderRelink,sliderWatch,tdialGrab,tdialTarget,tdialDrop,tdialMove,tdialEnd,endDrag
+// @deckt: custom_components/casora/scripts/casora-core.js#sliderRelink,sliderWatch,dialTap,tdialGrab,tdialTarget,tdialDrop,tdialMove,tdialEnd,endDrag
 // Reported (owner, iPhone, 04.11.2026, light popup v3): "Wenn man den Ring bedient (Helligkeit), springt der Ring ab
 // und zu" – press and hold on the ring, then move: the value jumped by 5–7 % first and only then followed the finger,
 // "irgendwie im 62/63 bis 65 % Bereich". Causes found:
@@ -14,7 +14,8 @@
 // Expected (phone sheet, finger ~10° clockwise of the knob, held, then moved counter-clockwise, at 63 % and 74 %, also
 // back and forth around 60–66 %): the value never rises above the start, no step between two painted values is
 // larger than 2 %, release sends one call with the shown value; a redraw while turning keeps the dragged value and
-// turning goes on; a tap or a hold without moving changes nothing. Real touch via CDP (Chromium) and iOS-style
+// turning goes on; a hold at the knob without moving changes nothing; a tap on the ring away
+// from the knob (also a slow press) sets the tapped value with one call (a finger tap sets the value like a click). Real touch via CDP (Chromium) and iOS-style
 // synthetic touches (every move delivered; with a drift of the resting finger reported by the first move).
 // The lamp is faked in the browser, service calls are only recorded.
 import { open, casoraDashboard, dashboard, fakeStates, check, need, finish, usePage } from './lib.mjs';
@@ -187,7 +188,8 @@ for (const mode of ['cdp', 'ios']) {
       await check(`${tag}: … release sends the turned value once`, s.calls.length === 1 && s.calls[0] === 'turn_on:' + JSON.stringify({ brightness_pct: seen[seen.length - 1] }), { s, seen });
     }
     await reset(page, V);
-    // (3) A tap on the ring and a hold without moving change nothing.
+    // (3) A touch at the knob (a tap or a hold) without moving changes nothing; a tap on the ring away from the knob
+    // (quick, or pressed for a while) sets the tapped value with one call.
     s = await state(page);
     const tp = pt(s.box, knobDeg(V) + 10);
     await page.touchscreen.tap(tp.x, tp.y);
@@ -195,7 +197,17 @@ for (const mode of ['cdp', 'ios']) {
     await finger(page, mode, tp, [], { hold: 500 });
     await page.waitForTimeout(500);
     s = await state(page);
-    await check(`${tag}: a tap and a hold on the ring without moving change nothing, send nothing`, s.open && s.pct === V && s.calls.length === 0, s);
+    await check(`${tag}: a tap and a hold at the knob without moving change nothing, send nothing`, s.open && s.pct === V && s.calls.length === 0, s);
+    await reset(page, V);
+    const want = Math.round((knobDeg(V) + 60 - 135) / 270 * 100);
+    for (const hold of [60, 500]) {
+      await finger(page, mode, pt(s.box, knobDeg(V) + 60), [], { hold });
+      await page.waitForTimeout(300);
+      s = await state(page);
+      const sent = s.calls.length === 1 && /^turn_on:\{"brightness_pct":(\d+)\}$/.exec(s.calls[0]);
+      await check(`${tag}: a tap on the ring away from the knob (held ${hold} ms) sends one call with the tapped value (~${want} %)`, sent && Math.abs(Number(sent[1]) - want) <= 1, s);
+      await reset(page, V);
+    }
   }
 }
 await finish();
