@@ -51,6 +51,71 @@
   });
 })();
 
+// ── Room list grouped by floor (#224, #157) ─────────────────────────────────────
+// One rule for the phone's room sheet and the room bar's list (tablet, display): a house with HA floors gets one
+// heading per floor (hass.floors in HA's own order, Settings › Areas), rooms without a floor last under "Weitere
+// Räume". A room finds its HA area like the rest of the dashboard: area name or area id equal to the room's name
+// (or path / filter key). No floors, no room on a floor or everything on one floor: the plain list as before.
+//   window.casoraRoomArea(hass, names)          → area_id | null
+//   window.casoraRoomFloors(hass, rooms, names) → [{ floor_id, title, rooms }] | null (null = no grouping)
+//   window.casoraGroupRoomItems(hass, items)    → items with { header } rows in front of each group
+// casora-room-floors:start
+(function () {
+  if (window.casoraRoomFloors) return;
+  var T = function (de) { return window.casoraTr ? window.casoraTr(de) : de; };
+  var fold = function (x) {
+    return String(x == null ? '' : x).toLowerCase().trim()
+      .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+      .replace(/[^a-z0-9]+/g, '');
+  };
+  // Folded name → area id, names before ids (an area named "Büro" wins over another area whose id is "buero").
+  var memo = { areas: null, idx: null };
+  var indexOf = function (A) {
+    if (memo.areas === A) return memo.idx;
+    var idx = {};
+    Object.keys(A).forEach(function (id) { var n = fold(A[id] && A[id].name); if (n && !idx[n]) idx[n] = id; });
+    Object.keys(A).forEach(function (id) { var n = fold(id); if (n && !idx[n]) idx[n] = id; });
+    memo = { areas: A, idx: idx };
+    return idx;
+  };
+  window.casoraRoomArea = function (hass, names) {
+    var A = (hass && hass.areas) || {}, idx = indexOf(A);
+    for (var i = 0; i < (names || []).length; i++) {
+      var n = fold(names[i]);
+      if (n && idx[n]) return idx[n];
+    }
+    return null;
+  };
+  var namesOf = function (r) {
+    return [r.name, r.label, r.room_name, r.path, typeof r.key === 'string' ? r.key.replace(/^room_/, '') : null];
+  };
+  window.casoraRoomFloors = function (hass, rooms, names) {
+    var F = (hass && hass.floors) || {}, A = (hass && hass.areas) || {};
+    var fids = Object.keys(F);
+    if (!fids.length || !rooms || !rooms.length) return null;
+    var by = {}, other = [], any = false;
+    rooms.forEach(function (r) {
+      var a = window.casoraRoomArea(hass, names ? names(r) : (r.names || namesOf(r)));
+      var f = a && A[a] ? A[a].floor_id : null;
+      if (f && F[f]) { (by[f] = by[f] || []).push(r); any = true; } else other.push(r);
+    });
+    if (!any) return null;
+    var groups = fids.filter(function (f) { return by[f]; }).map(function (f) {
+      return { floor_id: f, title: String((F[f] && F[f].name) || f), rooms: by[f] };
+    });
+    if (other.length) groups.push({ floor_id: null, title: T('Weitere Räume'), rooms: other });
+    return groups.length > 1 ? groups : null;
+  };
+  window.casoraGroupRoomItems = function (hass, items) {
+    var g = window.casoraRoomFloors(hass, items);
+    if (!g) return items;
+    var out = [];
+    g.forEach(function (x) { out.push({ header: x.title, floor_id: x.floor_id }); out.push.apply(out, x.rooms); });
+    return out;
+  };
+})();
+// casora-room-floors:end
+
 (function () {
   if (customElements.get('casora-mobile-nav')) return;
   var FILTER = 'input_select.casora_mobile_filter';
@@ -205,6 +270,9 @@
       +   'transform:translateY(10px) scale(.98);transform-origin:50% 100%;transition:transform var(--casora-dur-enter, .26s) var(--casora-ease-enter, cubic-bezier(.2,.9,.25,1)), opacity .18s ease;color:var(--casora-mnav-fg-on, #fff);}'
       + '.hmn-menu.hmn-sheet.open{transform:none;opacity:1;}'
       + '.hmn-menu.hmn-sheet.hmn-drag{transition:none;}'
+      /* #224: the room bar's list (tablet, display) drops from the Home button; top/left/max-height come from _place. */
+      + '.hmn-menu.hmn-sheet.hmn-drop{right:auto;bottom:auto;margin:0;transform:translateY(-10px) scale(.98);transform-origin:var(--hmn-origin, 50%) 0;}'
+      + '.hmn-menu.hmn-sheet.hmn-drop.open{transform:none;}'
       /* Liste: 10 px Luft zum Blattrand; position:relative, damit offsetTop der Zeilen in der Liste zählt (Mittigstellen). */
       + '.hmn-list{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;'
       +   'padding:var(--casora-space-2, 8px);box-sizing:border-box;}'
@@ -526,9 +594,14 @@
     }
     _items(kind) {
       var self = this, h = this._hass, cur = this._cur();
-      if (kind === 'rooms') return this._rooms.filter(window.casoraSeesRoute || function () { return true; }).map(function (r) {
-        return { key: r.key, icon: self._roomIcon(r), label: r.label || r.name, on: cur === r.key, run: function () { self._set(r.key); } };
-      });
+      if (kind === 'rooms') {
+        var rs = this._rooms.filter(window.casoraSeesRoute || function () { return true; }).map(function (r) {
+          return { key: r.key, icon: self._roomIcon(r), label: r.label || r.name, on: cur === r.key, run: function () { self._set(r.key); },
+            names: [r.name, r.label, String(r.key || '').replace(/^room_/, '')] };
+        });
+        // #224: grouped by HA floor when the house has floors.
+        return window.casoraGroupRoomItems ? window.casoraGroupRoomItems(h, rs) : rs;
+      }
       /* Szenen: nur die Szenen aus window.casoraNavScenes (gemeinsame Liste oben), ohne "Alle Szenen" (24.09.2026). */
       var ago = function (ts) { var q = Date.parse(ts); if (isNaN(q)) return ''; var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - q) : Math.max(0, Math.round((Date.now() - q) / 60000)));
         return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440)) + ' T.'; };
@@ -762,14 +835,16 @@
         var tone = rooms ? null : self._sceneTone(it.id);
         var b = el('button', 'hmn-item hmn-row' + (it.on ? ' on' : '') + (tone ? ' hmn-tone' : ''));
         b.type = 'button';
-        var label = (window.casoraTr || function (x) { return x; })(it.label);
+        // it.raw: the room bar hands over its names as it shows them (own names stay untranslated).
+        var label = it.raw ? String(it.label || '') : (window.casoraTr || function (x) { return x; })(it.label);
         b.title = String(it.label || '');
         var ic = el('span', 'hmn-sic');
         ic.innerHTML = self._iconHtml(it.icon);
         if (tone) b.style.setProperty('--hmn-tone', tone);
         b.appendChild(ic);
         var tx = el('span', 'hmn-txt');
-        tx.appendChild(el('span', 'hmn-name', label));
+        var nm = tx.appendChild(el('span', 'hmn-name', label));
+        if (it.raw) nm.setAttribute('data-no-i18n', '');
         b.appendChild(tx);
         if (!rooms) {
           /* Szenen: rechts, wann sie zuletzt lief – dieselbe Schreibweise wie die Szenen-Badges. */
@@ -813,6 +888,8 @@
         if (miss > 0) m.style.width = (w + miss + 2) + 'px';
       };
       fit();
+      /* The room bar's list (#224) hangs below its Home button instead of above the phone's bar. */
+      if (this._place) this._place(m);
       /* Wird ein Wert rechts länger („Vor 12 Std.“ → „Gestern“) und schneidet einen Namen ab, darf das Fenster nachwachsen. */
       m._fit = function () {
         if (Array.prototype.some.call(list.querySelectorAll('.hmn-name'), function (x) { return x.scrollWidth > x.clientWidth + 1; })) fit();
@@ -986,5 +1063,73 @@
     else { var self = this; if (!this._slimRetry) this._slimRetry = setTimeout(function () { self._slimRetry = null; self._slimHome(); }, 300); }
   };
   customElements.define('casora-mobile-nav', CasoraMobileNav);
+
+  // ── The phone's room sheet for the room bar (#224) ───────────────────────────
+  // Tablet and display: tapping Home while on Home opens the same list as the phone's Rooms button (same sheet,
+  // rows, grouping, closing by tap beside it, Escape or dragging), hung below the Home button. The host borrows the
+  // phone bar's methods; it has no bar of its own.
+  //   window.casoraRoomSheet.open({ anchor, items, kbd, hass, onClose })  items as the phone's: { key, icon, label, raw, on, run, names }
+  //   window.casoraRoomSheet.close() · .isOpen(anchor) · .iconFor(slug, icon)
+  var SheetHost = function (o) {
+    this._anchor = o.anchor; this._bRooms = o.anchor; this._bScenes = null; this._bar = null;
+    this._list = o.items || []; this._kbd = !!o.kbd; this._onClose = o.onClose || null;
+  };
+  ['_openSheet', '_closeMenu', '_scrimOpen', '_iconHtml', '_sceneTone', '_sceneAgo'].forEach(function (k) {
+    SheetHost.prototype[k] = CasoraMobileNav.prototype[k];
+  });
+  SheetHost.prototype._items = function () { return this._list; };
+  SheetHost.prototype._render = function () {};
+  SheetHost.prototype._haptic = function () { if (window.casoraHaptic) window.casoraHaptic('light'); };
+  SheetHost.prototype._place = function (m) {
+    var r = this._anchor.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+    var top = Math.round(r.bottom + 10);
+    m.classList.add('hmn-drop');
+    m.style.top = top + 'px';
+    m.style.maxHeight = Math.max(200, Math.min(560, vh - top - 16)) + 'px';
+    var w = m.offsetWidth;
+    var left = Math.round(Math.max(12, Math.min(r.left + r.width / 2 - w / 2, vw - w - 12)));
+    m.style.left = left + 'px';
+    m.style.setProperty('--hmn-origin', Math.round(r.left + r.width / 2 - left) + 'px');
+  };
+  var live = null;
+  var shut = function () { if (live) live._closeMenu(); };
+  var onRoute = function () { shut(); };
+  SheetHost.prototype._closeMenu = function () {
+    var had = !!this._menu;
+    CasoraMobileNav.prototype._closeMenu.call(this);
+    if (!had) return;
+    if (live === this) { live = null; window.removeEventListener('location-changed', onRoute, true); }
+    if (this._onClose) { try { this._onClose(); } catch (e) {} }
+    var a = this._anchor;
+    if (a) { a.removeAttribute('aria-expanded'); if (this._kbd && a.isConnected) { try { a.focus({ preventScroll: true }); } catch (e) {} } }
+  };
+  window.casoraRoomSheet = {
+    open: function (o) {
+      shut();
+      if (!o || !o.anchor) return null;
+      css();
+      // Same grouping by floor as the phone's list.
+      var hs = o.hass || (document.querySelector('home-assistant') || {}).hass;
+      if (hs && window.casoraGroupRoomItems) o = Object.assign({}, o, { items: window.casoraGroupRoomItems(hs, o.items || []) });
+      var h = live = new SheetHost(o);
+      h._openSheet('rooms');
+      h._menu.setAttribute('data-casora-room-sheet', '');
+      o.anchor.setAttribute('aria-expanded', 'true');
+      window.addEventListener('location-changed', onRoute, true);
+      if (h._kbd) {
+        var f = h._menu.querySelector('.hmn-item.on') || h._menu.querySelector('.hmn-item');
+        if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} }
+      }
+      return h._menu;
+    },
+    close: shut,
+    isOpen: function (anchor) { return !!(live && live._menu && (!anchor || live._anchor === anchor)); },
+    // A room's symbol for the list: its own (Studio), else Casora's for a known room, else the given one unless it is
+    // the house (Home's), else a door - the phone bar's order.
+    iconFor: function (slug, icon) {
+      if (icon && !/^mdi:home(-variant)?(-outline)?$|\/home\.svg(\?|$)/.test(icon)) return icon;
+      return ROOM_ICON[String(slug || '').toLowerCase()] || 'mdi:door';
+    },
+  };
 })();
 
