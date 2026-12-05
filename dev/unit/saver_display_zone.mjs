@@ -1,25 +1,20 @@
-// @deckt: custom_components/casora/scripts/local/46-screensaver.js#timeText,dateText,hm,sameDay,dayName,words,nightHtml,html custom_components/casora/scripts/casora-core.js#_sinceText
+// @deckt: custom_components/casora/scripts/local/46-screensaver.js#zoneHass,zoneHM,timeText,dateText,hm,shownDayName,sameShownDay,isShownTomorrow,DRAW.wort,DRAW.linie,nightHtml,html custom_components/casora/scripts/casora-core.js#_sinceText
 // The screensaver's times and the tile's "Seit 14:42" follow the Display zone (Home Assistant's zone when the profile
 // says "server", else the device's). The browser is in New York, Home Assistant in Amsterdam: at 01:30 on 5 December
 // in Amsterdam it is 19:30 on 4 December in New York, so the hour AND the date differ between the two.
 //   node dev/unit/saver_display_zone.mjs
 process.env.TZ = 'America/New_York';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import vm from 'node:vm';
 import { loadDayWord } from './lib/day_word.mjs';
-import { loadCoreClock, loadCoreSince } from './lib/core_clock.mjs';
+import { loadSaverClock, loadCoreSince } from './lib/core_clock.mjs';
+import { loadSaver } from './lib/saver_box.mjs';
 
 const NOW = Date.UTC(2026, 11, 5, 0, 30);   // 01:30 Amsterdam, 19:30 the day before in New York
 const win = { matchMedia: () => ({ matches: false }) };
-const doc = { querySelector: () => null };
 loadDayWord(win);
-loadCoreClock(win, doc);
-const box = { window: win, console, Intl, Date, Math, parseFloat, isFinite, isNaN, parseInt, String, Number, JSON, Object, Array, Promise,
-  setInterval: () => 0, clearInterval() {}, location: { search: '', pathname: '/' } };
-vm.createContext(box);
-vm.runInContext(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/46-screensaver.js', import.meta.url), 'utf8'), box);
-const S = win._casoraSaver;
+loadSaverClock(win);   // only casora-time.js: the saver needs no core
+assert.equal(win.casoraClockText, undefined, 'no core here, so no casoraClockText');
+const S = loadSaver(win);
 
 const hass = (profile) => ({ states: {}, language: 'de', locale: { language: 'de', time_format: '24', time_zone: profile }, config: { time_zone: 'Europe/Amsterdam' } });
 const now = new Date(NOW);
@@ -73,4 +68,13 @@ assert.equal(seit('server', '2026-12-04T23:20:00Z'), 'Seit 00:20', 'server: 00:2
 assert.equal(seit('local', '2026-12-04T23:20:00Z'), 'Seit 18:20', 'local: 18:20 on the same day in New York');
 assert.equal(seit('server', '2026-12-04T22:10:00Z'), 'Seit 04.12.', 'server: 23:10 yesterday in Amsterdam, so the date');
 assert.equal(seit('local', '2026-12-04T22:10:00Z'), 'Seit 17:10', 'local: 17:10 today in New York, so the time');
+
+// A zone the browser does not know falls back to the device zone everywhere (saver and "Seit"), no throw.
+const bad = hass('server'); bad.config.time_zone = 'Nowhere/Land';
+const badHtml = S.html('himmel', ctx(bad));
+assert.equal(pick(badHtml, 'cs-time'), '19:30', 'unknown zone: the device clock');
+assert.equal(pick(badHtml, 'cs-date'), 'Freitag, 4. Dezember', 'unknown zone: the device date');
+assert.match(S.html('linie', ctx(bad, { events: [{ title: 'Nachtschicht', start: Date.parse('2026-12-04T23:30:00Z'), end: Date.parse('2026-12-05T01:15:00Z'), allDay: false }] })).replace(/<[^>]+>/g, '|'), /bis 20:15/, 'unknown zone: event times in the device zone');
+{ const h = hass('server'); h.config.time_zone = 'Nowhere/Land'; root.h = h; globalThis.Date = FakeDate;
+  try { assert.equal(since({ last_changed: '2026-12-04T23:20:00Z' }), 'Seit 18:20', 'unknown zone: "Seit" in the device zone'); } finally { globalThis.Date = RealDate; } }
 console.log('saver_display_zone: ok');

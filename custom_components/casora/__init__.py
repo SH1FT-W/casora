@@ -47,13 +47,13 @@ from .room_icons import CasoraRoomIconsView
 from .templates import CasoraTemplatesView
 from .const import (
     ASSETS_DIR,
+    CORE_PARTS,
     DOMAIN,
     PANEL_ICON,
     PANEL_TITLE,
     LEGACY_PANEL_URL,
     LEGACY_RESOURCES,
     LEGACY_SCRIPT_BASES,
-    CORE_PARTS,
     I18N_DIR,
     I18N_SCRIPT,
     LOCAL_LOADER,

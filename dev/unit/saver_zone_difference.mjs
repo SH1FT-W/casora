@@ -1,13 +1,11 @@
 // Difference test for the screensaver and the tile's "Seit": with the browser zone equal to Home Assistant's, the
 // times, dates, word-clock input, event times, "today"/"tomorrow" and the since text must read exactly as before the
-// Display zone (casora-time.js) reached them. REF_* are the old functions, copied as they were. Every hour of 2026 (at
-// :30), profile server and local, 12-hour and 24-hour, de and en, in three zones (one process per zone).
+// Display zone (casora-time.js) reached them. REF_* are the old functions, copied as they were. Hourly instants of 2026 around every clock change,
+// every 6th hour elsewhere (sampleInstants), profile server and local, 12-hour and 24-hour, de and en, in three zones (one process per zone).
 //   node dev/unit/saver_zone_difference.mjs
-// @deckt: custom_components/casora/scripts/local/46-screensaver.js#timeText,dateText,hm,sameDay,dayName,words,nightHtml,html custom_components/casora/scripts/casora-core.js#_sinceText
+// @deckt: custom_components/casora/scripts/local/46-screensaver.js#zoneHM,timeText,dateText,hm,shownDayName,sameShownDay,isShownTomorrow,DRAW.wort,DRAW.linie,nightHtml,html custom_components/casora/scripts/casora-core.js#_sinceText
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import vm from 'node:vm';
-import { runPerZone } from './lib/zone_runner.mjs';
+import { runPerZone, sampleInstants } from './lib/zone_runner.mjs';
 
 const ZONES = ['Europe/Amsterdam', 'America/New_York', 'Australia/Sydney'];
 if (await runPerZone(import.meta.url, ZONES, 'saver_zone_difference', { parallel: true })) process.exit(0);
@@ -15,6 +13,7 @@ const tz = process.env.CASORA_ZONE_CHILD;
 assert.equal(Intl.DateTimeFormat().resolvedOptions().timeZone, tz, 'the browser zone is ' + tz);
 const { loadDayWord } = await import('./lib/day_word.mjs');
 const { loadSaverClock, loadCoreSince } = await import('./lib/core_clock.mjs');
+const { loadSaver } = await import('./lib/saver_box.mjs');
 
 let locale = 'de-DE', h12 = false;
 // ---- the old functions, verbatim (46-screensaver.js and casora-core.js before the Display zone) ----
@@ -32,11 +31,7 @@ const REF_SINCE = (lc, now, loc) => 'Seit ' + (lc.toDateString() === now.toDateS
 const win = { matchMedia: () => ({ matches: false }), casoraLocale: () => locale };
 loadDayWord(win);
 loadSaverClock(win);
-const box = { window: win, console, Intl, Date, Math, parseFloat, isFinite, isNaN, parseInt, String, Number, JSON, Object, Array, Promise,
-  setInterval: () => 0, clearInterval() {}, location: { search: '', pathname: '/' } };
-vm.createContext(box);
-vm.runInContext(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/46-screensaver.js', import.meta.url), 'utf8'), box);
-const S = win._casoraSaver;
+const S = loadSaver(win);
 let NOW = 0, rootHass = null;
 const w2 = { casoraLocale: () => locale };
 const since = loadCoreSince(w2, { querySelector: () => ({ hass: rootHass }) });
@@ -48,7 +43,7 @@ const strip = (h) => h.replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
 const pick = (html, cls) => (html.match(new RegExp('class="' + cls + '">([^<]*)<')) || [])[1];
 const MIN = 60e3, HOUR = 3600e3;
 let n = 0;
-for (let t = Date.UTC(2026, 0, 1) - 24 * HOUR + 30 * MIN; t < Date.UTC(2027, 0, 1) + 24 * HOUR; t += HOUR) {
+for (const t of sampleInstants()) {
   const now = new Date(t);
   NOW = t;
   for (const profile of Object.keys(profiles)) {

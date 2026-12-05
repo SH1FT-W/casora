@@ -12,7 +12,10 @@ process.env.TZ = 'America/New_York';
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-time.js', import.meta.url), 'utf8');
 const win = {};
 const root = { hass: null };
-new Function('window', 'document', src)(win, { querySelector: (s) => (s === 'home-assistant' ? root : null) });
+let built = 0;
+class CountingDateTimeFormat extends Intl.DateTimeFormat { constructor(...a) { super(...a); built++; } }
+const CountingIntl = Object.create(Intl, { DateTimeFormat: { value: CountingDateTimeFormat } });
+new Function('window', 'document', 'Intl', src)(win, { querySelector: (s) => (s === 'home-assistant' ? root : null) }, CountingIntl);
 
 const server = { locale: { time_zone: 'server' }, config: { time_zone: 'Europe/Amsterdam' } };
 const local = { locale: { time_zone: 'local' }, config: { time_zone: 'Europe/Amsterdam' } };
@@ -31,6 +34,14 @@ assert.equal(win.casoraTimeZone(), 'Europe/Amsterdam', 'without an argument it r
 assert.equal(win.casoraTimeZone(local), undefined, 'an argument wins over the root hass');
 assert.equal(win.casoraTimeZone(null), undefined, 'null is "no hass", not "ask the root"');
 root.hass = null;
+// A zone the browser does not know is the device zone, so every caller falls back the same way; known zones are checked once.
+const nowhere = { locale: { time_zone: 'server' }, config: { time_zone: 'Nowhere/Land' } };
+assert.equal(win.casoraTimeZone(nowhere), undefined, 'unknown zone: the device zone');
+assert.equal(win.casoraTimeZone(nowhere), undefined, 'unknown zone, asked again');
+built = 0;
+for (let i = 0; i < 100; i++) { win.casoraTimeZone(server); win.casoraTimeZone(nowhere); }
+assert.equal(built, 0, 'a zone already checked is not checked again (' + built + ' formatters in 200 calls)');
+assert.equal(win.casoraTimeZone({ locale: { time_zone: 'server' }, config: { time_zone: 'Asia/Tokyo' } }), 'Asia/Tokyo', 'another known zone');
 
 // casoraDayKey: the day of an instant in the Display zone.
 const key = (iso, h) => win.casoraDayKey(new Date(iso), h);

@@ -3,24 +3,30 @@
 // This is the one place for that rule. casora-core.js loads this file and waits for it, so callers need no fallback.
 (function () {
   if (window.casoraTimeZone) return;
+  // A zone name the browser knows, checked once per name (Intl throws a RangeError for an unknown one).
+  var known = {};
+  function isKnown(zone) {
+    if (!(zone in known)) {
+      try { new Intl.DateTimeFormat('en', { timeZone: zone }); known[zone] = true; } catch (e) { known[zone] = false; }
+    }
+    return known[zone];
+  }
   // The IANA zone to hand to Intl / toLocale* ({ ...options, timeZone: casoraTimeZone(hass) }), or undefined for
-  // the device's zone. hass is optional: left out (undefined) the root hass is read; null means no hass.
+  // the device's zone (also for a zone name the browser does not know). hass is optional: left out (undefined)
+  // the root hass is read; null means no hass.
   window.casoraTimeZone = function (hass) {
     var h = hass;
     if (h === undefined) { try { h = document.querySelector('home-assistant').hass; } catch (e) { h = null; } }
-    return (h && h.locale && h.locale.time_zone === 'server' && h.config && h.config.time_zone) || undefined;
+    var zone = h && h.locale && h.locale.time_zone === 'server' && h.config && h.config.time_zone;
+    return zone && isKnown(zone) ? zone : undefined;
   };
   // "YYYY-MM-DD" of an instant (Date or ms) in the Display zone, for "is it today?" checks.
   var fmts = {};
   window.casoraDayKey = function (t, hass) {
-    var tz = window.casoraTimeZone(hass), d = new Date(t);
-    function parts(zone) {
-      var k = zone || '';
-      var f = fmts[k] || (fmts[k] = new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }));
-      var o = {};
-      f.formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
-      return o.year + '-' + o.month + '-' + o.day;
-    }
-    try { return parts(tz); } catch (e) { return parts(undefined); }
+    var tz = window.casoraTimeZone(hass), k = tz || '';
+    var f = fmts[k] || (fmts[k] = new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }));
+    var o = {};
+    f.formatToParts(new Date(t)).forEach(function (p) { o[p.type] = p.value; });
+    return o.year + '-' + o.month + '-' + o.day;
   };
 })();

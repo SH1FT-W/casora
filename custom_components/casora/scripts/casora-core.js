@@ -73,20 +73,19 @@
 // casora-time:begin – the Display zone helper (casora-time.js) is not a Lovelace resource: core loads it here and
 // defines nothing else until it is in. Lovelace loads resources in no fixed order, so every caller of
 // casoraTimeZone / casoraDayKey runs after this line (cards wait in _casoraCoreWaiters, casora-local.js waits for
-// _casoraFilter) and needs no fallback. The ?v= is this file's own: the integration counts casora-time.js into it.
+// _casoraFilter). The ?v= is this file's own (the integration counts casora-time.js into it), and the dashboard's
+// preload hint (preload.py) announces exactly this URL.
 {
-  let v = null;
   try {
-    const own = document.querySelector('script[src*="/casora_scripts/casora-core.js"]');
-    v = own && new URL(own.src, location.href).searchParams.get('v');
-    if (!v) {
-      const hit = performance.getEntriesByType('resource').reverse().find((e) => /\/casora_scripts\/casora-core\.js\?/.test(e.name));
-      v = hit && new URL(hit.name).searchParams.get('v');
+    await (window._casoraTimeImport || ((u) => import(u)))(new URL('./casora-time.js' + new URL(import.meta.url).search, import.meta.url).href);
+  } catch (e) {
+    // Degraded, device zone only: just the two helpers callers need, so nothing throws.
+    console.error('[casora-core] casora-time.js failed to load, the device zone is used:', e);
+    if (!window.casoraTimeZone) window.casoraTimeZone = () => undefined;
+    if (!window.casoraDayKey) {
+      window.casoraDayKey = (t) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
     }
-  } catch (e) { /* no DOM / resource timing: plain URL, the server revalidates it */ }
-  try {
-    await (window._casoraTimeImport || ((u) => import(u)))('/casora_scripts/casora-time.js' + (v ? '?v=' + encodeURIComponent(v) : ''));
-  } catch (e) { console.error('[casora-core] casora-time.js konnte nicht geladen werden:', e); }
+  }
 }
 // casora-time:end
 
@@ -3482,6 +3481,9 @@ window.casoraMenuGlass = {
       return em;
     };
 
+    // One formatter per locale, zone and options: a new one per call (the clock ticks, popups redraw) holds native memory.
+    const clockFmts = {};
+    const clockFmt = (loc, o) => { const k = loc + JSON.stringify(o); return clockFmts[k] || (clockFmts[k] = new Intl.DateTimeFormat(loc, o)); };
     /* The top bar clock without sensor.time (#172): Home Assistant no longer adds the Time & Date integration, and
        the clock stayed empty. The device's own time stands in, in Home Assistant's time zone when the user's
        profile says "server" (hass.locale.time_zone), and an element ticks it at every full minute. */
@@ -3491,7 +3493,7 @@ window.casoraMenuGlass = {
       let h = d.getHours(), m = d.getMinutes();
       if (tz) {
         try {
-          const p = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d);
+          const p = clockFmt('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d);
           h = Number((p.find((x) => x.type === 'hour') || {}).value); m = Number((p.find((x) => x.type === 'minute') || {}).value);
         } catch (e) { /* the device's zone */ }
       }
@@ -3503,12 +3505,8 @@ window.casoraMenuGlass = {
        time, in Home Assistant's zone when the profile says "server". Small and muted, so the clock keeps its width. */
     window.casoraClockDate = function (hass, now) {
       const d = now || new Date();
-      const tz = window.casoraTimeZone(hass);
       const loc = window.casoraLocale ? window.casoraLocale() : 'de-DE';
-      const o = { weekday: 'long', day: 'numeric', month: 'long' };
-      try { return new Intl.DateTimeFormat(loc, { ...o, timeZone: tz }).format(d); } catch (e) {
-        return new Intl.DateTimeFormat(loc, o).format(d);
-      }
+      return clockFmt(loc, { weekday: 'long', day: 'numeric', month: 'long', timeZone: window.casoraTimeZone(hass) }).format(d);
     };
     // Both parts already escaped.
     window.casoraClockLinesHtml = function (timeHtml, dateHtml) {

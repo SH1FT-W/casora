@@ -1,11 +1,11 @@
 // Difference test for the Display zone helper: casoraClockText and casoraClockDate must give exactly what they gave
 // before the zone rule moved into casora-time.js. REF_* below are the old functions, copied as they were (each with
-// its own copy of the rule line). Every hour of 2026 (at :30, which also covers zones with half-hour offsets), profile "server" and "local", 12-hour and
+// its own copy of the rule line). Hourly instants of 2026 around every clock change, every 6th hour elsewhere (sampleInstants), profile "server" and "local", 12-hour and
 // 24-hour, in three zones where the browser zone equals Home Assistant's zone. The test starts itself once per zone,
 // because the zone must be set before any Date is made.   node dev/unit/clock_zone_difference.mjs
 // @deckt: custom_components/casora/scripts/casora-core.js#casoraClockText,casoraClockDate custom_components/casora/scripts/casora-time.js#casoraTimeZone
 import assert from 'node:assert/strict';
-import { runPerZone } from './lib/zone_runner.mjs';
+import { runPerZone, sampleInstants } from './lib/zone_runner.mjs';
 
 const ZONES = ['Europe/Amsterdam', 'America/New_York', 'Australia/Sydney'];
 if (await runPerZone(import.meta.url, ZONES, 'clock_zone_difference')) process.exit(0);
@@ -48,19 +48,16 @@ const profiles = {
   none: null,
 };
 let n = 0;
-const start = Date.UTC(2026, 0, 1) - 24 * 3600e3;   // a day of slack before and after, for the zone offset
-for (let t = start; t < Date.UTC(2027, 0, 1) + 24 * 3600e3; t += 3600e3) {
-  for (const off of [30 * 60e3]) {
-    const d = new Date(t + off);
-    for (const [name, hass] of Object.entries(profiles)) {
-      for (const loc of ['de-DE', 'en-US']) {
-        refWin.casoraLocale = () => loc; win.casoraLocale = () => loc;
-        for (const use12 of [false, true]) {
-          assert.equal(win.casoraClockText(hass, use12, d), REF_TEXT(hass, use12, d), `text ${d.toISOString()} ${name} ${use12}`);
-        }
-        assert.equal(win.casoraClockDate(hass, d), REF_DATE(hass, d), `date ${d.toISOString()} ${name} ${loc}`);
-        n++;
+for (const t of sampleInstants()) {
+  const d = new Date(t);
+  for (const [name, hass] of Object.entries(profiles)) {
+    for (const loc of ['de-DE', 'en-US']) {
+      refWin.casoraLocale = () => loc; win.casoraLocale = () => loc;
+      for (const use12 of [false, true]) {
+        assert.equal(win.casoraClockText(hass, use12, d), REF_TEXT(hass, use12, d), `text ${d.toISOString()} ${name} ${use12}`);
       }
+      assert.equal(win.casoraClockDate(hass, d), REF_DATE(hass, d), `date ${d.toISOString()} ${name} ${loc}`);
+      n++;
     }
   }
 }

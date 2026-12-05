@@ -588,8 +588,18 @@
   };
   // Set by S.html for the screensaver being drawn: whether its times read in 12 hours.
   var h12 = false;
-  // The clock text of the Display zone; the meridiem stays off ("8:13", as before).
-  var timeText = function (now) { return window.casoraClockText(zoneHass, h12, now).replace(/ [AP]M$/, ''); };
+  // Hour and minute (0-23, 0-59) of an instant in the Display zone.
+  var zoneHM = function (d) {
+    var p = fmt('en-GB', { timeZone: window.casoraTimeZone(zoneHass), hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d), o = {};
+    p.forEach(function (x) { o[x.type] = Number(x.value); });
+    return [o.hour, o.minute];
+  };
+  // The clock text of the Display zone; the meridiem stays off ("8:13").
+  var timeText = function (now) {
+    var t = zoneHM(now), h = t[0];
+    if (h12) h = ((h + 11) % 12) + 1;
+    return (h12 ? String(h) : String(h).padStart(2, '0')) + ':' + String(t[1]).padStart(2, '0');
+  };
   var dateText = function (now) {
     var d = fmt(loc(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: window.casoraTimeZone(zoneHass) }).format(now);
     return d.charAt(0).toUpperCase() + d.slice(1);
@@ -947,7 +957,7 @@
       return '<div class="cs-photo" style="background-image:url(&quot;' + esc(cssUrl(r.url)) + '&quot;)"></div><div class="cs-in">' + bar(ctx, r.name, '') + '</div>';
     },
     wort: function (ctx) {
-      var wx = ctx.wx, hmz = window.casoraClockText(zoneHass, false, ctx.now).split(':'), lines = S.words(langOf(), +hmz[0], +hmz[1]);
+      var wx = ctx.wx, hmz = zoneHM(ctx.now), lines = S.words(langOf(), hmz[0], hmz[1]);
       return '<div class="cs-in"><div class="cs-words" data-no-i18n>' + lines.map(function (l) { return '<span' + (l.acc ? ' class="cs-acc"' : '') + '>' + esc(l.t) + '</span>'; }).join('') + '</div>'
         + '<div class="cs-foot"><div><b>' + esc(timeText(ctx.now)) + '</b> · ' + esc(dateText(ctx.now)) + '</div>'
         + (wx && wx.temp != null ? '<div class="cs-fw"><img src="' + esc(wx.icon) + '" alt="">' + wx.temp + '°</div>' : '') + '</div></div>';

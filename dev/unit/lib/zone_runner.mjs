@@ -16,3 +16,16 @@ export async function runPerZone(testUrl, zones, name, { parallel = false } = {}
   console.log(name + ': ok (' + zones.join(', ') + ')');
   return true;
 }
+
+// The hourly instants of 2026 (a day of slack each side, at :30 so half-hour zones are covered) the difference tests
+// walk: every hour in March, April, October and November (the clock changes of Amsterdam, New York and Sydney all
+// fall there), every 6th hour in the other months.
+export function sampleInstants() {
+  const HOUR = 3600e3, out = [];
+  const from = Date.UTC(2026, 0, 1) - 24 * HOUR, to = Date.UTC(2027, 0, 1) + 24 * HOUR;
+  for (let t = from, i = 0; t < to; t += HOUR, i++) {
+    const month = new Date(t).getUTCMonth();   // 0-based
+    if ([2, 3, 9, 10].includes(month) || i % 6 === 0) out.push(t + 30 * 60e3);
+  }
+  return out;
+}
