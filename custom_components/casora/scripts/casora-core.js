@@ -438,6 +438,79 @@ window.casoraHaptic = window.casoraHaptic || function (kind) {
   try { window.dispatchEvent(new CustomEvent('haptic', { detail: kind || 'light' })); } catch (e) { /* egal */ }
 };
 
+// Tap targets (#307): a tap target that listens for `click` only does nothing on a touch device when a handler in
+// the popup cancels the touchend (Chromium on Android then sends no click: #85, #23, #306 …). casoraTap gives one
+// tap per finger, mouse click or Enter/Space:
+//   window.casoraTap(root, match, fn, opts) → off()
+//     root   EventTarget the listeners go on (capture), e.g. window, document, a shadow root
+//     match  CSS selector (first element of the event path that matches) or function (path, ev) → hit | null
+//     fn     fn(hit, ev), once per tap
+//     opts   { slop: 10 (px a finger may move), echo: 700 (ms a click after a finger tap is its echo),
+//              keys: true (Enter/Space), stop: true (preventDefault + stopPropagation on handled events) }
+// A touchend without movement is the tap; the click the browser may still send after it is swallowed. A swipe
+// (more than slop px, or a second finger) does nothing.
+// casora-tap:start
+window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
+  opts = opts || {};
+  var slop = opts.slop == null ? 10 : opts.slop;
+  var echo = opts.echo == null ? 700 : opts.echo;
+  var keys = opts.keys !== false, stop = opts.stop !== false;
+  var hitOf = function (ev) {
+    var path = (ev.composedPath && ev.composedPath()) || [];
+    if (typeof match === 'function') return match(path, ev) || null;
+    for (var i = 0; i < path.length; i++) {
+      var n = path[i];
+      if (n && n.nodeType === 1 && typeof n.matches === 'function' && n.matches(match)) return n;
+    }
+    return null;
+  };
+  var halt = function (ev) {
+    if (!stop) return;
+    if (ev.cancelable !== false && typeof ev.preventDefault === 'function') ev.preventDefault();
+    if (typeof ev.stopPropagation === 'function') ev.stopPropagation();
+  };
+  var tp = null, touchAt = 0;
+  var onStart = function (ev) {
+    var t = ev.touches && ev.touches[0];
+    tp = t ? { x: t.clientX, y: t.clientY, moved: ev.touches.length > 1 } : null;
+  };
+  var onMove = function (ev) {
+    var t = ev.touches && ev.touches[0];
+    if (tp && t && (ev.touches.length > 1 || Math.abs(t.clientX - tp.x) > slop || Math.abs(t.clientY - tp.y) > slop)) tp.moved = true;
+  };
+  var onEnd = function (ev) {
+    var t = tp;
+    tp = null;
+    if (!t || t.moved) return;
+    var hit = hitOf(ev);
+    if (!hit) return;
+    halt(ev);
+    touchAt = Date.now();
+    fn(hit, ev);
+  };
+  var onCancel = function () { tp = null; };
+  var onClick = function (ev) {
+    var hit = hitOf(ev);
+    if (!hit) return;
+    halt(ev);
+    if (Date.now() - touchAt < echo) return;   // the echo of a finger tap that already counted
+    fn(hit, ev);
+  };
+  var onKey = function (ev) {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    var hit = hitOf(ev);
+    if (!hit) return;
+    halt(ev);
+    fn(hit, ev);
+  };
+  var L = [['touchstart', onStart, { capture: true, passive: true }], ['touchmove', onMove, { capture: true, passive: true }],
+    ['touchend', onEnd, { capture: true, passive: false }], ['touchcancel', onCancel, true], ['click', onClick, true]];
+  if (keys) L.push(['keydown', onKey, true]);
+  L.forEach(function (l) { root.addEventListener(l[0], l[1], l[2]); });
+  return function off() { L.forEach(function (l) { root.removeEventListener(l[0], l[1], l[2]); }); };
+};
+// casora-tap:end
+
 // Room photos (HACS review, Oct 2026): uploaded photos are private (/api/casora/photo/<file>,
 // login required). <img> and CSS url() send no token, so the page asks casora/photos for signed
 // URLs (authSig, a day valid, per login) and maps every photo reference through casoraPhotoUrl:

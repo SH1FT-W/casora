@@ -132,25 +132,20 @@
     });
   });
   // „Hinzufügen“: own capture like the other popup buttons (onclick in the popup's HTML is unreliable on phones).
-  var addOf = function (ev) {
-    var path = (ev.composedPath && ev.composedPath()) || [];
+  // casoraTap (#307): the popup cancels the touchend, so a finger counts on touchend; mouse click and Enter/Space too.
+  var addOf = function (path) {
     for (var i = 0; i < path.length; i++) if (path[i] && path[i].getAttribute && path[i].getAttribute('data-shop-add')) return path[i];
     return null;
   };
   var lastAdd = 0;
-  var onAdd = function (ev) {
-    var el = addOf(ev);
-    if (!el || (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ')) return;
-    ev.preventDefault(); ev.stopPropagation();
+  var onAdd = function (el) {
     if (Date.now() - lastAdd < 600) return;
     lastAdd = Date.now();
     window._casoraSuppressDismiss = Date.now() + 800;
     S.addItem(hassNow(), el.getAttribute('data-shop-add'));
   };
-  if (typeof window.addEventListener === 'function') {
-    window.addEventListener('click', onAdd, true);
-    window.addEventListener('keydown', onAdd, true);
-  }
+  // casora-core loads first (casora-local waits for it); unit tests may load this module alone.
+  if (typeof window.casoraTap === 'function') window.casoraTap(window, addOf, onAdd);
 
   S.addItem = function (hass, id) {
     if (!hass || !window.casoraAsk) return;
