@@ -3042,7 +3042,22 @@
     "Noch keine Geräte": "Nog geen apparaten",
     "Für alle ausblenden": "Voor iedereen verbergen",
     "Akkus": "Accu’s",
-    "Solaranlagen": "Zonne-installaties"
+    "Solaranlagen": "Zonne-installaties",
+    "Fernbedienung": "Afstandsbediening",
+    "Fernbedienung fehlt": "Afstandsbediening ontbreekt",
+    "Firemote": "Firemote",
+    "Firemote braucht ADB": "Firemote heeft ADB nodig",
+    "Für die volle Fernbedienung die Integration Android Debug Bridge für dieses Gerät einrichten.": "Stel voor de volledige afstandsbediening de integratie Android Debug Bridge in voor dit apparaat.",
+    "Volle Fernbedienung mit Firemote": "Volledige afstandsbediening met Firemote",
+    "Die Karte Firemote aus HACS installieren, dann steht sie hier.": "Installeer de kaart Firemote via HACS, dan verschijnt hij hier.",
+    "Nach oben": "Omhoog",
+    "Nach unten": "Omlaag",
+    "Nach links": "Links",
+    "Nach rechts": "Rechts",
+    "Startseite": "Startscherm",
+    "Wiedergabe/Pause": "Afspelen/Pauze",
+    "Stummschalten": "Dempen",
+    "Apps": "Apps"
   },
   "patterns": [
     [

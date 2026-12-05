@@ -104,6 +104,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if any(e.get("registry_platform") == "advanced_climate" for e in fixture["entities"]):
         from .smart_heating import setup as smart_heating_setup
         smart_heating_setup(hass, mock)
+    # The Android TV Remote remote's services for the test TV box (tv_remote.py, #269).
+    if any(e.get("registry_platform") == "androidtv_remote" for e in fixture["entities"]):
+        from .tv_remote import setup as tv_remote_setup
+        tv_remote_setup(hass, mock)
     from .live import setup as live_setup
     live_setup(hass, mock)
     mock.track_derived()

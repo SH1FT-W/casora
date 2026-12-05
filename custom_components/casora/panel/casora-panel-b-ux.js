@@ -88,6 +88,7 @@
     casora_chart: "diagramm chart verlauf graph statistik cpu prozessor server system monitor",
     casora_velair: "velair zeitplan klima klimaanlage heizung thermostat schedule climate",
     casora_smart_heating: "smart heating control heizung heizplan zeitplan raum thermostat heizkörper heating schedule room radiator",
+    casora_tv_remote: "fernbedienung fernseher tv firemote android tv google tv chromecast shield remote television",
     casora_shopping: "einkaufsliste einkauf bring liste todo shopping list grocery",
     casora_heat_pump: "wärmepumpe waermepumpe heizung warmwasser verdichter kompressor vicare nibe daikin heat pump hot water compressor",
     casora_kettle: "wasserkocher kocher tee wasser xiaomi kettle",
@@ -758,6 +759,12 @@
       // Smart Heating Control (community card #240, when added): one tile per room on its Decision sensor (casoraShcFind),
       // named after the room (the sensor itself is „<room> Decision“).
       if (typeIds.has("casora_smart_heating") && W.casoraShcFind) W.casoraShcFind.rooms(h).forEach((id) => push(id, String(((S[id] || {}).attributes || {}).room_name || ""), "casora_smart_heating", true));
+      // TV remote (community card #269, when added): every remote of the Android TV Remote integration, named after its
+      // device (the TV).
+      if (typeIds.has("casora_tv_remote") && W.casoraTvRemoteFind) W.casoraTvRemoteFind.remotes(h).forEach((id) => {
+        const dv = D[(R[id] || {}).device_id];
+        push(id, dv ? String(dv.name_by_user || dv.name || "") : "", "casora_tv_remote");
+      });
       // Shopping list (community card #82, when added): Bring! lists and to-do lists named like a shopping list – other
       // to-do lists (chores, projects) are picked in the tile's own field.
       if (typeIds.has("casora_shopping")) Object.keys(S).forEach((id) => {

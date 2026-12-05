@@ -267,6 +267,7 @@ const MODULES = [
   '52-assist-show',
   '52-klingel-moment',
   '52-photo-weather',
+  '53-tv-remote',
 ];
 
 const START_MODULES = MODULES.slice(0, 5);

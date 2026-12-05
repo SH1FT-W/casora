@@ -555,6 +555,25 @@ window.CASORA_TILE_TYPES = [
     community: { desc: "Room temperature, target and whether the room heats on the tile. The popup sets the target as a manual change, goes back to automatic or picks a level, and shows the decision, the manual change and the house mode; a row opens the schedule: the week at a glance with each slot's level, switching the profile and editing a profile's time slots. For the rooms of the Smart Heating Control integration.",
       needs: "advanced_climate", needsText: "For every room of Smart Heating Control", needsMissing: "Smart Heating Control integration not installed yet" },
     fields: [ICON, TITLE_NAME] },
+  // TV remote (community card, card request #269): an Android/Google TV's remote entity of HA's Android TV Remote
+  // integration (casoraTvRemoteFind in 00-finder.js). Tile: name, on/off and the running app; popup: the third-party card
+  // Firemote for this TV when it is installed (it drives the TV through the Android Debug Bridge player on the same
+  // device), else Casora's own remote with the apps – scripts/local/53-tv-remote.js. Only offered with that integration.
+  { id: "casora_tv_remote", label: "TV remote", template: "casora_tv_remote", domains: ["remote"],
+    icon: "tv_remote", color: "var(--casora-color-blue, #5B8FC9)", entityLabel: "Remote", entityPlaceholder: "Your TV's remote",
+    onlyIf: (hass) => !!(window.casoraTvRemoteFind && window.casoraTvRemoteFind.present(hass)),
+    community: { desc: "Name, on or off and the running app on the tile. The popup shows the Firemote card for your TV when Firemote is installed from HACS: the full remote that looks like the real one. Without Firemote it shows Casora's own remote: arrows and OK, back, home, play/pause and volume, the apps to start and a hint what the full remote needs. For Android and Google TVs with the Android TV Remote integration.",
+      needs: "androidtv_remote", needsText: "For every TV of Android TV Remote", needsMissing: "Android TV Remote integration not installed yet", darkShots: true },
+    fields: [ICON,
+      { key: "firemote_entity", label: "Firemote: media player", domains: ["media_player"], advanced: true,
+        hint: "Firemote controls the TV through the Android Debug Bridge integration's media player. Empty: the one on the same device." },
+      { key: "firemote_family", label: "Firemote: device family", type: "select", advanced: true,
+        options: ["", "chromecast", "nvidia-shield", "onn", "xiaomi", "homatics", "amazon-fire"],
+        optionLabels: { "": "Automatic", chromecast: "Google TV", "nvidia-shield": "NVIDIA Shield", onn: "onn.", xiaomi: "Xiaomi", homatics: "Homatics", "amazon-fire": "Amazon Fire" },
+        hint: "Which remote Firemote draws. Automatic: from the device's maker." },
+      { key: "firemote_type", label: "Firemote: device model", type: "text", advanced: true, placeholder: "Automatic",
+        hint: "The model as Firemote names it, e.g. shield-tv-2019 or chromecast-hd. Empty: a usual model of the family." },
+      TITLE_NAME] },
   // Chart (community card, card request #50): any numeric sensor with a state class (CPU load of System Monitor,
   // temperature, power, energy). Tile: value with unit and a 24 h sparkline; popup: Casora's own chart over
   // 24 h / 7 / 30 days / a year as a line or bars with up to four sensors and the statistics of the main one
@@ -775,7 +794,7 @@ window.CASORA_EXTRA_ICONS = Object.fromEntries([
   "window-closed", "heating_coil", "wind", "rooms", "soccer", "pulse", "lawn-mower", "coffee-maker", "paw",
   "coffee-espresso", "coffee-doppio", "coffee-cup", "coffee-cappuccino", "coffee-latte", "coffee-tall", "coffee-water",
   "coffee-milk", "coffee-tea", "chart", "velair", "list", "tasks", "grid", "cart", "universal", "kettle", "co", "heat_pump",
-  "coffee-milk", "coffee-tea", "chart", "velair", "list", "tasks", "grid", "cart", "universal", "kettle", "co", "map", "smart_heating",
+  "coffee-milk", "coffee-tea", "chart", "velair", "list", "tasks", "grid", "cart", "universal", "kettle", "co", "map", "smart_heating", "tv_remote",
 ].map((n) => [n, "/casora_assets/icons/" + n + ".svg"]));
 
 // Preview: show conditional cards (type: conditional) as the dashboard does –

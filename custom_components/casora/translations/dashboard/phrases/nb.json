@@ -3035,7 +3035,22 @@
     "Noch keine Geräte": "Ingen enheter ennå",
     "Für alle ausblenden": "Skjul for alle",
     "Akkus": "Batterier",
-    "Solaranlagen": "Solcelleanlegg"
+    "Solaranlagen": "Solcelleanlegg",
+    "Fernbedienung": "Fjernkontroll",
+    "Fernbedienung fehlt": "Fjernkontroll mangler",
+    "Firemote": "Firemote",
+    "Firemote braucht ADB": "Firemote trenger ADB",
+    "Für die volle Fernbedienung die Integration Android Debug Bridge für dieses Gerät einrichten.": "For full fjernkontroll, sett opp integrasjonen Android Debug Bridge for denne enheten.",
+    "Volle Fernbedienung mit Firemote": "Full fjernkontroll med Firemote",
+    "Die Karte Firemote aus HACS installieren, dann steht sie hier.": "Installer Firemote-kortet fra HACS, så vises det her.",
+    "Nach oben": "Opp",
+    "Nach unten": "Ned",
+    "Nach links": "Venstre",
+    "Nach rechts": "Høyre",
+    "Startseite": "Startside",
+    "Wiedergabe/Pause": "Spill av/Pause",
+    "Stummschalten": "Demp",
+    "Apps": "Apper"
   },
   "patterns": [
     [

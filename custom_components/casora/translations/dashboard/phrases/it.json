@@ -3042,7 +3042,22 @@
     "Noch keine Geräte": "Ancora nessun dispositivo",
     "Für alle ausblenden": "Nascondi per tutti",
     "Akkus": "Batterie",
-    "Solaranlagen": "Impianti solari"
+    "Solaranlagen": "Impianti solari",
+    "Fernbedienung": "Telecomando",
+    "Fernbedienung fehlt": "Telecomando mancante",
+    "Firemote": "Firemote",
+    "Firemote braucht ADB": "Firemote richiede ADB",
+    "Für die volle Fernbedienung die Integration Android Debug Bridge für dieses Gerät einrichten.": "Per il telecomando completo, configura l'integrazione Android Debug Bridge per questo dispositivo.",
+    "Volle Fernbedienung mit Firemote": "Telecomando completo con Firemote",
+    "Die Karte Firemote aus HACS installieren, dann steht sie hier.": "Installa la scheda Firemote da HACS e apparirà qui.",
+    "Nach oben": "Su",
+    "Nach unten": "Giù",
+    "Nach links": "Sinistra",
+    "Nach rechts": "Destra",
+    "Startseite": "Home",
+    "Wiedergabe/Pause": "Riproduci/Pausa",
+    "Stummschalten": "Disattiva audio",
+    "Apps": "App"
   },
   "patterns": [
     [

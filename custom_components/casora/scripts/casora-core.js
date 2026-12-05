@@ -3846,6 +3846,7 @@ window.casoraMenuGlass = {
       casora_humidifier:    'climate',
       casora_light:         'lights',
       casora_media:         'media',
+      casora_tv_remote:     'media',
       casora_game:          'media',
       casora_energy:        'energy',
       casora_lock:          'security',
