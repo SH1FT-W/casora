@@ -1,6 +1,6 @@
 # 46-screensaver.js (screensavers for wall tablets): the drawn landscapes and the sky are SVG built from numbers and
 # from the fixed SCENES and SKY tables; every text (time, date, weather, room and scene names) goes through esc().
-custom_components/casora/scripts/local/46-screensaver.js | re:^\(.*\)\.toFixed\(\d\)$ | number: SVG geometry computed by the code | 48
+custom_components/casora/scripts/local/46-screensaver.js | re:^\(.*\)\.toFixed\(\d\)$ | number: SVG geometry computed by the code | 53
 custom_components/casora/scripts/local/46-screensaver.js | re:^(?:w|h|H|W|mx|my|mr|wy|th|k|s\.sun\.r|s\.seed)$ | number: size, position or index computed by the code | 31
 custom_components/casora/scripts/local/46-screensaver.js | d | SVG path built from numbers | 3
 custom_components/casora/scripts/local/46-screensaver.js | re:^(?:s\.sun\.c|s\.mist|s\.water\.[ab]|s\.sky\[0\]|sky\[[0-3]\]|col|c|mix\(L\.far, L\.near, .*\))$ | colour of the fixed SCENES / SKY tables (or mixed from two of them) | 20

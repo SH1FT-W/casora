@@ -108,7 +108,7 @@ On a wall tablet Casora can show a screensaver after a time without a touch; a t
 
 | Screensaver | What it shows |
 |---|---|
-| **Sky** | A sky that follows the sun and the weather, with the time |
+| **Sky** | A sky that follows the sun and the weather, with the time; at night the moon in its current phase |
 | **Landscapes** | Drawn landscapes, nothing is loaded from outside |
 | **Photos** | This dashboard's room photos (pick which ones below the preview) |
 | **Word clock** | The time in words |
