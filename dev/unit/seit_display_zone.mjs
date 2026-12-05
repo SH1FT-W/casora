@@ -1,0 +1,45 @@
+// @deckt: custom_components/casora/scripts/local/07-weich-spezial.js#AL.since custom_components/casora/scripts/local/15-person.js#P.when custom_components/casora/scripts/local/26-haustier.js#P.sec custom_components/casora/scripts/local/13-schloss.js#L.when custom_components/casora/scripts/local/50-smart-meter.js#SM.sec custom_components/casora/scripts/local/18-ziele.js#when custom_components/casora/scripts/local/51-smart-heating.js#S.when,S.until custom_components/casora/scripts/casora-chart.js#C.hm dashboards/casora/button_card_templates.json#casora_media,casora_switch,casora_popup_contacts
+// Every absolute "Seit HH:MM" text (and its date form for an older day) follows the Display zone: Home Assistant's
+// zone when the profile says "server", else the device's. The browser is in New York, Home Assistant in Amsterdam:
+// at 01:30 on 5 December in Amsterdam it is 19:30 on the 4th in New York, so hour AND date differ between the zones.
+// One table over all builders (lib/seit_builders.mjs). Relative forms ("vor 5 Min.") are not in it; they stay as they were.
+//   node dev/unit/seit_display_zone.mjs
+process.env.TZ = 'America/New_York';
+import assert from 'node:assert/strict';
+import { loadSeitBuilders } from './lib/seit_builders.mjs';
+
+const { seit, clock } = loadSeitBuilders();
+clock.now = Date.UTC(2026, 11, 5, 0, 30);
+const hass = (profile, zone = 'Europe/Amsterdam') => ({ locale: { time_zone: profile }, config: { time_zone: zone } });
+
+const A = Date.UTC(2026, 11, 4, 23, 20);   // 00:20 on the 5th in Amsterdam, 18:20 on the 4th in New York: today in both
+const B = Date.UTC(2026, 11, 4, 22, 10);   // 23:10 on the 4th in Amsterdam (yesterday there), 17:10 in New York (today there)
+const C = Date.UTC(2026, 11, 3, 12, 0);    // Thursday 13:00 in Amsterdam (the day before yesterday there), 07:00 in New York (yesterday there)
+const F = Date.UTC(2026, 11, 1, 12, 0);    // Tuesday 13:00 in Amsterdam, 07:00 in New York
+const D = Date.UTC(2026, 11, 5, 5, 0);     // 06:00 later today in Amsterdam, 00:00 tomorrow in New York
+const E = Date.UTC(2026, 11, 6, 10, 0);    // tomorrow 11:00 in Amsterdam, the day after tomorrow 05:00 in New York
+
+// [builder, instant, text in the Display zone (profile "server"), text in the device zone (profile "local")]
+const TABLE = [
+  ['alarm', A, 'Seit 00:20', 'Seit 18:20'], ['alarm', B, 'Seit 04.12.', 'Seit 17:10'], ['alarm', C, 'Seit 03.12.', 'Seit 03.12.'],
+  ['person', A, '00:20', '18:20'], ['person', B, 'gestern 23:10', '17:10'], ['person', C, 'Do 13:00', 'gestern 07:00'], ['person', F, 'Di 13:00', 'Di 07:00'],
+  ['person_hero', B, 'seit gestern 23:10', 'seit 17:10'],
+  ['pet', A, 'Seit 00:20', 'Seit 18:20'], ['pet', B, 'Seit gestern 23:10', 'Seit 17:10'], ['pet', C, 'Seit Do 13:00', 'Seit gestern 07:00'],
+  ['lock', A, '00:20', '18:20'], ['lock', B, 'gestern 23:10', '17:10'], ['lock', C, /^03\.12\./, 'gestern 07:00'], ['lock', F, /^01\.12\./, /^01\.12\./],
+  ['meter', A, 'seit 00:20', 'seit 18:20'], ['meter', B, 'seit 23:10', 'seit 17:10'],
+  ['goals', A, 'seit 00:20', 'seit 18:20'], ['goals', B, 'seit Gestern 23:10', 'seit 17:10'], ['goals', C, 'seit Do 13:00', 'seit Gestern 07:00'], ['goals', F, 'seit Di 13:00', 'seit Di 07:00'],
+  ['heatWhen', D, 'ab 06:00', 'morgen ab 00:00'], ['heatWhen', E, 'morgen ab 11:00', 'am Sonntag ab 05:00'],
+  ['heatUntil', D, 'bis 06:00', 'bis morgen 00:00'], ['heatUntil', E, 'bis morgen 11:00', 'bis Sonntag 05:00'],
+  ['media', A, 'seit 00:20', 'seit 18:20'], ['media', B, null, 'seit 17:10'],   // the game line says "seit" for today only
+  ['switchRow', A, 'seit 00:20', 'seit 18:20'], ['switchRow', B, 'seit 4.12. 23:10', 'seit 17:10'],
+  ['contacts', A, 'seit 00:20', 'seit 18:20'], ['contacts', B, 'seit 04.12.', 'seit 17:10'],
+];
+const same = (got, want, msg) => (want instanceof RegExp ? assert.match(got, want, msg) : assert.equal(got, want, msg));
+for (const [name, ms, server, local] of TABLE) {
+  clock.hass = hass('server'); same(seit[name](ms), server, `${name} ${new Date(ms).toISOString()}: server profile = Display zone`);
+  clock.hass = hass('local'); same(seit[name](ms), local, `${name} ${new Date(ms).toISOString()}: local profile = device zone`);
+  clock.hass = null; same(seit[name](ms), local, `${name} ${new Date(ms).toISOString()}: no hass = device zone`);
+  // A zone the browser does not know: the device zone, no throw.
+  clock.hass = hass('server', 'Nowhere/Land'); same(seit[name](ms), local, `${name} ${new Date(ms).toISOString()}: unknown zone = device zone`);
+}
+console.log('seit_display_zone: ok (' + TABLE.length + ' cases x 4)');

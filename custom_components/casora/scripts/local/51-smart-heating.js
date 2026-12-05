@@ -206,30 +206,30 @@
     var d = iso ? new Date(iso) : null;
     return d && !isNaN(d.getTime()) ? d : null;
   };
-  // Days from today to a moment's day (0 today, 1 tomorrow …).
-  var dayDiff = function (d, now) {
-    var day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - day0) / 86400000);
+  // A moment's clock and day in the Display zone (casora-time.js): { t: "14:30", days from today's day (0 today, 1 tomorrow …),
+  // wd: weekday, 0 = Monday }. null without a time.
+  var atOf = function (iso, now) {
+    var d = hhmmOf(iso);
+    if (!d) return null;
+    var w = window.casoraWall(d), n = window.casoraWall(now || new Date());
+    var day = function (x) { return Date.UTC(x.year, x.month - 1, x.day); };
+    return { t: S.hhmm(w.hour * 60 + w.minute), days: Math.round((day(w) - day(n)) / 86400000), wd: (new Date(day(w)).getUTCDay() + 6) % 7 };
   };
   // „ab 22:00“, „morgen ab 06:00“, „am Montag ab 06:00“.
   S.when = function (iso, now) {
-    var d = hhmmOf(iso);
-    if (!d) return '';
-    now = now || new Date();
-    var t = S.hhmm(d.getHours() * 60 + d.getMinutes()), days = dayDiff(d, now);
-    if (days <= 0) return 'ab ' + t;
-    if (days === 1) return 'morgen ab ' + t;
-    return 'am ' + LONG[S.weekday(d)] + ' ab ' + t;
+    var a = atOf(iso, now);
+    if (!a) return '';
+    if (a.days <= 0) return 'ab ' + a.t;
+    if (a.days === 1) return 'morgen ab ' + a.t;
+    return 'am ' + LONG[a.wd] + ' ab ' + a.t;
   };
   // „bis 14:30“, „bis morgen 06:00“, „bis Montag 06:00“.
   S.until = function (iso, now) {
-    var d = hhmmOf(iso);
-    if (!d) return '';
-    now = now || new Date();
-    var t = S.hhmm(d.getHours() * 60 + d.getMinutes()), days = dayDiff(d, now);
-    if (days <= 0) return 'bis ' + t;
-    if (days === 1) return 'bis morgen ' + t;
-    return 'bis ' + LONG[S.weekday(d)] + ' ' + t;
+    var a = atOf(iso, now);
+    if (!a) return '';
+    if (a.days <= 0) return 'bis ' + a.t;
+    if (a.days === 1) return 'bis morgen ' + a.t;
+    return 'bis ' + LONG[a.wd] + ' ' + a.t;
   };
   S.next = function (m, now) {
     if (!m || !m.nextChange || !m.nextPreset) return '';

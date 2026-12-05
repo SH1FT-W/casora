@@ -52,3 +52,6 @@ export const loadSaverClock = (window, { intl = Intl } = {}) => {
   new Function('window', 'document', 'Intl', timeSource)(window, { querySelector: () => null }, intl);
   return window;
 };
+// The same for a test of any other local module that shows a clock time or date (they call casoraWall, casoraDayStart,
+// casoraTimeZone, casoraDayKey and expect them loaded, as core loads them first). Run it before the module.
+export const loadDisplayZone = loadSaverClock;

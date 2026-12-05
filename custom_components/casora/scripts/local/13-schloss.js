@@ -71,21 +71,21 @@
     return (s === 'unlocked' || s === 'open' || s === 'jammed') ? 'lock-open-fill' : 'lock-fill';
   };
   // 12-Stunden-Uhr (Englisch) ohne führende Null („2:19 AM“), 24 Stunden zweistellig.
-  var hm = function (d) {
-    var o = { hour: '2-digit', minute: '2-digit' };
+  var hm = function (d, timeZone) {
+    var o = { hour: '2-digit', minute: '2-digit', timeZone: timeZone };
     try { if (new Intl.DateTimeFormat(loc(), o).resolvedOptions().hour12) o.hour = 'numeric'; } catch (e) { /* alter Browser */ }
     return d.toLocaleTimeString(loc(), o);
   };
   var dayStart = function (d) { var x = new Date(d || Date.now()); x.setHours(0, 0, 0, 0); return x; };
-  // „22:14“ heute, „gestern 22:14“, sonst Datum.
+  // „22:14“ heute, „gestern 22:14“, sonst Datum, in the Display zone (casora-time.js; the event list keeps the device zone).
   L.when = function (iso) {
     var t = typeof iso === 'number' ? new Date(iso) : new Date(Date.parse(iso || ''));
     if (isNaN(t)) return null;
-    var d0 = dayStart().getTime();
-    if (t.getTime() >= d0) return hm(t);
+    var now = Date.now(), timeZone = window.casoraTimeZone();
+    if (t.getTime() >= window.casoraDayStart(now)) return hm(t, timeZone);
     // Yesterday's midnight by the calendar (the day after a clock change yesterday had 23 or 25 hours).
-    if (t.getTime() >= dayStart(d0 - 1).getTime()) return 'gestern ' + hm(t);
-    return t.toLocaleDateString(loc(), { day: '2-digit', month: '2-digit' }) + '.';
+    if (t.getTime() >= window.casoraDayStart(now, undefined, -1)) return 'gestern ' + hm(t, timeZone);
+    return t.toLocaleDateString(loc(), { day: '2-digit', month: '2-digit', timeZone: timeZone }) + '.';
   };
 
   // ── Auslöser aus dem Logbuch ──────────────────────────────────────────────

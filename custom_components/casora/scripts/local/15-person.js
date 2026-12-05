@@ -53,13 +53,13 @@
   var two = function (n) { return (n < 10 ? '0' : '') + n; };
   var hm = function (ms) { var d = new Date(ms); return two(d.getHours()) + ':' + two(d.getMinutes()); };
   var dayStart = function (ms) { var d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
-  // „19:18“ heute, „gestern 19:18“, sonst „Mo 19:18“.
+  // „19:18“ heute, „gestern 19:18“, sonst „Mo 19:18“, in the Display zone (casora-time.js; the visit list keeps hm above).
   P.when = function (ms, now) {
     now = now || Date.now();
-    var dd = Math.round((dayStart(now) - dayStart(ms)) / 86400000);
-    if (dd <= 0) return hm(ms);
-    if (dd === 1) return T('gestern') + ' ' + hm(ms);
-    return ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(ms).getDay()] + ' ' + hm(ms);
+    var w = window.casoraWall(ms), t = two(w.hour) + ':' + two(w.minute);
+    if (ms >= window.casoraDayStart(now)) return t;
+    if (ms >= window.casoraDayStart(now, undefined, -1)) return T('gestern') + ' ' + t;
+    return ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(Date.UTC(w.year, w.month - 1, w.day)).getUTCDay()] + ' ' + t;
   };
   // Dauer: „32 Min.“, „3 Std. 6 Min.“, ab einem Tag „2 Tage“.
   P.dur = function (ms) {
