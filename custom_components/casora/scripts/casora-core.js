@@ -9182,6 +9182,7 @@ window.casoraMenuGlass = {
       this._hsCfg = cfg.head_switch;
       // Blueprint v2 (rule 1): a page without a tile behind it (bell, update detail …) names its header tile itself.
       this._cfgRing = cfg.ring && typeof cfg.ring === 'object' && typeof cfg.ring.icon === 'string' ? cfg.ring : null;
+      this._ownHead = null;
       this._headerTitle.textContent = cfg.title || '';
       this._headerEyebrow.textContent = cfg.eyebrow || '';
       this._headReset();
@@ -9455,14 +9456,18 @@ window.casoraMenuGlass = {
         ring = { hue: this._cfgRing.hue || 'var(--casora-color-teal, #4E9E95)', off: !!this._cfgRing.off,
           html: '<ha-icon icon="' + window.casoraEsc(String(this._cfgRing.icon).replace(/[^\w:-]/g, '')) + '"></ha-icon>' };
       }
-      this._headerRing.hidden = !ring;
-      var rh = ring ? ring.html : '';
-      if (this._ringHtml !== rh) { this._ringHtml = rh; this._headerRing.innerHTML = rh; }
-      if (ring) this._headerRing.style.setProperty('--ring', ring.hue);
-      else this._headerRing.style.removeProperty('--ring');
+      // A sub page drawn in place (fuel prices, lock view) owns the head's ring and title until it leaves (_claimHead, #312).
+      var own = !!this._ownHead;
+      if (!own) {
+        this._headerRing.hidden = !ring;
+        var rh = ring ? ring.html : '';
+        if (this._ringHtml !== rh) { this._ringHtml = rh; this._headerRing.innerHTML = rh; }
+        if (ring) this._headerRing.style.setProperty('--ring', ring.hue);
+        else this._headerRing.style.removeProperty('--ring');
+      }
       this._ringOffNow = !!(ring && ring.off);
       this._ringStOff = !!(ring && this._ringSrc && ringOff(this._ringSrc));
-      this._headerRing.toggleAttribute('off', this._ringOffNow);
+      if (!own) this._headerRing.toggleAttribute('off', this._ringOffNow);
       // Kopfzeile A: Gerätefarbe als Akzent des ganzen Popups (Schalter, Kachel), Symbolfarbe nach Kontrast.
       // An error shows in the head ring and the stage only: switches that are on stay in the device colour, not in the
       // alarm red (user test 07.11.2026: a failed print drew camera and power „on“ in red).
@@ -9471,11 +9476,11 @@ window.casoraMenuGlass = {
         this.style.setProperty('--casora-popup-accent', acc);
         var ink = inkOn(acc), rink = acc === ring.hue ? ink : inkOn(ring.hue);
         if (ink) this.style.setProperty('--casora-popup-accent-ink', ink); else this.style.removeProperty('--casora-popup-accent-ink');
-        if (rink) this._headerRing.style.setProperty('--ring-ink', rink); else this._headerRing.style.removeProperty('--ring-ink');
+        if (!own) { if (rink) this._headerRing.style.setProperty('--ring-ink', rink); else this._headerRing.style.removeProperty('--ring-ink'); }
       } else {
         this.style.removeProperty('--casora-popup-accent');
         this.style.removeProperty('--casora-popup-accent-ink');
-        this._headerRing.style.removeProperty('--ring-ink');
+        if (!own) this._headerRing.style.removeProperty('--ring-ink');
       }
       var room = !sf ? '' : this._ringSrc ? roomLabelOf(this._ringSrc) : (this._srcRoom || '');
       this._roomLabel = room;
@@ -9488,7 +9493,7 @@ window.casoraMenuGlass = {
       if (!v3 && room && title.toLowerCase().indexOf(room.toLowerCase()) === 0) room = '';
       if (this._headFixed) room = '';
       // Lange Titel umbrechen an „/“ (Zonen wie „Wohnzimmer/Küche“), nicht mitten im Wort.
-      this._headerTitle.textContent = sf ? String(title || '').replace(/\/(?=\S)/g, '/\u200B') : (title || '');
+      if (!own) this._headerTitle.textContent = sf ? String(title || '').replace(/\/(?=\S)/g, '/\u200B') : (title || '');
       var brow = sf ? (this._cfgEyebrow || this._subEyebrow || room) : this._cfgEyebrow;
       // issue 106: a label that only repeats the title („FENSTER“ over „Fenster“) says nothing.
       if (sf && !this._headFixed && brow && String(brow).trim().toLowerCase() === String(title || '').trim().toLowerCase()) brow = '';
@@ -9512,11 +9517,30 @@ window.casoraMenuGlass = {
       this.style.removeProperty('--casora-head-gap');
       if (this.container) this.container.style.removeProperty('margin-top');
     }
+    // #312: a sub page drawn inside this popup (12-tanken.js, 13-schloss.js) writes the head's title and ring itself, and
+    // with status: true its status line too. While it is shown, the popup's own repaints (theme change → _paintSoft,
+    // hass update → _mirrorHead / _headFallback) leave those parts alone. Released when the page leaves; a new config
+    // drops a claim left behind.
+    _claimHead(owner, opts) {
+      this._ownHead = { owner: owner, status: !!(opts && opts.status) };
+    }
+    _releaseHead(owner) {
+      if (this._ownHead && this._ownHead.owner !== owner) return;
+      this._ownHead = null;
+      if (!this.hasAttribute('open')) return;
+      // The popup's own head again, in its current state (not the one from before the page opened). Also when a new
+      // config dropped the claim already: the page has just put back the head it saw on opening.
+      this._ringHtml = null;
+      this._headHtml = null;
+      this._paintSoft(false);
+      if (this._headLine) this._mirrorHead(); else this._headFallback(true);
+    }
     // §3 (review 2, DD-08): every popup has a status line. Until the content lifts its own (.hui-line) into the head,
     // the head shows the state of the tile's entity in HA's words – a popup without a line of its own keeps that, and
     // the head does not jump when the content's line arrives (same height, one line).
     _headFallback(again) {
       if (!this._headerStatus || !this.hasAttribute('soft') || this._headFixed) return;
+      if (this._ownHead && this._ownHead.status) return;  // a sub page shows its own status line (#312)
       var h = (document.querySelector('home-assistant') || {}).hass;
       var cur = this._headCur(h);
       var self0 = this;
@@ -9590,7 +9614,7 @@ window.casoraMenuGlass = {
     // since when instead („Seit 14:42“, from the tile's entity); without a time that part goes. popup-geo „doppelt“.
     _dedupeHead() {
       var hs = this._headerStatus;
-      if (!hs || hs.hidden || !this.hasAttribute('soft') || !this.container) return;
+      if (!hs || hs.hidden || !this.hasAttribute('soft') || !this.container || (this._ownHead && this._ownHead.status)) return;
       var norm = function (t) { return String(t || '').toLowerCase().replace(/[\s\u00a0\u202f()·.,:–-]+/g, ''); };
       var stage = '', stageParts = [], stageAll = '', stageVal = '';
       (function walk(root, d) {
@@ -9689,6 +9713,7 @@ window.casoraMenuGlass = {
       return n;
     }
     _mirrorHead() {
+      if (this._ownHead && this._ownHead.status) return;
       var line = this._headLine;
       if ((!line || !line.isConnected) && this._headRoot) {
         try { line = this._headRoot.querySelector('.hui-line'); } catch (e) { line = null; }

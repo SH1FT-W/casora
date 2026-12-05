@@ -813,6 +813,8 @@
     cont.appendChild(box);
     V.box = box;
     V.inner = inner;
+    // The head is this view's until it leaves: the car popup's repaints keep off it (#312).
+    if (typeof pop._claimHead === 'function') pop._claimHead('tanken', { status: true });
     sr.querySelector('.header-title').textContent = 'Tanken';
     var ring = sr.querySelector('.header-ring');
     if (ring && !ring.hidden) { V.ring = ring.innerHTML; ring.innerHTML = '<span class="g" style="--g:url(&quot;' + GAS + '&quot;)"></span>'; }
@@ -875,6 +877,8 @@
       if (v.cont) v.cont.style.marginTop = v.head.mt;
       if (v.head.gap) v.pop.style.setProperty('--casora-head-gap', v.head.gap);
     }
+    // The car popup paints its own head again, as it is now.
+    if (typeof v.pop._releaseHead === 'function') v.pop._releaseHead('tanken');
     var content = sr.querySelector('.content');
     if (content && !closing) content.scrollTop = 0;
   };

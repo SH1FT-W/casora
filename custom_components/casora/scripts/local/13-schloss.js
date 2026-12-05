@@ -345,6 +345,8 @@
     var pad = lefts.length ? Math.max(0, Math.min(40, Math.round(Math.min.apply(null, lefts)))) : (window.innerWidth > 760 ? 26 : 14);
     var ttlEl = sr.querySelector('.header-title'), ring = sr.querySelector('.header-ring');
     V = { pop: pop, id: id, hidden: [], ev: undefined, title: ttlEl ? ttlEl.textContent : '' };
+    // Title and ring are this view's until it leaves (#312); the status line stays the popup's.
+    if (typeof pop._claimHead === 'function') pop._claimHead('lock');
     // Inhalt in eine ausgeblendete Hülle: am Handy setzt die Karte selbst display:flex !important
     // (:host im eigenen Schattenbaum, schlägt jede Regel von außen) – die Hülle blendet trotzdem aus.
     var hide = document.createElement('div');
@@ -414,7 +416,10 @@
     // Ring des Popups neu zeichnen lassen (Gruppenzustand kann sich geändert haben).
     var ring = sr.querySelector('.header-ring');
     if (ring) { ring.style.removeProperty('--ring'); ring.hidden = !!v.ringHidden; }
-    try { v.pop._ringHtml = null; if (v.pop._paintSoft) v.pop._paintSoft(false); } catch (e) { /* älteres Popup */ }
+    try {
+      if (typeof v.pop._releaseHead === 'function') v.pop._releaseHead('lock');
+      else { v.pop._ringHtml = null; if (v.pop._paintSoft) v.pop._paintSoft(false); }
+    } catch (e) { /* älteres Popup */ }
     var content = sr.querySelector('.content');
     if (content && !closing) content.scrollTop = 0;
   };
