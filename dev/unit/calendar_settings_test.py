@@ -44,6 +44,25 @@ class CalendarSettingsTest(unittest.IsolatedAsyncioTestCase):
         await command(hass, connection, {"id": 2, "settings": {"calendar_filter": ""}})
         self.assertNotIn("calendar_filter", await settings.async_load_settings(hass))
 
+    async def test_screensaver_filter_is_its_own_section_saved_like_the_filter(self):
+        data = {}
+
+        async def save(value):
+            nonlocal data
+            data = value
+
+        store = SimpleNamespace(async_save=save, async_load=AsyncMock(side_effect=lambda: data))
+        hass = SimpleNamespace(data={"casora": {"settings_store": store}})
+        connection = SimpleNamespace(send_result=lambda mid, result: None)
+        command = inspect.unwrap(settings.ws_set)
+        await command(hass, connection, {"id": 1, "settings": {"calendar_filter": "alpha", "calendar_filter_screensaver": "naam vrij"}})
+        stored = await settings.async_load_settings(hass)
+        self.assertEqual((stored["calendar_filter"], stored["calendar_filter_screensaver"]), ("alpha", "naam vrij"))
+        await command(hass, connection, {"id": 2, "settings": {"calendar_filter": "alpha", "calendar_filter_screensaver": ""}})
+        stored = await settings.async_load_settings(hass)
+        self.assertNotIn("calendar_filter_screensaver", stored)
+        self.assertEqual(stored["calendar_filter"], "alpha")
+
     async def test_timed_first_section_survives_readback_and_off_is_stored(self):
         data = {}
 

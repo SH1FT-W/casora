@@ -3,6 +3,8 @@
   "exact": {
     "Hide when the title contains": "Hide when the title contains",
     "Separate entries with commas. An entry is a word or a phrase and matches whole words only; capitals do not matter. The calendar popup still shows them.": "Separate entries with commas. An entry is a word or a phrase and matches whole words only; capitals do not matter. The calendar popup still shows them.",
+    "Hide on screensavers when the title contains": "Hide on screensavers when the title contains",
+    "Like above, but only on the screensavers. The Agenda tile, the greeting and the calendar popup still show them.": "Like above, but only on the screensavers. The Agenda tile, the greeting and the calendar popup still show them.",
     "Add sensor or event": "Add sensor or event",
     "Camera detections": "Camera detections",
     "Detection from": "Detection from",
