@@ -25152,15 +25152,15 @@ class CasoraPanel extends HTMLElement {
       : (Array.isArray(members) && members.length ? members.filter(Boolean) : (grp ? [grp] : []));
     if (on("show_lights") && (grp || listed.length || (hl && hl.ids.length))) {
       // The lamps the dashboard's badge counts (casora_badge_light_group: a group's lamps, not its sub-groups).
-      const tally = hl ? null : lightTally(null, this._hass.states, this._hass,
-        window._casoraHomeLightVarsOf ? window._casoraHomeLightVarsOf(V) : null);
+      const tally = lightTally(null, this._hass.states, this._hass,
+        hl ? { lights: hl.ids } : window._casoraHomeLightVarsOf ? window._casoraHomeLightVarsOf(V) : null);
       const lit = tally ? tally.on : lights.filter((e) => (st(e) || {}).state === "on").length;
       // The dashboard badge's words (casoraLightTallyText): one lamp On/Off, several All off/All on/"2 on".
       const tot = tally ? tally.tot : lights.length;
       out.push({
         id: "lights", label: "Lights", icon: "light", color: LIGHT, dim: !lit,
         text: tot <= 1 ? (lit ? "On" : "Off") : !lit ? "All off" : lit === tot ? "All on" : lit + " on",
-        dash: window.casoraLightTallyText ? window.casoraLightTallyText({ on: lit, tot }) : null,
+        dash: tally && window.casoraLightTallyText ? window.casoraLightTallyText(tally) : null,
         subs: (hl ? hl.subs : lights).map((e) => {
           const l = st(e) || {};
           const br = l.attributes && l.attributes.brightness;
