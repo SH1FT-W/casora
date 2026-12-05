@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { phrases } from './lib/i18n_phrases.mjs';
+import { loadLightCount } from './lib/light_popup_env.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const noop = () => {};
@@ -166,15 +167,12 @@ assert.ok(sc && /^data:image\/svg\+xml/.test(sc.icon) && decodeURIComponent(sc.i
 assert.ok(/--casora-scene-badge-color/.test(sc.color) && !sc.dim, 'scenes badge: scene badge colour, full strength');
 assert.equal(sc.dash, 'Keine aktiv', 'scenes badge: dashboard wording');
 // The preview counts with the dashboard's shared lamp count (basis), not its own.
-{
-  const basis = read('custom_components/casora/scripts/local/01-basis.js');
-  const grab = (name) => { const i = basis.indexOf('window.' + name + ' = function'); assert.ok(i > 0, name); return basis.slice(i, basis.indexOf('\n};', i) + 3); };
-  new Function('window', ['_casoraHomeLightVarsOf', '_casoraLightScope', 'casoraLightLamps', '_casoraLightTallyIds', 'casoraLightTally', 'casoraLightTallyText'].map(grab).join(''))(window);
-}
+loadLightCount(window);
 const li = model({ light_entity_1: 'light.a', light_entity_2: 'light.b' }).find((b) => b.id === 'lights');
 assert.equal(li && li.dash, '1 an', 'lights badge: the dashboard tally words');
 
-// Lights with a lamp HA cannot reach: the preview's light tile and the house lights badge say the dashboard's words
+// Lights with a lamp HA cannot reach: the preview's light tile (what casoraTileState gives, the dashboard template; a pin,
+// it already said this) and the room's lights badge (made from light_entity_* variables) say the dashboard's words
 // including " · N offline", in the Studio's language ("1 on · 1 offline", "1 aan · 1 offline"), from the shared count.
 {
   const i18n = read('custom_components/casora/scripts/casora-i18n.js');
@@ -187,22 +185,29 @@ assert.equal(li && li.dash, '1 an', 'lights badge: the dashboard tally words');
   const lst = { 'light.a': st('light.a', 'on'), 'light.b': st('light.b', 'unavailable'), 'light.c': st('light.c', 'off'),
     'light.grp': st('light.grp', 'on', { entity_id: ['light.a', 'light.b', 'light.c'] }) };
   const lhass = { ...hass, states: lst };
-  const tileText = (tr) => { window.casoraTr = tr; return window.__casoraPanelInternals.tileStateWord('light', { entity: 'light.grp' }, lst['light.grp'], lst, lhass, null); };
+  const tileText = (tr) => { window.casoraTr = tr; return window.casoraTileState({ template: 'casora_light', entity: 'light.grp' }, lst['light.grp'], lhass, templates, []); };
   const made = [];
   const el = () => { const o = { className: '', style: { setProperty() {} }, dataset: {}, classList: { add() {}, remove() {} },
     appendChild(c) { return c; }, append() {}, setAttribute() {}, addEventListener() {} }; made.push(o); return o; };
+  const lightsBadge = () => P._miniModel.call({ _hass: lhass, _state: { compact: { rooms: [] } }, _sceneCatalog: () => [] },
+    { name: 'Living room', path: 'living', variables: { light_entity_1: 'light.a', light_entity_2: 'light.b', light_entity_3: 'light.c' } }, { place: 'room' }).find((b) => b.id === 'lights');
   const badgeText = (tr) => {
     window.casoraTr = tr; made.length = 0;
     const doc0 = globalThis.document;
     globalThis.document = { createElement: el, createElementNS: el, querySelector: () => null, addEventListener() {} };
-    try { P._paintBadge.call({ _dashHelpersLoad() {} }, P._miniModel.call({ _hass: lhass, _state: { compact: { rooms: [] } }, _sceneCatalog: () => [] },
-      { name: 'Living room', path: 'living', variables: { light_entity_1: 'light.a', light_entity_2: 'light.b', light_entity_3: 'light.c' } }, { place: 'room' }).find((b) => b.id === 'lights')); }
+    try { P._paintBadge.call({ _dashHelpersLoad() {} }, lightsBadge()); }
     catch (e) { /* stub DOM */ } finally { globalThis.document = doc0; }
     return (made.find((o) => o.className === 'ptext') || {}).textContent;
   };
   for (const [lang, want] of [['en', '1 on · 1 offline'], ['nl', '1 aan · 1 offline']]) {
     assert.equal(tileText(trFor(lang)), want, lang + ': light tile with an offline lamp');
-    assert.equal(badgeText(trFor(lang)), want, lang + ': house lights badge with an offline lamp');
+    assert.equal(badgeText(trFor(lang)), want, lang + ': room lights badge with an offline lamp');
   }
+  // The shared count not loaded yet (async load, a failed one is swallowed): the badge counts its lights itself, not "Off".
+  const tally0 = window.casoraLightTally; delete window.casoraLightTally;
+  const nb = lightsBadge();
+  window.casoraLightTally = tally0;
+  assert.equal(nb.text, '1 on', 'no shared count yet: the lights it lists');
+  assert.equal(nb.dim, false, 'no shared count yet: not dimmed');
 }
 console.log('ok preview: icons, blinds words, offline rim, crest, room scenes and badges as on the dashboard');

@@ -25,5 +25,5 @@ export const loadLightPopup = () => {
   new Function(pop.slice(from, to + 6))();
 };
 export const loadLightCount = (win) => {
-  new Function('window', cut(read('01-basis.js'), 'window._casoraLightScope = function', 'window.casoraRoomTempOf = function', 'the lamp count in 01-basis.js'))(win);
+  new Function('window', cut(read('01-basis.js'), 'window._casoraHomeLightVarsOf = function', 'window.casoraRoomTempOf = function', 'the lamp count in 01-basis.js'))(win);
 };

@@ -4,7 +4,7 @@
 // is added, all offline reads "Alle offline" / "Offline". Also pins the shared count itself: a lamp counts in the room
 // that names it wherever Home Assistant places it, and an unavailable lamp is in the total, never on, named offline.
 //   node dev/unit/licht_zaehlung_eine_quelle.mjs
-// @deckt: custom_components/casora/scripts/local/03-popups.js#S.render,stat,subline,houseBody,roomBody
+// @deckt: custom_components/casora/scripts/local/03-popups.js#S.render,stat,allDead,offNote,headingCount,subline,houseBody,roomBody
 // @deckt: custom_components/casora/scripts/local/01-basis.js#casoraLightTally,casoraLightTallyText,_casoraLightScope
 import fs from 'node:fs';
 import assert from 'node:assert/strict';

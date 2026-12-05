@@ -6887,9 +6887,10 @@ const tileStateWord = (kind, tile, ent, states, hass, settings) => {
       // Same count as the dashboard's tile, badge and popup (window.casoraLightTally, scripts/local/01-basis.js).
       const t = lightTally(ent, states, hass, V);
       if (!t) return lightWord(states, ent.entity_id);
-      // The dashboard's words, offline lamps included, in the dashboard's language (casoraLightTallyText).
-      const w = window.casoraLightTallyText(t);
-      return typeof window.casoraTr === "function" ? window.casoraTr(w) : w;
+      if (!t.tot || t.tot === 1) return t.on ? "On" : "Off";
+      if (!t.on) return "All off";
+      if (t.on === t.tot) return "All on";
+      return t.on + " on";
     }
     case "plant": return plantWord(ent, V, states);
     case "energy_tile": return energyWord(V, ent, states);
@@ -25153,9 +25154,9 @@ class CasoraPanel extends HTMLElement {
       // The lamps the dashboard's badge counts (casora_badge_light_group: a group's lamps, not its sub-groups).
       const tally = lightTally(null, this._hass.states, this._hass,
         hl ? { lights: hl.ids } : window._casoraHomeLightVarsOf ? window._casoraHomeLightVarsOf(V) : null);
-      const lit = tally ? tally.on : 0;
+      const lit = tally ? tally.on : lights.filter((e) => (st(e) || {}).state === "on").length;
       // The dashboard badge's words (casoraLightTallyText): one lamp On/Off, several All off/All on/"2 on".
-      const tot = tally ? tally.tot : 0;
+      const tot = tally ? tally.tot : lights.length;
       out.push({
         id: "lights", label: "Lights", icon: "light", color: LIGHT, dim: !lit,
         text: tot <= 1 ? (lit ? "On" : "Off") : !lit ? "All off" : lit === tot ? "All on" : lit + " on",
@@ -31015,7 +31016,7 @@ function previewHasError(doc) {
 
 // Casora: Bausteine des Panels für Casora-Erweiterungen (Import-Assistent, Geräte-Assistent).
 window.__casoraPanelInternals = {
-  setupStep, hiddenFromAs, tileStateWord,
+  setupStep, hiddenFromAs,
   blankRoom, roomPhoto, slug, translit, expandConfig, expandAny, extractAny, retargetRoutes, mobileFromRooms,
   applyScenePick, confirmEntities, confirmNames, entityUsers, wrapCustomCard, hostCard, FINGERPRINT_KEY, fingerprintOf, refreshTemplates, templatePrint, TILE_TYPES, USER_TILE_TYPES,
   fieldDefault, findType, tileTypeAny, newTile, previewHasError, casoraIconList, casoraIconsReady, isIconPath, roomIconLabel, autoRoomGlyph, isPetTracker, petName, isStatSensor, isPlantEntity, listCategory, TILE_MAIN_FIND, tileMissingEntity, tileEntityGone, iconUrl, studioIcon, roomGlyph, roomIconSrc, titleCase, clone, FLOW_TINT, isMobileConfig, applyKiosk, studioClockText, studioTimeText, studioClockDate, studioClockLine,
