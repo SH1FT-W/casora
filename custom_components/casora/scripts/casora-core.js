@@ -70,6 +70,26 @@
 })();
 // casora-noeval:end
 
+// casora-time:begin – the Display zone helper (casora-time.js) is not a Lovelace resource: core loads it here and
+// defines nothing else until it is in. Lovelace loads resources in no fixed order, so every caller of
+// casoraTimeZone / casoraDayKey runs after this line (cards wait in _casoraCoreWaiters, casora-local.js waits for
+// _casoraFilter) and needs no fallback. The ?v= is this file's own: the integration counts casora-time.js into it.
+{
+  let v = null;
+  try {
+    const own = document.querySelector('script[src*="/casora_scripts/casora-core.js"]');
+    v = own && new URL(own.src, location.href).searchParams.get('v');
+    if (!v) {
+      const hit = performance.getEntriesByType('resource').reverse().find((e) => /\/casora_scripts\/casora-core\.js\?/.test(e.name));
+      v = hit && new URL(hit.name).searchParams.get('v');
+    }
+  } catch (e) { /* no DOM / resource timing: plain URL, the server revalidates it */ }
+  try {
+    await (window._casoraTimeImport || ((u) => import(u)))('/casora_scripts/casora-time.js' + (v ? '?v=' + encodeURIComponent(v) : ''));
+  } catch (e) { console.error('[casora-core] casora-time.js konnte nicht geladen werden:', e); }
+}
+// casora-time:end
+
 // Media metadata as plain text (#97): some integrations (WiiM/LinkPlay UPnP metadata, for one) send titles with
 // XML/HTML entities in them ("Livin&apos; on the edge"). Escaped once for the page, that showed as "&apos;".
 // Decodes the named entities of XML/HTML plus numeric ones; everything else stays as it is. Trimmed.
@@ -3467,7 +3487,7 @@ window.casoraMenuGlass = {
        profile says "server" (hass.locale.time_zone), and an element ticks it at every full minute. */
     window.casoraClockText = function (hass, use12, now) {
       const d = now || new Date();
-      const tz = hass && hass.locale && hass.locale.time_zone === 'server' && hass.config && hass.config.time_zone;
+      const tz = window.casoraTimeZone(hass);
       let h = d.getHours(), m = d.getMinutes();
       if (tz) {
         try {
@@ -3483,10 +3503,10 @@ window.casoraMenuGlass = {
        time, in Home Assistant's zone when the profile says "server". Small and muted, so the clock keeps its width. */
     window.casoraClockDate = function (hass, now) {
       const d = now || new Date();
-      const tz = hass && hass.locale && hass.locale.time_zone === 'server' && hass.config && hass.config.time_zone;
+      const tz = window.casoraTimeZone(hass);
       const loc = window.casoraLocale ? window.casoraLocale() : 'de-DE';
       const o = { weekday: 'long', day: 'numeric', month: 'long' };
-      try { return new Intl.DateTimeFormat(loc, tz ? Object.assign({ timeZone: tz }, o) : o).format(d); } catch (e) {
+      try { return new Intl.DateTimeFormat(loc, { ...o, timeZone: tz }).format(d); } catch (e) {
         return new Intl.DateTimeFormat(loc, o).format(d);
       }
     };

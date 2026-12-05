@@ -4,15 +4,12 @@
 // @deckt: dashboards/casora/button_card_templates.json#casora_time,casora_room, custom_components/casora/scripts/casora-core.js#casoraClockDate,casoraClockLinesHtml,casoraClockHtml, custom_components/casora/panel/casora-panel.js#show_date
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadCoreClock, coreSource as core } from './lib/core_clock.mjs';
 
 const read = (f) => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
-const core = read('custom_components/casora/scripts/casora-core.js');
-const a = core.indexOf('    window.casoraClockText = function');
-const b = core.indexOf('    if (!customElements.get(\'casora-clock\'))', a);
-assert.ok(a > 0 && b > a, 'clock helpers in casora-core.js');
 const window = { casoraLocale: () => 'de-DE' };
 const hassRoot = { locale: { time_zone: 'server' }, config: { time_zone: 'Europe/Berlin' } };
-new Function('window', 'document', core.slice(a, b))(window, { querySelector: () => ({ hass: hassRoot }) });
+loadCoreClock(window, { querySelector: () => ({ hass: hassRoot }) });
 
 // Thursday 12.11.2026, 22:54 in Berlin.
 const at = new Date(Date.UTC(2026, 10, 12, 21, 54));

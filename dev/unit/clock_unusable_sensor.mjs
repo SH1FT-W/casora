@@ -4,15 +4,12 @@
 // @deckt: dashboards/casora/button_card_templates.json#casora_time custom_components/casora/scripts/casora-core.js#casoraClockText,casoraClockHtml
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadCoreClock } from './lib/core_clock.mjs';
 
 const read = (f) => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
-const core = read('custom_components/casora/scripts/casora-core.js');
-const a = core.indexOf('    window.casoraClockText = function');
-const b = core.indexOf('    if (!customElements.get(\'casora-clock\'))', a);
-assert.ok(a > 0 && b > a, 'clock helpers in casora-core.js');
 const window = {};
 const document = { querySelector: () => ({ hass: null }) };
-new Function('window', 'document', core.slice(a, b))(window, document);
+loadCoreClock(window, document);
 
 // The tile: the name template is the clock, as the Dashboard renders it.
 const tpl = JSON.parse(read('dashboards/casora/button_card_templates.json')).casora_time;
