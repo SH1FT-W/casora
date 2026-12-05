@@ -12853,7 +12853,8 @@ window.casoraMenuGlass = {
     // or rests for a moment first. Turning is relative to where the finger is when the turn starts (the grab) – no
     // jump to the finger, and no catch-up of what the finger did before (settling while it rests, the browser's touch
     // slop, the moves until the decision): owner, iPhone 04.11.2026, the value jumped by 5–7 % on grabbing. A tap
-    // without moving changes nothing. The sheet never takes a touch that began on the ring (_bindSheetDrag).
+    // on the ring away from the knob (the finger never moved over the slop, however long it rested) sets the value
+    // there, like a mouse click; a touch at the knob is a grab and changes nothing. The sheet never takes a touch that began on the ring (_bindSheetDrag).
     // iOS/iPadOS (WebKit) decides scroll vs. page on the FIRST touchmove: if that one is not prevented, the page
     // scrolls and every later touchmove is non-cancelable (iPad 26.11.1: the dial never turned, the page
     // scrolled). So the dial claims the touch from its first move: a touch at the knob (finger-sized, at least
@@ -12861,6 +12862,10 @@ window.casoraMenuGlass = {
     // (iPad) always turns; otherwise (phone sheet) the first real move decides (along the ring turns, else the
     // sheet scrolls), and finger jitter below the slop is held for the dial so resting first still works.
     var DIAL_HOLD = 260, DIAL_SLOP = 6, DIAL_KNOB_PX = 30;
+    // The value a finger tap sets: the touchstart point on the ring, not at the knob, and the finger never moved over the slop.
+    var dialTap = function (el, b, x, y, knob, maxd) {
+      return knob || maxd > DIAL_SLOP ? null : dialFrom(el, b, x, y, true);
+    };
     // Is the dial free to take every touch on its ring? In a popup dialog (iPad, desktop) yes – the dialog scrolls
     // from anywhere off the ring; the phone sheet keeps its swipe rules (DH-02).
     var dialFree = function (el) {
@@ -12926,7 +12931,7 @@ window.casoraMenuGlass = {
       ev._casoraDialRing = true;
       var tg = (ev.composedPath && ev.composedPath()[0]) || ev.target;
       tdial = { el: el, root: el.getRootNode(), tgt: tg, id: t.identifier, x0: t.clientX, y0: t.clientY, g0: g,
-        a: g.a, turned: 0, from: from, pct: from == null ? 0 : from, knob: nearKnob, own: nearKnob || dialFree(el), turning: false, decided: false };
+        a: g.a, turned: 0, maxd: 0, from: from, pct: from == null ? 0 : from, knob: nearKnob, own: nearKnob || dialFree(el), turning: false, decided: false };
       tdialTarget(true);
       tdial.hold = setTimeout(function () { if (tdial && !tdial.decided) { tdial.decided = true; tdialGrab(); } }, DIAL_HOLD);
     }, { capture: true, passive: true });
@@ -12950,6 +12955,7 @@ window.casoraMenuGlass = {
       // A redraw before the decision (a cover's live ring): go on with the new element.
       sliderRelink(tdial);
       var dx = t.clientX - tdial.x0, dy = t.clientY - tdial.y0;
+      tdial.maxd = Math.max(tdial.maxd, Math.hypot(dx, dy));
       if (!tdial.decided) {
         if (!ev.cancelable) { tdialDrop(); return; }
         if (tdial.own) {
@@ -13006,12 +13012,17 @@ window.casoraMenuGlass = {
       tdialTarget(false);
       tdial = null;
       clearTimeout(d.hold);
-      if (!d.turning) return;
+      var cancel = ev && ev.type === 'touchcancel';
+      if (!d.turning && cancel) return;
       sliderRelink(d);
+      var tap = cancel ? null : dialTap(d.el, d.el.getBoundingClientRect(), d.x0, d.y0, d.knob, d.maxd);
+      if (!d.turning && tap == null) return;
       d.el.classList.remove('drag');
-      if (ev && ev.type === 'touchcancel') { if (d.from != null) paint(d.el, d.from); return; }
+      if (cancel) { if (d.from != null) paint(d.el, d.from); return; }
       // The finger's tap after turning is not a tap on the popup's background.
       window._casoraSuppressDismiss = Date.now() + 600;
+      // A tap wins over the tiny turn of a jittering finger (a popup dialog grabs on the first move).
+      if (tap != null) { d.pct = tap; paint(d.el, tap); }
       if (d.from != null && d.pct === d.from) return;
       window.casoraHaptic('selection');
       commit({ el: d.el, pct: d.pct, from: d.from });
