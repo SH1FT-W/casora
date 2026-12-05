@@ -73,8 +73,14 @@ window.casoraPriceKwh = function (v) {
 //                                   sensor: energy = the consumption entity when it is a Wh/kWh sensor, kwh its value,
 //                                   daily when it is today's value. The sources' own sensors never appear.
 //   casoraEnergyBatterySoc(hass, id) – charge level sensor (%) for a battery power sensor (default: the settings' first
-//                                   battery): on its device, else one whose id shares its stem (also without a
-//                                   charging/discharging word). null without one.
+//                                   battery): the settings' own (stat_soc of that battery, #308), else on its device,
+//                                   else one whose id shares its stem (also without a charging/discharging word).
+//                                   null without one.
+//   casoraEnergyUnits(hass, role, p) – #308: every 'solar' or 'battery' source of the settings whose power sensor
+//                                   exists, in their order: [{ power, name }], batteries also { soc, capacity }
+//                                   (capacity: HA's usable kWh or null). Same sensors as casoraEnergyPowers.
+//   casoraEnergySocMix(list)       – #308: one charge level (%) for several batteries [{ soc, capacity }] (soc a number
+//                                   or null), or null when none has one.
 (function () {
   if (window.casoraEnergyPrefs) return;
   var AGE = 5 * 60 * 1000;
@@ -261,10 +267,19 @@ window.casoraPriceKwh = function (v) {
   var SOC_WORD = /\bsoc\b|_soc(_|$)|state.?of.?charge|ladestand|ladezustand|f(ü|ue)llstand|akku|batter|speicher|storage/i;
   var DIRECTION = /_(charging|discharging|charge|discharge|aufladung|ladung|entladung|laden|entladen|in|out|input|output)$/i;
   var socCache = { R: null, map: {} };
-  window.casoraEnergyBatterySoc = function (hass, powerId) {
+  // #308: HA's newer battery settings name the charge level sensor themselves (stat_soc, "Batterieladezustand-Sensor").
+  var prefSoc = function (S, p, powerId) {
+    var src = sources(p).filter(function (s) { return s.type === 'battery' && ratesOf(s).indexOf(powerId) > -1; })[0];
+    var id = src && typeof src.stat_soc === 'string' ? src.stat_soc : null;
+    return id && S[id] ? id : null;
+  };
+  window.casoraEnergyBatterySoc = function (hass, powerId, prefs) {
     var S = (hass && hass.states) || {}, R = reg(hass);
-    if (!powerId) powerId = window.casoraEnergyPowers(hass).battery[0] || null;
+    var p = prefs !== undefined ? prefs : window.casoraEnergyPrefs(hass);
+    if (!powerId) powerId = window.casoraEnergyPowers(hass, p).battery[0] || null;
     if (!powerId) return null;
+    var own = prefSoc(S, p, powerId);
+    if (own) return own;
     if (socCache.R !== R) socCache = { R: R, map: {} };
     if (powerId in socCache.map && (!socCache.map[powerId] || S[socCache.map[powerId]])) return socCache.map[powerId];
     var pct = function (id) {
@@ -297,6 +312,44 @@ window.casoraPriceKwh = function (v) {
     cands.sort(function (a, b) { return score(a) - score(b) || (a < b ? -1 : 1); });
     socCache.map[powerId] = cands[0] || null;
     return socCache.map[powerId];
+  };
+
+  // #308: the sources one by one, for the popups that list them when there is more than one. Name: the one set in HA's
+  // energy settings, else the power sensor's device (two storages of the same model differ there), else the sensor's.
+  var unitName = function (hass, s, id) {
+    if (typeof s.name === 'string' && s.name.trim()) return s.name.trim();
+    var S = (hass && hass.states) || {}, e = reg(hass)[id], d = e && e.device_id && hass.devices && hass.devices[e.device_id];
+    var dn = d && String(d.name_by_user || d.name || '').trim();
+    return dn || friendly(S, id) || id;
+  };
+  window.casoraEnergyUnits = function (hass, role, prefs) {
+    var p = prefs !== undefined ? prefs : window.casoraEnergyPrefs(hass);
+    var S = (hass && hass.states) || {}, out = [];
+    if (role !== 'solar' && role !== 'battery') return out;
+    sources(p).forEach(function (s) {
+      if (s.type !== role) return;
+      var id = ratesOf(s).filter(function (x) { return exists(S, x); })[0];
+      if (!id || out.some(function (u) { return u.power === id; })) return;
+      var u = { power: id, name: unitName(hass, s, id) };
+      if (role === 'battery') {
+        u.soc = window.casoraEnergyBatterySoc(hass, id, p);
+        u.capacity = typeof s.capacity === 'number' && isFinite(s.capacity) && s.capacity > 0 ? s.capacity : null;
+      }
+      out.push(u);
+    });
+    return out;
+  };
+  // Weighted by usable capacity (HA's optional capacity, kWh) when every battery with a level has one: then the result
+  // is the stored energy over the whole storage, as HA itself weights its combined level. Otherwise the plain mean:
+  // weighting the known ones and guessing the rest would tilt the level towards them, and the common case – the same
+  // model twice, as in #308 – comes out the same either way. A battery without a level (unavailable) is left out.
+  window.casoraEnergySocMix = function (list) {
+    var have = (list || []).filter(function (u) { return u && typeof u.soc === 'number' && isFinite(u.soc); });
+    if (!have.length) return null;
+    var byCap = have.every(function (u) { return typeof u.capacity === 'number' && u.capacity > 0; });
+    var w = function (u) { return byCap ? u.capacity : 1; };
+    var tw = have.reduce(function (a, u) { return a + w(u); }, 0);
+    return have.reduce(function (a, u) { return a + u.soc * w(u); }, 0) / tw;
   };
 })();
 

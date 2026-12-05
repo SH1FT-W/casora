@@ -3039,7 +3039,9 @@
     "Werktag": "Jour ouvré",
     "Homeoffice": "Télétravail",
     "Noch keine Geräte": "Pas encore d'appareils",
-    "Für alle ausblenden": "Masquer pour tout le monde"
+    "Für alle ausblenden": "Masquer pour tout le monde",
+    "Akkus": "Batteries",
+    "Solaranlagen": "Installations solaires"
   },
   "patterns": [
     [

@@ -411,7 +411,12 @@
     var solar = H.solar.length ? sum(H.solar) : null, grid = sum(H.grid), bat = H.battery.length ? sum(H.battery) : null;
     if (grid == null) return null;
     var soc = null;
-    if (H.battery.length && typeof window.casoraEnergyBatterySoc === 'function') {
+    if (H.battery.length > 1 && typeof window.casoraEnergyUnits === 'function' && typeof window.casoraEnergySocMix === 'function') {
+      // #308: several batteries: their combined level (00-finder.js), not the first's.
+      var mix = window.casoraEnergySocMix(window.casoraEnergyUnits(hass, 'battery').filter(function (u) { return H.battery.indexOf(u.power) > -1; })
+        .map(function (u) { var n = u.soc && S0[u.soc] ? parseFloat(S0[u.soc].state) : NaN; return { soc: isFinite(n) ? n : null, capacity: u.capacity }; }));
+      if (mix != null) soc = Math.round(mix);
+    } else if (H.battery.length && typeof window.casoraEnergyBatterySoc === 'function') {
       var sid = window.casoraEnergyBatterySoc(hass, H.battery[0]), sv = sid && S0[sid] ? parseFloat(S0[sid].state) : NaN;
       if (isFinite(sv)) soc = Math.round(sv);
     }

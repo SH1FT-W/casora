@@ -3039,7 +3039,9 @@
     "Werktag": "Dzień roboczy",
     "Homeoffice": "Praca zdalna",
     "Noch keine Geräte": "Jeszcze brak urządzeń",
-    "Für alle ausblenden": "Ukryj dla wszystkich"
+    "Für alle ausblenden": "Ukryj dla wszystkich",
+    "Akkus": "Akumulatory",
+    "Solaranlagen": "Instalacje solarne"
   },
   "patterns": [
     [

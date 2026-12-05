@@ -3039,7 +3039,9 @@
     "Werktag": "Werkdag",
     "Homeoffice": "Thuiswerken",
     "Noch keine Geräte": "Nog geen apparaten",
-    "Für alle ausblenden": "Voor iedereen verbergen"
+    "Für alle ausblenden": "Voor iedereen verbergen",
+    "Akkus": "Accu’s",
+    "Solaranlagen": "Zonne-installaties"
   },
   "patterns": [
     [
