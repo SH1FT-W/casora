@@ -109,6 +109,16 @@ assert.equal(line('overlap'), 'overlap: sub_badges_over_tiles 12px');
 assert.equal(line('height_sub_badges'), 'height_sub_badges: climate 44px');
 assert.equal(line('casora'), 'casora: 26.11.12 (scripts 1762250000)');
 assert.doesNotMatch(text, /sensor\.|light\.|secret|http|Kitchen/, 'nothing private in the text');
+// #309: the phone's head capsule, where it sits, the head's reserve and whether it covers the weather; no line without it.
+assert.equal(line('head_pill'), undefined, 'desktop: no head_pill line');
+const phone = D.collect(tablet, { ...probe, layout: { ...probe.layout, dashboard: 'phone', headPill: 'top', headReserve: 8 },
+  heights: { ...probe.heights, headOverlap: 29, headOverlapWhat: 'head_pill_over_weather' } });
+const phoneText = D.format(phone).split('\n');
+assert.ok(phoneText.includes('head_pill: top · reserve 8px'), 'head_pill line');
+assert.ok(phoneText.includes('overlap: sub_badges_over_tiles 12px · head_pill_over_weather 29px'), 'both overlaps named');
+assert.equal(D.collect(tablet, { ...probe, layout: { headPill: '<b>' } }).headPill, null, 'odd capsule state dropped');
+assert.ok(D.format(D.collect(tablet, { ...probe, heights: { headOverlap: 20, headOverlapWhat: 'head_pill_over_title' } })).split('\n')
+  .includes('overlap: head_pill_over_title 20px'), 'capsule overlap alone');
 // Unzoomed text has no warning.
 assert.doesNotMatch(D.format(D.collect(tablet, { ...probe, textPx: 100 })), /ENLARGED/);
 
