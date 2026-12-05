@@ -2,6 +2,7 @@
 // Order: manufacturer integration > WashData > smart plug only, detected by platform and
 // translation_key, never by names. Plus the assistant and the tile state.
 //   node dev/unit/waesche_quelle.mjs
+// @deckt: custom_components/casora/panel/casora-panel-assist.js#suggest
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -17,10 +18,10 @@ assert.ok(LF, 'casoraLaundryFind fehlt');
 
 const hass = { entities: {}, devices: {}, states: {}, areas: { keller: { name: 'Keller' }, bad: { name: 'Bad' }, dach: { name: 'Dach' }, wk: { name: 'Waschküche' } } };
 // Names misleading on purpose: detection must never use them.
-function dev(id, area, extra = {}) { hass.devices[id] = { id, name: 'Gerät ' + id, area_id: area, config_entries: ['entry_' + id], ...extra }; }
-function ent(eid, device_id, platform, key, state = 'x', attributes = {}, category = null) {
-  hass.entities[eid] = { entity_id: eid, device_id, platform, translation_key: key, entity_category: category };
-  hass.states[eid] = { entity_id: eid, state, attributes };
+function dev(id, area, extra = {}, into = hass) { into.devices[id] = { id, name: 'Gerät ' + id, area_id: area, config_entries: ['entry_' + id], ...extra }; }
+function ent(eid, device_id, platform, key, state = 'x', attributes = {}, category = null, into = hass) {
+  into.entities[eid] = { entity_id: eid, device_id, platform, translation_key: key, entity_category: category };
+  into.states[eid] = { entity_id: eid, state, attributes };
 }
 
 // Keller: the same washer through Home Connect and WashData, Home Connect wins.
@@ -129,6 +130,35 @@ assert.ok(!sug.some((x) => x.entity === 'sensor.d1'), 'WashData-Geschirrspüler 
 const sugT = window.casoraAssist.suggest(hass, [{ name: 'Waschküche', tiles: [] }], types);
 assert.ok(sugT.some((x) => x.type === 'casora_washer' && x.entity === 'sensor.n1'), 'Tumble-Waschmaschine vorgeschlagen: ' + JSON.stringify(sugT));
 assert.ok(!sugT.some((x) => x.entity === 'sensor.n1' && x.type === 'casora_dryer'), 'Tumble-Waschmaschine nicht als Trockner');
+
+// Same device name, same tile type, same area: merged only when the source ranks differ (washer through the
+// maker integration and WashData). Equal ranks are two real devices: a visible duplicate beats a silent loss.
+{
+  const fixture = { entities: {}, devices: {}, states: {}, areas: { a1: { name: 'Raum Eins' }, a2: { name: 'Raum Zwei' } } };
+  const addDevice = (id, area, name) => dev(id, area, { name }, fixture);
+  const addEntity = (eid, deviceId, platform, key, state, attributes = {}) => ent(eid, deviceId, platform, key, state, attributes, null, fixture);
+  const addWasherPair = (suffix, area) => {
+    addDevice('hc' + suffix, area, 'Maschine ' + suffix);
+    addEntity('sensor.hc_' + suffix, 'hc' + suffix, 'home_connect', 'operation_state', 'run');
+    addEntity('sensor.hc_p_' + suffix, 'hc' + suffix, 'home_connect', 'program_progress', '40', { unit_of_measurement: '%' });
+    addEntity('select.hc_' + suffix, 'hc' + suffix, 'home_connect', 'active_program', 'laundry_care_washer_program_cotton', { options: ['laundry_care_washer_program_cotton'] });
+    addDevice('wd' + suffix, area, 'Maschine ' + suffix);
+    addEntity('sensor.wd_' + suffix, 'wd' + suffix, 'ha_washdata', 'washer_state', 'running', { icon: 'mdi:washing-machine' });
+    addEntity('sensor.wd_p_' + suffix, 'wd' + suffix, 'ha_washdata', 'cycle_progress', '35', { unit_of_measurement: '%' });
+  };
+  addWasherPair('x', 'a1'); // with an area
+  addWasherPair('y', null); // without an area
+  ['m1', 'm2', 'm3'].forEach((id) => { addDevice(id, 'a1', 'Raum Eins'); addEntity('media_player.' + id, id, 'plat_' + id, null, 'idle'); });
+  addDevice('s1', 'a1', 'Lautsprecher'); addEntity('media_player.s1', 's1', 'plat_s1', null, 'idle');
+  addDevice('s2', 'a2', 'Lautsprecher'); addEntity('media_player.s2', 's2', 'plat_s2', null, 'idle');
+  const tileTypes = ['casora_washer', 'casora_dryer', 'media'].map((id) => ({ id, label: id }));
+  const suggestions = window.casoraAssist.suggest(fixture, [{ name: 'Raum Eins', tiles: [] }, { name: 'Raum Zwei', tiles: [] }], tileTypes);
+  const entitiesWhere = (filter) => suggestions.filter(filter).map((x) => x.entity).sort();
+  assert.deepEqual(entitiesWhere((x) => x.type === 'casora_washer' && x.area === 'Raum Eins'), ['sensor.hc_x'], 'washer with area: maker source only');
+  assert.deepEqual(entitiesWhere((x) => x.type === 'casora_washer' && !x.area), ['sensor.hc_y'], 'washer without area: maker source only');
+  assert.deepEqual(entitiesWhere((x) => x.type === 'media' && x.name === 'Raum Eins'), ['media_player.m1', 'media_player.m2', 'media_player.m3'], 'same name, same area, equal ranks: all kept');
+  assert.deepEqual(entitiesWhere((x) => x.type === 'media' && x.name === 'Lautsprecher'), ['media_player.s1', 'media_player.s2'], 'same name in two areas: both kept');
+}
 
 // Tile/popup (02-devices.js): manufacturer states independent of language, source in the popup.
 window._casoraUI = null;
