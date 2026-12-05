@@ -26,10 +26,10 @@
   };
   async function rules(hass) {
     try {
-      const set = (await hass.callWS({ type: "casora/settings/get" })).settings || {};
-      const b = set.basis || {};
+      const all = (await hass.callWS({ type: "casora/settings/get" })).settings || {};
+      const b = all.basis || {};
       // waste: the settings' waste section, for hasWaste (same call, no second one).
-      return Object.assign({}, DEFAULTS, b, { order: Array.isArray(b.order) && b.order.length ? b.order : DEFAULTS.order, waste: set.waste || {} });
+      return Object.assign({}, DEFAULTS, b, { order: Array.isArray(b.order) && b.order.length ? b.order : DEFAULTS.order, waste: all.waste || {} });
     } catch (e) { return Object.assign({}, DEFAULTS); }
   }
 
@@ -161,7 +161,9 @@
   // (cfg: map {entity: label} or list), if HA has it.
   function hasWaste(hass, cfg) {
     const S = hass.states || {}, R = hass.entities || {};
-    const named = [].concat((cfg || {}).calendar || [], Array.isArray((cfg || {}).sensors) ? cfg.sensors : Object.keys((cfg || {}).sensors || {}));
+    const c = cfg || {};
+    // On purpose even when hidden in HA: the waste tile reads these entities, the user picked them.
+    const named = [].concat(c.calendar || [], Array.isArray(c.sensors) ? c.sensors : Object.keys(c.sensors || {}));
     if (named.some((id) => S[id])) return true;
     return Object.keys(S).some((id) => {
       const e = R[id];
