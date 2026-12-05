@@ -905,16 +905,16 @@
     return '';
   };
 
-  // „Gerät“-Zeile auf der Messwert-Seite → Geräteseite.
-  document.addEventListener('click', function (ev) {
-    var p = (ev.composedPath && ev.composedPath()) || [];
+  // „Gerät“ row on the measure page → device page. casoraTap (#307): a finger tap never produced a click here (the
+  // popup cancels the touchend, measured in r948); casora-core loads first, unit tests may load this module alone.
+  if (typeof window.casoraTap === 'function') window.casoraTap(document, function (p) {
     for (var i = 0; i < p.length; i++) {
       var n = p[i];
-      if (!n || !n.getAttribute || !n.hasAttribute('data-casora-zdev')) continue;
-      ev.preventDefault(); ev.stopPropagation();
-      if (window.casoraHaptic) window.casoraHaptic('light');
-      Z.openDevice(n.getAttribute('data-casora-zdev'));
-      return;
+      if (n && n.getAttribute && n.hasAttribute('data-casora-zdev')) return n;
     }
-  }, true);
+    return null;
+  }, function (n) {
+    if (window.casoraHaptic) window.casoraHaptic('light');
+    Z.openDevice(n.getAttribute('data-casora-zdev'));
+  });
 })();

@@ -2032,7 +2032,8 @@
         + '<div class="fr" role="img"><div class="mt"></div><div class="ov" role="status" hidden></div></div><div class="sw"></div>';
       var fr = r.querySelector('.fr');
       fr.setAttribute('aria-label', tr('Live'));
-      if (!cfg.big) fr.addEventListener('click', function () { haptic('light'); F.live(cfg.entity, null, backHere(), self._src || STD); });
+      // A tap on the picture opens the big live view; one casoraTap on window for all pictures (bigTap below).
+      if (!cfg.big) fr._casoraGoBig = function () { haptic('light'); F.live(cfg.entity, null, backHere(), self._src || STD); };
       var sw = r.querySelector('.sw');
       sw.addEventListener('keydown', function (ev) {
         if ((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.classList && ev.target.classList.contains('hui-sg')) {
@@ -2180,6 +2181,12 @@
       this._nt = setTimeout(function () { ov.hidden = true; }, 6000);
     };
     customElements.define('casora-frigate-live', FLive);
+    // casoraTap (#307): in the camera popup a finger tap on the live picture produced no click (the popup cancels the
+    // touchend, measured in r948). On window, so it sees the touchend before the popup stops it.
+    if (typeof window.casoraTap === 'function') window.casoraTap(window, function (p) {
+      for (var i = 0; i < p.length; i++) if (p[i] && typeof p[i]._casoraGoBig === 'function') return p[i];
+      return null;
+    }, function (fr) { fr._casoraGoBig(); }, { keys: false });
   }
   F._badStreamReset = function () { badStream = {}; };
   // Live card for popup and big view: own card when the camera streams (or has extra streams), else null.

@@ -44,16 +44,10 @@ const ALLOW = {
   '46-screensaver.js': [
     { has: "box.addEventListener('click'", why: 'camera picture over the screensaver, its own layer at document.body, outside popups' },
   ],
-  // Not verified on a touch device yet (#307 follow-up): inside popups, so they may have the #306 problem.
-  '18-ziele.js': [
-    { has: "document.addEventListener('click', function (ev) {", why: 'UNVERIFIED: „Gerät“ row on the measure page (data-casora-zdev), in a popup; check on touch, then casoraTap' },
-  ],
   '23-frigate.js': [
-    { has: ".addEventListener('click'", why: 'UNVERIFIED: <button>s and picture in casora-frigate-* shadow roots inside the camera popup '
-      + '(the stream switch has its own touch path, r531); check on touch, then casoraTap' },
-  ],
-  '47-media-extra.js': [
-    { has: 'onclick="window._casoraCamTimeline.tap(event,this)"', why: 'UNVERIFIED: camera popup timeline strip; check on touch, then casoraTap (tap needs clientX)' },
+    { has: ".addEventListener('click'", why: 'measured in r948 (touch Chromium, Android): a finger tap on the detection page\'s „Favorit“ and the '
+      + 'recording\'s play/pause <button> still gets its click in the popup; the live picture moved to casoraTap. Other '
+      + 'buttons of the same elements (download, share, cut, dates) not measured one by one' },
   ],
 };
 

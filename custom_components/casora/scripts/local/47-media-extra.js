@@ -282,7 +282,7 @@
     return labelHtml(C.head(list.length))
       + '<div class="ctl" data-cam="' + esc(camId) + '"' + (media ? ' data-media="' + esc(media) + '"' : '') + '>'
       + '<div class="ctl-strip" role="slider" tabindex="0" aria-label="' + esc(sum) + '" aria-valuemin="0" aria-valuemax="' + (list.length - 1)
-      +   '" aria-valuenow="' + (list.length - 1) + '" onclick="window._casoraCamTimeline.tap(event,this)">'
+      +   '" aria-valuenow="' + (list.length - 1) + '">'
       + '<div class="ctl-track"></div>' + marksHtml + '</div>'
       + '<div class="ctl-ax">' + ticksHtml + '</div>'
       + '<div class="ctl-r" aria-live="polite"><span class="ctl-w">' + esc(T(C.word(top.kind))) + '</span>'
@@ -300,8 +300,10 @@
     if (ev) { ev.stopPropagation(); }
     var box = strip.getBoundingClientRect();
     var els = Array.prototype.slice.call(strip.querySelectorAll('.ctl-m'));
-    var hit = C.nearest(els.map(function (el) { var r = el.getBoundingClientRect(); return { el: el, x: r.left + r.width / 2 }; }),
-      ev && ev.clientX != null ? ev.clientX : box.left + box.width);
+    // A finger: the touchend has its point in changedTouches.
+    var t = ev && ev.changedTouches && ev.changedTouches[0];
+    var x = t ? t.clientX : ev && ev.clientX != null ? ev.clientX : box.left + box.width;
+    var hit = C.nearest(els.map(function (el) { var r = el.getBoundingClientRect(); return { el: el, x: r.left + r.width / 2 }; }), x);
     if (!hit) return;
     if (window.casoraHaptic) window.casoraHaptic('selection');
     els.forEach(function (el) { el.classList.toggle('sel', el === hit.el); });
@@ -319,6 +321,12 @@
       window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
     }
   };
+  // A tap on the strip. casoraTap (#307): the inline onclick never fired for a finger (the popup cancels the touchend,
+  // measured in r948). casora-core loads first; unit tests may load this module alone.
+  if (typeof window.casoraTap === 'function') window.casoraTap(window, function (p) {
+    for (var i = 0; i < p.length; i++) if (p[i] && p[i].classList && p[i].classList.contains('ctl-strip')) return p[i];
+    return null;
+  }, function (strip, ev) { C.tap(ev, strip); }, { keys: false });
   // The camera popup's markup is cached per camera state, so the timeline fills itself in: a placeholder and an
   // <img> whose onload calls mount(this). It redraws every minute while the popup is open (from the cache).
   C.mount = function (img) {
