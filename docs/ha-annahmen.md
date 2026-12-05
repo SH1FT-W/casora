@@ -533,7 +533,7 @@ Home Connect aus HACS (Wäsche/Spüler: `00-finder.js` `casoraLaundryFind.SOURCE
   `default`, `android_tv_remote_entity` (bei `amazon-fire` übergangen), `scale` (Prozent). Ohne ADB-Player zeigt Casora
   seine eigene Fernbedienung. Code: `00-finder.js` `casoraTvRemoteFind` (Quelltabelle `SOURCE`), `53-tv-remote.js`,
   `casora-panel.js` `TILE_MAIN_FIND.casora_tv_remote`, `casora-panel-b-ux.js`; Tests `dev/unit/tv_remote.mjs`,
-  `dev/unit/community_first_use.mjs`, `dev/qa/regress/r9650_tv_remote.mjs`, Testhaus `dev/casora_mock/tv_remote.py`
+  `dev/unit/community_first_use.mjs`, `dev/qa/regress/r9725_tv_remote.mjs`, Testhaus `dev/casora_mock/tv_remote.py`
   (Fernbedienung unter `platform` `androidtv_remote`, ADB-Player unter `androidtv`, Dienste nachgebaut).
 
 Bekannt wacklig (Stand 2026.10.1, nicht im Test, weil es Rückfälle bzw. HACS-Schlüssel sind):
