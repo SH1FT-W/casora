@@ -1,16 +1,17 @@
 // Difference test for the screensaver and the tile's "Seit": with the browser zone equal to Home Assistant's, the
 // times, dates, word-clock input, event times, "today"/"tomorrow" and the since text must read exactly as before the
-// Display zone (casora-time.js) reached them. REF_* are the old functions, copied as they were. Hourly instants of 2026 around every clock change,
+// Display zone (casora-time.js) reached them, and so must the screensaver's DAY math (week view, month grid, two weeks,
+// day line ticks, calendar request): REF_* are the old device-clock functions, copied as they were. Hourly instants of 2026 around every clock change,
 // every 6th hour elsewhere (sampleInstants), profile server and local, 12-hour and 24-hour, de and en, in three zones (one process per zone).
 //   node dev/unit/saver_zone_difference.mjs
-// @deckt: custom_components/casora/scripts/local/46-screensaver.js#zoneHM,timeText,dateText,hm,shownDayName,sameShownDay,isShownTomorrow,DRAW.wort,DRAW.linie,nightHtml,html custom_components/casora/scripts/casora-core.js#_sinceText
+// @deckt: custom_components/casora/scripts/local/46-screensaver.js#zoneHM,timeText,dateText,hm,shownDayName,sameShownDay,isShownTomorrow,DRAW.wort,DRAW.linie,DRAW.woche,DRAW.kalender,S.events,S.monthGrid,S.twoWeekGrid,S.spanText,nightHtml,html custom_components/casora/scripts/casora-core.js#_sinceText
 import assert from 'node:assert/strict';
 import { runPerZone, sampleInstants } from './lib/zone_runner.mjs';
 
-const ZONES = ['Europe/Amsterdam', 'America/New_York', 'Australia/Sydney'];
+const ZONES = ['Europe/Amsterdam', 'America/New_York', 'Australia/Sydney', 'Asia/Kolkata'];
 if (await runPerZone(import.meta.url, ZONES, 'saver_zone_difference', { parallel: true })) process.exit(0);
 const tz = process.env.CASORA_ZONE_CHILD;
-assert.equal(Intl.DateTimeFormat().resolvedOptions().timeZone, tz, 'the browser zone is ' + tz);
+assert.ok([tz, 'Asia/Calcutta'].includes(Intl.DateTimeFormat().resolvedOptions().timeZone), 'the browser zone is ' + tz);   // Node names Kolkata by its old alias
 const { loadDayWord } = await import('./lib/day_word.mjs');
 const { loadSaverClock, loadCoreSince } = await import('./lib/core_clock.mjs');
 const { loadSaver } = await import('./lib/saver_box.mjs');
@@ -27,6 +28,32 @@ const REF_HM = (ts) => fmt(locale, h12 ? { hour: 'numeric', minute: '2-digit', h
 const REF_SINCE = (lc, now, loc) => 'Seit ' + (lc.toDateString() === now.toDateString() ? lc.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })
   : lc.toLocaleDateString(loc, { day: '2-digit', month: '2-digit' }));
 
+// The day math before it followed the Display zone (46-screensaver.js): the device's own days and hours.
+const REF_FIRSTDAY = () => new Intl.Locale(locale).getWeekInfo().firstDay;
+const REF_MONTH = (now, fd) => { const d = new Date(+now), first = new Date(d.getFullYear(), d.getMonth(), 1); const off = (first.getDay() - fd % 7 + 7) % 7; const len = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); return { start: new Date(d.getFullYear(), d.getMonth(), 1 - off), weeks: Math.ceil((off + len) / 7), month: d.getMonth() }; };
+const REF_TWO = (now, fd) => { const d = new Date(+now), off = (d.getDay() - fd % 7 + 7) % 7; return { start: new Date(d.getFullYear(), d.getMonth(), d.getDate() - off), weeks: 2, month: null, two: true }; };
+const REF_RANGE = (from, days, nowMs) => { const a = from ? new Date(+from) : new Date(nowMs); a.setHours(0, 0, 0, 0); const b = new Date(a); b.setDate(b.getDate() + days); return [a.toISOString(), b.toISOString()]; };
+const REF_TICKS = (from, to) => { const out = [], c = new Date(from); c.setMinutes(0, 0, 0); for (let q = +c; q <= to; q += 3600000) { const dq = new Date(q), hq = dq.getHours(); if (q < from || dq.getMinutes() || hq % 3) continue; out.push([hq ? String(hq) : REF_DAYNAME(q, true), q]); } return out; };
+// The week view's columns: [{ today, cap, n, items: ["title time"], temp }].
+const REF_WEEK = (now, events, daily) => { const d0 = new Date(now); d0.setHours(0, 0, 0, 0); const cols = [];
+  for (let i = 0; i < 7; i++) { const day = +new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i);
+    const items = events.filter((e) => REF_SAMEDAY(e.start, day) && (i || e.allDay || (e.end || e.start) >= +now)).slice(0, 3).map((e) => e.title + ' ' + (e.allDay ? 'ganztägig' : REF_HM(e.start)));
+    const f = daily.filter((x) => REF_SAMEDAY(Date.parse(x.datetime), day))[0];
+    cols.push({ today: !i, cap: i ? REF_DAYNAME(day, true) : 'Heute', n: new Date(day).getDate(), items, temp: f ? Math.round(f.temperature) : null }); }
+  return cols; };
+// The month grid's cells: [{ cls, n, titles }] and its weekday names.
+const shown = (list, g) => { const room = g.two ? 3 : g.weeks >= 6 ? 1 : 2; let show = list.length === room + 1 ? room + 1 : room; if (show > room && room === 1) show = 1; return list.slice(0, show); };
+const REF_CELLS = (g, now, events) => { const y = g.start.getFullYear(), m = g.start.getMonth(), d = g.start.getDate(), cells = [];
+  for (let i = 0; i < g.weeks * 7; i++) { const day = new Date(y, m, d + i), a = +day, b = +new Date(y, m, d + i + 1);
+    cells.push({ cls: 'cs-kd' + (!g.two && day.getMonth() !== g.month ? ' cs-kout' : '') + (REF_SAMEDAY(a, now) ? ' cs-ktoday' : b <= +now ? ' cs-kpast' : ''), n: day.getDate(),
+      titles: shown(events.filter((e) => e.start < b && (e.end && e.end > e.start ? e.end : e.start + 1) > a), g).map((e) => e.title) }); }
+  return { cells, names: [0, 1, 2, 3, 4, 5, 6].map((w) => REF_DAYNAME(+new Date(y, m, d + w), true)) }; };
+const parseCells = (html) => ({ cells: [...html.matchAll(/<div class="(cs-kd[^"]*)"><b>(\d+)<\/b>(.*?)(?=<div class="cs-kd|$)/gs)].map((m) => ({ cls: m[1], n: Number(m[2]), titles: [...m[3].matchAll(/<em data-no-i18n>([^<]*)<\/em>/g)].map((x) => x[1]) })),
+  names: [...html.matchAll(/<div class="cs-kw">([^<]*)</g)].map((m) => m[1]) });
+const parseCols = (html) => [...html.matchAll(/<div class="cs-col( cs-today)?">(.*?)(?=<div class="cs-col[ "]|$)/gs)].map((m) => ({ today: !!m[1], cap: m[2].match(/class="cs-cap">([^<]*)</)[1], n: Number(m[2].match(/class="cs-n">(\d+)</)[1]),
+  items: [...m[2].matchAll(/<b data-no-i18n>([^<]*)<\/b><span>([^<]*)</g)].filter((x) => x[2] !== 'Abholung').map((x) => x[1] + ' ' + x[2]),
+  temp: (m[2].match(/class="cs-cw">(?:<img[^>]*>)?(-?\d+)°/) || [])[1] == null ? null : Number(m[2].match(/class="cs-cw">(?:<img[^>]*>)?(-?\d+)°/)[1]) }));
+
 // ---- the code under test ----
 const win = { matchMedia: () => ({ matches: false }), casoraLocale: () => locale };
 loadDayWord(win);
@@ -38,6 +65,7 @@ const since = loadCoreSince(w2, { querySelector: () => ({ hass: rootHass }) });
 const RealDate = Date;
 class FakeDate extends RealDate { constructor(...a) { if (a.length) super(...a); else super(NOW); } static now() { return NOW; } }
 
+const calls = [];
 const profiles = { server: 'server', local: 'local' };
 const strip = (h) => h.replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
 const pick = (html, cls) => (html.match(new RegExp('class="' + cls + '">([^<]*)<')) || [])[1];
@@ -47,7 +75,7 @@ for (const t of sampleInstants()) {
   const now = new Date(t);
   NOW = t;
   for (const profile of Object.keys(profiles)) {
-    const hass = { states: {}, locale: { language: 'de', time_zone: profile }, config: { time_zone: tz } };
+    const hass = { states: {}, locale: { language: 'de', time_zone: profile }, config: { time_zone: tz }, callApi: (m, path) => { calls.push(path); return Promise.resolve([]); } };
     rootHass = hass;
     for (const loc of ['de-DE', 'en-US']) {
       locale = loc;
@@ -83,6 +111,40 @@ for (const t of sampleInstants()) {
           globalThis.Date = FakeDate;
           let got; try { got = since({ last_changed: new RealDate(lc).toISOString() }); } finally { globalThis.Date = RealDate; }
           assert.equal(got, REF_SINCE(new RealDate(lc), now, loc), 'since ' + tag + ' ' + ago);
+        }
+        if (!use12) {
+          // The day math: week view, month grid, two weeks, day line ticks, calendar request.
+          const H = (k) => t + k * HOUR;
+          const events = [{ title: 'E1', start: H(1), end: H(2), allDay: false }, { title: 'E2', start: H(13), end: H(14), allDay: false }, { title: 'E3', start: H(30), end: H(31), allDay: false },
+            { title: 'E4', start: +new RealDate(now.getFullYear(), now.getMonth(), now.getDate() + 2), end: +new RealDate(now.getFullYear(), now.getMonth(), now.getDate() + 3), allDay: true },
+            { title: 'E5', start: H(-5), end: H(-4), allDay: false }, { title: 'E6', start: H(24 * 9), end: H(24 * 9 + 1), allDay: false }];
+          const daily = Array.from({ length: 7 }, (_, i) => ({ datetime: new RealDate(now.getFullYear(), now.getMonth(), now.getDate() + i, 12).toISOString(), condition: 'sunny', temperature: 10 + i, templow: 1 }));
+          const wk = parseCols(S.html('woche', ctx({ events, daily })));
+          assert.deepEqual(wk, REF_WEEK(now, events, daily), 'week ' + tag);
+          const fd = REF_FIRSTDAY();
+          for (const [vars, ref] of [[{}, REF_MONTH(now, fd)], [{ casora_screensaver_calendar_range: '2w' }, REF_TWO(now, fd)]]) {
+            const g = S.calGrid(now, hass, vars);
+            assert.deepEqual([g.start.getTime(), g.weeks, g.month, !!g.two], [ref.start.getTime(), ref.weeks, ref.month, !!ref.two], 'grid ' + JSON.stringify(vars) + ' ' + tag);
+            const html = S.html('kalender', ctx({ events, vars }));
+            const got = parseCells(html), want = REF_CELLS(ref, now, events);
+            assert.deepEqual(got.cells, want.cells, 'cells ' + JSON.stringify(vars) + ' ' + tag);
+            assert.deepEqual(got.names, want.names, 'weekday names ' + JSON.stringify(vars) + ' ' + tag);
+            if (ref.two) assert.ok(html.includes(S.spanText(ref.start, new RealDate(ref.start.getFullYear(), ref.start.getMonth(), ref.start.getDate() + 13))), 'span ' + tag);
+          }
+          const line = S.html('linie', ctx({ events }));
+          const m = S.dayLine(events, now, {});
+          const pct = (v) => Math.max(0, Math.min(100, v)).toFixed(2);
+          assert.deepEqual([...line.matchAll(/class="cs-tick[^"]*" style="left:([\d.]+)%">([^<]*)</g)].map((x) => [x[2], x[1]]), REF_TICKS(m.from, m.to).map((x) => [x[0], pct(m.pos(x[1]))]), 'ticks ' + tag);
+          for (const days of [8, 35]) {
+            for (const from of [undefined, t - 40 * HOUR]) {
+              calls.length = 0;
+              S.events(hass, ['calendar.c' + n + 'x' + days + (from ? 'f' : 'n')], days, from);
+              assert.equal(calls.length, 1);
+              const q = REF_RANGE(from, days, from ? 0 : Date.now());
+              if (!from) { /* the default start is the real now: only its shape is pinned below */ continue; }
+              assert.equal(decodeURIComponent(calls[0]).replace(/^[^?]*/, ''), '?start=' + q[0] + '&end=' + q[1], 'request ' + tag);
+            }
+          }
         }
         n++;
       }

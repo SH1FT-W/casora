@@ -1,8 +1,8 @@
 // Display zone helper (scripts/casora-time.js): casoraTimeZone says which zone a clock time or date is shown in
 // (Home Assistant's zone when the profile says "server", else undefined = the device's zone), and casoraDayKey
-// gives the calendar day of an instant in that zone. Neither formats text.
+// gives the calendar day of an instant in that zone, casoraDayStart its first instant. None formats text.
 //   node dev/unit/casora_time.mjs
-// @deckt: custom_components/casora/scripts/casora-time.js#casoraTimeZone,casoraDayKey
+// @deckt: custom_components/casora/scripts/casora-time.js#casoraTimeZone,casoraDayKey,casoraDayStart
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -71,4 +71,39 @@ assert.equal(key('2026-01-14T12:59:00Z', sydney), '2026-01-14', 'Sydney: 23:59')
 assert.equal(key('2026-01-14T13:00:00Z', sydney), '2026-01-15', 'Sydney: midnight');
 // A broken zone name falls back to the device zone instead of throwing.
 assert.equal(key('2026-01-15T23:30:00Z', { locale: { time_zone: 'server' }, config: { time_zone: 'Nowhere/Land' } }), '2026-01-15', 'bad zone');
-console.log('casora_time: ok');
+
+// casoraDayStart: the first instant of a calendar day in the Display zone, n days on.
+const ms = (iso) => Date.parse(iso);
+const start = (iso, h, n) => win.casoraDayStart(ms(iso), h, n);
+assert.equal(start('2026-12-05T23:30:00Z', server), ms('2026-12-05T23:00:00Z'), 'Amsterdam: midnight of the 6th is 23:00 UTC');
+assert.equal(start('2026-12-05T23:30:00Z', server, 0), start('2026-12-05T23:30:00Z', server), 'n defaults to 0');
+assert.equal(start('2026-12-05T23:30:00Z', local), ms('2026-12-05T05:00:00Z'), 'device zone (New York): midnight of the 5th');
+assert.equal(start('2026-12-05T23:30:00Z', null), ms('2026-12-05T05:00:00Z'), 'no hass: the device zone');
+assert.equal(start('2026-12-05T23:30:00Z', server, 7), ms('2026-12-12T23:00:00Z'), 'seven days on');
+assert.equal(start('2026-12-05T23:30:00Z', server, -6), ms('2026-11-29T23:00:00Z'), 'six days back');
+assert.equal(win.casoraDayStart(new Date('2026-12-05T23:30:00Z'), server), ms('2026-12-05T23:00:00Z'), 'a Date as well as ms');
+// The days around a clock change are whole calendar days: 23 and 25 hours long.
+assert.equal(start('2026-03-28T12:00:00Z', server, 1), ms('2026-03-28T23:00:00Z'), 'spring day starts at 23:00 UTC (CET)');
+assert.equal(start('2026-03-28T12:00:00Z', server, 2), ms('2026-03-29T22:00:00Z'), 'the day after it starts at 22:00 UTC (CEST): 23 hours later');
+assert.equal(start('2026-10-24T12:00:00Z', server, 1), ms('2026-10-24T22:00:00Z'), 'autumn day starts at 22:00 UTC (CEST)');
+assert.equal(start('2026-10-24T12:00:00Z', server, 2), ms('2026-10-25T23:00:00Z'), 'the day after it starts at 23:00 UTC (CET): 25 hours later');
+// Where midnight does not exist (Havana, 8 March 2026: the clock jumps from 00:00 to 01:00) the day starts at 01:00;
+// where it happens twice (Havana, 1 November 2026: 01:00 goes back to 00:00) the first 00:00 is the start.
+const havana = { locale: { time_zone: 'server' }, config: { time_zone: 'America/Havana' } };
+assert.equal(start('2026-03-08T12:00:00Z', havana), ms('2026-03-08T05:00:00Z'), 'no midnight: the first instant of the day (01:00 CDT)');
+assert.equal(start('2026-11-01T12:00:00Z', havana), ms('2026-11-01T04:00:00Z'), 'midnight twice: the first one');
+assert.equal(start('2026-03-07T12:00:00Z', havana, 1), ms('2026-03-08T05:00:00Z'), 'the same through n');
+// Brute force: the first 15-minute step of the day's key, in zones with a clock change, a half hour, and a quarter hour.
+const dayOf = (iso) => iso.slice(0, 10);
+let checked = 0;
+for (const zone of ['Europe/Amsterdam', 'America/New_York', 'Australia/Sydney', 'America/Havana', 'America/Santiago', 'Asia/Kolkata', 'Asia/Kathmandu', 'Australia/Lord_Howe', 'Pacific/Auckland']) {
+  const h = { locale: { time_zone: 'server' }, config: { time_zone: zone } };
+  for (let day = Date.UTC(2026, 0, 1); day < Date.UTC(2027, 0, 1); day += 86400000) {
+    const key = win.casoraDayKey(day + 12 * 3600e3, h);
+    let first = null;
+    for (let t = day - 16 * 3600e3; t <= day + 40 * 3600e3 && first === null; t += 900e3) if (win.casoraDayKey(t, h) === key) first = t;
+    assert.equal(win.casoraDayStart(day + 12 * 3600e3, h), first, zone + ' ' + key);
+    checked++;
+  }
+}
+console.log('casora_time: ok (' + checked + ' days)');

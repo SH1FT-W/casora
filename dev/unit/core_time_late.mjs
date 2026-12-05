@@ -1,8 +1,8 @@
 // casora-core.js loads casora-time.js itself (it is not a Lovelace resource) and defines nothing until it is there.
 // Here the file arrives late: until then the header clock does not exist yet (so nothing can draw it and throw),
-// and once the file is in, the clock draws with the Display zone. When the file fails to load, core defines two
+// and once the file is in, the clock draws with the Display zone. When the file fails to load, core defines three
 // device-zone helpers and the callers (saver, "Seit", popup timeline) still run.   node dev/unit/core_time_late.mjs
-// @deckt: custom_components/casora/scripts/casora-core.js#casora-time,casoraClockText,casoraClockDate,_sinceText custom_components/casora/scripts/casora-time.js#casoraTimeZone custom_components/casora/scripts/local/01-basis.js#hhmm
+// @deckt: custom_components/casora/scripts/casora-core.js#casora-time,casoraClockText,casoraClockDate,_sinceText custom_components/casora/scripts/casora-time.js#casoraTimeZone,casoraDayStart custom_components/casora/scripts/local/01-basis.js#hhmm
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { coreCut, CLOCK_FROM, CORE_URL, timeSource, loadCoreSince } from './lib/core_clock.mjs';
@@ -43,7 +43,7 @@ assert.equal(window.casoraClockText(hass, false, at), '22:05', 'and uses the Dis
 assert.equal(window.casoraClockText(undefined, false, at), '22:05', 'no hass argument: the root hass decides');
 assert.equal(window.casoraClockText(null, false, at), '08:05', 'null: the device zone');
 
-// A failed load does not stop core: it logs once, defines the two device-zone helpers, and everything that calls
+// A failed load does not stop core: it logs once, defines the three device-zone helpers, and everything that calls
 // them still runs (the clock, the tile's "Seit", the screensaver, the popup timeline's hhmm).
 const w2 = { casoraLocale: () => 'de-DE', matchMedia: () => ({ matches: false }) };
 let logged = 0;
@@ -74,6 +74,13 @@ loadDayWord(w2);
 const S = loadSaver(w2);
 const html = S.html('himmel', S.context({ hass, now: new Date(NOW), vars: {}, sun: null, rooms: [], cals: [], events: [], bins: [], daily: [], hourly: [], media: null, energy: null, bell: [], people: [], cams: [], wx: null }));
 assert.match(html, /class="cs-time">08:05</, 'the screensaver draws in the device zone');  // 13:05 UTC is 08:05 in New York
+// The day math has a fallback too: the week view (device-zone columns, "Heute" first) and the calendar request still draw.
+assert.equal(w2.casoraDayStart(NOW, hass, 0), Date.UTC(2026, 10, 11, 5), 'degraded day start: New York midnight');
+assert.equal(w2.casoraDayStart(Date.UTC(2026, 2, 7, 12), hass, 1), Date.UTC(2026, 2, 8, 5), 'degraded day start, a day on');
+assert.equal(w2.casoraDayStart(Date.UTC(2026, 2, 7, 12), hass, 2), Date.UTC(2026, 2, 9, 4), 'whole days across the clock change (23 hours)');
+const week = S.html('woche', S.context({ hass, now: new Date(NOW), vars: {}, sun: null, rooms: [], cals: [], events: [{ title: 'Ev', start: NOW + 3600e3, end: NOW + 7200e3, allDay: false }], bins: [], daily: [], hourly: [], media: null, energy: null, bell: [], people: [], cams: [], wx: null }));
+assert.deepEqual([...week.matchAll(/class="cs-n">(\d+)</g)].map((m) => Number(m[1])), [11, 12, 13, 14, 15, 16, 17], 'the week view draws seven device days after a failed load');
+assert.match(week, /<b data-no-i18n>Ev<\/b><span>09:05</, 'with the event in today\'s column');
 
 const b1 = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/01-basis.js', import.meta.url), 'utf8');
 const hs = b1.indexOf('  function hhmm(iso, hass) {'), he = b1.indexOf('\n  }\n', hs);
