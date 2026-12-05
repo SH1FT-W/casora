@@ -7,6 +7,7 @@ process.env.TZ = 'Europe/Berlin';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 let built = 0;
@@ -16,6 +17,7 @@ class CountingDateTimeFormat extends Intl.DateTimeFormat {
 const CountingIntl = Object.create(Intl, { DateTimeFormat: { value: CountingDateTimeFormat } });
 let locale = 'de-DE';
 const win = { matchMedia: () => ({ matches: false }), casoraLocale: () => locale };
+loadSaverClock(win);
 const box = { window: win, console, Intl: CountingIntl, Date, Math, parseFloat, isFinite, isNaN, parseInt, String, Number, JSON, Object, Array, Promise,
   setInterval: () => 0, clearInterval() {}, location: { search: '', pathname: '/' } };
 vm.createContext(box);

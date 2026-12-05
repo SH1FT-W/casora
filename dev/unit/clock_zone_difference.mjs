@@ -5,16 +5,10 @@
 // because the zone must be set before any Date is made.   node dev/unit/clock_zone_difference.mjs
 // @deckt: custom_components/casora/scripts/casora-core.js#casoraClockText,casoraClockDate custom_components/casora/scripts/casora-time.js#casoraTimeZone
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { runPerZone } from './lib/zone_runner.mjs';
 
 const ZONES = ['Europe/Amsterdam', 'America/New_York', 'Australia/Sydney'];
-if (!process.env.CASORA_ZONE_CHILD) {
-  for (const tz of ZONES) {
-    execFileSync(process.execPath, [new URL(import.meta.url).pathname], { env: { ...process.env, TZ: tz, CASORA_ZONE_CHILD: tz }, stdio: 'inherit' });
-  }
-  console.log('clock_zone_difference: ok (' + ZONES.join(', ') + ')');
-  process.exit(0);
-}
+if (await runPerZone(import.meta.url, ZONES, 'clock_zone_difference')) process.exit(0);
 const tz = process.env.CASORA_ZONE_CHILD;
 assert.equal(Intl.DateTimeFormat().resolvedOptions().timeZone, tz, 'the browser zone is ' + tz);
 const { loadCoreClock } = await import('./lib/core_clock.mjs');

@@ -29,3 +29,17 @@ export function loadCoreClock(window, document, { withElement = false, env = {} 
     window, document, ...names.map((n) => env[n]));
   return window;
 }
+
+// Loads casora-time.js, casoraSinceMs and the tile's _sinceText into `window` / the returned function since(cur)
+// ("Seit 14:42" and friends), cut out of core at their markers. document.querySelector gives the root hass.
+export function loadCoreSince(window, document) {
+  new Function('window', 'document', timeSource)(window, document);
+  new Function('window', 'document', coreCut('  var startC = ', '  window.casoraStateWord = '))(window, document);
+  const head = '    _sinceText(cur) {';
+  const body = coreCut(head, '\n    }\n').slice(head.length);
+  return new Function('window', 'return function (cur) {' + body + '\n};')(window);
+}
+
+// For tests that run a local module (the screensaver) on its own: the Display zone helpers and the clock text it
+// calls, which core provides in the dashboard. No root hass (callers pass theirs).
+export const loadSaverClock = (window) => loadCoreClock(window, { querySelector: () => null });
