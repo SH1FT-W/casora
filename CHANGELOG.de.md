@@ -4,6 +4,13 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.5 – 05.12.2026
+
+### Behoben
+- **Versionshinweise im Update-Popup:** Seit Home Assistant 2026.12 zeigte das Update-Popup bei jedem Update „Keine Versionshinweise“, weil Home Assistant die Hinweise jetzt in einem anderen Format liefert. Casora liest wieder beide Formate.
+- **Gleichnamige Geräte in der automatischen Einrichtung (#313):** Hatten zwei Geräte in einem Bereich denselben Namen, etwa Lautsprecher und Fernseher nach dem Raum benannt, schlug die automatische Einrichtung nur eins davon vor. Jetzt kommen beide; ein Gerät, das über zwei Integrationen kommt (Hersteller-Integration und WashData), erscheint weiter nur einmal. Danke an @ejetzass.
+- **Abfall-Kachel in der automatischen Einrichtung (#314):** Beim Anlegen eines weiteren Dashboards fehlte die Abfall-Kachel, wenn die im Studio eingerichteten Abfalldaten nicht zur automatischen Erkennung passten. Kalender und Sensoren aus Casoras Abfall-Einstellungen zählen jetzt mit. Danke an @ejetzass.
+
 ## 26.12.4 – 05.12.2026
 
 ### Neu

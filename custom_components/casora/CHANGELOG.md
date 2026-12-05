@@ -4,6 +4,13 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.5 – 05.12.2026
+
+### Fixed
+- **Release notes in the update popup:** since Home Assistant 2026.12 the update popup showed "No release notes" for every update, because Home Assistant now delivers the notes in a different format. Casora reads both formats again.
+- **Same-named devices in auto-setup (#313):** when two devices in one area shared a name, for example a speaker and a TV both named after the room, auto-setup suggested only one of them. Both are suggested now; one machine seen through two integrations (maker integration and WashData) still appears once. Thanks to @ejetzass.
+- **Waste tile in auto-setup (#314):** creating another dashboard left out the waste tile when the waste data set up in the Studio did not match the automatic detection. The calendar and sensors from Casora's waste settings now count as well. Thanks to @ejetzass.
+
 ## 26.12.4 – 05.12.2026
 
 ### New
