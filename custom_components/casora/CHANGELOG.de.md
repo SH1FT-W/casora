@@ -4,6 +4,20 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.4 – 05.12.2026
+
+### Neu
+- **Mondphase im Bildschirmschoner „Himmel“ (#305):** Nachts zeigt der Mond seine echte Phase statt einer vollen Scheibe, zunehmend rechts beleuchtet (südlich des Äquators gespiegelt). Danke an @ejetzass.
+- **Mehrere Akkus und Solaranlagen (#308):** Jeder Akku und jede Solarquelle aus den Energie-Einstellungen von Home Assistant zählt jetzt. Energiefluss und Akku-Kachel zeigen einen gemeinsamen Ladestand (nach Kapazität gewichtet, wenn Home Assistant sie kennt), die Seiten „Akku“ und „Solar“ listen jeden einzeln mit Leistung und Ladestand. Der Ladestand-Sensor aus den Energie-Einstellungen hat Vorrang.
+
+### Verbessert
+- **Seite „Tanken“ (#311):** Die Karte ist jetzt das quadratische Herzstück der Seite mit dem Umkreis in der Mitte, Tankstellen ohne Logo zeigen ein Zapfsäulen-Symbol statt Initialen, die günstigsten behalten ihren vollen Namen, und lange Listen öffnen sich mit „Alle anzeigen“. Danke an @ejetzass.
+
+### Behoben
+- **Fingertipps in Popups (#306, #307):** Auf Touch-Geräten reagierten einige Bedienelemente nur auf einen Mausklick: der Schalter „Rausgestellt“ im Abfall-Popup, der Hinzufügen-Knopf der Einkaufsliste, die Aktionen im Personen-Popup, die Zeile „Gerät“ einer Messwert-Seite, das Live-Bild einer Frigate-Kamera und die Zeitleiste der Kamera. Sie reagieren wieder auf den Finger, genau einmal je Tipp. Danke an @ejetzass für Meldung und Analyse.
+- **Kopf der Seite „Tanken“ (#312):** Solange die Tanken-Seite im Auto-Popup offen war, konnte der Kopf auf Titel und Status des Autos zurückspringen. Er bleibt jetzt, bis du zurückgehst. Danke an @ejetzass.
+- **Handy-Kopf ohne untere Leiste (#309):** Auf einem Handy-Dashboard ohne untere Navigationsleiste verdeckte die Kapsel mit Glocke und Assist Titel und Wetter. Der Kopf hält jetzt Platz für sie frei. Die Anzeige-Diagnose meldet, wo die Kapsel sitzt und ob sie etwas verdeckt. Danke an @Tokisuve.
+
 ## 26.12.3 – 04.12.2026
 
 ### Behoben

@@ -4,6 +4,20 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.4 – 05.12.2026
+
+### New
+- **Moon phase in the Sky screensaver (#305):** at night the moon shows its real phase instead of a full disc, lit on the right while waxing (mirrored south of the equator). Thanks to @ejetzass.
+- **Several batteries and solar systems (#308):** every battery and every solar source in Home Assistant's energy settings now counts. The energy flow and the Battery tile show one shared charge level (weighted by capacity when Home Assistant knows it), and the Battery and Solar pages list each one with its power and charge level. The charge level sensor from Home Assistant's energy settings is used first.
+
+### Improved
+- **Fuel prices page (#311):** the map is now the page's square centrepiece with the radius circle in its middle, stations without a logo show a pump icon instead of initials, the cheapest stations keep their full name, and long lists open with "Show all". Thanks to @ejetzass.
+
+### Fixed
+- **Finger taps in popups (#306, #307):** on touch devices some controls only reacted to a mouse click: the waste popup's "Put out" switch, the add button of the shopping list, the actions of the person popup, the "Device" row of a sensor page, the live picture of a Frigate camera and the camera timeline. They react to a finger tap again, once per tap. Thanks to @ejetzass for the report and the analysis.
+- **Fuel prices page header (#312):** while the fuel prices page of the car popup was open, its header could switch back to the car's title and status. It now stays until you go back. Thanks to @ejetzass.
+- **Phone header without the bottom bar (#309):** on a phone dashboard without the bottom navigation bar, the capsule with the bell and Assist covered the title and weather. The header now keeps room for it. The display diagnosis reports where the capsule sits and whether it covers anything. Thanks to @Tokisuve.
+
 ## 26.12.3 – 04.12.2026
 
 ### Fixed
