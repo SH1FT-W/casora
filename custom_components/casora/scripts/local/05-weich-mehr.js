@@ -636,7 +636,8 @@
        right the consumption and the consumers. No „Mehr“ (controls, coach, details of the solar bank). */
     if (UI.v3 && UI.v3() && UI.stage && ctx.only !== 'top') {
       E._ctx3 = { variables: v, inner: inner, metricCard: ctx.metricCard || null };
-      var C3 = Object.assign({}, C, fs ? { fs: fs } : {});
+      // pages: the flow's circles may open the quick choice's pages (E.flowTaps).
+      var C3 = Object.assign({}, C, fs ? { fs: fs, pages: true } : {});
       var w3 = [C.home, C.grid, C.costToday, C.today].concat(sumIds, fs ? E.flowSources.ids(fs) : [], C.room ? E.houseIds(ctx.hass) : []);
       var f3 = { stage: { card: secCard(w3, 'return window._casoraSoftEnergy ? window._casoraSoftEnergy.stage3(' + JSON.stringify(C3) + ', states, hass, this) : "";', states) } };
       // Status line in words (lifted into the head), never the stage's watts (richtlinien §3).
@@ -911,6 +912,7 @@
     // Two columns (stage, list): as wide as the energy popup, its sheet styles kept.
     var prev = window.casoraPopup.current;
     if (card) window.casoraPopup.sub({ title: TITLE[focus] || 'Energie', eyebrow: T('Energie'), content: card, popup_styles: prev && prev.popup_styles,
+      head_entity: card._casoraHead || undefined,
       style: card && card._casoraNarrow ? '--popup-min-width: min(552px, calc(100vw - 16px)); --popup-max-width: min(552px, calc(100vw - 16px));'
         : '--popup-min-width: min(900px, calc(100vw - 16px)); --popup-max-width: min(900px, calc(100vw - 16px));' });
   };
@@ -1362,13 +1364,24 @@
     });
     return css;
   };
-  var e1Html = function (F, m, FK) {
+  // What a circle opens: its sensor's page ({ mi }), or – #308 follow-up – with several solar sources or batteries the
+  // page of the quick-choice tile under the flow ({ page }), not the first one's sensor. pages: the popup has those
+  // pages (popup v3, E.quick3); without them the first sensor as before.
+  E.flowTaps = function (F, pages) {
+    var first = function (ids) { return Array.isArray(ids) ? ids[0] : ids; };
+    var mi = { grid: first(F.gridHa) || F.grid || F.exp, solar: first(F.solar), battery: F.soc || F.batTile || first(F.batHa) || F.chg || F.dis,
+      home: F.home, co2: F.co2 };
+    var out = {};
+    Object.keys(mi).forEach(function (k) { if (mi[k]) out[k] = { mi: mi[k] }; });
+    if (pages && F.solar && F.solar.length > 1) out.solar = { page: 'energy-focus|solar' };
+    if (pages && F.batHa && F.batHa.length > 1) out.battery = { page: 'energy-focus|battery' };
+    return out;
+  };
+  var e1Html = function (F, m, FK, C) {
     var INK = 'var(--casora-popup-tiles-text-primary, #3A322B)', INK2 = 'var(--casora-popup-tiles-text-secondary, rgba(58,50,43,.62))';
     var FILL = 'var(--casora-popup-row-fill, #FEFCF7)';
     var g = E.flowE1Geo(m.top, m.bottom), P = E.flowE1Paths(g), c = E1;
-    var first = function (ids) { return Array.isArray(ids) ? ids[0] : ids; };
-    var miOf = { grid: first(F.gridHa) || F.grid || F.exp, solar: first(F.solar), battery: F.soc || F.batTile || first(F.batHa) || F.chg || F.dis,
-      home: F.home, co2: F.co2 };
+    var tap = E.flowTaps(F, C && C.pages);
     var svg = '<svg viewBox="0 0 ' + esc(c.W) + ' ' + esc(g.H) + '" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;" aria-hidden="true">';
     var dotKeys = [], dotsHtml = '', tag = (m.top ? 't' : 'n') + (m.bottom ? 'b' : 'n');
     Object.keys(m.edges).forEach(function (k) {
@@ -1395,10 +1408,10 @@
           + ['solar', 'battery', 'grid'].map(function (s) {
             return '<circle data-e1-ring="' + esc(s) + '" cx="38" cy="38" r="37" fill="none" stroke="' + esc(E1_COL[s]) + '" stroke-width="3" pathLength="100" stroke-dasharray="0 100" style="display:none;"></circle>';
           }).join('') + '</svg>';
-      return '<div data-e1-node="' + esc(k) + '"' + (miOf[k] ? ' data-casora-mi="' + esc(miOf[k]) + '"' : '') + ' style="position:absolute;left:' + esc(x.toFixed(3)) + '%;top:' + esc(y.toFixed(3)) + '%;'
+      return '<div data-e1-node="' + esc(k) + '"' + (tap[k] ? ' data-casora-' + (tap[k].page ? 'page' : 'mi') + '="' + esc(tap[k].page || tap[k].mi) + '"' : '') + ' style="position:absolute;left:' + esc(x.toFixed(3)) + '%;top:' + esc(y.toFixed(3)) + '%;'
         + 'width:' + esc(rr * 2) + 'px;height:' + esc(rr * 2) + 'px;margin:-' + esc(rr) + 'px 0 0 -' + esc(rr) + 'px;box-sizing:border-box;border-radius:50%;'
         + 'background:' + FILL + ';' + (k === 'home' ? '' : 'border:2px solid ' + esc(E1_COL[k]) + ';')
-        + 'cursor:' + (miOf[k] ? 'pointer' : 'default') + ';">'
+        + 'cursor:' + (tap[k] ? 'pointer' : 'default') + ';">'
         + ringSvg
         // Fixed places inside the circle (icon, value, battery's watts), so nothing moves when a value changes.
         + '<ha-icon icon="' + esc(E1_ICON[k]) + '" style="position:absolute;left:50%;top:' + esc(lay[0]) + 'px;margin-left:-' + esc(lay[3] / 2) + 'px;'
@@ -1472,7 +1485,7 @@
   };
   E.flowE1 = function (C, states, hass, self) {
     var F = C.fs, m = E.flowE1Model(E.flowValues(F, states));
-    return flowLive(C, self, function (FK) { return e1Html(F, m, FK); }, function (el) { e1Apply(el, m, hass); });
+    return flowLive(C, self, function (FK) { return e1Html(F, m, FK, C); }, function (el) { e1Apply(el, m, hass); });
   };
 
   // Area for the automatic consumers: the room of the popup (room_name = area name) or the area
