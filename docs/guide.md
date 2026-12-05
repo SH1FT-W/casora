@@ -75,7 +75,7 @@ Everything after the first setup happens in the Studio: rooms and room photos, t
 | Tile | What you set there |
 |---|---|
 | **Look & feel** | The design of all dashboards, and this dashboard's clock and font. Advanced: the top bar and badges. |
-| **Tapping & tablet** | What holding a tile and tapping a badge do, when busy tiles move to the front, and going back to Home on a wall tablet. Advanced: Home Assistant's own popups and plain panels for slow devices. |
+| **Tapping & tablet** | What holding a tile and tapping a badge do, when busy tiles move to the front, going back to Home on a wall tablet and its battery (off by default: a small battery at the top right and a bell entry when it runs low; from Fully Kiosk Browser, or a battery sensor you pick). Advanced: Home Assistant's own popups and plain panels for slow devices. |
 | **Screensaver** | What a wall tablet shows when nobody touches it: which screensaver, after how long, and the photos, cameras and calendars it uses. See [Screensaver](#screensaver). |
 | **Phone** | The dashboard on the phone (search, room groups, room photo, tile size) and Live Activities on the phone's lock screen. |
 | **Bell & messages** | What the bell shows on this dashboard, ventilation push notifications and a push for new versions. Advanced: wording and exceptions for all dashboards (zone wording, mailbox, doors and windows with two sensors, appliance care). |
@@ -112,10 +112,11 @@ On a wall tablet Casora can show a screensaver after a time without a touch; a t
 | **Landscapes** | Drawn landscapes, nothing is loaded from outside |
 | **Photos** | This dashboard's room photos (pick which ones below the preview) |
 | **Word clock** | The time in words |
+| **Clock** | A large clock face with a sweeping second hand, or the time in big digits (**Clock shows**); 12 or 24 hours as Home Assistant is set |
 | **Weather** | The temperature large, the next days and the curve of the coming hours (needs a weather source) |
 | **Day line** | Today's appointments standing on a line through the day |
 | **Week** | Seven days with their appointments |
-| **Music** | What is playing, with the cover (only while something plays) |
+| **Music** | What is playing, with the cover (only while something plays), and large buttons for play/pause, next and previous track and volume, as far as the player offers them. They control the player without waking the dashboard; a player paused there stays on the screensaver |
 | **Energy flow** | How power flows between solar, house, grid and battery (needs energy set up) |
 | **House at rest** | The time, who is home and what asks for attention; calm in the middle when nothing does |
 | **Cameras** | A grid of snapshots; tap one for the live picture |

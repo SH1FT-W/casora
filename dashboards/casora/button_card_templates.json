@@ -15610,6 +15610,9 @@
           "--casora-photo-wx": "[[[\n  /* Living photo: rain, snow, fog and wind of the weather entity over the photo (scripts/local/52-photo-weather.js). */\n  const W = window._casoraPhotoWx;\n  return W ? W.attach(this, variables, hass, 'room') : '0';\n]]]\n"
         },
         {
+          "--casora-tablet-battery": "[[[\n  /* Wall tablet battery under the top right capsule (scripts/local/53-tablet-battery.js); off unless the dashboard turns it on. */\n  const B = window._casoraTabletBattery;\n  return B ? B.attach(this, variables, hass) : '0';\n]]]\n"
+        },
+        {
           "--casora-badge-enter-ease": "[[[\n  const st = states['input_select.casora_expanded_row']?.state;\n  return (st && st !== 'none')\n    ? 'var(--casora-ease-enter, cubic-bezier(0.34, 1.26, 0.44, 1))'\n    : 'cubic-bezier(0.4, 0, 0.2, 1)';\n]]]\n"
         },
         {

@@ -1,0 +1,3 @@
+# 53-tablet-battery.js (wall tablet battery): the level word from casoraBattery's fixed list, the fill width computed
+# from a clamped number, the fill colour from the module's fixed table; the label goes through esc().
+custom_components/casora/scripts/local/53-tablet-battery.js | re:^(?:lv|w|fill)$ | fixed level word, number or colour of the module | 3

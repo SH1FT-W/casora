@@ -3,8 +3,8 @@
 // back. Set per dashboard in the Studio (Settings › Screensaver): casora_screensaver (minutes, empty = off),
 // casora_screensaver_kind (which one, „mix“ = one after the other) and the ones listed below. Like
 // casora_idle_home they ride in the hero card of each view.
-// Twelve screensavers: sky, drawn landscapes, room photos, word clock, weather, day line, week, music, energy flow,
-// the house at rest, cameras and a month calendar. Every one is drawn from what the house knows (time, sun, weather and its forecast, calendars,
+// Thirteen screensavers: sky, drawn landscapes, room photos, word clock, a big clock, weather, day line, week, music,
+// energy flow, the house at rest, cameras and a month calendar. Every one is drawn from what the house knows (time, sun, weather and its forecast, calendars,
 // waste dates, the playing media player, the energy settings, the bell, the dashboard's room photos); nothing is
 // loaded from another server. One that has nothing to show (no music playing, energy not set up) shows the sky; in the
 // alternation („mix“, the kinds picked in casora_screensaver_mix) it is skipped instead. The same drawing serves the Studio's preview (mount into any box): all sizes are
@@ -29,6 +29,9 @@
 // casora_screensaver_calendar_range ('2w' = the calendar shows this week and the next instead of the month).
 // casora_screensaver_wake (a binary_sensor: when it turns on the screensaver ends; by day Home, at night a dimmed clock),
 // casora_screensaver_wake_screen (false = leave a Fully Kiosk screen alone).
+// casora_screensaver_clock ('digital' = the Clock shows large digits instead of a clock face).
+// Music has buttons (play/pause, next, previous, volume where the player offers them): a tap on one acts on the playing
+// media player and keeps the screensaver, like a tap on a camera. A player paused from there stays on show (S.hold).
 (function () {
   if (window._casoraSaver) return;
   var S = window._casoraSaver = {};
@@ -48,6 +51,7 @@
     { id: 'land', label: 'Landscapes', icon: 'mdi:image-filter-hdr', tone: '#6AAE78' },
     { id: 'fotos', label: 'Photos', icon: 'mdi:image-multiple-outline', tone: '#5B8FC9', needs: 'Only with room photos' },
     { id: 'wort', label: 'Word clock', icon: 'mdi:format-letter-case', tone: '#C8693F' },
+    { id: 'uhr', label: 'Clock', icon: 'mdi:clock-outline', tone: '#C8693F' },
     { id: 'wetter', label: 'Weather', icon: 'mdi:weather-partly-cloudy', tone: '#5B8FC9', needs: 'Only with a weather source' },
     { id: 'linie', label: 'Day line', icon: 'mdi:timeline-clock-outline', tone: '#4E9E95' },
     { id: 'woche', label: 'Week', icon: 'mdi:calendar-week', tone: '#4E9E95' },
@@ -380,20 +384,61 @@
         .map(function (b) { return { label: String(b.label || ''), days: Math.round(b.days - shift) }; }).sort(function (x, y) { return x.days - y.days; });
     } catch (e) { return []; }
   };
-  // What plays right now: the media player that is playing and has a title (the one changed last).
-  S.playing = function (hass) {
+  // A player the Music screensaver's buttons acted on stays on show while it is paused or playing, for HOLD_MS after
+  // the last tap: else a pause from the screensaver took the music away and nothing could start it again.
+  S.HOLD_MS = 10 * 60000;
+  var held = null;
+  S.hold = function (id, now) { held = id ? { id: String(id), at: +(now || Date.now()) } : null; };
+  S.held = function (now) { return held && +(now || Date.now()) - held.at < S.HOLD_MS ? held.id : ''; };
+  // What plays right now: the media player that is playing and has a title (the one changed last); the held one first.
+  // id and feat (supported_features), vol (0…1 or null), paused: for the buttons.
+  S.playing = function (hass, now) {
     var S0 = (hass && hass.states) || {}, R = (hass && hass.entities) || {}, best = null;
-    Object.keys(S0).forEach(function (id) {
-      var st = S0[id], a = st.attributes || {}, e = R[id];
-      if (id.indexOf('media_player.') !== 0 || st.state !== 'playing' || !a.media_title || (e && (e.hidden || e.disabled_by))) return;
+    var shown = function (id, st) { var e = R[id]; return id.indexOf('media_player.') === 0 && !!(st.attributes || {}).media_title && !(e && (e.hidden || e.disabled_by)); };
+    var keep = S.held(now), k = keep && S0[keep];
+    if (k && (k.state === 'playing' || k.state === 'paused') && shown(keep, k)) best = { id: keep, st: k };
+    else Object.keys(S0).forEach(function (id) {
+      var st = S0[id];
+      if (st.state !== 'playing' || !shown(id, st)) return;
       if (!best || String(st.last_updated) > String(best.st.last_updated)) best = { id: id, st: st };
     });
     if (!best) return null;
-    var a = best.st.attributes;
+    var a = best.st.attributes, paused = best.st.state !== 'playing';
     var dur = Number(a.media_duration), pos = Number(a.media_position), at = Date.parse(a.media_position_updated_at || '');
-    if (isFinite(pos) && !isNaN(at)) pos = Math.min(isFinite(dur) ? dur : pos + 1e9, pos + (Date.now() - at) / 1000);
-    return { title: String(a.media_title), artist: String(a.media_artist || a.media_album_name || a.app_name || ''), where: String((window.casoraEntityName ? window.casoraEntityName.of(null, best.st.entity_id, a.friendly_name) : a.friendly_name) || ''),
-      cover: a.entity_picture_local || a.entity_picture || '', dur: isFinite(dur) && dur > 0 ? dur : null, pos: isFinite(pos) && pos >= 0 ? pos : null };
+    // A paused player's position stands still.
+    if (!paused && isFinite(pos) && !isNaN(at)) pos = Math.min(isFinite(dur) ? dur : pos + 1e9, pos + (+(now || Date.now()) - at) / 1000);
+    var vol = a.volume_level == null || a.volume_level === '' ? NaN : Number(a.volume_level);
+    return { id: best.id, title: String(a.media_title), artist: String(a.media_artist || a.media_album_name || a.app_name || ''), where: String((window.casoraEntityName ? window.casoraEntityName.of(null, best.st.entity_id, a.friendly_name) : a.friendly_name) || ''),
+      cover: a.entity_picture_local || a.entity_picture || '', dur: isFinite(dur) && dur > 0 ? dur : null, pos: isFinite(pos) && pos >= 0 ? pos : null,
+      feat: Number(a.supported_features) || 0, vol: isFinite(vol) ? Math.max(0, Math.min(1, vol)) : null, paused: paused };
+  };
+  // The buttons a player offers, by HA's MediaPlayerEntityFeature: PAUSE 1, VOLUME_SET 4, PREVIOUS_TRACK 16,
+  // NEXT_TRACK 32, VOLUME_STEP 1024, PLAY 16384. Play shows while paused, pause while playing; each only where the
+  // player has it (HA refuses a service the player does not support).
+  var MF = { PAUSE: 1, VOLUME_SET: 4, PREV: 16, NEXT: 32, VOLUME_STEP: 1024, PLAY: 16384 };
+  S.mediaButtons = function (m) {
+    var f = Number(m && m.feat) || 0, out = [];
+    if (!m) return out;
+    if (f & MF.PREV) out.push('prev');
+    if (m.paused ? f & MF.PLAY : f & MF.PAUSE) out.push(m.paused ? 'play' : 'pause');
+    if (f & MF.NEXT) out.push('next');
+    if (f & (MF.VOLUME_SET | MF.VOLUME_STEP)) out.push('vol-', 'vol+');
+    return out;
+  };
+  // The service call for a button: { service, data } (domain media_player), null when the player does not offer it.
+  // Volume: five steps of a hundred with volume_set where the level is known, else HA's volume_down/up.
+  S.VOL_STEP = 0.05;
+  S.mediaCall = function (m, act) {
+    if (!m || S.mediaButtons(m).indexOf(act) < 0) return null;
+    var data = { entity_id: m.id };
+    var plain = { prev: 'media_previous_track', next: 'media_next_track', pause: 'media_pause', play: 'media_play' };
+    if (plain[act]) return { service: plain[act], data: data };
+    var up = act === 'vol+';
+    if ((m.feat & MF.VOLUME_SET) && m.vol != null) {
+      data.volume_level = Math.round(Math.max(0, Math.min(1, m.vol + (up ? S.VOL_STEP : -S.VOL_STEP))) * 100) / 100;
+      return { service: 'volume_set', data: data };
+    }
+    return { service: up ? 'volume_up' : 'volume_down', data: data };
   };
   // The house's power right now from Home Assistant's energy settings (00-finder.js): watts, signed as HA keeps them
   // (grid + = from the grid, battery + = from the battery); house = everything that comes in.
@@ -671,6 +716,22 @@
     + '.cs-sv .cs-ends span:nth-child(2){font-size:' + u(26) + ';color:#fff;}'
     // Word clock (light by day, dark by night)
     + '.cs-sv.cs-wort{background:#191613;}.cs-sv.cs-wort.cs-light{background:#F2EBE0;}'
+    // The big clock: a face or large digits on the word clock's ground, the day beside (under it on a narrow box).
+    + '.cs-sv.cs-uhr{background:#191613;}.cs-sv.cs-uhr.cs-light{background:#F2EBE0;}'
+    + '.cs-sv .cs-clk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:' + u(96) + ';}'
+    + '.cs-sv .cs-face{flex:none;width:' + u(620) + ';height:' + u(620) + ';display:block;overflow:visible;}'
+    + '.cs-sv .cs-face .cs-dial{fill:var(--plate);}.cs-sv .cs-face .cs-tk{stroke:var(--ink3);stroke-width:1.1;}.cs-sv .cs-face .cs-tk.cs-hr{stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;}'
+    + '.cs-sv .cs-hand{transform-origin:100px 100px;animation:cs-turn 60s linear infinite;}'
+    + '.cs-sv .cs-hand line{stroke:var(--ink);stroke-linecap:round;}.cs-sv .cs-hand.cs-hs line{stroke:var(--cs-hand, var(--acc));}.cs-sv .cs-hand.cs-hs circle{fill:var(--cs-hand, var(--acc));}'
+    + '@keyframes cs-turn{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}'
+    + '.cs-sv .cs-day{min-width:0;}.cs-sv .cs-day b{display:block;font-size:' + u(78) + ';font-weight:700;letter-spacing:-.035em;line-height:1.02;}'
+    + '.cs-sv .cs-day span{display:block;font-size:' + u(44) + ';font-weight:600;color:var(--ink2);margin-top:' + u(12) + ';letter-spacing:-.012em;}'
+    + '.cs-sv .cs-day .cs-fw{display:flex;align-items:center;gap:' + u(12) + ';margin-top:' + u(34) + ';font-size:' + u(40) + ';font-weight:700;}.cs-sv .cs-day img{width:' + u(52) + ';height:' + u(52) + ';}'
+    + '.cs-sv .cs-clk.cs-dig{flex-direction:column;gap:' + u(20) + ';text-align:center;}'
+    + '.cs-sv .cs-big{display:flex;align-items:flex-start;font-size:' + u(400) + ';font-weight:600;letter-spacing:-.055em;line-height:.9;font-variant-numeric:tabular-nums;white-space:nowrap;}'
+    + '.cs-sv .cs-big i{font-style:normal;color:var(--cs-hand, var(--acc));padding:0 .02em;}.cs-sv .cs-big small{font-size:.2em;font-weight:700;letter-spacing:0;margin:.32em 0 0 .18em;color:var(--ink2);}'
+    + '.cs-sv .cs-dig.cs-h12 .cs-big{font-size:' + u(350) + ';}.cs-sv .cs-dig .cs-day span{font-size:' + u(50) + ';color:var(--ink2);margin:0;}'
+    + '@media (prefers-reduced-motion: reduce){.cs-sv .cs-hand.cs-hs{display:none;}}'
     + '.cs-sv .cs-words{position:absolute;left:' + u(84) + ';right:' + u(60) + ';top:50%;transform:translateY(-57%);font-size:' + u(172) + ';font-weight:700;letter-spacing:-.05em;line-height:.96;}'
     + '.cs-sv .cs-words span{display:block;}.cs-sv .cs-words .cs-acc{color:var(--acc);}'
     + '.cs-sv .cs-foot{position:absolute;left:' + u(92) + ';right:' + u(84) + ';bottom:' + u(70) + ';display:flex;justify-content:space-between;align-items:center;gap:' + u(20) + ';font-size:' + u(30) + ';font-weight:600;color:var(--ink2);}'
@@ -763,6 +824,17 @@
     + '.cs-sv .cs-meta h2{font-size:' + u(78) + ';font-weight:700;letter-spacing:-.04em;line-height:1.02;margin-top:' + u(14) + ';overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;padding-bottom:.08em;}.cs-sv .cs-meta h3{font-size:' + u(38) + ';font-weight:600;color:rgba(255,255,255,.74);margin-top:' + u(10) + ';letter-spacing:-.015em;}'
     + '.cs-sv .cs-prog{height:' + u(10) + ';border-radius:99px;background:rgba(255,255,255,.2);margin-top:' + u(54) + ';position:relative;}.cs-sv .cs-prog u{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#fff;}'
     + '.cs-sv .cs-tt{display:flex;justify-content:space-between;font-size:' + u(23) + ';font-weight:600;color:rgba(255,255,255,.72);margin-top:' + u(12) + ';font-variant-numeric:tabular-nums;}'
+    // The buttons: big round ones, read and hit from a step away (the smallest is 64 units, 64 px on a 820 px tablet).
+    + '.cs-sv .cs-ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:' + u(16) + ' ' + u(24) + ';margin-top:' + u(36) + ';}'
+    + '.cs-sv .cs-tr, .cs-sv .cs-vol{display:flex;align-items:center;gap:' + u(16) + ';}.cs-sv .cs-vol{gap:' + u(10) + ';}'
+    + '.cs-sv .cs-mb{flex:none;display:grid;place-items:center;width:' + u(88) + ';height:' + u(88) + ';border:0;padding:0;margin:0;border-radius:50%;cursor:pointer;font:inherit;'
+    + 'color:#fff;background:rgba(255,255,255,.14);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform var(--casora-dur-feedback, 160ms) var(--casora-ease-feedback, ease), background var(--casora-dur-feedback, 160ms) ease;}'
+    + '.cs-sv .cs-mb svg{width:46%;height:46%;display:block;}'
+    + '.cs-sv .cs-mb.cs-main{width:' + u(112) + ';height:' + u(112) + ';background:#fff;color:#1B1730;}.cs-sv .cs-mb.cs-main svg{width:44%;height:44%;}'
+    + '.cs-sv .cs-mb.cs-small{width:' + u(64) + ';height:' + u(64) + ';background:rgba(255,255,255,.1);color:rgba(255,255,255,.86);}'
+    + '.cs-sv .cs-mb:active{transform:scale(var(--casora-press-scale, .97));background:rgba(255,255,255,.24);}.cs-sv .cs-mb.cs-main:active{background:rgba(255,255,255,.86);}'
+    + '.cs-sv .cs-mb:focus-visible{outline:' + u(4) + ' solid rgba(255,255,255,.8);outline-offset:' + u(4) + ';}'
+    + '.cs-sv .cs-meta.cs-has-ctl h2{-webkit-line-clamp:2;}.cs-sv .cs-meta.cs-has-ctl{transform:translateY(-50%);}'
     // Energy flow
     + '.cs-sv.cs-energie{background:linear-gradient(160deg, #241D12 0%, #15120C 100%);--ground:#1D170F;}.cs-sv.cs-energie.cs-light{background:linear-gradient(160deg, #F6ECD6 0%, #EEDFC0 100%);--ground:#F3E6CC;}'
     + '.cs-sv .cs-flow{position:absolute;left:0;right:0;top:' + u(56) + ';bottom:' + u(196) + ';}'
@@ -852,6 +924,9 @@
     + '.cs-sv.cs-light .cs-tint{opacity:.2;}'
     + '@media (prefers-reduced-motion: reduce){.cs-sv .cs-photo, .cs-sv .cs-fl::before{animation:none;}}'
     // Less wide than 16:10 (a 4:3 tablet): the widest pieces give way.
+    + '@container (aspect-ratio < 1.45){.cs-sv .cs-face{width:' + u(560) + ';height:' + u(560) + ';}.cs-sv .cs-clk{gap:' + u(64) + ';}.cs-sv .cs-big{font-size:' + u(360) + ';}.cs-sv .cs-dig.cs-h12 .cs-big{font-size:' + u(310) + ';}}'
+    + '@container (aspect-ratio < 1){.cs-sv .cs-clk{flex-direction:column;gap:' + u(56) + ';text-align:center;}.cs-sv .cs-face{width:' + u(600) + ';height:' + u(600) + ';}.cs-sv .cs-day .cs-fw{justify-content:center;}'
+    + '.cs-sv .cs-big{font-size:' + u(260) + ';}.cs-sv .cs-dig.cs-h12 .cs-big{font-size:' + u(224) + ';}}'
     + '@container (aspect-ratio < 1.45){.cs-sv .cs-cover{width:' + u(400) + ';height:' + u(400) + ';margin-top:-' + u(200) + ';}.cs-sv .cs-meta{left:' + u(M + 8 + 400 + 50) + ';}.cs-sv .cs-meta h2{font-size:' + u(62) + ';}'
     + '.cs-sv .cs-wk{width:' + u(380) + ';}.cs-sv .cs-wnow b{font-size:' + u(200) + ';}.cs-sv .cs-wnow img{width:' + u(124) + ';height:' + u(124) + ';}'
     + '.cs-sv .cs-km, .cs-sv .cs-ky{font-size:' + u(76) + ';}.cs-sv .cs-right{width:' + u(400) + ';}.cs-sv .cs-left{right:' + u(M + 8 + 400 + 40) + ';}.cs-sv .cs-left .cs-time{font-size:' + u(184) + ';}'
@@ -872,6 +947,7 @@
     // Day line: narrower cards. Music and the house at rest: one under the other.
     + '.cs-sv .cs-lay.cs-wide{display:none;}.cs-sv .cs-lay.cs-tall{display:block;}.cs-sv .cs-r{padding:' + u(6) + ' ' + u(10) + ' ' + u(7) + ';}.cs-sv .cs-r b{font-size:' + u(21) + ';}.cs-sv .cs-r span{font-size:' + u(19) + ';}'
     + '.cs-sv .cs-cover{left:50%;top:' + u(230) + ';width:' + u(480) + ';height:' + u(480) + ';margin:0 0 0 -' + u(240) + ';}.cs-sv .cs-meta{left:' + u(M + 8) + ';top:' + u(790) + ';transform:none;}.cs-sv .cs-meta h2{font-size:' + u(64) + ';}'
+    + '.cs-sv .cs-ctl-on .cs-cover{top:' + u(190) + ';width:' + u(400) + ';height:' + u(400) + ';margin-left:-' + u(200) + ';}.cs-sv .cs-ctl-on .cs-meta.cs-has-ctl{top:' + u(640) + ';transform:none;}'
     + '.cs-sv .cs-left, .cs-sv.cs-calm .cs-left{position:static;display:block;padding:' + u(190) + ' ' + u(M + 8) + ' 0;text-align:left;}.cs-sv.cs-calm .cs-left{padding-top:' + u(380) + ';}'
     + '.cs-sv .cs-left .cs-time, .cs-sv.cs-calm .cs-left .cs-time{font-size:' + u(200) + ';margin-left:-' + u(10) + ';}.cs-sv.cs-calm .cs-say, .cs-sv.cs-calm .cs-ppl{justify-content:flex-start;}'
     + '.cs-sv .cs-right{position:static;width:auto;padding:' + u(56) + ' ' + u(M + 8) + ' 0;}'
@@ -924,6 +1000,46 @@
     for (var i = 0; i < 90; i++) out += '<circle cx="' + (r() * 1312).toFixed(1) + '" cy="' + (r() * 520).toFixed(1) + '" r="' + (0.7 + r() * 1.5).toFixed(2) + '" fill="#fff" opacity="' + (0.18 + r() * 0.6).toFixed(2) + '"/>';
     return '<svg class="cs-bg cs-stars" viewBox="0 0 1312 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + out + '</svg>';
   })();
+  // The clock face (200 x 200): 60 minute ticks, 12 hour ticks, three hands pointing at 12 that S.syncHands turns
+  // to the time (data-turn: the hand's seconds per turn).
+  var FACE = (function () {
+    var tk = '';
+    for (var i = 0; i < 60; i++) {
+      var a = i * Math.PI / 30, hr = i % 5 === 0, r0 = hr ? 78 : 88, sx = Math.sin(a), cy = -Math.cos(a);
+      tk += '<line class="cs-tk' + (hr ? ' cs-hr' : '') + '" x1="' + (100 + sx * r0).toFixed(2) + '" y1="' + (100 + cy * r0).toFixed(2) + '" x2="' + (100 + sx * 93).toFixed(2) + '" y2="' + (100 + cy * 93).toFixed(2) + '"/>';
+    }
+    return '<svg class="cs-face" viewBox="0 0 200 200"><circle class="cs-dial" cx="100" cy="100" r="99"/>' + tk
+      + '<g class="cs-hand cs-hh" data-turn="43200" style="animation-duration:43200s"><line x1="100" y1="112" x2="100" y2="50" stroke-width="7.5"/></g>'
+      + '<g class="cs-hand cs-hm" data-turn="3600" style="animation-duration:3600s"><line x1="100" y1="114" x2="100" y2="20" stroke-width="4.6"/></g>'
+      + '<g class="cs-hand cs-hs" data-turn="60" style="animation-duration:60s"><line x1="100" y1="124" x2="100" y2="14" stroke-width="1.8"/><circle cx="100" cy="100" r="4.6"/></g></svg>';
+  })();
+  // The face in the Studio: analog unless the dashboard picked digits.
+  S.clockFace = function (vars) { return vars && vars.casora_screensaver_clock === 'digital' ? 'digital' : 'analog'; };
+  // How far each hand has gone, in seconds of its turn, in the Display zone: hour hand of 12 hours, minute hand of
+  // an hour, second hand of a minute (with the milliseconds: it sweeps).
+  S.clockHands = function (now, hass) {
+    var w = window.casoraWall(now, hass), ms = ((+now % 1000) + 1000) % 1000, sec = w.second + ms / 1000;
+    return { h: (w.hour % 12) * 3600 + w.minute * 60 + sec, m: w.minute * 60 + sec, s: sec };
+  };
+  // Sets the hands of a freshly drawn face to the time: a negative animation delay starts each turn where it is now.
+  // Called when the markup is new (the face is drawn again every minute, which also keeps the hands on time).
+  S.syncHands = function (root, now, hass) {
+    var list = root && root.querySelectorAll ? root.querySelectorAll('.cs-hand[data-turn]') : [];
+    if (!list.length) return;
+    var t = S.clockHands(now, hass), by = { 43200: t.h, 3600: t.m, 60: t.s };
+    for (var i = 0; i < list.length; i++) {
+      var v = by[list[i].getAttribute('data-turn')];
+      if (v != null) list[i].style.animationDelay = '-' + v.toFixed(3) + 's';
+    }
+  };
+  // AM/PM of the Display zone in the dashboard's language, for the 12-hour digits.
+  var dayPeriod = function (now) {
+    try {
+      var p = fmt(loc(), { hour: 'numeric', hour12: true, timeZone: window.casoraTimeZone(zoneHass) }).formatToParts(now).filter(function (x) { return x.type === 'dayPeriod'; })[0];
+      if (p) return p.value;
+    } catch (e) { /* below */ }
+    return zoneHM(now)[0] < 12 ? 'AM' : 'PM';
+  };
   var DRAW = {
     // The sky is the picture: its colours follow the sun's height, the sun sits on its path between rise and set;
     // by night the stars are out and the moon takes the same path.
@@ -993,6 +1109,24 @@
       return '<div class="cs-in"><div class="cs-words" data-no-i18n>' + lines.map(function (l) { return '<span' + (l.acc ? ' class="cs-acc"' : '') + '>' + esc(l.t) + '</span>'; }).join('') + '</div>'
         + '<div class="cs-foot"><div><b>' + esc(timeText(ctx.now)) + '</b> · ' + esc(dateText(ctx.now)) + '</div>'
         + (wx && wx.temp != null ? '<div class="cs-fw"><img src="' + esc(wx.icon) + '" alt="">' + wx.temp + '°</div>' : '') + '</div></div>';
+    },
+    // The big clock (S.clockFace): a face whose hands turn on their own (CSS, set to the time by S.syncHands when
+    // drawn, the second hand sweeping), or the time in large digits; the day beside it. In the cover's colour while
+    // music plays: the wash (TINT_KINDS) and the second hand or colon.
+    uhr: function (ctx) {
+      var wx = ctx.wx, tz = window.casoraTimeZone(zoneHass), now = ctx.now;
+      var hand = ctx.tint && ctx.media ? ' style="--cs-hand:' + esc(ctx.tint) + '"' : '';
+      var wd = fmt(loc(), { weekday: 'long', timeZone: tz }).format(now), dm = fmt(loc(), { day: 'numeric', month: 'long', timeZone: tz }).format(now);
+      wd = wd.charAt(0).toUpperCase() + wd.slice(1);
+      var w = wx && wx.temp != null ? '<div class="cs-fw"><img src="' + esc(wx.icon) + '" alt="">' + wx.temp + '° ' + esc(wx.text) + '</div>' : '';
+      if (S.clockFace(ctx.vars) === 'digital') {
+        var t = timeText(now).split(':'), ap = h12 ? dayPeriod(now) : '';
+        return '<div class="cs-in"' + hand + '><div class="cs-clk cs-dig' + (h12 ? ' cs-h12' : '') + '"><div class="cs-big" data-no-i18n role="img" aria-label="' + esc(timeText(now) + (ap ? ' ' + ap : '')) + '">'
+          + esc(t[0]) + '<i>:</i>' + esc(t[1]) + (ap ? '<small>' + esc(ap) + '</small>' : '') + '</div>'
+          + '<div class="cs-day" data-no-i18n><span>' + esc(wd + ', ' + dm) + '</span></div></div></div>';
+      }
+      return '<div class="cs-in"' + hand + '><div class="cs-clk">' + FACE.replace('<svg ', '<svg role="img" aria-label="' + esc(timeText(now)) + '" ')
+        + '<div class="cs-day"><b data-no-i18n>' + esc(wd) + '</b><span data-no-i18n>' + esc(dm) + '</span>' + w + '</div></div></div>';
     },
   };
   // What the screensaver is about, big at the top left (accent = the line under it in the accent colour); the clock
@@ -1195,17 +1329,36 @@
   // What is playing, big with its cover; the background is the cover out of focus.
   var mmss = function (sec) { var s2 = Math.max(0, Math.round(sec)); return Math.floor(s2 / 60) + ':' + String(s2 % 60).padStart(2, '0'); };
   var NOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6.2a1 1 0 0 1 .8-1l8-1.7a1 1 0 0 1 1.2 1v10.9a2.9 2.9 0 1 1-2-2.7V8.1l-6 1.3v8.5a2.9 2.9 0 1 1-2-2.8z" fill="currentColor"/></svg>';
+  // The buttons under the title (S.mediaButtons): previous, play or pause (the big one), next; volume down and up at
+  // the end of the row. data-sv-act="media": a tap acts on the player and keeps the screensaver (show() below).
+  var MGLYPH = {
+    prev: 'M6,18V6H8V18H6M9.5,12L18,6V18L9.5,12Z', next: 'M16,18H18V6H16M6,18L14.5,12L6,6V18Z',
+    play: 'M8,5.14V19.14L19,12.14L8,5.14Z', pause: 'M14,19H18V5H14M6,19H10V5H6V19Z',
+    'vol-': 'M3,9H7L12,4V20L7,15H3V9M14,11H22V13H14V11Z', 'vol+': 'M3,9H7L12,4V20L7,15H3V9M14,11H17V8H19V11H22V13H19V16H17V13H14V11Z',
+  };
+  var MWORD = { prev: 'Vorheriger Titel', next: 'Nächster Titel', play: 'Abspielen', pause: 'Pausieren', 'vol-': 'Leiser', 'vol+': 'Lauter' };
+  var mediaCtl = function (m) {
+    var acts = S.mediaButtons(m);
+    if (!acts.length) return '';
+    var b = function (act, cls) {
+      return '<button type="button" class="cs-mb' + (cls ? ' ' + cls : '') + '" data-sv-act="media" data-act="' + act + '" aria-label="' + esc(T(MWORD[act])) + '">'
+        + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + MGLYPH[act] + '" fill="currentColor"/></svg></button>';
+    };
+    var main = acts.filter(function (a) { return a.indexOf('vol') !== 0; }), vol = acts.filter(function (a) { return a.indexOf('vol') === 0; });
+    return '<div class="cs-ctl">' + (main.length ? '<div class="cs-tr">' + main.map(function (a) { return b(a, a === 'play' || a === 'pause' ? 'cs-main' : ''); }).join('') + '</div>' : '')
+      + (vol.length ? '<div class="cs-vol">' + vol.map(function (a) { return b(a, 'cs-small'); }).join('') + '</div>' : '') + '</div>';
+  };
   DRAW.musik = function (ctx) {
     var m = ctx.media;
     if (!m) return DRAW.himmel(ctx);
     var pct = m.dur && m.pos != null ? Math.max(0, Math.min(100, m.pos / m.dur * 100)) : null;
     var pic = m.cover ? 'background-image:url(&quot;' + esc(cssUrl(m.cover)) + '&quot;)' : '';
     // Without a cover: a note on the cover's own colours.
-    return (m.cover ? '<div class="cs-blur" style="' + pic + '"></div>' : '') + '<div class="cs-in"><div class="cs-cover"' + (pic ? ' style="' + pic + '"' : '') + '>' + (m.cover ? '' : NOTE) + '</div>'
+    return (m.cover ? '<div class="cs-blur" style="' + pic + '"></div>' : '') + '<div class="cs-in' + (S.mediaButtons(m).length ? ' cs-ctl-on' : '') + '"><div class="cs-cover"' + (pic ? ' style="' + pic + '"' : '') + '>' + (m.cover ? '' : NOTE) + '</div>'
       + '<div class="cs-corner"><div class="cs-time">' + esc(timeText(ctx.now)) + '</div><div class="cs-date">' + esc(dateText(ctx.now)) + '</div></div>'
-      + '<div class="cs-meta"><div class="cs-cap" data-no-i18n>' + esc(m.where) + '</div><h2 data-no-i18n>' + esc(m.title) + '</h2>' + (m.artist ? '<h3 data-no-i18n>' + esc(m.artist) + '</h3>' : '')
+      + '<div class="cs-meta' + (S.mediaButtons(m).length ? ' cs-has-ctl' : '') + '"><div class="cs-cap" data-no-i18n>' + esc(m.where) + '</div><h2 data-no-i18n>' + esc(m.title) + '</h2>' + (m.artist ? '<h3 data-no-i18n>' + esc(m.artist) + '</h3>' : '')
       + (pct != null ? '<div class="cs-prog"><u style="width:' + pct.toFixed(1) + '%"></u></div><div class="cs-tt"><span>' + mmss(m.pos) + '</span><span>' + mmss(m.dur) + '</span></div>' : '')
-      + '</div></div>';
+      + mediaCtl(m) + '</div></div>';
   };
   // Where the power goes right now: sun, battery and grid around the house, running dots for every flow.
   var GLYPH = {
@@ -1348,7 +1501,7 @@
     return html + '</div></div>';
   };
   // A soft wash in the colour of the playing cover over the screensavers that have a coloured ground (Studio switch).
-  var TINT_KINDS = ['wort', 'wetter', 'linie', 'woche', 'energie', 'ruhe', 'kalender'];
+  var TINT_KINDS = ['wort', 'uhr', 'wetter', 'linie', 'woche', 'energie', 'ruhe', 'kalender'];
   S.TINT_KINDS = TINT_KINDS;
   // The stylesheet (the rule test reads the sizes from it).
   S.CSS = CSS;
@@ -1368,7 +1521,7 @@
     if (!ctx.events.length) ctx.events = [[0, 8, 30, 45, 'Arzttermin'], [0, 12, 30, 60, 'Mittagessen'], [0, 18, 30, 90, 'Einkaufen'], [0, 20, 45, 75, 'Kino'], [1, 10, 0, 120, 'Einkaufen'], [4, 20, 15, 135, 'Kino'], [5, 10, 30, 150, 'Mittagessen']]
       .map(function (e) { return { title: T(e[4]), start: at(e[0], e[1], e[2]), end: at(e[0], e[1], e[2]) + e[3] * 60000, allDay: false }; })
       .filter(function (e) { return !window.casoraCalendarAllows || window.casoraCalendarAllows(e.title, ctx.settings, true); });
-    if (!ctx.media) ctx.media = { title: 'Golden Hour', artist: 'Casora', where: T('Wohnzimmer'), cover: '', dur: 228, pos: 87 };
+    if (!ctx.media) ctx.media = { id: 'media_player.sample', title: 'Golden Hour', artist: 'Casora', where: T('Wohnzimmer'), cover: '', dur: 228, pos: 87, feat: 16384 | 1024 | 32 | 16 | 4 | 1, vol: 0.4, paused: false };
     if (!ctx.energy) ctx.energy = { solar: 3240, grid: -1180, battery: -640, soc: 72, hasSolar: true, hasBattery: true, house: 1420 };
     if (!ctx.cams || !ctx.cams.length) ctx.cams = ['Eingang', 'Garten', 'Garage', 'Terrasse'].map(function (n, i) { return { id: 'camera.sample_' + i, name: T(n), url: '', stream: false }; });
     // The cover colour switched on: the example's colour, as long as the real cover has given none.
@@ -1412,7 +1565,7 @@
     }
     return ids.indexOf(kind) === -1 ? ids[0] : kind;
   };
-  var LIGHT_KINDS = ['wort', 'linie', 'woche', 'energie', 'ruhe', 'kalender'], NIGHT_KINDS = LIGHT_KINDS.concat(['wetter']);
+  var LIGHT_KINDS = ['wort', 'uhr', 'linie', 'woche', 'energie', 'ruhe', 'kalender'], NIGHT_KINDS = LIGHT_KINDS.concat(['wetter']);
   // Night by the sun (by the clock without sun.sun).
   var isNight = function (ctx) { if (ctx.sun) return S.dayShare(ctx.now, ctx.sun.rise, ctx.sun.set) == null; var h = zoneHM(ctx.now, ctx.hass)[0]; return h < 7 || h >= 20; };
   S.html = function (kind, ctx, pool) {
@@ -1477,11 +1630,13 @@
         });
       }
       var k = S.kindAt(want, now, pool);
+      // Someone is using the Music screensaver's buttons: the alternation stays on the music meanwhile.
+      if (pool && !o.sample && S.held(now) && pool.indexOf('musik') > -1) k = 'musik';
       var ctx = S.context(Object.assign({}, base, { kind: k }));
       if (o.sample) ctx = S.sample(ctx);
       var html = S.html(k, ctx);
       api.kind = k;
-      if (html !== last) { last = html; host.innerHTML = html; }
+      if (html !== last) { last = html; host.innerHTML = html; S.syncHands(host, ctx.now, ctx.hass); }
       // Wander a few pixels so nothing burns in (not in a preview). o.drift: true, or a function asked every time
       // (the Studio switch). A call that sees a new minute (the one that changes the digits) keeps the step it had,
       // also when a throttled timer skipped the step's own moment: the step then follows with the next call.
@@ -1571,7 +1726,7 @@
   S.vars = function (cfg) {
     var out = {}, keys = ['casora_screensaver', 'casora_screensaver_kind', 'casora_screensaver_calendar', 'casora_screensaver_photos', 'casora_screensaver_mix',
       'casora_screensaver_cameras', 'casora_screensaver_calendars', 'casora_screensaver_tint', 'casora_screensaver_wander', 'casora_screensaver_calendar_range', 'weather_entity', 'use_12h',
-      'casora_screensaver_wake', 'casora_screensaver_wake_screen'];
+      'casora_screensaver_wake', 'casora_screensaver_wake_screen', 'casora_screensaver_clock'];
     ((cfg && cfg.views) || []).forEach(function (v) {
       var vars = ((((v.cards || [])[0]) || {}).variables) || {};
       keys.forEach(function (k) { if ((out[k] == null || out[k] === '' || (Array.isArray(out[k]) && !out[k].length)) && vars[k] != null && vars[k] !== '') out[k] = vars[k]; });
@@ -1614,6 +1769,9 @@
     if (!layer) return;
     if (layer._night) undim();
     if (layer._close) layer._close();
+    if (layer._offTap) layer._offTap();
+    // The player held by the buttons is let go: the next screensaver starts from what plays then.
+    S.hold(null);
     if (live) { live.destroy(); live = null; }
     layer.remove();
     layer = null;
@@ -1668,6 +1826,17 @@
     layer.appendChild(box);
     haptic('light');
   };
+  // A button of the Music screensaver: the service for the player on show (S.mediaCall). The player is held, so it stays
+  // on show while paused; the picture follows HA's answer shortly after (the redraw would else wait up to five seconds).
+  var mediaTap = function (act) {
+    var hass = hassOf(), m = S.playing(hass), call = S.mediaCall(m, act);
+    if (!call || !hass || typeof hass.callService !== 'function') return;
+    haptic('light');
+    S.hold(m.id);
+    Promise.resolve(hass.callService('media_player', call.service, call.data)).catch(function () { /* the player says no: the picture stays */ });
+    [400, 1200, 3000].forEach(function (ms) { setTimeout(function () { if (live && live.update) live.update(); }, ms); });
+  };
+  S._mediaTap = mediaTap;
   // night: the calm night clock instead of the screensaver (a wake at night, S.wakeNow).
   var show = function (cfg, night) {
     // A screensaver still fading out after a wake makes room for the new one at once.
@@ -1685,8 +1854,8 @@
     var stage = document.createElement('div');
     stage.style.cssText = 'position:absolute;inset:0;';
     layer.appendChild(stage);
-    // A touch only wakes the dashboard: it must not reach a tile underneath. A camera and its live picture are the
-    // exception: they keep the screensaver. The layer fades at once but stays until the tap is over: removed on
+    // A touch only wakes the dashboard: it must not reach a tile underneath. A camera and its live picture, and the
+    // Music screensaver's buttons (casoraTap below), are the exception: they keep the screensaver. The layer fades at once but stays until the tap is over: removed on
     // pointerdown, the rest of the tap (pointerup, click) landed on the tile or badge underneath (Alltag round
     // 14.11.2026: waking expanded a badge, r731).
     var ending = null;
@@ -1700,6 +1869,8 @@
         if (ev.type !== 'click') return;
         var what = act.getAttribute('data-sv-act');
         if (what === 'cam') openCam(act.getAttribute('data-cam'));
+        // Only reached without casoraTap (it takes the button's tap first and stops it).
+        else if (what === 'media' && !offTap) mediaTap(act.getAttribute('data-act'));
         return;
       }
       ev.preventDefault(); ev.stopPropagation();
@@ -1709,6 +1880,10 @@
       endSoon(/down|start/.test(ev.type) ? 1500 : 300);
     };
     ['pointerdown', 'touchstart', 'pointerup', 'touchend', 'mousedown', 'mouseup', 'click', 'contextmenu'].forEach(function (t) { layer.addEventListener(t, wake, { passive: false }); });
+    // The Music screensaver's buttons: one tap per finger, click or Enter/Space (casora-core.js casoraTap, #307); its
+    // listeners sit in the capture phase on the layer, so the tap never reaches wake above.
+    var offTap = typeof window.casoraTap === 'function' ? window.casoraTap(layer, '[data-sv-act="media"]', function (hit) { mediaTap(hit.getAttribute('data-act')); }) : null;
+    layer._offTap = offTap;
     layer.setAttribute('data-casora-window', ''); document.body.appendChild(layer);
     if (night) {
       layer._night = true;

@@ -12,7 +12,7 @@
 import { ws } from '../ws.mjs';
 import { open, usePage, studio, studioDashboard, dashboard, check, need, finish, atFinish, shot, BASE } from './lib.mjs';
 
-const KINDS = ['himmel', 'land', 'fotos', 'wort', 'wetter', 'linie', 'woche', 'musik', 'energie', 'ruhe', 'kameras', 'kalender'];
+const KINDS = ['himmel', 'land', 'fotos', 'wort', 'uhr', 'wetter', 'linie', 'woche', 'musik', 'energie', 'ruhe', 'kameras', 'kalender'];
 const dash = await studioDashboard();
 await need('Dashboard fürs Studio', dash);
 const c = await ws();
@@ -27,7 +27,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
 // The dashboard first: its scripts draw the preview.
 await dashboard(page, dash);
-await check('Modul auf dem Dashboard geladen', await page.evaluate(() => !!(window._casoraSaver && window._casoraSaver.KINDS.length === 12)));
+await check('Modul auf dem Dashboard geladen', await page.evaluate(() => !!(window._casoraSaver && window._casoraSaver.KINDS.length === 13)));
 await studio(page, dash);
 const P = (src, a) => page.evaluate(([src, a]) => new Function('p', 'arg', 'return (async () => {' + src + '})()')(window.__panel(), a), [src, a]);
 const wait = (ms) => page.waitForTimeout(ms);
