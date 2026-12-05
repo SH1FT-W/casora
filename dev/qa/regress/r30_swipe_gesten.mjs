@@ -322,6 +322,11 @@ async function session({ label, url, safari, device, overlay }) {
     await page.evaluate(() => window.__swRoom(1)); await page.waitForTimeout(200);
     await fall('Maus ziehen links am Stapelende → Reihe', (s) => mouseDrag(L(s), M(s), -s.w * 0.7, 4), (a, b) =>
       a.idx === a.n - 1 && b.idx === a.idx && b.row - a.row > 40 && !b.pop ? true : 'Reihe hat nicht übernommen');
+    // The row glides on after that drag; in WebKit (05.12.2026, gate) it glided to its end and took the stack out of
+    // view (x -295, width 290), so every later wheel and click missed it. Bring the stack back before them.
+    await stable(page, () => window.__swState().row, null, { max: 5000, quiet: 300, step: 100 });
+    await page.evaluate(() => window.__swCenter()); await page.waitForTimeout(400);
+    await page.evaluate(() => window.__swRoom(-1)); await page.waitForTimeout(200);
     await fall('Trackpad seitwärts zurück → vorige Karte', (s) => wheel(s.x + s.w / 2, M(s), -120, 0), (a, b) =>
       b.idx === a.idx - 1 && same(a.row, b.row) ? true : 'kein Zurückblättern per Rad');
     await page.waitForTimeout(300);
