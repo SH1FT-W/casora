@@ -516,6 +516,24 @@ Home Connect aus HACS (Wäsche/Spüler: `00-finder.js` `casoraLaundryFind.SOURCE
   `remove_completed_items`. Bring!-Listen haben `platform` `bring`, die Bring-Beschreibung steht in `description`. Code:
   `36-shopping.js`, `casora-panel.js` `TILE_MAIN_FIND.casora_shopping`, `casora-panel-b-ux.js`; Tests
   `dev/unit/shopping_list.mjs`, `dev/unit/community_first_use.mjs`, Testhaus `dev/casora_mock/shopping.py`.
+- `androidtv_remote` (Kern, Stand Quellcode 05.12.2026, Community-Karte „TV-Fernbedienung“, #269): je Fernseher eine
+  `remote`-Entität mit Zustand `on`/`off`, `supported_features` `ACTIVITY` (4), `activity_list` (die App-Namen aus den
+  Optionen der Integration) und `current_activity` (der App-Name aus den Optionen, sonst der laufende Paketname,
+  `remote.py` `_update_current_app`). Casora erkennt sie nur über `platform` `androidtv_remote` und Domain `remote`.
+  Schreiben nur über `remote.turn_on` (mit `activity` = App-Name startet die App, ein Paketname geht auch),
+  `remote.turn_off` und `remote.send_command` (`command` = Tastencode ohne `KEYCODE_`: `DPAD_UP`/`DOWN`/`LEFT`/`RIGHT`/
+  `CENTER`, `BACK`, `HOME`, `MEDIA_PLAY_PAUSE`, `VOLUME_UP`/`DOWN`/`MUTE`). Das Gerät hat `manufacturer`/`model` vom
+  Fernseher (für Firemotes `device_family`) und die MAC als `connections`; die Integration Android Debug Bridge
+  (`androidtv`, `media_player`) meldet dieselbe MAC, sobald sie sie kennt, und landet dann auf demselben Gerät – sonst
+  wählt man ihren Player im Studio („Firemote: media player“). Karte Firemote (HACS, PRProd/HA-Firemote 4.1.9, Element
+  `firemote-card`, Stand 05.12.2026): `entity` = der ADB-`media_player` (Pflicht, sonst wirft `setConfig`),
+  `device_family` (`chromecast`, `nvidia-shield`, `onn`, `xiaomi`, `homatics`, `amazon-fire` …), `device_type` (Modell der
+  Familie aus Firemotes `supported-devices.js`, z. B. `chromecast-4k`, `shield-tv-pro-2019`), `compatibility_mode`
+  `default`, `android_tv_remote_entity` (bei `amazon-fire` übergangen), `scale` (Prozent). Ohne ADB-Player zeigt Casora
+  seine eigene Fernbedienung. Code: `00-finder.js` `casoraTvRemoteFind` (Quelltabelle `SOURCE`), `53-tv-remote.js`,
+  `casora-panel.js` `TILE_MAIN_FIND.casora_tv_remote`, `casora-panel-b-ux.js`; Tests `dev/unit/tv_remote.mjs`,
+  `dev/unit/community_first_use.mjs`, `dev/qa/regress/r9650_tv_remote.mjs`, Testhaus `dev/casora_mock/tv_remote.py`
+  (Fernbedienung unter `platform` `androidtv_remote`, ADB-Player unter `androidtv`, Dienste nachgebaut).
 
 Bekannt wacklig (Stand 2026.10.1, nicht im Test, weil es Rückfälle bzw. HACS-Schlüssel sind):
 

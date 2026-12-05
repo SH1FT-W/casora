@@ -482,6 +482,28 @@ class ForeignKeys(unittest.TestCase):
         with open(os.path.join(COMPONENTS, "tractive", "entity.py"), encoding="utf-8") as f:
             self.assertIn("via_device", f.read())
 
+    def test_androidtv_remote(self):
+        """Android TV Remote (HA core, community card "TV remote", #269): the remote entity supports ACTIVITY, lists the
+        app names of the options in activity_list, reports the app's name (else the package) as current_activity and
+        launches an app on turn_on with activity; its device carries the TV's MAC as a connection, as the Android Debug
+        Bridge device does (both land on one device, the ADB player Firemote drives is found there). Casora:
+        00-finder.js casoraTvRemoteFind, 53-tv-remote.js (tile text, apps list, Firemote config).
+        Red: the remote changed its attributes or the app launch (tile and app list wrong), or a device lost its MAC
+        (the ADB player is no longer found: the popup shows the own remote, the Studio field still works)."""
+        base = os.path.join(COMPONENTS, "androidtv_remote")
+        with open(os.path.join(base, "remote.py"), encoding="utf-8") as f:
+            src = f.read()
+        self.assertIn("_attr_supported_features = RemoteEntityFeature.ACTIVITY", src)
+        self.assertIn("self._attr_activity_list", src)
+        self.assertIn("self._attr_current_activity", src)
+        # ATTR_ACTIVITY up to 2026.11, RemoteServiceArgument.ACTIVITY later
+        self.assertRegex(src, r"kwargs\.get\((ATTR_ACTIVITY|RemoteServiceArgument\.ACTIVITY)")
+        self.assertIn("_send_launch_app_command(activity)", src)
+        with open(os.path.join(base, "entity.py"), encoding="utf-8") as f:
+            self.assertIn("connections={(CONNECTION_NETWORK_MAC", f.read())
+        with open(os.path.join(COMPONENTS, "androidtv", "entity.py"), encoding="utf-8") as f:
+            self.assertIn("connections = {(CONNECTION_NETWORK_MAC, mac)}", f.read())
+
     def test_status_leds_are_config(self):
         """The status LEDs of cameras and access points are lights with the config category: Reolink status_led,
         UniFi led_control.

@@ -3258,7 +3258,25 @@
     "1 photo": "1 foto",
     "Choose calendars": "Elegir calendarios",
     "Choose photos": "Elegir fotos",
-    "All photos": "Todas las fotos"
+    "All photos": "Todas las fotos",
+    "TV remote": "Mando de TV",
+    "Remote": "Mando",
+    "Your TV's remote": "El mando de tu televisor",
+    "Name, on or off and the running app on the tile. The popup shows the Firemote card for your TV when Firemote is installed from HACS: the full remote that looks like the real one. Without Firemote it shows Casora's own remote: arrows and OK, back, home, play/pause and volume, the apps to start and a hint what the full remote needs. For Android and Google TVs with the Android TV Remote integration.": "Nombre, encendido o apagado y la app en uso en el mosaico. La ventana muestra la tarjeta Firemote de tu televisor si Firemote está instalado desde HACS: el mando completo, igual que el real. Sin Firemote muestra el mando propio de Casora: flechas y OK, atrás, inicio, reproducir/pausa y volumen, las apps para abrir y una indicación de lo que necesita el mando completo. Para televisores Android y Google TV con la integración Android TV Remote.",
+    "For every TV of Android TV Remote": "Para cada televisor de Android TV Remote",
+    "Android TV Remote integration not installed yet": "La integración Android TV Remote aún no está instalada",
+    "Firemote: media player": "Firemote: reproductor",
+    "Firemote controls the TV through the Android Debug Bridge integration's media player. Empty: the one on the same device.": "Firemote controla el televisor con el reproductor de la integración Android Debug Bridge. Vacío: el del mismo dispositivo.",
+    "Firemote: device family": "Firemote: familia de dispositivo",
+    "Which remote Firemote draws. Automatic: from the device's maker.": "Qué mando dibuja Firemote. Automático: según el fabricante del dispositivo.",
+    "Firemote: device model": "Firemote: modelo de dispositivo",
+    "The model as Firemote names it, e.g. shield-tv-2019 or chromecast-hd. Empty: a usual model of the family.": "El modelo como lo llama Firemote, p. ej. shield-tv-2019 o chromecast-hd. Vacío: un modelo habitual de la familia.",
+    "NVIDIA Shield": "NVIDIA Shield",
+    "onn.": "onn.",
+    "Xiaomi": "Xiaomi",
+    "Homatics": "Homatics",
+    "Amazon Fire": "Amazon Fire",
+    "Google TV": "Google TV"
   },
   "patterns": [
     [

@@ -3023,7 +3023,22 @@
     "Noch keine Geräte": "No devices yet",
     "Für alle ausblenden": "Hide for everyone",
     "Akkus": "Batteries",
-    "Solaranlagen": "Solar systems"
+    "Solaranlagen": "Solar systems",
+    "Fernbedienung": "Remote",
+    "Fernbedienung fehlt": "Remote missing",
+    "Firemote": "Firemote",
+    "Firemote braucht ADB": "Firemote needs ADB",
+    "Für die volle Fernbedienung die Integration Android Debug Bridge für dieses Gerät einrichten.": "For the full remote, set up the Android Debug Bridge integration for this device.",
+    "Volle Fernbedienung mit Firemote": "Full remote with Firemote",
+    "Die Karte Firemote aus HACS installieren, dann steht sie hier.": "Install the Firemote card from HACS and it shows here.",
+    "Nach oben": "Up",
+    "Nach unten": "Down",
+    "Nach links": "Left",
+    "Nach rechts": "Right",
+    "Startseite": "Home",
+    "Wiedergabe/Pause": "Play/Pause",
+    "Stummschalten": "Mute",
+    "Apps": "Apps"
   },
   "patterns": [
     [

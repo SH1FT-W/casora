@@ -3258,7 +3258,25 @@
     "1 photo": "1 foto",
     "Choose calendars": "Agenda’s kiezen",
     "Choose photos": "Foto’s kiezen",
-    "All photos": "Alle foto’s"
+    "All photos": "Alle foto’s",
+    "TV remote": "Tv-afstandsbediening",
+    "Remote": "Afstandsbediening",
+    "Your TV's remote": "De afstandsbediening van je tv",
+    "Name, on or off and the running app on the tile. The popup shows the Firemote card for your TV when Firemote is installed from HACS: the full remote that looks like the real one. Without Firemote it shows Casora's own remote: arrows and OK, back, home, play/pause and volume, the apps to start and a hint what the full remote needs. For Android and Google TVs with the Android TV Remote integration.": "Naam, aan of uit en de app die draait op de tegel. Het venster toont de Firemote-kaart van je tv als Firemote via HACS is geïnstalleerd: de volledige afstandsbediening die eruitziet als de echte. Zonder Firemote toont hij Casora's eigen afstandsbediening: pijlen en OK, terug, startscherm, afspelen/pauze en volume, de apps om te starten en een hint wat de volledige afstandsbediening nodig heeft. Voor Android- en Google-tv's met de integratie Android TV Remote.",
+    "For every TV of Android TV Remote": "Voor elke tv van Android TV Remote",
+    "Android TV Remote integration not installed yet": "Integratie Android TV Remote nog niet geïnstalleerd",
+    "Firemote: media player": "Firemote: mediaspeler",
+    "Firemote controls the TV through the Android Debug Bridge integration's media player. Empty: the one on the same device.": "Firemote bedient de tv via de mediaspeler van de integratie Android Debug Bridge. Leeg: die van hetzelfde apparaat.",
+    "Firemote: device family": "Firemote: apparaatfamilie",
+    "Which remote Firemote draws. Automatic: from the device's maker.": "Welke afstandsbediening Firemote tekent. Automatisch: volgens de fabrikant van het apparaat.",
+    "Firemote: device model": "Firemote: apparaatmodel",
+    "The model as Firemote names it, e.g. shield-tv-2019 or chromecast-hd. Empty: a usual model of the family.": "Het model zoals Firemote het noemt, bijv. shield-tv-2019 of chromecast-hd. Leeg: een gangbaar model van de familie.",
+    "NVIDIA Shield": "NVIDIA Shield",
+    "onn.": "onn.",
+    "Xiaomi": "Xiaomi",
+    "Homatics": "Homatics",
+    "Amazon Fire": "Amazon Fire",
+    "Google TV": "Google TV"
   },
   "patterns": [
     [

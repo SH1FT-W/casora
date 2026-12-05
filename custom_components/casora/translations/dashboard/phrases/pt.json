@@ -3041,7 +3041,22 @@
     "Noch keine Geräte": "Ainda sem dispositivos",
     "Für alle ausblenden": "Ocultar para todos",
     "Akkus": "Baterias",
-    "Solaranlagen": "Sistemas solares"
+    "Solaranlagen": "Sistemas solares",
+    "Fernbedienung": "Comando",
+    "Fernbedienung fehlt": "Comando em falta",
+    "Firemote": "Firemote",
+    "Firemote braucht ADB": "O Firemote precisa de ADB",
+    "Für die volle Fernbedienung die Integration Android Debug Bridge für dieses Gerät einrichten.": "Para o comando completo, configure a integração Android Debug Bridge para este dispositivo.",
+    "Volle Fernbedienung mit Firemote": "Comando completo com o Firemote",
+    "Die Karte Firemote aus HACS installieren, dann steht sie hier.": "Instale o cartão Firemote a partir do HACS e ele aparece aqui.",
+    "Nach oben": "Para cima",
+    "Nach unten": "Para baixo",
+    "Nach links": "Esquerda",
+    "Nach rechts": "Direita",
+    "Startseite": "Início",
+    "Wiedergabe/Pause": "Reproduzir/Pausa",
+    "Stummschalten": "Silenciar",
+    "Apps": "Aplicações"
   },
   "patterns": [
     [

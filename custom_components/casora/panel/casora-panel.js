@@ -810,6 +810,7 @@ const FILTER_CATEGORIES = {
   casora_humidifier: "climate",
   casora_light: "lights",
   casora_media: "media",
+  casora_tv_remote: "media",
   casora_game: "media",
   casora_energy: "energy",
   casora_lock: "security",
@@ -5856,6 +5857,9 @@ const TILE_MAIN_FIND = {
   // Smart Heating Control (community card #240): the Decision sensor of every room (casoraShcFind – platform
   // advanced_climate, translation_key decision); its other sensors are no room of their own.
   casora_smart_heating: { domain: "sensor", anchors: (h) => (window.casoraShcFind ? window.casoraShcFind.rooms(h) : []) },
+  // TV remote (community card #269): every remote of the Android TV Remote integration (casoraTvRemoteFind, platform
+  // androidtv_remote).
+  casora_tv_remote: { domain: "remote", anchors: (h) => (window.casoraTvRemoteFind ? window.casoraTvRemoteFind.remotes(h) : []) },
   casora_fridge: { anchors: (h) => (window.casoraFridgeFind ? window.casoraFridgeFind.all(h).map((f) => f.anchor) : []) },
   // Oven: the anchor of every oven the shared finder knows (casoraOvenFind.all in 00-finder.js – Home Connect in HA core and
   // Home Connect Local, by the cavity temperature or an oven programme); operation_state alone is also a dishwasher's.

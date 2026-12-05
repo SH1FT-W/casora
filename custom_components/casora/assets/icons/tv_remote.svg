@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.2 -0.2 24.4 24.4" fill="none" stroke="#000" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Casora: TV remote (community card #269), SF-symbol style like map.svg -->
+  <rect x="7" y="2" width="10" height="20" rx="3.5"/>
+  <circle cx="12" cy="8.3" r="2.6"/>
+  <path d="M10 14h.01M14 14h.01M10 17.5h.01M14 17.5h.01" stroke-width="2.4"/>
+</svg>

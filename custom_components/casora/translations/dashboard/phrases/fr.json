@@ -3041,7 +3041,22 @@
     "Noch keine Geräte": "Pas encore d'appareils",
     "Für alle ausblenden": "Masquer pour tout le monde",
     "Akkus": "Batteries",
-    "Solaranlagen": "Installations solaires"
+    "Solaranlagen": "Installations solaires",
+    "Fernbedienung": "Télécommande",
+    "Fernbedienung fehlt": "Télécommande absente",
+    "Firemote": "Firemote",
+    "Firemote braucht ADB": "Firemote a besoin d'ADB",
+    "Für die volle Fernbedienung die Integration Android Debug Bridge für dieses Gerät einrichten.": "Pour la télécommande complète, configurez l'intégration Android Debug Bridge pour cet appareil.",
+    "Volle Fernbedienung mit Firemote": "Télécommande complète avec Firemote",
+    "Die Karte Firemote aus HACS installieren, dann steht sie hier.": "Installe la carte Firemote depuis HACS et elle s'affichera ici.",
+    "Nach oben": "Haut",
+    "Nach unten": "Bas",
+    "Nach links": "Gauche",
+    "Nach rechts": "Droite",
+    "Startseite": "Accueil",
+    "Wiedergabe/Pause": "Lecture/Pause",
+    "Stummschalten": "Couper le son",
+    "Apps": "Applications"
   },
   "patterns": [
     [

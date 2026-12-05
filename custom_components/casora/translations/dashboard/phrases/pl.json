@@ -3041,7 +3041,22 @@
     "Noch keine Geräte": "Jeszcze brak urządzeń",
     "Für alle ausblenden": "Ukryj dla wszystkich",
     "Akkus": "Akumulatory",
-    "Solaranlagen": "Instalacje solarne"
+    "Solaranlagen": "Instalacje solarne",
+    "Fernbedienung": "Pilot",
+    "Fernbedienung fehlt": "Brak pilota",
+    "Firemote": "Firemote",
+    "Firemote braucht ADB": "Firemote wymaga ADB",
+    "Für die volle Fernbedienung die Integration Android Debug Bridge für dieses Gerät einrichten.": "Aby mieć pełny pilot, skonfiguruj integrację Android Debug Bridge dla tego urządzenia.",
+    "Volle Fernbedienung mit Firemote": "Pełny pilot z Firemote",
+    "Die Karte Firemote aus HACS installieren, dann steht sie hier.": "Zainstaluj kartę Firemote z HACS, a pojawi się tutaj.",
+    "Nach oben": "W górę",
+    "Nach unten": "W dół",
+    "Nach links": "W lewo",
+    "Nach rechts": "W prawo",
+    "Startseite": "Ekran główny",
+    "Wiedergabe/Pause": "Odtwórz/Pauza",
+    "Stummschalten": "Wycisz",
+    "Apps": "Aplikacje"
   },
   "patterns": [
     [

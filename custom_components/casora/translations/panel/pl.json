@@ -3258,7 +3258,25 @@
     "1 photo": "1 zdjęcie",
     "Choose calendars": "Wybierz kalendarze",
     "Choose photos": "Wybierz zdjęcia",
-    "All photos": "Wszystkie zdjęcia"
+    "All photos": "Wszystkie zdjęcia",
+    "TV remote": "Pilot TV",
+    "Remote": "Pilot",
+    "Your TV's remote": "Pilot twojego telewizora",
+    "Name, on or off and the running app on the tile. The popup shows the Firemote card for your TV when Firemote is installed from HACS: the full remote that looks like the real one. Without Firemote it shows Casora's own remote: arrows and OK, back, home, play/pause and volume, the apps to start and a hint what the full remote needs. For Android and Google TVs with the Android TV Remote integration.": "Nazwa, włączony lub wyłączony i uruchomiona aplikacja na kafelku. Okno pokazuje kartę Firemote twojego telewizora, gdy Firemote jest zainstalowany z HACS: pełny pilot, wyglądający jak prawdziwy. Bez Firemote pokazuje własny pilot Casory: strzałki i OK, wstecz, ekran główny, odtwórz/pauza i głośność, aplikacje do uruchomienia oraz wskazówkę, czego potrzebuje pełny pilot. Dla telewizorów Android i Google TV z integracją Android TV Remote.",
+    "For every TV of Android TV Remote": "Dla każdego telewizora z Android TV Remote",
+    "Android TV Remote integration not installed yet": "Integracja Android TV Remote nie jest jeszcze zainstalowana",
+    "Firemote: media player": "Firemote: odtwarzacz",
+    "Firemote controls the TV through the Android Debug Bridge integration's media player. Empty: the one on the same device.": "Firemote steruje telewizorem przez odtwarzacz integracji Android Debug Bridge. Puste: ten z tego samego urządzenia.",
+    "Firemote: device family": "Firemote: rodzina urządzeń",
+    "Which remote Firemote draws. Automatic: from the device's maker.": "Który pilot rysuje Firemote. Automatycznie: według producenta urządzenia.",
+    "Firemote: device model": "Firemote: model urządzenia",
+    "The model as Firemote names it, e.g. shield-tv-2019 or chromecast-hd. Empty: a usual model of the family.": "Model tak, jak nazywa go Firemote, np. shield-tv-2019 lub chromecast-hd. Puste: typowy model z rodziny.",
+    "NVIDIA Shield": "NVIDIA Shield",
+    "onn.": "onn.",
+    "Xiaomi": "Xiaomi",
+    "Homatics": "Homatics",
+    "Amazon Fire": "Amazon Fire",
+    "Google TV": "Google TV"
   },
   "patterns": [
     [
