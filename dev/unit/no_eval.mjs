@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as CHK from '../../tools/noeval-check.mjs';
+import { loadDashboardScripts } from './lib/dashboard_scripts.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const read = (p) => fs.readFileSync(new URL(p, ROOT), 'utf8');
@@ -127,10 +128,10 @@ const quiet = (f) => {
   try { return f(); } finally { k.forEach((x, i) => { console[x] = saved[i]; }); }
 };
 {
-  const files = ['custom_components/casora/scripts/casora-core.js', 'custom_components/casora/scripts/casora-chart.js'];
-  for (const f of fs.readdirSync(new URL('custom_components/casora/scripts/local/', ROOT)).sort()) files.push('custom_components/casora/scripts/local/' + f);
-  const failed = [];
-  quiet(() => { for (const f of files) { try { new Function(read(f))(); } catch (e) { failed.push(f + ': ' + e.message); } } });
+  const k = ['info', 'warn', 'log', 'error', 'debug'], saved = k.map((x) => console[x]);
+  k.forEach((x) => { console[x] = noop; });
+  let failed;
+  try { failed = await loadDashboardScripts(read, ROOT); } finally { k.forEach((x, i) => { console[x] = saved[i]; }); }
   assert.deepEqual(failed, [], 'dashboard scripts load');
 }
 

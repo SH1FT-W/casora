@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 let clock = Date.parse('2026-11-22T10:00:00');
@@ -16,6 +17,7 @@ class FakeDate extends Date {
 const timers = [];
 const doc = { getElementById: () => ({}), querySelector: () => null, head: { appendChild() {} }, createElement: () => ({ style: {} }) };
 const win = { matchMedia: () => ({ matches: false }) };
+loadSaverClock(win);
 const box = { window: win, document: doc, console, Intl, Date: FakeDate, Math, parseFloat, isFinite, isNaN, parseInt, String, Number, JSON, Object, Array,
   setInterval: (fn) => { timers.push(fn); return timers.length; }, clearInterval() {}, location: { search: '?casora_saver=0', pathname: '/' } };
 vm.createContext(box);

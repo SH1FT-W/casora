@@ -6,9 +6,11 @@
 //   node dev/unit/screensaver_cameras.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../custom_components/casora/' + p, import.meta.url), 'utf8');
 globalThis.window = globalThis;
+loadSaverClock(window);
 globalThis.document = { querySelector: () => null, createElement: () => ({ style: {} }), addEventListener() {}, head: { appendChild() {} } };
 globalThis.matchMedia = () => ({ matches: false });
 globalThis.location = { search: '', pathname: '/' };

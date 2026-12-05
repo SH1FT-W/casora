@@ -11,6 +11,7 @@ const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf
 const win = { matchMedia: () => ({ matches: false }) };
 const box = { window: win, console, Intl, Date, Math, parseFloat, isFinite, isNaN, parseInt, String, Number, JSON, setInterval: () => 0, clearInterval() {}, location: { search: '', pathname: '/' } };
 vm.createContext(box);
+vm.runInContext(read('custom_components/casora/scripts/casora-time.js'), box);   // the Studio loads it before the screensaver
 vm.runInContext(read('custom_components/casora/scripts/local/06a-kalender-filter.js'), box);
 vm.runInContext(read('custom_components/casora/scripts/local/46-screensaver.js'), box);
 const S = win._casoraSaver;

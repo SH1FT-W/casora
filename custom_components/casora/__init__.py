@@ -47,6 +47,7 @@ from .room_icons import CasoraRoomIconsView
 from .templates import CasoraTemplatesView
 from .const import (
     ASSETS_DIR,
+    CORE_PARTS,
     DOMAIN,
     PANEL_ICON,
     PANEL_TITLE,
@@ -114,6 +115,12 @@ async def _sync_script_resources(hass: HomeAssistant, scripts_dir: str, keep_hem
             path = os.path.join(scripts_dir, n)
             if os.path.isfile(path):
                 found[n] = int(os.path.getmtime(path))
+        # casora-core.js imports its parts (CORE_PARTS) with its own ?v=: count them in.
+        if "casora-core.js" in found:
+            for n in CORE_PARTS:
+                path = os.path.join(scripts_dir, n)
+                if os.path.isfile(path):
+                    found["casora-core.js"] = max(found["casora-core.js"], int(os.path.getmtime(path)))
         # casora-i18n.js fetches its language files (scripts/i18n/*.json) with its own ?v=: count them in.
         i18n_dir = os.path.join(scripts_dir, I18N_DIR)
         if I18N_SCRIPT in found and os.path.isdir(i18n_dir):
