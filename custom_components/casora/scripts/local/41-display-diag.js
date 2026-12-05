@@ -120,6 +120,9 @@
       heroFit: L.heroFit && typeof L.heroFit === 'object'
         ? { shift: num(L.heroFit.shift), size: num(L.heroFit.size, 1), size0: num(L.heroFit.size0, 1), need: num(L.heroFit.need) } : null,
       heroTop: num(L.heroTop),
+      // Phone: where the head capsule (bell, Assist, ⋯) sits, and the head's reserve above the title (#309).
+      headPill: ['bar', 'top', 'hidden'].indexOf(L.headPill) >= 0 ? L.headPill : null,
+      headReserve: num(L.headReserve),
       titlePx: num(L.titlePx, 1),
       viewport: { w: num(w.innerWidth), h: num(w.innerHeight) },
       visual: vv ? { w: num(vv.width), h: num(vv.height), scale: num(vv.scale, 2) } : null,
@@ -147,6 +150,7 @@
           .map(function (x) { return { k: x.k, h: num(x.h) }; }),
         tiles: num(h.tiles), tileCount: num(h.tileCount),
         gap: num(h.gap), overlap: num(h.overlap), overlapWhat: cleanWord(h.overlapWhat) !== '?' ? h.overlapWhat : null,
+        headOverlap: num(h.headOverlap), headOverlapWhat: cleanWord(h.headOverlapWhat) !== '?' ? h.headOverlapWhat : null,
       },
     };
   };
@@ -164,6 +168,7 @@
     add('hero_fit', d.heroFit ? 'shift ' + px(d.heroFit.shift) + (d.heroFit.size ? ' · title ' + px(d.heroFit.size0) + ' → ' + px(d.heroFit.size) : '')
       + ' · short by ' + px(d.heroFit.need) : 'none');
     add('hero_top', px(d.heroTop));
+    if (d.headPill) add('head_pill', d.headPill + ' · reserve ' + px(d.headReserve));
     add('viewport', d.viewport.w + 'x' + d.viewport.h);
     add('visual_viewport', d.visual ? d.visual.w + 'x' + d.visual.h + ' · scale ' + d.visual.scale : '-');
     add('screen', d.screen.w + 'x' + d.screen.h + ' · available ' + d.screen.avW + 'x' + d.screen.avH);
@@ -190,7 +195,10 @@
     add('height_sub_badges', H.sub.length ? H.sub.map(function (s) { return s.k + ' ' + px(s.h); }).join(' · ') : 'closed');
     add('height_tiles', px(H.tiles) + (H.tileCount !== null ? ' (' + H.tileCount + ' in the first row)' : ''));
     add('gap_badges_tiles', px(H.gap));
-    add('overlap', H.overlap ? H.overlapWhat + ' ' + px(H.overlap) : 'none');
+    var ov = [];
+    if (H.overlap) ov.push(H.overlapWhat + ' ' + px(H.overlap));
+    if (H.headOverlap) ov.push(H.headOverlapWhat + ' ' + px(H.headOverlap));
+    add('overlap', ov.length ? ov.join(' · ') : 'none');
     return out.join('\n');
   };
 
@@ -355,6 +363,24 @@
       var wsr = wx && wx.shadowRoot;
       title = wsr && box(wsr.querySelector('#name')) ? wsr.querySelector('#name') : null;
       if (wx) headBoxes.push(box(wx));
+      // #309: the head capsule (filter-overlay's holder) moves into the nav bar in the Casora designs; where it stays
+      // at the top, the head must keep room for it. Report where it is and whether it covers the title or the weather.
+      var ph = W._casoraChromeHost ? W._casoraChromeHost() : null;
+      if (ph && ph.isConnected) {
+        var inBar = !!(ph.parentNode && ph.parentNode.classList && ph.parentNode.classList.contains('hmn-dock'));
+        var phr = box(ph);
+        L.headPill = inBar ? 'bar' : phr && getComputedStyle(ph).visibility !== 'hidden' && getComputedStyle(ph).opacity !== '0' ? 'top' : 'hidden';
+        L.headReserve = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--casora-mhead-reserve'));
+        if (L.headPill === 'top' && wsr) {
+          [['#weather', 'head_pill_over_weather'], ['#name', 'head_pill_over_title']].forEach(function (q) {
+            var r = box(wsr.querySelector(q[0]));
+            if (!r) return;
+            var ox = Math.min(phr.right, r.right) - Math.max(phr.left, r.left);
+            var oy = Math.min(phr.bottom, r.bottom) - Math.max(phr.top, r.top);
+            if (ox > 1 && oy > 1 && oy > (H.headOverlap || 0)) { H.headOverlap = Math.round(oy); H.headOverlapWhat = q[1]; }
+          });
+        }
+      }
       var groups = {};
       pierce('button-card').forEach(function (b) {
         var t = tplOf(b);
