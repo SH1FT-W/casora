@@ -9110,7 +9110,7 @@ window.casoraMenuGlass = {
       this._moreCheck = moreCheck;
       this.content.addEventListener('scroll', moreCheck, { passive: true });
       // Only a real scroll of the content stamps the dial's scroll window (moreCheck also runs on open and resize).
-      this.content.addEventListener('scroll', () => { window._casoraDialScrollTs = Date.now(); }, { passive: true });
+      this.content.addEventListener('scroll', () => { window._casoraContentScrollTs = Date.now(); }, { passive: true });
       if (typeof ResizeObserver === 'function') {
         this._moreRO = new ResizeObserver(moreCheck);
         this._moreRO.observe(this.content);
@@ -12916,7 +12916,7 @@ window.casoraMenuGlass = {
       n[f]('touchend', tdialEnd);
       n[f]('touchcancel', tdialEnd);
     };
-    // The popup's content scroll (finger and momentum alike) sets window._casoraDialScrollTs, read at touchstart.
+    // The popup's content scroll (finger and momentum alike) sets window._casoraContentScrollTs, read at touchstart.
     document.addEventListener('touchstart', function (ev) {
       // The same touch dispatched again from further out (button-card stops a touchstart on a card with actions
       // and sends its own – the cover's stage): not a new touch, keep the dial's (iPad: the cover never turned).
@@ -12937,7 +12937,8 @@ window.casoraMenuGlass = {
       ev._casoraDialRing = true;
       var tg = (ev.composedPath && ev.composedPath()[0]) || ev.target;
       tdial = { el: el, root: el.getRootNode(), tgt: tg, id: t.identifier, x0: t.clientX, y0: t.clientY, g0: g,
-        a: g.a, turned: 0, maxd: 0, scrolled: Date.now() - (window._casoraDialScrollTs || 0) < 400, from: from, pct: from == null ? 0 : from, knob: nearKnob, own: nearKnob || dialFree(el), turning: false, decided: false };
+        a: g.a, turned: 0, from: from, pct: from == null ? 0 : from, knob: nearKnob, own: nearKnob || dialFree(el), turning: false, decided: false,
+        maxd: 0, scrolled: Date.now() - (window._casoraContentScrollTs || 0) < 400 };
       tdialTarget(true);
       tdial.hold = setTimeout(function () { if (tdial && !tdial.decided) { tdial.decided = true; tdialGrab(); } }, DIAL_HOLD);
     }, { capture: true, passive: true });
@@ -13021,7 +13022,8 @@ window.casoraMenuGlass = {
       var cancel = ev && ev.type === 'touchcancel';
       if (!d.turning && cancel) return;
       // The lift point counts too: Chromium holds back moves inside its own slop.
-      var lt = ev && ev.changedTouches && Array.prototype.find.call(ev.changedTouches, function (c) { return c.identifier === d.id; });
+      var lt = ev && ev.changedTouches
+        && Array.prototype.find.call(ev.changedTouches, function (c) { return c.identifier === d.id; });
       if (lt) d.maxd = Math.max(d.maxd, Math.hypot(lt.clientX - d.x0, lt.clientY - d.y0));
       sliderRelink(d);
       var tap = cancel ? null : dialTap(d.el, d.el.getBoundingClientRect(), d.x0, d.y0, d.knob, d.maxd, d.scrolled);
