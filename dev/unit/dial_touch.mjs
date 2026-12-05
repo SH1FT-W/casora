@@ -33,8 +33,18 @@ assert.ok(/_bindSheetDrag\(surface, grab, content\) \{[\s\S]{0,400}if \(e\._caso
 // pointer events back, or the ring never gets the finger and the phone sheet drags instead (single cover).
 assert.ok(/var STAGE_CSS = 'ha-card\.disabled\{pointer-events:auto!important;\}'/.test(core), 'stage re-enables a disabled popup card');
 assert.ok(/_overWidget\(ev\) \{[\s\S]*?contains\('hui-dl'\)/.test(core), 'dial is content for the background tap');
-// A tap without turning commits nothing; turning is relative to the start (no jump to the finger).
+// Turning is relative to the start (no jump to the finger).
 const gest = cut("    var DIAL_HOLD = 260", "    document.addEventListener('touchcancel', tdialEnd, true);");
-assert.ok(/if \(!d\.turning\) return;/.test(gest), 'a tap does not commit');
+// A tap commits only from the ring, away from the knob, and only if the finger never left the slop.
+const { dialTap } = new Function('dialFrom', cut('    var DIAL_HOLD = 260', '    // Is the dial free') + '\nreturn { dialTap };')(dialFrom);
+const tapAt = (deg, r, knob, maxd, scrolled) => dialTap(el, b, ...at(deg, r), knob, maxd, scrolled);
+assert.equal(tapAt(270, 150, false, 0), 50, 'a tap on the ring away from the knob sets the value there');
+assert.equal(tapAt(270, 150, false, 6), 50, 'a finger that stayed within the slop still taps');
+assert.equal(tapAt(270, 150, true, 0), null, 'a touch at the knob is a grab, not a tap');
+assert.equal(tapAt(270, 150, false, 7), null, 'a finger that moved over the slop is no tap');
+assert.equal(tapAt(270, 150, false, 0, true), null, 'a touch that stops a scroll (one began within 400 ms) is no tap');
+assert.equal(tapAt(270, 150, false, 0, false), 50, 'no recent scroll: the tap counts');
+assert.equal(tapAt(270, 60, false, 0), null, 'a tap in the middle sets nothing');
+assert.equal(tapAt(90, 150, false, 0), null, 'a tap in the gap sets nothing');
 assert.ok(/base \+ tdial\.turned \/ 270 \* 100/.test(gest), 'relative turning');
 console.log('ok dial_touch');
