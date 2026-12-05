@@ -32,7 +32,14 @@ const REF_SINCE = (lc, now, loc) => 'Seit ' + (lc.toDateString() === now.toDateS
   : lc.toLocaleDateString(loc, { day: '2-digit', month: '2-digit' }));
 
 // The day math before it followed the Display zone (46-screensaver.js): the device's own days and hours.
-const REF_FIRSTDAY = () => new Intl.Locale(locale).getWeekInfo().firstDay;
+// Same lookup as the screensaver: getWeekInfo() (Node 24+), the weekInfo getter (Node 22), else Monday.
+const REF_FIRSTDAY = () => {
+  try {
+    const L = new Intl.Locale(locale), w = typeof L.getWeekInfo === 'function' ? L.getWeekInfo() : L.weekInfo;
+    if (w && w.firstDay) return w.firstDay;
+  } catch (e) { /* Monday */ }
+  return 1;
+};
 const REF_MONTH = (now, fd) => { const d = new Date(+now), first = new Date(d.getFullYear(), d.getMonth(), 1); const off = (first.getDay() - fd % 7 + 7) % 7; const len = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); return { start: new Date(d.getFullYear(), d.getMonth(), 1 - off), weeks: Math.ceil((off + len) / 7), month: d.getMonth() }; };
 const REF_TWO = (now, fd) => { const d = new Date(+now), off = (d.getDay() - fd % 7 + 7) % 7; return { start: new Date(d.getFullYear(), d.getMonth(), d.getDate() - off), weeks: 2, month: null, two: true }; };
 const REF_RANGE = (from, days, nowMs) => { const a = from ? new Date(+from) : new Date(nowMs); a.setHours(0, 0, 0, 0); const b = new Date(a); b.setDate(b.getDate() + days); return [a.toISOString(), b.toISOString()]; };
