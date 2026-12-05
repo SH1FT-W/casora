@@ -349,6 +349,9 @@
     var UI = window._casoraUI;
     if (!UI) return '';
     if (part === 'stage3') return stage3.call(this, UI, C, states, hass);
+    // #308 follow-up: the page's own status line for the popup head (heroVal.head); without it the head spoke for the
+    // energy popup's tile (the house: „91 W“ on the battery page). Equal to the stage's value, the head dedupes it.
+    if (part === 'head3') { var hd = heroVal(C, states, hass).head; return hd && UI.line ? UI.line(hd, []) : ''; }
     if (part === 'span') {
       // Classic popup: the segments under the chart; its chart sits in a static card and is mounted again here.
       var self0 = this && this.shadowRoot !== undefined ? this : null, sp0 = span(C.focus);
@@ -407,7 +410,7 @@
 
   function heroVal(C, states, hass) {
     {
-      var value = '—', bits = [];
+      var value = '—', bits = [], head = null;
       var sleepy = function (id) {
         var w = watt(states, id);
         return w == null && id && states[id] && (C.asleep || []).indexOf(id) > -1 ? 0 : w;
@@ -428,6 +431,8 @@
         var raw = C.state && states[C.state] ? states[C.state].state : null;
         bits.push(lade > ON ? 'Lädt · ' + fW(lade, hass) : ent > ON ? 'Entlädt · ' + fW(ent, hass)
           : (raw && STATE[raw]) || 'Bereit');
+        // The head: the battery's (with several the batteries' summed) power – the stage shows the level.
+        head = fW(lade > ON ? lade : ent > ON ? ent : bp == null ? null : Math.abs(bp), hass);
         var en = num(states, C.energy);
         if (en != null) bits.push(en < 1000 ? Math.round(en) + ' Wh' : fN(en / 1000, hass) + ' kWh');
       } else if (C.focus === 'home') {
@@ -445,7 +450,7 @@
         var gc = money(states, C.gridCostToday, hass);
         if (gc) bits.push('heute ' + gc);
       }
-      return { value: value, bits: bits };
+      return { value: value, bits: bits, head: head || value };
     }
   }
 
@@ -633,9 +638,13 @@
       }
       var f3 = { stage: { card: K.secCard(watch, 'return window._casoraEnergyFocus ? window._casoraEnergyFocus.sec.call(this, "stage3", '
         + JSON.stringify(C) + ', states, hass) : "";', states) } };
+      f3.hero = { card: K.secCard(watch, 'return window._casoraEnergyFocus ? window._casoraEnergyFocus.sec("head3", '
+        + JSON.stringify(C) + ', states, hass) : "";', states) };
       var l3 = V3_LIST[focus](UI, C, states, hass, K);
       if (l3) f3.list = l3;
-      var lay3 = K.layout({ fields: f3, top: [], stage: 'stage', left: [], right: ['list'], narrowOrder: ['list'] });
+      var lay3 = K.layout({ fields: f3, top: ['hero'], stage: 'stage', left: [], right: ['list'], narrowOrder: ['list'] });
+      // The head's „Seit …“ (when its line equals the stage's value) from the page's sensor, not from the tile's.
+      Object.defineProperty(lay3, '_casoraHead', { value: main, enumerable: false });
       // Without a list the page is one column: 552 wide (the energy popup's quick choice reads this).
       if (!l3) Object.defineProperty(lay3, '_casoraNarrow', { value: true, enumerable: false });
       return lay3;

@@ -6,7 +6,7 @@
 // combined level (by capacity when HA knows every battery's, else the mean); the battery and solar pages open with
 // the sum and list each source with name, power and level. The level sensor from the settings (stat_soc) comes before
 // the search on the device. With one battery and one solar source everything stays as before. All IDs made up.
-// @deckt: custom_components/casora/scripts/local/00-finder.js#casoraEnergyBatterySoc,casoraEnergyUnits,casoraEnergySocMix,custom_components/casora/scripts/local/05-weich-mehr.js#flowSources,flowSoc,flowValues,quick3Subs,custom_components/casora/scripts/local/20-energie-fokus.js#peers,model,heroVal,unitsHtml,build,custom_components/casora/scripts/local/46-screensaver.js#energy
+// @deckt: custom_components/casora/scripts/local/00-finder.js#casoraEnergyBatterySoc,casoraEnergyUnits,casoraEnergySocMix,custom_components/casora/scripts/local/05-weich-mehr.js#flowSources,flowSoc,flowTaps,flowE1,flowValues,quick3Subs,custom_components/casora/scripts/local/20-energie-fokus.js#peers,model,heroVal,unitsHtml,build,sec,custom_components/casora/scripts/local/46-screensaver.js#energy
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -87,6 +87,14 @@ assert.deepEqual([m.nodes.battery.soc, m.nodes.battery.w, m.nodes.battery.label]
 assert.equal(m.nodes.grid.show, false, 'no grid circle');
 let q = E.quick3Subs(F, states, null);
 assert.deepEqual([q.solar, q.battery, q.home], ['300 W', '62 %', '43 W'], 'tiles: sum and combined level');
+// #308 follow-up: the flow's circles open the tiles' pages (the battery circle opened the first battery's sensor).
+let tp = E.flowTaps(F, true);
+assert.deepEqual(tp.battery, { page: 'energy-focus|battery' }, 'battery circle: the battery page');
+assert.deepEqual(tp.solar, { page: 'energy-focus|solar' }, 'solar circle: the solar page');
+assert.deepEqual(tp.home, { mi: 'sensor.house_consumption' }, 'house circle: its one sensor');
+assert.equal(tp.grid, undefined, 'no grid circle');
+// Without the quick choice's pages (Standard/Glass, the sub pages' own flow): the first sensor as before.
+assert.deepEqual(E.flowTaps(F, false).battery, { mi: 'sensor.storage_a_output_power' });
 // With HA's capacities the level follows the stored energy.
 await useP({ energy_sources: [solar('a'), solar('b'), battery('a', { capacity: 2.24 }), battery('b', { capacity: 6.72 })] });
 F = E.flowSources(C0, hass, states, true);
@@ -105,6 +113,14 @@ const CB = FO.model(hass, 'battery', P, null);
 let h = FO.sec('hero', CB, states, hass);
 assert.equal(h.value, '62 %', 'battery page: combined level');
 assert.equal(h.sub, 'Entlädt · 50 W', 'battery page: summed power');
+// #308 follow-up: the page's head is the batteries' summed power (it showed the house's power of the tile behind).
+// The v3 page lifts that line into the popup head and names its own sensor for the head's „Seit …“.
+window._casoraUI.v3 = () => true; window._casoraUI.stage = () => 'S'; window._casoraUI.line = (m) => '<line>' + m;
+const v3 = FO.build({ hass, states, variables: { energy_focus: 'battery' } });
+assert.ok(JSON.stringify(v3).includes('sec(\\"head3\\"'), 'v3 battery page: its own head line');
+assert.equal(v3._casoraHead, 'sensor.storage_a_battery_percentage', 'v3 battery page: head entity of the page');
+assert.equal(FO.sec('head3', CB, states, hass), '<line>50 W', 'battery page head: summed power');
+delete window._casoraUI.v3; delete window._casoraUI.stage; delete window._casoraUI.line;
 const CS = FO.model(hass, 'solar', P, null);
 assert.equal(FO.sec('hero', CS, states, hass).value, '300 W', 'solar page: sum');
 // The list: each battery with name, power and level.
@@ -138,12 +154,17 @@ F = E.flowSources(C0, hass, states, true);
 assert.equal(F.soc, 'sensor.storage_a_battery_percentage', 'one battery: its sensor');
 assert.equal(F.socs, undefined, 'one battery: no combined level');
 assert.deepEqual(E.quick3Subs(F, states, null).battery, '24 %');
+tp = E.flowTaps(F, true);
+assert.deepEqual([tp.battery, tp.solar], [{ mi: 'sensor.storage_a_battery_percentage' }, { mi: 'sensor.storage_a_input_power' }],
+  'one battery, one solar source: the circles open their sensor as before');
 const P1 = FO.peers(hass, {});
 assert.deepEqual([P1.battery.power, P1.battery.soc, P1.solar.power, P1.battery.units, P1.solar.units],
   ['sensor.storage_a_output_power', 'sensor.storage_a_battery_percentage', 'sensor.storage_a_input_power', undefined, undefined]);
 const C1 = FO.model(hass, 'battery', P1, null);
 assert.deepEqual([C1.battUnits, C1.solarUnits], [null, null]);
 assert.equal(FO.sec('hero', C1, states, hass).value, '24 %');
+window._casoraUI.line = (m) => '<line>' + m;
+assert.equal(FO.sec('head3', C1, states, hass), '<line>50 W', 'one battery: head is its power');
 assert.ok(!JSON.stringify(FO.build({ hass, states, variables: { energy_focus: 'battery' } })).includes('sec(\\"units\\"'), 'one battery: no list');
 
 console.log('energy_multi_units: ok');
