@@ -626,6 +626,22 @@ async def main():
             check("eigenes Modul bleibt (keep=%s)" % keep, "/local/hemma-local/beispiel.js" in urls)
             check("Casora-Ressource eingetragen (keep=%s)" % keep, any(u.startswith("/casora_scripts/casora-local.js?v=") for u in urls))
 
+    # casora-core.js imports casora-time.js: a newer casora-time.js must change core's ?v= (and the loader's).
+    with tempfile.TemporaryDirectory() as tmp:
+        scripts = os.path.join(tmp, "scripts")
+        for n in ("casora-core.js", "casora-time.js", "casora-local.js"):
+            write(os.path.join(scripts, n), "js")
+        os.utime(os.path.join(scripts, "casora-core.js"), (1000, 1000))
+        os.utime(os.path.join(scripts, "casora-local.js"), (1000, 1000))
+        os.utime(os.path.join(scripts, "casora-time.js"), (5000, 5000))
+        res = Resources([])
+        hass, _ = make_hass(tmp, res, {}, [])
+        await casora_init._sync_script_resources(hass, scripts)
+        urls = [i["url"] for i in res.items]
+        check("casora-core.js: ?v= folgt casora-time.js", "/casora_scripts/casora-core.js?v=5000" in urls)
+        check("casora-time.js ist keine eigene Ressource", not any("casora-time.js" in u for u in urls))
+        check("Lader-?v= zählt casora-time.js", "/casora_scripts/casora-local.js?v=5000" in urls)
+
 
 asyncio.run(main())
 print("\n" + ("ALLES OK" if not fails else f"{len(fails)} FEHLER: {fails}"))

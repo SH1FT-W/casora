@@ -336,14 +336,14 @@
   // Events of the coming days from Home Assistant's calendar API: [{ title, start, end, allDay }] sorted by start.
   // from: the first day asked for (the month calendar starts with the week of the 1st); default today.
   S.events = function (hass, ids, days, from) {
-    var a = from ? new Date(+from) : new Date(); a.setHours(0, 0, 0, 0);
-    var key = ids.join(',') + '|' + days + (from ? '|' + a.getTime() : '');
+    // Whole days of the Display zone: from the start of the day of `from` (default now).
+    var base = from ? +from : +new Date(), a = window.casoraDayStart(base, hass, 0);
+    var key = ids.join(',') + '|' + days + (from ? '|' + a : '');
     if (!hass || !ids.length || typeof hass.callApi !== 'function') return DATA.ev[key] || [];
     if (!(DATA.at[key] && Date.now() - DATA.at[key] < 600000)) {
       DATA.at[key] = Date.now();
       // Calendar days, not 24-hour steps: across a clock change the window still ends at midnight.
-      var b = new Date(a); b.setDate(b.getDate() + days);
-      var q = '?start=' + encodeURIComponent(a.toISOString()) + '&end=' + encodeURIComponent(b.toISOString());
+      var q = '?start=' + encodeURIComponent(new Date(a).toISOString()) + '&end=' + encodeURIComponent(new Date(window.casoraDayStart(base, hass, days)).toISOString());
       Promise.all(ids.map(function (id) {
         return hass.callApi('GET', 'calendars/' + id + q).then(function (rows) { return rows || []; }, function () { return []; });
       })).then(function (lists) {
@@ -351,11 +351,12 @@
         lists.forEach(function (rows, li) {
           rows.forEach(function (ev) {
             var all = !(ev.start && ev.start.dateTime);
-            var st = all ? (ev.start && ev.start.date ? ev.start.date + 'T00:00:00' : null) : ev.start.dateTime;
-            var en = ev.end ? (all ? (ev.end.date ? ev.end.date + 'T00:00:00' : null) : ev.end.dateTime) : null;
-            var t0 = Date.parse(st);
+            // An all-day event is a date: its midnights are those of the Display zone, not of the device.
+            var day = function (x) { return x && x.date ? window.casoraDayStart(String(x.date), hass) : NaN; };
+            var t0 = all ? day(ev.start) : Date.parse(ev.start.dateTime);
             if (isNaN(t0)) return;
-            out.push({ title: String(ev.summary || ''), start: t0, end: en ? Date.parse(en) : null, allDay: all, cal: ids[li] });
+            var en = all ? day(ev.end) : ev.end ? Date.parse(ev.end.dateTime) : NaN;
+            out.push({ title: String(ev.summary || ''), start: t0, end: isNaN(en) ? null : en, allDay: all, cal: ids[li] });
           });
         });
         out.sort(function (x, y) { return x.start - y.start; });
@@ -368,12 +369,15 @@
     }
     return DATA.ev[key] || [];
   };
-  // Waste pickups as the waste tile knows them: [{ label, days }] (0 = today).
-  S.waste = function (hass) {
+  // Waste pickups as the waste tile knows them: [{ label, days }] (0 = today, in the Display zone). The tile counts days
+  // on the device clock; where the Display zone is a day ahead or behind it, the count moves by the difference.
+  S.waste = function (hass, now) {
     try {
       var W = window.casoraDevice && window.casoraDevice.waste ? window.casoraDevice.waste(hass, {}) : null;
-      return (W && Array.isArray(W.bins) ? W.bins : []).filter(function (b) { return b && b.days != null && isFinite(b.days) && b.days >= 0; })
-        .map(function (b) { return { label: String(b.label || ''), days: Math.round(b.days) }; }).sort(function (x, y) { return x.days - y.days; });
+      var ymd = function (k) { var p = k.split('-'); return Date.UTC(p[0], p[1] - 1, p[2]); };
+      var t = now || new Date(), shift = Math.round((ymd(window.casoraDayKey(t, hass)) - ymd(window.casoraDayKey(t, null))) / 86400000);
+      return (W && Array.isArray(W.bins) ? W.bins : []).filter(function (b) { return b && b.days != null && isFinite(b.days) && b.days - shift >= 0; })
+        .map(function (b) { return { label: String(b.label || ''), days: Math.round(b.days - shift) }; }).sort(function (x, y) { return x.days - y.days; });
     } catch (e) { return []; }
   };
   // What plays right now: the media player that is playing and has a title (the one changed last).
@@ -579,8 +583,17 @@
     var key = lang + JSON.stringify(opts);
     return fmts[key] || (fmts[key] = new Intl.DateTimeFormat(lang, opts));
   };
-  var dayName = function (ts, short) { return fmt(loc(), { weekday: short ? 'short' : 'long' }).format(new Date(ts)); };
-  var sameDay = function (a, b) { var x = new Date(a), y = new Date(b); return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate(); };
+  // Instants shown in the Display zone (casora-time.js): the screensaver being drawn sets zoneHass (like h12 below).
+  var zoneHass;
+  var shownDayName = function (ts, short) { return fmt(loc(), { weekday: short ? 'short' : 'long', timeZone: window.casoraTimeZone(zoneHass) }).format(new Date(ts)); };
+  var sameShownDay = function (a, b) { return window.casoraDayKey(a, zoneHass) === window.casoraDayKey(b, zoneHass); };
+  // "Is it the day after now?" by calendar days of the Display zone (no 24-hour steps: a clock change has 23 or 25).
+  var isShownTomorrow = function (t, now) {
+    var k = window.casoraDayKey(now, zoneHass).split('-').map(Number);
+    return window.casoraDayKey(t, zoneHass) === new Date(Date.UTC(k[0], k[1] - 1, k[2] + 1)).toISOString().slice(0, 10);
+  };
+  // [year, month 1-12, day] of an instant in the Display zone.
+  var shownYmd = function (t, hass) { var w = window.casoraWall(t, hass); return [w.year, w.month, w.day]; };
 
   // 12 hours like the dashboard's clock (#191): the dashboard's „12-hour clock“ switch (use_12h) first, then the HA
   // user's time format, else the dashboard language.
@@ -595,16 +608,23 @@
   };
   // Set by S.html for the screensaver being drawn: whether its times read in 12 hours.
   var h12 = false;
+  // Hour and minute (0-23, 0-59) of an instant in the Display zone. A hass argument, even an explicit undefined (the
+  // root hass), picks that zone; with none the zone of the screensaver being drawn (zoneHass) is used.
+  var zoneHM = function (d, hass) {
+    var w = window.casoraWall(d, arguments.length > 1 ? hass : zoneHass);
+    return [w.hour, w.minute];
+  };
+  // The clock text of the Display zone; the meridiem stays off ("8:13").
   var timeText = function (now) {
-    var h = now.getHours();
+    var t = zoneHM(now), h = t[0];
     if (h12) h = ((h + 11) % 12) + 1;
-    return (h12 ? String(h) : String(h).padStart(2, '0')) + ':' + String(now.getMinutes()).padStart(2, '0');
+    return (h12 ? String(h) : String(h).padStart(2, '0')) + ':' + String(t[1]).padStart(2, '0');
   };
   var dateText = function (now) {
-    var d = fmt(loc(), { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
+    var d = fmt(loc(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: window.casoraTimeZone(zoneHass) }).format(now);
     return d.charAt(0).toUpperCase() + d.slice(1);
   };
-  var hm = function (ts) { return fmt(loc(), h12 ? { hour: 'numeric', minute: '2-digit', hour12: true } : { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ts)); };
+  var hm = function (ts) { return fmt(loc(), { ...(h12 ? { hour: 'numeric', minute: '2-digit', hour12: true } : { hour: '2-digit', minute: '2-digit', hour12: false }), timeZone: window.casoraTimeZone(zoneHass) }).format(new Date(ts)); };
 
   // ── Drawing ──────────────────────────────────────────────────────────────
   // One unit is a hundredth of the box's shorter side (cqmin), so a preview and a wall tablet look the same.
@@ -955,7 +975,7 @@
     },
     // A drawn landscape; a new one every ten minutes, dark ones by night.
     land: function (ctx) {
-      var night = ctx.sun ? S.dayShare(ctx.now, ctx.sun.rise, ctx.sun.set) == null : (ctx.now.getHours() < 7 || ctx.now.getHours() >= 20);
+      var night = isNight(ctx);
       var pool = S.SCENES.filter(function (s) { return !!s.stars === night; });
       if (!pool.length) pool = S.SCENES;
       var s = pool[Math.floor(+ctx.now / 600000) % pool.length];
@@ -969,7 +989,7 @@
       return '<div class="cs-photo" style="background-image:url(&quot;' + esc(cssUrl(r.url)) + '&quot;)"></div><div class="cs-in">' + bar(ctx, r.name, '') + '</div>';
     },
     wort: function (ctx) {
-      var wx = ctx.wx, lines = S.words(langOf(), ctx.now.getHours(), ctx.now.getMinutes());
+      var wx = ctx.wx, hmz = zoneHM(ctx.now), lines = S.words(langOf(), hmz[0], hmz[1]);
       return '<div class="cs-in"><div class="cs-words" data-no-i18n>' + lines.map(function (l) { return '<span' + (l.acc ? ' class="cs-acc"' : '') + '>' + esc(l.t) + '</span>'; }).join('') + '</div>'
         + '<div class="cs-foot"><div><b>' + esc(timeText(ctx.now)) + '</b> · ' + esc(dateText(ctx.now)) + '</div>'
         + (wx && wx.temp != null ? '<div class="cs-fw"><img src="' + esc(wx.icon) + '" alt="">' + wx.temp + '°</div>' : '') + '</div></div>';
@@ -1028,7 +1048,7 @@
     var week = days.length && his.length ? '<div class="cs-wk">' + days.map(function (x) {
       var lo2 = Number(x.templow), hi2 = Number(x.temperature);
       var bar2 = isFinite(lo2) && isFinite(hi2) ? '<i><u style="left:' + ((lo2 - mn) / sp * 100).toFixed(0) + '%;right:' + ((mx - hi2) / sp * 100).toFixed(0) + '%"></u></i>' : '<i></i>';
-      return '<div class="cs-wd"><b>' + esc(dayName(Date.parse(x.datetime), true)) + '</b><img src="' + esc(wxIcon(x.condition)) + '" alt=""><span>' + (isFinite(lo2) ? Math.round(lo2) + '°' : '') + '</span>'
+      return '<div class="cs-wd"><b>' + esc(shownDayName(Date.parse(x.datetime), true)) + '</b><img src="' + esc(wxIcon(x.condition)) + '" alt=""><span>' + (isFinite(lo2) ? Math.round(lo2) + '°' : '') + '</span>'
         + bar2 + '<em>' + (isFinite(hi2) ? Math.round(hi2) + '°' : '') + '</em></div>';
     }).join('') + '</div>' : '';
     return '<div class="cs-in"><div class="cs-wnow"><div class="cs-wt"><img src="' + esc(wx.icon) + '" alt=""><b>' + (wx.temp != null ? wx.temp + '°' : '') + '</b></div><p>' + esc(wx.text) + '</p></div>'
@@ -1092,7 +1112,6 @@
   DRAW.linie = function (ctx) {
     // By the whole minute: the line moves on with the clock's digits, not with every repaint in between.
     var now = Math.floor(+ctx.now / 60000) * 60000, m = S.dayLine(ctx.events, now, { hass: ctx.hass, cals: ctx.cals, settings: ctx.settings }), cals = ctx.cals || [];
-    var d0 = new Date(now), tomorrow = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1);
     var tone = function (e) { var i = cals.indexOf(e.cal); return TONES[(i < 0 ? 0 : i) % TONES.length]; };
     // The headline: what is running leads (until when), else the next one (in how long; tomorrow or a later day
     // with its time), else a calm line.
@@ -1100,23 +1119,23 @@
     if (m.running) {
       var end = endOf(m.running);
       title = m.running.title;
-      sub = T('jetzt') + ' · ' + T('bis {t}'.replace('{t}', (sameDay(end, now) ? '' : dayName(end, true) + ' ') + clockOf(end)));
+      sub = T('jetzt') + ' · ' + T('bis {t}'.replace('{t}', (sameShownDay(end, now) ? '' : shownDayName(end, true) + ' ') + clockOf(end)));
     } else if (m.next) {
       var mins = Math.round((m.next.start - now) / 60000);
       title = m.next.title;
-      sub = sameDay(m.next.start, now) ? (mins >= 60 ? T('in {h} Std. {m} Min.'.replace('{h}', Math.floor(mins / 60)).replace('{m}', mins % 60)) : T('in {m} Min.'.replace('{m}', mins)))
-        : sameDay(m.next.start, tomorrow) ? window.casoraDayWord(1, { tr: T }) + ' · ' + clockOf(m.next.start) : dayName(m.next.start) + ' ' + clockOf(m.next.start);
+      sub = sameShownDay(m.next.start, now) ? (mins >= 60 ? T('in {h} Std. {m} Min.'.replace('{h}', Math.floor(mins / 60)).replace('{m}', mins % 60)) : T('in {m} Min.'.replace('{m}', mins)))
+        : isShownTomorrow(m.next.start, now) ? window.casoraDayWord(1, { tr: T }) + ' · ' + clockOf(m.next.start) : shownDayName(m.next.start) + ' ' + clockOf(m.next.start);
     } else {
-      title = (ctx.events || []).some(function (e) { return !e.allDay && sameDay(e.start, now); }) ? T('Heute nichts mehr') : T('Heute keine Termine');
+      title = (ctx.events || []).some(function (e) { return !e.allDay && sameShownDay(e.start, now); }) ? T('Heute nichts mehr') : T('Heute keine Termine');
     }
     var pct = function (v) { return Math.max(0, Math.min(100, v)).toFixed(2); };
     // The hours: every third one; midnight carries the coming day's name.
-    var ticks = '', c = new Date(m.from);
-    c.setMinutes(0, 0, 0);
-    for (var q = +c; q <= m.to; q += 3600000) {
-      var dq = new Date(q), hq = dq.getHours();
-      if (q < m.from || dq.getMinutes() || hq % 3) continue;
-      ticks += '<div class="cs-tick' + (hq ? '' : ' cs-day') + '" style="left:' + pct(m.pos(q)) + '%">' + esc(hq ? hq : dayName(q, true)) + '</div>';
+    // A quarter-hour grid: zones are whole quarter hours off UTC, so full hours of the Display zone are on it.
+    var ticks = '';
+    for (var q = Math.ceil(m.from / 900000) * 900000; q <= m.to; q += 900000) {
+      var zt = zoneHM(q), hq = zt[0];
+      if (zt[1] || hq % 3) continue;
+      ticks += '<div class="cs-tick' + (hq ? '' : ' cs-day') + '" style="left:' + pct(m.pos(q)) + '%">' + esc(hq ? hq : shownDayName(q, true)) + '</div>';
     }
     var segs = m.items.map(function (it) {
       var a = Math.max(0, it.x), b = Math.min(100, it.x2);
@@ -1146,15 +1165,16 @@
   var TONES = ['#4E9E95', '#5B8FC9', '#6AAE78', '#DE8A4E', '#E8B04A'];
   var norm = function (s) { return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(); };
   DRAW.woche = function (ctx) {
-    var d0 = new Date(ctx.now); d0.setHours(0, 0, 0, 0);
     var ev = ctx.events || [], bins = ctx.bins || [], daily = ctx.daily || [];
     var nEv = 0, nBin = 0, cols = '';
+    // The first instants of today and the next seven days (24-hour steps showed the 25.10. twice).
+    var starts = [];
+    for (var j = 0; j <= 7; j++) starts.push(window.casoraDayStart(ctx.now, zoneHass, j));
     for (var i = 0; i < 7; i++) {
-      // The i-th calendar day (24-hour steps showed the 25.10. twice).
-      var day = +new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i), items = [];
+      var day = starts[i], next = starts[i + 1], items = [];
       // A waste integration gives a pickup twice, as a calendar event and as a sensor (#171): the pickup line wins.
       var binNames = bins.filter(function (b) { return b.days === i; }).map(function (b) { return norm(b.label); });
-      ev.filter(function (e) { return sameDay(e.start, day) && (i || e.allDay || (e.end || e.start) >= +ctx.now) && binNames.indexOf(norm(e.title)) < 0; }).slice(0, 3).forEach(function (e, j) {
+      ev.filter(function (e) { return e.start >= day && e.start < next && (i || e.allDay || (e.end || e.start) >= +ctx.now) && binNames.indexOf(norm(e.title)) < 0; }).slice(0, 3).forEach(function (e, j) {
         items.push('<div class="cs-e" style="--cs-c:' + TONES[(i + j) % TONES.length] + '"><b data-no-i18n>' + esc(e.title) + '</b><span>' + esc(e.allDay ? T('ganztägig') : clockOf(e.start)) + '</span></div>');
         nEv++;
       });
@@ -1162,9 +1182,9 @@
         items.push('<div class="cs-e"><b data-no-i18n>' + esc(b.label) + '</b><span>' + esc(T('Abholung')) + '</span></div>');
         nBin++;
       });
-      var f = daily.filter(function (x) { return sameDay(Date.parse(x.datetime), day); })[0];
+      var f = daily.filter(function (x) { return sameShownDay(Date.parse(x.datetime), day); })[0];
       var hi = f ? Number(f.temperature) : NaN, lo = f ? Number(f.templow) : NaN;
-      cols += '<div class="cs-col' + (i ? '' : ' cs-today') + '"><div class="cs-cap">' + esc(i ? dayName(day, true) : T('Heute')) + '</div><div class="cs-n">' + new Date(day).getDate() + '</div>'
+      cols += '<div class="cs-col' + (i ? '' : ' cs-today') + '"><div class="cs-cap">' + esc(i ? shownDayName(day, true) : T('Heute')) + '</div><div class="cs-n">' + Number(shownYmd(day, zoneHass)[2]) + '</div>'
         + '<div class="cs-cw">' + (f ? '<img src="' + esc(wxIcon(f.condition)) + '" alt="">' + (isFinite(hi) ? Math.round(hi) + '°' : '') + (isFinite(lo) ? '<span>' + Math.round(lo) + '°</span>' : '') : '') + '</div>'
         // A free day: a quiet mark instead of seven times „Nichts geplant“ (read out for screen readers).
         + (items.length ? '<div class="cs-li">' + items.join('') + '</div>' : '<div class="cs-none" role="img" aria-label="' + esc(T('Nichts geplant')) + '"></div>') + '</div>';
@@ -1262,17 +1282,18 @@
     return 1;
   };
   // The days the month view shows: from the week of the 1st to the week of the last day. { start, weeks, month }
+  // All days are those of the Display zone: [year, month, day] of now there, weekdays by calendar arithmetic (UTC).
   S.monthGrid = function (now, hass) {
-    var d = new Date(+now), first = new Date(d.getFullYear(), d.getMonth(), 1);
-    var off = (first.getDay() - firstDay(hass) % 7 + 7) % 7;
-    var len = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-    return { start: new Date(d.getFullYear(), d.getMonth(), 1 - off), weeks: Math.ceil((off + len) / 7), month: d.getMonth() };
+    var k = shownYmd(now, hass), firstWd = new Date(Date.UTC(k[0], k[1] - 1, 1)).getUTCDay();
+    var off = (firstWd - firstDay(hass) % 7 + 7) % 7;
+    var len = new Date(Date.UTC(k[0], k[1], 0)).getUTCDate();
+    return { start: new Date(window.casoraDayStart(now, hass, 1 - k[2] - off)), weeks: Math.ceil((off + len) / 7), month: k[1] - 1 };
   };
   // Two calendar weeks (#231, casora_screensaver_calendar_range '2w'): this week and the next, from the locale's first
   // weekday. { start, weeks: 2, two: true }
   S.twoWeekGrid = function (now, hass) {
-    var d = new Date(+now), off = (d.getDay() - firstDay(hass) % 7 + 7) % 7;
-    return { start: new Date(d.getFullYear(), d.getMonth(), d.getDate() - off), weeks: 2, month: null, two: true };
+    var k = shownYmd(now, hass), off = (new Date(Date.UTC(k[0], k[1] - 1, k[2])).getUTCDay() - firstDay(hass) % 7 + 7) % 7;
+    return { start: new Date(window.casoraDayStart(now, hass, -off)), weeks: 2, month: null, two: true };
   };
   // The days the calendar screensaver shows (and asks the calendars for): the month, or two weeks when picked.
   S.calGrid = function (now, hass, vars) {
@@ -1281,41 +1302,44 @@
   // First and last day of a span as the language writes it (Intl puts the month once where both share it: de
   // 16.–29. November, en 16–29 November); two months take their short names (30. Nov. – 13. Dez.).
   S.spanText = function (from, to) {
-    var a = new Date(+from), b = new Date(+to);
-    var f = fmt(loc(), { day: 'numeric', month: a.getMonth() === b.getMonth() ? 'long' : 'short' });
+    var a = new Date(+from), b = new Date(+to), ka = shownYmd(a, zoneHass), kb = shownYmd(b, zoneHass);
+    var f = fmt(loc(), { day: 'numeric', month: ka[1] === kb[1] ? 'long' : 'short', timeZone: window.casoraTimeZone(zoneHass) });
     // Across New Year Intl would add both years: the two days on their own then, the year stays out of the title.
-    var text = typeof f.formatRange === 'function' && a.getFullYear() === b.getFullYear() ? f.formatRange(a, b) : f.format(a) + ' – ' + f.format(b);
+    var text = typeof f.formatRange === 'function' && ka[0] === kb[0] ? f.formatRange(a, b) : f.format(a) + ' – ' + f.format(b);
     return text.charAt(0).toUpperCase() + text.slice(1);
   };
   DRAW.kalender = function (ctx) {
     var g = S.calGrid(ctx.now, ctx.hass, ctx.vars), ev = ctx.events || [], cals = ctx.cals || [];
-    var y = g.start.getFullYear(), m = g.start.getMonth(), d = g.start.getDate();
+    // The grid's days as their first instants (one more for the end of the last), in the Display zone.
+    var starts = [];
+    for (var j = 0; j <= g.weeks * 7; j++) starts.push(window.casoraDayStart(g.start, zoneHass, j));
+    var nowK = shownYmd(ctx.now, zoneHass);
     var tone = function (e) { var i = cals.indexOf(e.cal); return TONES[(i < 0 ? 0 : i) % TONES.length]; };
-    var month = fmt(loc(), { month: 'long' }).format(ctx.now);
+    var month = fmt(loc(), { month: 'long', timeZone: window.casoraTimeZone(zoneHass) }).format(ctx.now);
     // The big thing: the month and its year, or the two weeks' first and last day (--cs-n: its length, the
     // stylesheet fits the size to it).
-    var span = g.two ? S.spanText(g.start, new Date(y, m, d + 13)) : '';
+    var span = g.two ? S.spanText(g.start, starts[13]) : '';
     var title = g.two ? '<div class="cs-km cs-kr" style="--cs-n:' + Math.max(8, span.length) + '">' + esc(span) + '</div>'
-      : '<div class="cs-km">' + esc(month.charAt(0).toUpperCase() + month.slice(1)) + '</div><div class="cs-ky">' + ctx.now.getFullYear() + '</div>';
+      : '<div class="cs-km">' + esc(month.charAt(0).toUpperCase() + month.slice(1)) + '</div><div class="cs-ky">' + Number(nowK[0]) + '</div>';
     // Titles a day has room for: two, one in a month of six weeks; three with their times at two weeks.
     var room = g.two ? 3 : g.weeks >= 6 ? 1 : 2;
     var html = '<div class="cs-in"><div class="cs-kh"><div class="cs-kt">' + title + '</div>'
       + '<div class="cs-kc"><div class="cs-time">' + esc(timeText(ctx.now)) + '</div><div class="cs-date">' + esc(dateText(ctx.now)) + '</div></div></div>'
       + '<div class="cs-kg' + (g.two ? ' cs-k2' : '') + '" style="--cs-weeks:' + Number(g.weeks) + ';--cs-wd:';
     // --cs-wd: the longest weekday name (pt: „segunda“); the portrait layout of the two weeks makes room for it.
-    var names = [0, 1, 2, 3, 4, 5, 6].map(function (w) { return dayName(+new Date(y, m, d + w), true); });
+    var names = [0, 1, 2, 3, 4, 5, 6].map(function (w) { return shownDayName(starts[w], true); });
     var wd = Math.max.apply(null, names.map(function (n) { return n.length; }));
     html += Number(wd) + '">';
     names.forEach(function (n) { html += '<div class="cs-kw">' + esc(n) + '</div>'; });
     for (var i = 0; i < g.weeks * 7; i++) {
-      var day = new Date(y, m, d + i), a = +day, b = +new Date(y, m, d + i + 1);
+      var a = starts[i], b = starts[i + 1], dk = shownYmd(a, zoneHass);
       var list = ev.filter(function (e) { return e.start < b && (e.end && e.end > e.start ? e.end : e.start + 1) > a; });
-      var cls = 'cs-kd' + (!g.two && day.getMonth() !== g.month ? ' cs-kout' : '') + (sameDay(a, ctx.now) ? ' cs-ktoday' : b <= +ctx.now ? ' cs-kpast' : '');
+      var cls = 'cs-kd' + (!g.two && dk[1] - 1 !== g.month ? ' cs-kout' : '') + (sameShownDay(a, ctx.now) ? ' cs-ktoday' : b <= +ctx.now ? ' cs-kpast' : '');
       // Never „+1“: a single one left over takes the line itself.
       var show = list.length === room + 1 ? room + 1 : room;
       if (show > room && room === 1) show = 1;
       // Two weeks: the weekday in the cell too (the portrait layout has no row of weekdays), and each title's time.
-      html += '<div class="' + esc(cls) + '"><b>' + day.getDate() + '</b>' + (g.two ? '<small class="cs-kn">' + esc(names[i % 7]) + '</small>' : '')
+      html += '<div class="' + esc(cls) + '"><b>' + Number(dk[2]) + '</b>' + (g.two ? '<small class="cs-kn">' + esc(names[i % 7]) + '</small>' : '')
         + (list.length ? '<div class="cs-kl">' + list.slice(0, show).map(function (e) {
           var when = g.two ? '<small>' + esc(e.allDay || e.start < a ? T('ganztägig') : clockOf(e.start)) + '</small>' : '';
           return '<span class="cs-ke' + (g.two ? ' cs-ke2' : '') + '" style="--cs-c:' + esc(tone(e)) + '"><i></i><em data-no-i18n>' + esc(e.title) + '</em>' + when + '</span>';
@@ -1331,11 +1355,12 @@
   // What a preview shows where the house has nothing to show right now (nothing playing, energy not set up, no
   // appointments, no forecast): an example, so every screensaver can be looked at before it is picked.
   S.sample = function (ctx) {
-    var now = +ctx.now, d0 = new Date(now); d0.setHours(0, 0, 0, 0);
-    var at = function (day, h, m) { return +d0 + day * 86400000 + h * 3600000 + (m || 0) * 60000; };
+    var now = +ctx.now;
+    // Day by calendar day of the Display zone; the hour on top is a plain duration (a clock-change day is an hour off, in an example).
+    var at = function (day, h, m) { return window.casoraDayStart(now, ctx.hass, day) + h * 3600000 + (m || 0) * 60000; };
     if (!ctx.wx) ctx.wx = { temp: 11, text: T('Teilweise bewölkt'), icon: '/casora_assets/weather/partly-cloudy-day-fill.svg' };
     if (!ctx.hourly.length) ctx.hourly = Array.from({ length: 24 }, function (_, i) {
-      return { datetime: new Date(now + i * 3600000).toISOString(), temperature: 7.5 + Math.cos((new Date(now + i * 3600000).getHours() - 15) / 24 * 2 * Math.PI) * 4, precipitation: [0, 0, 0.4, 1.3, 0.8, 0.2][i] || 0 };
+      return { datetime: new Date(now + i * 3600000).toISOString(), temperature: 7.5 + Math.cos((zoneHM(now + i * 3600000, ctx.hass)[0] - 15) / 24 * 2 * Math.PI) * 4, precipitation: [0, 0, 0.4, 1.3, 0.8, 0.2][i] || 0 };
     });
     if (!ctx.daily.length) ctx.daily = ['partlycloudy', 'rainy', 'cloudy', 'sunny', 'sunny', 'rainy', 'partlycloudy'].map(function (c, i) {
       return { datetime: new Date(at(i, 12)).toISOString(), condition: c, temperature: [11, 9, 8, 12, 13, 10, 9][i], templow: [4, 5, 3, 2, 4, 6, 5][i] };
@@ -1371,7 +1396,7 @@
       hourly: o.hourly !== undefined ? o.hourly : need(['wetter']) ? S.forecast(hass, vars.weather_entity, 'hourly') : [],
       daily: o.daily !== undefined ? o.daily : need(['wetter', 'woche']) ? S.forecast(hass, vars.weather_entity, 'daily') : [],
       events: events,
-      bins: o.bins !== undefined ? o.bins : need(['woche']) ? S.waste(hass) : [],
+      bins: o.bins !== undefined ? o.bins : need(['woche']) ? S.waste(hass, now) : [],
       media: media,
       energy: o.energy !== undefined ? o.energy : need(['energie']) ? S.energy(hass) : null,
       bell: o.bell !== undefined ? o.bell : need(['ruhe']) ? S.bell() : [],
@@ -1389,10 +1414,11 @@
   };
   var LIGHT_KINDS = ['wort', 'linie', 'woche', 'energie', 'ruhe', 'kalender'], NIGHT_KINDS = LIGHT_KINDS.concat(['wetter']);
   // Night by the sun (by the clock without sun.sun).
-  var isNight = function (ctx) { return ctx.sun ? S.dayShare(ctx.now, ctx.sun.rise, ctx.sun.set) == null : (ctx.now.getHours() < 7 || ctx.now.getHours() >= 20); };
+  var isNight = function (ctx) { if (ctx.sun) return S.dayShare(ctx.now, ctx.sun.rise, ctx.sun.set) == null; var h = zoneHM(ctx.now, ctx.hass)[0]; return h < 7 || h >= 20; };
   S.html = function (kind, ctx, pool) {
     var k = S.kindAt(kind, ctx.now, pool);
     h12 = use12(ctx.hass, ctx.vars);
+    zoneHass = ctx.hass;
     // Nothing to show (no weather entity, nothing playing, energy not set up, no camera): the sky, with its own look.
     if ((k === 'wetter' && !ctx.wx) || (k === 'musik' && !ctx.media) || (k === 'energie' && !ctx.energy) || (k === 'kameras' && !(ctx.cams && ctx.cams.length))) k = 'himmel';
     // The screensavers with a ground of their own are light by day and deep by night (and with a dark theme).
@@ -1533,11 +1559,12 @@
     return [Math.round(Math.sin(n * 1.7) * 6), Math.round(Math.cos(n * 1.3) * 8)];
   };
   S.nightHtml = function (now, hass) {
+    zoneHass = hass;
     var p = S.nightSpot(now);
     return '<div class="cs-night" style="position:absolute;inset:0;display:grid;place-items:center;background:#000;">'
       + '<div class="cs-night-t" data-no-i18n style="transform:translate(' + Number(p[0]) + 'vw,' + Number(p[1]) + 'vh);font-family:var(--primary-font-family, var(--ha-font-family, system-ui, sans-serif));'
       + 'font-weight:200;font-size:min(22vw,34vh);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#A89C8F;opacity:.3;">'
-      + esc(timeText(now, hass)) + '</div></div>';
+      + esc(timeText(now)) + '</div></div>';
   };
 
   // The settings of the dashboard: the first value found on a view's hero card.
@@ -1748,7 +1775,7 @@
     if (window.casoraPopup && window.casoraPopup.surface) return '';
     var vars = S.vars(cfg), hass = hassOf();
     if (!resting(vars)) return '';
-    var phase = S.wakePhase((now || new Date()).getHours());
+    var phase = S.wakePhase(zoneHM(now || new Date(), hass)[0]);
     if (S.wakeScreen(vars)) screenOn(hass, S.wakeEntity(vars), phase === 'night');
     if (phase === 'night') {
       if (layer && layer._night) return phase;

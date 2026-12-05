@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { loadCalendars } from './lib/calendars_block.mjs';
 import { loadDayWordIn } from './lib/day_word.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../../custom_components/casora/scripts/local/${p}`, import.meta.url), 'utf8');
 
@@ -17,6 +18,7 @@ class ClockDate extends Date {
   static now() { return now; }
 }
 const window = { casoraSettings: () => settings, addEventListener() {} };
+loadSaverClock(window);
 loadCalendars(window);
 const context = vm.createContext({ window, document: { querySelector: () => null }, setTimeout: () => 0, console, Date: ClockDate });
 vm.runInContext(read('06a-kalender-filter.js'), context);

@@ -6,12 +6,14 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const timers = new Map();
 let nextId = 1;
 const doc = { getElementById: () => ({}), querySelector: () => null, head: { appendChild() {} }, createElement: () => ({ style: {} }) };
 const win = { matchMedia: () => ({ matches: false }) };
+loadSaverClock(win);
 const box = {
   window: win, document: doc, console, Intl, Date, Math, parseFloat, isFinite, isNaN, parseInt, String, Number, JSON, Object, Array,
   setInterval: (fn) => { const id = nextId++; timers.set(id, fn); return id; },

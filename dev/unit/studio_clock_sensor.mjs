@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadPanel } from './lib/testhaus.mjs';
+import { loadCoreClock } from './lib/core_clock.mjs';
 
 // The browser stands in New York; the profile "server" means Europe/Amsterdam. Set before any Date is made.
 process.env.TZ = 'America/New_York';
@@ -21,14 +22,10 @@ assert.equal(new Date().getTimezoneOffset(), 300);
 const read = (f) => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
 
 // The Dashboard side: the real casora_time template, evaluated with the core clock helpers it calls.
-const core = read('custom_components/casora/scripts/casora-core.js');
-const ca = core.indexOf('    window.casoraClockText = function');
-const cb = core.indexOf("    if (!customElements.get('casora-clock'))", ca);
-assert.ok(ca > 0 && cb > ca, 'clock helpers in casora-core.js');
 const dashWin = {};
 const dashRoot = { hass: null };
 const dashDocument = { querySelector: () => dashRoot };
-new Function('window', 'document', core.slice(ca, cb))(dashWin, dashDocument);
+loadCoreClock(dashWin, dashDocument);
 const tpl = JSON.parse(read('dashboards/casora/button_card_templates.json')).casora_time;
 const js = (s) => s.trim().replace(/^\[\[\[/, '').replace(/\]\]\]$/, '');
 const tplText = (states, variables) => new Function('window', 'states', 'hass', 'variables', js(tpl.name))(dashWin, states, {}, variables);
