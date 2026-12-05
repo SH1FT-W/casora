@@ -29,10 +29,8 @@ custom_components/casora/scripts/local/02-devices.js | h | JS code constant of t
 custom_components/casora/scripts/local/02-devices.js | re:^btn\('hv-go' | markup: btn() with an escaped label | 1
 custom_components/casora/scripts/local/02-devices.js | HH.label('Räume reinigen') | markup builder with a fixed text | 1
 # 12-tanken.js (prices, distances and coordinates are numbers; colours and CSS come from the code)
-custom_components/casora/scripts/local/12-tanken.js | wrap | attribute markup built from a number (size) and CSS constants | 3
-custom_components/casora/scripts/local/12-tanken.js | color(s) | colour from the fixed COLORS list | 2
+custom_components/casora/scripts/local/12-tanken.js | wrap | attribute markup built from a number (size) and CSS constants | 2
 custom_components/casora/scripts/local/12-tanken.js | fit(st || 1, m[2]) | CSS computed from numbers of the fixed BRANDS table | 1
-custom_components/casora/scripts/local/12-tanken.js | re:^abbr\((?:true|false)\)$ | markup: abbr() escapes the station's short name | 2
 custom_components/casora/scripts/local/12-tanken.js | re:^k\.(?:T\.)?\w+$ | design tokens from tok() / UI.tokens (CSS constants) | 27
 custom_components/casora/scripts/local/12-tanken.js | re:^\(?(?:A\.tone === 'neutral' \? k\.ROW : k\.TINT\(c\)|i \? k\.ROW : k\.TINT\(k\.GOOD\)|isMin\(q\.g\.best\) \? k\.GOOD : MUTE|m \? k\.GOOD : \(k\.dark \? '#4A423B' : '#FFFDF9'\))\)?$ | colours from the code's tokens | 4
 custom_components/casora/scripts/local/12-tanken.js | c | colour token of the code (k.WARN / k.GOOD / k.SUB) | 1
@@ -42,12 +40,15 @@ custom_components/casora/scripts/local/12-tanken.js | K.mark(x, 38, k.dark) | ma
 custom_components/casora/scripts/local/12-tanken.js | re:^f1\(.*\)$ | number with one decimal (f1 → toFixed) | 22
 custom_components/casora/scripts/local/12-tanken.js | re:^(?:col|\(col === 'none' \? SUBC : col\))$ | colour constant of the code ('none', k.GOOD, MUTE) | 2
 custom_components/casora/scripts/local/12-tanken.js | shadow | style attribute constant of the code | 1
-custom_components/casora/scripts/local/12-tanken.js | re:^(?:pw|ph|h|cy|cx|more|px)$ | number computed by the code | 10
+custom_components/casora/scripts/local/12-tanken.js | re:^(?:pw|ph|cy|cx|px)$ | number computed by the code | 7
 custom_components/casora/scripts/local/12-tanken.js | s | SVG markup built in pins() from numbers and escaped prices | 1
 custom_components/casora/scripts/local/12-tanken.js | re:^(?:ground|line)$ | colour constant of the code | 3
 custom_components/casora/scripts/local/12-tanken.js | re:^pins\(I, k, W, H, function \(p\) | SVG markup from pins() (numbers, colours of the code, escaped prices) | 2
-custom_components/casora/scripts/local/12-tanken.js | re:^(?:head|foot|seg|L|R)$ | markup built in K.html from UI builders and escaped texts | 7
-custom_components/casora/scripts/local/12-tanken.js | re:^(?:sp\(\d+\)|\(m \? m \+ sp\(12\) : ''\))$ | markup: spacer with a fixed height / the map markup | 4
+custom_components/casora/scripts/local/12-tanken.js | re:^(?:head|foot|seg)$ | markup built in K.html from UI builders and escaped texts | 5
+custom_components/casora/scripts/local/12-tanken.js | re:^sp\(\d+\)$ | markup: spacer with a fixed height | 3
+custom_components/casora/scripts/local/12-tanken.js | re:^CB\.reg\(balId, | CSS comment of colBalance (measuring mark) | 1
+custom_components/casora/scripts/local/12-tanken.js | mark | attribute name constant of the code (data-ct-h / data-ct-i) | 1
+custom_components/casora/scripts/local/12-tanken.js | re:^column\( | markup of the view's parts joined with spacers | 2
 custom_components/casora/scripts/local/12-tanken.js | list(I, sort) | markup from UI.group (escapes its rows) with K.mark logos | 1
 custom_components/casora/scripts/local/12-tanken.js | re:^v\.(?:ring|head\.st)$ | markup saved from the popup's own header before (restored as it was) | 2
 # 13-schloss.js
