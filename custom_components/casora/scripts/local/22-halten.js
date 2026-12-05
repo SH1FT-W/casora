@@ -527,7 +527,7 @@
       // Scharf schalten: Casoras Fenster-/Schloss-Warnung gleich in diese Rückfrage (sonst kamen zwei Dialoge nacheinander).
       if (/^alarm_control_panel\.alarm_arm_/.test(it.svc) && window.casoraArmWarnings && window.casoraArmIds && window._casoraLovelaceCfg) {
         try {
-          var hh = hassNow(), parts = window.casoraArmWarnings(hh, window.casoraArmIds(window._casoraLovelaceCfg(), hh && hh.user));
+          var hh = hassNow(), parts = window.casoraArmWarnings(hh, window.casoraArmIds(window._casoraLovelaceCfg(), hh && hh.user, hh, it.svc));
           if (parts && parts.length) { q = T('Achtung') + ': ' + parts.map(T).join(', ') + '. ' + T('Trotzdem scharf schalten?'); yes = T('Trotzdem scharf schalten'); }
           // Nur wenn die Warnung hier wirklich geprüft wurde, darf der Kern seine eigene Rückfrage auslassen.
           it = Object.assign({}, it, { armed: true });
