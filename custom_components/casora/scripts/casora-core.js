@@ -8798,6 +8798,19 @@ window.casoraMenuGlass = {
           if (!isNaN(dv)) { dSum += dv; dCnt++; }
         }
         if (dCnt && window._casoraDialSet) window._casoraDialSet(el, Math.max(0, Math.min(100, Math.round(dSum / dCnt))));
+        // The Open count word under the value (blinds popup) follows the covers like the head does.
+        var dWordEl = el.dataset.casoraCount ? el.querySelector('.hui-st-w') : null;
+        if (dWordEl) {
+          var dC;
+          try { dC = JSON.parse(el.dataset.casoraCount); } catch (e) { dC = null; }
+          var dW = dC ? window.casoraCoverDialWord(window.casoraCoverSummary(hass.states, dC.ids), dC.scope) : null;
+          // The last string stays on the element: the shown text is split into spans and translated.
+          if (dW != null && dWordEl.dataset.casoraWord !== dW) {
+            dWordEl.dataset.casoraWord = dW;
+            dWordEl.textContent = '';
+            dW.split(' · ').forEach(function (t) { var sp = document.createElement('span'); sp.className = 'l'; sp.textContent = t; dWordEl.appendChild(sp); });
+          }
+        }
         continue;
       }
       if (el.dataset.casoraLive === 'fill') {
@@ -13856,6 +13869,12 @@ window.casoraMenuGlass = {
     return { ids: list, total: list.length, open: open, closed: list.length - open, avg: avg,
       positions: n, unavailable: gone, moving: opening ? 'opening' : (closing ? 'closing' : null) };
   };
+  // The word under the popup dial: the Open count (only while some, not all, are open) and the scope. The head and the
+  // dial take the count from the same summary; the dial repaints it from here (paintLive), so it follows moving covers.
+  window.casoraCoverDialWord = function (sum, scope) {
+    var part = sum && sum.open > 0 && sum.open < sum.total ? sum.open + ' von ' + sum.total + ' geöffnet' : '';
+    return [part, scope].filter(Boolean).join(' · ');
+  };
   // The words for a summary, the same on tile and popup head (wortliste: „3 von 5 geöffnet“, „Alle geöffnet“).
   // full: with the average („3 von 6 geöffnet · Ø 70 %“), short: for narrow tiles („3 von 6 geöffnet“).
   // Issue 145: what the popup's main buttons say and do, for casora_cover / casora_popup_cover. v.cover_words picks the pair
@@ -14989,6 +15008,8 @@ window.casoraMenuGlass = {
       centerHtml = (off && code === 'S1' ? stValue(T_('Aus'), '') : stValue(v, o.unit == null ? '%' : o.unit))
         + (o.word || words ? '<div class="hui-st-w">' + dLines(o.word || '') + '</div>' : '');
       if (o.live && o.live.entities && o.live.entities.length) liveHtml = ' data-casora-live="dial" data-casora-ents="' + esc(JSON.stringify(o.live.entities)) + '" data-casora-attr="' + esc(o.live.attr || 'current_position') + '"';
+      // o.live.count = { ids, scope }: the word under the value repaints its Open count from these covers.
+      if (liveHtml && o.live.count) liveHtml += ' data-casora-count="' + esc(JSON.stringify(o.live.count)) + '"';
       ariaHtml = ' aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + esc(ring.pct) + '" aria-valuetext="' + esc(off && code === 'S1' ? T_('Aus') : v + ' %') + '"';
       if (o.seg && o.seg.length) belowHtml = '<div class="hui-st-seg">' + segments(o.seg) + '</div>';
       // With a record in the middle (media) the value stands under the wheel: „Lautstärke 35 %“.
