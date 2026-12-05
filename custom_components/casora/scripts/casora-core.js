@@ -8727,11 +8727,13 @@ window.casoraMenuGlass = {
         if (dCnt && window._casoraDialSet) window._casoraDialSet(el, Math.max(0, Math.min(100, Math.round(dSum / dCnt))));
         // The Open count word under the value (blinds popup) follows the covers like the head does.
         var dWordEl = el.dataset.casoraCount ? el.querySelector('.hui-st-w') : null;
-        if (dWordEl && window.casoraCoverDialWord) {
+        if (dWordEl) {
           var dC;
           try { dC = JSON.parse(el.dataset.casoraCount); } catch (e) { dC = null; }
           var dW = dC ? window.casoraCoverDialWord(window.casoraCoverSummary(hass.states, dC.ids), dC.scope) : null;
-          if (dW != null && dWordEl.textContent !== dW) {
+          // The last string stays on the element: the shown text is split into spans and translated.
+          if (dW != null && dWordEl.dataset.casoraWord !== dW) {
+            dWordEl.dataset.casoraWord = dW;
             dWordEl.textContent = '';
             dW.split(' · ').forEach(function (t) { var sp = document.createElement('span'); sp.className = 'l'; sp.textContent = t; dWordEl.appendChild(sp); });
           }
