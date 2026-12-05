@@ -4,6 +4,20 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.7 – 05.12.2026
+
+### New
+- **TV remote community card (#269):** a tile for TVs and boxes of Home Assistant's Android TV Remote integration shows on/off and the running app. Its popup hosts the Firemote card when it is installed; otherwise Casora brings its own remote with direction pad, back, home, play/pause, volume and the apps. Add it in the Studio under Community.
+- **Clock screensaver:** a new screensaver shows the time as a clock face with a sweeping second hand or in large digits, 12 or 24 hours as Home Assistant is set.
+- **Wall tablet battery:** under Studio › Settings › Tapping & tablet › Wall tablet a small battery under the top right capsule shows the wall tablet's charge, from a battery sensor, Fully Kiosk Browser or the Fully Kiosk integration. When it runs low and is not charging, the bell says so. Off by default.
+
+### Improved
+- **Room list on tablets and displays (#224):** a tap on Home while Home is already open now opens the room list, like the Rooms button on the phone. On every device the room list is grouped by Home Assistant's floors when rooms sit on more than one floor.
+- **Buttons on the music screensaver:** play/pause, next, previous and volume work right on the screensaver without waking the dashboard. A player paused there stays on show for 10 minutes so you can start it again.
+
+### Fixed
+- **Several batteries or solar systems (#308):** with more than one battery or solar source, their circles in the energy flow now open the Battery or Solar page instead of the first sensor, and the head of the Battery page shows the batteries' power instead of the house's. Thanks to @carsten862.
+
 ## 26.12.6 – 05.12.2026
 
 ### New
