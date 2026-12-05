@@ -1667,11 +1667,11 @@
         stage.appendChild(el("p", "cs-lede", t("The preview appears once the dashboard's scripts have loaded.")));
         stage.firstChild.style.cssText = "position:absolute;inset:0;display:grid;place-items:center;color:#fff;margin:0;padding:16px;text-align:center;";
         // The Studio does not load the dashboard's modules: fetch what the screensavers need (their texts, the
-        // energy and waste helpers, the Display zone helper, the module itself) once, then draw the preview in place of this note.
+        // energy and waste helpers, the Display zone helper (the Studio's shared load), the module itself) once, then draw the preview in place of this note.
         if (!saverLoad) {
           const imp = window.casoraImportScript || ((p) => import("/casora_scripts/" + p));
           const quiet = (p) => imp(p).catch(() => {});
-          saverLoad = Promise.all([window.casoraTr ? null : quiet("casora-i18n.js"), window.casoraTimeZone ? null : quiet("casora-time.js"), window.casoraEnergyPrefs ? null : quiet("local/00-finder.js"),
+          saverLoad = Promise.all([window.casoraTr ? null : quiet("casora-i18n.js"), I().casoraTimeReady(), window.casoraEnergyPrefs ? null : quiet("local/00-finder.js"),
             window.casoraCalendarAllows ? null : quiet("local/06a-kalender-filter.js")])
             .then(() => imp("local/46-screensaver.js"));
         }

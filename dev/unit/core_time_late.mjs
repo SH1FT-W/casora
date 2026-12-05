@@ -5,14 +5,13 @@
 // @deckt: custom_components/casora/scripts/casora-core.js#casora-time,casoraClockText,casoraClockDate,_sinceText custom_components/casora/scripts/casora-time.js#casoraTimeZone,casoraDayStart custom_components/casora/scripts/local/01-basis.js#hhmm
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { coreCut, CLOCK_FROM, CORE_URL, timeSource, loadCoreSince } from './lib/core_clock.mjs';
+import { coreCut, CORE_URL, timeSource, loadCoreSince, CLOCK_FROM } from './lib/core_clock.mjs';
 import { loadDayWord } from './lib/day_word.mjs';
 import { loadSaver } from './lib/saver_box.mjs';
 
 process.env.TZ = 'America/New_York';
 
 const loadBlock = coreCut('// casora-time:begin', '// casora-time:end');
-const clockBlock = coreCut(CLOCK_FROM, '    // Both parts already escaped.');
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 
 const hass = { locale: { time_zone: 'server' }, config: { time_zone: 'Asia/Tokyo' } };
@@ -21,7 +20,7 @@ const document = { querySelector: (s) => (s === 'home-assistant' ? { hass } : nu
 const loc = { href: 'https://ha.example/lovelace/0' };
 let arrive = null, asked = null;
 window._casoraTimeImport = (url) => { asked = url; return new Promise((r) => { arrive = r; }); };
-const run = new AsyncFunction('window', 'document', 'location', loadBlock + '\n' + clockBlock);
+const run = new AsyncFunction('window', 'document', 'location', loadBlock);
 let done = false;
 const started = run(window, document, loc).then(() => { done = true; });
 
@@ -49,7 +48,7 @@ const w2 = { casoraLocale: () => 'de-DE', matchMedia: () => ({ matches: false })
 let logged = 0;
 const err = console.error; console.error = () => { logged++; };
 w2._casoraTimeImport = () => Promise.reject(new Error('404'));
-await new AsyncFunction('window', 'document', 'location', loadBlock + '\n' + clockBlock)(w2, document, loc);
+await new AsyncFunction('window', 'document', 'location', loadBlock)(w2, document, loc);
 console.error = err;
 assert.equal(logged, 1, 'a failed load is logged once and core carries on');
 assert.equal(w2.casoraTimeZone(hass), undefined, 'degraded: the device zone, even with profile "server"');
@@ -62,7 +61,29 @@ console.error = err;
 assert.equal(w3.casoraTimeZone(), 'Asia/Tokyo', 'a helper that is already there is kept');
 assert.equal(w3.casoraDayKey(0), 'mine', 'both of them');
 
-assert.equal(w2.casoraClockText(hass, false, at), '08:05', 'the clock shows the device time (New York)');
+// No second copy of the clock rule: after a failed load the clock helpers do not exist, and the header clock (the HTML for
+// the tile, the casora-clock element) stays empty without throwing and without a tick.
+assert.equal(w2.casoraClockText, undefined, 'no stand-in for the clock text');
+assert.equal(w2.casoraClockDate, undefined, 'no stand-in for the clock date');
+{
+  const ticks = [];
+  let Element = null;
+  class Base { constructor() { this.dataset = {}; this.textContent = 'x'; this.innerHTML = 'x'; } }
+  const names = ['customElements', 'HTMLElement', 'setTimeout', 'clearTimeout', 'Intl'];
+  new Function('window', 'document', ...names, coreCut(CLOCK_FROM, "    /* alt: the tile's own short form"))(w2, document,
+    { get: () => null, define: (n, c) => { Element = c; } }, Base, (f) => { ticks.push(f); return 1; }, () => {}, Intl);
+  for (const withDate of [false, true]) {
+    const h = w2.casoraClockHtml(false, 'AM', withDate);
+    assert.ok(h.startsWith('<casora-clock') && h.endsWith('</casora-clock>'), 'the element is still there');
+    assert.doesNotMatch(h.replace(/<[^>]*>/g, ''), /\S/, 'withDate=' + withDate + ': nothing printed in it');
+  }
+  const el = new Element();
+  el.dataset = { suffix: '', date: '1' };
+  el.connectedCallback();
+  assert.equal(el.textContent, 'x', 'the element draws nothing');
+  assert.equal(el.innerHTML, 'x', 'with a date either');
+  assert.equal(ticks.length, 0, 'and does not tick');
+}
 const NOW = Date.UTC(2026, 10, 11, 13, 5);
 const RealDate = Date;
 class FakeDate extends RealDate { constructor(...a) { if (a.length) super(...a); else super(NOW); } static now() { return NOW; } }
@@ -89,5 +110,16 @@ const b1 = fs.readFileSync(new URL('../../custom_components/casora/scripts/local
 const hs = b1.indexOf('  function hhmm(iso, hass) {'), he = b1.indexOf('\n  }\n', hs);
 assert.ok(hs > 0 && he > hs, 'hhmm in 01-basis.js');
 const hhmm = new Function('window', 'return ' + b1.slice(hs, he + 4).trim())(w2);
-assert.equal(hhmm('2026-11-11T13:05:00Z', { ...hass, locale: { ...hass.locale, time_format: '24' } }), '08:05', 'the popup timeline time, device zone');
+assert.equal(hhmm('2026-11-11T13:05:00Z', { ...hass, locale: { ...hass.locale, time_format: '24' } }), '', 'the popup timeline time: empty without the clock text, no second copy of the rule');
+// The same for core's own timeline time (hmOf).
+const hmOf = new Function('window', 'hassOf', 'return ' + coreCut('  function hmOf(ms) {', '  function dayStartOf(ms)').trim())(w2, () => hass);
+assert.equal(hmOf(Date.UTC(2026, 10, 11, 13, 5)), '', 'core timeline time: empty without the clock text');
+assert.equal(hmOf.call(null, 0) === '', true, 'and no throw');
+
+// An older casora-time.js (casoraTimeZone only) was loaded before: loading this one still defines the clock text and date,
+// so a Studio load that waits for casoraClockText ends.
+const w4 = { casoraTimeZone: () => 'Asia/Tokyo' };
+new Function('window', 'document', timeSource)(w4, document);
+assert.equal(typeof w4.casoraClockText, 'function', 'the clock text is defined although casoraTimeZone was already there');
+assert.equal(typeof w4.casoraClockDate, 'function', 'and the clock date');
 console.log('core_time_late: ok');

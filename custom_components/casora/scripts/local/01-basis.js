@@ -2171,8 +2171,7 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
       var lang = (hass && hass.locale && hass.locale.language) || (hass && hass.language) || (window.casoraLocale ? window.casoraLocale() : undefined);
       try { return !!new Intl.DateTimeFormat(lang, { hour: 'numeric' }).resolvedOptions().hour12; } catch (e) { return false; }
     })();
-    if (typeof window.casoraClockText === 'function') return window.casoraClockText(hass, use12, d);
-    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    return typeof window.casoraClockText === 'function' ? window.casoraClockText(hass, use12, d) : '';   // no second copy of the clock rule
   }
 
   // "… ist offen" öffnet upstream das Schloss-Popup. Wir leiten auf das

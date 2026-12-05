@@ -4,7 +4,7 @@
 // time the alarm line says its last_changed, as before 106, so the head always has a line.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadDisplayZone } from './lib/core_clock.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/07-weich-spezial.js', import.meta.url), 'utf8');
 const lines = [];
@@ -15,7 +15,7 @@ globalThis.window = {
   addEventListener: () => {},
 };
 globalThis.document = { querySelector: () => null, addEventListener: () => {}, head: { appendChild: () => {} }, createElement: () => ({ style: {} }) };
-loadDisplayZone(window);
+loadSaverClock(window);
 new Function(src)();
 const AL = window._casoraAlarmSoft;
 assert.ok(AL && typeof AL.line === 'function', 'AL.line');

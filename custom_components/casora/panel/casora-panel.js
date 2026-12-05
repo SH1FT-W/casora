@@ -64,45 +64,19 @@ function clock12(hass) {
   } catch (e) { return false; }
 }
 
-// The preview clock, drawn exactly like the dashboard clock (#179): a small local copy of the dashboard rule
-// in casora-core.js (casoraClockText, casoraClockDate, the casora-clock element's line), so the preview needs
-// no script for the time. The parity test dev/unit/studio_clock_parity.mjs fails when the two rules drift apart.
-// Three names, one line each:
-//   studioClockText: the time text only (24-hour or 12-hour), in the profile's zone.
-//   studioClockLine: studioClockText plus the suffix, uppercased, as the casora-clock element draws it.
+// The preview clock reads exactly like the dashboard clock (#179) because it is the same code: window.casoraClockText
+// and window.casoraClockDate from scripts/casora-time.js, which _load waits for (casoraTimeReady) before the first
+// draw. Two names are the Studio's own, one line each:
+//   studioClockLine: the shared time text plus the suffix, uppercased, as the casora-clock element draws it.
 //   studioTimeText: the tile's time line; it also reads a time sensor, like the template (dev/unit/studio_clock_sensor.mjs).
-function studioClockText(hass, use12, now) {
-  const d = now || new Date();
-  const tz = hass && hass.locale && hass.locale.time_zone === "server" && hass.config && hass.config.time_zone;
-  let h = d.getHours(), m = d.getMinutes();
-  if (tz) {
-    try {
-      const p = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d);
-      h = Number((p.find((x) => x.type === "hour") || {}).value); m = Number((p.find((x) => x.type === "minute") || {}).value);
-    } catch (e) { /* the device's zone */ }
-  }
-  const mm = String(m).padStart(2, "0");
-  if (!use12) return String(h).padStart(2, "0") + ":" + mm;
-  return studioTwelveHour(h, mm);
-}
-// The 12-hour form, shared by studioClockText and studioTimeText: "12:05 AM", "6:05 PM".
+// If the file could not be loaded, the time stays empty until the next load tries again.
+// The 12-hour form of a time sensor's text (studioTimeText): "12:05 AM", "6:05 PM".
 function studioTwelveHour(h, mm) {
   return ((h % 12) || 12) + ":" + mm + " " + (h >= 12 ? "PM" : "AM");
 }
-// The date needs the dashboard's language (casoraLocale from casora-i18n.js); until that file is there the
-// preview shows no date rather than a wrong-language one.
-function studioClockDate(hass, now) {
-  const d = now || new Date();
-  const tz = hass && hass.locale && hass.locale.time_zone === "server" && hass.config && hass.config.time_zone;
-  const loc = window.casoraLocale ? window.casoraLocale() : "de-DE";
-  const o = { weekday: "long", day: "numeric", month: "long" };
-  try { return new Intl.DateTimeFormat(loc, tz ? Object.assign({ timeZone: tz }, o) : o).format(d); } catch (e) {
-    return new Intl.DateTimeFormat(loc, o).format(d);
-  }
-}
 function studioClockLine(hass, use12, suffix, now) {
-  const t = studioClockText(hass, use12, now);
-  return (suffix ? t + " " + suffix : t).toUpperCase();
+  const t = window.casoraClockText ? window.casoraClockText(hass, use12, now) : "";
+  return t ? (suffix ? t + " " + suffix : t).toUpperCase() : "";
 }
 // The time text as the dashboard's casora_time tile draws it (the time-sensor rule of the template, same
 // order). A time sensor with a usable value shows its own time, the profile does not matter. Automatic
@@ -4674,6 +4648,18 @@ const casoraIconsReady = () => {
     casoraIconsLoad = (window.casoraImportScript || ((p) => import("/casora_scripts/" + p)))("casora-icons.js").catch(() => { casoraIconsLoad = null; });
   }
   return casoraIconsLoad;
+};
+
+// The Display zone helper with the shared clock text and date (scripts/casora-time.js), loaded like the icon table:
+// _load waits for it before the first draw, the screensaver preview reuses it; a failed import is tried again on the
+// next load.
+let casoraTimeLoad = null;
+const casoraTimeReady = () => {
+  if (window.casoraClockText) return Promise.resolve();
+  if (!casoraTimeLoad) {
+    casoraTimeLoad = (window.casoraImportScript || ((p) => import("/casora_scripts/" + p)))("casora-time.js").catch(() => { casoraTimeLoad = null; });
+  }
+  return casoraTimeLoad;
 };
 
 const ICON_FIELD = { key: "icon", label: "Icon", type: "icon" };
@@ -16823,7 +16809,7 @@ class CasoraPanel extends HTMLElement {
     this._draftOff = true;
     this._draftHad = false;
     this._wireLeaveGuard();
-    await casoraIconsReady();
+    await Promise.all([casoraIconsReady(), casoraTimeReady()]);
     if (await this._gateOnReqs()) return;
     await this._syncMods();
     this._clearLog();
@@ -28000,7 +27986,7 @@ class CasoraPanel extends HTMLElement {
     if (found) { warmPhoto(found.day); warmPhoto(found.night); }
 
     // Navigation, so the room's place in the tab order reads too.
-    // #179: time and date as the dashboard clock draws them (studioClockText/…Date above): the profile's time
+    // #179: time and date as the dashboard clock draws them (window.casoraClockText/…Date, see studioClockLine): the profile's time
     // zone, the 12/24-hour setting, the dashboard's language and the suffix. The time stands here without
     // waiting for a script; the date waits for the dashboard's language file when it is not loaded yet.
     const d = new Date();
@@ -28008,10 +27994,10 @@ class CasoraPanel extends HTMLElement {
     q(".mini-time").textContent = studioTimeText(this._hass, V, use12, d);
     // #179: the date under the time, as on the dashboard.
     if (V.show_date === true) {
-      if (typeof window.casoraLocale === "function") {
+      if (typeof window.casoraLocale === "function" && window.casoraClockDate) {
         const dl = document.createElement("span");
         dl.className = "mini-date";
-        dl.textContent = studioClockDate(this._hass, d);
+        dl.textContent = window.casoraClockDate(this._hass, d);
         q(".mini-time").appendChild(dl);
       } else if (!this._previewLocaleLoad) {
         // Missing language file: import it once, then redraw with the date. A failed import stays silent –
@@ -31236,7 +31222,7 @@ window.__casoraPanelInternals = {
   setupStep, hiddenFromAs,
   blankRoom, roomPhoto, slug, translit, expandConfig, expandAny, extractAny, retargetRoutes, mobileFromRooms,
   applyScenePick, confirmEntities, confirmNames, entityUsers, wrapCustomCard, hostCard, FINGERPRINT_KEY, fingerprintOf, refreshTemplates, templatePrint, TILE_TYPES, USER_TILE_TYPES,
-  fieldDefault, findType, tileTypeAny, newTile, previewHasError, casoraIconList, casoraIconsReady, isIconPath, roomIconLabel, autoRoomGlyph, isPetTracker, petName, isStatSensor, isPlantEntity, listCategory, TILE_MAIN_FIND, tileMissingEntity, tileEntityGone, iconUrl, studioIcon, roomGlyph, roomIconSrc, titleCase, clone, FLOW_TINT, isMobileConfig, applyKiosk, studioClockText, studioTimeText, studioClockDate, studioClockLine,
+  fieldDefault, findType, tileTypeAny, newTile, previewHasError, casoraIconList, casoraIconsReady, casoraTimeReady, isIconPath, roomIconLabel, autoRoomGlyph, isPetTracker, petName, isStatSensor, isPlantEntity, listCategory, TILE_MAIN_FIND, tileMissingEntity, tileEntityGone, iconUrl, studioIcon, roomGlyph, roomIconSrc, titleCase, clone, FLOW_TINT, isMobileConfig, applyKiosk, studioTimeText, studioClockLine,
   applyMotion, markPhoneManaged, applyFirstRun, CASORA_THEMES, ensureCustomFontCss, sceneBadgeOn, dropNavScenes,
   parseCardText, cardToText,
   isDefaultHomeName, homeRoomWord, shotLang, isHomeRoom, roomLabel, storedRoomName, HOME_ROOM_NAME, markAutoHome, isDefaultHome, setHomeName, badgeOrderOf, BADGE_ORDER_IDS,

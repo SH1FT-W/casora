@@ -11,13 +11,9 @@ const run = (source, card, hass, entity, variables) =>
   new Function('hass', 'states', 'entity', 'variables', source.trim().slice(3, -3))
     .call(card, hass, hass.states, entity, variables);
 globalThis.window = globalThis;
-// The clock helpers of casora-core.js (the same slice the clock test uses): the templates ask
-// window.casoraTimeUnusable whether a sensor.time has a usable value.
-const core = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');
-const coreFrom = core.indexOf('    window.casoraClockText = function');
-const coreTo = core.indexOf('    if (!customElements.get(\'casora-clock\'))', coreFrom);
-assert.ok(coreFrom > 0 && coreTo > coreFrom, 'clock helpers in casora-core.js');
-new Function('window', 'document', core.slice(coreFrom, coreTo))(globalThis, { querySelector: () => ({ hass: null }) });
+// The clock helpers (casora-time.js): the templates ask window.casoraTimeUnusable whether a sensor.time has a usable value.
+const { loadCoreClock } = await import('./lib/core_clock.mjs');
+loadCoreClock(globalThis, { querySelector: () => ({ hass: null }) });
 const realNow = Date.now;
 let now = Date.parse('2026-01-01T12:00:00Z');
 Date.now = () => now;

@@ -9,7 +9,7 @@
 // seit.<name>(ms) returns the text of an event at ms as the screen says it with the clock standing at clock.now, or
 // null when the builder says nothing. clock.locale is the UI language (default de-DE). clock.hass is what the root element's hass answers (the Display zone is read from it).
 import fs from 'node:fs';
-import { timeSource } from './core_clock.mjs';
+import { loadSaverClock } from './core_clock.mjs';
 
 const SCRIPTS = new URL('../../../custom_components/casora/scripts/', import.meta.url);
 const read = (p) => fs.readFileSync(new URL(p, SCRIPTS), 'utf8');
@@ -27,7 +27,7 @@ export function loadSeitBuilders() {
   const root = { querySelector: (q) => (q === 'home-assistant' ? { get hass() { return clock.hass; } } : null), addEventListener() {} };
   // casoraDayWord is core's ("Heute", "Morgen", else null: the caller falls back to the weekday name).
   const win = { casoraLocale: () => clock.locale, casoraTr: (s) => s, casoraDayWord: (n) => (n === 0 ? 'Heute' : n === 1 ? 'Morgen' : null), addEventListener() {}, innerWidth: 1200 };
-  new Function('window', 'document', timeSource)(win, root);   // casora-time.js, reading the root hass from clock.hass
+  loadSaverClock(win, { document: root });   // casora-time.js, reading the root hass from clock.hass
   const run = (file, ...extra) => new Function('window', 'document', 'Date', 'customElements', read(file))(win, root, FakeDate, undefined, ...extra);
   const runLocal = (file) => { try { run('local/' + file); } catch (e) { if (!/00-finder|07-weich/.test(file)) throw e; } };   // 07: the rest needs a DOM
   run('casora-chart.js');
