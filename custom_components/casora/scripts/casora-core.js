@@ -5863,13 +5863,24 @@ window.casoraMenuGlass = {
 
         if (this._isMenuRoute(route)) btn.setAttribute('data-has-popup', '');
 
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          if (this._swipedAt && Date.now() - this._swipedAt < 400) return;
-          window.casoraHaptic('selection');
-          this._activate(route, btn);
-        });
+        if (homeFixed && i === 0 && typeof window.casoraTap === 'function') {
+          // #224: Home taps through casoraTap (finger, mouse, Enter/Space): away from Home it goes Home as before, on
+          // Home it opens the room list (the phone's sheet, window.casoraRoomSheet).
+          btn.setAttribute('aria-haspopup', 'dialog');
+          window.casoraTap(btn, () => btn, (hit, e) => {
+            if (this._swipedAt && Date.now() - this._swipedAt < 400) return;
+            window.casoraHaptic('selection');
+            this._homeTap(route, btn, !!(e && e.type === 'keydown'));
+          });
+        } else {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (this._swipedAt && Date.now() - this._swipedAt < 400) return;
+            window.casoraHaptic('selection');
+            this._activate(route, btn);
+          });
+        }
 
         // D-09: mit der Tastatur angesprungenen Raum in Sicht holen (stand sonst außerhalb der Leiste).
         // Fokus-Zeichen nur bei echter Tastatur (Tab/Pfeile, window._casoraKbd) – nach Klick oder Tippen
@@ -6024,6 +6035,52 @@ window.casoraMenuGlass = {
         this._placeIndicator();
       }
       requestAnimationFrame(() => requestAnimationFrame(() => navigate(to)));
+    }
+
+    // #224: Home in the room bar. Away from Home: go Home. On Home: the room list (open/close), so many rooms are
+    // one tap away instead of scrolling the bar. Without the sheet (casora-local not loaded yet) it does nothing new.
+    _homeTap(route, btn, kbd) {
+      const idx = this._els.findIndex((el) => el.btn === btn);
+      const RS = window.casoraRoomSheet;
+      if (idx < 0 || idx !== this._activeIdx || !RS) { this._activate(route, btn); return; }
+      if (RS.isOpen(btn)) { RS.close(); return; }
+      this._closeMenu();
+      const items = this._roomItems();
+      if (!items.length) return;
+      // The bar stays sharp above the sheet's scrim (150) while the list is open, like the phone's bar (hmn-up).
+      this.style.zIndex = '151';
+      RS.open({ anchor: btn, items: items, kbd: kbd || !!window._casoraKbd, hass: this._hass,
+        onClose: () => { this.style.removeProperty('z-index'); } });
+    }
+
+    // The rooms of the bar as the phone's sheet wants them: name as shown, the room's own symbol (variables.room_icon
+    // of its casora_room card, as the phone bar), names for the floor grouping (label, path, room_name).
+    _roomItems() {
+      const RS = window.casoraRoomSheet;
+      const cfg = (() => { try { const hr = huiRoot(); return hr && hr.lovelace && hr.lovelace.config; } catch (_) { return null; } })();
+      const heroOf = (slug) => {
+        const v = cfg && Array.isArray(cfg.views) ? cfg.views.find((x) => x && String(x.path || '') === slug) : null;
+        const c = v && Array.isArray(v.cards) ? v.cards.find((k) => k && [].concat(k.template || []).indexOf('casora_room') >= 0) : null;
+        return (c && c.variables) || {};
+      };
+      const glyph = (g) => {
+        if (typeof g !== 'string' || !g.trim()) return null;
+        g = g.trim();
+        if (/^mdi:/.test(g) || g.charAt(0) === '/') return g;
+        return /^[a-z0-9-]+$/.test(g) ? '/casora_assets/icons/' + g + '.svg' : null;
+      };
+      return this._els.filter((el) => el.room && !this._isMenuRoute(el.route) && el.route.url).map((el) => {
+        const slug = String(el.route.url).replace(/\/+$/, '').split('/').pop();
+        const hv = heroOf(slug);
+        const label = el.label.textContent || el.route.label || slug;
+        const own = glyph(hv.room_icon);
+        return {
+          key: el.route.url, label: label, raw: true, on: false,
+          icon: own || (RS ? RS.iconFor(slug, el.route.icon) : (el.route.icon || 'mdi:door')),
+          names: [el.route.label, label, hv.room_name, slug],
+          run: () => this._activate(el.route, el.btn),
+        };
+      });
     }
 
     // The phone capsule's tap: light blooms from the thumb, rises fast and leaves slowly.

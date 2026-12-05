@@ -250,6 +250,66 @@ class RegistryDisplay(HATest):
 
 
 # ── friendly_name ───────────────────────────────────────────────────────────────────────────────────────────
+class Floors(HATest):
+    def ws(self, fn, msg_type: str):
+        sent = []
+
+        class Conn:
+            def send_message(self, msg):
+                sent.append(msg)
+
+            def send_result(self, msg_id, result=None):
+                from homeassistant.helpers.json import json_bytes
+                sent.append(json_bytes({"id": msg_id, "result": result}))
+
+        getattr(fn, "__wrapped__", fn)(self.hass, Conn(), {"id": 1, "type": msg_type})
+        m = sent[0]
+        return json.loads(m if isinstance(m, str) else m.decode())["result"]
+
+    async def test_floor_and_area_lists(self):
+        """config/floor_registry/list gives floor_id and name in the user's order (floor_registry/reorder, Settings >
+        Areas); config/area_registry/list gives each area's floor_id (None without a floor). The frontend keys
+        hass.floors by floor_id in that order and hass.areas by area_id.
+
+        Casora: scripts/local/04-navigation.js casoraRoomFloors (room list grouped by floor, #224: phone sheet and the
+        room bar's list on tablet/display). Red: a field was renamed or the order no longer follows the reorder."""
+        from homeassistant.components.config.area_registry import websocket_list_areas
+        from homeassistant.components.config.floor_registry import websocket_list_floors
+        from homeassistant.helpers import floor_registry as fr
+        F = fr.async_get(self.hass)
+        eg = F.async_create("Ground floor", level=0)
+        og = F.async_create("Upper floor", level=1)
+        F.async_reorder([og.floor_id, eg.floor_id])
+        A = ar.async_get(self.hass)
+        kitchen = A.async_create("Kitchen", floor_id=eg.floor_id)
+        A.async_create("Garden")
+        floors = self.ws(websocket_list_floors, "config/floor_registry/list")
+        self.assertEqual([f["floor_id"] for f in floors], [og.floor_id, eg.floor_id])
+        self.assertEqual({f["floor_id"]: f["name"] for f in floors}, {og.floor_id: "Upper floor", eg.floor_id: "Ground floor"})
+        areas = {a["area_id"]: a for a in self.ws(websocket_list_areas, "config/area_registry/list")}
+        self.assertEqual(areas[kitchen.id]["floor_id"], eg.floor_id)
+        self.assertEqual(areas[kitchen.id]["name"], "Kitchen")
+        self.assertIsNone(next(a for a in areas.values() if a["name"] == "Garden")["floor_id"])
+
+    def test_frontend_keys_floors_by_id(self):
+        """The frontend builds hass.floors as {floor_id: entry} from the floor list (same as hass.areas by area_id).
+
+        Casora: casoraRoomFloors reads hass.floors[floor_id].name and Object.keys(hass.floors) as HA's order."""
+        try:
+            import hass_frontend
+        except ImportError:
+            self.skipTest("hass_frontend not installed")
+        root = os.path.join(os.path.dirname(hass_frontend.__file__), "frontend_latest")
+        pat = re.compile(r"for\(const (\w+) of \w+\)\w+\[\1\.floor_id\]=\1;[^;]{0,80}hass\?\.floors")
+        hit = False
+        for p in sorted(glob.glob(os.path.join(root, "app.*.js"))) + sorted(glob.glob(os.path.join(root, "core.*.js"))):
+            with open(p, encoding="utf-8", errors="ignore") as f:
+                if pat.search(f.read()):
+                    hit = True
+                    break
+        self.assertTrue(hit, "hass.floors = {floor_id: entry} not found in the frontend")
+
+
 class FriendlyName(HATest):
     async def test_device_name_in_front(self):
         """friendly_name = device name (name_by_user first) + " " + entity name; device name alone without one.
