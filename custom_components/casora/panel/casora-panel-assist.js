@@ -202,10 +202,11 @@
       }
       if (used.has(entity)) return;
       const room = roomOfArea(areaOf(entity));
-      // Dasselbe Gerät doppelt (z. B. Hersteller-Integration + WashData): nur einmal.
-      // Bei Wäschegeräten gewinnt die bessere Quelle (Rang 0 = Hersteller, 1 = WashData).
+      // One physical device through two integrations (maker integration + WashData, no area): only once, the better
+      // source wins (rank 0 = maker, 1 = WashData). Only when the ranks differ; equal ranks are two real devices
+      // that merely share a name (e.g. speakers named after the room) and both stay.
       const rank = lc ? lc.rank : dw ? dw.rank : 9;
-      const dup = out.findIndex((x) => x.type === type && norm(x.name) === norm(name) && x.area === ((A[areaOf(entity)] || {}).name || null));
+      const dup = out.findIndex((x) => x.type === type && x.rank !== rank && norm(x.name) === norm(name) && x.area === ((A[areaOf(entity)] || {}).name || null));
       if (dup >= 0 && !(out[dup].rank > rank)) return;
       if (dup >= 0) out.splice(dup, 1);
       out.push({ id, device: id, name, room: room ? room.name : null, area: (A[areaOf(entity)] || {}).name || null, type, entity, reason, rank });
