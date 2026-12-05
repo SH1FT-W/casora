@@ -106,7 +106,7 @@ Casora builds a new dashboard next to your old one and saves a copy of the origi
 | Pull down on Home (phone), Cmd+K or Ctrl+K (desktop) | Searches rooms, devices and scenes; switch or start them right in the list |
 | Open the bell | What needs attention: open doors, low batteries, finished appliances, updates and Home Assistant's notifications |
 
-Unlock, Open door and the alarm always ask before they act; any other tile can ask too. When you arm the alarm, Casora names open windows and doors.
+Unlock and Open door always ask before they act; the alarm asks before it turns off (not during its entry countdown) and before it arms (always in the quick menu, from the popup when something is open, which Casora names). Any other tile can ask too.
 
 <a id="studio"></a>
 ## Studio
