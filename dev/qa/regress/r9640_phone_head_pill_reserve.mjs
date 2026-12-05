@@ -10,14 +10,14 @@
 // the bottom bar left out of the config (only in the browser, nothing saved): the capsule at the top covers neither
 // the weather nor the title, and the diagnosis reports "head_pill: top" and no head_pill overlap. With the bar (440):
 // the capsule sits in the bar and the head keeps its small reserve (title near the top).
-// R9630_SHOTS=<dir>: saves the top of the 440×796 Home (with and without the bar).
+// R9640_SHOTS=<dir>: saves the top of the 440×796 Home (with and without the bar).
 import { open, usePage, casoraDashboard, dashboard, check, need, finish } from './lib.mjs';
 
 const dash = await casoraDashboard((d) => true);
 await need('Casora dashboard with a phone layout', dash && dash.phone);
 const phoneUrl = dash.phone.url + '/' + (dash.phone.config.views[0].path || '0');
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1';
-const SHOTS = process.env.R9630_SHOTS || '';
+const SHOTS = process.env.R9640_SHOTS || '';
 
 // Leaves the bottom nav bar (custom:casora-mobile-nav) out of the dashboard config the browser receives.
 const NO_NAV = () => {
