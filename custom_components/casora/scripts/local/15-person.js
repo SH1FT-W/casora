@@ -426,19 +426,18 @@
   };
   if (!window._casoraPersonClicks) {
     window._casoraPersonClicks = true;
-    document.addEventListener('click', function (e) {
-      var path = e.composedPath ? e.composedPath() : [];
+    // casoraTap (#307): the popup cancels the touchend, so a finger counts on touchend; mouse click and Enter/Space too.
+    // casora-core loads first (casora-local waits for it); unit tests may load this module alone.
+    if (typeof window.casoraTap === 'function') window.casoraTap(document, function (path) {
       for (var i = 0; i < path.length; i++) {
         var n = path[i];
-        if (!n || !n.getAttribute) continue;
-        var kind = n.getAttribute('data-casora-person-act');
-        if (!kind) continue;
-        e.preventDefault(); e.stopPropagation();
-        if (window.casoraHaptic) window.casoraHaptic('light');
-        P.act(kind, n.getAttribute('data-casora-person'), n.getAttribute('data-casora-notify'));
-        return;
+        if (n && n.getAttribute && n.getAttribute('data-casora-person-act')) return n;
       }
-    }, true);
+      return null;
+    }, function (n) {
+      if (window.casoraHaptic) window.casoraHaptic('light');
+      P.act(n.getAttribute('data-casora-person-act'), n.getAttribute('data-casora-person'), n.getAttribute('data-casora-notify'));
+    });
   }
 
   // Kopf: Foto der Person füllt die Kachel, Grund in der Farbe des Orts.
