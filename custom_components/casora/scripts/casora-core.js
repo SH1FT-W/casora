@@ -9101,7 +9101,6 @@ window.casoraMenuGlass = {
 
       /* Scroll-Hinweis: Attribut more-below nur, solange unten noch Inhalt liegt. */
       var moreCheck = () => {
-        window._casoraDialScrollTs = Date.now();
         var c = this.content;
         if (!c || !this.hasAttribute('open')) return;
         this._syncScrollStop();
@@ -9110,6 +9109,8 @@ window.casoraMenuGlass = {
       };
       this._moreCheck = moreCheck;
       this.content.addEventListener('scroll', moreCheck, { passive: true });
+      // Only a real scroll of the content stamps the dial's scroll window (moreCheck also runs on open and resize).
+      this.content.addEventListener('scroll', () => { window._casoraDialScrollTs = Date.now(); }, { passive: true });
       if (typeof ResizeObserver === 'function') {
         this._moreRO = new ResizeObserver(moreCheck);
         this._moreRO.observe(this.content);
@@ -12855,7 +12856,8 @@ window.casoraMenuGlass = {
     // jump to the finger, and no catch-up of what the finger did before (settling while it rests, the browser's touch
     // slop, the moves until the decision): owner, iPhone 04.11.2026, the value jumped by 5–7 % on grabbing. A tap
     // on the ring away from the knob (the finger never moved over the slop, however long it rested) sets the value
-    // there, like a mouse click; a touch at the knob is a grab and changes nothing. The sheet never takes a touch that began on the ring (_bindSheetDrag).
+    // there, like a mouse click; a touch at the knob is a grab and changes nothing. The sheet never takes a touch that
+    // began on the ring (_bindSheetDrag).
     // A touch that starts within 400 ms of a scroll (the thumb stopping the sheet's momentum) is not a tap.
     // iOS/iPadOS (WebKit) decides scroll vs. page on the FIRST touchmove: if that one is not prevented, the page
     // scrolls and every later touchmove is non-cancelable (iPad 26.11.1: the dial never turned, the page
@@ -12864,7 +12866,8 @@ window.casoraMenuGlass = {
     // (iPad) always turns; otherwise (phone sheet) the first real move decides (along the ring turns, else the
     // sheet scrolls), and finger jitter below the slop is held for the dial so resting first still works.
     var DIAL_HOLD = 260, DIAL_SLOP = 6, DIAL_KNOB_PX = 30;
-    // The value a finger tap sets: the touchstart point on the ring, not at the knob, and the finger never moved over the slop.
+    // The value a finger tap sets: the touchstart point on the ring, not at the knob, and the finger never moved over
+    // the slop.
     var dialTap = function (el, b, x, y, knob, maxd, scrolled) {
       return knob || maxd > DIAL_SLOP || scrolled ? null : dialFrom(el, b, x, y, true);
     };
@@ -12913,9 +12916,7 @@ window.casoraMenuGlass = {
       n[f]('touchend', tdialEnd);
       n[f]('touchcancel', tdialEnd);
     };
-    // Scroll events fire for a finger scroll and for momentum alike (_casoraLastScrollTs covers finger moves only).
-    // A scroll inside a shadow root does not reach document: the popup's content scroll sets the same stamp.
-    document.addEventListener('scroll', function () { window._casoraDialScrollTs = Date.now(); }, { capture: true, passive: true });
+    // The popup's content scroll (finger and momentum alike) sets window._casoraDialScrollTs, read at touchstart.
     document.addEventListener('touchstart', function (ev) {
       // The same touch dispatched again from further out (button-card stops a touchstart on a card with actions
       // and sends its own – the cover's stage): not a new touch, keep the dial's (iPad: the cover never turned).
@@ -13019,6 +13020,9 @@ window.casoraMenuGlass = {
       clearTimeout(d.hold);
       var cancel = ev && ev.type === 'touchcancel';
       if (!d.turning && cancel) return;
+      // The lift point counts too: Chromium holds back moves inside its own slop.
+      var lt = ev && ev.changedTouches && Array.prototype.find.call(ev.changedTouches, function (c) { return c.identifier === d.id; });
+      if (lt) d.maxd = Math.max(d.maxd, Math.hypot(lt.clientX - d.x0, lt.clientY - d.y0));
       sliderRelink(d);
       var tap = cancel ? null : dialTap(d.el, d.el.getBoundingClientRect(), d.x0, d.y0, d.knob, d.maxd, d.scrolled);
       if (!d.turning && tap == null) return;
