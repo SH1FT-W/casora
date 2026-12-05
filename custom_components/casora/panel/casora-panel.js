@@ -2421,6 +2421,12 @@ const tabletRoomFirst = (hass, list) => {
   if (!areas.size) return list;
   return list.filter((id) => areas.has(areaOf(id))).concat(list.filter((id) => !areas.has(areaOf(id))));
 };
+// Battery sensors of Fully Kiosk tablets first (the wall tablet battery picker).
+const fullyFirst = (hass, list) => {
+  const R = (hass && hass.entities) || {};
+  const fully = (id) => !!(R[id] && R[id].platform === "fully_kiosk");
+  return list.filter(fully).concat(list.filter((id) => !fully(id)));
+};
 // Weather popup lists (#56), the same keys and order as casoraDevice.weatherChart/weatherRows (00-finder.js).
 const WEATHER_CURVES = ["temperature", "feels", "dew_point", "humidity", "wind", "gust", "cloud", "precipitation", "rain_chance", "solar", "uv"];
 const WEATHER_ROWS = ["feels", "dew_point", "gust", "cloud", "rain_chance", "rain_chance_today", "precipitation", "solar", "uv"];
@@ -2663,6 +2669,15 @@ const SECTIONS = [
       { key: "casora_idle_close", sub: "chrome", label: "Close popups when idle",
         type: "select", auto: true, scope: "dashboard", ...IDLE_CHOICES,
         hint: "Only on tablets. Closes an open popup after a while without use. With “Return to Home when idle” on too, it then goes back to Home." },
+      // Wall tablet battery (scripts/local/53-tablet-battery.js): a small battery under the top right capsule, on wall
+      // tablets only; at or below the bell's battery threshold an entry in this tablet's bell. Off by default. The sensor
+      // empty = automatic: Fully Kiosk Browser's own level, else the Fully Kiosk integration's when there is one tablet.
+      { key: "casora_tablet_battery", sub: "chrome", label: "Show the tablet's battery", type: "bool", boolDefault: false, auto: true, scope: "dashboard",
+        hint: "Only on tablets. A small battery at the top right; when it runs low, the bell on this tablet says so." },
+      { ...E("casora_tablet_battery_entity", "Battery sensor", ["sensor"]), sub: "chrome", auto: true, scope: "dashboard",
+        classes: ["battery"], rank: fullyFirst, placeholder: "Automatic",
+        when: (v) => v.casora_tablet_battery === true || v.casora_tablet_battery === "true",
+        hint: "Empty: Fully Kiosk Browser finds the battery itself. With several tablets in Fully Kiosk, pick this tablet's battery." },
       // Issue 114: swipe left/right on Home or an open room for the next/previous page (scripts/local/40-swipe-rooms.js),
       // on every touch device (owner, 03.11.2026: one setting). Under Screen, not Phone (issue 186: read as phone only).
       // The tablet reads swipe_rooms from the room views (casora-core.js, window._casoraSwipeRooms), the phone's bottom
@@ -2692,8 +2707,8 @@ const SECTIONS = [
           "10": "After 10 minutes", "15": "After 15 minutes", "30": "After 30 minutes" },
         hint: "Tablets only. After this time without a touch the screensaver covers the dashboard. A touch brings it back." },
       { key: "casora_screensaver_kind", sub: "chrome", label: "Screensaver", type: "select", auto: true, scope: "dashboard",
-        options: ["", "himmel", "land", "fotos", "wort", "wetter", "linie", "woche", "musik", "energie", "ruhe", "kameras", "kalender"],
-        optionLabels: { "": "One after the other", himmel: "Sky", land: "Landscapes", fotos: "Photos", wort: "Word clock", wetter: "Weather",
+        options: ["", "himmel", "land", "fotos", "wort", "uhr", "wetter", "linie", "woche", "musik", "energie", "ruhe", "kameras", "kalender"],
+        optionLabels: { "": "One after the other", himmel: "Sky", land: "Landscapes", fotos: "Photos", wort: "Word clock", uhr: "Clock", wetter: "Weather",
           linie: "Day line", woche: "Week", musik: "Music", energie: "Energy flow", ruhe: "House at rest", kameras: "Cameras", kalender: "Calendar" },
         when: (v) => v.casora_screensaver != null && v.casora_screensaver !== "",
         hint: "Sky follows the sun and the weather. Landscapes are drawn, nothing is loaded. Photos shows this dashboard's room photos." },
@@ -2704,6 +2719,13 @@ const SECTIONS = [
         optionLabels: { "": "Month", "2w": "Two weeks" },
         when: (v) => v.casora_screensaver != null && v.casora_screensaver !== "" && (!v.casora_screensaver_kind || v.casora_screensaver_kind === "kalender"),
         hint: "Two weeks shows this week and the next, with the time of every appointment." },
+      // What the Clock screensaver shows: "" = a clock face with a sweeping second hand, "digital" = large digits
+      // (46-screensaver.js S.clockFace). Offered where the clock can come up.
+      { key: "casora_screensaver_clock", sub: "chrome", label: "Clock shows", type: "select", seg: true, auto: true, scope: "dashboard",
+        options: ["", "digital"],
+        optionLabels: { "": "Clock face", digital: "Digits" },
+        when: (v) => v.casora_screensaver != null && v.casora_screensaver !== "" && (!v.casora_screensaver_kind || v.casora_screensaver_kind === "uhr"),
+        hint: "The Clock screensaver shows a clock face with a sweeping second hand, or the time in large digits." },
       // The room photos „Photos“ shows (day photo names); none = all. Picked on the Screensaver page under its preview,
       // never drawn as a field here; listed so a new room takes it over like the other dashboard settings.
       { key: "casora_screensaver_photos", sub: "chrome", label: "Screensaver photos", type: "text", auto: true, scope: "dashboard", when: () => false },
