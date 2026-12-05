@@ -3032,7 +3032,9 @@
     "Werktag": "Arbeidsdag",
     "Homeoffice": "Hjemmekontor",
     "Noch keine Geräte": "Ingen enheter ennå",
-    "Für alle ausblenden": "Skjul for alle"
+    "Für alle ausblenden": "Skjul for alle",
+    "Akkus": "Batterier",
+    "Solaranlagen": "Solcelleanlegg"
   },
   "patterns": [
     [

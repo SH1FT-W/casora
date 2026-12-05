@@ -47,6 +47,10 @@ Felder von `expect` (alle optional):
   Zeilentitel; `energy_not_consumers`: Sensoren, die dort nie auftauchen (Wallbox, MPPT-Strings, Quellen)
 - `energy_battery_soc`: `{ Akku-Leistungssensor: { "soc": Prozentsensor, "row": "Lädt · 40 %" } }` – Ladestand am Gerät des
   Akkus (`casoraEnergyBatterySoc`, auch `peers().battery.soc`) und die Unterzeile der Akku-Zeile in „Woher kommt der Strom“
+- `energy_units`: `{ "battery": [{ "power", "name", "soc" }], "solar": [{ "power", "name" }], "home", "flow": { solar, battery,
+  home }, "focus": { battery, solar } }` – mehrere Solarquellen/Akkus (#308): jede einzeln (`casoraEnergyUnits`, Ladestand aus
+  `stat_soc` der Einstellungen), die Kacheln unter dem Energiefluss mit Summe und gemeinsamem Ladestand (`home` = Haussensor
+  der Kachel) und der Kopf der Seiten Akku/Solar
 - `vent`: `{ Seite: { "mode": "house" | "room" | "outdoor" | "empty", "rooms": [Raumnamen], "tile": "Luft gut",
   "out": [Zeilen der Außenluft] } }` – was das Raumklima-Popup (casora_vent, `_casoraVent.model`) auf dieser Seite
   zeigt: „Zuhause“ = das Haus, ein Raum = nur seine Zeilen, ein Außenbereich = nur die Außenluft, ohne Sensor leer (#54)

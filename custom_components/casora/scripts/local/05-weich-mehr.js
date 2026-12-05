@@ -1128,6 +1128,12 @@
     else if (window.casoraEnergyBatterySoc) {
       [F.batHa && F.batHa[0], F.batTile, F.chg, F.dis].some(function (id) { return id && (F.soc = window.casoraEnergyBatterySoc(hass, id) || null); });
     }
+    // #308: several batteries in HA's energy settings: one level for all of them (casoraEnergySocMix), not the first's.
+    if (!has(C.soc) && F.batHa && F.batHa.length > 1 && window.casoraEnergyUnits) {
+      var socs = window.casoraEnergyUnits(hass, 'battery').filter(function (u) { return F.batHa.indexOf(u.power) > -1 && u.soc; })
+        .map(function (u) { return { id: u.soc, capacity: u.capacity }; });
+      if (socs.length) { F.socs = socs; delete F.soc; }
+    }
     var bat = !!(F.chg || F.dis || F.batTile || F.batHa || F.soc), grid = !!(F.grid || F.exp || F.gridHa);
     if (!F.solar && !bat) return null;
     if (has(C.home)) F.home = C.home; else if (C.sum) F.sum = C.sum;
@@ -1141,8 +1147,17 @@
     var out = [];
     ['solar', 'batHa', 'gridHa'].forEach(function (k) { (F[k] || []).forEach(function (id) { out.push(id); }); });
     ['chg', 'dis', 'batTile', 'grid', 'exp', 'soc', 'home', 'co2'].forEach(function (k) { if (F[k]) out.push(F[k]); });
+    (F.socs || []).forEach(function (x) { out.push(x.id); });
     if (F.sum && window._casoraPowerIds) out = out.concat(window._casoraPowerIds(F.sum));
     return out;
+  };
+  // The flow's charge level: its one sensor, or for several batteries their combined level (#308).
+  E.flowSoc = function (F, states) {
+    if (!F) return null;
+    if (F.socs && window.casoraEnergySocMix) {
+      return window.casoraEnergySocMix(F.socs.map(function (x) { return { soc: num(states, x.id), capacity: x.capacity }; }));
+    }
+    return num(states, F.soc);
   };
   // Values in watts from the sensors (E.flowSources); null where nothing is known.
   E.flowValues = function (F, states) {
@@ -1181,7 +1196,7 @@
     v.gridOff = gIds.length > 0 && v.imp == null && v.exp == null
       && gIds.every(function (id) { return ['unavailable', 'unknown', ''].indexOf(String(states[id].state || '').toLowerCase()) > -1; });
     v.lade = !!(F.chg || F.dis || F.batTile || F.batHa);
-    v.soc = num(states, F.soc);
+    v.soc = E.flowSoc(F, states);
     if (F.home) v.home = watt(states, F.home);
     else if (F.sum && window._casoraPowerSum) { var R = window._casoraPowerSum(F.sum, states); v.home = isFinite(R.sum) ? R.sum : null; }
     var fossil = num(states, F.co2);
@@ -1577,7 +1592,7 @@
         bits.push(Math.round(aut * 100) + ' % aus Solar und Akku');
       }
       // #91: the battery's charge level, like HA's energy dashboard (the flow's SoC sensor, also when found automatically).
-      var socH = fsrc && fsrc.soc ? num(states, fsrc.soc) : null;
+      var socH = fsrc && (fsrc.soc || fsrc.socs) ? E.flowSoc(fsrc, states) : null;
       if (socH != null) bits.push('Akku ' + Math.round(socH) + ' %');
       var cost = money(num(states, C.costToday), C.cur, hass);
       var kwh = usageToday(states, C.today, hass);

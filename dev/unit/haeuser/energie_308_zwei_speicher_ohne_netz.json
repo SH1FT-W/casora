@@ -1,0 +1,311 @@
+{
+ "quelle": "#308 (04.12.2026): zwei Balkonspeicher mit je eigenem PV-Eingang und Akku in den Energie-Einstellungen, ohne Netz-Quelle (Nulleinspeisung), Ladestand-Sensor im neuen HA-Format (stat_soc); Namen und IDs ersetzt",
+ "areas": {
+  "ke": {
+   "area_id": "ke",
+   "name": "Keller"
+  }
+ },
+ "devices": {
+  "d_sp_a": {
+   "id": "d_sp_a",
+   "name": "Speicher First",
+   "area_id": "ke"
+  },
+  "d_sp_b": {
+   "id": "d_sp_b",
+   "name": "Speicher Second",
+   "area_id": "ke"
+  }
+ },
+ "entities": {
+  "sensor.speicher_a_total_input_power": {
+   "entity_id": "sensor.speicher_a_total_input_power",
+   "device_id": "d_sp_a",
+   "area_id": null,
+   "platform": "marstek"
+  },
+  "sensor.speicher_a_total_output_power": {
+   "entity_id": "sensor.speicher_a_total_output_power",
+   "device_id": "d_sp_a",
+   "area_id": null,
+   "platform": "marstek"
+  },
+  "sensor.speicher_a_battery_percentage": {
+   "entity_id": "sensor.speicher_a_battery_percentage",
+   "device_id": "d_sp_a",
+   "area_id": null,
+   "platform": "marstek"
+  },
+  "sensor.speicher_a_daily_pv_charging": {
+   "entity_id": "sensor.speicher_a_daily_pv_charging",
+   "device_id": "d_sp_a",
+   "area_id": null,
+   "platform": "marstek"
+  },
+  "sensor.speicher_a_daily_battery_charging": {
+   "entity_id": "sensor.speicher_a_daily_battery_charging",
+   "device_id": "d_sp_a",
+   "area_id": null,
+   "platform": "marstek"
+  },
+  "sensor.speicher_a_daily_battery_discharging": {
+   "entity_id": "sensor.speicher_a_daily_battery_discharging",
+   "device_id": "d_sp_a",
+   "area_id": null,
+   "platform": "marstek"
+  },
+  "sensor.speicher_a_battery_capacity": {
+   "entity_id": "sensor.speicher_a_battery_capacity",
+   "device_id": "d_sp_a",
+   "area_id": null,
+   "platform": "marstek"
+  },
+  "sensor.speicher_b_total_input_power": {
+   "entity_id": "sensor.speicher_b_total_input_power",
+   "device_id": "d_sp_b",
+   "area_id": null,
+   "platform": "marstek"
+  },
+  "sensor.speicher_b_total_output_power": {
+   "entity_id": "sensor.speicher_b_total_output_power",
+   "device_id": "d_sp_b",
+   "area_id": null,
+   "platform": "marstek"
+  },
+  "sensor.speicher_b_battery_percentage": {
+   "entity_id": "sensor.speicher_b_battery_percentage",
+   "device_id": "d_sp_b",
+   "area_id": null,
+   "platform": "marstek"
+  },
+  "sensor.speicher_b_daily_pv_charging": {
+   "entity_id": "sensor.speicher_b_daily_pv_charging",
+   "device_id": "d_sp_b",
+   "area_id": null,
+   "platform": "marstek"
+  },
+  "sensor.speicher_b_daily_battery_charging": {
+   "entity_id": "sensor.speicher_b_daily_battery_charging",
+   "device_id": "d_sp_b",
+   "area_id": null,
+   "platform": "marstek"
+  },
+  "sensor.speicher_b_daily_battery_discharging": {
+   "entity_id": "sensor.speicher_b_daily_battery_discharging",
+   "device_id": "d_sp_b",
+   "area_id": null,
+   "platform": "marstek"
+  },
+  "sensor.speicher_b_battery_capacity": {
+   "entity_id": "sensor.speicher_b_battery_capacity",
+   "device_id": "d_sp_b",
+   "area_id": null,
+   "platform": "marstek"
+  },
+  "sensor.hausverbrauch": {
+   "entity_id": "sensor.hausverbrauch",
+   "device_id": null,
+   "area_id": null,
+   "platform": "template"
+  }
+ },
+ "states": {
+  "sensor.speicher_a_total_input_power": {
+   "state": "16",
+   "attributes": {
+    "unit_of_measurement": "W",
+    "device_class": "power",
+    "friendly_name": "Speicher First Total Input Power"
+   }
+  },
+  "sensor.speicher_a_total_output_power": {
+   "state": "50",
+   "attributes": {
+    "unit_of_measurement": "W",
+    "device_class": "power",
+    "friendly_name": "Speicher First Total Output Power"
+   }
+  },
+  "sensor.speicher_a_battery_percentage": {
+   "state": "24",
+   "attributes": {
+    "unit_of_measurement": "%",
+    "device_class": "battery",
+    "friendly_name": "Speicher First Battery Percentage"
+   }
+  },
+  "sensor.speicher_a_daily_pv_charging": {
+   "state": "0.3",
+   "attributes": {
+    "unit_of_measurement": "kWh",
+    "device_class": "energy",
+    "friendly_name": "Speicher First Daily PV Charging"
+   }
+  },
+  "sensor.speicher_a_daily_battery_charging": {
+   "state": "0.4",
+   "attributes": {
+    "unit_of_measurement": "kWh",
+    "device_class": "energy",
+    "friendly_name": "Speicher First Daily Battery Charging"
+   }
+  },
+  "sensor.speicher_a_daily_battery_discharging": {
+   "state": "0.2",
+   "attributes": {
+    "unit_of_measurement": "kWh",
+    "device_class": "energy",
+    "friendly_name": "Speicher First Daily Battery Discharging"
+   }
+  },
+  "sensor.speicher_a_battery_capacity": {
+   "state": "2240",
+   "attributes": {
+    "unit_of_measurement": "Wh",
+    "device_class": "energy_storage",
+    "friendly_name": "Speicher First Battery Capacity"
+   }
+  },
+  "sensor.speicher_b_total_input_power": {
+   "state": "0",
+   "attributes": {
+    "unit_of_measurement": "W",
+    "device_class": "power",
+    "friendly_name": "Speicher Second Total Input Power"
+   }
+  },
+  "sensor.speicher_b_total_output_power": {
+   "state": "0",
+   "attributes": {
+    "unit_of_measurement": "W",
+    "device_class": "power",
+    "friendly_name": "Speicher Second Total Output Power"
+   }
+  },
+  "sensor.speicher_b_battery_percentage": {
+   "state": "99",
+   "attributes": {
+    "unit_of_measurement": "%",
+    "device_class": "battery",
+    "friendly_name": "Speicher Second Battery Percentage"
+   }
+  },
+  "sensor.speicher_b_daily_pv_charging": {
+   "state": "0.3",
+   "attributes": {
+    "unit_of_measurement": "kWh",
+    "device_class": "energy",
+    "friendly_name": "Speicher Second Daily PV Charging"
+   }
+  },
+  "sensor.speicher_b_daily_battery_charging": {
+   "state": "0.4",
+   "attributes": {
+    "unit_of_measurement": "kWh",
+    "device_class": "energy",
+    "friendly_name": "Speicher Second Daily Battery Charging"
+   }
+  },
+  "sensor.speicher_b_daily_battery_discharging": {
+   "state": "0.2",
+   "attributes": {
+    "unit_of_measurement": "kWh",
+    "device_class": "energy",
+    "friendly_name": "Speicher Second Daily Battery Discharging"
+   }
+  },
+  "sensor.speicher_b_battery_capacity": {
+   "state": "2240",
+   "attributes": {
+    "unit_of_measurement": "Wh",
+    "device_class": "energy_storage",
+    "friendly_name": "Speicher Second Battery Capacity"
+   }
+  },
+  "sensor.hausverbrauch": {
+   "state": "43",
+   "attributes": {
+    "unit_of_measurement": "W",
+    "device_class": "power",
+    "friendly_name": "Hausverbrauch"
+   }
+  }
+ },
+ "energy_prefs": {
+  "energy_sources": [
+   {
+    "type": "solar",
+    "stat_energy_from": "sensor.speicher_a_daily_pv_charging",
+    "stat_rate": "sensor.speicher_a_total_input_power"
+   },
+   {
+    "type": "solar",
+    "stat_energy_from": "sensor.speicher_b_daily_pv_charging",
+    "stat_rate": "sensor.speicher_b_total_input_power"
+   },
+   {
+    "type": "battery",
+    "stat_energy_from": "sensor.speicher_a_daily_battery_discharging",
+    "stat_energy_to": "sensor.speicher_a_daily_battery_charging",
+    "stat_rate": "sensor.speicher_a_total_output_power",
+    "power_config": {
+     "stat_rate": "sensor.speicher_a_total_output_power"
+    },
+    "stat_soc": "sensor.speicher_a_battery_percentage"
+   },
+   {
+    "type": "battery",
+    "stat_energy_from": "sensor.speicher_b_daily_battery_discharging",
+    "stat_energy_to": "sensor.speicher_b_daily_battery_charging",
+    "stat_rate": "sensor.speicher_b_total_output_power",
+    "power_config": {
+     "stat_rate": "sensor.speicher_b_total_output_power"
+    },
+    "stat_soc": "sensor.speicher_b_battery_percentage"
+   }
+  ],
+  "device_consumption": []
+ },
+ "expect": {
+  "energy_peers": {
+   "grid": null,
+   "solar": null,
+   "battery": null
+  },
+  "energy_units": {
+   "battery": [
+    {
+     "power": "sensor.speicher_a_total_output_power",
+     "name": "Speicher First",
+     "soc": "sensor.speicher_a_battery_percentage"
+    },
+    {
+     "power": "sensor.speicher_b_total_output_power",
+     "name": "Speicher Second",
+     "soc": "sensor.speicher_b_battery_percentage"
+    }
+   ],
+   "solar": [
+    {
+     "power": "sensor.speicher_a_total_input_power",
+     "name": "Speicher First"
+    },
+    {
+     "power": "sensor.speicher_b_total_input_power",
+     "name": "Speicher Second"
+    }
+   ],
+   "home": "sensor.hausverbrauch",
+   "flow": {
+    "solar": "16 W",
+    "battery": "62 %",
+    "home": "43 W"
+   },
+   "focus": {
+    "battery": "62 %",
+    "solar": "16 W"
+   }
+  }
+ }
+}

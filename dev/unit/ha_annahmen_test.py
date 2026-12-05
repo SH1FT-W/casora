@@ -715,6 +715,20 @@ class EnergyPrefs(unittest.TestCase):
         self.assertEqual(mgr._process_grid_power({**grid, "power_config": {"stat_rate": "sensor.netz"}}, gen)["stat_rate"], "sensor.netz")
         self.assertEqual(mgr._process_battery_power(dict(battery), gen)["stat_rate"], "sensor.generated_battery_power")
 
+    def test_battery_soc_and_capacity(self):
+        """#308: a battery source names its charge level sensor (stat_soc, unit %) and optionally its usable capacity
+        in kWh (capacity, a float > 0); Casora (00-finder.js casoraEnergyBatterySoc/casoraEnergyUnits/
+        casoraEnergySocMix) takes the level from there and weights several batteries by capacity."""
+        import typing
+        from homeassistant.components.energy import data
+        self.assertLessEqual({"stat_soc", "capacity", "name"}, set(typing.get_type_hints(data.BatterySourceType)))
+        battery = data.BATTERY_SOURCE_SCHEMA({
+            "type": "battery", "stat_energy_from": "sensor.aus", "stat_energy_to": "sensor.ein",
+            "stat_rate": "sensor.akku_leistung", "stat_soc": "sensor.akku_ladestand", "capacity": "2.24",
+        })
+        self.assertEqual(battery["stat_soc"], "sensor.akku_ladestand")
+        self.assertEqual(battery["capacity"], 2.24)
+
 
 if __name__ == "__main__":
     print(f"HA {HA_VERSION}", flush=True)
