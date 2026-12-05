@@ -16,6 +16,25 @@ for (const [label, size] of [['Desktop', { width: 1440, height: 900 }], ['Handy'
   const n0 = await page.evaluate(() => { const p = window.__panel(); const I = window.__casoraPanelInternals;
     return window.casoraAssist.suggest(p._hass, p._state.compact.rooms, I.TILE_TYPES.filter((t) => !t.hidden && (!t.onlyIf || t.onlyIf(p._hass)))).length; });
   await need(label + ': mindestens 3 Vorschläge', n0 >= 3, n0);
+  // The checks below need at least one suggestion with a room (only those start ticked). When the dashboard already
+  // holds every device that has an area (auto-setup placed them all, #313), take one tile off the dashboard, in memory
+  // only: _save is stubbed from here on, nothing is stored.
+  const freed = await page.evaluate(() => {
+    const p = window.__panel(); const I = window.__casoraPanelInternals;
+    p._save = async () => true;
+    const types = I.TILE_TYPES.filter((t) => !t.hidden && (!t.onlyIf || t.onlyIf(p._hass)));
+    const roomed = () => window.casoraAssist.suggest(p._hass, p._state.compact.rooms, types).some((x) => x.room);
+    if (roomed()) return 'not needed';
+    for (const room of p._state.compact.rooms) {
+      for (let i = 0; i < room.tiles.length; i++) {
+        const t = room.tiles.splice(i, 1)[0];
+        if (roomed()) return 'freed a tile in ' + room.name;
+        room.tiles.splice(i, 0, t);
+      }
+    }
+    return null;
+  });
+  await need(label + ': ein Vorschlag mit Raum', freed, freed);
   await page.evaluate(() => window.__panel()._casoraAssist());
   await page.waitForTimeout(1200);
   const read = () => page.evaluate(() => {
