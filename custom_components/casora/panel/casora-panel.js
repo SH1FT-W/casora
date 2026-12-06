@@ -5793,16 +5793,19 @@ const isWarningLevelSensor = (h, id) => /^sensor\./.test(id)
 // Groups in any form: old group.* and the group helpers (light/switch/cover/… groups) – both list their
 // members in attributes.entity_id. accept "group" keeps ONLY those (see _entityList).
 const isGroupEntity = (hass, e) => Array.isArray((((hass && hass.states[e]) || {}).attributes || {}).entity_id);
-// Waste (E05, test 2): the bin sensors and calendars the waste tile reads (Waste Collection Schedule or a sensor
-// with daysTo, as casoraDevice.waste in scripts/local/00-finder.js), plus anything named like waste.
-const WASTE_WORD = /abfall|m(ü|ue|u)ll|tonne|abfuhr|wertstoff|altpapier|bioabfall|restabfall|gelbe?r? sack|waste|trash|garbage|recycl|refuse|\bbins?\b/i;
-const isWasteEntity = (h, id, dom) => {
-  if (id.split(".")[0] !== dom) return false;
-  const st = (h.states || {})[id], e = (h.entities || {})[id];
-  if (!st) return false;
-  if (e && e.platform === "waste_collection_schedule") return true;
-  if (dom === "sensor" && (st.attributes || {}).daysTo !== undefined) return true;
-  return WASTE_WORD.test(id + " " + ((st.attributes || {}).friendly_name || ""));
+// Waste (E05, test 2): the picker ranks by the one waste rule (casoraWasteSource in scripts/local/00-finder.js, loaded on
+// first use). 2 = waste source. 1 = a sensor the tile can read (a day count or a date) that Upstream's finders would also
+// see: visible (the four registry fields) and no timestamp. Else 0.
+let wasteLoad = null;
+const DAY_UNIT = /^(d|days?|tg\.?|tage?n?|j|jours?|dag(en)?|d[ií]as?|giorn[io]|dni)$/i;
+const wasteRank = (h, id, dom) => {
+  if (id.split(".")[0] !== dom || !window.casoraWasteSource) return 0;
+  if (window.casoraWasteSource(h, id)) return 2;
+  const e = (h.entities || {})[id], st = (h.states || {})[id] || {}, at = st.attributes || {};
+  if (e && (e.hidden || e.hidden_by || e.disabled_by || e.entity_category) || at.device_class === "timestamp") return 0;
+  // A measurement (power, temperature) is no countdown: a day count has no unit, or days. Template sensors often name
+  // the unit in the user's language ("Tage", "jours", "dagen"), the tile reads those just the same.
+  return dom === "sensor" && (!at.unit_of_measurement || DAY_UNIT.test(String(at.unit_of_measurement).trim())) && /^(\d+|\d{4}-\d{2}-\d{2}.*)$/.test(String(st.state).trim()) ? 1 : 0;
 };
 // A sensor the top bar's clock can show (Prüfrunde u03-06: the time sensor offered every sensor, a temperature too):
 // the Time & Date sensors, or a state that holds a time „HH:MM“ (alone or beside a date, as the clock reads it).
@@ -5814,13 +5817,13 @@ function isClockSensor(h, id) {
 const ACCEPT_RULES = {
   weather_warning: isWarningLevelSensor,
   group: isGroupEntity,
-  waste: (h, id) => isWasteEntity(h, id, "sensor"),
-  waste_calendar: (h, id) => isWasteEntity(h, id, "calendar"),
+  waste: (h, id) => wasteRank(h, id, "sensor"),
+  waste_calendar: (h, id) => wasteRank(h, id, "calendar") === 2,
   clock: isClockSensor,
 };
 // accept rules that keep ONLY their hits (the rest add to the domain list), and rules that only sort their hits first.
 const ACCEPT_ONLY = new Set(["group", "waste", "clock"]);
-const ACCEPT_FIRST = new Set(["waste_calendar"]);
+const ACCEPT_FIRST = new Set(["waste", "waste_calendar"]);
 
 // The main entity a new tile suggests: by the integration's translation_key (language-independent, however
 // renamed) – WashData, Home Connect, Bambu Lab, NINA/DWD. like/not separate devices with the same key (dryer).
@@ -23626,8 +23629,15 @@ class CasoraPanel extends HTMLElement {
     // hass.states nur einmal durch alle Entitäten gehen (war über die Hälfte der Zeichenzeit).
     const states = this._hass.states;
     if (!this._entMemo || this._entMemo.states !== states) this._entMemo = { states, map: new Map() };
-    const memoKey = JSON.stringify([domains, classes || null, accept || null]);
+    // The waste rules read Casora's waste settings, so they belong to the key.
+    const memoKey = JSON.stringify([domains, classes || null, accept || null, ACCEPT_FIRST.has(accept) ? (window.CASORA_SETTINGS || {}).waste || null : null]);
     const acc = (accept && ACCEPT_RULES[accept]) || null;
+    // The waste rules need the finder: load it once, then draw again (a list made without it is not kept).
+    const wasteWait = ACCEPT_FIRST.has(accept) && !window.casoraWasteSource;
+    if (wasteWait && !wasteLoad) {
+      wasteLoad = window.casoraImportScript("local/00-finder.js").then(() => { this._entMemo = null; if (this.isConnected) this._renderForm(); }, () => {});
+      wasteLoad.then(() => { wasteLoad = null; });
+    }
     const hit = this._entMemo.map.get(memoKey);
     if (hit) return hit.slice();
     // Entitäten je Domain einmal je Stand einsortieren; jede Abfrage geht dann nur durch ihre Domains.
@@ -23662,8 +23672,8 @@ class CasoraPanel extends HTMLElement {
         return !isNaN(parseFloat(this._hass.states[e].state)) && want.some((c) => CLASS_NAMES[c] && CLASS_NAMES[c].test(text));
       })
       .sort();
-    if (ACCEPT_FIRST.has(accept)) out.sort((a, b) => (acc(this._hass, b) ? 1 : 0) - (acc(this._hass, a) ? 1 : 0) || (a < b ? -1 : a > b ? 1 : 0));
-    this._entMemo.map.set(memoKey, out);
+    if (ACCEPT_FIRST.has(accept)) out.sort((a, b) => acc(this._hass, b) - acc(this._hass, a) || (a < b ? -1 : a > b ? 1 : 0));
+    if (!wasteWait) this._entMemo.map.set(memoKey, out);
     return out.slice();
   }
 
