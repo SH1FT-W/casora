@@ -143,7 +143,15 @@ await page.evaluate(() => {
 });
 
 // 5) Studio: Übersicht mit Casoras Zehnerliste und ohne Gruppe wird beim Laden auf die Räume umgestellt (im Speicher).
-await studio(page, dash.url);
+// Closing the popup above can still be navigating (history) when the Studio is opened: the gate saw
+// page.goto ERR_ABORTED here three runs in a row. Let it settle, and open the Studio once more if aborted.
+await page.waitForLoadState('domcontentloaded').catch(() => {});
+await page.waitForTimeout(1000);
+try { await studio(page, dash.url); } catch (e) {
+  if (!/ERR_ABORTED/.test(String(e && e.message))) throw e;
+  await page.waitForTimeout(2000);
+  await studio(page, dash.url);
+}
 const st = await page.evaluate(() => {
   const p = window.__panel(), I = window.__casoraPanelInternals, B = window.casoraBasis;
   const rooms = JSON.parse(JSON.stringify(p._state.compact.rooms));
