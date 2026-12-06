@@ -8,9 +8,6 @@ Casora Farbe:
   primary-color: '#D9506B'
   casora-np-progress: 'var(--casora-soft-media-play, #D9506B)'
   casora-tile-tone-share: 100%
-  casora-tile-tone-depth: 36%
-  casora-tile-tone-ink: '#FFFFFF'
-  casora-tile-tone-ink-2: rgba(255,255,255,0.96)
   modes:
     light:
       primary-background-color: rgb(246,234,229)

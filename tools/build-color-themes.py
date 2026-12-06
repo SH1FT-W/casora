@@ -78,7 +78,7 @@ DESIGNS = [
      "fix": fix("#D9506B", "#B03A55", "#A8344F", "#FF8FA3", "#FFC2CD", "#D9607A", "#D8C4C0"),
      # Tiles that are on take their device tone as the fill (the templates mix it in by this share), text on them white.
      # The device tone is deepened by this share of black, so white text keeps its contrast on yellow and orange too.
-     "extra": {"top": {"casora-tile-tone-share": "100%", "casora-tile-tone-depth": "36%", "casora-tile-tone-ink": "#FFFFFF", "casora-tile-tone-ink-2": "rgba(255,255,255,0.96)"},
+     "extra": {"top": {"casora-tile-tone-share": "100%"},
                "light": {"hero-wash": "linear-gradient(90deg, rgba(255,222,196,0.80) 0%, rgba(255,190,180,0.40) 38%, rgba(230,180,225,0) 62%), "
                                       "linear-gradient(0deg, rgba(250,228,226,0.92) 0%, rgba(240,205,225,0.32) 34%, rgba(240,205,225,0) 55%)"},
                "dark": {"hero-wash": "linear-gradient(90deg, rgba(70,32,60,0.74) 0%, rgba(60,32,84,0.34) 38%, rgba(40,36,84,0) 62%), "

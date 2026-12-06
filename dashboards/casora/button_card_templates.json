@@ -21,7 +21,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -57,12 +57,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "[[[\n  const bad = states[variables.entity_error]?.state === 'on'\n    || (entity?.state || '').toLowerCase() === 'failed';\n  /* Error text on the light active plate, light and dark (≥ 4.5:1; the circle stays --casora-color-red). A tile filled with its tone (Casora Farbe) writes it in the tone's ink. */\n  return bad ? 'color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-bad, var(--casora-color-red-text, var(--casora-color-red, #FF4245))))'\n    : 'var(--casora-entity-state-active-color, var(--casora-entity-state-active, var(--secondary-text-color)))';\n]]]\n"
+              "color": "[[[\n  const bad = states[variables.entity_error]?.state === 'on'\n    || (entity?.state || '').toLowerCase() === 'failed';\n  /* Error text on the light active plate, light and dark (≥ 4.5:1; the circle stays --casora-color-red). A tile filled with its tone (Casora Farbe) writes it in the tone's ink. */\n  return bad ? 'color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-bad, var(--casora-color-red-text, var(--casora-color-red, #FF4245))))'\n    : 'var(--casora-entity-state-active-color, var(--casora-entity-state-active, var(--secondary-text-color)))';\n]]]\n"
             }
           ]
         },
@@ -299,7 +299,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -344,7 +344,7 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
@@ -492,7 +492,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -540,12 +540,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -617,7 +617,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -650,12 +650,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -707,7 +707,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -755,12 +755,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -774,7 +774,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -822,12 +822,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -3092,7 +3092,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -3140,12 +3140,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -3184,7 +3184,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -3232,12 +3232,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -3821,7 +3821,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -3869,12 +3869,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -4202,7 +4202,7 @@
               "--casora-active-overlay-dur": "0s"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-entity-top-gradient": "none"
@@ -4232,7 +4232,7 @@
               "--casora-entity-glow-opacity": "var(--casora-entity-glow-opacity-active, 0)"
             },
             {
-              "--casora-chart-spark": "var(--casora-chart-spark-active, color-mix(in srgb, color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-ink-state, var(--casora-entity-state-active-color, var(--casora-entity-state-active, var(--secondary-text-color))))) 60%, transparent))"
+              "--casora-chart-spark": "var(--casora-chart-spark-active, color-mix(in srgb, color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-ink-state, var(--casora-entity-state-active-color, var(--casora-entity-state-active, var(--secondary-text-color))))) 60%, transparent))"
             }
           ],
           "entity_picture": [
@@ -4261,12 +4261,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-ink-name, var(--casora-entity-name-active, var(--primary-text-color))))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-ink-name, var(--casora-entity-name-active, var(--primary-text-color))))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-ink-state, var(--casora-entity-state-active-color, var(--casora-entity-state-active, var(--secondary-text-color)))))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-ink-state, var(--casora-entity-state-active-color, var(--casora-entity-state-active, var(--secondary-text-color)))))"
             }
           ],
           "custom_fields": {
@@ -5279,7 +5279,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -5327,12 +5327,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -5346,7 +5346,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -5394,12 +5394,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -5675,7 +5675,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -5726,12 +5726,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -10573,7 +10573,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -10617,12 +10617,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             },
             {
               "opacity": "1"
@@ -10710,7 +10710,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -10764,12 +10764,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -10783,7 +10783,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -10837,12 +10837,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -12370,7 +12370,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -12421,12 +12421,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -17099,7 +17099,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -17147,12 +17147,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -17348,7 +17348,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -17381,12 +17381,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -18171,7 +18171,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -18198,12 +18198,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color, var(--casora-entity-state-active, var(--secondary-text-color))))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color, var(--casora-entity-state-active, var(--secondary-text-color))))"
             },
             {
               "text-transform": "none"
@@ -18262,7 +18262,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -18310,12 +18310,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -18408,7 +18408,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -18447,12 +18447,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -18466,7 +18466,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -18505,12 +18505,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -18561,7 +18561,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -18609,12 +18609,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -18628,7 +18628,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -18676,12 +18676,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -18803,7 +18803,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -18851,12 +18851,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -19198,7 +19198,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -19243,12 +19243,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -19307,7 +19307,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -19355,12 +19355,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -19402,7 +19402,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -19450,12 +19450,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -19583,7 +19583,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -19631,12 +19631,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -19930,7 +19930,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -19978,12 +19978,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -20048,7 +20048,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -20096,12 +20096,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         },
@@ -20551,7 +20551,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -20599,12 +20599,12 @@
           ],
           "name": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60) var(--casora-tile-tone-share, 0%), var(--casora-entity-name-active, var(--primary-text-color)))"
             }
           ],
           "state": [
             {
-              "color": "color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
+              "color": "color-mix(in srgb, oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1) calc(0.025 * clamp(0, calc((l - 0.58) * 1000), 1)) 60 / 0.96) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-color))"
             }
           ]
         }
