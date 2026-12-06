@@ -6,6 +6,7 @@
 //   node dev/unit/light_mixed_room.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadLightCount } from './lib/light_popup_env.mjs';
 import { testhaus } from './lib/testhaus.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
@@ -25,6 +26,7 @@ globalThis.window = { addEventListener: (name, fn) => { (listeners[name] ||= [])
 globalThis.document = { querySelector: () => ({ hass }), documentElement: {}, addEventListener: () => {} };
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => 'soft' });
 new Function('window', 'document', src.slice(a, b))(window, document);
+loadLightCount(window);
 const S = window._casoraLightSoft;
 
 const iso = (msAgo) => new Date(Date.now() - msAgo).toISOString();
