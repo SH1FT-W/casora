@@ -723,7 +723,6 @@
 "Water forecast":"Waterprognose",
 "What the automation does today, shown beside the toggle.":"Wat de automatisering vandaag doet, naast de schakelaar getoond.",
 "Usually empty: the home's popup adds up all solar systems from Home Assistant's energy settings. A sensor here replaces them all with this one. Without energy settings, it adds energy flow and self-sufficiency to the popup.":"Meestal leeg: het venster van het huis telt alle zonne-installaties uit de energie-instellingen van Home Assistant bij elkaar op. Een sensor hier vervangt ze allemaal door deze ene. Zonder energie-instellingen voegt hij energiestroom en zelfvoorziening toe aan het venster.",
-"Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there).":"Meestal leeg: de accu's uit de energie-instellingen van Home Assistant worden bij elkaar opgeteld. Een sensor hier vervangt ze allemaal door deze ene. Hij meet laden en ontladen in één waarde: positief bij laden, negatief bij ontladen (een sensor die ook in de energie-instellingen staat, houdt het teken van daar).",
 "Usually empty: the charge level comes from Home Assistant's energy settings, one shared level for several batteries. A sensor here replaces it.":"Meestal leeg: het laadniveau komt uit de energie-instellingen van Home Assistant, bij meerdere accu's als één gezamenlijk niveau. Een sensor hier vervangt het.",
 "add light.":"lamp toevoegen.",
 "Preview the day photo":"Dagfoto bekijken",
@@ -3291,7 +3290,8 @@
 "Xiaomi":"Xiaomi",
 "Homatics":"Homatics",
 "Amazon Fire":"Amazon Fire",
-"Google TV":"Google TV"
+"Google TV":"Google TV",
+"Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.":"Meestal leeg: de accu's uit de energie-instellingen van Home Assistant worden bij elkaar opgeteld. Een sensor hier vervangt ze allemaal door deze ene. Hij meet laden en ontladen in één waarde: positief bij laden, negatief bij ontladen (een sensor die ook in de energie-instellingen staat, houdt het teken van daar). Een opslag met alleen aparte sensoren voor laden en ontladen: laat dit leeg en kies twee sensoren (ontladen en laden) voor de accu in de energie-instellingen van Home Assistant."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Telefoon wijkt af bij {1} instellingen"],

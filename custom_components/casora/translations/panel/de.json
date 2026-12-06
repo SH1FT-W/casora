@@ -724,7 +724,6 @@
     "Water forecast": "Wasserprognose",
     "What the automation does today, shown beside the toggle.": "Was die Automatik heute macht, neben dem Schalter angezeigt.",
     "Usually empty: the home's popup adds up all solar systems from Home Assistant's energy settings. A sensor here replaces them all with this one. Without energy settings, it adds energy flow and self-sufficiency to the popup.": "Meist leer lassen: Das Popup des Hauses zählt alle Solaranlagen aus den Energie-Einstellungen von Home Assistant zusammen. Ein Sensor hier ersetzt sie alle durch diesen einen. Ohne Energie-Einstellungen bringt er Energiefluss und Autarkie ins Popup.",
-    "Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there).": "Meist leer lassen: Die Akkus aus den Energie-Einstellungen von Home Assistant werden zusammengezählt. Ein Sensor hier ersetzt sie alle durch diesen einen. Er misst Laden und Entladen in einem Wert: positiv beim Laden, negativ beim Entladen (steht er auch in den Energie-Einstellungen, gilt das Vorzeichen von dort).",
     "Usually empty: the charge level comes from Home Assistant's energy settings, one shared level for several batteries. A sensor here replaces it.": "Meist leer lassen: Der Ladestand kommt aus den Energie-Einstellungen von Home Assistant, bei mehreren Akkus als gemeinsamer Wert. Ein Sensor hier ersetzt ihn.",
     "add light.": "Licht hinzufügen.",
     "Preview the day photo": "Tagfoto ansehen",
@@ -3292,7 +3291,8 @@
     "Xiaomi": "Xiaomi",
     "Homatics": "Homatics",
     "Amazon Fire": "Amazon Fire",
-    "Google TV": "Google TV"
+    "Google TV": "Google TV",
+    "Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.": "Meist leer lassen: Die Akkus aus den Energie-Einstellungen von Home Assistant werden zusammengezählt. Ein Sensor hier ersetzt sie alle durch diesen einen. Er misst Laden und Entladen in einem Wert: positiv beim Laden, negativ beim Entladen (steht er auch in den Energie-Einstellungen, gilt das Vorzeichen von dort). Ein Speicher mit nur getrennten Sensoren für Laden und Entladen: hier leer lassen und in den Energie-Einstellungen von Home Assistant beim Akku „Zwei Sensoren“ wählen."
   },
   "patterns": [
     [

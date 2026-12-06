@@ -5238,7 +5238,7 @@ const TILE_TYPES = [
         section: "Solar and battery" },
       { key: "entity_battery_power", label: "Battery power", domains: ["sensor"], classes: ["power"],
         section: "Solar and battery",
-        hint: "Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there)." },
+        hint: "Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings." },
       { key: "entity_battery_soc", label: "Battery level", domains: ["sensor"], classes: ["battery"],
         section: "Solar and battery",
         hint: "Usually empty: the charge level comes from Home Assistant's energy settings, one shared level for several batteries. A sensor here replaces it." },

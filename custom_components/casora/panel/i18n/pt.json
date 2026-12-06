@@ -723,7 +723,6 @@
 "Water forecast":"Previsão de água",
 "What the automation does today, shown beside the toggle.":"O que a automatização faz hoje, mostrado ao lado do interruptor.",
 "Usually empty: the home's popup adds up all solar systems from Home Assistant's energy settings. A sensor here replaces them all with this one. Without energy settings, it adds energy flow and self-sufficiency to the popup.":"Normalmente vazio: a janela da casa soma todas as instalações solares das definições de energia do Home Assistant. Um sensor aqui substitui todas por este. Sem definições de energia, acrescenta à janela o fluxo de energia e a autossuficiência.",
-"Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there).":"Normalmente vazio: as baterias das definições de energia do Home Assistant são somadas. Um sensor aqui substitui todas por este. Mede a carga e a descarga num só valor: positivo ao carregar, negativo ao descarregar (um sensor que também está nas definições de energia mantém o sinal de lá).",
 "Usually empty: the charge level comes from Home Assistant's energy settings, one shared level for several batteries. A sensor here replaces it.":"Normalmente vazio: o nível de carga vem das definições de energia do Home Assistant, com várias baterias como um nível comum. Um sensor aqui substitui-o.",
 "add light.":"adicionar luz.",
 "Preview the day photo":"Ver a foto de dia",
@@ -3291,7 +3290,8 @@
 "Xiaomi":"Xiaomi",
 "Homatics":"Homatics",
 "Amazon Fire":"Amazon Fire",
-"Google TV":"Google TV"
+"Google TV":"Google TV",
+"Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.":"Normalmente vazio: as baterias das definições de energia do Home Assistant são somadas. Um sensor aqui substitui todas por este. Mede a carga e a descarga num só valor: positivo ao carregar, negativo ao descarregar (um sensor que também está nas definições de energia mantém o sinal de lá). Um armazenamento só com sensores separados de carga e descarga: deixe vazio e escolha dois sensores (descarga e carga) para a bateria nas definições de energia do Home Assistant."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","O telemóvel difere em {1} definições"],
