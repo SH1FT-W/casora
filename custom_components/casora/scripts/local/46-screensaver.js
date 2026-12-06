@@ -890,7 +890,7 @@
     + '.cs-sv .cs-shot{position:absolute;inset:0;background-size:cover;background-position:center;}'
     // Until (or where) a camera gives no picture: its symbol, quiet in the middle.
     + '.cs-sv .cs-camic{position:absolute;left:50%;top:50%;transform:translate(-50%, -60%);opacity:.3;--mdc-icon-size:' + u(64) + ';}.cs-sv .cs-camic ha-icon{display:flex;}'
-    // A free grid cell: a quiet dashed plate, clearly not a camera tile. No data-sv-act: a tap ends the screensaver.
+    // A free grid cell: a quiet dashed plate (house icon, „Dashboard“), clearly not a camera tile. No data-sv-act: a tap ends the screensaver.
     // Landscape and portrait leave different cells free, so the markup holds the plates for the larger count;
     // cs-nl is the surplus in landscape, cs-np the surplus in portrait (shown again in the portrait block below).
     + '.cs-sv .cs-free{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:' + u(12) + ';min-width:0;min-height:0;box-sizing:border-box;padding:' + u(24) + ';'
@@ -1436,7 +1436,7 @@
     var free = function (c) { return Math.ceil(n / c) * c - n; };
     var fl = free(cols), fp = free(pcols), out = '';
     for (var i = 0; i < Math.max(fl, fp); i++) {
-      out += '<div class="cs-free' + (i >= fl ? ' cs-nl' : '') + (i >= fp ? ' cs-np' : '') + '"><ha-icon icon="mdi:home-outline"></ha-icon>' + esc(T('Außerhalb der Kamerabilder tippen für das Dashboard')) + '</div>';
+      out += '<div class="cs-free' + (i >= fl ? ' cs-nl' : '') + (i >= fp ? ' cs-np' : '') + '"><ha-icon icon="mdi:home-outline"></ha-icon>' + esc(T('Dashboard')) + '</div>';
     }
     return out;
   };

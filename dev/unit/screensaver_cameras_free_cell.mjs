@@ -1,5 +1,5 @@
 // @deckt: custom_components/casora/scripts/local/46-screensaver.js#html,context,kameras
-// Cameras screensaver: every free cell of the grid gets a quiet plate (house icon + hint). Landscape and portrait have
+// Cameras screensaver: every free cell of the grid gets a quiet plate (house icon + „Dashboard“). Landscape and portrait have
 // different column counts, so the markup holds the plates for the larger free count and marks the surplus per
 // orientation (cs-nl: hidden in landscape, cs-np: hidden in portrait); CSS does the hiding. The plate is no
 // [data-sv-act] element: a tap on it ends the screensaver like a tap on the background.
@@ -33,7 +33,7 @@ assert.equal(land(1) + port(1), 0, 'one camera: full grid');
 assert.ok(plates(draw(5)).every((p) => !/data-sv-act/.test(p)), 'the plate is no action element: a tap wakes');
 const h = draw(5);
 assert.match(h, /<div class="cs-free[^"]*"><ha-icon icon="mdi:home-outline"><\/ha-icon>/, 'the house icon');
-assert.match(h, /Außerhalb der Kamerabilder tippen für das Dashboard/, 'the hint');
+assert.match(h, /<ha-icon icon="mdi:home-outline"><\/ha-icon>Dashboard<\/div>/, 'the label is just „Dashboard“');
 
 // The visible per-orientation result (CSS) is proven by the Test HA screenshots, not here.
 console.log('screensaver_cameras_free_cell: ok');
