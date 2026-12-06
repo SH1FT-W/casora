@@ -13,7 +13,7 @@ Casora Salbei:
       secondary-background-color: rgb(213,225,211)
       primary-text-color: '#253A2C'
       text-primary-color: rgba(37,58,44,0.95)
-      secondary-text-color: '#44644F'
+      secondary-text-color: '#395843'
       casora-text-3: rgba(37,58,44,0.45)
       casora-ton-ink: '#2F6549'
       casora-color-sand: '#748A70'
@@ -282,8 +282,8 @@ Casora Salbei:
       casora-entity-name-active: rgba(24,39,29,0.92)
       casora-wallpaper-veil-light: linear-gradient(to bottom, rgba(26,34,29,0.66) 0%, rgba(26,34,29,0.52) 34%, rgba(26,34,29,0) 50%)
       casora-wallpaper-veil-light-wide: linear-gradient(to right, rgba(26,34,29,0.65) 0%, rgba(26,34,29,0.30) 45%, rgba(26,34,29,0) 75%)
-      casora-entity-state-active: rgba(46,98,72,0.96)
-      casora-entity-state-active-color: rgba(46,98,72,0.96)
+      casora-entity-state-active: rgba(36,82,59,0.96)
+      casora-entity-state-active-color: rgba(36,82,59,0.96)
       casora-nav-bg: rgba(33,45,37,0.80)
       casora-nav-label-color: rgba(219,232,217,0.95)
       casora-chrome-ink: rgba(219,232,217,0.95)

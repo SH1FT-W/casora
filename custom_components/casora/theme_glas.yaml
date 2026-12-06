@@ -42,6 +42,8 @@ Casora Glas:
   modes:
     light:
       # Helles Glas: Weiß mit Leinen-Stich, Schrift bleibt Casora-Espresso
+      # Zweittext auf Glas dunkler als Casora (#564B41): über dunkleren Fotostellen blieb er bei 3,0–4,4 : 1 (Messung 06.12.2026)
+      secondary-text-color: "#463C33"
       ha-card-background: rgba(255,253,250,0.50)
       ha-card-background-active: rgba(255,253,250,0.72)
       badge-background: rgba(255,253,250,0.50)
@@ -107,6 +109,8 @@ Casora Glas:
     dark:
       # Dunkles Glas: warmes Anthrazit halbtransparent, aktiv Creme-Glas (bleibt .80 – darunter wird
       # die dunkle Schrift auf der Creme über dem dunklen Foto grau, gemessen 3,0 : 1 bei .68)
+      # Zweittext heller und deckender als Casora (.85): auf dunklem Glas über hellen Fotostellen 3,9 : 1 (Messung 06.12.2026)
+      secondary-text-color: rgba(226,217,205,0.92)
       ha-card-background: rgba(30,27,24,0.32)
       ha-card-background-active: rgba(242,232,218,0.80)
       badge-background: rgba(30,27,24,0.32)

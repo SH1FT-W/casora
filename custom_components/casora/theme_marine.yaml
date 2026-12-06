@@ -11,7 +11,7 @@ Casora Marine:
     light:
       primary-text-color: '#1C2842'
       text-primary-color: rgba(28,40,66,0.95)
-      secondary-text-color: '#374871'
+      secondary-text-color: '#2D3E64'
       casora-text-3: rgba(28,40,66,0.45)
       casora-ton-ink: '#243F6E'
       disabled-text-color: rgba(88,108,156,0.65)

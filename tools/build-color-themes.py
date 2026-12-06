@@ -32,7 +32,7 @@ def rgba(hexc, a):
     return "rgba(%d,%d,%d,%s)" % (n >> 16 & 255, n >> 8 & 255, n & 255, a)
 
 
-def fix(acc, ink, state, acc_dark, ink_dark, switch_dark, neutral):
+def fix(acc, ink, state, acc_dark, ink_dark, switch_dark, neutral, state_dark=None):
     """The accent set by hand: active navigation, tiles that are on, switches, main buttons (as Nebel's FIX)."""
     return {
         "top": {"primary-color": acc, "casora-color-neutral": neutral,
@@ -44,8 +44,9 @@ def fix(acc, ink, state, acc_dark, ink_dark, switch_dark, neutral):
                   "button-card-box-shadow-active": "0 2px 4px rgba(40,50,60,0.06), 0 18px 40px -14px " + rgba(state, 0.38),
                   "button-card-box-shadow-active-mobile": "0 10px 24px -12px " + rgba(state, 0.36),
                   "casora-soft-media-play-shadow": "0 14px 30px -12px " + rgba(state, 0.50)},
+        # state_dark: the state text on a tile that is on by night (a light plate): darker where the day tone misses 4.5 : 1.
         "dark": {"primary-color": acc_dark, "casora-ton-ink": ink_dark, "casora-lps-switch-on": switch_dark,
-                 "casora-entity-state-active": rgba(state, 0.96), "casora-entity-state-active-color": rgba(state, 0.96),
+                 "casora-entity-state-active": rgba(state_dark or state, 0.96), "casora-entity-state-active-color": rgba(state_dark or state, 0.96),
                  "casora-nav-active-fill": rgba(acc_dark, 0.32), "casora-mnav-pill-ink": "var(--casora-ton-ink)",
                  "casora-mnav-press-fill": rgba(acc_dark, 0.36), "casora-lps-chip-on": rgba(acc_dark, 0.28)},
     }
@@ -58,7 +59,7 @@ DESIGNS = [
      "what": "Salbeigrüne Flächen, Waldgrün als Akzent.",
      "neutral": lambda l: (112, 0.62, -0.035) if l > 0.5 else (140, 1.5, -0.012),
      "accent": (152, 0.34),
-     "fix": fix("#3F7A5C", "#2F6549", "#2E6248", "#7FC29F", "#A8D8BE", "#4F9072", "#B7C6B4")},
+     "fix": fix("#3F7A5C", "#2F6549", "#2E6248", "#7FC29F", "#A8D8BE", "#4F9072", "#B7C6B4", state_dark="#24523B")},
     {"file": "theme_marine.yaml", "name": "Casora Marine",
      "what": "Warmer Sand mit Marineblau; dunkel Nachtblau mit Sandgold.",
      # The light tones stay Casora's sand; the dark ones (text by day, surfaces by night) turn navy.
@@ -69,14 +70,15 @@ DESIGNS = [
      "what": "Graues Flieder mit Koralle als Akzent.",
      "neutral": lambda l: (258, 0.7, -0.02) if l > 0.5 else (256, 1.6, -0.01),
      "accent": (12, 0.64),
-     "fix": fix("#D9694F", "#B4513A", "#A8482F", "#F08A6E", "#F6B19C", "#D9694F", "#C2BDD0")},
+     "fix": fix("#D9694F", "#B4513A", "#A8482F", "#F08A6E", "#F6B19C", "#D9694F", "#C2BDD0", state_dark="#84321D")},
     {"file": "theme_farbe.yaml", "name": "Casora Farbe",
      "what": "Eingeschaltete Kacheln in der Farbe ihres Geräts, weicher Farbverlauf statt Leinen.",
      "neutral": lambda l: (16, 1.3, 0.0) if l > 0.5 else (300, 1.5, -0.012),
      "accent": (348, 0.60),
      "fix": fix("#D9506B", "#B03A55", "#A8344F", "#FF8FA3", "#FFC2CD", "#D9607A", "#D8C4C0"),
      # Tiles that are on take their device tone as the fill (the templates mix it in by this share), text on them white.
-     "extra": {"top": {"casora-tile-tone-share": "100%", "casora-tile-tone-ink": "#FFFFFF", "casora-tile-tone-ink-2": "rgba(255,255,255,0.86)"},
+     # The device tone is deepened by this share of black, so white text keeps its contrast on yellow and orange too.
+     "extra": {"top": {"casora-tile-tone-share": "100%"},
                "light": {"hero-wash": "linear-gradient(90deg, rgba(255,222,196,0.80) 0%, rgba(255,190,180,0.40) 38%, rgba(230,180,225,0) 62%), "
                                       "linear-gradient(0deg, rgba(250,228,226,0.92) 0%, rgba(240,205,225,0.32) 34%, rgba(240,205,225,0) 55%)"},
                "dark": {"hero-wash": "linear-gradient(90deg, rgba(70,32,60,0.74) 0%, rgba(60,32,84,0.34) 38%, rgba(40,36,84,0) 62%), "
