@@ -1428,11 +1428,11 @@
         var pic = c.shot || c.url;
         return '<button type="button" class="cs-cam" data-sv-act="cam" data-cam="' + esc(c.id) + '"><i class="cs-camic"><ha-icon icon="mdi:cctv"></ha-icon></i><span class="cs-shot"' + (pic ? ' style="background-image:url(&quot;' + esc(cssUrl(pic)) + '&quot;)"' : '') + '></span>'
           + '<b data-no-i18n>' + esc(c.name) + '</b></button>';
-      }).join('') + freeCells(n, cols, pcols) + '</div></div></div>';
+      }).join('') + freeCellsHtml(n, cols, pcols) + '</div></div></div>';
   };
   // One plate per free grid cell, for the larger of the two free counts (landscape cols, portrait pcols); the surplus
   // of each orientation carries a class that the CSS hides there (cs-nl: from the landscape count on, cs-np: portrait).
-  var freeCells = function (n, cols, pcols) {
+  var freeCellsHtml = function (n, cols, pcols) {
     var free = function (c) { return Math.ceil(n / c) * c - n; };
     var fl = free(cols), fp = free(pcols), out = '';
     for (var i = 0; i < Math.max(fl, fp); i++) {
