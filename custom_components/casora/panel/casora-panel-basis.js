@@ -28,13 +28,16 @@
     try {
       const all = (await hass.callWS({ type: "casora/settings/get" })).settings || {};
       const b = all.basis || {};
-      // The shared calendar rule reads window.CASORA_SETTINGS, which the Studio sets only after a settings save.
-      if (!window.CASORA_SETTINGS) window.CASORA_SETTINGS = all;
       if (!window.casoraCalendars) {
         try { await (window.casoraImportScript || ((p) => import("/casora_scripts/" + p)))("local/00-finder.js"); } catch (e) { /* no rule: no calendars */ }
       }
+      // The shared rule reads window.CASORA_SETTINGS (set by a Studio save): lend it the settings just read, then restore.
+      const before = window.CASORA_SETTINGS;
       let calendars = [];
-      try { calendars = window.casoraCalendars(hass, {}).filter((c) => hass.states && hass.states[c.entity]); } catch (e) { calendars = []; }
+      try {
+        window.CASORA_SETTINGS = all;
+        calendars = window.casoraCalendars(hass, {}).filter((c) => hass.states && hass.states[c.entity]);
+      } catch (e) { calendars = []; } finally { window.CASORA_SETTINGS = before; }
       // waste: the settings' waste section, for hasWaste (same call, no second one).
       return Object.assign({}, DEFAULTS, b, { order: Array.isArray(b.order) && b.order.length ? b.order : DEFAULTS.order, waste: all.waste || {}, calendars });
     } catch (e) { return Object.assign({}, DEFAULTS); }

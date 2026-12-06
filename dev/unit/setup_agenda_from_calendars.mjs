@@ -1,7 +1,7 @@
 // Auto-setup adds the Agenda tile (casora_calendar) on Home when the shared calendar rule (window.casoraCalendars, real
 // finder script) returns a calendar HA still has. rules() lets the rule see the saved settings and hands the list to
 // plan(). Table: one row per branch of the rule. Made-up ids.   node dev/unit/setup_agenda_from_calendars.mjs
-// @deckt: custom_components/casora/panel/casora-panel-basis.js#rules,plan
+// @deckt: custom_components/casora/panel/casora-panel-basis.js#rules,plan custom_components/casora/scripts/local/00-finder.js#casoraCalendars
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -100,7 +100,23 @@ for (const [name, hass, settings, want] of rows) {
   const { plan } = await run(mk([['calendar.family_x', 'Family']]), {}).catch((e) => assert.fail('threw: ' + e));
   assert.ok(!hasTile(plan), 'rule not loadable: no tile');
   delete window.casoraImportScript;
+  delete window.casoraDevice; // the finder skips a second load while this global is set
   loadFinder();
+}
+// rules() leaves the settings global as it found it, and the shared rule still reads the settings rules() just read.
+{
+  const hass = mk([['calendar.family_x', 'Family']]);
+  const ask = (settings) => B.rules(Object.assign(hass, { callWS: async () => ({ settings }) }));
+  delete window.CASORA_SETTINGS;
+  const r = await ask({ calendars: ['calendar.family_x'] });
+  assert.deepEqual(r.calendars.map((c) => c.entity), ['calendar.family_x'], 'unset before: row still answers from the read settings');
+  assert.ok(!('CASORA_SETTINGS' in window) || window.CASORA_SETTINGS === undefined, 'unset before: unset after');
+  const old = { calendars: ['calendar.other_x'] };
+  window.CASORA_SETTINGS = old;
+  const r2 = await ask({ calendars: ['calendar.family_x'] });
+  assert.deepEqual(r2.calendars.map((c) => c.entity), ['calendar.family_x'], 'set before: row uses the settings rules() read');
+  assert.equal(window.CASORA_SETTINGS, old, 'set before: same object after');
+  delete window.CASORA_SETTINGS;
 }
 // The room picker calls plan() with DEFAULTS only: no tile there.
 assert.ok(!hasTile(B.plan(mk([['calendar.family_x', 'Family']]), ['Kitchen'], Object.assign({}, B.DEFAULTS))), 'room picker unchanged');
