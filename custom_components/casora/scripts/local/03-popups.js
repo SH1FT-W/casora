@@ -4580,14 +4580,23 @@
     if (f.lamp) return { eyebrow: f.label || 'Zuhause', title: own || short(nameOf(f.lights[0], states), f.label) };
     return { eyebrow: f.label || f.name || '', title: T };
   };
+  /* The lamps' count is the shared one (casoraLightTally, scripts/local/01-basis.js: badge, tile, Studio); the loop is the
+     fallback while it is not there, and gives the brightness average. dead: lamps HA cannot reach, in tot, never on. */
   var stat = function (ids, states) {
+    var t = window.casoraLightTally ? window.casoraLightTally(null, states, null, { lights: ids }) : null;
     var on = 0, sum = 0, nb = 0, tot = 0;
     ids.forEach(function (id) {
       var st = states[id]; if (!st) return;
       tot++;
       if (st.state === 'on') { on++; var p = pct(st); if (p != null) { sum += p; nb++; } }
     });
-    return { on: on, tot: tot, pct: nb ? Math.round(sum / nb) : null };
+    return { on: t ? t.on : on, tot: t ? t.tot : tot, dead: t ? t.dead || 0 : 0, pct: nb ? Math.round(sum / nb) : null };
+  };
+  var allDead = function (s) { return s.dead > 0 && s.dead >= s.tot; };
+  // „ · 1 offline“ after a count; all lamps offline: the count gives way to „Alle offline“ (heading) or „Offline“ (row).
+  var offNote = function (s) { return s.dead ? ' · ' + tr(s.dead + ' offline') : ''; };
+  var headingCount = function (s, tail) {
+    return allDead(s) ? tr('Alle offline') : tr(s.on + ' von ' + s.tot + tail) + offNote(s);
   };
   /* The brightness the dial shows for these lamps (0–100): the average of the dimmable ones that are on (all of them when
      none is dimmable), 100 when only on/off lamps are on, 0 when all are off. One value for the dial and the hold menu
@@ -4603,11 +4612,12 @@
   window.casoraLightLevel = S.level;
   // noPct: the v3 head – the dial shows the brightness (§3, detail round #4: „3 von 16 an · 73 %“ beside 73 %).
   var subline = function (s, oneLamp, noPct) {
+    if (allDead(s)) return tr('Offline');
     var p = s.pct != null && !noPct ? ' · ' + s.pct + ' %' : '';
     if (s.tot <= 1 || oneLamp) return s.on ? tr('An') + p : tr('Aus');
     // One word list in the popup (review 2, DD-16): „Aus“ like the rooms beside it, „2 von 3 an“ like „2 von 10 an“.
-    if (!s.on) return tr('Aus');
-    return tr(s.on + ' von ' + s.tot + ' an') + p;
+    if (!s.on) return tr('Aus') + offNote(s);
+    return tr(s.on + ' von ' + s.tot + ' an') + p + offNote(s);
   };
 
   var CSS = '<style>'
@@ -5186,7 +5196,7 @@
       return lampRow(id, states, room, !cfg.rooms && sc.lights.length === 1 && id === sc.lights[0], lampNames0[i]);
     }).join('');
     // Counting heading (richtlinien §6), the only count of the page (owner, 03.11.2026): „Lampen im Raum · 2 von 4 an“.
-    var head = tr(sc.house ? 'Lampen' : 'Lampen im Raum') + (ls.tot > 1 ? ' · ' + tr(ls.on + ' von ' + ls.tot + ' an') : '');
+    var head = tr(sc.house ? 'Lampen' : 'Lampen im Raum') + (ls.tot > 1 ? ' · ' + headingCount(ls, ' an') : '');
     var rightHtml = '<div class="lps-lbl">' + esc(head) + '</div><div class="lps-rows">' + lampsHtml + '</div>';
     var lampIds = (sc.room ? sc.room : ids).filter(function (id) { return states[id] && !Array.isArray((states[id].attributes || {}).entity_id); });
     if (!lampIds.length) lampIds = ids.slice(0, 1);
@@ -5218,7 +5228,7 @@
     if (!inV3 && v3On()) return houseV3(cfg, states);
     // v3: the house's count stands here, the only one of the page (owner, 03.11.2026) – lamps, as everywhere.
     var hs = inV3 ? stat([].concat.apply([], cfg.rooms.map(function (r) { return r.lights || []; })).filter(function (x, i, a) { return a.indexOf(x) === i; }), states) : null;
-    var hHead = tr('Räume') + (hs && hs.tot > 1 ? ' · ' + tr(hs.on + ' von ' + hs.tot + ' Lampen an') : '');
+    var hHead = tr('Räume') + (hs && hs.tot > 1 ? ' · ' + headingCount(hs, ' Lampen an') : '');
     return '<div class="lps-lbl">' + esc(hHead) + '</div><div class="' + (inV3 ? 'lps-rows' : 'lps-grid') + '">'
       + cfg.rooms.map(function (r, i) {
         var s = stat(r.lights, states);

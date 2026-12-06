@@ -20,7 +20,7 @@ globalThis.getComputedStyle = () => ({ getPropertyValue: () => 'soft' });
 globalThis.casoraLocale = () => 'de-DE';
 // The light popup block of 03-popups.js, the shared lamp rule of 01-basis.js, then the hold menu.
 loadLightPopup();
-new Function(cut(read('01-basis.js'), 'window.casoraLightLamps = function', 'window.casoraRoomTempOf = function', 'casoraLightLamps in 01-basis.js'))();
+new Function(cut(read('01-basis.js'), 'window._casoraLightScope = function', 'window.casoraRoomTempOf = function', 'the lamp count in 01-basis.js'))();
 new Function(read('22-halten.js'))();
 const L = window._casoraLightSoft, H = window._casoraHold;
 assert.equal(typeof window.casoraLightLevel, 'function', 'shared brightness');
