@@ -652,11 +652,6 @@
     var sp = m.mode === 'outdoor' ? { left: ['out'], right: [] } : m.mode === 'empty' ? { left: ['empty'], right: [] }
       : (window._casoraSplit ? window._casoraSplit('vent', ['rooms'], ['out', 'coach']) : { left: ['rooms'], right: ['out', 'coach'] });
     var oneCol = !sp.right.length;
-    var colStyle = ':host { display: block; } ha-card { background: transparent !important; border: none !important;'
-      + ' border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none !important;'
-      + ' -webkit-backdrop-filter: none !important; padding: 0 !important; cursor: default !important; overflow: visible !important; }'
-      + ' ha-card.disabled { pointer-events: auto !important; } ha-ripple { display: none !important; }'
-      + ' #container { background: transparent !important; }';
     var wrapperStyle = [
       ':host { --ha-card-box-shadow: none !important; --button-card-box-shadow: none !important; --button-card-box-shadow-hover: none !important; overflow: visible !important; }',
       'ha-card { background: transparent !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; cursor: default !important; overflow: visible !important; }',
@@ -668,20 +663,7 @@
       '#container { background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }',
     ].join('\n');
     var makeCol = function (keys) {
-      var cf = {}, cs = {};
-      keys.forEach(function (k) { cf[k] = sec(k); cs[k] = [{ 'justify-self': 'stretch' }]; });
-      return {
-        type: 'custom:button-card', entity: entity.entity_id, triggers_update: watch,
-        tap_action: { action: 'none' }, show_icon: false, show_name: false, show_label: false, show_state: false,
-        card_mod: { style: colStyle }, extra_styles: window._casoraColGap ? window._casoraColGap(keys) : '',
-        styles: {
-          card: [{ background: 'transparent' }, { border: 'none' }, { 'box-shadow': 'none' }, { padding: '0' }],
-          grid: [{ 'grid-template-areas': keys.map(function (k) { return '"' + k + '"'; }).join(' ') }, { 'grid-template-columns': 'minmax(0, 1fr)' },
-                 { 'row-gap': '0' }, { 'align-content': 'start' }],
-          custom_fields: cs,
-        },
-        custom_fields: cf,
-      };
+      return window._casoraColumn(keys, { entity: entity.entity_id, watch: watch, field: sec, style: function () { return [{ 'justify-self': 'stretch' }]; } });
     };
     return {
       type: 'custom:button-card', entity: entity.entity_id, triggers_update: watch,

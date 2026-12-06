@@ -1017,30 +1017,8 @@
   /* Fixed grid: temperature + history across the full width on top, below on the left controls
      (light, control, equipment), on the right readings (energy, sensors, dosing). Each column
      is its own stack so plates of different heights leave no gaps. */
-  const colStyle = ':host { display: block; } ha-card { background: transparent !important; border: none !important;'
-    + ' border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none !important;'
-    + ' -webkit-backdrop-filter: none !important; padding: 0 !important; cursor: default !important; overflow: visible !important; }'
-    + ' ha-card.disabled { pointer-events: auto !important; } ha-ripple { display: none !important; }'
-    + ' #container { background: transparent !important; }';
   const makeCol = (keys) => {
-    const cf = {}, cs = {};
-    keys.forEach((k) => { cf[k] = fields[k]; cs[k] = fstyle[k]; });
-    return {
-      type: 'custom:button-card',
-      entity: cfg.temp,
-      triggers_update: watch,
-      tap_action: { action: 'none' },
-      show_icon: false, show_name: false, show_label: false, show_state: false,
-      card_mod: { style: colStyle },
-      extra_styles: window._casoraColGap(keys),
-      styles: {
-        card: [{ background: 'transparent' }, { border: 'none' }, { 'box-shadow': 'none' }, { padding: '0' }],
-        grid: [{ 'grid-template-areas': keys.map((k) => '"' + k + '"').join(' ') }, { 'grid-template-columns': 'minmax(0, 1fr)' },
-               { 'row-gap': '0' }, { 'align-content': 'start' }],
-        custom_fields: cs,
-      },
-      custom_fields: cf,
-    };
+    return window._casoraColumn(keys, { entity: cfg.temp, watch: watch, field: (k) => fields[k], style: (k) => fstyle[k] });
   };
   /* Aquarium doctor (service casora.aquarium_doktor): gets this tank's entities.
      Section only with an AI task set up or an existing assessment. */
@@ -1347,11 +1325,6 @@
   // layout of the light popup: full-width header, controls on the left, info on the right,
   // „Mehr“ bottom right. Each column and the more section are their own button-cards with
   // triggers_update – the frame itself is only built when opening.
-  var COL_CSS = ':host { display: block; } ha-card { background: transparent !important; border: none !important;'
-    + ' border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none !important;'
-    + ' -webkit-backdrop-filter: none !important; padding: 0 !important; cursor: default !important; overflow: visible !important; }'
-    + ' ha-card.disabled { pointer-events: auto !important; } ha-ripple { display: none !important; }'
-    + ' #container { background: transparent !important; }';
   var WRAP_CSS = [
     ':host { --ha-card-box-shadow: none !important; --button-card-box-shadow: none !important; --button-card-box-shadow-hover: none !important; overflow: visible !important; }',
     'ha-card { background: transparent !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; cursor: default !important; overflow: visible !important; }',
@@ -1366,21 +1339,8 @@
   ].join('\n');
   /* Column: fields stacked, gap only between non-empty fields (_casoraColGap). */
   H.col = function (keys, fields, watch, entity, extra) {
-    var cf = {}, cs = {};
-    keys.forEach(function (k) { cf[k] = H.own(fields[k]); cs[k] = [{ 'justify-self': 'stretch' }, { 'min-width': '0' }]; });
-    return {
-      type: 'custom:button-card', entity: entity || undefined, triggers_update: watch || [], tap_action: { action: 'none' },
-      show_icon: false, show_name: false, show_label: false, show_state: false,
-      card_mod: { style: COL_CSS },
-      extra_styles: (window._casoraColGap ? window._casoraColGap(keys) : '').replace('margin-top: 18px', 'margin-top: 20px') + (extra || ''),
-      styles: {
-        card: [{ background: 'transparent' }, { border: 'none' }, { 'box-shadow': 'none' }, { padding: '0' }],
-        grid: [{ 'grid-template-areas': keys.map(function (k) { return '"' + k + '"'; }).join(' ') },
-               { 'grid-template-columns': 'minmax(0, 1fr)' }, { 'row-gap': '0' }, { 'align-content': 'start' }],
-        custom_fields: cs,
-      },
-      custom_fields: cf,
-    };
+    return window._casoraColumn(keys, { entity: entity || undefined, watch: watch || [], gap: 20, extra: extra,
+      field: function (k) { return H.own(fields[k]); }, style: function () { return [{ 'justify-self': 'stretch' }, { 'min-width': '0' }]; } });
   };
   /* o = { entity, watch, fields, top: ['hero'], left: [...], right: [...], colExtra } – fehlende Felder fallen weg. */
   // Inner button-cards evaluate their templates themselves (do_not_eval) – like own() in 05-weich-mehr.js:
@@ -2747,27 +2707,8 @@
         left: left, right: right, settings: states[c.st] ? c.st : null, settingsSide: WD ? 'left' : 'right' });
     }
 
-    var colStyle = ':host { display: block; } ha-card { background: transparent !important; border: none !important;'
-      + ' border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none !important;'
-      + ' -webkit-backdrop-filter: none !important; padding: 0 !important; cursor: default !important; overflow: visible !important; }'
-      + ' ha-card.disabled { pointer-events: auto !important; } ha-ripple { display: none !important; }'
-      + ' #container { background: transparent !important; }';
     var makeCol = function (keys) {
-      var cf = {}, cs = {};
-      keys.forEach(function (k) { cf[k] = fields[k]; cs[k] = fstyle[k]; });
-      return {
-        type: 'custom:button-card', entity: c.st, triggers_update: watch, tap_action: { action: 'none' },
-        show_icon: false, show_name: false, show_label: false, show_state: false,
-        card_mod: { style: colStyle },
-        extra_styles: window._casoraColGap(keys),
-        styles: {
-          card: [{ background: 'transparent' }, { border: 'none' }, { 'box-shadow': 'none' }, { padding: '0' }],
-          grid: [{ 'grid-template-areas': keys.map(function (k) { return '"' + k + '"'; }).join(' ') },
-                 { 'grid-template-columns': 'minmax(0, 1fr)' }, { 'row-gap': '0' }, { 'align-content': 'start' }],
-          custom_fields: cs,
-        },
-        custom_fields: cf,
-      };
+      return window._casoraColumn(keys, { entity: c.st, watch: watch, field: function (k) { return fields[k]; }, style: function (k) { return fstyle[k]; } });
     };
     /* Left: what is happening + controls; right: consumption and history. */
     var L0 = ['unload', 'run', 'pick', 'act', 'last', 'dev', 'ctrl', 'plug'].filter(function (k) { return fields[k] !== undefined; });
@@ -3661,27 +3602,8 @@
         settings: states[c.st] ? c.st : null, settingsSide: active ? 'left' : 'right' });
     }
 
-    var colStyle = ':host { display: block; } ha-card { background: transparent !important; border: none !important;'
-      + ' border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none !important;'
-      + ' -webkit-backdrop-filter: none !important; padding: 0 !important; cursor: default !important; overflow: visible !important; }'
-      + ' ha-card.disabled { pointer-events: auto !important; } ha-ripple { display: none !important; }'
-      + ' #container { background: transparent !important; }';
     var makeCol = function (keys) {
-      var cf = {}, cs = {};
-      keys.forEach(function (k) { cf[k] = fields[k]; cs[k] = fstyle[k]; });
-      return {
-        type: 'custom:button-card', entity: c.st, triggers_update: watch, tap_action: { action: 'none' },
-        show_icon: false, show_name: false, show_label: false, show_state: false,
-        card_mod: { style: colStyle },
-        extra_styles: window._casoraColGap(keys),
-        styles: {
-          card: [{ background: 'transparent' }, { border: 'none' }, { 'box-shadow': 'none' }, { padding: '0' }],
-          grid: [{ 'grid-template-areas': keys.map(function (k) { return '"' + k + '"'; }).join(' ') },
-                 { 'grid-template-columns': 'minmax(0, 1fr)' }, { 'row-gap': '0' }, { 'align-content': 'start' }],
-          custom_fields: cs,
-        },
-        custom_fields: cf,
-      };
+      return window._casoraColumn(keys, { entity: c.st, watch: watch, field: function (k) { return fields[k]; }, style: function (k) { return fstyle[k]; } });
     };
     /* Left: cycle or program choice + start, options, plug; right: hints, care, consumption, statistics, device. */
     var top = {}, topStyle = {}, topAreas = ['hero'];
@@ -4421,28 +4343,10 @@
           + ' #container > #camai { overflow: visible !important; }' });
     }
 
-    var colStyle = ':host { display: block; } ha-card { background: transparent !important; border: none !important;'
-      + ' border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none !important;'
-      + ' -webkit-backdrop-filter: none !important; padding: 0 !important; cursor: default !important; overflow: visible !important; }'
-      + ' ha-card.disabled { pointer-events: auto !important; } ha-ripple { display: none !important; }'
-      + ' #container { background: transparent !important; }';
     var makeCol = function (keys) {
-      var cf = {}, cs = {};
-      keys.forEach(function (k) { cf[k] = fields[k]; cs[k] = fstyle[k]; });
-      return {
-        type: 'custom:button-card', entity: c.st, triggers_update: watch, tap_action: { action: 'none' },
-        show_icon: false, show_name: false, show_label: false, show_state: false,
-        card_mod: { style: colStyle },
-        /* AI look is the camera image's heading: no section gap in between. */
-        extra_styles: window._casoraColGap(keys) + (keys[0] === 'camai' ? ' #container > #cam { margin-top: 0 !important; } #container > #camai { overflow: visible !important; }' : ''),
-        styles: {
-          card: [{ background: 'transparent' }, { border: 'none' }, { 'box-shadow': 'none' }, { padding: '0' }],
-          grid: [{ 'grid-template-areas': keys.map(function (k) { return '"' + k + '"'; }).join(' ') },
-                 { 'grid-template-columns': 'minmax(0, 1fr)' }, { 'row-gap': '0' }, { 'align-content': 'start' }],
-          custom_fields: cs,
-        },
-        custom_fields: cf,
-      };
+      /* AI look is the camera image's heading: no section gap in between. */
+      return window._casoraColumn(keys, { entity: c.st, watch: watch, field: function (k) { return fields[k]; }, style: function (k) { return fstyle[k]; },
+        extra: keys[0] === 'camai' ? ' #container > #cam { margin-top: 0 !important; } #container > #camai { overflow: visible !important; }' : '' });
     };
     /* Popup standard (24.09.2026): status on top, history full width; controls on the left
        (hints, print, control, temperatures, plug), info on the right (camera + AI, filament, consumption, device). */
@@ -5455,27 +5359,8 @@
         left: v3V ? ['ctl', 'rooms', 'mode'] : ['rooms', 'mode'], right: ['map', 'attn', 'more'], settings: states[c.st] ? c.st : null });
     }
 
-    var colStyle = ':host { display: block; } ha-card { background: transparent !important; border: none !important;'
-      + ' border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none !important;'
-      + ' -webkit-backdrop-filter: none !important; padding: 0 !important; cursor: default !important; overflow: visible !important; }'
-      + ' ha-card.disabled { pointer-events: auto !important; } ha-ripple { display: none !important; }'
-      + ' #container { background: transparent !important; }';
     var makeCol = function (keys) {
-      var cf = {}, cs = {};
-      keys.forEach(function (k) { cf[k] = fields[k]; cs[k] = fstyle[k]; });
-      return {
-        type: 'custom:button-card', entity: c.st, triggers_update: watch, tap_action: { action: 'none' },
-        show_icon: false, show_name: false, show_label: false, show_state: false,
-        card_mod: { style: colStyle },
-        extra_styles: window._casoraColGap(keys),
-        styles: {
-          card: [{ background: 'transparent' }, { border: 'none' }, { 'box-shadow': 'none' }, { padding: '0' }],
-          grid: [{ 'grid-template-areas': keys.map(function (k) { return '"' + k + '"'; }).join(' ') },
-                 { 'grid-template-columns': 'minmax(0, 1fr)' }, { 'row-gap': '0' }, { 'align-content': 'start' }],
-          custom_fields: cs,
-        },
-        custom_fields: cf,
-      };
+      return window._casoraColumn(keys, { entity: c.st, watch: watch, field: function (k) { return fields[k]; }, style: function (k) { return fstyle[k]; } });
     };
     /* Popup standard (24.09.2026): status + buttons on top, history full width; controls on the left
        (hints, cleaning, rooms, mode, station, settings), info on the right (map, battery, care, consumption, statistics). */

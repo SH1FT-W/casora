@@ -7,8 +7,10 @@
 //   node dev/unit/ebike_zuordnung.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadBasis } from './lib/local_env.mjs';
 
 globalThis.window = globalThis;
+loadBasis();
 let HASS = null;
 globalThis.document = { querySelector: () => ({ hass: HASS }) };
 const src = (p) => fs.readFileSync(new URL('../../custom_components/casora/scripts/local/' + p, import.meta.url), 'utf8');
