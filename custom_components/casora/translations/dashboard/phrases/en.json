@@ -2947,7 +2947,6 @@
     "Lamellenstellung": "Slats",
     "Breaking": "Breaking change",
     "● KI-Fehler": "● AI error",
-    "Tippen für das Livebild": "Tap for the live picture",
     "Bildschirmschoner starten": "Start screensaver",
     "Zusammen abspielen": "Play together",
     "Person erkannt": "Person detected",
@@ -3046,7 +3045,9 @@
     "Startseite": "Home",
     "Wiedergabe/Pause": "Play/Pause",
     "Stummschalten": "Mute",
-    "Apps": "Apps"
+    "Apps": "Apps",
+    "Zurück zu den Kameras": "Back to the cameras",
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Tap a camera for the live picture, anywhere else for the dashboard"
   },
   "patterns": [
     [

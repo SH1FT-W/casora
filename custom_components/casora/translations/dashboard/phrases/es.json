@@ -2965,7 +2965,6 @@
     "Lamellenstellung": "Lamas",
     "Breaking": "Cambio importante",
     "● KI-Fehler": "● Error de IA",
-    "Tippen für das Livebild": "Toca para ver la imagen en directo",
     "Bildschirmschoner starten": "Iniciar salvapantallas",
     "Zusammen abspielen": "Reproducir juntos",
     "Person erkannt": "Persona detectada",
@@ -3064,7 +3063,9 @@
     "Startseite": "Inicio",
     "Wiedergabe/Pause": "Reproducir/Pausa",
     "Stummschalten": "Silenciar",
-    "Apps": "Aplicaciones"
+    "Apps": "Aplicaciones",
+    "Zurück zu den Kameras": "Volver a las cámaras",
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Toca una cámara para la imagen en directo, en otro sitio para el panel"
   },
   "patterns": [
     [

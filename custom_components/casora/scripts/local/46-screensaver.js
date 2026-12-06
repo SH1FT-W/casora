@@ -390,6 +390,13 @@
   var held = null;
   S.hold = function (id, now) { held = id ? { id: String(id), at: +(now || Date.now()) } : null; };
   S.held = function (now) { return held && +(now || Date.now()) - held.at < S.HOLD_MS ? held.id : ''; };
+  // The Live picture of a camera is open (true), was closed (false, at) or no screensaver shows (null): in mix mode the
+  // Cameras screensaver stays on show meanwhile and CAM_HOLD_MS after the close, so "back to the cameras" holds.
+  // Its own slot: the music hold above is one player id and must stay as it is.
+  S.CAM_HOLD_MS = 60000;
+  var camState = null;
+  S.camHold = function (open, now) { camState = open == null ? null : { open: !!open, at: +(now || Date.now()) }; };
+  S.camHeld = function (now) { return !!camState && (camState.open || +(now || Date.now()) - camState.at < S.CAM_HOLD_MS); };
   // What plays right now: the media player that is playing and has a title (the one changed last); the held one first.
   // id and feat (supported_features), vol (0…1 or null), paused: for the buttons.
   S.playing = function (hass, now) {
@@ -1416,7 +1423,7 @@
     if (!n) return DRAW.himmel(ctx);
     var cols = n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4, pcols = n <= 2 ? 1 : n <= 8 ? 2 : 3;
     var grid = '--cs-cols:' + cols + ';--cs-rows:' + Math.ceil(n / cols) + ';--cs-pcols:' + pcols + ';--cs-prows:' + Math.ceil(n / pcols);
-    return '<div class="cs-in">' + head(ctx, T('Kameras'), T('Tippen für das Livebild')) + '<div class="cs-body"><div class="cs-cams" style="' + esc(grid) + '">'
+    return '<div class="cs-in">' + head(ctx, T('Kameras'), T('Kamera antippen für das Livebild, woanders für das Dashboard')) + '<div class="cs-body"><div class="cs-cams" style="' + esc(grid) + '">'
       + cams.map(function (c) {
         var pic = c.shot || c.url;
         return '<button type="button" class="cs-cam" data-sv-act="cam" data-cam="' + esc(c.id) + '"><i class="cs-camic"><ha-icon icon="mdi:cctv"></ha-icon></i><span class="cs-shot"' + (pic ? ' style="background-image:url(&quot;' + esc(cssUrl(pic)) + '&quot;)"' : '') + '></span>'
@@ -1632,6 +1639,8 @@
       var k = S.kindAt(want, now, pool);
       // Someone is using the Music screensaver's buttons: the alternation stays on the music meanwhile.
       if (pool && !o.sample && S.held(now) && pool.indexOf('musik') > -1) k = 'musik';
+      // A Live picture is open or was just closed: the alternation stays on the cameras.
+      if (pool && !o.sample && S.camHeld(now) && pool.indexOf('kameras') > -1) k = 'kameras';
       var ctx = S.context(Object.assign({}, base, { kind: k }));
       if (o.sample) ctx = S.sample(ctx);
       var html = S.html(k, ctx);
@@ -1772,6 +1781,7 @@
     if (layer._offTap) layer._offTap();
     // The player held by the buttons is let go: the next screensaver starts from what plays then.
     S.hold(null);
+    S.camHold(null);
     if (live) { live.destroy(); live = null; }
     layer.remove();
     layer = null;
@@ -1792,7 +1802,9 @@
     + '.cs-sv-over *{box-sizing:border-box;}'
     + '.cs-sv-cam{background:#000;display:grid;place-items:center;cursor:pointer;}'
     + '.cs-sv-cam > *{width:100%;height:100%;object-fit:contain;display:block;}.cs-sv-cam ha-camera-stream{--video-max-height:100vh;}'
-    + '.cs-sv-cam .cs-sv-cn{position:absolute;left:24px;top:20px;width:auto;height:auto;font-size:17px;font-weight:700;padding:8px 16px;border-radius:999px;background:rgba(0,0,0,.45);}';
+    + '.cs-sv-cam .cs-sv-cn{position:absolute;left:24px;top:20px;width:auto;height:auto;font-size:17px;font-weight:700;padding:8px 16px;border-radius:999px;background:rgba(0,0,0,.45);}'
+    + '.cs-sv-cam .cs-sv-back{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:auto;height:auto;display:flex;align-items:center;gap:4px;font-size:17px;font-weight:700;padding:8px 16px 8px 10px;border-radius:999px;background:rgba(0,0,0,.45);white-space:nowrap;pointer-events:none;}'
+    + '.cs-sv-back ha-icon{--mdc-icon-size:22px;display:flex;}';
   var openCam = function (id) {
     var hass = hassOf(), st = hass && hass.states && hass.states[id];
     if (!st || !layer) return;
@@ -1820,7 +1832,13 @@
     cn.setAttribute('data-no-i18n', '');
     cn.textContent = String((window.casoraEntityName ? window.casoraEntityName.of(null, id, (st.attributes || {}).friendly_name) : (st.attributes || {}).friendly_name) || id);
     box.appendChild(cn);
-    box._close = function () { clearInterval(timer); box.remove(); if (layer && layer._close === box._close) layer._close = null; };
+    // Only a label: the tap on the whole box closes. The window layer translates the text (no data-no-i18n).
+    var back = document.createElement('div');
+    back.className = 'cs-sv-back';
+    back.innerHTML = '<ha-icon icon="mdi:chevron-left"></ha-icon><span>Zurück zu den Kameras</span>';
+    box.appendChild(back);
+    S.camHold(true);
+    box._close = function () { S.camHold(false); clearInterval(timer); box.remove(); if (layer && layer._close === box._close) layer._close = null; };
     box.addEventListener('click', function () { haptic('light'); box._close(); });
     layer._close = box._close;
     layer.appendChild(box);
@@ -1837,6 +1855,7 @@
     [400, 1200, 3000].forEach(function (ms) { setTimeout(function () { if (live && live.update) live.update(); }, ms); });
   };
   S._mediaTap = mediaTap;
+  S._openCam = openCam;
   // night: the calm night clock instead of the screensaver (a wake at night, S.wakeNow).
   var show = function (cfg, night) {
     // A screensaver still fading out after a wake makes room for the new one at once.

@@ -2965,7 +2965,6 @@
     "Lamellenstellung": "Lamellen",
     "Breaking": "Breaking change",
     "● KI-Fehler": "● AI-fout",
-    "Tippen für das Livebild": "Tik voor het livebeeld",
     "Bildschirmschoner starten": "Schermbeveiliging starten",
     "Zusammen abspielen": "Samen afspelen",
     "Person erkannt": "Persoon gedetecteerd",
@@ -3064,7 +3063,9 @@
     "Startseite": "Startscherm",
     "Wiedergabe/Pause": "Afspelen/Pauze",
     "Stummschalten": "Dempen",
-    "Apps": "Apps"
+    "Apps": "Apps",
+    "Zurück zu den Kameras": "Terug naar de camera's",
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Tik op een camera voor het livebeeld, ergens anders voor het dashboard"
   },
   "patterns": [
     [

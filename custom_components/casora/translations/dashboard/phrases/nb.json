@@ -2958,7 +2958,6 @@
     "Lamellenstellung": "Lameller",
     "Breaking": "Brytende endring",
     "● KI-Fehler": "● KI-feil",
-    "Tippen für das Livebild": "Trykk for livebilde",
     "Bildschirmschoner starten": "Start skjermsparer",
     "Zusammen abspielen": "Spill sammen",
     "Person erkannt": "Person oppdaget",
@@ -3057,7 +3056,9 @@
     "Startseite": "Startside",
     "Wiedergabe/Pause": "Spill av/Pause",
     "Stummschalten": "Demp",
-    "Apps": "Apper"
+    "Apps": "Apper",
+    "Zurück zu den Kameras": "Tilbake til kameraene",
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Trykk på et kamera for livebilde, andre steder for dashbordet"
   },
   "patterns": [
     [
