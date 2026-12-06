@@ -4,6 +4,22 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.11 – 06.12.2026
+
+### Improved
+- **Day line headline (#333):** the screensaver's day line says when in plain words: "starts now", "55 min left", "ends in 5 min", "at 18:00", "Tomorrow at 09:00". Appointments that overlap get their own lanes instead of lying on top of each other. Thanks to @ejetzass.
+- **Cameras screensaver (#344, #346):** the head says that a tap on a camera opens the live picture and a tap anywhere else opens the dashboard, and the live picture shows "‹ Back to the cameras". Free cells of a grid that is not full show a house and "Dashboard". In the alternating screensaver, a live picture no longer closes onto another kind. Thanks to @ejetzass.
+- **Screensaver page in the Studio (#341):** the chips above the preview are now the one control for the kind of screensaver; the second "Screensaver" select is gone. The chips keep the keyboard focus. Thanks to @ejetzass.
+- **Waste tile (#340):** auto-setup, the Studio and the tile now use one rule for what counts as a waste source, so auto-setup no longer adds a waste tile that stays empty. A waste calendar hidden in Home Assistant is no longer picked up on its own: name it under Settings › Waste collection and it always counts. Thanks to @ejetzass.
+- **Cameras tile on the phone (#339):** when the cameras of the Home security badge are in several rooms, the Cameras tile now sits on Home instead of in the room of the first camera.
+- **Fuel prices (#336, #343):** the Studio tile list shows the Fuel prices tile's prices instead of "Not set", and Dutch stations (TinQ, BP, Tango, OK, Argos, Pin & Drive) show their logo. Thanks to @ejetzass.
+- **Weather effects:** fog no longer lays a grey veil over the house photo; rain, snow and wind stay.
+
+### Fixed
+- **Desktop without hover (#338):** on a wide screen that reports no hover (for example a Windows PC with touch or pen), the dashboard showed no room bar, the clock halfway down the left and the Now Playing card under the sidebar. From 1601 px the desktop layout now always applies.
+- **Clamped screensaver headlines (#335):** a headline cut to two lines no longer shows the top of its next line, and letters like g, p and y are no longer cut off. Thanks to @ejetzass.
+- **Tap target test (#334):** the test now checks every script, not only the local ones. Thanks to @ejetzass.
+
 ## 26.12.10 – 06.12.2026
 
 ### Improved

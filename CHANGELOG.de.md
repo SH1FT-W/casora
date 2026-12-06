@@ -4,6 +4,22 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.11 – 06.12.2026
+
+### Verbessert
+- **Tageslinie (#333):** Die Tageslinie im Bildschirmschoner sagt in einfachen Worten, wann: „beginnt jetzt“, „noch 55 Min.“, „endet in 5 Min.“, „um 18:00“, „Morgen um 09:00“. Termine, die sich überschneiden, bekommen eigene Spuren, statt übereinander zu liegen. Danke an @ejetzass.
+- **Kamera-Bildschirmschoner (#344, #346):** Der Kopf sagt, dass ein Tipp auf eine Kamera das Livebild öffnet und ein Tipp woanders das Dashboard, und das Livebild zeigt „‹ Zurück zu den Kameras“. Freie Felder eines nicht vollen Rasters zeigen ein Haus und „Dashboard“. Im abwechselnden Bildschirmschoner schließt ein Livebild nicht mehr auf eine andere Art. Danke an @ejetzass.
+- **Bildschirmschoner im Studio (#341):** Die Chips über der Vorschau sind jetzt die einzige Auswahl für die Art des Bildschirmschoners; die zweite Auswahl „Bildschirmschoner“ ist weg. Die Chips behalten den Tastaturfokus. Danke an @ejetzass.
+- **Müll-Kachel (#340):** Einrichtung, Studio und Kachel entscheiden mit einer Regel, was als Müllquelle zählt; die Einrichtung legt keine Müll-Kachel mehr an, die leer bleibt. Ein in Home Assistant versteckter Müllkalender wird nicht mehr von selbst gefunden: Unter Einstellungen › Müllabfuhr eingetragen zählt er immer. Danke an @ejetzass.
+- **Kamera-Kachel am Handy (#339):** Liegen die Kameras des Sicherheits-Badges von Zuhause in mehreren Räumen, steht die Kamera-Kachel jetzt auf Zuhause statt im Raum der ersten Kamera.
+- **Tankpreise (#336, #343):** Die Kachelliste im Studio zeigt bei der Tankpreise-Kachel die Preise statt „Nicht festgelegt“, und niederländische Tankstellen (TinQ, BP, Tango, OK, Argos, Pin & Drive) zeigen ihr Logo. Danke an @ejetzass.
+- **Wettereffekte:** Nebel legt keinen grauen Schleier mehr über das Hausfoto; Regen, Schnee und Wind bleiben.
+
+### Behoben
+- **Desktop ohne Hover (#338):** Auf einem breiten Bildschirm, der kein Hover meldet (etwa ein Windows-PC mit Touch oder Stift), fehlte die Raumleiste, die Uhr stand links auf halber Höhe und die Wiedergabe-Karte lag unter der Seitenleiste. Ab 1601 px gilt jetzt immer das Desktop-Layout.
+- **Abgeschnittene Überschriften im Bildschirmschoner (#335):** Eine auf zwei Zeilen gekürzte Überschrift zeigt nicht mehr den Anfang der nächsten Zeile, und Buchstaben wie g, p und y werden nicht mehr abgeschnitten. Danke an @ejetzass.
+- **Tippflächen-Test (#334):** Der Test prüft jetzt alle Skripte, nicht nur die lokalen. Danke an @ejetzass.
+
 ## 26.12.10 – 06.12.2026
 
 ### Verbessert
