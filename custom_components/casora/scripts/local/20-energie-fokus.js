@@ -284,7 +284,12 @@
     if (!k || typeof window._hpChartCfg !== 'function') return null;
     var sp = span(k.focus), c = window._hpChartCfg(key, k.label, sp, k.color, k.height);
     c.series[0].entity = k.entity;
-    if (k.series) c.series = k.series.map(function (x) { return { entity: x.entity, name: x.name, color: c.series[0].color }; });
+    if (k.series) {
+      c.series = k.series.map(function (x) { return { entity: x.entity, name: x.name, color: c.series[0].color }; });
+      // The page's number listens to the first source's sensor: name it, so the source picked in the chart's switch
+      // reads along while scrubbing (#308: with the second one picked the time moved, the number stayed).
+      c.read_as = k.entity;
+    }
     if (k.hero) c.readout = 'hero';
     if (sp === '24h' && window._hpSmooth) window._hpSmooth(key, '15min');
     return c;

@@ -614,7 +614,8 @@
     "Backup status": "Estado de la copia de seguridad",
     "Battery level": "Nivel de batería",
     "Battery power": "Potencia de la batería",
-    "Battery today": "Batería hoy",
+    "Battery discharged today": "Batería descargada hoy",
+    "Energy taken from the battery today (kWh), not the energy charged.": "Energía tomada hoy de la batería (kWh), no la cargada.",
     "Bed target": "Temperatura objetivo de la cama",
     "Bed temperature": "Temperatura de la cama",
     "Button 1 name": "Nombre del botón 1",
@@ -722,7 +723,8 @@
     "Warns when the light has been unreachable for 30 minutes.": "Avisa cuando la luz lleva 30 minutos sin estar disponible.",
     "Water forecast": "Previsión de agua",
     "What the automation does today, shown beside the toggle.": "Lo que hace hoy la automatización, junto al interruptor.",
-    "With solar power set, the popup adds energy flow and self-sufficiency.": "Con la potencia solar configurada, la ventana añade el flujo de energía y la autosuficiencia.",
+    "Usually empty: the home's popup adds up all solar systems from Home Assistant's energy settings. A sensor here replaces them all with this one. Without energy settings, it adds energy flow and self-sufficiency to the popup.": "Normalmente vacío: la ventana de la casa suma todas las instalaciones solares de los ajustes de energía de Home Assistant. Un sensor aquí las sustituye todas por este. Sin ajustes de energía, añade el flujo de energía y la autosuficiencia a la ventana.",
+    "Usually empty: the charge level comes from Home Assistant's energy settings, one shared level for several batteries. A sensor here replaces it.": "Normalmente vacío: el nivel de carga viene de los ajustes de energía de Home Assistant, con varias baterías como un nivel común. Un sensor aquí lo sustituye.",
     "add light.": "añadir luz.",
     "Preview the day photo": "Ver la foto de día",
     "Preview the night photo": "Ver la foto de noche",
@@ -3289,7 +3291,8 @@
     "Xiaomi": "Xiaomi",
     "Homatics": "Homatics",
     "Amazon Fire": "Amazon Fire",
-    "Google TV": "Google TV"
+    "Google TV": "Google TV",
+    "Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.": "Normalmente vacío: las baterías de los ajustes de energía de Home Assistant se suman. Un sensor aquí las sustituye todas por este. Mide la carga y la descarga en un solo valor: positivo al cargar, negativo al descargar (un sensor que también está en los ajustes de energía conserva el signo de allí). Un almacenamiento con sensores separados de carga y descarga: déjalo vacío y elige dos sensores (descarga y carga) para la batería en los ajustes de energía de Home Assistant."
   },
   "patterns": [
     [

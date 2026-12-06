@@ -613,7 +613,8 @@
 "Backup status":"Status for sikkerhetskopi",
 "Battery level":"Batterinivå",
 "Battery power":"Batterieffekt",
-"Battery today":"Batteri i dag",
+"Battery discharged today":"Batteri utladet i dag",
+"Energy taken from the battery today (kWh), not the energy charged.":"Energi tatt ut av batteriet i dag (kWh), ikke den ladede.",
 "Bed target":"Måltemperatur seng",
 "Bed temperature":"Sengtemperatur",
 "Button 1 name":"Navn på knapp 1",
@@ -721,7 +722,8 @@
 "Warns when the light has been unreachable for 30 minutes.":"Varsler når lyset har vært utilgjengelig i 30 minutter.",
 "Water forecast":"Vannprognose",
 "What the automation does today, shown beside the toggle.":"Hva automatikken gjør i dag, vist ved siden av bryteren.",
-"With solar power set, the popup adds energy flow and self-sufficiency.":"Når soleffekt er angitt, viser popupen også energiflyt og selvforsyning.",
+"Usually empty: the home's popup adds up all solar systems from Home Assistant's energy settings. A sensor here replaces them all with this one. Without energy settings, it adds energy flow and self-sufficiency to the popup.":"Vanligvis tomt: husets popup legger sammen alle solcelleanlegg fra energiinnstillingene i Home Assistant. En sensor her erstatter dem alle med denne ene. Uten energiinnstillinger gir den energiflyt og selvforsyning i popupen.",
+"Usually empty: the charge level comes from Home Assistant's energy settings, one shared level for several batteries. A sensor here replaces it.":"Vanligvis tomt: ladenivået kommer fra energiinnstillingene i Home Assistant, med flere batterier som ett felles nivå. En sensor her erstatter det.",
 "add light.":"legg til lys.",
 "Preview the day photo":"Forhåndsvis dagbildet",
 "Preview the night photo":"Forhåndsvis nattbildet",
@@ -3288,7 +3290,8 @@
 "Xiaomi":"Xiaomi",
 "Homatics":"Homatics",
 "Amazon Fire":"Amazon Fire",
-"Google TV":"Google TV"
+"Google TV":"Google TV",
+"Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.":"Vanligvis tomt: batteriene fra energiinnstillingene i Home Assistant legges sammen. En sensor her erstatter dem alle med denne ene. Den måler lading og utlading i én verdi: pluss ved lading, minus ved utlading (en sensor som også står i energiinnstillingene, beholder fortegnet derfra). Et lager med bare separate sensorer for lading og utlading: la feltet stå tomt og velg to sensorer (utlading og lading) for batteriet i energiinnstillingene i Home Assistant."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Mobil avviker i {1} innstillinger"],
