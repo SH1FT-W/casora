@@ -182,6 +182,7 @@ for (const l of ['de', 'en', 'nl', 'es', 'fr', 'it', 'nb', 'pl', 'pt']) {
   assert.equal(live.tile(states(homeSensor({ source: null }, {}, 'e10'), homeSensor({ source: null }, {}, 'diesel'))), 'Keine Preisquelle', 'no price source: the same line as for one type');
   const gone = { state: 'unavailable', attributes: {} };
   assert.equal(live.tile(states({ entity_id: 'sensor.casora_tanken_zuhause_e10', ...gone }, { entity_id: 'sensor.casora_tanken_zuhause_diesel', ...gone })), 'Nicht verfügbar', 'all unavailable at start');
+  assert.equal(live.tile(states({ entity_id: 'sensor.casora_tanken_zuhause_e10', ...gone }, homeSensor({}, { state: '1.642' }, 'diesel'))), 'E10 – · Diesel 1,642 €', 'one type still unavailable (no attributes yet): its label comes from its entity id');
   assert.equal(live.tile(states(carSensor, homeSensor({}, { state: '1.742' }, 'e10'), homeSensor({}, { state: '1.642' }, 'diesel'))), 'E10 1,742 € · Diesel 1,642 €', 'a car sensor is never a chip');
   assert.equal(live.tile(withStates(homeSensor({}, { state: '1.742' }))), '1,742 € · E10', 'one type: the one-line face is unchanged');
 

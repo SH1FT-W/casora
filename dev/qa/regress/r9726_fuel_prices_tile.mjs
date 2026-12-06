@@ -104,16 +104,16 @@ for (const [tag, o, url, view, mobile] of [
   // ── Face: three types ──
   let m = await stable(page, TILE, null, { max: 6000, until: (t) => /E5|Diesel/.test(t.face) });
   // A tile drawn before the sensors and the module were there only changes with the next hass update: send one more.
-  if (!m || !/E5|Diesel/.test(m.face)) { await fakeStates(page, { [ID('e10')]: { state: 'unknown' } }, { sticky: true }); await setTypes(page, ['e5', 'e10', 'diesel']); m = await stable(page, TILE, null, { max: 20000, until: (t) => /E5|Diesel/.test(t.face) }); }
+  if (!m || !/E5|Diesel/.test(m.face)) { await fakeStates(page, { [ID('e10')]: { ...sensor('e10'), state: 'unknown' } }, { sticky: true }); await setTypes(page, ['e5', 'e10', 'diesel']); m = await stable(page, TILE, null, { max: 20000, until: (t) => /E5|Diesel/.test(t.face) }); }
   await need(tag + ': the Fuel prices tile is on the page', m);
   console.log('  face (three types) ' + tag + ': ' + m.face);
   await check(tag + ': three types: the chips in the order E5, E10, Diesel, or the count form', m.face === CHIPS3 || m.face === COUNT3, m.face);
   await check(tag + ': three types: nothing overflows', !m.overflow && m.inside, m);
   // A type with no open station reads as a dash, the other chips stay.
-  await fakeStates(page, { [ID('e10')]: { state: 'unknown' } }, { sticky: true });
+  await fakeStates(page, { [ID('e10')]: { ...sensor('e10'), state: 'unknown' } }, { sticky: true });
   m = await stable(page, TILE, null, { max: 20000, until: (t) => /–|Diesel/.test(t.face) });
   await check(tag + ': a type with no open station: „E10 –“ between the chips, or the count form still names Diesel', m.face === 'E5 1,792 € · E10 – · Diesel 1,642 €' || m.face === COUNT3, m.face);
-  await fakeStates(page, { [ID('e10')]: { state: FUELS.e10.price } }, { sticky: true });
+  await fakeStates(page, { [ID('e10')]: sensor('e10') }, { sticky: true });
 
   // ── Tap: the popup with the Tanken view and the Schnellwahl ──
   const offen = () => page.evaluate(() => !!(window.casoraPopup && window.casoraPopup.surface)).catch(() => false);

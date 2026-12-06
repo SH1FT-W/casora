@@ -42,7 +42,8 @@
     var n = parseFloat(st.state);
     return isNaN(n) ? null : price(n, (st.attributes || {}).source);
   };
-  var labelOf = function (st) { var f = (st.attributes || {}).fuel; return LABEL[f] || f || ''; };
+  // The label comes from the entity id (…_zuhause_e10): a sensor still unavailable at HA start has no attributes yet.
+  var labelOf = function (st) { var k = String(st.entity_id || '').slice(PREFIX.length); return LABEL[k] || k; };
   var down = function (st) { return st.state === 'unavailable'; };
   var alive = function (list) { return list.filter(function (st) { return !down(st); }); };
   var noSource = function (list) { return list.every(function (st) { return (st.attributes || {}).source == null; }); };
