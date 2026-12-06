@@ -4,6 +4,9 @@
 // Test round 26.11.2026 (d02-08): tablet 1024×768 landscape with touch (WebKit), Home of qa-arbeit. The tile row showed
 // two page dots and a white veil over the right half of its last tile, although all tiles fit (last tile's right edge
 // at 987 of 1024) and swiping moved nothing. Expected: a row whose tiles all fit has no dots and no edge fade.
+// Gate 26.12.10: still red now and then in the gate's test HA. The row measured while the tiles slid in from the
+// right (the last one past the edge) and did not measure again after they landed: animationend stays inside the
+// tile's shadow root. The row now waits for the entrance animations and measures then.
 // Home's tile row is cut to its first three tiles for the test (as in the report) and written back afterwards.
 import { open, casoraDashboard, dashboard, check, need, finish, usePage, atFinish } from './lib.mjs';
 import { ws } from '../ws.mjs';

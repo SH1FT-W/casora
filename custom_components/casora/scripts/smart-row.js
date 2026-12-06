@@ -528,6 +528,27 @@ class CasoraSmartRow extends HTMLElement {
     setTimeout(() => this._casoraEdges(), 1000);
   }
 
+  // The tiles slide in from the right (casoraFadeInRight in the tile template): while they move, the last
+  // one reaches past the row and scrollWidth grows. animationend does not leave the tile's shadow root, so
+  // the row would keep the dots and fade it measured mid-slide (r9531). Measure again once they have landed.
+  _casoraEdgesAfterEntrance() {
+    requestAnimationFrame(() => {
+      const done = [];
+      for (const w of this._wrappers) {
+        const root = w.firstElementChild && w.firstElementChild.shadowRoot;
+        if (!root) continue;
+        for (const el of root.querySelectorAll('ha-card')) {
+          for (const a of (el.getAnimations ? el.getAnimations() : [])) {
+            const t = a.effect && a.effect.getTiming ? a.effect.getTiming() : null;
+            if (t && t.iterations === Infinity) continue;
+            done.push(a.finished.catch(() => {}));
+          }
+        }
+      }
+      Promise.all(done).then(() => { if (this.isConnected) this._casoraEdges(); });
+    });
+  }
+
   _casoraRowMode() {
     let v = '';
     try { v = localStorage.getItem('casora_row_overflow') || ''; } catch (e) { /* gesperrt */ }
@@ -1625,6 +1646,7 @@ class CasoraSmartRow extends HTMLElement {
 
       if (!!window._casoraFromBg) {
         this._wrappers.forEach(w => w.style.removeProperty('--casora-init-play'));
+        this._casoraEdgesAfterEntrance();
         this._initialized = true;
         this._updateWrapperVisibility();
         return;
@@ -1632,6 +1654,7 @@ class CasoraSmartRow extends HTMLElement {
 
       const release = () => {
         this._wrappers.forEach(w => w.style.removeProperty('--casora-init-play'));
+        this._casoraEdgesAfterEntrance();
         setTimeout(() => {
           this._initialized = true;
           // Nur ein hass-Update löst sonst einen Durchgang aus: eine von Anfang an aktive
