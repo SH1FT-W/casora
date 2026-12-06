@@ -34,7 +34,8 @@ const wait = (ms) => page.waitForTimeout(ms);
 
 await P(`p._csShow('n-start')`);
 await wait(900);
-await check('Kachel „Bildschirmschoner“ auf der Einstellungs-Startseite', await P(`return [...p.shadowRoot.querySelectorAll('#pane *')].some((x) => /^(Bildschirmschoner|Screensaver)$/.test((x.textContent || '').trim()));`));
+// By the tile's own marker, not its translated word: the check passes in any Studio language.
+await check('Kachel „Bildschirmschoner“ auf der Einstellungs-Startseite', await P(`return !!p.shadowRoot.querySelector('#pane [data-tile="saver"]');`));
 await pic('start');
 await P(`p._csShow('n-saver')`);
 await wait(1500);
