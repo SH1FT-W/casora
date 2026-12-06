@@ -14,6 +14,7 @@ globalThis.document = { querySelector: (q) => (q === 'home-assistant' ? { hass: 
 globalThis.addEventListener = () => {};
 globalThis.customElements = { whenDefined: () => new Promise(() => {}), get: () => null };
 const src = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/00-finder.js', import.meta.url), 'utf8'))();
 new Function(src('custom_components/casora/scripts/local/11-fussball.js'))();
 const K = window._casoraFootball;
 window._casoraUI = { hero: (o) => '<hero>' + o.value + '|' + (o.sub || '') + '</hero>', tokens: { ink: '#000', ink2: '#333', ink3: '#666', font: 'x' } };

@@ -102,8 +102,7 @@
 
   /* Sensor → einheitliche Spieldaten. null, wenn es kein Team-Tracker-Sensor ist. */
   K.is = function (st) {
-    var a = st && st.attributes;
-    return !!(a && a.sport_path != null && 'team_abbr' in a && 'opponent_abbr' in a);
+    return window.casoraTeamTracker(null, st);
   };
   /* Team Tracker hängt das Elfmeterschießen an: „1(3)“. */
   var score = function (x) {

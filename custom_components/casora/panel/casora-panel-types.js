@@ -408,7 +408,7 @@ window.CASORA_TILE_TYPES = [
   // only offered when Pulse is installed (onlyIf), the device assistant suggests it for the home page.
   { id: "casora_pulse", label: "Pulse", template: "casora_pulse", domains: ["sensor"], ownData: true, icon: "pulse",
     color: "var(--casora-color-green, #30D158)", entityLabel: "Pulse problems", entityPlaceholder: "Automatic",
-    onlyIf: (hass) => !!(hass && hass.entities && Object.values(hass.entities).some((e) => e && e.platform === "pulse")),
+    onlyIf: (hass) => !!window.casoraPulseInstalled && window.casoraPulseInstalled(hass),
     fields: [ICON, { ...TITLE, placeholder: "Pulse" }] },
   // Robot lawn mower (regular device card since 26.10; community card in 1.5): any lawn_mower entity. Status,
   // battery and connection; mow, pause, back to the station and park. Battery, connection, error, next start,

@@ -11,6 +11,7 @@ globalThis.document = { querySelector: () => null };
 globalThis.addEventListener = () => {};
 globalThis.customElements = { whenDefined: () => new Promise(() => {}), get: () => null };
 const src = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/00-finder.js', import.meta.url), 'utf8'))();
 new Function(src('custom_components/casora/scripts/local/14-pulse.js'))();
 const P = window._casoraPulse;
 
@@ -210,7 +211,7 @@ assert.ok(P.sec('hero', null, states, hass).includes('3 Probleme'));
 // Studio: Kacheltyp nur mit Pulse; Finder-Schlüssel; Assistent schlägt eine Kachel für die Startseite vor.
 // Nur die Typenliste (wie aquarium_felder.mjs) – der Rest der Datei braucht das Panel.
 const tsrc = src('custom_components/casora/panel/casora-panel-types.js');
-const w = {};
+const w = { casoraPulseInstalled: window.casoraPulseInstalled };
 new Function('window', tsrc.slice(0, tsrc.indexOf('\n];\n', tsrc.indexOf('window.CASORA_TILE_TYPES = [')) + 4))(w);
 const type = (w.CASORA_TILE_TYPES || []).find((t) => t.id === 'casora_pulse');
 assert.ok(type, 'Kacheltyp casora_pulse');
