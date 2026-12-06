@@ -37,7 +37,12 @@ const shapes = [
   ['English waste name on a calendar', ['calendar.waste_pickup', 'off', { friendly_name: 'Trash pickup' }], { platform: 'remote_calendar' }, null, false],
   ['Dutch waste name on a calendar', ['calendar.afval', 'off', { friendly_name: 'Afvalkalender' }], { platform: 'remote_calendar' }, null, false],
   ['German waste name on a sensor', ['sensor.restmuell', '4', { friendly_name: 'Restmüll' }], null, null, false],
-  ['hidden WCS sensor', ['sensor.bin_a', D, {}], { ...WCS, hidden: true }, null, 'hidden'],
+  ['hidden WCS sensor, not named', ['sensor.bin_a', D, {}], { ...WCS, hidden: true }, null, false],
+  ['hidden WCS calendar, not named', ['calendar.pickups', 'off', {}], { ...WCS, hidden: true }, null, false],
+  ['hidden_by set on a WCS sensor', ['sensor.bin_a', D, {}], { ...WCS, hidden_by: 'user' }, null, false],
+  ['diagnostic WCS sensor', ['sensor.bin_a', D, {}], { ...WCS, entity_category: 'diagnostic' }, null, false],
+  ['disabled_by set, state left over', ['sensor.bin_a', D, {}], { ...WCS, disabled_by: 'user' }, null, false],
+  ['hidden WCS sensor named in settings', ['sensor.bin_a', D, {}], { ...WCS, hidden: true }, { sensors: ['sensor.bin_a'] }, true],
   ['hidden daysTo sensor named in settings', ['sensor.x', '2', { daysTo: 2 }], { hidden: true }, { sensors: { 'sensor.x': 'Paper' } }, true],
   ['sensor named in settings as a map', ['sensor.x', '3', {}], null, { sensors: { 'sensor.x': 'Paper' } }, true],
   ['sensor named in settings as a list', ['sensor.x', '3', {}], null, { sensors: ['sensor.x'] }, true],
@@ -51,10 +56,10 @@ await t('shape: disabled (HA gives it no state)', () => assert.equal(F({ states:
 await t('shape: missing, also when settings name it', () => assert.equal(F({ states: {}, entities: {} }, 'sensor.x', { sensors: ['sensor.x'], calendar: 'sensor.x' }), false));
 
 // ── Part 2: one wiring case per caller ───────────────────────────────────────
-// Tile: the waste tile counts a bin that is hidden in HA (hiding keeps a bin out of Studio, not out of the tile).
-await t('tile counts a hidden WCS sensor', () => {
+// Tile: a bin hidden in HA and not named in the settings is not found by itself, as everywhere else.
+await t('tile does not count a hidden WCS sensor', () => {
   const h = hass([['sensor.bin_a', '2', { friendly_name: 'Paper', daysTo: 2 }]], { 'sensor.bin_a': { ...WCS, hidden: true } });
-  assert.equal(window.casoraDevice.waste(h, {}).bins.length, 1);
+  assert.equal(window.casoraDevice.waste(h, {}).bins.length, 0);
 });
 // Greeting and calendar tile: the waste calendar is no appointment, any other calendar is, whatever its name says.
 await t('casoraCalendars: waste calendar out, a calendar named like waste stays', () => {
@@ -117,6 +122,13 @@ await t('picker: a hidden sensor with a day count is not offered', () => {
     { 'sensor.h_days': { hidden: true }, 'sensor.h_dt': { hidden: true }, 'sensor.z_bin': WCS });
   const p = Object.create(P); p._hass = h;
   assert.deepEqual(P._entityList.call(p, ['sensor'], null, 'waste'), ['sensor.z_bin']);
+});
+await t('picker: no diagnostic unitless sensor, no timestamp sensor; a plain day-count sensor stays', () => {
+  const h = hass([['sensor.d_diag', '5', {}], ['sensor.t_ts', '2026-11-12T08:00:00+00:00', { device_class: 'timestamp' }],
+    ['sensor.p_days', '3', {}], ['sensor.z_bin', D, {}]],
+  { 'sensor.d_diag': { entity_category: 'diagnostic' }, 'sensor.z_bin': WCS });
+  const p = Object.create(P); p._hass = h;
+  assert.deepEqual(P._entityList.call(p, ['sensor'], null, 'waste'), ['sensor.z_bin', 'sensor.p_days']);
 });
 await t('picker: a change in the waste settings is not served from the memo', () => {
   const p = Object.create(P); p._hass = pickerHass;

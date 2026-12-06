@@ -175,7 +175,7 @@
   // before plan runs; cfg: Casora's waste settings). No finder (its load failed): no waste tile, but plan still runs.
   function hasWaste(hass, cfg) {
     const rule = window.casoraWasteSource;
-    return !!rule && Object.keys(hass.states || {}).some((id) => rule(hass, id, cfg) === true);
+    return !!rule && Object.keys(hass.states || {}).some((id) => rule(hass, id, cfg));
   }
   function typeById(id) { return (I().TILE_TYPES || []).find((t) => t.id === id) || null; }
   // casoraNoEval (casora-core.js) when loaded, else the same guard: a text starting with "[[[" gets a zero-width space.

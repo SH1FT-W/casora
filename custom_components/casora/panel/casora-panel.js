@@ -5794,17 +5794,16 @@ const isWarningLevelSensor = (h, id) => /^sensor\./.test(id)
 // members in attributes.entity_id. accept "group" keeps ONLY those (see _entityList).
 const isGroupEntity = (hass, e) => Array.isArray((((hass && hass.states[e]) || {}).attributes || {}).entity_id);
 // Waste (E05, test 2): the picker ranks by the one waste rule (casoraWasteSource in scripts/local/00-finder.js, loaded on
-// first use) and, for bins, also lists sensors whose state the tile reads: a day count or a date. 2 = source, 1 = readable.
-// Hidden in HA: not offered unless the waste settings name it (the rule says so for a source; any other sensor, here).
+// first use). 2 = waste source. 1 = a sensor the tile can read (a day count or a date) that Upstream's finders would also
+// see: visible (the four registry fields) and no timestamp. Else 0.
 let wasteLoad = null;
 const wasteRank = (h, id, dom) => {
   if (id.split(".")[0] !== dom || !window.casoraWasteSource) return 0;
-  const src = window.casoraWasteSource(h, id);
-  if (src === true) return 2;
-  if (src === 'hidden' || ((h.entities || {})[id] || {}).hidden) return 0;
-  const st = (h.states || {})[id] || {}, unit = (st.attributes || {}).unit_of_measurement;
+  if (window.casoraWasteSource(h, id)) return 2;
+  const e = (h.entities || {})[id], st = (h.states || {})[id] || {}, at = st.attributes || {};
+  if (e && (e.hidden || e.hidden_by || e.disabled_by || e.entity_category) || at.device_class === "timestamp") return 0;
   // A measurement (power, temperature) is no countdown: a day count has no unit, or days.
-  return dom === "sensor" && (!unit || /^(d|days?)$/i.test(unit)) && /^(\d+|\d{4}-\d{2}-\d{2}.*)$/.test(String(st.state).trim()) ? 1 : 0;
+  return dom === "sensor" && (!at.unit_of_measurement || /^(d|days?)$/i.test(at.unit_of_measurement)) && /^(\d+|\d{4}-\d{2}-\d{2}.*)$/.test(String(st.state).trim()) ? 1 : 0;
 };
 // A sensor the top bar's clock can show (Prüfrunde u03-06: the time sensor offered every sensor, a temperature too):
 // the Time & Date sensors, or a state that holds a time „HH:MM“ (alone or beside a date, as the clock reads it).
