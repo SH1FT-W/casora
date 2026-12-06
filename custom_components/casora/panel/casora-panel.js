@@ -6872,7 +6872,8 @@ const tileStateWord = (kind, tile, ent, states, hass, settings) => {
     const T = typeof window !== "undefined" && window._casoraTasks;
     return T && T.tile ? T.tile(states || {}, V) : "Tasks";
   }
-  // Fuel prices: no entity of its own, it reads the Home fuel type sensors (12-tanken-zuhause.js): the tile's text; no sensor: "Not set".
+  // Fuel prices has no entity of its own: with a Home fuel type sensor the line is the tile's text (compact form for
+  // several types, 12-tanken-zuhause.js), else the fallback below says "Not set".
   if (kind === "casora_fuel_prices") {
     const F = typeof window !== "undefined" && window._casoraFuelPrices;
     if (F && F.sensors(states).length) return F.tileShort(states) || F.tile(states);
