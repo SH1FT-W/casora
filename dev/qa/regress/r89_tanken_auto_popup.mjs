@@ -85,6 +85,9 @@ const logoState = (pg) => pg.evaluate(async () => {
   const one = (e) => { const m = e.querySelector('img'), row = e.closest('.hui-srow');
     return { list: !!e.closest('.ct-list'), name: row ? row.textContent.replace(e.textContent, '').replace(/\s+/g, ' ').trim().split(' ').slice(0, 2).join(' ') : '',
       kind: e.dataset.logo, size: R(e), radius: getComputedStyle(e).borderRadius, text: e.textContent.trim(),
+      // The list's logo box must fill its row slot, not overflow it (PR #330: a 38 px box in a 28 px slot was cut off).
+      slot: (() => { const a = e.getBoundingClientRect(), b = e.parentElement.getBoundingClientRect();
+        return a.left >= b.left - 0.5 && a.right <= b.right + 0.5 && a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5; })(),
       img: m ? { u: m.dataset.u, op: getComputedStyle(m).opacity, inside: (() => { const a = e.getBoundingClientRect(), b = m.getBoundingClientRect();
         return b.left >= a.left - 0.5 && b.right <= a.right + 0.5 && b.top >= a.top - 0.5 && b.bottom <= a.bottom + 0.5; })() } : null }; };
   return all().map(one);
@@ -351,9 +354,12 @@ for (const vp of [{ name: 'Desktop', width: 1440, height: 900 }, { name: 'Handy'
     const sizes = L.map((x) => x.size.join('x'));
     // Form wie die übrigen Popup-Symbole (--casora-soft-icon-radius): im Casora-Design abgerundetes Quadrat (14.10.2026).
     const want = await page.evaluate(() => { const p = window.casoraPopup.element; return (getComputedStyle(p).getPropertyValue('--casora-soft-icon-radius') || '').trim(); });
-    await check(vp.name + ': alle Logos gleich groß, Form wie die übrigen Symbole (Liste und Kacheln)',
-      L.length >= 10 && L.filter((x) => x.list).length === logoStations.length && new Set(sizes).size === 1
-      && new Set(L.map((x) => x.radius)).size === 1 && (want ? L[0].radius === want : L[0].radius === '50%'), { sizes, radius: [...new Set(L.map((x) => x.radius))], want });
+    // The list rows and the cheapest cards have slots of their own size (row slot: --casora-soft-icon-size): equal within each.
+    const listSizes = new Set(L.filter((x) => x.list).map((x) => x.size.join('x'))), cardSizes = new Set(L.filter((x) => !x.list).map((x) => x.size.join('x')));
+    await check(vp.name + ': Logos in der Liste gleich groß und in ihrem Platz, in den Kacheln gleich groß, Form wie die übrigen Symbole',
+      L.length >= 10 && L.filter((x) => x.list).length === logoStations.length && listSizes.size === 1 && cardSizes.size <= 1
+      && L.filter((x) => x.list).every((x) => x.slot)
+      && new Set(L.map((x) => x.radius)).size === 1 && (want ? L[0].radius === want : L[0].radius === '50%'), { sizes, slot: L.filter((x) => x.list && !x.slot).map((x) => x.name), radius: [...new Set(L.map((x) => x.radius))], want });
     // Neu zeichnen (Umschalter): bekannte Ergebnisse sofort, kein Zwischenzustand.
     await tap(page, '.ct-seg .hui-sg:nth-child(2)');
     const again = await page.evaluate(() => window.__pierce('.ct-list .ct-logo', window.casoraPopup.surface).map((e) => [e.dataset.logo, (e.querySelector('img') || { style: {} }).style.opacity || '']));
