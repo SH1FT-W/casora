@@ -16190,17 +16190,46 @@ window.casoraMenuGlass = {
         expiry = Math.min(expiry, item.at + span + 1);
       }
     });
+    /* A first hass can come without the registry (hass.entities), before the doorbell rule is loaded, or with a
+       registry that does not list this camera yet. The press is then not read, and button-card would not redraw for
+       it. The card's controller polls until both are there and redraws once; it gives up after RING_WAIT_MAX_MS, for
+       good, without a redraw. One poll per card. */
+    const RING_POLL_MS = 500, RING_WAIT_MAX_MS = 60000;
+    const ringReady = function (h, ids) {
+      const r = (h && h.entities) || null;
+      return !!r && ids.length > 0 && ids.every(function (id) { return !!r[id]; }) && typeof window.casoraIsDoorbell === 'function';
+    };
     if (card && typeof card.addController === 'function') {
       if (!card._casoraCameraAlertClock) {
-        const clock = { timer: null, disconnected: false, hostDisconnected() {
+        const clock = { timer: null, disconnected: false, ring: null, ringWanted: false, ringDone: false, cams: [], hostDisconnected() {
           if (this.timer !== null) clearTimeout(this.timer);
           this.timer = null;
+          this.stopRing();
           this.disconnected = true;
         }, hostConnected() {
           if (this.disconnected) {
             this.disconnected = false;
+            if (this.ringWanted) this.startRing();
             card.requestUpdate('_config', null);
           }
+        }, startRing() {
+          if (this.ring !== null || this.ringDone) return;
+          let waited = 0;
+          this.ring = setInterval(() => {
+            waited += RING_POLL_MS;
+            if (ringReady(card._hass, this.cams)) {
+              this.stopRing();
+              this.ringWanted = false;
+              card.requestUpdate('_config', null);
+            } else if (waited >= RING_WAIT_MAX_MS) {
+              this.stopRing();
+              this.ringWanted = false;
+              this.ringDone = true;
+            }
+          }, RING_POLL_MS);
+        }, stopRing() {
+          if (this.ring !== null) clearInterval(this.ring);
+          this.ring = null;
         } };
         card._casoraCameraAlertClock = clock;
         card.addController(clock);
@@ -16208,6 +16237,12 @@ window.casoraMenuGlass = {
       const clock = card._casoraCameraAlertClock;
       if (clock.timer !== null) clearTimeout(clock.timer);
       clock.timer = null;
+      if (ringOnly) {
+        clock.cams = cams;
+        clock.ringWanted = !ringReady(hass, cams);
+        if (clock.ringWanted) clock.startRing();
+        else clock.stopRing();
+      }
       if (unusable && isFinite(expiry)) {
         clock.timer = setTimeout(() => {
           clock.timer = null;
