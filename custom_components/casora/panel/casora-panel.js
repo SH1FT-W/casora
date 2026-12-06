@@ -23459,6 +23459,152 @@ class CasoraPanel extends HTMLElement {
     return { wrap, input };
   }
 
+  // The Studio's modal search sheet: add tile, the Studio search and the bell's ignore list share it. The sheet owns the
+  // markup, ↑/↓ with wrap, Enter, Esc with refocus, backdrop close, the offset right of HA's docked sidebar, focus and
+  // the repaint; a caller passes its texts and rows(q).
+  //   cls, ids   the caller's class on the sheet ("uxadd") and id prefix ("ux": #uxres, #uxopt0, .uxmorerow, .uxlink)
+  //   label      accessible name of the input
+  //   title, sub optional head lines (class <cls>h, so "uxaddh"); placeholder
+  //   rows(q)    [ { head } | { empty } | { name, sub, kind, title, item, data } | { more, item } ], q trimmed;
+  //              { more } is a link after the list, not an arrow-key row
+  //   onPick(item)  the sheet is closed first; returning "keep" opens it again and repaints (rows(q) is asked again)
+  //   onClose()  closed without a pick
+  //   footer     [ { label, run } ] small buttons under the list: the sheet closes, then run()
+  //   focusOnPhone  focus the input on a phone too (keyboard up); otherwise only on desktop
+  _searchSheet(o) {
+    const root = this.shadowRoot;
+    const cls = o.cls || "", ids = o.ids || "";
+    const phone = this.classList.contains("phone");
+    const from = root.activeElement;
+    const mk = (tag, c, text) => { const e = document.createElement(tag); if (c) e.className = c; if (text != null) e.textContent = text; return e; };
+    const box = mk("div", "msearch" + (cls ? " " + cls : ""));
+    box.setAttribute("data-no-i18n", "");
+    const mbox = mk("div", "mbox");
+    mbox.setAttribute("role", "dialog");
+    mbox.setAttribute("aria-modal", "true");
+    box.appendChild(mbox);
+    if (o.title) {
+      mbox.setAttribute("aria-label", o.title);
+      const h = mk("div", cls + "h");
+      h.appendChild(mk("b", "", o.title));
+      if (o.sub) h.appendChild(mk("span", "", o.sub));
+      mbox.appendChild(h);
+    }
+    const field = mk("div", "mfield");
+    field.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
+    const input = mk("input");
+    [["type", "text"], ["enterkeyhint", "go"], ["autocomplete", "off"], ["spellcheck", "false"], ["role", "combobox"],
+      ["aria-expanded", "true"], ["aria-controls", ids + "res"], ["aria-autocomplete", "list"], ["aria-label", o.label || ""]]
+      .forEach(([k, v]) => input.setAttribute(k, v));
+    input.placeholder = o.placeholder || "";
+    field.appendChild(input);
+    if (!phone) field.appendChild(mk("span", "mesc", "esc"));
+    mbox.appendChild(field);
+    const res = mk("div", "mres");
+    res.id = ids + "res";
+    res.setAttribute("role", "listbox");
+    mbox.appendChild(res);
+    if (o.footer) {
+      const more = mk("div", ids + "more");
+      o.footer.forEach((f) => {
+        const b = mk("button", ids + "link", f.label);
+        b.type = "button";
+        b.onclick = () => { close(false); f.run(); };
+        more.appendChild(b);
+      });
+      mbox.appendChild(more);
+    }
+
+    let list = [], els = [], at = 0, picked = false;
+    const onEsc = (ev) => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); close(true); } };
+    const attach = () => {
+      document.addEventListener("keydown", onEsc, true);
+      root.appendChild(box);
+      // per-03 (10.10.2026): start right of the docked HA sidebar – the sheet fills the window, so its centred box sat
+      // half under the sidebar on a 1024 tablet.
+      box.style.left = Math.max(0, Math.round(this.getBoundingClientRect().left)) + "px";
+    };
+    const detach = () => { document.removeEventListener("keydown", onEsc, true); box.remove(); };
+    const close = (refocus) => {
+      detach();
+      if (refocus && from && from.focus) from.focus();
+      if (o.onClose && !picked) o.onClose();
+    };
+    const mark = () => {
+      if (!els.length) { input.removeAttribute("aria-activedescendant"); return; }
+      els.forEach((b, k) => { b.classList.toggle("on", k === at); b.setAttribute("aria-selected", k === at ? "true" : "false"); });
+      input.setAttribute("aria-activedescendant", ids + "opt" + at);
+      if (els[at].scrollIntoView) els[at].scrollIntoView({ block: "nearest" });
+    };
+    const pick = (item) => {
+      picked = true;
+      detach();
+      const prev = list.length;
+      if (o.onPick(item) === "keep") {
+        picked = false;
+        attach();
+        paint();
+        (els[prev] || input).focus();
+      }
+    };
+    const paint = () => {
+      res.innerHTML = "";
+      list = []; els = [];
+      o.rows(input.value.trim()).forEach((r) => {
+        if (r.head != null) { res.appendChild(mk("div", "mhead", r.head)); return; }
+        if (r.empty != null) { res.appendChild(mk("div", "mempty", r.empty)); return; }
+        if (r.more != null) {
+          const b = mk("button", ids + "morerow", r.more);
+          b.type = "button";
+          b.setAttribute("aria-expanded", "false");
+          b.onclick = () => pick(r.item);
+          res.appendChild(b);
+          return;
+        }
+        const k = list.length;
+        const b = mk("button", "mrow");
+        b.type = "button";
+        b.id = ids + "opt" + k;
+        b.setAttribute("role", "option");
+        const tx = mk("span", "mtx");
+        tx.appendChild(mk("b", "", r.name));
+        tx.appendChild(mk("span", "msub", r.sub || ""));
+        b.appendChild(tx);
+        b.appendChild(mk("span", "mkind", r.kind || ""));
+        if (r.title) b.title = r.title;
+        Object.keys(r.data || {}).forEach((d) => { b.dataset[d] = r.data[d]; });
+        b.addEventListener("pointermove", () => { if (at !== k) { at = k; mark(); } });
+        b.onclick = () => pick(r.item);
+        list.push(r.item);
+        els.push(b);
+        res.appendChild(b);
+      });
+      at = Math.min(at, Math.max(0, list.length - 1));
+      mark();
+    };
+    input.addEventListener("input", () => { at = 0; paint(); });
+    input.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+        ev.preventDefault();
+        if (!list.length) return;
+        at = (at + (ev.key === "ArrowDown" ? 1 : -1) + list.length) % list.length;
+        mark();
+      } else if (ev.key === "Enter") {
+        ev.preventDefault();
+        if (els.length) pick(list[at]);
+      }
+    });
+    box.addEventListener("pointerdown", (ev) => { if (ev.target === box) close(true); });
+    attach();
+    paint();
+    // Focus at once: otherwise letters typed right after the click land on the button (and in HA shortcuts); the second
+    // attempt catches focus thieves (toast, popover). A phone gets no keyboard unless the caller wants it.
+    if (!phone || o.focusOnPhone) {
+      input.focus();
+      setTimeout(() => { if (box.isConnected && root.activeElement !== input) input.focus(); }, 20);
+    }
+  }
+
   // classes: a list for all domains or {domain: [...]} per domain. Without device_class a sensor counts when its
   // unit fits the wanted kind (CLASS_UNITS); without unit too, when its id or name does (CLASS_NAMES).
   // accept: name of an ACCEPT_RULES entry – an entity it accepts is offered regardless of class (DWD level sensor).
