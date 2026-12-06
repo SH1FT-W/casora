@@ -1,6 +1,6 @@
 """Registry values the test house writes for a fixture entity. No HA import: unit test in dev/unit/.
 
-The fixture says "hidden" (bool), "entity_category" and "display_precision" (int). The registry keeps hidden_by
+The fixture says "hidden" (bool), "entity_category" (str) and "display_precision" (int). The registry keeps hidden_by
 (user or integration), entity_category and options.sensor (the user's display_precision and the integration's
 suggested one).
 The user's values always win; the mock only changes what it owns.

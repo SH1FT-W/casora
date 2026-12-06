@@ -214,7 +214,7 @@ class CasoraMock:
             hidden_by = hidden_by_for(e, entry.hidden_by)
             if hidden_by != entry.hidden_by:
                 upd["hidden_by"] = er.RegistryEntryHider(hidden_by) if hidden_by else None
-            # Fixture "entity_category" goes into the registry too: another integration's entity has no object for it.
+            # Fixture "entity_category" goes into the registry for every entity (other integrations have no object).
             category = entity_category_for(e, entry.entity_category)
             if category != entry.entity_category:
                 upd["entity_category"] = EntityCategory(category)
