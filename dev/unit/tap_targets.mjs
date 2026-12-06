@@ -1,7 +1,7 @@
 // Tap targets (#307): a `click` listener without a touch path does nothing on a touch device when a popup handler
 // cancels the touchend (Chromium on Android then sends no click: #85, #23, #306). For every scripts/*.js and
-// scripts/local/*.js this test is red when a click listener (addEventListener('click', …), .onclick = …, onclick="…" in HTML) has no touch
-// path for the same target:
+// scripts/local/*.js this test is red when a click listener (addEventListener('click', …), .onclick = …, onclick="…"
+// in HTML) has no touch path for the same target:
 //   - the listener goes through window.casoraTap (core helper), or
 //   - the same receiver also listens to touchend/pointerup, or
 //   - the same handler function is also registered for touchend/pointerup (or called from such a handler), or
@@ -57,9 +57,9 @@ const ALLOW = {
   ],
   'casora-core.js': [
     { has: "host.addEventListener('click', function (e) { if (e.composedPath()[0] === host) done(false); });", why: 'casoraAsk dialog: '
-      + 'the scrim of its own host at document.body, outside popups' },
-    { has: "querySelector('.no').onclick", why: 'casoraAsk dialog: a real <button> in its own host at document.body, outside popups' },
-    { has: "querySelector('.yes').onclick", why: 'casoraAsk dialog: a real <button> in its own host at document.body, outside popups' },
+      + 'the scrim of its own host at document.body (it can open from a popup too; not measured there)' },
+    { has: "querySelector('.no').onclick", why: 'casoraAsk dialog: a real <button> in its own host at document.body (it can open from a popup too; not measured there)' },
+    { has: "querySelector('.yes').onclick", why: 'casoraAsk dialog: a real <button> in its own host at document.body (it can open from a popup too; not measured there)' },
     { has: "el.addEventListener('click', function (ev) {", why: 'action overlay hit areas: their touch listeners are passive and only '
       + 'stop the event, so nothing cancels the touchend and the browser still sends the click' },
     { has: "more.addEventListener('click'", why: 'paging arrows of the room bar, a plain <button> of its own bar, outside popups' },
@@ -98,7 +98,7 @@ const ALLOW = {
     { has: "compactEl.addEventListener('click', () => {", why: 'compact header pill: haptic feedback or scroll-to-top, outside popups; a shortcut only' },
   ],
   'smart-row.js': [
-    { has: "b.addEventListener('click', (e) => {", why: 'pagination dots of the smart row, real <button>s outside popups' },
+    { has: "b.addEventListener('click', (e) => {", why: 'pagination dots and arrows of the smart row, real <button>s outside popups' },
     { has: "out.addEventListener('click', () => out.remove());", why: 'developer probe output: tap to dismiss, not a user feature' },
     { has: "hint.addEventListener('click', () => {", why: 'empty-row hint that links to the Studio (admins), in the row\'s own shadow root, outside popups' },
     { has: "more.addEventListener('click', (e) => {", why: 'paging "more" cell of the smart row, in its own shadow root, outside popups' },
