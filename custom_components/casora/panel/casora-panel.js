@@ -5797,13 +5797,15 @@ const isGroupEntity = (hass, e) => Array.isArray((((hass && hass.states[e]) || {
 // first use). 2 = waste source. 1 = a sensor the tile can read (a day count or a date) that Upstream's finders would also
 // see: visible (the four registry fields) and no timestamp. Else 0.
 let wasteLoad = null;
+const DAY_UNIT = /^(d|days?|tg\.?|tage?n?|j|jours?|dag(en)?|d[ií]as?|giorn[io]|dni)$/i;
 const wasteRank = (h, id, dom) => {
   if (id.split(".")[0] !== dom || !window.casoraWasteSource) return 0;
   if (window.casoraWasteSource(h, id)) return 2;
   const e = (h.entities || {})[id], st = (h.states || {})[id] || {}, at = st.attributes || {};
   if (e && (e.hidden || e.hidden_by || e.disabled_by || e.entity_category) || at.device_class === "timestamp") return 0;
-  // A measurement (power, temperature) is no countdown: a day count has no unit, or days.
-  return dom === "sensor" && (!at.unit_of_measurement || /^(d|days?)$/i.test(at.unit_of_measurement)) && /^(\d+|\d{4}-\d{2}-\d{2}.*)$/.test(String(st.state).trim()) ? 1 : 0;
+  // A measurement (power, temperature) is no countdown: a day count has no unit, or days. Template sensors often name
+  // the unit in the user's language ("Tage", "jours", "dagen"), the tile reads those just the same.
+  return dom === "sensor" && (!at.unit_of_measurement || DAY_UNIT.test(String(at.unit_of_measurement).trim())) && /^(\d+|\d{4}-\d{2}-\d{2}.*)$/.test(String(st.state).trim()) ? 1 : 0;
 };
 // A sensor the top bar's clock can show (Prüfrunde u03-06: the time sensor offered every sensor, a temperature too):
 // the Time & Date sensors, or a state that holds a time „HH:MM“ (alone or beside a date, as the clock reads it).

@@ -130,6 +130,14 @@ await t('picker: no diagnostic unitless sensor, no timestamp sensor; a plain day
   const p = Object.create(P); p._hass = h;
   assert.deepEqual(P._entityList.call(p, ['sensor'], null, 'waste'), ['sensor.z_bin', 'sensor.p_days']);
 });
+// A day count in the user's own unit word ("Tage", "jours", "dagen") is a countdown the tile reads; watts are not.
+await t('picker: a day-count sensor with a localized day unit is offered, a power sensor is not', () => {
+  const h = hass([['sensor.a_de', '3', { unit_of_measurement: 'Tage' }], ['sensor.b_fr', '2', { unit_of_measurement: 'jours' }],
+    ['sensor.c_nl', '4', { unit_of_measurement: 'dagen' }], ['sensor.d_power', '150', { unit_of_measurement: 'W' }], ['sensor.z_bin', D, {}]],
+  { 'sensor.z_bin': WCS });
+  const p = Object.create(P); p._hass = h;
+  assert.deepEqual(P._entityList.call(p, ['sensor'], null, 'waste'), ['sensor.z_bin', 'sensor.a_de', 'sensor.b_fr', 'sensor.c_nl']);
+});
 await t('picker: a change in the waste settings is not served from the memo', () => {
   const p = Object.create(P); p._hass = pickerHass;
   window.CASORA_SETTINGS = { waste: { sensors: [] } };
