@@ -28,8 +28,18 @@
     try {
       const all = (await hass.callWS({ type: "casora/settings/get" })).settings || {};
       const b = all.basis || {};
+      if (!window.casoraCalendars) {
+        try { await (window.casoraImportScript || ((p) => import("/casora_scripts/" + p)))("local/00-finder.js"); } catch (e) { /* no rule: no calendars */ }
+      }
+      // The shared rule reads window.CASORA_SETTINGS (set by a Studio save): lend it the settings just read, then restore.
+      const before = window.CASORA_SETTINGS;
+      let calendars = [];
+      try {
+        window.CASORA_SETTINGS = all;
+        calendars = window.casoraCalendars(hass, {}).filter((c) => hass.states && hass.states[c.entity]);
+      } catch (e) { calendars = []; } finally { window.CASORA_SETTINGS = before; }
       // waste: the settings' waste section, for hasWaste (same call, no second one).
-      return Object.assign({}, DEFAULTS, b, { order: Array.isArray(b.order) && b.order.length ? b.order : DEFAULTS.order, waste: all.waste || {} });
+      return Object.assign({}, DEFAULTS, b, { order: Array.isArray(b.order) && b.order.length ? b.order : DEFAULTS.order, waste: all.waste || {}, calendars });
     } catch (e) { return Object.assign({}, DEFAULTS); }
   }
 
@@ -305,6 +315,11 @@
     if (types.some((t) => t.id === "casora_trash") && hasWaste(hass, r.waste)) {
       const w = tile("casora_trash", "", tr2("Waste collection"));
       out[0].items.push({ key: "home:waste", type: "casora_trash", name: w.name, tile: w, label: w.name, on: true });
+    }
+    // An appointment calendar (decided by rules(), from the shared calendar rule) gets the Agenda tile; it needs no entity.
+    if (types.some((t) => t.id === "casora_calendar") && Array.isArray(r.calendars) && r.calendars.length) {
+      const c = tile("casora_calendar", "", tr2("Calendar"));
+      out[0].items.push({ key: "home:calendar", type: "casora_calendar", name: c.name, tile: c, label: c.name, on: true });
     }
     // Tür- und Fensterkontakte je Raum (für das Sicherheits-Badge), Klima ohne Raum für Home.
     // Fenster und Tore immer; Türkontakte nur, wenn sie nach Tür klingen (manche Sensoren
