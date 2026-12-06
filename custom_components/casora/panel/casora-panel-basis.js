@@ -25,6 +25,11 @@
     favorites: true,
   };
   async function rules(hass) {
+    // Pulse and football are decided by the shared rules of the finder: load it first, also when the settings call fails.
+    // Without it those rows stay out.
+    if (!window.casoraPulseInstalled) {
+      try { await (window.casoraImportScript || ((p) => import("/casora_scripts/" + p)))("local/00-finder.js"); } catch (e) { /* no rules: no Pulse or football tile */ }
+    }
     try {
       const all = (await hass.callWS({ type: "casora/settings/get" })).settings || {};
       const b = all.basis || {};

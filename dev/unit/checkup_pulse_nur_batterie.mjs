@@ -9,6 +9,7 @@ globalThis.window = globalThis;
 globalThis.document = { querySelector: () => null };
 globalThis.addEventListener = () => {};
 globalThis.customElements = { whenDefined: () => new Promise(() => {}), get: () => null };
+new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/00-finder.js', import.meta.url), 'utf8'))();
 new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/14-pulse.js', import.meta.url), 'utf8'))();
 const P = window._casoraPulse;
 

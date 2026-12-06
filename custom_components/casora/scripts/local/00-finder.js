@@ -4643,3 +4643,28 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     present: function (hass) { return remotes(hass).length > 0; },
     isRemote: function (hass, id) { return !!id && remotes(hass).indexOf(id) >= 0; } };
 })();
+
+// Rules the tile and Studio's auto-setup share (one answer for the card, the tile type's onlyIf and casoraAssist.suggest).
+//   casoraPulseInstalled(hass)   – Pulse counts as installed (14-pulse.js, casora_pulse): its "problems" or "monitored"
+//                                  sensor exists, or a device has its status, problem or last_report entity.
+//   casoraTeamTracker(reg, st)   – a Team Tracker sensor (11-fussball.js, casora_football): the registry entry's
+//                                  integration, else the attributes of the state. reg may be null.
+(function () {
+  if (window.casoraPulseInstalled) return;
+  var memo = { R: null, on: false };
+  window.casoraPulseInstalled = function (hass) {
+    var R = (hass && hass.entities) || {};
+    if (memo.R !== R) {
+      memo = { R: R, on: Object.keys(R).some(function (id) {
+        var e = R[id];
+        return !!e && e.platform === 'pulse' && (e.translation_key === 'problems' || e.translation_key === 'monitored'
+          || (!!e.device_id && (e.translation_key === 'status' || e.translation_key === 'problem' || e.translation_key === 'last_report')));
+      }) };
+    }
+    return memo.on;
+  };
+  window.casoraTeamTracker = function (reg, st) {
+    var a = (st && st.attributes) || {};
+    return (!!reg && reg.platform === 'teamtracker') || (a.sport_path != null && 'team_abbr' in a && 'opponent_abbr' in a);
+  };
+})();

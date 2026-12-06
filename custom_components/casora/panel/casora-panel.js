@@ -5917,9 +5917,8 @@ const TILE_MAIN_FIND = {
 // falls die Registry die Integration nicht nennt.
 const platformHit = (spec, reg, st) => {
   if (!spec || !spec.platform) return false;
-  if (reg && reg.platform === spec.platform) return true;
-  const a = (st && st.attributes) || {};
-  return spec.platform === "teamtracker" && a.sport_path != null && "team_abbr" in a && "opponent_abbr" in a;
+  if (spec.platform === "teamtracker" && window.casoraTeamTracker) return window.casoraTeamTracker(reg, st);
+  return !!reg && reg.platform === spec.platform;
 };
 // Tractive device_tracker: by platform, or by the manufacturer of its device or the one behind it (test house).
 // HA puts the tracker on the tracker hardware ("Tracker <id>", in Spanish "Rastreador <id>"); the pet's name is only
