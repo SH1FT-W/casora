@@ -14,8 +14,8 @@
   var PREFIX = 'sensor.casora_tanken_zuhause_';
   var ORDER = ['e5', 'e10', 'diesel'];
   var LABEL = { e5: 'E5', e10: 'E10', diesel: 'Diesel' };
-  var loc = function () { return window.casoraLocale ? window.casoraLocale() : 'de-DE'; };
-  var price = function (n) { return Number(n).toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  // The shared Tanken price format (12-tanken.js): the sensor's source decides the decimals.
+  var price = function (n, source) { return window._casoraTank.price(n, source); };
   // The shared escaper (casora-local.js); the copy only stands in when the loader has not run.
   var esc = window.casoraEsc || function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -38,7 +38,7 @@
     var a = st.attributes || {};
     if (a.source == null) return 'Keine Preisquelle';
     var n = parseFloat(st.state);
-    return (isNaN(n) ? '–' : price(n) + ' €') + ' · ' + (LABEL[a.fuel] || a.fuel || '');
+    return (isNaN(n) ? '–' : price(n, a.source) + ' €') + ' · ' + (LABEL[a.fuel] || a.fuel || '');
   };
 
   // ── Popup ────────────────────────────────────────────────────────────────

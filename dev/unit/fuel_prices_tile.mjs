@@ -31,6 +31,11 @@ assert.ok(/const HOUSE_WIDE_TILES = new Set\(\[[^\]]*"casora_fuel_prices"/.test(
 // ── 2) Tile face: one line "1,74 € · E10"; "–" without an open station; the empty states (no Home fuel type, no source) ─────
 const MODULE = 'custom_components/casora/scripts/local/12-tanken-zuhause.js';
 const tileSrc = read(MODULE);
+// The tile formats prices with the one shared Tanken format (12-tanken.js), so the real module is loaded first.
+globalThis.document = { querySelector: () => null, addEventListener() {} };
+new Function(read('custom_components/casora/scripts/local/12-tanken.js'))();
+assert.equal(typeof window._casoraTank.price, 'function', 'the Tanken module exports its price format');
+assert.ok(!/toLocaleString/.test(tileSrc), 'the tile has no price format of its own');
 const load = (env) => {
   delete globalThis._casoraFuelPrices;
   Object.assign(globalThis, env);
@@ -42,12 +47,14 @@ const F = load({ _casoraUI: { stage: (type, o) => `[${type}] ${o.empty ? o.empty
 assert.ok(F, 'the Fuel prices module sets window._casoraFuelPrices');
 assert.equal(F.tile({}), 'Kein Kraftstoff gewählt', 'no Home fuel type: the tile line');
 assert.equal(F.tile(withStates(homeSensor({ source: null }))), 'Keine Preisquelle', 'no price source: the tile line');
-assert.equal(F.tile(withStates(homeSensor({}, { state: '1.742' }))), '1,74 € · E10', 'one line: price with 2 decimals, fuel');
+assert.equal(F.tile(withStates(homeSensor({}, { state: '1.742' }))), '1,742 € · E10', 'one line, source fuel_prices: price with 3 decimals, fuel');
+assert.equal(F.tile(withStates(homeSensor({ source: 'key' }, { state: '1.749' }))), '1,75 € · E10', 'Tankerkönig key: 2 decimals');
+assert.equal(F.tile(withStates(homeSensor({ source: 'integration' }, { state: '1.749' }))), '1,75 € · E10', 'Tankerkönig integration: 2 decimals');
 assert.equal(F.tile(withStates(homeSensor({}, { state: 'unknown' }))), '– · E10', 'no open station: a dash');
 // HA start: the sensor is unavailable with no attributes yet. That is not "no source": the tile says what other tiles say.
 const starting = { entity_id: 'sensor.casora_tanken_zuhause_e10', state: 'unavailable', attributes: {} };
 assert.equal(F.tile(states(starting)), 'Nicht verfügbar', 'unavailable at start: the unavailable wording, not row 7');
-assert.equal(F.tile(withStates(homeSensor({}, { state: '1.742' }, 'diesel'))), '1,74 € · Diesel', 'diesel label');
+assert.equal(F.tile(withStates(homeSensor({}, { state: '1.742' }, 'diesel'))), '1,742 € · Diesel', 'diesel label');
 
 // ── 3) Popup: the empty states as a stage (rows 6, 7 and 8); a sensor opens the Tanken view into the popup ──────
 const STAGE = (type, o) => `[${type}] ${o.empty.text}`;
