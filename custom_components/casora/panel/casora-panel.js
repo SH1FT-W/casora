@@ -1435,9 +1435,15 @@ function syncCamerasMobile(pair, hass) {
   sections.forEach((sec) => {
     (sec.tiles || []).forEach((t) => {
       if (t && t.variables && t.variables.casora_derived === "cameras") {
-        owned = t; ownedSec = sec;
+        if (!owned) { owned = t; ownedSec = sec; }
       }
     });
+  });
+  // One derived tile at most: a stray second one (older layouts) would stay behind when the first moves.
+  if (owned) sections.forEach((sec) => {
+    if ((sec.tiles || []).some((t) => t !== owned && t && t.variables && t.variables.casora_derived === "cameras")) {
+      sec.tiles = sec.tiles.filter((t) => t === owned || !(t && t.variables && t.variables.casora_derived === "cameras"));
+    }
   });
   const byHand = sections.some((sec) => (sec.tiles || []).some((t) =>
     t && t.template === "casora_cameras"
@@ -1453,15 +1459,23 @@ function syncCamerasMobile(pair, hass) {
   // Der Name steht als Text im Dashboard: in der Sprache von HA, nicht immer Englisch.
   const lang = String(((hass || {}).locale || {}).language || (hass || {}).language || "en");
   const camsName = /^de/i.test(lang) ? "Kameras" : "Cameras";
+  // #339: the tile belongs to one room only when every camera is in that room; otherwise it goes to Home.
+  const homeLink = (((pair.link || {}).links) || []).find((l) => l.overview && l.section !== null);
+  const homeSec = (homeLink && sections[homeLink.section]) || sections.find(isFav) || sections[0];
+  const areas = cams.map((id) => casoraAreaOf(hass, id));
+  const oneArea = areas.every((a) => a && sameRoomName(a, areas[0])) ? areas[0] : null;
+  const target = (oneArea && sections.find((sec) => sameRoomName(sec.name, oneArea))) || homeSec;
   if (owned) {
     owned.entity = cams[0];
     owned.variables.cameras = cams.slice();
     owned.name = camsName;
+    if (ownedSec !== target) {
+      ownedSec.tiles = (ownedSec.tiles || []).filter((t) => t !== owned);
+      target.tiles = (target.tiles || []).concat([owned]);
+    }
     return cams.length;
   }
 
-  const area = casoraAreaOf(hass, cams[0]);
-  const target = sections.find((sec) => sameRoomName(sec.name, area)) || sections[0];
   target.tiles = target.tiles || [];
   target.tiles.push({
     type: "custom:button-card",
