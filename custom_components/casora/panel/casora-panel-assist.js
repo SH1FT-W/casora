@@ -223,9 +223,9 @@
           type: "casora_football", entity: eid, reason: "key", rank: 9 });
       });
     }
-    // Pulse: eine Kachel fürs ganze Haus auf der Startseite, solange noch keine Pulse-Kachel da ist, und wenn die
-    // Pulse-Karte Pulse als installiert zählt (casoraPulseInstalled). Hauptentität ist Pulses Sensor „Probleme“
-    // (Integration + translation_key, nicht die Entity-ID), ohne ihn leer („Automatisch“).
+    // Pulse: one tile for the whole house on Home, while there is no Pulse tile yet and the Pulse card counts Pulse as
+    // installed (casoraPulseInstalled). The main entity is Pulse's "Problems" sensor (integration + translation_key,
+    // not the entity id); without it empty ("Automatic").
     if (typeIds.has("casora_pulse") && window.casoraPulseInstalled && window.casoraPulseInstalled(hass)
       && !JSON.stringify(rooms).includes("casora_pulse")) {
       const R = hass.entities || {}, S = hass.states || {};

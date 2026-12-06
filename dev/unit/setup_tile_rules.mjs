@@ -5,39 +5,10 @@
 // @deckt: custom_components/casora/panel/casora-panel-assist.js#suggest custom_components/casora/scripts/local/00-finder.js#casoraPulseInstalled,casoraTeamTracker
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadPanel } from './lib/panel_env.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
-const noop = () => {};
-let Panel = null;
-const stub = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : stub()), apply: () => stub(), construct: () => stub() });
-globalThis.window = globalThis;
-globalThis.location = { pathname: '/' };
-globalThis.matchMedia = (q) => ({ matches: /reduced-motion/.test(q), addEventListener: noop });
-globalThis.addEventListener = noop;
-globalThis.removeEventListener = noop;
-globalThis.setTimeout = () => 0;
-globalThis.requestAnimationFrame = () => 0;
-globalThis.fetch = () => Promise.reject(new Error('offline'));
-globalThis.HTMLElement = class {};
-globalThis.innerWidth = 1400;
-globalThis.innerHeight = 900;
-const store = new Map();
-Object.defineProperty(globalThis, 'localStorage', { value: { getItem: (k) => (store.has(k) ? store.get(k) : null),
-  setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) }, configurable: true });
-globalThis.customElements = { get: () => Panel, define: (n, c) => { Panel = c; }, whenDefined: () => new Promise(noop) };
-const fix = (s) => s.replace(/import\.meta\.url/g, '"http://x/casora-panel.js?v=0"');
-const info = console.info;
-console.info = noop;
-globalThis.document = stub();
-new Function(fix(read('custom_components/casora/panel/casora-panel-types.js')))();
-new Function(fix(read('custom_components/casora/panel/casora-panel.js')))();
-globalThis.customElements.whenDefined = () => Promise.resolve();
-new Function(fix(read('custom_components/casora/panel/casora-panel-basis.js')))();
-new Function(fix(read('custom_components/casora/panel/casora-panel-assist.js')))();
-await new Promise((r) => setImmediate(r));
-console.info = info;
-
-
+const Panel = await loadPanel();
 const B = window.casoraBasis, P = Panel.prototype, I = window.__casoraPanelInternals;
 const read2 = (p) => new Function(read(p))();
 read2('custom_components/casora/scripts/local/00-finder.js');
@@ -91,22 +62,57 @@ for (const [name, hass, want, cardSees] of footRows) {
   assert.equal(window._casoraFootball.is(hass.states[FB]), cardSees, name + ': card');
 }
 
-// Guard: suggest follows the shared rule of each tile type it emits, so no private platform or name check can decide
-// it. The air purifier is the one exception: a plain fan tile has no data to share, so it is found by name.
-const GUARDED = { casora_pulse: 'casoraPulseInstalled', casora_football: 'casoraTeamTracker' };
-const EXCEPTIONS = { '@air_purifier': 'plain fan tile: no data rule to share, found by device name' };
-assert.deepEqual(Object.keys(EXCEPTIONS), ['@air_purifier']);
-const houses = { casora_pulse: [mk({ [PS]: {} }, { [PS]: pulse('problems') }), mk({}, {})],
-  casora_football: [mk({ [FB]: TT }, { [FB]: { platform: 'teamtracker' } }), mk({ [FB]: {} }, { [FB]: { platform: 'template' } })] };
+// Guard: a house with every tile type suggest can add. Each emitted type must be in ONE map: decided by the device's
+// domain alone (BY_DOMAIN), by a shared finder (the global it asks), or the named exception. A new private platform
+// or name check on any type is not in the map, so this fails. The shared rules are also stubbed: suggest follows them.
+const DOMAIN = ['thermostat', 'vacuum', 'casora_lawn_mower', 'casora_alarm', 'lock', 'cover', 'media', 'casora_camera', 'humidifier', 'light'];
+const SHARED = { casora_washer: 'casoraLaundryFind', casora_dryer: 'casoraLaundryFind', casora_dishwasher: 'casoraLaundryFind',
+  casora_oven: 'casoraOvenFind', casora_fridge: 'casoraFridgeFind', casora_coffee: '__casoraCoffeeAnchors',
+  casora_3d_printer: 'casoraDevice', casora_pulse: 'casoraPulseInstalled', casora_football: 'casoraTeamTracker' };
+const EXCEPTION = { air_purifier: 'a plain fan tile has no data rule to share: found by its device name' };
+const big = (() => {
+  const devices = { d: { id: 'd', area_id: 'k' } }, entities = { 'light.k': { device_id: 'd', area_id: 'k' } }, states = { 'light.k': st('light.k') };
+  const add = (id, name, platform, ents) => {
+    devices[id] = { id, name, area_id: 'k' };
+    ents.forEach(([dom, key, state]) => {
+      const eid = dom + '.' + id + '_' + (key || 'main');
+      entities[eid] = { entity_id: eid, device_id: id, area_id: 'k', platform, translation_key: key };
+      states[eid] = Object.assign(st(eid), { state: state || 'on' });
+    });
+  };
+  const hc = [['sensor', 'operation_state'], ['sensor', 'program_progress']];
+  add('wash', 'Unit A', 'home_connect', hc.concat([['sensor', 'washer_temperature']]));
+  add('dry', 'Unit B', 'home_connect', hc.concat([['sensor', 'drying_target']]));
+  add('dish', 'Unit C', 'home_connect', hc.concat([['select', 'select_rinse_aid']]));
+  add('oven', 'Unit D', 'home_connect', hc.concat([['sensor', 'oven_current_cavity_temperature']]));
+  add('fridge', 'Unit E', 'liebherr', [['sensor', 'top_zone'], ['sensor', 'bottom_zone']]);
+  add('print', 'Unit F', 'bambu_lab', [['sensor', 'print_status']]);
+  add('coffee', 'Unit G', 'jura', [['sensor', 'machine_status']]);
+  add('purifier', 'Air purifier', 'x', [['fan', null]]);
+  [['climate', 'thermostat'], ['vacuum'], ['lawn_mower'], ['alarm_control_panel'], ['lock'], ['cover'], ['media_player'], ['camera'],
+    ['humidifier']].forEach(([dom], i) => add('o' + i, 'Unit H' + i, 'x', [[dom, null]]));
+  add('lamp', 'Unit L', 'x', [['light', null]]);
+  entities[PS] = pulse('problems'); states[PS] = st(PS);
+  entities[FB] = { platform: 'teamtracker' }; states[FB] = st(FB, TT);
+  return { states, entities, devices, areas: { k: { area_id: 'k', name: 'Kitchen' } }, language: 'en' };
+})();
 const types = I.TILE_TYPES.filter((t) => !t.hidden);
-const emits = (hass, id) => window.casoraAssist.suggest(hass, [{ name: 'Home', path: 'home', tiles: [] }], types).some((x) => x.type === id);
-for (const [id, rule] of Object.entries(GUARDED)) {
+const home = [{ name: 'Home', path: 'home', tiles: [] }];
+const emitted = new Set(window.casoraAssist.suggest(big, home, types).map((x) => x.type));
+for (const t of Object.keys(SHARED).concat(['casora_camera'])) assert.ok(emitted.has(t), t + ' is in the house: ' + [...emitted]);
+for (const t of emitted) {
+  assert.ok(DOMAIN.includes(t) || t in SHARED || t in EXCEPTION, t + ' is decided by a private check: use a shared rule');
+}
+for (const t of Object.keys(SHARED)) assert.ok(window[SHARED[t]], t + ': its shared rule is a global of the finder');
+// The two rules this ticket made shared: suggest follows them, whatever the house looks like.
+const flip = { casora_pulse: ['casoraPulseInstalled', mk({}, {})], casora_football: ['casoraTeamTracker', mk({ [FB]: {} }, { [FB]: { platform: 'template' } })] };
+const emits = (hass, id) => window.casoraAssist.suggest(hass, home, types).some((x) => x.type === id);
+for (const [id, [rule, bare]] of Object.entries(flip)) {
   const real = window[rule];
-  const [fits, misses] = houses[id];
-  for (const [hass, answer] of [[fits, false], [misses, true]]) {
-    window[rule] = () => answer;
-    assert.equal(emits(hass, id), answer, id + ' follows ' + rule + ' (' + answer + ')');
-  }
+  window[rule] = () => false;
+  assert.ok(!emits(big, id), id + ' follows ' + rule + ' (false)');
+  window[rule] = () => true;
+  assert.ok(emits(bare, id), id + ' follows ' + rule + ' (true)');
   window[rule] = real;
 }
 // Rule not loadable: the rows stay out and nothing throws.
@@ -118,5 +124,16 @@ for (const [id, rule] of Object.entries(GUARDED)) {
   assert.ok(!onHome(p, 'casora_pulse').length && !onHome(p, 'casora_football').length, 'rule not loadable: no tile');
   delete window.casoraImportScript;
   [window.casoraPulseInstalled, window.casoraTeamTracker] = real;
+}
+// rules() loads the finder even when the settings call fails.
+{
+  const real = [window.casoraPulseInstalled, window.casoraTeamTracker];
+  delete window.casoraPulseInstalled; delete window.casoraTeamTracker;
+  let asked = 0;
+  window.casoraImportScript = async (path) => { asked += path === 'local/00-finder.js'; [window.casoraPulseInstalled, window.casoraTeamTracker] = real; };
+  await window.casoraBasis.rules({ callWS: async () => { throw new Error('offline'); } });
+  assert.equal(asked, 1, 'finder asked for once');
+  assert.ok(window.casoraPulseInstalled, 'finder loaded although the settings call failed');
+  delete window.casoraImportScript;
 }
 console.log('ok setup_tile_rules');
