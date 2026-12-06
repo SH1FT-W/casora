@@ -570,13 +570,6 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
   ];
   // Pickup date as attribute key or value (WCS: {'2026-11-12': 'Bio'}), as in wasteDates.
   var WASTE_DAY = /^\d{4}-\d{2}-\d{2}$/;
-  function isWasteSensor(hass, eid) {
-    if (eid.indexOf('sensor.') !== 0) return false;
-    var e = reg(hass)[eid], st = hass.states[eid];
-    if (!st || (e && e.hidden)) return false;
-    if (e && e.platform === 'waste_collection_schedule') return true;
-    return st.attributes && st.attributes.daysTo !== undefined;
-  }
   // Bin name without the place (issue #27): since HA 2026.4 the friendly name is device name plus
   // entity name; WCS names its device after the integration, users often rename it to the place.
   // Up to HA 2026.10 a name the user gave the entity had no device in front, since 2026.11 it has; so the
@@ -615,7 +608,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     var S = (hass && hass.states) || {};
     var named = V.trash_sensors || cfg.sensors || null;   // {entity_id: label} or [entity_id]
     var ids = named ? (Array.isArray(named) ? named : Object.keys(named))
-      : Object.keys(S).filter(function (eid) { return isWasteSensor(hass, eid); }).sort();
+      : Object.keys(S).filter(function (eid) { return eid.indexOf('sensor.') === 0 && window.casoraWasteSource(hass, eid, cfg); }).sort();
     var weich = !!(window._casoraSoft && window._casoraSoft());
     // A configured calendar that is gone (renamed, removed) falls back to the detected one; it only
     // stays when nothing else is found, so the tile can still say the source is unreachable.
@@ -1660,12 +1653,24 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
   var CAL_PALETTE = ['#0A84FF', '#FF453A', '#30D158', '#BF5AF2', '#FF9F0A', '#64D2FF', '#FFD60A', '#FF375F'];
   var calNormMemo = typeof WeakMap === 'function' ? new WeakMap() : null;
   var calAutoMemo = { S: null, E: null, cfg: null, draftWaste: null, out: [] };
-  // Waste Collection Schedule's calendars (or the waste calendar Casora uses) are pickups, not appointments.
-  function isWasteCalendar(hass, id, wasteCal) {
-    var e = ((hass && hass.entities) || {})[id], st = ((hass && hass.states) || {})[id];
-    return id === wasteCal || !!(e && e.platform === 'waste_collection_schedule')
-      || /^waste collection schedule/i.test(((st && st.attributes) || {}).friendly_name || '');
+  // The one rule for "is this entity a waste source?" (GLOSSARY): the waste tile, the greeting, auto-setup, the "Add tile"
+  // suggestion and the Studio picker all ask it. Yes for an entity HA has that the waste settings name (calendar, sensors as
+  // map or list), or that comes from Waste Collection Schedule (registry platform, or its default name), or a sensor with
+  // daysTo. No name words: they belong to one language each. Returns false, true, or 'hidden' (a source hidden in HA and not
+  // named in the settings: the tile still counts it, Studio does not offer it).
+  function wasteSource(hass, id, cfg) {
+    var st = ((hass && hass.states) || {})[id];
+    if (!st) return false;
+    var c = cfg || {}, e = ((hass && hass.entities) || {})[id], a = st.attributes || {};
+    var named = [].concat(c.calendar || [], Array.isArray(c.sensors) ? c.sensors : Object.keys(c.sensors || {})).indexOf(id) >= 0;
+    var dom = id.split('.')[0];
+    var found = (dom === 'sensor' || dom === 'calendar') && ((e && e.platform === 'waste_collection_schedule')
+      || /^waste collection schedule/i.test(a.friendly_name || '')) || (dom === 'sensor' && a.daysTo !== undefined);
+    return named || (found ? (e && e.hidden ? 'hidden' : true) : false);
   }
+  window.casoraWasteSource = wasteSource;
+  // The waste calendar a caller already knows (wasteCal) counts too.
+  function isWasteCalendar(hass, id, wasteCal) { return !!wasteSource(hass, id, { calendar: wasteCal }); }
   function calNorm(list) {
     var hit = calNormMemo && calNormMemo.get(list);
     if (hit) return hit;

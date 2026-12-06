@@ -28,6 +28,7 @@ const fix = (s) => s.replace(/import\.meta\.url/g, '"http://x/casora-panel.js?v=
 const info = console.info;
 console.info = noop;
 globalThis.document = stub();
+new Function(read('custom_components/casora/scripts/local/00-finder.js'))();   // the rule for waste sources (casoraWasteSource)
 new Function(fix(read('custom_components/casora/panel/casora-panel-types.js')))();
 new Function(fix(read('custom_components/casora/panel/casora-panel.js')))();
 globalThis.customElements.whenDefined = () => Promise.resolve();
