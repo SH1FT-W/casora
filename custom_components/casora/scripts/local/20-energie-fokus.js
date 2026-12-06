@@ -579,7 +579,7 @@
       var HC = window.casoraEnergyConsumers ? window.casoraEnergyConsumers(hass) : null;
       if (HC) return { card: K.secCard([C.home].concat(window.casoraEnergyConsumers.ids(HC)), K.call('_casoraSoftEnergy', 'auto', { home: C.home, auto: { ha: true } }), states) };
       if (!window._casoraAutoConsumers) return null;
-      var CA = { home: C.home, auto: { exclude: [C.home, C.solar, C.grid, C.batt, C.charge, C.discharge, C.output].concat(C.pv).filter(Boolean), area: null, max: 5 } };
+      var CA = { home: C.home, auto: { exclude: [C.home, C.solar, C.grid, C.batt, C.charge, C.discharge, C.output].concat(C.pv).filter(Boolean), sources: window._casoraSoftEnergy.autoSources(C), area: null, max: 5 } };
       var cand = window._casoraAutoConsumers(hass, states, CA.auto);
       return cand.ids.length ? { card: K.secCard([C.home].concat(cand.ids.slice(0, 60)), K.call('_casoraSoftEnergy', 'auto', CA), states) } : null;
     },
@@ -681,7 +681,7 @@
       f.top = { card: K.secCard([C.home].concat(window.casoraEnergyConsumers.ids(HC)), K.call('_casoraSoftEnergy', 'auto', { home: C.home, auto: { ha: true } }), states) };
     } else if (focus === 'home' && window._casoraAutoConsumers) {
       var CA = { home: C.home, auto: { exclude: [C.home, C.solar, C.grid, C.batt, C.charge, C.discharge, C.output].concat(C.pv).filter(Boolean),
-        area: null, max: 5 } };
+        sources: E.autoSources(C), area: null, max: 5 } };
       var cand = window._casoraAutoConsumers(hass, states, CA.auto);
       if (cand.ids.length) f.top = { card: K.secCard([C.home].concat(cand.ids.slice(0, 60)), K.call('_casoraSoftEnergy', 'auto', CA), states) };
     }

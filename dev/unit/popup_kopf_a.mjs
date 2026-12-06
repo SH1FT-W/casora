@@ -16,14 +16,22 @@ const fn = (name) => {
   const b = core.indexOf('\n  }\n', a);
   return core.slice(a, b + 4);
 };
-const lib = new Function(fn('inkOn') + fn('stripRoom') + ' return { inkOn: inkOn, stripRoom: stripRoom };')();
+const lib = new Function(fn('inkContrast') + fn('inkOn') + fn('stripRoom') + ' return { inkOn: inkOn, inkContrast: inkContrast, stripRoom: stripRoom };')();
 
-// Symbol on a device colour (decision 01.11.2026): white where it keeps 3 : 1, the dark glyph on light colours.
-for (const c of ['var(--casora-color-yellow, #E8B04A)', 'var(--casora-color-orange, #DE8A4E)', 'rgb(232,176,74)', 'var(--casora-color-green, #6AAE78)'])
-  assert.equal(lib.inkOn(c), 'var(--casora-soft-glyph-dark, rgba(46,34,20,.88))', c + ' → dark');
-for (const c of ['var(--casora-color-red, #D35A4E)', 'var(--casora-color-blue, #5B8FC9)', 'var(--casora-color-teal, #4E9E95)'])
+// Symbol on a device colour (owner, 06.12.2026, replaces the contrast rule of 01.11./26.11.2026): always white.
+const LIGHT = ['var(--casora-color-yellow, #E8B04A)', 'var(--casora-color-orange, #DE8A4E)', 'rgb(232,176,74)', 'var(--casora-color-green, #6AAE78)'];
+for (const c of LIGHT.concat(['var(--casora-color-red, #D35A4E)', 'var(--casora-color-blue, #5B8FC9)', 'var(--casora-color-teal, #4E9E95)']))
   assert.equal(lib.inkOn(c), 'var(--casora-soft-glyph, #fff)', c + ' → white');
+// A see-through fill shows the plate: the off glyph stays.
+assert.equal(lib.inkOn('rgba(140,115,90,0.14)'), 'var(--casora-soft-glyph-off, rgba(58,50,43,.7))', 'see-through fill → off glyph');
+// Text on the fill (a min given) and the bell's question keep the contrast rule.
+for (const c of LIGHT) {
+  assert.equal(lib.inkOn(c, 4.5), 'var(--casora-soft-glyph-dark, rgba(46,34,20,.88))', c + ' → dark text');
+  assert.equal(lib.inkContrast(c), 'var(--casora-soft-glyph-dark, rgba(46,34,20,.88))', c + ' → dark by contrast');
+}
 assert.equal(lib.inkOn('var(--casora-popup-accent)'), 'var(--casora-popup-accent-ink, var(--casora-soft-glyph, #fff))', 'popup accent: the ink of the frame');
+assert.equal(lib.inkOn('var(--casora-popup-accent)', 4.5), 'var(--casora-popup-accent-text, var(--casora-soft-glyph, #fff))', 'popup accent: text keeps the contrast ink of the frame');
+assert.match(core, /setProperty\('--casora-popup-accent-text', tink\)/, 'the frame sets the text ink by contrast');
 assert.equal(lib.inkOn(''), null, 'ohne Fläche nichts');
 
 // Raum steht als Etikett über dem Titel – nicht noch einmal im Titel.

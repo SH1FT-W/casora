@@ -2,6 +2,8 @@
 // one (inkOn) – the same lock looked different on the tile and in its popup. Decision 26.11.2026: dark on orange and
 // yellow everywhere. Tiles and badges now pick the symbol from their circle's colour with the inkOn rule (white where it
 // keeps 3 : 1, else the dark glyph), the bell keeps orange (notify_icon_white.mjs).
+// Owner, 06.12.2026 („sollen auch immer weiß sein im noti center wie auch auf kacheln oder badges“): that rule is gone –
+// the symbol on a coloured circle is always white: tiles, badges, scenes, popups (inkOn) and the bell.
 //   node dev/unit/glyph_on_light_colours.mjs
 // @deckt: dashboards/casora/button_card_templates.json#casora_entity,casora_badge_base,casora_lock,casora_badge_light_group,casora_badge_lock_group,casora_scene_core
 import fs from 'node:fs';
@@ -75,7 +77,12 @@ assert.ok(!/--casora-badge-on-glyph\s*:/.test(bs), 'badge: no contrast switch, t
 const all = JSON.stringify(T);
 assert.ok(!all.includes('var(--casora-badge-glyph, #fff)'), 'no badge glyph falls back to plain white');
 assert.ok(all.includes('var(--casora-badge-glyph, var(--casora-badge-on-glyph, #fff))'));
-// Scene pills and scene tiles: the symbol in the circle through inkOn as well (white on yellow before).
+// Scene pills and scene tiles: the symbol in the circle through inkOn, which answers white for every opaque colour.
+const core = read('custom_components/casora/scripts/casora-core.js');
+const ia = core.indexOf('  function inkContrast('), ib = core.indexOf('  window._casoraInkOn = inkOn;');
+assert.ok(ia > 0 && ib > ia, 'inkContrast and inkOn in casora-core.js');
+const inkOn = new Function(core.slice(ia, ib) + ' return inkOn;')();
+for (const [k, h] of Object.entries(colours)) assert.equal(inkOn('var(--casora-color-x, ' + h + ')'), 'var(--casora-soft-glyph, #fff)', 'inkOn ' + k + ': white');
 const sc = JSON.stringify(T.casora_scene_core);
 assert.ok(sc.includes("const onInk = (window._casoraInkOn && window._casoraInkOn(tint)) || '#ffffff';"), 'scene: inkOn on the scene colour');
 assert.ok(sc.includes("const ink = 'color-mix(in srgb, ' + onInk + ' ' + _ring + ', ' + tint + ')';"), 'scene: ink in the circle');

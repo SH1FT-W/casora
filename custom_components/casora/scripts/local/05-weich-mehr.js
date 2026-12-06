@@ -520,6 +520,11 @@
   // ── Energie ───────────────────────────────────────────────────────────────
   var COACH = 'sensor.casora_energie_coach';
   var E = window._casoraSoftEnergy = {};
+  // #331: the popup's own solar and battery sensors: they and their devices' other sensors are no consumers
+  // (_casoraAutoConsumers, sources).
+  E.autoSources = function (C) {
+    return [C.solar, C.battery, C.batt, C.charge, C.discharge].concat(C.pv || []).filter(function (id) { return typeof id === 'string' && id; });
+  };
   E.build = function (ctx) {
     var UI = window._casoraUI, states = ctx.states, v = ctx.variables || {};
     if (!UI || !UI.more) return null;
@@ -580,7 +585,7 @@
       var cand0 = { ids: [] };
       if (haCons) C.auto = { ha: true };
       else if (window._casoraAutoConsumers) {
-        C.auto = { exclude: sumIds.concat(C.solar, C.grid).filter(Boolean), area: null, max: 5 };
+        C.auto = { exclude: sumIds.concat(C.solar, C.grid).filter(Boolean), sources: E.autoSources(C), area: null, max: 5 };
         cand0 = window._casoraAutoConsumers(ctx.hass, states, C.auto);
       }
       // The battery rows show the charge level: its sensor is watched too.
@@ -591,6 +596,9 @@
       f.top = { card: secCard(sumIds.concat(extra0.ids.slice(0, 60)), call('_casoraSoftEnergy', 'parts', C), states) };
     }
     else if (typeof fl.top === 'string' && fl.top) f.top = UI.label('Verbraucher') + fl.top;
+    // #331: sensors chosen in the Studio next to the tile's own power sensor are its consumer list (the template's
+    // rows, fl.top, the ones drawing power). While none of them draws, nothing else is listed in their place.
+    else if (ctx.powerId && Array.isArray(v.power_entities) && v.power_entities.some(Boolean)) { /* the chosen list stands */ }
     else if (haCons) {
       C.auto = { ha: true };
       f.top = { card: secCard([C.home].concat(haIds), call('_casoraSoftEnergy', 'auto', C), states) };
@@ -599,7 +607,7 @@
       // Popup of a room (sensor with an area, not a house sensor): only that area, and there every consumer,
       // also at 0 W (#79: the list must not depend on what the others draw); the house keeps its top 5.
       C.auto = { exclude: [C.home, C.solar, C.grid, C.charge, C.discharge, C.output, C.export, C.loadTarget]
-        .concat(C.pv).filter(Boolean), area: area, max: area ? 99 : 5 };
+        .concat(C.pv).filter(Boolean), sources: E.autoSources(C), area: area, max: area ? 99 : 5 };
       if (area) C.auto.zero = true;
       var cand = window._casoraAutoConsumers(ctx.hass, states, C.auto);
       if (cand.ids.length) autoTop = f.top = { card: secCard([C.home].concat(cand.ids.slice(0, 60)), call('_casoraSoftEnergy', 'auto', C), states) };
