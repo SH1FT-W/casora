@@ -25,6 +25,9 @@ window.casoraNotice = (d) => notices.push(d);
 window._casoraUI = { group: (rows) => '<div class="hui-row">' + rows.map((r) => r.label + '|' + r.sub + '|' + r.endHtml).join('') + '</div>' };
 let W = null;
 window.casoraDevice = { waste: () => W };
+// The shared tap helper from casora-core (loaded before the modules in the dashboard).
+const core = read('custom_components/casora/scripts/casora-core.js');
+new Function('window', core.slice(core.indexOf('// casora-tap:start'), core.indexOf('// casora-tap:end')))(window);
 new Function(read('custom_components/casora/scripts/local/50-waste-out.js'))();
 const O = window._casoraWasteOut;
 
@@ -119,6 +122,26 @@ assert.match(box.innerHTML, /Kachel bis zur nächsten Abholung ausgeblendet/);
 listeners.click[0]({ type: 'click', composedPath: () => [sw, box], preventDefault() {}, stopPropagation() {} });
 await tick();
 assert.equal(hidden(), false, 'popup switch off: tile back');
+
+// #306: a finger on a touch device. The popup cancels the touchend, so no click may follow: the touchend itself flips
+// the switch, exactly once (the click echo, if the browser still sends one, does not flip it back); a swipe does not.
+const tev = (type) => ({ type, cancelable: true, composedPath: () => [sw, box], preventDefault() {}, stopPropagation() {} });
+assert.ok(listeners.touchend && listeners.touchend.length, 'the switch listens to touchend');
+listeners.touchstart[0]({ touches: [{ clientX: 20, clientY: 20 }] });
+listeners.touchend[0](tev('touchend'));
+await tick();
+assert.equal(hidden(), true, 'finger tap: switch on, tile hidden');
+listeners.click[0](tev('click'));
+await tick();
+assert.equal(hidden(), true, 'one tap = one flip: the click echo does not flip it back');
+listeners.touchstart[0]({ touches: [{ clientX: 20, clientY: 20 }] });
+listeners.touchmove[0]({ touches: [{ clientX: 20, clientY: 80 }] });
+listeners.touchend[0](tev('touchend'));
+await tick();
+assert.equal(hidden(), true, 'a swipe does not flip');
+listeners.keydown[0]({ type: 'keydown', key: 'Enter', composedPath: () => [sw, box], preventDefault() {}, stopPropagation() {} });
+await tick();
+assert.equal(hidden(), false, 'Enter flips it back');
 
 // ── template: the popup places the row before the bins, the module is loaded ──
 const content = TPL.tap_action.casora_popup.content;

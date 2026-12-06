@@ -1,6 +1,6 @@
 // @zustand: arbeit
 // @parallel: ui
-// @deckt: custom_components/casora/tanken.py custom_components/casora/scripts/local/12-tanken.js#FUEL,price,K.device,K.sensorId,K.watch,info,K.advice,carInfo,adviceFor,COLORS
+// @deckt: custom_components/casora/tanken.py custom_components/casora/scripts/local/12-tanken.js#FUEL,price,K.device,K.carSensor,K.watch,K.html,K.viewHtml,K.openFor,info,K.advice,carInfo,adviceFor,COLORS
 // Neu (Casora 1.2): Tanken im Auto-Popup. Erwartet: Mit eingerichtetem Tankerkönig steht direkt unter
 // dem Tankbalken die Zeile „Tanken · ab X,XXX €“; Antippen zeigt im selben Popup die Ansicht „Tanken“
 // (Zurück-Knopf, Empfehlung bzw. in der Lernphase der Hinweis „Die Empfehlung kommt, sobald genug Preise
@@ -13,9 +13,9 @@
 // Punktkarte – nie eine leere Fläche. Ohne center (älterer Stand) nur die Punktkarte.
 // Logos (1.2, Wunsch 08.10.2026 „fehlen zu viele, nicht richtig eingebunden“): Marken mit Zusatz („Pludra Musterstadt“)
 // werden erkannt, alle Logos sitzen gleich groß im selben hellen Kreis, ein Platzhalter (16-px-Globus) oder ein
-// Ladefehler fällt auf das Kürzel zurück, freie Tankstellen zeigen die Zapfsäule statt eines Kürzels. Die Logo-Adressen
+// Ladefehler fällt auf die Zapfsäule zurück (nie Kürzel). Die Logo-Adressen
 // werden im Test abgefangen (eigenes Bild), damit nichts vom Netz abhängt.
-// Karte 1.2.1 (Entwurf A): Fläche 200 px am Handy, 220 px am Desktop; Zoom aus Radius und Fläche, der Kreis hat
+// Karte 1.2.1 (Entwurf A): Fläche quadratisch, so breit wie die Spalte, Kreis genau in der Mitte; Zoom aus Radius und Fläche, der Kreis hat
 // genau den eingestellten Radius; jede Station ist ein Punkt am echten Ort, höchstens 4 Preis-Pillen (günstigste
 // Orte), ganz in der Fläche, ohne Überlappung, nicht auf dem OSM-Hinweis. Szene mit vielen Stationen (gleiche
 // Preise, zwei am selben Ort, eine zu, mehrere am Rand) für HA-Karte und Punktkarte.
@@ -85,6 +85,9 @@ const logoState = (pg) => pg.evaluate(async () => {
   const one = (e) => { const m = e.querySelector('img'), row = e.closest('.hui-srow');
     return { list: !!e.closest('.ct-list'), name: row ? row.textContent.replace(e.textContent, '').replace(/\s+/g, ' ').trim().split(' ').slice(0, 2).join(' ') : '',
       kind: e.dataset.logo, size: R(e), radius: getComputedStyle(e).borderRadius, text: e.textContent.trim(),
+      // The list's logo box must fill its row slot, not overflow it (PR #330: a 38 px box in a 28 px slot was cut off).
+      slot: (() => { const a = e.getBoundingClientRect(), b = e.parentElement.getBoundingClientRect();
+        return a.left >= b.left - 0.5 && a.right <= b.right + 0.5 && a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5; })(),
       img: m ? { u: m.dataset.u, op: getComputedStyle(m).opacity, inside: (() => { const a = e.getBoundingClientRect(), b = m.getBoundingClientRect();
         return b.left >= a.left - 0.5 && b.right <= a.right + 0.5 && b.top >= a.top - 0.5 && b.bottom <= a.bottom + 0.5; })() } : null }; };
   return all().map(one);
@@ -107,7 +110,7 @@ const mapState = (pg) => pg.evaluate(async () => {
   const R = (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
   const pinsIn = (root) => Array.from(root ? root.querySelectorAll('g.ct-pin') : []).map((g) => { const r = g.querySelector('rect').getBoundingClientRect();
     return { t: g.textContent.trim(), cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width }; });
-  const out = { box: box && R(box), fallbackPins: pinsIn(box && box.querySelector('svg.ct-map')), state: layer ? layer.dataset.state : null };
+  const out = { box: box && { ...R(box), col: box.parentElement.getBoundingClientRect().width }, fallbackPins: pinsIn(box && box.querySelector('svg.ct-map')), state: layer ? layer.dataset.state : null };
   if (layer) {
     const m = layer.querySelector('ha-map');
     out.layer = R(layer);
@@ -306,7 +309,8 @@ for (const vp of [{ name: 'Desktop', width: 1440, height: 900 }, { name: 'Handy'
     const ms = await mapState(page);
     await check(vp.name + ': ohne Mittelpunkt (älterer Stand) nur die Punktkarte mit Pillen',
       ms.box && ms.box.h > 100 && ms.fallbackPins.length === 4 && (ms.state === null || ms.visible === false), ms);
-    await check(vp.name + ': Karte ' + (vp.mobile ? '200' : '220') + ' px hoch', ms.box && Math.abs(ms.box.h - (vp.mobile ? 200 : 220)) < 1, ms.box);
+    // Map box is square and as wide as its column (no fixed height any more).
+    await check(vp.name + ': Karte quadratisch und so breit wie die Spalte', ms.box && Math.abs(ms.box.w - ms.box.h) <= 1 && Math.abs(ms.box.w - ms.box.col) <= 1, ms.box);
   }
   await check(vp.name + ': Am günstigsten (3 Kacheln), Punktkarte, Umschalter, Liste, Quelle',
     p && p.top === 3 && p.map === 1 && p.seg.join('|') === 'Günstigste|Nächste|Offen' && p.list.length === 5
@@ -330,7 +334,7 @@ for (const vp of [{ name: 'Desktop', width: 1440, height: 900 }, { name: 'Handy'
   const h2 = await head(page);
   await check(vp.name + ': nach Zurück wieder die Statuszeile des Autos', h2 && !h2.back && !/ab 1,69 €/.test(h2.status), h2);
 
-  // Logos: Marken mit Zusatz, Platzhalter und Ladefehler → Kürzel, freie Tankstelle → Zapfsäule, alle gleich groß.
+  // Logos: Marken mit Zusatz → Bild; Platzhalter, Ladefehler und Stationen ohne Logo → Zapfsäule (nie Kürzel), alle gleich groß.
   {
     await routeLogos(page);
     await page.evaluate(() => { if (window._casoraTank) for (const k of Object.keys(window._casoraTank.seen)) delete window._casoraTank.seen[k]; });
@@ -344,20 +348,23 @@ for (const vp of [{ name: 'Desktop', width: 1440, height: 900 }, { name: 'Handy'
     const pl = row('Pludra'), q1 = row('Q1'), sh = row('Schonhoff'), shell = row('Shell'), wiro = row('Wiro'), frei = row('Freie'), th = row('Tankhof');
     await check(vp.name + ': Logo trotz Zusatz („Pludra Musterstadt“, „Schonhoff Mineralöle“) und für Q1, sichtbar im Kreis',
       [pl, q1, sh].every((x) => x && x.kind === 'bild' && x.img && x.img.op === '1' && x.img.inside) && /pludra/.test(pl.img.u) && /schonhoff/.test(sh.img.u), L);
-    await check(vp.name + ': Platzhalter (16-px-Globus) fällt auf das Kürzel zurück', shell && shell.kind === 'kuerzel' && !shell.img && shell.text === 'SR', shell);
-    await check(vp.name + ': Logo lädt nicht → Kürzel', wiro && wiro.kind === 'kuerzel' && !wiro.img && wiro.text === 'WT', wiro);
-    await check(vp.name + ': freie Tankstelle zeigt die Zapfsäule statt eines Kürzels', frei && frei.kind === 'frei' && frei.text === '' && th && th.kind === 'kuerzel', { frei, th });
+    await check(vp.name + ': Platzhalter (16-px-Globus) fällt auf die Zapfsäule zurück', shell && shell.kind === 'pumpe' && !shell.img && shell.text === '', shell);
+    await check(vp.name + ': Logo lädt nicht → Zapfsäule', wiro && wiro.kind === 'pumpe' && !wiro.img && wiro.text === '', wiro);
+    await check(vp.name + ': Stationen ohne Logo zeigen die Zapfsäule, nie Kürzel', frei && frei.kind === 'pumpe' && frei.text === '' && th && th.kind === 'pumpe' && th.text === '', { frei, th });
     const sizes = L.map((x) => x.size.join('x'));
     // Form wie die übrigen Popup-Symbole (--casora-soft-icon-radius): im Casora-Design abgerundetes Quadrat (14.10.2026).
     const want = await page.evaluate(() => { const p = window.casoraPopup.element; return (getComputedStyle(p).getPropertyValue('--casora-soft-icon-radius') || '').trim(); });
-    await check(vp.name + ': alle Logos gleich groß, Form wie die übrigen Symbole (Liste und Kacheln)',
-      L.length >= 10 && L.filter((x) => x.list).length === logoStations.length && new Set(sizes).size === 1
-      && new Set(L.map((x) => x.radius)).size === 1 && (want ? L[0].radius === want : L[0].radius === '50%'), { sizes, radius: [...new Set(L.map((x) => x.radius))], want });
+    // The list rows and the cheapest cards have slots of their own size (row slot: --casora-soft-icon-size): equal within each.
+    const listSizes = new Set(L.filter((x) => x.list).map((x) => x.size.join('x'))), cardSizes = new Set(L.filter((x) => !x.list).map((x) => x.size.join('x')));
+    await check(vp.name + ': Logos in der Liste gleich groß und in ihrem Platz, in den Kacheln gleich groß, Form wie die übrigen Symbole',
+      L.length >= 10 && L.filter((x) => x.list).length === logoStations.length && listSizes.size === 1 && cardSizes.size <= 1
+      && L.filter((x) => x.list).every((x) => x.slot)
+      && new Set(L.map((x) => x.radius)).size === 1 && (want ? L[0].radius === want : L[0].radius === '50%'), { sizes, slot: L.filter((x) => x.list && !x.slot).map((x) => x.name), radius: [...new Set(L.map((x) => x.radius))], want });
     // Neu zeichnen (Umschalter): bekannte Ergebnisse sofort, kein Zwischenzustand.
     await tap(page, '.ct-seg .hui-sg:nth-child(2)');
     const again = await page.evaluate(() => window.__pierce('.ct-list .ct-logo', window.casoraPopup.surface).map((e) => [e.dataset.logo, (e.querySelector('img') || { style: {} }).style.opacity || '']));
-    await check(vp.name + ': nach dem Umschalten sofort Logo bzw. Kürzel (kein Flackern)',
-      again.length === logoStations.length && again.every(([k, o]) => k !== 'bild' || o === '1') && again.filter(([k]) => k === 'kuerzel').length === 3, again);
+    await check(vp.name + ': nach dem Umschalten sofort Logo bzw. Zapfsäule (kein Flackern)',
+      again.length === logoStations.length && again.every(([k, o]) => k !== 'bild' || o === '1') && again.filter(([k]) => k === 'pumpe').length === 4, again);
     if (process.env.R89_BILD) await page.screenshot({ path: `${process.env.CASORA_OUT}/r89_${vp.name.replace(/\W+/g, '_')}_logo_szene.png` });
     await page.unroute(LOGO_URLS);
   }
@@ -433,9 +440,10 @@ for (const vp of [{ name: 'Desktop', width: 1440, height: 900 }, { name: 'Handy'
     const gc = await geom(page, 'ha');
     if (mc.state === 'ok' && gc) {
       await checkA(vp.name + ' HA-Karte, viele Stationen', gc, { dots: mc.expectDots, r: mc.expectR }, mc.att);
-      const fr = Math.min(gc.area.w, gc.area.h - 20) / 2 - 8;
-      await check(vp.name + ' HA-Karte: Umkreis füllt die Fläche (Radius aus Fläche, ±2 px), Mitte über dem OSM-Hinweis',
-        Math.abs(gc.r - fr) <= 2 && Math.abs(gc.center[1] - (gc.area.y + (gc.area.h - 20) / 2)) <= 2, { r: gc.r, fr, center: gc.center, area: gc.area });
+      // Like frame() in 12-tanken.js: square box, circle in its exact centre, r = min(W, H) / 2 - 8.
+      const fr = Math.min(gc.area.w, gc.area.h) / 2 - 8;
+      await check(vp.name + ' HA-Karte: Umkreis füllt die Fläche (Radius aus Fläche, ±2 px), Mitte = Mitte der Fläche (±1 px)',
+        Math.abs(gc.area.w - gc.area.h) <= 1 && Math.abs(gc.r - fr) <= 2 && Math.abs(gc.center[0] - (gc.area.x + gc.area.w / 2)) <= 1 && Math.abs(gc.center[1] - (gc.area.y + gc.area.h / 2)) <= 1, { r: gc.r, fr, center: gc.center, area: gc.area });
       await check(vp.name + ' HA-Karte: zwei am selben Ort mit Doppelring, geschlossene gestrichelt', gc.rings >= 1 && gc.dashed === 1, gc);
       await check(vp.name + ' HA-Karte: OSM-Hinweis ' + (process.env.R89_DARK === '1' ? 'dunkel' : 'hell') + ' hinterlegt',
         mc.att && (process.env.R89_DARK === '1' ? /rgba\(28, 24, 21/.test(mc.att.bg) : /rgba\(255, 255, 255/.test(mc.att.bg)), mc.att);
@@ -448,9 +456,10 @@ for (const vp of [{ name: 'Desktop', width: 1440, height: 900 }, { name: 'Handy'
     await tap(page, ROW_SEL);
     await page.waitForTimeout(800);
     const gp = await geom(page, 'punkt');
-    const fr = gp ? Math.min(gp.area.w, gp.area.h - 20) / 2 - 8 : 0, sc = fr / 5;
+    const fr = gp ? Math.min(gp.area.w, gp.area.h) / 2 - 8 : 0, sc = fr / 5;
     await checkA(vp.name + ' Punktkarte, viele Stationen', gp, { dots: gp && gp.center ? crowd.map((x) => [gp.center[0] + x.x * sc, gp.center[1] - x.y * sc]) : [], r: fr }, null);
-    await check(vp.name + ' Punktkarte: ' + (vp.mobile ? '200' : '220') + ' px hoch', gp && Math.abs(gp.area.h - (vp.mobile ? 200 : 220)) < 1, gp && gp.area);
+    await check(vp.name + ' Punktkarte: quadratisch, Mitte = Mitte der Fläche (±1 px)', gp && gp.center && Math.abs(gp.area.w - gp.area.h) <= 1
+      && Math.abs(gp.center[0] - (gp.area.x + gp.area.w / 2)) <= 1 && Math.abs(gp.center[1] - (gp.area.y + gp.area.h / 2)) <= 1, gp && { area: gp.area, center: gp.center });
     if (process.env.R89_BILD) await page.screenshot({ path: `${process.env.CASORA_OUT}/r89_${vp.name.replace(/\W+/g, '_')}_punktkarte_viele.png` });
   }
   if (process.env.R89_BILD) await page.screenshot({ path: `${process.env.CASORA_OUT}/r89_${vp.name.replace(/\W+/g, '_')}_karte.png` });

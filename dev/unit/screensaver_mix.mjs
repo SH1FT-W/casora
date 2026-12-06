@@ -7,9 +7,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { loadCalendars } from './lib/calendars_block.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const win = { matchMedia: () => ({ matches: false }) };
+loadSaverClock(win);
 const box = { window: win, console, Intl, Date, Math, parseFloat, isFinite, isNaN, parseInt, String, Number, JSON, setInterval: () => 0, clearInterval() {}, location: { search: '', pathname: '/' } };
 vm.createContext(box);
 loadCalendars(win);
@@ -17,7 +19,7 @@ vm.runInContext(read('custom_components/casora/scripts/local/46-screensaver.js')
 const S = win._casoraSaver;
 const J = (x) => JSON.parse(JSON.stringify(x));
 const ALL = J(S.KINDS.map((k) => k.id));
-assert.deepEqual(J(ALL), ['himmel', 'land', 'fotos', 'wort', 'wetter', 'linie', 'woche', 'musik', 'energie', 'ruhe', 'kameras', 'kalender']);
+assert.deepEqual(J(ALL), ['himmel', 'land', 'fotos', 'wort', 'uhr', 'wetter', 'linie', 'woche', 'musik', 'energie', 'ruhe', 'kameras', 'kalender']);
 assert.ok(S.KINDS.every((k) => /^mdi:/.test(k.icon) && /^#[0-9A-F]{6}$/i.test(k.tone)), 'every kind has an icon and a tone for the Studio list');
 
 // kindAt: five minutes each, over the pool; without a pool over all (as before).
@@ -39,7 +41,7 @@ assert.deepEqual(J(S.selected({ casora_screensaver_mix: 'wort' })), ALL, 'not a 
 const bare = { states: { 'media_player.tv': { state: 'paused', attributes: { media_title: 'X' } } } };
 const has = (h, v = {}, rooms = []) => (id) => S.has(id, { hass: h, vars: v, rooms });
 assert.deepEqual(ALL.filter((id) => !has(bare)(id)), ['fotos', 'wetter', 'musik', 'energie', 'kameras'], 'skipped without data');
-assert.deepEqual(J(S.pool({}, has(bare))), ['himmel', 'land', 'wort', 'linie', 'woche', 'ruhe', 'kalender'], 'the alternation skips them (no sky stand-in)');
+assert.deepEqual(J(S.pool({}, has(bare))), ['himmel', 'land', 'wort', 'uhr', 'linie', 'woche', 'ruhe', 'kalender'], 'the alternation skips them (no sky stand-in)');
 
 // Music only while something plays (#6): in the alternation as soon as a player plays, gone when it pauses.
 const playing = { states: { 'media_player.tv': { state: 'playing', last_updated: '2026-11-13T10:00:00', attributes: { media_title: 'Song', entity_picture: '/api/cover.jpg' } } } };

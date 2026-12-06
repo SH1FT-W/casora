@@ -1,0 +1,93 @@
+// casora-core.js loads casora-time.js itself (it is not a Lovelace resource) and defines nothing until it is there.
+// Here the file arrives late: until then the header clock does not exist yet (so nothing can draw it and throw),
+// and once the file is in, the clock draws with the Display zone. When the file fails to load, core defines three
+// device-zone helpers and the callers (saver, "Seit", popup timeline) still run.   node dev/unit/core_time_late.mjs
+// @deckt: custom_components/casora/scripts/casora-core.js#casora-time,casoraClockText,casoraClockDate,_sinceText custom_components/casora/scripts/casora-time.js#casoraTimeZone,casoraDayStart custom_components/casora/scripts/local/01-basis.js#hhmm
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { coreCut, CLOCK_FROM, CORE_URL, timeSource, loadCoreSince } from './lib/core_clock.mjs';
+import { loadDayWord } from './lib/day_word.mjs';
+import { loadSaver } from './lib/saver_box.mjs';
+
+process.env.TZ = 'America/New_York';
+
+const loadBlock = coreCut('// casora-time:begin', '// casora-time:end');
+const clockBlock = coreCut(CLOCK_FROM, '    // Both parts already escaped.');
+const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+
+const hass = { locale: { time_zone: 'server' }, config: { time_zone: 'Asia/Tokyo' } };
+const window = {};
+const document = { querySelector: (s) => (s === 'home-assistant' ? { hass } : null) };
+const loc = { href: 'https://ha.example/lovelace/0' };
+let arrive = null, asked = null;
+window._casoraTimeImport = (url) => { asked = url; return new Promise((r) => { arrive = r; }); };
+const run = new AsyncFunction('window', 'document', 'location', loadBlock + '\n' + clockBlock);
+let done = false;
+const started = run(window, document, loc).then(() => { done = true; });
+
+await new Promise((r) => setTimeout(r, 20));
+assert.equal(done, false, 'core waits while casora-time.js is on its way');
+assert.equal(window.casoraClockText, undefined, 'the clock is not defined yet, so nothing can draw it');
+assert.equal(asked, new URL('./casora-time.js' + new URL(CORE_URL).search, CORE_URL).href, "the file is fetched next to core, with core's own ?v=");
+assert.equal(asked, 'https://ha.example/casora_scripts/casora-time.js?v=22');
+
+// The file arrives: its code runs, then core goes on.
+new Function('window', 'document', timeSource)(window, document);
+arrive({});
+await started;
+assert.equal(typeof window.casoraClockText, 'function', 'the clock is defined after the file arrived');
+const at = new Date(Date.UTC(2026, 10, 11, 13, 5));   // 22:05 in Tokyo
+assert.equal(window.casoraClockText(hass, false, at), '22:05', 'and uses the Display zone');
+// Left out (undefined) the hass is the root hass, so the Display zone applies (it was the device zone before the
+// helper); null means no hass, the device zone.
+assert.equal(window.casoraClockText(undefined, false, at), '22:05', 'no hass argument: the root hass decides');
+assert.equal(window.casoraClockText(null, false, at), '08:05', 'null: the device zone');
+
+// A failed load does not stop core: it logs once, defines the three device-zone helpers, and everything that calls
+// them still runs (the clock, the tile's "Seit", the screensaver, the popup timeline's hhmm).
+const w2 = { casoraLocale: () => 'de-DE', matchMedia: () => ({ matches: false }) };
+let logged = 0;
+const err = console.error; console.error = () => { logged++; };
+w2._casoraTimeImport = () => Promise.reject(new Error('404'));
+await new AsyncFunction('window', 'document', 'location', loadBlock + '\n' + clockBlock)(w2, document, loc);
+console.error = err;
+assert.equal(logged, 1, 'a failed load is logged once and core carries on');
+assert.equal(w2.casoraTimeZone(hass), undefined, 'degraded: the device zone, even with profile "server"');
+assert.equal(w2.casoraDayKey(Date.UTC(2026, 0, 15, 23, 30)), '2026-01-15', 'degraded day key: the device day (New York)');
+const w3 = { casoraTimeZone: () => 'Asia/Tokyo', casoraDayKey: () => 'mine' };
+w3._casoraTimeImport = () => Promise.reject(new Error('404'));
+console.error = () => {};
+await new AsyncFunction('window', 'document', 'location', loadBlock)(w3, document, loc);
+console.error = err;
+assert.equal(w3.casoraTimeZone(), 'Asia/Tokyo', 'a helper that is already there is kept');
+assert.equal(w3.casoraDayKey(0), 'mine', 'both of them');
+
+assert.equal(w2.casoraClockText(hass, false, at), '08:05', 'the clock shows the device time (New York)');
+const NOW = Date.UTC(2026, 10, 11, 13, 5);
+const RealDate = Date;
+class FakeDate extends RealDate { constructor(...a) { if (a.length) super(...a); else super(NOW); } static now() { return NOW; } }
+const since = loadCoreSince(w2, document, { time: false });
+globalThis.Date = FakeDate;
+try { assert.equal(since({ last_changed: '2026-11-11T11:00:00Z' }), 'Seit 06:00', '"Seit" in the device zone'); } finally { globalThis.Date = RealDate; }
+
+loadDayWord(w2);
+const S = loadSaver(w2);
+const html = S.html('himmel', S.context({ hass, now: new Date(NOW), vars: {}, sun: null, rooms: [], cals: [], events: [], bins: [], daily: [], hourly: [], media: null, energy: null, bell: [], people: [], cams: [], wx: null }));
+assert.match(html, /class="cs-time">08:05</, 'the screensaver draws in the device zone');  // 13:05 UTC is 08:05 in New York
+// The day math has a fallback too: the week view (device-zone columns, "Heute" first) and the calendar request still draw.
+assert.equal(w2.casoraDayStart(NOW, hass, 0), Date.UTC(2026, 10, 11, 5), 'degraded day start: New York midnight');
+assert.equal(w2.casoraDayStart(Date.UTC(2026, 2, 7, 12), hass, 1), Date.UTC(2026, 2, 8, 5), 'degraded day start, a day on');
+assert.equal(w2.casoraDayStart(Date.UTC(2026, 2, 7, 12), hass, 2), Date.UTC(2026, 2, 9, 4), 'whole days across the clock change (23 hours)');
+assert.equal(w2.casoraDayStart('2026-03-08', hass), Date.UTC(2026, 2, 8, 5), 'degraded day start: a date key is that date at New York midnight');
+assert.equal(w2.casoraDayStart('2026-03-09', hass), Date.UTC(2026, 2, 9, 4), 'degraded date key after the clock change');
+assert.deepEqual(w2.casoraWall(NOW, hass), { year: 2026, month: 11, day: 11, hour: 8, minute: 5, second: 0 }, 'degraded wall clock: the device zone');
+const week = S.html('woche', S.context({ hass, now: new Date(NOW), vars: {}, sun: null, rooms: [], cals: [], events: [{ title: 'Ev', start: NOW + 3600e3, end: NOW + 7200e3, allDay: false }], bins: [], daily: [], hourly: [], media: null, energy: null, bell: [], people: [], cams: [], wx: null }));
+assert.deepEqual([...week.matchAll(/class="cs-n">(\d+)</g)].map((m) => Number(m[1])), [11, 12, 13, 14, 15, 16, 17], 'the week view draws seven device days after a failed load');
+assert.match(week, /<b data-no-i18n>Ev<\/b><span>09:05</, 'with the event in today\'s column');
+
+const b1 = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/01-basis.js', import.meta.url), 'utf8');
+const hs = b1.indexOf('  function hhmm(iso, hass) {'), he = b1.indexOf('\n  }\n', hs);
+assert.ok(hs > 0 && he > hs, 'hhmm in 01-basis.js');
+const hhmm = new Function('window', 'return ' + b1.slice(hs, he + 4).trim())(w2);
+assert.equal(hhmm('2026-11-11T13:05:00Z', { ...hass, locale: { ...hass.locale, time_format: '24' } }), '08:05', 'the popup timeline time, device zone');
+console.log('core_time_late: ok');

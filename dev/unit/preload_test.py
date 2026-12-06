@@ -2,7 +2,8 @@
 
   uv run --python 3.14 --with homeassistant python dev/unit/preload_test.py
 
-Covers the preload URL (exactly the resource URLs of i18n, core and loader, in that order, nothing else), the
+Covers the preload URL (exactly the resource URLs of i18n, core and loader, in that order, plus casora-time.js, which core
+imports with core's own ?v=; nothing else), the
 registration on every page (frontend.add_extra_js_url), the swap on a new stamp, none in yaml mode, the removal
 on unload, and the browser side (scripts/casora-preload.js: modulepreload only, not on settings pages).
 """
@@ -13,7 +14,7 @@ import asyncio
 import os
 import sys
 from types import SimpleNamespace
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
@@ -39,8 +40,17 @@ url = preload.preload_url(5, RES)
 parts = urlsplit(url)
 q = parse_qs(parts.query)
 check(parts.path == "/casora_scripts/casora-preload.js" and q["v"] == ["5"], f"preload script with its stamp: {url}")
-check(q["u"] == [",".join([RES["casora-i18n.js"], RES["casora-core.js"], RES["casora-local.js"]])],
-      "exactly the resource URLs of i18n, core and loader")
+TIME = "/casora_scripts/casora-time.js?v=22"
+check(q["u"] == [",".join([RES["casora-i18n.js"], RES["casora-core.js"], TIME, RES["casora-local.js"]])],
+      "the resource URLs of i18n, core and loader, and casora-time.js after core")
+# The URL core imports casora-time.js from: next to core (import.meta.url), carrying core's own search.
+HOST = "https://ha.example"
+core_url = HOST + RES["casora-core.js"]
+imported = urljoin(core_url, "./casora-time.js" + urlsplit(core_url).query.join(["?", ""]))
+check(urljoin(HOST + "/lovelace/0", q["u"][0].split(",")[2]) == imported,
+      f"the preloaded casora-time.js URL is byte-identical to the one core imports: {imported}")
+check(preload.preload_url(5, {"casora-i18n.js": RES["casora-i18n.js"]}) is not None and "casora-time" not in preload.preload_url(5, {"casora-i18n.js": RES["casora-i18n.js"]}),
+      "no core resource: no casora-time.js either")
 check('"' not in url and "<" not in url, "safe inside HA's import(\"…\")")
 check(preload.preload_url(5, {"smart-row.js": "x"}) is None, "nothing to preload: no script")
 

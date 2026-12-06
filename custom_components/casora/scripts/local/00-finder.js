@@ -73,8 +73,14 @@ window.casoraPriceKwh = function (v) {
 //                                   sensor: energy = the consumption entity when it is a Wh/kWh sensor, kwh its value,
 //                                   daily when it is today's value. The sources' own sensors never appear.
 //   casoraEnergyBatterySoc(hass, id) – charge level sensor (%) for a battery power sensor (default: the settings' first
-//                                   battery): on its device, else one whose id shares its stem (also without a
-//                                   charging/discharging word). null without one.
+//                                   battery): the settings' own (stat_soc of that battery, #308), else on its device,
+//                                   else one whose id shares its stem (also without a charging/discharging word).
+//                                   null without one.
+//   casoraEnergyUnits(hass, role, p) – #308: every 'solar' or 'battery' source of the settings whose power sensor
+//                                   exists, in their order: [{ power, name }], batteries also { soc, capacity }
+//                                   (capacity: HA's usable kWh or null). Same sensors as casoraEnergyPowers.
+//   casoraEnergySocMix(list)       – #308: one charge level (%) for several batteries [{ soc, capacity }] (soc a number
+//                                   or null), or null when none has one.
 (function () {
   if (window.casoraEnergyPrefs) return;
   var AGE = 5 * 60 * 1000;
@@ -261,10 +267,19 @@ window.casoraPriceKwh = function (v) {
   var SOC_WORD = /\bsoc\b|_soc(_|$)|state.?of.?charge|ladestand|ladezustand|f(ü|ue)llstand|akku|batter|speicher|storage/i;
   var DIRECTION = /_(charging|discharging|charge|discharge|aufladung|ladung|entladung|laden|entladen|in|out|input|output)$/i;
   var socCache = { R: null, map: {} };
-  window.casoraEnergyBatterySoc = function (hass, powerId) {
+  // #308: HA's newer battery settings name the charge level sensor themselves (stat_soc, "Batterieladezustand-Sensor").
+  var prefSoc = function (S, p, powerId) {
+    var src = sources(p).filter(function (s) { return s.type === 'battery' && ratesOf(s).indexOf(powerId) > -1; })[0];
+    var id = src && typeof src.stat_soc === 'string' ? src.stat_soc : null;
+    return id && S[id] ? id : null;
+  };
+  window.casoraEnergyBatterySoc = function (hass, powerId, prefs) {
     var S = (hass && hass.states) || {}, R = reg(hass);
-    if (!powerId) powerId = window.casoraEnergyPowers(hass).battery[0] || null;
+    var p = prefs !== undefined ? prefs : window.casoraEnergyPrefs(hass);
+    if (!powerId) powerId = window.casoraEnergyPowers(hass, p).battery[0] || null;
     if (!powerId) return null;
+    var own = prefSoc(S, p, powerId);
+    if (own) return own;
     if (socCache.R !== R) socCache = { R: R, map: {} };
     if (powerId in socCache.map && (!socCache.map[powerId] || S[socCache.map[powerId]])) return socCache.map[powerId];
     var pct = function (id) {
@@ -297,6 +312,44 @@ window.casoraPriceKwh = function (v) {
     cands.sort(function (a, b) { return score(a) - score(b) || (a < b ? -1 : 1); });
     socCache.map[powerId] = cands[0] || null;
     return socCache.map[powerId];
+  };
+
+  // #308: the sources one by one, for the popups that list them when there is more than one. Name: the one set in HA's
+  // energy settings, else the power sensor's device (two storages of the same model differ there), else the sensor's.
+  var unitName = function (hass, s, id) {
+    if (typeof s.name === 'string' && s.name.trim()) return s.name.trim();
+    var S = (hass && hass.states) || {}, e = reg(hass)[id], d = e && e.device_id && hass.devices && hass.devices[e.device_id];
+    var dn = d && String(d.name_by_user || d.name || '').trim();
+    return dn || friendly(S, id) || id;
+  };
+  window.casoraEnergyUnits = function (hass, role, prefs) {
+    var p = prefs !== undefined ? prefs : window.casoraEnergyPrefs(hass);
+    var S = (hass && hass.states) || {}, out = [];
+    if (role !== 'solar' && role !== 'battery') return out;
+    sources(p).forEach(function (s) {
+      if (s.type !== role) return;
+      var id = ratesOf(s).filter(function (x) { return exists(S, x); })[0];
+      if (!id || out.some(function (u) { return u.power === id; })) return;
+      var u = { power: id, name: unitName(hass, s, id) };
+      if (role === 'battery') {
+        u.soc = window.casoraEnergyBatterySoc(hass, id, p);
+        u.capacity = typeof s.capacity === 'number' && isFinite(s.capacity) && s.capacity > 0 ? s.capacity : null;
+      }
+      out.push(u);
+    });
+    return out;
+  };
+  // Weighted by usable capacity (HA's optional capacity, kWh) when every battery with a level has one: then the result
+  // is the stored energy over the whole storage, as HA itself weights its combined level. Otherwise the plain mean:
+  // weighting the known ones and guessing the rest would tilt the level towards them, and the common case – the same
+  // model twice, as in #308 – comes out the same either way. A battery without a level (unavailable) is left out.
+  window.casoraEnergySocMix = function (list) {
+    var have = (list || []).filter(function (u) { return u && typeof u.soc === 'number' && isFinite(u.soc); });
+    if (!have.length) return null;
+    var byCap = have.every(function (u) { return typeof u.capacity === 'number' && u.capacity > 0; });
+    var w = function (u) { return byCap ? u.capacity : 1; };
+    var tw = have.reduce(function (a, u) { return a + w(u); }, 0);
+    return have.reduce(function (a, u) { return a + u.soc * w(u); }, 0) / tw;
   };
 })();
 
@@ -4547,4 +4600,71 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
   window.casoraShcFind = { SOURCE: SOURCE, rooms: rooms,
     present: function (hass) { return rooms(hass).length > 0; },
     isRoom: function (hass, id) { return !!id && rooms(hass).indexOf(id) >= 0; } };
+})();
+
+// ── TV remote: Android TV Remote with the Firemote card (community card, issue #269) ─────────────────────────
+// HA's Android TV Remote integration (androidtv_remote) gives each Android/Google TV a remote entity: on/off,
+// activity_list (the apps the user set up in the integration's options), current_activity (that app's name, else the
+// running package) and the ACTIVITY feature (remote.turn_on with activity launches an app). Casora finds it ONLY by the
+// platform androidtv_remote in the entity registry. The third-party card Firemote (HACS, PRProd/HA-Firemote) drives
+// Android devices through the Android Debug Bridge integration (androidtv): its card's entity is that media player, the
+// Android TV Remote entity is only its faster helper (android_tv_remote_entity). Both integrations register the same
+// device (same MAC), so the ADB player is found on the remote's device.
+//   casoraTvRemoteFind.SOURCE            – the one table: platforms, domains
+//   casoraTvRemoteFind.remotes(hass)     – the Android TV Remote remote entities (sorted)
+//   casoraTvRemoteFind.present(hass)     – the integration is installed (a remote with platform androidtv_remote)
+//   casoraTvRemoteFind.isRemote(hass,id) – id is one of them
+//   casoraTvRemoteFind.adb(hass, id)     – the ADB media player on the same device, else null
+(function () {
+  if (window.casoraTvRemoteFind) return;
+  var SOURCE = { id: 'androidtv_remote', platforms: ['androidtv_remote'], domain: 'remote', adbPlatforms: ['androidtv'] };
+  var memo = { R: null, list: [] };
+  var remotes = function (hass) {
+    var R = (hass && hass.entities) || {};
+    if (memo.R === R) return memo.list;
+    var out = Object.keys(R).filter(function (eid) {
+      var e = R[eid];
+      return !!e && !e.disabled_by && eid.indexOf(SOURCE.domain + '.') === 0 && SOURCE.platforms.indexOf(e.platform) >= 0;
+    }).sort();
+    memo = { R: R, list: out };
+    return out;
+  };
+  var adb = function (hass, id) {
+    var R = (hass && hass.entities) || {}, S = (hass && hass.states) || {};
+    var dev = (R[id] || {}).device_id;
+    if (!dev) return null;
+    var ids = window.casoraDeviceEntities ? window.casoraDeviceEntities(R, dev) : Object.keys(R).filter(function (x) { return (R[x] || {}).device_id === dev; });
+    return ids.filter(function (x) {
+      var e = R[x] || {};
+      return x.indexOf('media_player.') === 0 && !e.disabled_by && SOURCE.adbPlatforms.indexOf(e.platform) >= 0 && !!S[x];
+    }).sort()[0] || null;
+  };
+  window.casoraTvRemoteFind = { SOURCE: SOURCE, remotes: remotes, adb: adb,
+    present: function (hass) { return remotes(hass).length > 0; },
+    isRemote: function (hass, id) { return !!id && remotes(hass).indexOf(id) >= 0; } };
+})();
+
+// Rules the tile and Studio's auto-setup share (one answer for the card, the tile type's onlyIf and casoraAssist.suggest).
+//   casoraPulseInstalled(hass)   – Pulse counts as installed (14-pulse.js, casora_pulse): its "problems" or "monitored"
+//                                  sensor exists, or a device has its status, problem or last_report entity.
+//   casoraTeamTracker(reg, st)   – a Team Tracker sensor (11-fussball.js, casora_football): the registry entry's
+//                                  integration, else the attributes of the state. reg may be null.
+(function () {
+  if (window.casoraPulseInstalled) return;
+  var memo = { R: null, on: false };
+  window.casoraPulseInstalled = function (hass) {
+    var R = (hass && hass.entities) || {};
+    if (memo.R !== R) {
+      memo = { R: R, on: Object.keys(R).some(function (id) {
+        var e = R[id];
+        return !!e && e.platform === 'pulse' && (e.translation_key === 'problems' || e.translation_key === 'monitored'
+          || (!!e.device_id && (e.translation_key === 'status' || e.translation_key === 'problem' || e.translation_key === 'last_report')));
+      }) };
+    }
+    return memo.on;
+  };
+  window.casoraTeamTracker = function (reg, st) {
+    var a = (st && st.attributes) || {};
+    return (!!reg && reg.platform === 'teamtracker') || (a.sport_path != null && 'team_abbr' in a && 'opponent_abbr' in a);
+  };
 })();

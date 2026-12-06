@@ -63,6 +63,8 @@ const MIGRIERT = [
   { popup: 'Klimaanlage Velair', vorlagen: ['casora_popup_velair'], file: '31-velair.js', from: "    if (part === 'stage') {", to: "    if (part === 'quick') {", stages: 3 },
   // S2: the room's target (− / + a manual change), Automatik and the levels as moons; unavailable keeps the dial greyed (#240).
   { popup: 'Smart Heating Control', vorlagen: ['casora_popup_smart_heating'], file: '51-smart-heating.js', from: "    if (part === 'stage') {", to: "    if (part === 'quick') {", stages: 2 },
+  // S8: Firemote hosted in the stage (custom card), else the own pad; S7 when the remote is gone (#269).
+  { popup: 'TV-Fernbedienung', vorlagen: ['casora_popup_tv_remote'], file: '53-tv-remote.js', from: "    if (part === 'stage') {", to: "    if (part === 'apps') {", stages: 3 },
   // Water temperature as S7 (fallback rule: S6 would need a chart plate in the stage that is not redrawn), S1 light
   // without a probe; the temperature as the Verlauf (120).
   { popup: 'Aquarium, Becken, Aquarium-Licht', vorlagen: ['casora_aquarium', 'casora_popup_aquarium_tank', 'casora_aquarium_light'], file: '02-devices.js',
@@ -132,6 +134,8 @@ const MIGRIERT = [
   { popup: 'Landkarte', vorlagen: ['casora_popup_map'], file: '44-landkarte.js', from: '  M.sec = function', to: '  M.popup = function', stages: 2 },
   { popup: 'CO-Melder', vorlagen: ['casora_popup_co'], file: '42-co.js', from: '  C.sec = function', to: "  // The popup's cards: v3", stages: 1 },
   // Built for v3 (card request 208): S6 with the range's cost or usage over stacked bars, Tag · Woche · Monat in the stage.
+  // Tanken for one Home fuel type: the empty stage (no Home fuel type, no price source) here; the Tanken view is drawn into the popup.
+  { popup: 'Tanken (Zuhause-Kraftstoff)', vorlagen: ['casora_popup_fuel_prices'], file: '12-tanken-zuhause.js', from: '  F.body = function', to: '  window._casoraFuelPrices = F;', stages: 1 },
   { popup: 'Smart Meter', vorlagen: ['casora_popup_smart_meter'], file: '50-smart-meter.js', from: '  SM.sec = function', to: '  // ── Popup ──', stages: 1 },
 ];
 

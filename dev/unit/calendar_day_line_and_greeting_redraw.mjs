@@ -1,6 +1,6 @@
 // The day-line screensaver's headline and the greeting line, fed by the shared calendar pick.
 //  1. The day line shows timed events only: a running all-day event (or a filtered one) does not lead, the next
-//     timed event does; the headline uses the settings of the line it heads (the Studio's draft).
+//     timed event does; a running timed event that only the Screensaver filter hides does not lead either; the headline uses the settings of the line it heads (the Studio's draft).
 //  2. The greeting is redrawn when the shared cache arrives, not only the calendar tile.
 // @deckt: custom_components/casora/scripts/local/46-screensaver.js#S.dayLine,custom_components/casora/scripts/local/06-kalender.js#kickTiles,K.repaint,custom_components/casora/scripts/local/00-finder.js#casoraHomeNext
 //   node dev/unit/calendar_day_line_and_greeting_redraw.mjs
@@ -19,9 +19,12 @@ class ClockDate extends Date {
 }
 
 // One calendar: a running all-day event in the state, plus a timed appointment at 15:00 in the list.
-function page(title, settings = {}) {
-  const states = { 'calendar.mock_a': { state: 'on', attributes: { message: title, start_time: '2054-11-13 00:00:00', end_time: '2054-11-14 00:00:00', all_day: true } } };
-  const events = [{ summary: title, start: { date: '2054-11-13' }, end: { date: '2054-11-14' } },
+function page(title, settings = {}, timed = false) {
+  const states = { 'calendar.mock_a': { state: 'on', attributes: timed
+    ? { message: title, start_time: '2054-11-13 09:00:00', end_time: '2054-11-13 12:00:00', all_day: false }
+    : { message: title, start_time: '2054-11-13 00:00:00', end_time: '2054-11-14 00:00:00', all_day: true } } };
+  const events = [timed ? { summary: title, start: { dateTime: '2054-11-13T09:00:00' }, end: { dateTime: '2054-11-13T12:00:00' } }
+    : { summary: title, start: { date: '2054-11-13' }, end: { date: '2054-11-14' } },
     { summary: 'Tandarts', start: { dateTime: '2054-11-13T15:00:00' }, end: { dateTime: '2054-11-13T16:00:00' } }];
   const hass = { states, locale: { language: 'de' }, callApi: () => Promise.resolve(events) };
   const ha = { hass, shadowRoot: { querySelectorAll: () => [] } };
@@ -62,6 +65,14 @@ const timedList = [{ title: 'Tandarts', start: new Date(2054, 10, 13, 15).getTim
   await settle();
   const m = p.win._casoraSaver.dayLine([], now, { hass: p.hass, cals: ['calendar.mock_a'], settings: { calendar_filter: 'tandarts' } });
   assert.equal(m.lead, null, 'the headline follows the draft filter');
+}
+// 1d. A running timed "Naam vrij" that only the Screensaver filter matches: the day line skips it too.
+{
+  const p = page('Naam vrij', { calendar_filter_screensaver: 'naam vrij' }, true);
+  p.win._casoraCalendar.next(p.states, { calendars: [{ entity: 'calendar.mock_a' }] });
+  await settle();
+  const m = p.win._casoraSaver.dayLine(timedList, now, { hass: p.hass, cals: ['calendar.mock_a'] });
+  assert.equal(m.lead && m.lead.title, 'Tandarts', 'a running event hidden by the Screensaver filter does not take the headline');
 }
 console.log('ok the day line leads with the next timed event (all-day and filtered ones do not lead)');
 

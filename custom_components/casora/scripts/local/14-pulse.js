@@ -60,8 +60,7 @@
     return idx;
   };
   P.installed = function (hass) {
-    var idx = P.index(hass);
-    return !!(idx.problems || idx.monitored || Object.keys(idx.dev).length);
+    return window.casoraPulseInstalled(hass);
   };
 
   // ── Texts ─────────────────────────────────────────────────────────────────

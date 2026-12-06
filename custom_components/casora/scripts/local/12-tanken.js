@@ -20,7 +20,9 @@
   // The source decides, never the digits.
   var decimalsFor = function (source) { return source === 'fuel_prices' ? 3 : 2; };
   // Bound once per view in info(): I.fmt(p) formats a price; no call site needs to know the source.
-  var priceFor = function (source) { return function (p) { return fmt(p, decimalsFor(source)); }; };
+  var priceFor = function (source) { return function (p) { return K.price(p, source); }; };
+  // The one Tanken price format, also for the Fuel prices tile (12-tanken-zuhause.js): price(1.742, 'fuel_prices') → „1,742“.
+  K.price = function (p, source) { return fmt(p, decimalsFor(source)); };
   var km = function (d) { return fmt(d, 1) + ' km'; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var GAS = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M19.77,7.23L19.78,7.22L16.06,3.5L15,4.56L17.11,6.67C16.17,7.03 15.5,7.93 15.5,9A2.5,2.5 0 0,0 18,11.5C18.36,11.5 18.69,11.42 19,11.29V18.5A1,1 0 0,1 18,19.5A1,1 0 0,1 17,18.5V14A2,2 0 0,0 15,12H14V5A2,2 0 0,0 12,3H6A2,2 0 0,0 4,5V21H14V13.5H15.5V18.5A2.5,2.5 0 0,0 18,21A2.5,2.5 0 0,0 20.5,18.5V9C20.5,8.31 20.22,7.68 19.77,7.23M12,10H6V5H12V10M18,10A1,1 0 0,1 17,9A1,1 0 0,1 18,8A1,1 0 0,1 19,9A1,1 0 0,1 18,10Z'/%3E%3C/svg%3E";
@@ -35,7 +37,8 @@
     for (var i = 0; i < ids.length; i++) { var x = R[m[ids[i]]]; if (x && x.device_id) return x.device_id; }
     return null;
   };
-  K.sensorId = function (p, states) {
+  // Car side only (the car popup's row, watch and page): the car's Tanken sensor id. The view gets the id.
+  K.carSensor = function (p, states) {
     var dev = K.device(p);
     if (!dev || !states) return null;
     var ids = Object.keys(states);
@@ -47,7 +50,7 @@
     }
     return null;
   };
-  K.watch = function (p, states) { var id = K.sensorId(p, states); return id ? [id] : []; };
+  K.watch = function (p, states) { var id = K.carSensor(p, states); return id ? [id] : []; };
   var info = function (st) {
     var a = (st && st.attributes) || {};
     var n = parseFloat(st && st.state);
@@ -118,8 +121,9 @@
     var r = C ? C.read(p, states) : {};
     return { tank: r.ev ? null : r.tank, range: r.range };
   };
-  var adviceFor = function (p, states, I) {
-    var c = carInfo(p, states);
+  // c = { tank, range } of the car; the view gets it from its caller (no car lookup in the view).
+  var adviceFor = function (I, c) {
+    c = c || {};
     return K.advice({ price: I.price, typical: I.typical, hour: new Date().getHours(), tank: c.tank, range: c.range,
       learn: I.learn, fuel: I.fuel, low: I.low });
   };
@@ -129,17 +133,17 @@
   K.item = function (p, states) {
     var HH = window._casoraHH;
     if (!(HH && HH.on())) return null;
-    var id = K.sensorId(p, states);
+    var id = K.carSensor(p, states);
     if (!id) return null;
     var I = info(states[id]);
     var sub;
     if (I.error && !I.stations.length) sub = 'Abruf gestört';
     else if (I.price == null && !I.stations.length) sub = 'Preise werden geladen';
-    else sub = [I.fuel, adviceFor(p, states, I).short].filter(Boolean).join(' · ');
+    else sub = [I.fuel, adviceFor(I, carInfo(p, states)).short].filter(Boolean).join(' · ');
     return { icon: 'mdi:gas-station', iconTone: 'accent', label: 'Tanken', sub: sub,
       value: I.price != null ? 'ab ' + I.fmt(I.price) + ' €' : '—', page: 'tanken|' + (p || '') };
   };
-  (window._casoraPages || (window._casoraPages = {})).tanken = function (arg) { K.open(arg || null); };
+  (window._casoraPages || (window._casoraPages = {})).tanken = function (arg) { K.openFor(arg || null); };
   K.row = function (p, states) {
     var UI = window._casoraUI, it = K.item(p, states);
     if (!UI || !it) return '';
@@ -148,20 +152,6 @@
   };
 
   // ── Ansicht ──────────────────────────────────────────────────────────────
-  var COLORS = ['#5E8C7A', '#5B7FA6', '#B07D4F', '#9A6B8F', '#7D8A4E', '#A35E5E', '#4F8A9A', '#8A7A4E'];
-  // Kürzel aus dem Namen (erstes und letztes Wort: „Autohof Nord“ → AN), sonst aus der Marke.
-  K.abbr = function (s) {
-    var words = function (t) { return String(t || '').replace(/[^A-Za-zÄÖÜäöüß0-9 -]/g, ' ').split(/[\s-]+/).filter(Boolean); };
-    var w = words(s.n);
-    if (w.length < 2) w = words(s.b).length ? words(s.b) : w;
-    if (!w.length) return '?';
-    return (w.length > 1 ? w[0].charAt(0) + w[w.length - 1].charAt(0) : w[0].slice(0, 2)).toUpperCase();
-  };
-  var color = function (s) {
-    var k = String(s.b || s.n || ''), h = 0;
-    for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
-    return COLORS[h % COLORS.length];
-  };
   /* Logos der gängigen Marken (1.2): nur die Adressen stehen hier, das Bild lädt der Browser. Quelle je Marke
      das Seiten-Symbol der Marke über Googles Symbol-Dienst (128 px), sonst Wikimedia (330 px) oder das Logo der
      Marken-Seite; jede Adresse am 08.10.2026 geprüft (Bild ≥ 64 px, kein Platzhalter). Tankerkönig schreibt
@@ -198,20 +188,20 @@
       .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   };
   K.brand = function (s) {
-    var b = norm(s && s.b), w = ' ' + b + ' ', c = b.replace(/ /g, '');
+    var b = norm(s && s.b), byName = !b;
+    if (byName) b = norm(s && s.n);  // source sends no brand: whole words of the name only
+    var w = ' ' + b + ' ', c = b.replace(/ /g, '');
     if (!b) return null;
     for (var i = 0; i < BRANDS.length; i++) for (var j = 0; j < BRANDS[i][0].length; j++) {
       var a = BRANDS[i][0][j];
-      if (w.indexOf(' ' + a + ' ') >= 0 || (a.length >= 4 && a.indexOf(' ') < 0 && c.indexOf(a) === 0)) return BRANDS[i];
+      if (w.indexOf(' ' + a + ' ') >= 0 || (!byName && a.length >= 4 && a.indexOf(' ') < 0 && c.indexOf(a) === 0)) return BRANDS[i];
     }
     return null;
   };
   K.logo = function (s) { var m = K.brand(s); return m ? m[1] : null; };
-  // Freie Tankstelle („freie Tankstelle“, „Frei“, „Freie TS“) ohne Markenlogo: Zapfsäule statt Kürzel.
-  K.free = function (s) { return !K.brand(s) && /^frei(e)?( |$)/.test(norm(s && s.b)); };
   /* Einheitlicher Logo-Kreis (Kacheln und Liste gleich): ruhiger heller Grund, Logo mit Innenabstand eingepasst;
      im Dunkelmodus der ganze Kreis gedämpft (weiße Logo-Flächen verschmelzen mit dem Grund, nichts grell).
-     Lädt das Bild nicht oder kommt ein Platzhalter (Googles Globus, ≤ 16 px), wird der Kreis zum Kürzel.
+     Lädt das Bild nicht oder kommt ein Platzhalter (Googles Globus, ≤ 16 px), wird der Kreis zur Zapfsäule.
      Das Ergebnis je Adresse bleibt gemerkt – Neuzeichnen (Umschalter, neue Preise) zeigt sofort das Richtige. */
   var SEEN = {};
   K.seen = SEEN;
@@ -235,6 +225,12 @@
     return 'left:' + ins + '%;top:' + ins + '%;width:' + (100 - 2 * ins) + '%;height:' + (100 - 2 * ins) + '%;'
       + 'object-fit:' + (o.crop ? 'cover;object-position:left center;' : 'contain;') + (o.zoom ? 'transform:scale(' + o.zoom + ');' : '');
   };
+  // No logo (no brand, or the image fails to load): the neutral pump icon, never initials.
+  var FILL = 'var(--casora-soft-control-fill, rgba(140,115,90,0.10))';
+  var pumpHtml = function (show) {
+    return '<span style="position:absolute;inset:0;margin:auto;width:52%;height:52%;display:' + (show ? 'block' : 'none') + ';background:var(--casora-soft-sub, currentColor);'
+      + '-webkit-mask:url(&quot;' + GAS + '&quot;) center/contain no-repeat;mask:url(&quot;' + GAS + '&quot;) center/contain no-repeat"></span>';
+  };
   K.lg = function (img, failed) {
     var u = img.getAttribute('data-u'), box = img.parentNode;
     var ok = !failed && img.naturalWidth > 16 && img.naturalHeight > 16;
@@ -246,43 +242,29 @@
     }
     if (!box) return;
     img.remove();
-    box.style.background = box.getAttribute('data-c');
+    box.style.background = FILL;
     box.style.filter = 'none';
     box.style.boxShadow = 'none';
-    box.setAttribute('data-logo', 'kuerzel');
+    box.setAttribute('data-logo', 'pumpe');
     var t = box.querySelector('span');
-    if (t) t.style.display = 'grid';
+    if (t) t.style.display = 'block';
   };
   K.mark = function (s, size, dark) {
-    var px = size + 'px', m = K.brand(s), lg = m && m[1], st = lg ? SEEN[lg] : 0;
+    // size: a number of px, or a CSS length (the list passes the row slot's token).
+    var px = typeof size === 'number' ? size + 'px' : size, m = K.brand(s), lg = m && m[1], st = lg ? SEEN[lg] : 0;
     // Form wie die übrigen Symbole im Popup (abgerundetes Quadrat, --casora-soft-icon-radius), sonst Kreis –
     // vorher stand ein Kreis auf der eckigen Symbol-Fläche und deren Ecken schauten hervor (14.10.2026).
     var wrap = 'class="ct-logo" style="width:' + px + ';height:' + px + ';border-radius:var(--casora-soft-icon-radius, 50%);flex:none;position:relative;overflow:hidden;';
-    var abbr = function (show) {
-      return '<span style="position:absolute;inset:0;display:' + (show ? 'grid' : 'none') + ';place-items:center;color:#fff;'
-        + 'font-size:' + Math.round(size * .34) + 'px;font-weight:800;letter-spacing:.02em">' + esc(K.abbr(s)) + '</span>';
-    };
     if (lg && st !== 0) {
       // Weißer Grund nur hinter dem Logo, ohne Rand – wie die Update-Logos (1.5.2).
       return '<div ' + wrap + 'background:#fff;'
-        + (dark ? 'filter:brightness(.84) saturate(.9);' : '') + '" data-logo="bild" data-b="' + esc(s.b) + '" data-c="' + color(s) + '">'
+        + (dark ? 'filter:brightness(.84) saturate(.9);' : '') + '" data-logo="bild" data-b="' + esc(m[0][0]) + '">'
         + '<img src="' + esc(lg) + '" data-u="' + esc(lg) + '" alt="" decoding="async" referrerpolicy="no-referrer" '
         + 'onload="window._casoraTank.lg(this)" onerror="window._casoraTank.lg(this,1)" '
-        + 'style="position:absolute;' + fit(st || 1, m[2]) + 'display:block;opacity:' + (st ? 1 : 0) + ';transition:opacity .18s">' + abbr(false) + '</div>';
+        + 'style="position:absolute;' + fit(st || 1, m[2]) + 'display:block;opacity:' + (st ? 1 : 0) + ';transition:opacity .18s">' + pumpHtml(false) + '</div>';
     }
-    if (K.free(s)) {
-      return '<div ' + wrap + 'background:var(--casora-soft-control-fill, rgba(140,115,90,0.10));display:grid;place-items:center" data-logo="frei">'
-        + '<span style="width:52%;height:52%;background:var(--casora-soft-sub, currentColor);-webkit-mask:url(&quot;' + GAS + '&quot;) center/contain no-repeat;'
-        + 'mask:url(&quot;' + GAS + '&quot;) center/contain no-repeat"></span></div>';
-    }
-    return '<div ' + wrap + 'background:' + color(s) + '" data-logo="kuerzel">' + abbr(true) + '</div>';
+    return '<div ' + wrap + 'background:' + FILL + '" data-logo="pumpe">' + pumpHtml(true) + '</div>';
   };
-  var short = function (n) {
-    // „Freie Tankstelle Mühlweg“ → „Mühlweg“: Gattungswörter weg, letztes Wort bleibt.
-    var w = String(n || '').split(/\s+/).filter(function (x) { return !/^(freie|tankstelle|tankpunkt|tankhof|autohof|stadttankstelle)$/i.test(x); });
-    return w.length ? w.slice(-2).join(' ') : String(n || '');
-  };
-
   var tok = function () {
     var UI = window._casoraUI || {}, T = UI.tokens || {};
     var dark = false;
@@ -358,14 +340,12 @@
       return '<div style="min-width:0;background:' + (i ? k.ROW : k.TINT(k.GOOD)) + ';border-radius:' + k.RAD + ';padding:14px 8px 12px;text-align:center">'
         + '<div style="display:flex;justify-content:center;margin-bottom:8px">' + K.mark(x, 38, k.dark) + '</div>'
         + '<div style="font-size:17px;font-weight:800;color:' + k.T.ink + ';font-variant-numeric:tabular-nums">' + esc(I.fmt(x.p)) + '</div>'
-        + '<div style="font-size:12.5px;font-weight:600;color:' + k.T.ink + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">' + esc(short(x.n)) + '</div>'
+        + '<div style="font-size:12.5px;font-weight:600;color:' + k.T.ink + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">' + esc(x.n || x.b || '?') + '</div>'
         + '<div style="font-size:12px;font-weight:500;color:' + k.SUB + '">' + (x.d != null ? esc(km(x.d)) : '&nbsp;') + '</div></div>';
     }).join('') + '</div>';
   };
-  // Fläche der Karte (Punktkarte und HA-Karte gleich, 1.2.1): unten Platz für den OSM-Hinweis (ATT), Mitte um
-  // dessen halbe Höhe nach oben, Umkreis = halbe kleinere Restseite abzüglich Rand.
-  var ATT = 20;
-  var frame = function (W, H) { return { cx: W / 2, cy: (H - ATT) / 2, r: Math.max(20, Math.min(W, H - ATT) / 2 - 8) }; };
+  // Area of the map (dot map and HA map alike): the centre of the box, radius = half the smaller side minus the margin.
+  var frame = function (W, H) { return { cx: W / 2, cy: H / 2, r: Math.max(20, Math.min(W, H) / 2 - 8) }; };
   /* Umkreis, Stationen und Preise (SVG, 1.2.1 Entwurf A). at(p) → [x, y] in Pixeln; onMap: über der HA-Karte
      (Pillen mit leichtem Schatten); avoid: Rechteck des OSM-Hinweises { x, y, w, h } oder null.
      Jede Station ist ein Punkt am echten Ort (günstigster Preis grün, geschlossen gestrichelt, mehrere am selben
@@ -454,17 +434,18 @@
     return I.radius || Math.max.apply(null, pts.map(function (x) { return Math.max(Math.abs(x.x), Math.abs(x.y)); }).concat([1]));
   };
   // Punktkarte ohne Kartendienst (Rückfall, liegt immer unter der HA-Karte): Umkreis, eigener Standort, Preise als Pillen.
-  var map = function (I, k, h, w) {
+  // The Stage (handbook §4): square, as wide as its column.
+  var map = function (I, k, w) {
     var pts = I.stations.filter(function (x) { return x.x != null && x.y != null; });
     if (!pts.length) return '';
     // Bildfläche im Seitenverhältnis der Spalte (sonst schneidet „slice“ oben/unten Pillen ab).
-    var H = h, W = Math.max(H, Math.round(w || 300)), F = frame(W, H), cx = F.cx, cy = F.cy;
+    var W = Math.round(w || 300), H = W, F = frame(W, H), cx = F.cx, cy = F.cy;
     var reach = reachOf(I, pts);
     var sc = F.r / reach;
     var ground = k.dark ? 'rgba(255,255,255,0.045)' : 'rgba(140,115,90,0.10)';
     var line = k.dark ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.75)';
-    return '<div class="ct-mapbox" style="position:relative;height:' + h + 'px;border-radius:' + k.RAD + ';overflow:hidden">'
-      + '<svg class="ct-map" viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + h + '" preserveAspectRatio="xMidYMid slice" style="display:block;border-radius:' + k.RAD + ';overflow:hidden">'
+    return '<div class="ct-mapbox" style="position:relative;aspect-ratio:1/1;border-radius:' + k.RAD + ';overflow:hidden">'
+      + '<svg class="ct-map" viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style="display:block;border-radius:' + k.RAD + ';overflow:hidden">'
       + '<rect width="' + W + '" height="' + H + '" fill="' + ground + '"/>'
       + '<line x1="0" y1="' + cy + '" x2="' + W + '" y2="' + cy + '" stroke="' + line + '" stroke-width="3"/>'
       + '<line x1="' + cx + '" y1="0" x2="' + cx + '" y2="' + H + '" stroke="' + line + '" stroke-width="3"/>'
@@ -620,7 +601,7 @@
   var syncMap = function () {
     if (!V) return;
     var hm = V.hm, ph = V.box.querySelector('.ct-mapbox');
-    var id = K.sensorId(V.p, hassStates()), I = id ? info(hassStates()[id]) : null;
+    var id = V.sid, I = id ? info(hassStates()[id]) : null;
     if (!ph || !I || !I.center || !mapOk()) { if (hm) hm.layer.style.display = 'none'; return; }
     var k = tok();
     if (!hm) { V.hmDark = k.dark; hmCreate(V); hm = V.hm; }
@@ -657,9 +638,6 @@
       lm.invalidateSize({ animate: false });
       var z = zoomFor(I.center[0], reach, W, H);
       lm.setView(I.center, z, { animate: false });
-      // Mitte um die halbe Höhe des OSM-Hinweises nach oben (wie frame()).
-      var sh = lm.containerPointToLatLng([W / 2, H / 2 + ATT / 2]);
-      if (sh) lm.setView([sh.lat, sh.lng], z, { animate: false });
     }
     // OSM-Hinweis messen (Pillen weichen ihm aus); noch nicht gezeichnet → rechts unten angenommen.
     var at = m && m.shadowRoot && m.shadowRoot.querySelector('.maplibregl-ctrl-attrib, .leaflet-control-attribution');
@@ -689,15 +667,18 @@
     var s = I.stations.slice();
     if (sort === 'naechste') s.sort(function (a, b) { return (a.d == null ? 999 : a.d) - (b.d == null ? 999 : b.d); });
     else if (sort === 'offen') s = s.filter(function (x) { return x.o; });
-    var more = Math.max(0, s.length - 12);
-    var rows = s.slice(0, 12), dark = tok().dark;
-    // Die Zeile bekommt einen Platzhalter als Bild; danach tritt der einheitliche Logo-Kreis an seine Stelle.
-    var out = UI.group(rows.map(function (x, i) {
-      return { image: LEAD + i, imageFit: 'cover', label: x.n || x.b || '?',
-        sub: [x.d != null ? km(x.d) : null, x.o ? 'offen' : 'zu'].filter(Boolean).join(' · '), subTone: x.o ? null : 'warn',
-        value: I.fmt(x.p) + ' €' };
-    }), null).replace(/<img src="casora-tank-logo:(\d+)"[^>]*>/g, function (m, i) { return K.mark(rows[+i], 38, dark); });
-    if (more) out += '<div style="font-size:12.5px;font-weight:500;text-align:center;margin-top:10px;color:var(--casora-soft-sub, inherit)">und ' + more + ' weitere</div>';
+    var dark = tok().dark;
+    // Each row gets a placeholder image; the uniform logo circle then takes its place.
+    var rowsOf = function (rows) {
+      return UI.group(rows.map(function (x, i) {
+        return { image: LEAD + i, imageFit: 'cover', label: x.n || x.b || '?',
+          sub: [x.d != null ? km(x.d) : null, x.o ? 'offen' : 'zu'].filter(Boolean).join(' · '), subTone: x.o ? null : 'warn',
+          value: I.fmt(x.p) + ' €' };
+      }), null).replace(/<img src="casora-tank-logo:(\d+)"[^>]*>/g, function (m, i) { return K.mark(rows[+i], 'var(--casora-soft-icon-size, 38px)', dark); });
+    };
+    // §6: above 12 rows show the first 12 and "Alle (n)"; the rest unfolds in place (like the battery list).
+    var out = rowsOf(s.slice(0, 12));
+    if (s.length > 12) out += '<div style="height:8px"></div>' + UI.more('tank-all', rowsOf(s.slice(12)), { keep: true, label: 'Alle ' + s.length + ' anzeigen', less: 'Weniger anzeigen' });
     if (!s.length) out = UI.group([{ icon: 'mdi:gas-station-off-outline', iconTone: 'rgba(255,255,255,0.18)', label: 'Gerade keine offen' }], null);
     return out;
   };
@@ -710,12 +691,12 @@
     return new Date(t).toLocaleTimeString(loc(), o);
   };
 
-  K.html = function (p, states, sort, wide, bw) {
+  // The view for one Tanken sensor id. car = { tank, range } or {}; it never looks up a car.
+  K.viewHtml = function (sid, states, sort, wide, bw, car) {
     PSORT = sort || 'guenstig';
     var UI = window._casoraUI;
-    var id = K.sensorId(p, states);
-    if (!UI || !id) return '';
-    var I = info(states[id]), k = tok(), A = adviceFor(p, states, I);
+    if (!UI || !sid || !states || !states[sid]) return '';
+    var I = info(states[sid]), k = tok(), A = adviceFor(I, car);
     var sp = function (px) { return '<div style="height:' + px + 'px"></div>'; };
     var n = I.stations.length;
     var head = UI.line(I.price != null ? 'ab ' + I.fmt(I.price) + ' €' : 'Noch keine Preise',
@@ -736,13 +717,35 @@
         + (why ? '<div style="font-size:13px;font-weight:500;color:' + k.SUB + ';line-height:1.45;margin-top:6px">' + esc(why) + '</div>' : '')
         + '</div>' + sp(18) + foot + '</div>';
     }
-    var L = (A.kind === 'ohne' ? '' : UI.label('Empfehlung') + verdict(A, I, k) + (day(I, A, k) ? sp(10) + day(I, A, k) : '') + sp(18)) + UI.label('Am günstigsten') + top3(I, k);
-    var m = map(I, k, wide ? 220 : 200, bw ? (wide ? (bw - 26) / 2 : bw) : 0);
+    // Layout after handbook §2/§4/§7.1: left the Stage (map, no heading) and the tip (it carries the day curve, so it is the
+    // Verlauf); right the lists: cheapest, nearby. colBalance decides how many right items move left (Rule A).
+    var CB = UI.colBalance, SEC_GAP = 18, COL_GAP = 26; // = --casora-popup-sec-gap / --casora-popup-col-gap (core has no JS constant)
+    var m = map(I, k, wide ? (bw ? (bw - COL_GAP) / 2 : 0) : bw);
+    var curve = day(I, A, k);
+    var tip = A.kind === 'ohne' ? '' : UI.label('Empfehlung') + verdict(A, I, k) + (curve ? sp(10) + curve : '');
     var seg = '<div class="ct-seg">' + UI.segments(SORTS.map(function (s) { return { label: s[1], active: s[0] === sort }; }), null) + '</div>';
-    var R = UI.label('In der Nähe') + (m ? m + sp(12) : '') + seg + sp(12) + '<div class="ct-list">' + list(I, sort) + '</div>';
-    return '<div style="font-family:' + k.T.font + '">' + head + (wide
-      ? '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--casora-popup-col-gap, 26px);align-items:start"><div>' + L + '</div><div>' + R + '</div></div>'
-      : L + sp(18) + R) + sp(18) + foot + '</div>';
+    var items = [UI.label('Am günstigsten') + top3(I, k), UI.label('In der Nähe') + seg + sp(12) + '<div class="ct-list">' + list(I, sort) + '</div>'];
+    var twoCols = wide && (m || tip), moved = 0, markHtml = '';
+    if (twoCols && CB) {
+      var balId = CB.id('tanken', {}, (m ? 'map' : '') + '|' + (A.kind === 'lernen' ? 'learn' : tip ? 'adv' : '') + '|' + items.length, sid);
+      moved = CB.split(balId, items.length).k;
+      markHtml = '<style>' + CB.reg(balId, { k: moved, reuse: true,
+        // The parts as drawn now: the left fixed ones, then the right items (heights in px).
+        measure: function (root) {
+          var ht = function (e) { return Math.round(e.getBoundingClientRect().height); };
+          var fx = [].map.call(root.querySelectorAll('[data-ct-h]'), ht), it = [].map.call(root.querySelectorAll('[data-ct-i]'), ht);
+          return fx.length ? { head: fx.reduce(function (t, h) { return t + h; }, 0) + (fx.length - 1) * SEC_GAP, items: it, gap: SEC_GAP, tail: 0 } : null;
+        },
+        // colBalance has stored the measured heights: draw again, K.html reads the new plan.
+        apply: function () { render(true); } }) + '</style>';
+    }
+    var part = function (mark) { return function (partHtml) { return '<div ' + mark + '="">' + partHtml + '</div>'; }; };
+    var fixed = [m, tip].filter(Boolean).map(part('data-ct-h')), rest = items.map(part('data-ct-i'));
+    var column = function (parts) { return parts.join(sp(SEC_GAP)); };
+    var bodyHtml = !twoCols ? column(fixed.concat(rest))
+      : '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--casora-popup-col-gap, ' + COL_GAP + 'px);align-items:start">'
+        + '<div class="ct-l">' + column(fixed.concat(rest.slice(0, moved))) + '</div><div class="ct-r">' + column(rest.slice(moved)) + '</div></div>';
+    return '<div style="font-family:' + k.T.font + '">' + head + bodyHtml + sp(18) + foot + markHtml + '</div>';
   };
 
   // ── Ansicht im offenen Popup ein- und ausblenden ─────────────────────────
@@ -767,6 +770,18 @@
     var pop = V.pop;
     requestAnimationFrame(function () { if (V && V.pop === pop && typeof pop._fitHeadGap === 'function') pop._fitHeadGap(); });
   };
+  // Schnellwahl (popup v3 §5) above the view for a Home fuel type popup with two or three types: V.picks = [{ sid, text }];
+  // each tile shows the type's price, a tap switches the view (K.pick). The car's popup has none.
+  var picksHtml = function () {
+    var UI = window._casoraUI;
+    if (!V.picks || !UI || !UI.quick) return '';
+    var states = hassStates();
+    var quickHtml = UI.quick(V.picks.map(function (x) {
+      var I = states[x.sid] ? info(states[x.sid]) : null;
+      return { text: x.text, sub: I && I.price != null ? I.fmt(I.price) + ' €' : '–', active: x.sid === V.sid, attrs: { 'data-casora-pick': x.sid } };
+    }));
+    return quickHtml ? quickHtml + '<div style="height:16px"></div>' : '';
+  };
   var render = function (keepScroll) {
     if (!V) return;
     var sr = V.pop.shadowRoot, content = sr.querySelector('.content');
@@ -774,17 +789,20 @@
     var bw = V.box.getBoundingClientRect().width;
     var wide = bw > 700 || (bw === 0 && window.innerWidth > 760);
     var pad = parseFloat(V.box.style.paddingLeft) || 0;
-    V.inner.innerHTML = K.html(V.p, hassStates(), V.sort, wide, bw ? bw - 2 * pad : 0);
+    V.inner.innerHTML = picksHtml() + K.viewHtml(V.sid, hassStates(), V.sort, wide, bw ? bw - 2 * pad : 0, V.car ? V.car() : {});
     V.wide = wide;
     softHead();
-    var sid = K.sensorId(V.p, hassStates());
+    var sid = V.sid;
     if (sid) mountDay(info(hassStates()[sid]));
     syncMap();
     if (content) content.scrollTop = keepScroll ? top : 0;
     if (window._casoraSepScan) window._casoraSepScan(sr);
   };
-  K.open = function (p) {
-    var pop = popEl();
+  // Opens the view for a Tanken sensor id into pop (default: the open popup). car: optional getter → { tank, range }.
+  // title: optional, the header text to keep (the Fuel prices popup has its own name); without it the car's „Tanken“.
+  // picks: optional [{ sid, text }], the Schnellwahl above the view (2+ Home fuel types, the first one is sid).
+  K.open = function (sid, pop, car, title, picks) {
+    pop = pop || popEl();
     if (!pop || V) return false;
     var sr = pop.shadowRoot, cont = sr.querySelector('.content .container');
     var close = sr.querySelector('.header-close'), surf = sr.querySelector('.surface');
@@ -804,7 +822,7 @@
       var lefts = (window.__pierce ? window.__pierce('.hui-srow, .hui-stage', cont) : []).map(function (e) { var q = e.getBoundingClientRect(); return q.width > 0 ? q.left : Infinity; });
       pad = Math.max(0, Math.round(Math.min.apply(null, lefts.concat([srow.getBoundingClientRect().left])) - cr.left));
     }
-    V = { pop: pop, p: p, sort: 'guenstig', hidden: [], title: sr.querySelector('.header-title').textContent };
+    V = { pop: pop, sid: sid || null, car: typeof car === 'function' ? car : null, sort: 'guenstig', picks: picks && picks.length > 1 ? picks : null, hidden: [], title: sr.querySelector('.header-title').textContent };
     [].slice.call(cont.children).forEach(function (c) { V.hidden.push([c, c.style.display]); c.style.display = 'none'; });
     var ex = sr.querySelector('.extra');
     if (ex && !ex.hidden) { V.extra = ex; ex.hidden = true; }
@@ -817,7 +835,10 @@
     cont.appendChild(box);
     V.box = box;
     V.inner = inner;
-    sr.querySelector('.header-title').textContent = 'Tanken';
+    // The head is this view's until it leaves: the car popup's repaints keep off it (#312).
+    if (typeof pop._claimHead === 'function') pop._claimHead('tanken', { status: true });
+    if (title == null) sr.querySelector('.header-title').textContent = 'Tanken';
+    else if (title !== '') sr.querySelector('.header-title').textContent = title;
     var ring = sr.querySelector('.header-ring');
     if (ring && !ring.hidden) { V.ring = ring.innerHTML; ring.innerHTML = '<span class="g" style="--g:url(&quot;' + GAS + '&quot;)"></span>'; }
     V.soft = pop.hasAttribute('soft');
@@ -845,7 +866,7 @@
     V.last = null;
     V.poll = setInterval(function () {
       if (!V) return;
-      var id = K.sensorId(V.p, hassStates()), st = id && hassStates()[id];
+      var st = V.sid && hassStates()[V.sid];
       var lu = st ? st.last_updated : null;
       if (V.last !== null && lu !== V.last) render(true);
       V.last = lu;
@@ -879,10 +900,24 @@
       if (v.cont) v.cont.style.marginTop = v.head.mt;
       if (v.head.gap) v.pop.style.setProperty('--casora-head-gap', v.head.gap);
     }
+    // The car popup paints its own head again, as it is now.
+    if (typeof v.pop._releaseHead === 'function') v.pop._releaseHead('tanken');
     var content = sr.querySelector('.content');
     if (content && !closing) content.scrollTop = 0;
   };
   K.active = function () { return !!V; };
+  // Switches the open view to another Schnellwahl type at once (a tap on its tile).
+  K.pick = function (sid) {
+    if (!V || !V.picks || !V.picks.some(function (x) { return x.sid === sid; })) return;
+    V.sid = sid; V.last = null;
+    render(false);
+  };
+  // Car side: the car popup's entry points take the car prefix, look up the Tanken sensor here and hand the id over.
+  var carInfoGetter = function (p) { return function () { return carInfo(p, hassStates()); }; };
+  K.html = function (p, states, sort, wide, bw) {
+    return K.viewHtml(K.carSensor(p, states), states, sort, wide, bw, carInfo(p, states));
+  };
+  K.openFor = function (p) { return K.open(K.carSensor(p, hassStates()), null, carInfoGetter(p)); };
 
   // ── Antippen (wie die Popup-Knöpfe: click + touchend ohne Wischen) ────────
   var last = 0, tp = null;
@@ -896,7 +931,15 @@
         last = Date.now();
         ev.preventDefault(); ev.stopPropagation();
         if (window.casoraHaptic) window.casoraHaptic('light');
-        K.open(el.dataset.casoraTank || null);
+        K.openFor(el.dataset.casoraTank || null);
+        return;
+      }
+      if (el.dataset && el.dataset.casoraPick !== undefined && V) {
+        if (Date.now() - last < 400) return;
+        last = Date.now();
+        if (window.casoraHaptic) window.casoraHaptic('selection');
+        K.pick(el.dataset.casoraPick);
+        ev.preventDefault(); ev.stopPropagation();
         return;
       }
       if (el.classList.contains('hui-sg') && V) {

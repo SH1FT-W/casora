@@ -165,9 +165,9 @@
     try { W = JSON.parse(box.getAttribute('data-casora-wasteout-w') || 'null'); } catch (e) { W = null; }
     if (W && W.label) box.innerHTML = innerRowHtml({ next: { label: W.label, color: W.color }, days: W.days }, key, on);
   };
-  var onTap = function (ev) {
-    if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return;
-    var path = (ev.composedPath && ev.composedPath()) || [];
+  // #306: the popup cancels the touchend, so on a touch device no click follows a finger; casoraTap counts the
+  // finger on touchend (a swipe does not count, the click echo is swallowed), a mouse click and Enter/Space too.
+  var hitOf = function (path) {
     var key = null, box = null;
     for (var i = 0; i < path.length; i++) {
       var n = path[i];
@@ -179,11 +179,8 @@
       }
       if (n.hasAttribute('data-casora-wasteout-box')) { box = n; break; }
     }
-    if (!key || !box) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    flip(box, key);
+    return key && box ? { box: box, key: key } : null;
   };
-  window.addEventListener('click', onTap, true);
-  window.addEventListener('keydown', onTap, true);
+  // casora-core loads first (casora-local waits for it); unit tests may load this module alone.
+  if (typeof window.casoraTap === 'function') window.casoraTap(window, hitOf, function (hit) { flip(hit.box, hit.key); });
 })();

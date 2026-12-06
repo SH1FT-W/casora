@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as CHK from '../../tools/html-escape-check.mjs';
+import { loadDashboardScripts } from './lib/dashboard_scripts.mjs';
 import { phrases } from './lib/i18n_phrases.mjs';
 
 const { lex, safeOperand, run, isHtmlText } = CHK;
@@ -165,10 +166,7 @@ const leaked = (s) => /<xss-|" xss-e=|' xss-f=/.test(s);
   G.fetch = () => Promise.reject(new Error('offline'));
   const info = console.info, warn = console.warn, log = console.log, error = console.error;
   console.info = console.warn = console.log = console.error = noop;
-  const files = ['custom_components/casora/scripts/casora-core.js', 'custom_components/casora/scripts/casora-chart.js'];
-  for (const f of fs.readdirSync(new URL('custom_components/casora/scripts/local/', ROOT)).sort()) files.push('custom_components/casora/scripts/local/' + f);
-  const failed = [];
-  for (const f of files) { try { new Function(read(f))(); } catch (e) { failed.push(f + ': ' + e.message); } }
+  const failed = await loadDashboardScripts(read, ROOT);
   console.info = info; console.warn = warn; console.log = log; console.error = error;
   assert.deepEqual(failed, [], 'dashboard scripts load');
   assert.equal(typeof window.casoraEsc, 'function');

@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { loadCalendars, finderSrc } from './lib/calendars_block.mjs';
 import { phraseTable } from './lib/i18n_phrases.mjs';
 import { loadDayWordIn } from './lib/day_word.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../../custom_components/casora/scripts/local/${p}`, import.meta.url), 'utf8');
 const pad = (n) => String(n).padStart(2, '0');
@@ -24,6 +25,7 @@ const states = {};
 const hass = { states, locale: { language: 'de', time_format: '24' }, themes: { darkMode: false }, callApi: () => new Promise(() => {}) };
 const ha = { hass, shadowRoot: { querySelectorAll: () => [] } };
 const win = { casoraSettings: () => ({}), addEventListener() {}, casoraKickAll() {}, matchMedia: () => ({ matches: false }) };
+loadSaverClock(win);
 loadCalendars(win);
 const ctx = vm.createContext({ window: win, document: { querySelector: () => ha }, Date: ClockDate, Intl, setTimeout: () => 0,
   setInterval: () => 0, clearInterval() {}, console, location: { search: '', pathname: '/' } });

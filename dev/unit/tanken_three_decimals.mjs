@@ -2,7 +2,7 @@
 //   node dev/unit/tanken_three_decimals.mjs
 // The source decides (attribute `source`), never the digits. Car popup row, view head line, Tief/jetzt/Hoch scale, cheapest three, map pills, station list.
 // Not covered: the day chart's `decimals` (mountDay builds the cfg for casora-chart after render, no public path).
-// @deckt: custom_components/casora/scripts/local/12-tanken.js#K.item,K.html,decimalsFor,price,sup,verdict,top3,pins,list
+// @deckt: custom_components/casora/scripts/local/12-tanken.js#K.item,K.html,K.price,decimalsFor,price,sup,verdict,top3,pins,list
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 

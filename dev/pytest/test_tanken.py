@@ -305,7 +305,7 @@ async def test_kraftstoff_je_auto(hass: HomeAssistant, aioclient_mock) -> None:
     await tk.async_set({"key": KEY})
     added: list = []
     tk.attach(added.extend)
-    assert sorted(s.car["fuel"] for s in added) == ["diesel", "e10"]
+    assert sorted(s.target["fuel"] for s in added) == ["diesel", "e10"]
     await tk.async_tick()
     by = {c["device_id"]: tk.data_for(c) for c in tk.wanted()}
     assert by[diesel]["price"] == 1.659 and by[benzin]["price"] == 1.709   # geschlossene zählt nicht
@@ -335,3 +335,17 @@ async def test_umkreis_begrenzt_und_schluessel_geprueft(hass: HomeAssistant) -> 
     assert tk.cfg["radius"] == 25
     await tk.async_set({"key": ""})
     assert tk.source is None
+
+
+async def test_zuhause_kraftstoff_ws_round_trip(hass: HomeAssistant, http, panel) -> None:  # noqa: F811
+    """Home fuel types: the WebSocket set stores the list in fixed order, get returns it, an unknown type is refused."""
+    from custom_components.casora import tanken  # noqa: PLC0415
+
+    await _setup(hass)
+    assert (await _ws(hass, tanken.ws_get, {"type": "casora/tanken/get"}))["home_fuels"] == []
+    res = await _ws(hass, tanken.ws_set, {"type": "casora/tanken/set", "home_fuels": ["diesel", "e10"]})
+    assert res["home_fuels"] == ["e10", "diesel"]
+    assert (await _ws(hass, tanken.ws_get, {"type": "casora/tanken/get"}))["home_fuels"] == ["e10", "diesel"]
+    # An unknown type is dropped by the handler (the WebSocket schema refuses it before that in HA).
+    res = await _ws(hass, tanken.ws_set, {"type": "casora/tanken/set", "home_fuels": ["lpg", "e5"]})
+    assert res["home_fuels"] == ["e5"]

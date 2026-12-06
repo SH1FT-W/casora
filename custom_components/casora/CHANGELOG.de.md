@@ -4,6 +4,68 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.8 – 06.12.2026
+
+### Neu
+- **Tankpreis-Kachel ohne Auto (#274, #328):** Unter Studio › Tanken › In der Nähe schaltest du E5, E10 und Diesel ein, gemessen wird von Zuhause aus. Eine neue Kachel Tankpreise zeigt sie nebeneinander (oder den günstigsten Preis mit Anzahl, wenn sie nicht passen), und ihr Popup öffnet die bekannte Tankpreis-Ansicht mit einer Sortenwahl darüber. Danke an @ejetzass.
+
+### Verbessert
+- **Agenda-Kachel in der automatischen Einrichtung (#322):** Die automatische Einrichtung legt jetzt die Agenda-Kachel an, wenn das Haus einen Kalender mit Terminen hat. Danke an @ejetzass.
+- **Pulse- und Fußball-Kachel in der automatischen Einrichtung (#329):** Automatische Einrichtung, Studio und Kacheln entscheiden jetzt nach derselben Regel, ob es Daten gibt. Ein Haus mit Pulse-Geräten ohne Problem-Sensor bekommt jetzt die Pulse-Kachel, und das Studio bietet die Pulse-Kachel nur an, wenn sie Daten fände. Danke an @ejetzass.
+- **Tankstellen-Logos aus dem Namen (#327):** Liefert die Quelle keine Marke, wie die Integration Fuel Prices, liest Casora sie aus dem Namen der Tankstelle; bekannte Marken zeigen dann ihr Logo statt der Zapfsäule. Danke an @ejetzass.
+- **Ein Suchfenster im Studio (#289, #325):** Kachel hinzufügen, die Suche im Studio und die Ignorierliste der Glocke nutzen jetzt ein gemeinsames Suchfenster, mit denselben Tasten und demselben Verhalten. Danke an @ejetzass.
+
+### Behoben
+- **Tankstellen-Logos in der Liste (#330):** In der Liste der Tankstellen saßen die Logos ein paar Pixel versetzt und wurden abgeschnitten. Jetzt passen sie in ihren Platz. Danke an @ejetzass.
+
+## 26.12.7 – 06.12.2026
+
+### Neu
+- **Community-Karte TV-Fernbedienung (#269):** Eine Kachel für Fernseher und Boxen der Home-Assistant-Integration Android TV Remote zeigt An/Aus und die laufende App. Im Popup sitzt die Firemote-Karte, wenn sie installiert ist; sonst bringt Casora eine eigene Fernbedienung mit Steuerkreuz, Zurück, Home, Wiedergabe, Lautstärke und den Apps mit. Hinzufügen im Studio unter Community.
+- **Bildschirmschoner Uhr:** Ein neuer Bildschirmschoner zeigt die Zeit als Zifferblatt mit gleitendem Sekundenzeiger oder in großen Ziffern, mit 12 oder 24 Stunden wie in Home Assistant eingestellt.
+- **Akku des Wandtablets:** Unter Studio › Einstellungen › Bedienen › Wandtablet zeigt ein kleiner Akku unter der Kapsel oben rechts den Ladestand des Wandtablets, aus einem Akku-Sensor, Fully Kiosk Browser oder der Fully-Kiosk-Integration. Wird er knapp und lädt nicht, meldet es die Glocke. Standardmäßig aus.
+
+### Verbessert
+- **Raumliste auf Tablet und Display (#224):** Ein Tipp auf Home, während Home schon offen ist, öffnet jetzt die Raumliste wie der Räume-Knopf am Handy. Auf allen Geräten ist die Raumliste nach den Etagen aus Home Assistant gruppiert, wenn Räume auf mehr als einer Etage liegen.
+- **Knöpfe im Musik-Bildschirmschoner:** Wiedergabe/Pause, weiter, zurück und Lautstärke gehen direkt im Bildschirmschoner, ohne dass das Dashboard aufwacht. Ein dort pausierter Player bleibt 10 Minuten zu sehen, damit du ihn wieder starten kannst.
+
+### Behoben
+- **Mehrere Akkus oder Solaranlagen (#308):** Bei mehr als einem Akku oder einer Solarquelle öffnen ihre Kreise im Energiefluss jetzt die Akku- bzw. Solarseite statt des ersten Sensors, und der Kopf der Akkuseite zeigt die Leistung der Akkus statt der des Hauses. Danke an @carsten862.
+
+## 26.12.6 – 05.12.2026
+
+### Neu
+- **Kalenderfilter nur für die Bildschirmschoner (#310, #315):** Unter Studio › Einstellungen › Kalender blendet ein zweiter Titelfilter Termine nur auf den Bildschirmschonern aus; Agenda-Kachel, Begrüßung und Kalender-Popup zeigen sie weiter. Danke an @ejetzass.
+
+### Verbessert
+- **Tipp auf den Ring eines Drehreglers (#316):** Auf Touch-Geräten setzt ein Tipp auf den Ring, abseits des Knopfes, jetzt den Wert an dieser Stelle, wie ein Mausklick. Ein Berühren am Knopf greift ihn weiter, und ein Tipp direkt nach dem Scrollen ändert nichts. Danke an @ejetzass.
+- **Bildschirmschoner und „seit“-Zeiten in der Zeitzone deines Profils (#320):** Nutzt dein Home-Assistant-Profil die Zeitzone des Servers, folgen ihr jetzt auch Uhr, Datum und Termine des Bildschirmschoners und die „seit“-Zeile einer Kachel, wie die Uhr in der oberen Leiste. Danke an @ejetzass.
+
+### Behoben
+- **Jalousie-Popup (#317):** Die Worte unter dem Drehregler („3 von 5 geöffnet“) folgen jetzt den Rollläden wie die Überschrift, statt die Zahl vom Öffnen des Popups zu behalten. Danke an @ejetzass.
+- **Anleitung und README (#319):** Sie sagen jetzt genau, wann der Alarm vor dem Scharfschalten und Ausschalten nachfragt. Danke an @ejetzass.
+
+## 26.12.5 – 05.12.2026
+
+### Behoben
+- **Versionshinweise im Update-Popup:** Seit Home Assistant 2026.12 zeigte das Update-Popup bei jedem Update „Keine Versionshinweise“, weil Home Assistant die Hinweise jetzt in einem anderen Format liefert. Casora liest wieder beide Formate.
+- **Gleichnamige Geräte in der automatischen Einrichtung (#313):** Hatten zwei Geräte in einem Bereich denselben Namen, etwa Lautsprecher und Fernseher nach dem Raum benannt, schlug die automatische Einrichtung nur eins davon vor. Jetzt kommen beide; ein Gerät, das über zwei Integrationen kommt (Hersteller-Integration und WashData), erscheint weiter nur einmal. Danke an @ejetzass.
+- **Abfall-Kachel in der automatischen Einrichtung (#314):** Beim Anlegen eines weiteren Dashboards fehlte die Abfall-Kachel, wenn die im Studio eingerichteten Abfalldaten nicht zur automatischen Erkennung passten. Kalender und Sensoren aus Casoras Abfall-Einstellungen zählen jetzt mit. Danke an @ejetzass.
+
+## 26.12.4 – 05.12.2026
+
+### Neu
+- **Mondphase im Bildschirmschoner „Himmel“ (#305):** Nachts zeigt der Mond seine echte Phase statt einer vollen Scheibe, zunehmend rechts beleuchtet (südlich des Äquators gespiegelt). Danke an @ejetzass.
+- **Mehrere Akkus und Solaranlagen (#308):** Jeder Akku und jede Solarquelle aus den Energie-Einstellungen von Home Assistant zählt jetzt. Energiefluss und Akku-Kachel zeigen einen gemeinsamen Ladestand (nach Kapazität gewichtet, wenn Home Assistant sie kennt), die Seiten „Akku“ und „Solar“ listen jeden einzeln mit Leistung und Ladestand. Der Ladestand-Sensor aus den Energie-Einstellungen hat Vorrang.
+
+### Verbessert
+- **Seite „Tanken“ (#311):** Die Karte ist jetzt das quadratische Herzstück der Seite mit dem Umkreis in der Mitte, Tankstellen ohne Logo zeigen ein Zapfsäulen-Symbol statt Initialen, die günstigsten behalten ihren vollen Namen, und lange Listen öffnen sich mit „Alle anzeigen“. Danke an @ejetzass.
+
+### Behoben
+- **Fingertipps in Popups (#306, #307):** Auf Touch-Geräten reagierten einige Bedienelemente nur auf einen Mausklick: der Schalter „Rausgestellt“ im Abfall-Popup, der Hinzufügen-Knopf der Einkaufsliste, die Aktionen im Personen-Popup, die Zeile „Gerät“ einer Messwert-Seite, das Live-Bild einer Frigate-Kamera und die Zeitleiste der Kamera. Sie reagieren wieder auf den Finger, genau einmal je Tipp. Danke an @ejetzass für Meldung und Analyse.
+- **Kopf der Seite „Tanken“ (#312):** Solange die Tanken-Seite im Auto-Popup offen war, konnte der Kopf auf Titel und Status des Autos zurückspringen. Er bleibt jetzt, bis du zurückgehst. Danke an @ejetzass.
+- **Handy-Kopf ohne untere Leiste (#309):** Auf einem Handy-Dashboard ohne untere Navigationsleiste verdeckte die Kapsel mit Glocke und Assist Titel und Wetter. Der Kopf hält jetzt Platz für sie frei. Die Anzeige-Diagnose meldet, wo die Kapsel sitzt und ob sie etwas verdeckt. Danke an @Tokisuve.
+
 ## 26.12.3 – 04.12.2026
 
 ### Behoben

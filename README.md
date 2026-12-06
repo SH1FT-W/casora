@@ -106,7 +106,7 @@ Casora builds a new dashboard next to your old one and saves a copy of the origi
 | Pull down on Home (phone), Cmd+K or Ctrl+K (desktop) | Searches rooms, devices and scenes; switch or start them right in the list |
 | Open the bell | What needs attention: open doors, low batteries, finished appliances, updates and Home Assistant's notifications |
 
-Unlock, Open door and the alarm always ask before they act; any other tile can ask too. When you arm the alarm, Casora names open windows and doors.
+Unlock and Open door always ask before they act; the alarm asks before it turns off (not during its entry countdown) and before it arms (always in the quick menu, from the popup when something is open, which Casora names). Any other tile can ask too.
 
 <a id="studio"></a>
 ## Studio
@@ -156,7 +156,7 @@ Rooms, tiles, badges and popups, changed in place with a live preview for deskto
 <a id="good-to-know"></a>
 ## Good to know
 
-- **Community cards** (Frigate camera, Reolink doorbell, Velair thermostat, Smart Heating Control, chart, pet tracker, Bring! shopping list, kettle, area map, CO detector, Smart Meter) ship with Casora but only appear in **Add a tile** once you add them under **Community** in the Studio. Nothing is downloaded from outside your Home Assistant.
+- **Community cards** (Frigate camera, Reolink doorbell, Velair thermostat, Smart Heating Control, chart, pet tracker, Bring! shopping list, kettle, area map, CO detector, Smart Meter, TV remote) ship with Casora but only appear in **Add a tile** once you add them under **Community** in the Studio. Nothing is downloaded from outside your Home Assistant.
 - **Missing a card?** Request it in the Studio under **Community > Request a card**. Casora prepares a GitHub issue without entity names, rooms or places, shows you the text and you submit it yourself. The Studio then shows where it stands.
 - **After an update** Casora brings your dashboards up to its new templates and saves a version first. Templates you changed yourself stay as they are. It never restarts Home Assistant on its own.
 - **Versions** are `YY.M.N`: year, month and the number of the release in that month. The jump from 1.6.0 was intended.

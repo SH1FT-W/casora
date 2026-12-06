@@ -277,6 +277,28 @@ for (const f of files) {
       checks++;
     }
   }
+  // #308: several solar sources / batteries: each one (casoraEnergyUnits), the flow's tiles with the sum and the combined
+  // level, the focus pages' heroes likewise.
+  if (X.energy_units) {
+    const U = X.energy_units;
+    for (const role of ['battery', 'solar']) {
+      if (!U[role]) continue;
+      const got = window.casoraEnergyUnits(hass, role).map((u) => (role === 'battery' ? { power: u.power, name: u.name, soc: u.soc } : { power: u.power, name: u.name }));
+      assert.deepEqual(got, U[role], at('energy units ' + role));
+      checks++;
+    }
+    if (U.flow) {
+      const fs0 = SE.flowSources({ home: U.home || null }, hass, H.states, true);
+      assert.ok(fs0, at('energy flow'));
+      const q = SE.quick3Subs(fs0, H.states, null);
+      for (const [k, want] of Object.entries(U.flow)) { assert.equal(q[k], want, at('energy tile ' + k)); checks++; }
+    }
+    for (const [focus, want] of Object.entries(U.focus || {})) {
+      const h = F.sec('hero', F.model(hass, focus, F.peers(hass, {}), null), H.states, hass);
+      assert.equal(h.value, want, at(focus + ' page hero'));
+      checks++;
+    }
+  }
   // Night: the states replaced, the Home popup's hero and the focus popups' heroes as written.
   if (X.energy_night) {
     const N = X.energy_night, saved = {};

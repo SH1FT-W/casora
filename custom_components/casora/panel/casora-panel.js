@@ -810,6 +810,7 @@ const FILTER_CATEGORIES = {
   casora_humidifier: "climate",
   casora_light: "lights",
   casora_media: "media",
+  casora_tv_remote: "media",
   casora_game: "media",
   casora_energy: "energy",
   casora_lock: "security",
@@ -2421,6 +2422,12 @@ const tabletRoomFirst = (hass, list) => {
   if (!areas.size) return list;
   return list.filter((id) => areas.has(areaOf(id))).concat(list.filter((id) => !areas.has(areaOf(id))));
 };
+// Battery sensors of Fully Kiosk tablets first (the wall tablet battery picker).
+const fullyFirst = (hass, list) => {
+  const R = (hass && hass.entities) || {};
+  const fully = (id) => !!(R[id] && R[id].platform === "fully_kiosk");
+  return list.filter(fully).concat(list.filter((id) => !fully(id)));
+};
 // Weather popup lists (#56), the same keys and order as casoraDevice.weatherChart/weatherRows (00-finder.js).
 const WEATHER_CURVES = ["temperature", "feels", "dew_point", "humidity", "wind", "gust", "cloud", "precipitation", "rain_chance", "solar", "uv"];
 const WEATHER_ROWS = ["feels", "dew_point", "gust", "cloud", "rain_chance", "rain_chance_today", "precipitation", "solar", "uv"];
@@ -2663,6 +2670,15 @@ const SECTIONS = [
       { key: "casora_idle_close", sub: "chrome", label: "Close popups when idle",
         type: "select", auto: true, scope: "dashboard", ...IDLE_CHOICES,
         hint: "Only on tablets. Closes an open popup after a while without use. With “Return to Home when idle” on too, it then goes back to Home." },
+      // Wall tablet battery (scripts/local/53-tablet-battery.js): a small battery under the top right capsule, on wall
+      // tablets only; at or below the bell's battery threshold an entry in this tablet's bell. Off by default. The sensor
+      // empty = automatic: Fully Kiosk Browser's own level, else the Fully Kiosk integration's when there is one tablet.
+      { key: "casora_tablet_battery", sub: "chrome", label: "Show the tablet's battery", type: "bool", boolDefault: false, auto: true, scope: "dashboard",
+        hint: "Only on tablets. A small battery at the top right; when it runs low, the bell on this tablet says so." },
+      { ...E("casora_tablet_battery_entity", "Battery sensor", ["sensor"]), sub: "chrome", auto: true, scope: "dashboard",
+        classes: ["battery"], rank: fullyFirst, placeholder: "Automatic",
+        when: (v) => v.casora_tablet_battery === true || v.casora_tablet_battery === "true",
+        hint: "Empty: Fully Kiosk Browser finds the battery itself. With several tablets in Fully Kiosk, pick this tablet's battery." },
       // Issue 114: swipe left/right on Home or an open room for the next/previous page (scripts/local/40-swipe-rooms.js),
       // on every touch device (owner, 03.11.2026: one setting). Under Screen, not Phone (issue 186: read as phone only).
       // The tablet reads swipe_rooms from the room views (casora-core.js, window._casoraSwipeRooms), the phone's bottom
@@ -2692,8 +2708,8 @@ const SECTIONS = [
           "10": "After 10 minutes", "15": "After 15 minutes", "30": "After 30 minutes" },
         hint: "Tablets only. After this time without a touch the screensaver covers the dashboard. A touch brings it back." },
       { key: "casora_screensaver_kind", sub: "chrome", label: "Screensaver", type: "select", auto: true, scope: "dashboard",
-        options: ["", "himmel", "land", "fotos", "wort", "wetter", "linie", "woche", "musik", "energie", "ruhe", "kameras", "kalender"],
-        optionLabels: { "": "One after the other", himmel: "Sky", land: "Landscapes", fotos: "Photos", wort: "Word clock", wetter: "Weather",
+        options: ["", "himmel", "land", "fotos", "wort", "uhr", "wetter", "linie", "woche", "musik", "energie", "ruhe", "kameras", "kalender"],
+        optionLabels: { "": "One after the other", himmel: "Sky", land: "Landscapes", fotos: "Photos", wort: "Word clock", uhr: "Clock", wetter: "Weather",
           linie: "Day line", woche: "Week", musik: "Music", energie: "Energy flow", ruhe: "House at rest", kameras: "Cameras", kalender: "Calendar" },
         when: (v) => v.casora_screensaver != null && v.casora_screensaver !== "",
         hint: "Sky follows the sun and the weather. Landscapes are drawn, nothing is loaded. Photos shows this dashboard's room photos." },
@@ -2704,6 +2720,13 @@ const SECTIONS = [
         optionLabels: { "": "Month", "2w": "Two weeks" },
         when: (v) => v.casora_screensaver != null && v.casora_screensaver !== "" && (!v.casora_screensaver_kind || v.casora_screensaver_kind === "kalender"),
         hint: "Two weeks shows this week and the next, with the time of every appointment." },
+      // What the Clock screensaver shows: "" = a clock face with a sweeping second hand, "digital" = large digits
+      // (46-screensaver.js S.clockFace). Offered where the clock can come up.
+      { key: "casora_screensaver_clock", sub: "chrome", label: "Clock shows", type: "select", seg: true, auto: true, scope: "dashboard",
+        options: ["", "digital"],
+        optionLabels: { "": "Clock face", digital: "Digits" },
+        when: (v) => v.casora_screensaver != null && v.casora_screensaver !== "" && (!v.casora_screensaver_kind || v.casora_screensaver_kind === "uhr"),
+        hint: "The Clock screensaver shows a clock face with a sweeping second hand, or the time in large digits." },
       // The room photos „Photos“ shows (day photo names); none = all. Picked on the Screensaver page under its preview,
       // never drawn as a field here; listed so a new room takes it over like the other dashboard settings.
       { key: "casora_screensaver_photos", sub: "chrome", label: "Screensaver photos", type: "text", auto: true, scope: "dashboard", when: () => false },
@@ -4269,7 +4292,7 @@ const autoRoomGlyph = (name) => {
 // kitchen) is no reason to offer them as "Fits <room>".
 const HOUSE_WIDE_TILES = new Set(["energy_tile", "network", "battery", "updates", "casora_alarm",
   "casora_weather_warning", "casora_solar_tip", "casora_trash", "casora_recipe", "casora_pulse", "casora_calendar", "casora_tasks",
-  "casora_entity_list", "casora_more", "casora_map"]);
+  "casora_entity_list", "casora_more", "casora_map", "casora_fuel_prices"]);
 
 // The automatic icon follows the name. A new name it doesn't know ("Küche" →
 // "Kochecke") would fall back to the house - keep the icon the room had instead.
@@ -5856,6 +5879,9 @@ const TILE_MAIN_FIND = {
   // Smart Heating Control (community card #240): the Decision sensor of every room (casoraShcFind – platform
   // advanced_climate, translation_key decision); its other sensors are no room of their own.
   casora_smart_heating: { domain: "sensor", anchors: (h) => (window.casoraShcFind ? window.casoraShcFind.rooms(h) : []) },
+  // TV remote (community card #269): every remote of the Android TV Remote integration (casoraTvRemoteFind, platform
+  // androidtv_remote).
+  casora_tv_remote: { domain: "remote", anchors: (h) => (window.casoraTvRemoteFind ? window.casoraTvRemoteFind.remotes(h) : []) },
   casora_fridge: { anchors: (h) => (window.casoraFridgeFind ? window.casoraFridgeFind.all(h).map((f) => f.anchor) : []) },
   // Oven: the anchor of every oven the shared finder knows (casoraOvenFind.all in 00-finder.js – Home Connect in HA core and
   // Home Connect Local, by the cavity temperature or an oven programme); operation_state alone is also a dishwasher's.
@@ -5891,9 +5917,8 @@ const TILE_MAIN_FIND = {
 // falls die Registry die Integration nicht nennt.
 const platformHit = (spec, reg, st) => {
   if (!spec || !spec.platform) return false;
-  if (reg && reg.platform === spec.platform) return true;
-  const a = (st && st.attributes) || {};
-  return spec.platform === "teamtracker" && a.sport_path != null && "team_abbr" in a && "opponent_abbr" in a;
+  if (spec.platform === "teamtracker" && window.casoraTeamTracker) return window.casoraTeamTracker(reg, st);
+  return !!reg && reg.platform === spec.platform;
 };
 // Tractive device_tracker: by platform, or by the manufacturer of its device or the one behind it (test house).
 // HA puts the tracker on the tracker hardware ("Tracker <id>", in Spanish "Rastreador <id>"); the pet's name is only
@@ -9359,6 +9384,7 @@ class CasoraPanel extends HTMLElement {
         }
         .rail .tab.on .roomglyph { background-color:#fff; }
         .combo-opt .menuglyph.plain { background-color:currentColor; }
+        .combo-opt .combo-desc { display:block; font-size:12px; font-weight:500; opacity:.62; margin-top:1px; }
         .combo-opt img.avatar {
           flex:0 0 24px; width:24px; height:24px; border-radius:50%; object-fit:cover;
         }
@@ -21085,6 +21111,12 @@ class CasoraPanel extends HTMLElement {
       const t = document.createElement("span");
       t.className = "lbl";
       t.textContent = item.label;
+      if (item.desc) {
+        const ds = document.createElement("span");
+        ds.className = "combo-desc";
+        ds.textContent = item.desc;
+        t.appendChild(ds);
+      }
       d.appendChild(tick);
       if (item.swatch) {
         const sw = document.createElement("span");
@@ -23432,6 +23464,152 @@ class CasoraPanel extends HTMLElement {
     }
 
     return { wrap, input };
+  }
+
+  // The Studio's modal search sheet: add tile, the Studio search and the bell's ignore list share it. The sheet owns the
+  // markup, ↑/↓ with wrap, Enter, Esc with refocus, backdrop close, the offset right of HA's docked sidebar, focus and
+  // the repaint; a caller passes its texts and rows(q).
+  //   cls, ids   the caller's class on the sheet ("uxadd") and id prefix ("ux": #uxres, #uxopt0, .uxmorerow, .uxlink)
+  //   label      accessible name of the input
+  //   title, sub optional head lines (class <cls>h, so "uxaddh"); placeholder
+  //   rows(q)    [ { head } | { empty } | { name, sub, kind, title, item, data } | { more, item } ], q trimmed;
+  //              { more } is a link after the list, not an arrow-key row
+  //   onPick(item)  the sheet is closed first; returning "keep" opens it again and repaints (rows(q) is asked again)
+  //   onClose()  closed without a pick
+  //   footer     [ { label, run } ] small buttons under the list: the sheet closes, then run()
+  //   focusOnPhone  focus the input on a phone too (keyboard up); otherwise only on desktop
+  _searchSheet(o) {
+    const root = this.shadowRoot;
+    const cls = o.cls || "", ids = o.ids || "";
+    const phone = this.classList.contains("phone");
+    const from = root.activeElement;
+    const mk = (tag, c, text) => { const e = document.createElement(tag); if (c) e.className = c; if (text != null) e.textContent = text; return e; };
+    const box = mk("div", "msearch" + (cls ? " " + cls : ""));
+    box.setAttribute("data-no-i18n", "");
+    const mbox = mk("div", "mbox");
+    mbox.setAttribute("role", "dialog");
+    mbox.setAttribute("aria-modal", "true");
+    box.appendChild(mbox);
+    if (o.title) {
+      mbox.setAttribute("aria-label", o.title);
+      const h = mk("div", cls + "h");
+      h.appendChild(mk("b", "", o.title));
+      if (o.sub) h.appendChild(mk("span", "", o.sub));
+      mbox.appendChild(h);
+    }
+    const field = mk("div", "mfield");
+    field.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
+    const input = mk("input");
+    [["type", "text"], ["enterkeyhint", "go"], ["autocomplete", "off"], ["spellcheck", "false"], ["role", "combobox"],
+      ["aria-expanded", "true"], ["aria-controls", ids + "res"], ["aria-autocomplete", "list"], ["aria-label", o.label || ""]]
+      .forEach(([k, v]) => input.setAttribute(k, v));
+    input.placeholder = o.placeholder || "";
+    field.appendChild(input);
+    if (!phone) field.appendChild(mk("span", "mesc", "esc"));
+    mbox.appendChild(field);
+    const res = mk("div", "mres");
+    res.id = ids + "res";
+    res.setAttribute("role", "listbox");
+    mbox.appendChild(res);
+    if (o.footer) {
+      const more = mk("div", ids + "more");
+      o.footer.forEach((f) => {
+        const b = mk("button", ids + "link", f.label);
+        b.type = "button";
+        b.onclick = () => { close(false); f.run(); };
+        more.appendChild(b);
+      });
+      mbox.appendChild(more);
+    }
+
+    let list = [], els = [], at = 0, picked = false;
+    const onEsc = (ev) => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); close(true); } };
+    const attach = () => {
+      document.addEventListener("keydown", onEsc, true);
+      root.appendChild(box);
+      // per-03 (10.10.2026): start right of the docked HA sidebar – the sheet fills the window, so its centred box sat
+      // half under the sidebar on a 1024 tablet.
+      box.style.left = Math.max(0, Math.round(this.getBoundingClientRect().left)) + "px";
+    };
+    const detach = () => { document.removeEventListener("keydown", onEsc, true); box.remove(); };
+    const close = (refocus) => {
+      detach();
+      if (refocus && from && from.focus) from.focus();
+      if (o.onClose && !picked) o.onClose();
+    };
+    const mark = () => {
+      if (!els.length) { input.removeAttribute("aria-activedescendant"); return; }
+      els.forEach((b, k) => { b.classList.toggle("on", k === at); b.setAttribute("aria-selected", k === at ? "true" : "false"); });
+      input.setAttribute("aria-activedescendant", ids + "opt" + at);
+      if (els[at].scrollIntoView) els[at].scrollIntoView({ block: "nearest" });
+    };
+    const pick = (item) => {
+      picked = true;
+      detach();
+      const prev = list.length;
+      if (o.onPick(item) === "keep") {
+        picked = false;
+        attach();
+        paint();
+        (els[prev] || input).focus();
+      }
+    };
+    const paint = () => {
+      res.innerHTML = "";
+      list = []; els = [];
+      o.rows(input.value.trim()).forEach((r) => {
+        if (r.head != null) { res.appendChild(mk("div", "mhead", r.head)); return; }
+        if (r.empty != null) { res.appendChild(mk("div", "mempty", r.empty)); return; }
+        if (r.more != null) {
+          const b = mk("button", ids + "morerow", r.more);
+          b.type = "button";
+          b.setAttribute("aria-expanded", "false");
+          b.onclick = () => pick(r.item);
+          res.appendChild(b);
+          return;
+        }
+        const k = list.length;
+        const b = mk("button", "mrow");
+        b.type = "button";
+        b.id = ids + "opt" + k;
+        b.setAttribute("role", "option");
+        const tx = mk("span", "mtx");
+        tx.appendChild(mk("b", "", r.name));
+        tx.appendChild(mk("span", "msub", r.sub || ""));
+        b.appendChild(tx);
+        b.appendChild(mk("span", "mkind", r.kind || ""));
+        if (r.title) b.title = r.title;
+        Object.keys(r.data || {}).forEach((d) => { b.dataset[d] = r.data[d]; });
+        b.addEventListener("pointermove", () => { if (at !== k) { at = k; mark(); } });
+        b.onclick = () => pick(r.item);
+        list.push(r.item);
+        els.push(b);
+        res.appendChild(b);
+      });
+      at = Math.min(at, Math.max(0, list.length - 1));
+      mark();
+    };
+    input.addEventListener("input", () => { at = 0; paint(); });
+    input.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+        ev.preventDefault();
+        if (!list.length) return;
+        at = (at + (ev.key === "ArrowDown" ? 1 : -1) + list.length) % list.length;
+        mark();
+      } else if (ev.key === "Enter") {
+        ev.preventDefault();
+        if (els.length) pick(list[at]);
+      }
+    });
+    box.addEventListener("pointerdown", (ev) => { if (ev.target === box) close(true); });
+    attach();
+    paint();
+    // Focus at once: otherwise letters typed right after the click land on the button (and in HA shortcuts); the second
+    // attempt catches focus thieves (toast, popover). A phone gets no keyboard unless the caller wants it.
+    if (!phone || o.focusOnPhone) {
+      input.focus();
+      setTimeout(() => { if (box.isConnected && root.activeElement !== input) input.focus(); }, 20);
+    }
   }
 
   // classes: a list for all domains or {domain: [...]} per domain. Without device_class a sensor counts when its
@@ -27529,7 +27707,10 @@ class CasoraPanel extends HTMLElement {
       el.querySelector(".mstate").textContent = (window.casoraWithStudioRooms || ((r, f) => f()))(tempRooms, () =>
         // Casora: Zustandstext wie im Dashboard (state_display der Vorlage).
         (window.casoraTileState && window.casoraTileState(tile, ent, this._hass, this._state && this._state.templates, editRooms))
-        || tileStateWord(kind, tile, ent, this._hass.states, this._hass, this._calendarSettings(kind)));
+        // The calendar module's tile text is German like every dashboard text (button-card translates it there): the
+        // preview translates it here, else an English Studio read "Morgen 11:00 · …" (gate 06.12.2026, r68).
+        || ((w) => (w && typeof window.casoraTr === "function" ? window.casoraTr(String(w)) : w))(
+          tileStateWord(kind, tile, ent, this._hass.states, this._hass, this._calendarSettings(kind))));
       // Wie in der Kachelliste: ohne Gerät zeigt das Dashboard nur den Namen.
       // Gerät fehlt in HA: wie die Dashboard-Kachel (casora_entity, Zustand casora_missing).
       const gone = tileEntityGone(tile, this._hass.states);
@@ -29180,6 +29361,7 @@ class CasoraPanel extends HTMLElement {
       const entry = (t, group, quiet, find) => ({
         id: t.id,
         label: t.user && !t.own ? t.label + "  (yours)" : t.label,
+        desc: t.addDesc,
         glyph: iconData(TILE_ICON[t.id]) && TILE_ICON[t.id] !== "default" ? TILE_ICON[t.id] : undefined,
         group, quiet, find,
       });

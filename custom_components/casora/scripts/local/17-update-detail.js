@@ -95,6 +95,8 @@
     if (!(feats & F_NOTES) || !hass.callWS) { notes[key] = { text: a.release_summary || '', busy: false, wait: [] }; return notes[key].text; }
     var h = notes[key] = { text: null, busy: true, wait: el ? [el] : [] };
     hass.callWS({ type: 'update/release_notes', entity_id: id }).then(function (r) {
+      // HA up to 2026.11 answers with the markdown string, HA 2026.12+ with { release_notes, messages }.
+      if (r && typeof r === 'object') r = r.release_notes;
       h.text = typeof r === 'string' && r.trim() ? r : (a.release_summary || '');
     }, function () { h.text = a.release_summary || ''; }).then(function () {
       h.busy = false;

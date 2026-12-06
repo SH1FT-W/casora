@@ -4,6 +4,68 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.8 – 06.12.2026
+
+### New
+- **Fuel prices tile without a car (#274, #328):** under Studio › Fuel prices › Nearby you switch on E5, E10 and Diesel, with prices measured from home. A new Fuel prices tile shows them side by side (or the cheapest price and a count when they do not fit), and its popup opens the familiar fuel prices view with a choice of fuel above it. Thanks to @ejetzass.
+
+### Improved
+- **Agenda tile in auto-setup (#322):** auto-setup now adds the Agenda tile when the house has a calendar with appointments. Thanks to @ejetzass.
+- **Pulse and football tiles in auto-setup (#329):** auto-setup, the Studio and the tiles now decide with the same rule whether there is data. A house with Pulse devices but no problems sensor now gets the Pulse tile, and the Studio offers the Pulse tile only when it would find data. Thanks to @ejetzass.
+- **Station logos from the name (#327):** when the source sends no brand, as the Fuel Prices integration does, the brand is read from the station name, so known brands show their logo instead of the pump icon. Thanks to @ejetzass.
+- **One search window in the Studio (#289, #325):** adding a tile, the Studio search and the bell's ignore list now share one search window, with the same keys and behaviour everywhere. Thanks to @ejetzass.
+
+### Fixed
+- **Station logos in the list (#330):** in the fuel prices station list the logos sat a few pixels off and were cut off. They now fit their place. Thanks to @ejetzass.
+
+## 26.12.7 – 06.12.2026
+
+### New
+- **TV remote community card (#269):** a tile for TVs and boxes of Home Assistant's Android TV Remote integration shows on/off and the running app. Its popup hosts the Firemote card when it is installed; otherwise Casora brings its own remote with direction pad, back, home, play/pause, volume and the apps. Add it in the Studio under Community.
+- **Clock screensaver:** a new screensaver shows the time as a clock face with a sweeping second hand or in large digits, 12 or 24 hours as Home Assistant is set.
+- **Wall tablet battery:** under Studio › Settings › Tapping & tablet › Wall tablet a small battery under the top right capsule shows the wall tablet's charge, from a battery sensor, Fully Kiosk Browser or the Fully Kiosk integration. When it runs low and is not charging, the bell says so. Off by default.
+
+### Improved
+- **Room list on tablets and displays (#224):** a tap on Home while Home is already open now opens the room list, like the Rooms button on the phone. On every device the room list is grouped by Home Assistant's floors when rooms sit on more than one floor.
+- **Buttons on the music screensaver:** play/pause, next, previous and volume work right on the screensaver without waking the dashboard. A player paused there stays on show for 10 minutes so you can start it again.
+
+### Fixed
+- **Several batteries or solar systems (#308):** with more than one battery or solar source, their circles in the energy flow now open the Battery or Solar page instead of the first sensor, and the head of the Battery page shows the batteries' power instead of the house's. Thanks to @carsten862.
+
+## 26.12.6 – 05.12.2026
+
+### New
+- **Calendar filter for the screensavers only (#310, #315):** under Studio › Settings › Calendars a second title filter hides events on the screensavers only; the Agenda tile, the greeting and the calendar popup still show them. Thanks to @ejetzass.
+
+### Improved
+- **Tap on a dial's ring (#316):** on touch devices a tap on the ring of a dial, away from the knob, now sets the value there, like a mouse click. A touch at the knob still grabs it, and a tap right after scrolling changes nothing. Thanks to @ejetzass.
+- **Screensaver and "since" times in your profile's time zone (#320):** when your Home Assistant profile uses the server's time zone, the screensaver clock, its dates and events and the "since" line of a tile now follow it, like the clock in the top bar. Thanks to @ejetzass.
+
+### Fixed
+- **Blinds popup (#317):** the words under the dial ("3 of 5 open") now follow the covers like the heading instead of keeping the count from when the popup opened. Thanks to @ejetzass.
+- **Guide and README (#319):** they now say exactly when the alarm asks before arming and disarming. Thanks to @ejetzass.
+
+## 26.12.5 – 05.12.2026
+
+### Fixed
+- **Release notes in the update popup:** since Home Assistant 2026.12 the update popup showed "No release notes" for every update, because Home Assistant now delivers the notes in a different format. Casora reads both formats again.
+- **Same-named devices in auto-setup (#313):** when two devices in one area shared a name, for example a speaker and a TV both named after the room, auto-setup suggested only one of them. Both are suggested now; one machine seen through two integrations (maker integration and WashData) still appears once. Thanks to @ejetzass.
+- **Waste tile in auto-setup (#314):** creating another dashboard left out the waste tile when the waste data set up in the Studio did not match the automatic detection. The calendar and sensors from Casora's waste settings now count as well. Thanks to @ejetzass.
+
+## 26.12.4 – 05.12.2026
+
+### New
+- **Moon phase in the Sky screensaver (#305):** at night the moon shows its real phase instead of a full disc, lit on the right while waxing (mirrored south of the equator). Thanks to @ejetzass.
+- **Several batteries and solar systems (#308):** every battery and every solar source in Home Assistant's energy settings now counts. The energy flow and the Battery tile show one shared charge level (weighted by capacity when Home Assistant knows it), and the Battery and Solar pages list each one with its power and charge level. The charge level sensor from Home Assistant's energy settings is used first.
+
+### Improved
+- **Fuel prices page (#311):** the map is now the page's square centrepiece with the radius circle in its middle, stations without a logo show a pump icon instead of initials, the cheapest stations keep their full name, and long lists open with "Show all". Thanks to @ejetzass.
+
+### Fixed
+- **Finger taps in popups (#306, #307):** on touch devices some controls only reacted to a mouse click: the waste popup's "Put out" switch, the add button of the shopping list, the actions of the person popup, the "Device" row of a sensor page, the live picture of a Frigate camera and the camera timeline. They react to a finger tap again, once per tap. Thanks to @ejetzass for the report and the analysis.
+- **Fuel prices page header (#312):** while the fuel prices page of the car popup was open, its header could switch back to the car's title and status. It now stays until you go back. Thanks to @ejetzass.
+- **Phone header without the bottom bar (#309):** on a phone dashboard without the bottom navigation bar, the capsule with the bell and Assist covered the title and weather. The header now keeps room for it. The display diagnosis reports where the capsule sits and whether it covers anything. Thanks to @Tokisuve.
+
 ## 26.12.3 – 04.12.2026
 
 ### Fixed

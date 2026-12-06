@@ -1,6 +1,6 @@
 // @zustand: arbeit
 // @parallel: ui
-// Energy audit (b7, issues #34, #44, #62, #78, #79): one matrix over the energy setups users reported. HA's energy
+// Energy audit (b7, issues #34, #44, #62, #78, #79, #308): one matrix over the energy setups users reported. HA's energy
 // settings (energy/get_prefs) are answered in the browser, the sensors are faked in the browser and Home's (or a
 // room's) energy fields are set in the dashboard config as the browser receives it; nothing is saved in HA.
 // Expected per setup: the badge shows the house (grid import + solar + battery discharge − export − battery charge,
@@ -60,7 +60,8 @@ const SETUPS = {
       'sensor.qa_e_wm_energy': E(3.2), 'sensor.qa_e_tv_energy': E(800, 'Wh', 'Fernseher Energie'), 'sensor.qa_e_pump_energy': E(1500, 'Wh', 'Teichpumpe Energie heute') },
     // b7: the solar share in the header with only HA's energy settings (no solar fields on the tile); in words since 01.11.2026.
     want: { home: 1200, share: 'Solar deckt 75 %', flow: { grid: ['300 W', 'Netz'], solar: ['1,5 kW'], battery: ['64 %', '600 W', 'Akku lädt'], home: ['1,2 kW'] },
-      rows: [['Waschmaschine', ['2,1 kW', '2100 W']], ['Fernseher', '120 W'], ['Teichpumpe', '1,5 kWh']] },
+      rows: [['Waschmaschine', ['2,1 kW', '2100 W']], ['Fernseher', '120 W'], ['Teichpumpe', '1,5 kWh']],
+      page: { page: 'energy-focus|battery', tile: ['Akku', '64'], rows: [], head: ['600 W'], notHead: '1,2 kW' } },
   },
   battery_discharging_night: {
     // Night: the inverter is unavailable (asleep = 0 W), the battery discharges, two grid meters.
@@ -89,6 +90,26 @@ SETUPS.prefs_over_anker = {
 SETUPS.meter_feed_in = {
   prefs: 'none', home: { energy_power_entity: 'sensor.qa_e_meter' },
   states: { 'sensor.qa_e_meter': P(-1500, 'W', 'Stromzähler Leistung') }, want: { home: -1500, head: '1,5 kW', flow: null },
+};
+// #308: two storages, each with its own solar input and battery (HA's newer format names the charge level sensor,
+// stat_soc), no grid source (zero feed-in), Home with a house sensor of its own. The flow and the quick-choice tiles
+// show the sums and one combined level (no capacities: the mean of 24 % and 99 %), the battery page lists both.
+const BAT = (k) => ({ type: 'battery', stat_energy_from: 'sensor.qa_e_' + k + '_dis', stat_energy_to: 'sensor.qa_e_' + k + '_chg',
+  stat_rate: 'sensor.qa_e_' + k + '_out', power_config: { stat_rate: 'sensor.qa_e_' + k + '_out' }, stat_soc: 'sensor.qa_e_' + k + '_pct', name: 'Speicher ' + k.toUpperCase() });
+SETUPS.two_batteries_no_grid = {
+  prefs: { energy_sources: [{ type: 'solar', stat_energy_from: 'sensor.qa_e_a_pv', stat_rate: 'sensor.qa_e_a_in' },
+    { type: 'solar', stat_energy_from: 'sensor.qa_e_b_pv', stat_rate: 'sensor.qa_e_b_in' }, BAT('a'), BAT('b')] },
+  home: { energy_power_entity: 'sensor.qa_e_house' },
+  states: { 'sensor.qa_e_house': P(43, 'W', 'Hausverbrauch'), 'sensor.qa_e_a_in': P(120, 'W', 'Speicher A Eingang'),
+    'sensor.qa_e_b_in': P(180, 'W', 'Speicher B Eingang'), 'sensor.qa_e_a_out': P(50, 'W', 'Speicher A Ausgang'),
+    'sensor.qa_e_b_out': P(0, 'W', 'Speicher B Ausgang'),
+    'sensor.qa_e_a_pct': { state: '24', attributes: { unit_of_measurement: '%', device_class: 'battery', friendly_name: 'Speicher A Ladestand' } },
+    'sensor.qa_e_b_pct': { state: '99', attributes: { unit_of_measurement: '%', device_class: 'battery', friendly_name: 'Speicher B Ladestand' } } },
+  want: { home: 43, flow: { solar: ['300 W'], battery: ['62 %', '50 W', 'Akku entlädt'], home: ['43 W'], grid: null },
+    // The list drops the name part both rows share (Speicher), under the label „Akkus“.
+    page: { page: 'energy-focus|battery', tile: ['Akku', '62'], rows: [['A', ['50 W', 'Entlädt', '24']], ['B', ['0 W', '99']]],
+      // The page's head: the batteries' power (50 W), not the house's 43 W; the circles open the tiles' pages.
+      head: ['50 W'], notHead: '43 W', circle: ['battery', 'solar'], solarRows: [['A', ['120 W']], ['B', ['180 W']]] } },
 };
 const ROOMS = {
   room_zero: {
@@ -183,7 +204,10 @@ const READ_POPUP = () => {
   const texts = [];
   const walk = (root) => { root.querySelectorAll('*').forEach((e) => { if (e.shadowRoot) walk(e.shadowRoot); if (!e.children.length && vis(e)) texts.push(e.textContent.trim()); }); };
   walk(p.shadowRoot || p); walk(p);
-  return { e1, rows, texts: texts.filter(Boolean) };
+  const s = window.casoraPopup && window.casoraPopup.surface, hs = s && s.querySelector('.header-status');
+  const head = hs && hs.getClientRects().length ? hs.textContent.replace(/[\u200b]/g, '').replace(/\s+/g, ' ').trim() : '';
+  const title = s && s.querySelector('.header-title') ? s.querySelector('.header-title').textContent.trim() : '';
+  return { e1, rows, texts: texts.filter(Boolean), head, title };
 };
 
 const ctx = {};
@@ -250,6 +274,68 @@ async function run(name, S, theme, { view = 0, vars, size = [1440, 900], dark = 
     // value: one text, or the ones the looks print (Standard keeps one decimal below 100 W: "12,5 W").
     for (const [i, [label, value]] of S.want.rows.entries()) {
       if (got[i]) await check(`${tag}: ${label} ${[].concat(value)[0]}`, [].concat(value).some((v) => got[i].endsWith(v)), got[i]);
+    }
+  }
+  // want.page: a quick-choice tile (its texts) opens its page in the popup, which lists these rows (label, parts).
+  if (S.want.page && theme === 'Casora') {
+    const W = S.want.page;
+    const pt = await page.evaluate((pg) => {
+      const e = window.__pierce('[data-casora-page="' + pg + '"]').find((x) => x.getBoundingClientRect().width > 0);
+      if (!e) return null;
+      const r = e.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2, t: e.innerText.replace(/\s+/g, ' ').trim() };
+    }, W.page);
+    if (await check(`${tag}: Kachel ${W.tile.join(' ')}`, pt && W.tile.every((x) => pt.t.includes(x)), pt)) {
+      await page.mouse.click(pt.x, pt.y);
+      let p2 = null;
+      const hit = (p, label) => p && p.rows.find((r) => r === label || r.startsWith(label + ' '));
+      for (let i = 0; i < 25; i++) { p2 = await page.evaluate(READ_POPUP); if (W.rows.every(([l]) => hit(p2, l))) break; await page.waitForTimeout(400); }
+      await page.waitForTimeout(600);
+      if (process.env.R353_SHOTS) await page.screenshot({ path: `${process.env.R353_SHOTS}/${shotName}_${W.page.replace(/\W+/g, '-')}.png` });
+      for (const [label, parts] of W.rows) {
+        const r = hit(p2, label);
+        await check(`${tag}: Seite listet ${label} (${parts.join(', ')})`, r && parts.every((x) => r.replace(/[\u00a0\u202f]/g, ' ').includes(x)), p2 && p2.rows);
+      }
+      // #308 follow-up: the page's head speaks for the page (the batteries' power), not for the house of the tile behind.
+      if (W.head) {
+        let hd = '';
+        for (let i = 0; i < 10; i++) { hd = ((await page.evaluate(READ_POPUP)) || {}).head || ''; if (hd) break; await page.waitForTimeout(300); }
+        const n = hd.replace(/[\u00a0\u202f]/g, ' ');
+        await check(`${tag}: Seitenkopf ${W.head.join(' · ')}${W.notHead ? ', nicht ' + W.notHead : ''}`,
+          W.head.every((x) => n.includes(x)) && !(W.notHead && n.includes(W.notHead)), hd);
+      }
+    }
+    // #308 follow-up: the flow's circle opens the same page as the tile (it opened the first battery's sensor).
+    if (W.circle) {
+      // Each circle from a freshly opened energy popup (closed, the badge tapped again).
+      const reopen = async () => {
+        await page.evaluate(() => window.casoraPopup && window.casoraPopup.close());
+        await page.waitForTimeout(600);
+        const b2 = await page.evaluate(READ_BADGE);
+        if (b2) { await page.mouse.click(b2.x, b2.y); await page.waitForTimeout(1200); }
+      };
+      for (const k of [].concat(W.circle)) {
+        await reopen();
+        let c = null;
+        for (let i = 0; i < 25; i++) {
+          c = await page.evaluate((key) => {
+            const e = window.__pierce('[data-e1-node="' + key + '"]').find((x) => x.getBoundingClientRect().width > 0);
+            if (!e) return null;
+            const r = e.getBoundingClientRect();
+            return { x: r.x + r.width / 2, y: r.y + r.height / 2, mi: e.getAttribute('data-casora-mi'), page: e.getAttribute('data-casora-page') };
+          }, k);
+          if (c) break;
+          await page.waitForTimeout(400);
+        }
+        if (!(await check(`${tag}: Kreis ${k} im Fluss`, c, c))) continue;
+        await page.mouse.click(c.x, c.y);
+        let p3 = null;
+        const want = k === 'battery' ? W.rows : W.solarRows;
+        const hit = (p, label) => p && p.rows.find((r) => r === label || r.startsWith(label + ' '));
+        for (let i = 0; i < 25; i++) { p3 = await page.evaluate(READ_POPUP); if (want.every(([l]) => hit(p3, l))) break; await page.waitForTimeout(400); }
+        await check(`${tag}: Kreis ${k} öffnet die Seite ${k === 'battery' ? 'Akku' : 'Solar'} (${want.map((r) => r[0]).join(', ')})`,
+          p3 && p3.title === (k === 'battery' ? 'Akku' : 'Solar') && want.every(([l]) => hit(p3, l)), { circle: c, title: p3 && p3.title, rows: p3 && p3.rows });
+      }
     }
   }
   await page.keyboard.press('Escape');

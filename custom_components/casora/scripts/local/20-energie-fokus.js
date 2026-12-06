@@ -167,6 +167,13 @@
     // Only a role with exactly one sensor: of two inverters, one alone would show half the solar power.
     var pw = window.casoraEnergyPowers ? window.casoraEnergyPowers(hass) : null;
     if (pw) ['grid', 'solar', 'battery'].forEach(function (r) { if (!P[r].power && pw[r].length === 1) P[r].power = pw[r][0]; });
+    // #308: several solar or battery sources: all of them one by one (casoraEnergyUnits); the pages show their sum (the
+    // battery their combined level) and list each.
+    if (pw && window.casoraEnergyUnits) ['solar', 'battery'].forEach(function (r) {
+      if (P[r].power || pw[r].length < 2) return;
+      var u = window.casoraEnergyUnits(hass, r);
+      if (u.length > 1) P[r].units = u;
+    });
     // Anker Solix keys only as the fallback: a role HA's energy settings name stays theirs (also with two sensors).
     var anker = function (r, k2) { return pw && pw[r].length ? null : key(hass, 'anker_solix', k2, 'sensor'); };
     P.solar.power = P.solar.power || anker('solar', 'input_power');
@@ -194,10 +201,14 @@
     var pw = window.casoraEnergyPowers ? window.casoraEnergyPowers(hass) : null;
     // The Anker Solix battery details only when HA's energy settings name no battery (they would be another device's).
     var kb = function (key2) { return pw && pw.battery.length ? null : k(key2); };
+    // #308: the units only while no single sensor (a sub-badge, the badge's own) stands for the role.
+    var solarUnits = !P.solar.power && P.solar.units ? P.solar.units : null;
+    var battUnits = !P.battery.power && !P.battery.soc && P.battery.units ? P.battery.units : null;
     return {
       focus: focus, self: self || null, asleep: pw ? pw.solar.concat(pw.battery) : [],
+      solarUnits: solarUnits, battUnits: battUnits,
       // HA's battery power is positive while discharging; the hero reads positive as charging (Anker): flip it.
-      battSign: pw && P.battery.power && pw.battery.indexOf(P.battery.power) > -1 ? -1 : 1,
+      battSign: battUnits || (pw && P.battery.power && pw.battery.indexOf(P.battery.power) > -1) ? -1 : 1,
       solar: P.solar.power || null, solarToday: P.solar.today || null, solarMonth: P.solar.month || null,
       soc: P.battery.soc || null, batt: P.battery.power || null, battToday: P.battery.today || null, battMonth: P.battery.month || null,
       home: P.home.power || null, today: P.home.today || null, month: P.home.month || null,
@@ -211,6 +222,39 @@
       exportSwitch: k('allow_grid_export', 'switch'), socMin: k('min_soc', 'number'), socMax: k('max_soc', 'number'),
     };
   }
+
+  // #308: several sources (C.solarUnits / C.battUnits from HA's energy settings): summed power, combined level.
+  var unitsW = function (states, C, list) {
+    var t = null;
+    (list || []).forEach(function (u) {
+      var w = watt(states, u.power);
+      if (w == null && states[u.power] && (C.asleep || []).indexOf(u.power) > -1) w = 0;
+      if (w != null) t = (t || 0) + w;
+    });
+    return t;
+  };
+  var unitsSoc = function (states, list) {
+    if (!window.casoraEnergySocMix) return null;
+    return window.casoraEnergySocMix((list || []).map(function (u) { return { soc: num(states, u.soc), capacity: u.capacity }; }));
+  };
+  // The page's main sensor (chart, „unavailable“); with several sources the first one's.
+  var mainOf = function (C) {
+    var bu = C.battUnits && C.battUnits[0];
+    return { solar: C.solar || (C.solarUnits && C.solarUnits[0].power) || null,
+      battery: C.soc || C.batt || (bu && (bu.soc || bu.power)) || null, home: C.home, grid: C.grid }[C.focus];
+  };
+  // Chart series of several sources: one per unit (the chart's switch picks one), the battery's levels when all have one.
+  var unitSeries = function (C) {
+    var L = C.focus === 'solar' ? C.solarUnits : C.focus === 'battery' ? C.battUnits : null;
+    if (!L) return null;
+    var bySoc = C.focus === 'battery' && L.every(function (u) { return u.soc; });
+    return { soc: bySoc, list: L.map(function (u) { return { entity: bySoc ? u.soc : u.power, name: u.name }; }) };
+  };
+  var unitIds = function (C) {
+    var out = [];
+    (C.solarUnits || []).concat(C.battUnits || []).forEach(function (u) { out.push(u.power); if (u.soc) out.push(u.soc); });
+    return out;
+  };
 
   var STATE = {
     detection: 'Erkennung', protection_charge: 'Schutzladung', bypass: 'Bypass',
@@ -240,6 +284,7 @@
     if (!k || typeof window._hpChartCfg !== 'function') return null;
     var sp = span(k.focus), c = window._hpChartCfg(key, k.label, sp, k.color, k.height);
     c.series[0].entity = k.entity;
+    if (k.series) c.series = k.series.map(function (x) { return { entity: x.entity, name: x.name, color: c.series[0].color }; });
     if (k.hero) c.readout = 'hero';
     if (sp === '24h' && window._hpSmooth) window._hpSmooth(key, '15min');
     return c;
@@ -304,6 +349,9 @@
     var UI = window._casoraUI;
     if (!UI) return '';
     if (part === 'stage3') return stage3.call(this, UI, C, states, hass);
+    // #308 follow-up: the page's own status line for the popup head (heroVal.head); without it the head spoke for the
+    // energy popup's tile (the house: „91 W“ on the battery page). Equal to the stage's value, the head dedupes it.
+    if (part === 'head3') { var hd = heroVal(C, states, hass).head; return hd && UI.line ? UI.line(hd, []) : ''; }
     if (part === 'span') {
       // Classic popup: the segments under the chart; its chart sits in a static card and is mounted again here.
       var self0 = this && this.shadowRoot !== undefined ? this : null, sp0 = span(C.focus);
@@ -321,6 +369,7 @@
       var hv = heroVal(C, states, hass);
       return UI.hero({ center: true, value: hv.value, sub: hv.bits.join(' · ') || null, read: C.chart || null });
     }
+    if (part === 'units') return unitsHtml(UI, C, states, hass);
     if (part === 'flow') {
       var E = window._casoraSoftEnergy;
       if (!E || !E.flow) return '';
@@ -353,7 +402,7 @@
       if (self && window._hpStageChart) window._hpStageChart(self, C.chart);
       chart = '<div class="hp-chart-slot" style="min-height:' + (window.innerWidth <= 760 ? 140 : 160) + 'px;pointer-events:auto;"></div>';
     }
-    var main = { solar: C.solar, battery: C.soc || C.batt, home: C.home, grid: C.grid }[C.focus];
+    var main = mainOf(C);
     return UI.stage('chart', { value: memo.n, unit: memo.u, trend: memo.l, chart: chart, read: C.read || null,
       extra: chart ? spanHtml(UI, C.focus) : '',
       state: main && states[main] && states[main].state === 'unavailable' && (C.asleep || []).indexOf(main) < 0 ? 'na' : null });
@@ -361,32 +410,35 @@
 
   function heroVal(C, states, hass) {
     {
-      var value = '—', bits = [];
+      var value = '—', bits = [], head = null;
       var sleepy = function (id) {
         var w = watt(states, id);
         return w == null && id && states[id] && (C.asleep || []).indexOf(id) > -1 ? 0 : w;
       };
       if (C.focus === 'solar') {
-        var s = sleepy(C.solar);
+        var s = C.solarUnits ? unitsW(states, C, C.solarUnits) : sleepy(C.solar);
         value = fW(s, hass);
         var mods = C.pv.filter(function (id) { var w = watt(states, id); return w != null && w > ON; }).length;
         bits.push(s == null || s <= ON ? 'Liefert gerade nichts' : mods > 1 ? mods + ' Module liefern' : 'Liefert');
         var st = kwh(states, C.solarToday, hass);
         if (st) bits.push('heute ' + st);
       } else if (C.focus === 'battery') {
-        var soc = num(states, C.soc), chg = watt(states, C.charge), dis = watt(states, C.discharge), bp = sleepy(C.batt);
+        var soc = C.battUnits ? unitsSoc(states, C.battUnits) : num(states, C.soc), chg = watt(states, C.charge), dis = watt(states, C.discharge);
+        var bp = C.battUnits ? unitsW(states, C, C.battUnits) : sleepy(C.batt);
         if (bp != null && C.battSign === -1) bp = -bp;
         value = soc != null ? Math.round(soc) + ' %' : fW(bp, hass);
         var lade = chg != null ? chg : (bp != null && bp > 0 ? bp : 0), ent = dis != null ? dis : (bp != null && bp < 0 ? -bp : 0);
         var raw = C.state && states[C.state] ? states[C.state].state : null;
         bits.push(lade > ON ? 'Lädt · ' + fW(lade, hass) : ent > ON ? 'Entlädt · ' + fW(ent, hass)
           : (raw && STATE[raw]) || 'Bereit');
+        // The head: the battery's (with several the batteries' summed) power – the stage shows the level.
+        head = fW(lade > ON ? lade : ent > ON ? ent : bp == null ? null : Math.abs(bp), hass);
         var en = num(states, C.energy);
         if (en != null) bits.push(en < 1000 ? Math.round(en) + ' Wh' : fN(en / 1000, hass) + ' kWh');
       } else if (C.focus === 'home') {
         var h = watt(states, C.home), g = watt(states, C.grid);
         value = fW(h, hass);
-        if (h != null && h > 0 && g != null && (C.solar || C.soc)) {
+        if (h != null && h > 0 && g != null && (C.solar || C.soc || C.solarUnits || C.battUnits)) {
           bits.push(Math.round(Math.max(0, Math.min(1, 1 - Math.max(g, 0) / h)) * 100) + ' % aus Solar und Akku');
         }
         var ht = useKwh(states, C.today, hass, 'day');
@@ -398,7 +450,7 @@
         var gc = money(states, C.gridCostToday, hass);
         if (gc) bits.push('heute ' + gc);
       }
-      return { value: value, bits: bits };
+      return { value: value, bits: bits, head: head || value };
     }
   }
 
@@ -476,11 +528,36 @@
     return out;
   }
 
+  // #308: each solar source / battery of HA's energy settings with its name, power and (battery) charge level, when
+  // there is more than one; live (its own card). The solar page keeps its yield under it.
+  function unitsHtml(UI, C, states, hass) {
+    var bat = C.focus === 'battery', L = bat ? C.battUnits : C.focus === 'solar' ? C.solarUnits : null;
+    if (!L) return '';
+    var list = L.map(function (u) {
+      var w = watt(states, u.power);
+      if (w == null && states[u.power] && (C.asleep || []).indexOf(u.power) > -1) w = 0;
+      // As the rows of „Woher kommt der Strom“ (05-weich-mehr.js): HA's sign, positive = discharging.
+      var how = w == null ? 'Nicht erreichbar' : bat && w > ON ? 'Entlädt' : bat && w < -ON ? 'Lädt' : null;
+      var soc = bat ? num(states, u.soc) : null, socT = soc != null ? Math.round(soc) + ' %' : null;
+      return { entity: u.power, icon: bat ? 'mdi:home-battery-outline' : 'mdi:solar-power-variant', iconTone: bat ? COL.battery : COL.solar,
+        label: u.name, value: fW(w == null ? null : Math.abs(w), hass), sub: how && socT ? how + ' · ' + socT : (how || socT) };
+    });
+    var out = UI.group(list, bat ? 'Akkus' : 'Solaranlagen');
+    if (!bat) { var y = rows(UI, C, states, hass).yield; if (y) out += y; }
+    return out;
+  }
+  var unitsCard = function (C, states, K) {
+    if (!(C.focus === 'battery' ? C.battUnits : C.focus === 'solar' ? C.solarUnits : null)) return null;
+    return { card: K.secCard(unitIds(C).concat([C.solarToday, C.solarMonth, C.savings]).filter(Boolean),
+      'return window._casoraEnergyFocus ? window._casoraEnergyFocus.sec("units", ' + JSON.stringify(C) + ', states, hass) : "";', states) };
+  };
+
   // v3: chart colour per page (theme, richtlinien §7.3) and the one list beside the stage.
   var V3_COL = { home: 'var(--casora-popup-accent)', solar: 'var(--casora-color-yellow)', grid: 'var(--casora-color-neutral)', battery: 'var(--casora-color-green)' };
   var V3_LIST = {
     // Battery: charging and discharging now (today's discharge under it) – no capacity or temperature.
-    battery: function (UI, C, states, hass) {
+    battery: function (UI, C, states, hass, K) {
+      if (C.battUnits) return unitsCard(C, states, K);
       var r = function (id, icon, label, sub) {
         if (!id || !states[id]) return null;
         return { entity: id, icon: icon, iconTone: COL.battery, label: label, value: fW(watt(states, id), hass), sub: sub || null,
@@ -493,7 +570,10 @@
     // Grid: what was drawn from it (today, this month) – no export totals and self-supply shares.
     grid: function (UI, C, states, hass) { return rows(UI, C, states, hass).use || null; },
     // Solar: the yield (today, this month, savings), without daily meters the modules' power.
-    solar: function (UI, C, states, hass) { var r = rows(UI, C, states, hass); return r.yield || r.mods || null; },
+    solar: function (UI, C, states, hass, K) {
+      if (C.solarUnits) return unitsCard(C, states, K);
+      var r = rows(UI, C, states, hass); return r.yield || r.mods || null;
+    },
     // House: the consumers (HA's individual devices, else the largest found automatically).
     home: function (UI, C, states, hass, K) {
       var HC = window.casoraEnergyConsumers ? window.casoraEnergyConsumers(hass) : null;
@@ -512,16 +592,17 @@
     var focus = v.energy_focus;
     if (FOCI.indexOf(focus) < 0) return null;
     var C = model(hass, focus, v.energy_peers || peers(hass, {}), v.energy_focus_entity);
-    var main = { solar: C.solar, battery: C.soc || C.batt, home: C.home, grid: C.grid }[focus];
+    var main = mainOf(C), useries = unitSeries(C);
     if (!main || !states[main]) return null;
     var f = {};
 
     // Chart: power of solar/house, charge of the battery, grid power (above 0 import, below 0 feed-in); the range
     // (4 h / 24 h) from span() – the page's default until the switch under the chart is tapped (#195).
-    var CH = { solar: 'Solarleistung', battery: C.soc ? 'Ladestand' : 'Akkuleistung', home: 'Verbrauch', grid: 'Netzleistung' }[focus];
+    var CH = { solar: 'Solarleistung', battery: C.soc || (useries && useries.soc) ? 'Ladestand' : 'Akkuleistung', home: 'Verbrauch', grid: 'Netzleistung' }[focus];
     if (typeof window._hpChartCfg === 'function' && ctx.metricCard && !(UI.v3 && UI.v3() && V3_LIST[focus])) {
       // Chart: casora-chart's checked steps (c1 blue, c2 orange, c3 teal, c4 gold) to match the kind.
-      spanKeys[main] = { focus: focus, label: CH, color: { solar: 'c4', battery: 'c1', home: 'c3', grid: 'c2' }[focus], height: 120, entity: main };
+      spanKeys[main] = { focus: focus, label: CH, color: { solar: 'c4', battery: 'c1', home: 'c3', grid: 'c2' }[focus], height: 120, entity: main,
+        series: useries ? useries.list : null };
       chartCfg(main);
       var mc = ctx.metricCard;
       var cf = {
@@ -543,22 +624,27 @@
     }
 
     var watch = [C.solar, C.soc, C.batt, C.charge, C.discharge, C.home, C.grid, C.state, C.energy,
-      C.solarToday, C.today, C.gridCostToday].concat(C.pv);
+      C.solarToday, C.today, C.gridCostToday].concat(C.pv, unitIds(C));
     // Popup v3 (richtlinien §4 S6, §7, §8): the page's value and chart as the stage, right only the list that belongs to
     // the page (V3_LIST); no energy flow beside the chart, no controls, no technical values.
     if (UI.v3 && UI.v3() && UI.stage && V3_LIST[focus]) {
       if (typeof window._hpChartCfg === 'function') {
         // Own key: the energy popup's other charts register the same sensor with their own look.
         var k3 = 'ef3:' + main;
-        spanKeys[k3] = { focus: focus, label: CH, color: V3_COL[focus], height: window.innerWidth <= 760 ? 140 : 160, entity: main, hero: true };
+        spanKeys[k3] = { focus: focus, label: CH, color: V3_COL[focus], height: window.innerWidth <= 760 ? 140 : 160, entity: main, hero: true,
+          series: useries ? useries.list : null };
         chartCfg(k3);
         C.chart = k3; C.read = main;
       }
       var f3 = { stage: { card: K.secCard(watch, 'return window._casoraEnergyFocus ? window._casoraEnergyFocus.sec.call(this, "stage3", '
         + JSON.stringify(C) + ', states, hass) : "";', states) } };
+      f3.hero = { card: K.secCard(watch, 'return window._casoraEnergyFocus ? window._casoraEnergyFocus.sec("head3", '
+        + JSON.stringify(C) + ', states, hass) : "";', states) };
       var l3 = V3_LIST[focus](UI, C, states, hass, K);
       if (l3) f3.list = l3;
-      var lay3 = K.layout({ fields: f3, top: [], stage: 'stage', left: [], right: ['list'], narrowOrder: ['list'] });
+      var lay3 = K.layout({ fields: f3, top: ['hero'], stage: 'stage', left: [], right: ['list'], narrowOrder: ['list'] });
+      // The head's „Seit …“ (when its line equals the stage's value) from the page's sensor, not from the tile's.
+      Object.defineProperty(lay3, '_casoraHead', { value: main, enumerable: false });
       // Without a list the page is one column: 552 wide (the energy popup's quick choice reads this).
       if (!l3) Object.defineProperty(lay3, '_casoraNarrow', { value: true, enumerable: false });
       return lay3;
@@ -585,6 +671,8 @@
 
     var r = rows(UI, C, states, hass);
     Object.keys(r).forEach(function (k2) { if (r[k2]) f[k2] = r[k2]; });
+    var uc = unitsCard(C, states, K);
+    if (uc) { f.units = uc; delete f.yield; }
 
     // Consumers (house): HA's "individual devices" when there are any (#44), else the largest found automatically as
     // in the big popup, without the system itself.
@@ -611,7 +699,7 @@
 
     // Popup blueprint: controls on the left, information on the right.
     var L = { solar: ['flow', 'mods'], battery: ['flow', 'ctl'], home: ['flow', 'use'], grid: ['flow', 'ctl'] }[focus];
-    var R = { solar: ['yield'], battery: ['batt'], home: ['top'], grid: ['use', 'aut'] }[focus];
+    var R = { solar: ['units', 'yield'], battery: ['units', 'batt'], home: ['top'], grid: ['use', 'aut'] }[focus];
     return K.layout({ fields: f, top: ['hero', 'chart'], left: L, right: R, moveLeft: ['top'],
       narrowOrder: L.concat(R) });
   }

@@ -1,7 +1,8 @@
 """Registry values the test house writes for a fixture entity. No HA import: unit test in dev/unit/.
 
-The fixture says "hidden" (bool) and "display_precision" (int). The registry keeps hidden_by (user or
-integration) and options.sensor (the user's display_precision and the integration's suggested one).
+The fixture says "hidden" (bool), "entity_category" (str) and "display_precision" (int). The registry keeps hidden_by
+(user or integration), entity_category and options.sensor (the user's display_precision and the integration's
+suggested one).
 The user's values always win; the mock only changes what it owns.
 """
 from __future__ import annotations
@@ -10,6 +11,7 @@ from typing import Mapping
 
 INTEGRATION = "integration"
 USER = "user"
+ENTITY_CATEGORIES = ("config", "diagnostic")
 
 
 def hidden_by_for(entity: Mapping, current: str | None) -> str | None:
@@ -23,6 +25,17 @@ def hidden_by_for(entity: Mapping, current: str | None) -> str | None:
     if entity["hidden"]:
         return USER if current == USER else INTEGRATION
     return None if current == INTEGRATION else current
+
+
+def entity_category_for(entity: Mapping, current: str | None) -> str | None:
+    """entity_category the mock sets for a fixture entity, given the registry's current one.
+
+    The mock's own entity objects set it in their class; an entity of another integration has no object,
+    so the registry entry must get it. A fixture entity without a usable category ("config" or "diagnostic")
+    leaves the registry alone: HA's own defaults stay.
+    """
+    category = entity.get("entity_category")
+    return category if category in ENTITY_CATEGORIES else current
 
 
 def sensor_options_for(entity: Mapping, current: Mapping | None) -> dict | None:

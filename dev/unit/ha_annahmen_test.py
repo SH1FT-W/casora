@@ -250,6 +250,66 @@ class RegistryDisplay(HATest):
 
 
 # ── friendly_name ───────────────────────────────────────────────────────────────────────────────────────────
+class Floors(HATest):
+    def ws(self, fn, msg_type: str):
+        sent = []
+
+        class Conn:
+            def send_message(self, msg):
+                sent.append(msg)
+
+            def send_result(self, msg_id, result=None):
+                from homeassistant.helpers.json import json_bytes
+                sent.append(json_bytes({"id": msg_id, "result": result}))
+
+        getattr(fn, "__wrapped__", fn)(self.hass, Conn(), {"id": 1, "type": msg_type})
+        m = sent[0]
+        return json.loads(m if isinstance(m, str) else m.decode())["result"]
+
+    async def test_floor_and_area_lists(self):
+        """config/floor_registry/list gives floor_id and name in the user's order (floor_registry/reorder, Settings >
+        Areas); config/area_registry/list gives each area's floor_id (None without a floor). The frontend keys
+        hass.floors by floor_id in that order and hass.areas by area_id.
+
+        Casora: scripts/local/04-navigation.js casoraRoomFloors (room list grouped by floor, #224: phone sheet and the
+        room bar's list on tablet/display). Red: a field was renamed or the order no longer follows the reorder."""
+        from homeassistant.components.config.area_registry import websocket_list_areas
+        from homeassistant.components.config.floor_registry import websocket_list_floors
+        from homeassistant.helpers import floor_registry as fr
+        F = fr.async_get(self.hass)
+        eg = F.async_create("Ground floor", level=0)
+        og = F.async_create("Upper floor", level=1)
+        F.async_reorder([og.floor_id, eg.floor_id])
+        A = ar.async_get(self.hass)
+        kitchen = A.async_create("Kitchen", floor_id=eg.floor_id)
+        A.async_create("Garden")
+        floors = self.ws(websocket_list_floors, "config/floor_registry/list")
+        self.assertEqual([f["floor_id"] for f in floors], [og.floor_id, eg.floor_id])
+        self.assertEqual({f["floor_id"]: f["name"] for f in floors}, {og.floor_id: "Upper floor", eg.floor_id: "Ground floor"})
+        areas = {a["area_id"]: a for a in self.ws(websocket_list_areas, "config/area_registry/list")}
+        self.assertEqual(areas[kitchen.id]["floor_id"], eg.floor_id)
+        self.assertEqual(areas[kitchen.id]["name"], "Kitchen")
+        self.assertIsNone(next(a for a in areas.values() if a["name"] == "Garden")["floor_id"])
+
+    def test_frontend_keys_floors_by_id(self):
+        """The frontend builds hass.floors as {floor_id: entry} from the floor list (same as hass.areas by area_id).
+
+        Casora: casoraRoomFloors reads hass.floors[floor_id].name and Object.keys(hass.floors) as HA's order."""
+        try:
+            import hass_frontend
+        except ImportError:
+            self.skipTest("hass_frontend not installed")
+        root = os.path.join(os.path.dirname(hass_frontend.__file__), "frontend_latest")
+        pat = re.compile(r"for\(const (\w+) of \w+\)\w+\[\1\.floor_id\]=\1;[^;]{0,80}hass\?\.floors")
+        hit = False
+        for p in sorted(glob.glob(os.path.join(root, "app.*.js"))) + sorted(glob.glob(os.path.join(root, "core.*.js"))):
+            with open(p, encoding="utf-8", errors="ignore") as f:
+                if pat.search(f.read()):
+                    hit = True
+                    break
+        self.assertTrue(hit, "hass.floors = {floor_id: entry} not found in the frontend")
+
+
 class FriendlyName(HATest):
     async def test_device_name_in_front(self):
         """friendly_name = device name (name_by_user first) + " " + entity name; device name alone without one.
@@ -481,6 +541,28 @@ class ForeignKeys(unittest.TestCase):
         self.assertIn("{id}", dev["tracker"].get("name", ""))
         with open(os.path.join(COMPONENTS, "tractive", "entity.py"), encoding="utf-8") as f:
             self.assertIn("via_device", f.read())
+
+    def test_androidtv_remote(self):
+        """Android TV Remote (HA core, community card "TV remote", #269): the remote entity supports ACTIVITY, lists the
+        app names of the options in activity_list, reports the app's name (else the package) as current_activity and
+        launches an app on turn_on with activity; its device carries the TV's MAC as a connection, as the Android Debug
+        Bridge device does (both land on one device, the ADB player Firemote drives is found there). Casora:
+        00-finder.js casoraTvRemoteFind, 53-tv-remote.js (tile text, apps list, Firemote config).
+        Red: the remote changed its attributes or the app launch (tile and app list wrong), or a device lost its MAC
+        (the ADB player is no longer found: the popup shows the own remote, the Studio field still works)."""
+        base = os.path.join(COMPONENTS, "androidtv_remote")
+        with open(os.path.join(base, "remote.py"), encoding="utf-8") as f:
+            src = f.read()
+        self.assertIn("_attr_supported_features = RemoteEntityFeature.ACTIVITY", src)
+        self.assertIn("self._attr_activity_list", src)
+        self.assertIn("self._attr_current_activity", src)
+        # ATTR_ACTIVITY up to 2026.11, RemoteServiceArgument.ACTIVITY later
+        self.assertRegex(src, r"kwargs\.get\((ATTR_ACTIVITY|RemoteServiceArgument\.ACTIVITY)")
+        self.assertIn("_send_launch_app_command(activity)", src)
+        with open(os.path.join(base, "entity.py"), encoding="utf-8") as f:
+            self.assertIn("connections={(CONNECTION_NETWORK_MAC", f.read())
+        with open(os.path.join(COMPONENTS, "androidtv", "entity.py"), encoding="utf-8") as f:
+            self.assertIn("connections = {(CONNECTION_NETWORK_MAC, mac)}", f.read())
 
     def test_status_leds_are_config(self):
         """The status LEDs of cameras and access points are lights with the config category: Reolink status_led,
@@ -714,6 +796,20 @@ class EnergyPrefs(unittest.TestCase):
         self.assertEqual(mgr._process_grid_power(dict(grid), gen)["stat_rate"], "sensor.generated_grid_power")
         self.assertEqual(mgr._process_grid_power({**grid, "power_config": {"stat_rate": "sensor.netz"}}, gen)["stat_rate"], "sensor.netz")
         self.assertEqual(mgr._process_battery_power(dict(battery), gen)["stat_rate"], "sensor.generated_battery_power")
+
+    def test_battery_soc_and_capacity(self):
+        """#308: a battery source names its charge level sensor (stat_soc, unit %) and optionally its usable capacity
+        in kWh (capacity, a float > 0); Casora (00-finder.js casoraEnergyBatterySoc/casoraEnergyUnits/
+        casoraEnergySocMix) takes the level from there and weights several batteries by capacity."""
+        import typing
+        from homeassistant.components.energy import data
+        self.assertLessEqual({"stat_soc", "capacity", "name"}, set(typing.get_type_hints(data.BatterySourceType)))
+        battery = data.BATTERY_SOURCE_SCHEMA({
+            "type": "battery", "stat_energy_from": "sensor.aus", "stat_energy_to": "sensor.ein",
+            "stat_rate": "sensor.akku_leistung", "stat_soc": "sensor.akku_ladestand", "capacity": "2.24",
+        })
+        self.assertEqual(battery["stat_soc"], "sensor.akku_ladestand")
+        self.assertEqual(battery["capacity"], 2.24)
 
 
 if __name__ == "__main__":

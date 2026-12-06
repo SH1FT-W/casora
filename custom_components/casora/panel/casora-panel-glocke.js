@@ -23,15 +23,15 @@
   const kinds = (x) => x.kinds.map((k) => tr(KIND[k] || k)).join(", ");
 
   const CSS = ".gx-add .mbox{max-height:min(78vh, 680px)}"
-    + ".gx-add .gxh{padding:16px 16px 0;font-size:var(--t-callout, 15px);font-weight:650}"
-    + ".gx-add .gxh span{display:block;margin-top:3px;font-size:var(--t-foot, 13px);font-weight:400;color:var(--ink-2, #8a8a8e)}"
+    + ".gx-add .gx-addh{padding:16px 16px 0;font-size:var(--t-callout, 15px);font-weight:650}"
+    + ".gx-add .gx-addh span{display:block;margin-top:3px;font-size:var(--t-foot, 13px);font-weight:400;color:var(--ink-2, #8a8a8e)}"
     + ".gx-add .mrow .mtx{display:flex;flex-direction:column;align-items:flex-start;gap:1px}"
     + ".gx-add .mrow .mtx b{max-width:100%;overflow:hidden;text-overflow:ellipsis}"
     + ".gx-add .mrow .msub{margin-left:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}"
-    + ".gx-add .mrow .mkind.gx-now{color:var(--casora-studio-warn, #ff9f0a);font-weight:600}"
+    + ".gx-add .mrow[data-now] .mkind{color:var(--casora-studio-warn, #ff9f0a);font-weight:600}"
     + ".frow.gx-row .rtext{flex:1 1 auto;min-width:0}"
     + ".frow.gx-row .casora-x{margin-left:auto}"
-    + ":host(.is-light) .gx-add .mrow .mkind.gx-now{color:#b25000}";
+    + ":host(.is-light) .gx-add .mrow[data-now] .mkind{color:#b25000}";
 
   const areaName = (hass, id) => {
     const R = hass.entities || {}, D = hass.devices || {}, A = hass.areas || {};
@@ -85,67 +85,9 @@
     if (panel._mCss) panel._mCss();
     css(panel);
     if (root.querySelector(".gx-add")) { root.querySelector(".gx-add input").focus(); return; }
-    const phone = panel.classList.contains("phone");
-    const from = root.activeElement;
     const all = candidates(panel, S);
-    const box = document.createElement("div");
-    box.className = "msearch gx-add";
-    box.setAttribute("data-no-i18n", "");
-    box.innerHTML = '<div class="mbox" role="dialog" aria-modal="true"><div class="gxh"><b></b><span></span></div><div class="mfield">'
-      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>'
-      + '<input type="text" enterkeyhint="go" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="gxres" aria-autocomplete="list">'
-      + '<span class="mesc">esc</span></div><div class="mres" id="gxres" role="listbox"></div></div>';
-    const title = tr("Which device should the bell ignore?");
-    box.querySelector(".gxh b").textContent = title;
-    box.querySelector(".gxh span").textContent = tr("Only devices that can create an entry in the bell.");
-    box.querySelector(".mbox").setAttribute("aria-label", title);
-    const input = box.querySelector("input");
-    input.placeholder = tr("Search a device, room or message");
-    input.setAttribute("aria-label", tr("Search a device"));
-    if (phone) box.querySelector(".mesc").remove();
-    const res = box.querySelector(".mres");
-    let list = [], at = 0;
-    const esc = (ev) => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); close(true); } };
-    const close = (refocus) => {
-      document.removeEventListener("keydown", esc, true);
-      box.remove();
-      if (refocus && from && from.focus) from.focus();
-    };
-    const pick = (c) => {
-      close(false);
-      S.notify = S.notify || {};
-      S.notify.exclude = Array.isArray(S.notify.exclude) ? S.notify.exclude : [];
-      if (!S.notify.exclude.includes(c.entity)) S.notify.exclude.push(c.entity);
-      render();
-    };
-    const mark = () => {
-      res.querySelectorAll(".mrow").forEach((b, k) => { b.classList.toggle("on", k === at); b.setAttribute("aria-selected", k === at ? "true" : "false"); });
-      input.setAttribute("aria-activedescendant", "gxopt" + at);
-      const cur = res.querySelector("#gxopt" + at);
-      if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest" });
-    };
-    const row = (c, k) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "mrow" + (k === at ? " on" : "");
-      b.id = "gxopt" + k;
-      b.dataset.entity = c.entity;
-      b.setAttribute("role", "option");
-      b.innerHTML = '<span class="mtx"><b></b><span class="msub"></span></span><span class="mkind"></span>';
-      b.querySelector("b").textContent = c.name;
-      b.querySelector(".msub").textContent = c.what;
-      const now = b.querySelector(".mkind");
-      if (c.active) { now.textContent = tr("Reports now"); now.classList.add("gx-now"); }
-      // Für Profis: die Entitäts-ID beim Zeigen.
-      b.title = c.entity;
-      b.onpointermove = () => { if (at !== k) { at = k; mark(); } };
-      b.onclick = () => pick(c);
-      res.appendChild(b);
-    };
-    const paint = () => {
-      res.innerHTML = "";
-      const q = input.value.trim().toLowerCase();
-      const words = q.split(/\s+/).filter(Boolean);
+    const rows = (q) => {
+      const words = q.toLowerCase().split(/\s+/).filter(Boolean);
       const hit = (c) => {
         const hay = (c.name + " " + c.room + " " + c.what + " " + c.entity).toLowerCase();
         return words.every((w) => hay.includes(w));
@@ -154,46 +96,28 @@
       // Nach Raum (alphabetisch, ohne Raum zuletzt); im Raum: was gerade meldet zuerst, dann Name.
       const rooms = [...new Set(shown.map((c) => c.room))]
         .sort((a, b) => (!a) - (!b) || a.localeCompare(b));
-      list = [];
+      const out = [];
       rooms.forEach((r) => {
-        const head = document.createElement("div");
-        head.className = "mhead";
-        head.textContent = r || tr("No area");
-        res.appendChild(head);
+        out.push({ head: r || tr("No area") });
         shown.filter((c) => c.room === r)
           .sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name))
-          .forEach((c) => { list.push(c); row(c, list.length - 1); });
+          .forEach((c) => out.push({ name: c.name, sub: c.what, kind: c.active ? tr("Reports now") : "", title: c.entity,
+            item: c, data: c.active ? { entity: c.entity, now: "1" } : { entity: c.entity } }));
       });
-      if (!list.length) {
-        const e = document.createElement("div");
-        e.className = "mempty";
-        e.textContent = all.length ? tr("No device found. Try another word.")
-          : tr("No device here can create an entry in the bell.");
-        res.appendChild(e);
-      }
-      at = Math.min(at, Math.max(0, list.length - 1));
-      mark();
+      if (!out.length) out.push({ empty: all.length ? tr("No device found. Try another word.") : tr("No device here can create an entry in the bell.") });
+      return out;
     };
-    input.addEventListener("input", () => { at = 0; paint(); });
-    input.addEventListener("keydown", (ev) => {
-      if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
-        ev.preventDefault();
-        if (!list.length) return;
-        at = (at + (ev.key === "ArrowDown" ? 1 : -1) + list.length) % list.length;
-        mark();
-      } else if (ev.key === "Enter") {
-        ev.preventDefault();
-        if (list[at]) pick(list[at]);
-      }
+    panel._searchSheet({
+      cls: "gx-add", ids: "gx", label: tr("Search a device"), title: tr("Which device should the bell ignore?"),
+      sub: tr("Only devices that can create an entry in the bell."), placeholder: tr("Search a device, room or message"),
+      rows, focusOnPhone: false,
+      onPick: (c) => {
+        S.notify = S.notify || {};
+        S.notify.exclude = Array.isArray(S.notify.exclude) ? S.notify.exclude : [];
+        if (!S.notify.exclude.includes(c.entity)) S.notify.exclude.push(c.entity);
+        render();
+      },
     });
-    document.addEventListener("keydown", esc, true);
-    box.addEventListener("pointerdown", (ev) => { if (ev.target === box) close(true); });
-    root.appendChild(box);
-    // Start right of HA's docked sidebar; the sheet fills the window, so the centred box sat half under it.
-    box.style.left = Math.max(0, Math.round(panel.getBoundingClientRect().left)) + "px";
-    paint();
-    // Am Handy nicht gleich die Tastatur: erst die Liste sehen.
-    if (!phone) setTimeout(() => input.focus(), 20);
   }
 
   customElements.whenDefined("casora-panel").then(() => {

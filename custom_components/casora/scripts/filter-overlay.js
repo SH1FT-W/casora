@@ -568,7 +568,7 @@
     casora_fan: 'climate', casora_humidifier: 'climate', casora_vent: 'climate', casora_cover: 'covers',
     casora_lock: 'security', casora_alarm: 'security', casora_camera: 'security', casora_cameras: 'security',
     casora_doorbell: 'security', casora_frigate: 'security', casora_reolink_doorbell: 'security', casora_motion: 'security',
-    casora_media: 'media', casora_game: 'media',
+    casora_media: 'media', casora_game: 'media', casora_tv_remote: 'media',
   };
   const ROOM_GROUP_BY_DOMAIN = {
     light: 'lights',
@@ -1022,7 +1022,9 @@
         const cur = window._casoraChromeHost && window._casoraChromeHost();
         if (!pillHost.isConnected || (cur && cur !== pillHost) || document.querySelector('.hmn-dock button-card')) return;
         pillHost.style.removeProperty('visibility');
-        document.documentElement.style.setProperty('--casora-mhead-reserve', '52px');
+        // #309: the design sets 8px in casora-theme.js's :root rule with !important; a plain inline value lost
+        // to it, the head stayed at 8px and the capsule at the top covered the title and the weather.
+        document.documentElement.style.setProperty('--casora-mhead-reserve', '52px', 'important');
       }, 3000);
     }
 
