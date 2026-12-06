@@ -138,7 +138,7 @@ KT.leave(true);
 const PHRASES = (l) => JSON.parse(read(`custom_components/casora/translations/dashboard/phrases/${l}.json`)).exact;
 assert.equal(PHRASES('de')['Tankpreise'], 'Tankpreise', 'German: the source key');
 assert.equal(PHRASES('en')['Tankpreise'], 'Fuel prices', 'English: row 1');
-assert.equal(PHRASES('nl')['Tankpreise'], 'Brandstofprijzen', 'Dutch: row 1');
+assert.equal(PHRASES('nl')['Tankpreise'], 'Tanken', 'Dutch: shorter than row 1 (Brandstofprijzen broke mid-word in the popup title at 375 px); the car popup says Tanken too');
 for (const l of ['es', 'fr', 'it', 'nb', 'pl', 'pt']) assert.ok(PHRASES(l)['Tankpreise'], `${l}: the tile name is translated`);
 assert.equal(PHRASES('de')['Fuel prices'], undefined, 'no English-key entry for the tile name');
 assert.equal(PHRASES('en')['Tanken'], 'Fuel', 'the car popup phrase is unchanged');
