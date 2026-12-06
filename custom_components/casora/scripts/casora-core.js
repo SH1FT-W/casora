@@ -1241,25 +1241,30 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   // Gruppen-Helfer über ihre Mitglieder, Kontakt + Kippsensor als eine Öffnung (casoraOpenings).
   // Ausgeblendete Räume, „Wer sieht das?“ und eine abgeschaltete Sicherheit-Badge zählen nicht.
   // Die Rückfrage hängt am Dienstaufruf selbst (hass.connection), damit Kachel, Popup, Badge und
-  // Mehr-Infos gleich fragen. Unscharf schalten fragt nie. dev/unit/alarm_rueckfrage.mjs
+  // Mehr-Infos gleich fragen. dev/unit/alarm_rueckfrage.mjs
+  // This guard catches only alarm_arm_* calls (ARM_SVC); disarming asks in the popup and the quick menu themselves.
+  // Beside the rooms the question reads the house's doors and windows like the badge (casoraArmContacts, dev/unit/alarm_rueckfrage_haus.mjs).
   var ARM_SVC = /^alarm_arm_/;
   var str = function (x) { return typeof x === 'string' && x.indexOf('.') > 0 && x.indexOf('[[[') < 0; };
-  // Raumvariablen mit Sicherheits-Geräten aus dem Dashboard (Desktop: casora_room, Handy: Filter-Badges).
-  var armRooms = function (cfg) {
+  // Variables in the dashboard that keep() accepts (desktop: casora_room, phone: filter badges).
+  var varsOf = function (cfg, keep) {
     var out = [];
     (function walk(o, d) {
       if (!o || typeof o !== 'object' || d > 14) return;
       if (Array.isArray(o)) { o.forEach(function (x) { walk(x, d + 1); }); return; }
       var v = o.variables;
-      if (v && typeof v === 'object' && !Array.isArray(v)
-        && (v.security_locks || v.security_lock_entity || v.security_entity_1)) out.push(v);
+      if (v && typeof v === 'object' && !Array.isArray(v) && keep(v)) out.push(v);
       Object.keys(o).forEach(function (k) { if (k !== 'button_card_templates' && k !== 'variables') walk(o[k], d + 1); });
     })(cfg, 0);
     return out;
   };
-  window.casoraArmIds = function (cfg, user) {
-    var ids = [];
-    armRooms(cfg).forEach(function (v) {
+  var armRooms = function (cfg) {
+    return varsOf(cfg, function (v) { return v.security_locks || v.security_lock_entity || v.security_entity_1; });
+  };
+  // hass and svc (the arm service): also the house's doors and windows, as casoraArmContacts.
+  window.casoraArmIds = function (cfg, user, hass, svc) {
+    var ids = [], rooms = armRooms(cfg);
+    rooms.forEach(function (v) {
       if (v.casora_hidden === true || v.show_security === false) return;
       if (Array.isArray(v.casora_users) && v.casora_users.length && window.casoraSeesRoute
         && !window.casoraSeesRoute({ users: v.casora_users })) return;
@@ -1272,6 +1277,15 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
         ids.push(id);
       });
     });
+    if (hass && window.casoraArmContacts) {
+      // "Who sees this?" from the dashboard (the Studio writes it into every room); without one, from the cards.
+      var maps = varsOf(cfg, function (v) { return v.casora_entity_users && typeof v.casora_entity_users === 'object'; });
+      var sees = function (id) {
+        if (!maps.length) return window.casoraSeesEntity(id, user, null);
+        return maps.every(function (m) { return window.casoraSeesEntity(id, user, m); });
+      };
+      window.casoraArmContacts(hass, svc, sees).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
+    }
     return ids;
   };
   // Was beim Scharfschalten offen ist, als deutsche Teile („2 Fenster offen“, „Haustür entriegelt“).
@@ -1288,6 +1302,11 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     // Namen der Öffnungen je Art (bis drei Öffnungen nennt die Rückfrage sie beim Namen, 07.10.2026).
     var nm = { d: [], g: [], w: [], wt: [], dt: [] };
     var nameOf = function (id) { return String((window.casoraEntityName ? window.casoraEntityName.of(hass, id, ((S[id] || {}).attributes || {}).friendly_name) : ((S[id] || {}).attributes || {}).friendly_name) || id).trim(); };
+    // Doors and windows read like the badge's rows (own name first); locks and gates keep their naming.
+    var contactName = function (id) {
+      var r = window.casoraContactRowName ? window.casoraContactRowName(hass, id) : null;
+      return (r && r.label ? String(r.label).trim() : '') || nameOf(id);
+    };
     flat.forEach(function (id) {
       var e = S[id] || {}, s = String(e.state || '').toLowerCase(), a = e.attributes || {};
       var dom = id.split('.')[0];
@@ -1302,8 +1321,8 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     var units = window.casoraOpenings ? window.casoraOpenings(hass, bs) : [];
     units.forEach(function (u) {
       var win = u.kind === 'window';
-      if (u.state === 'open') { if (win) windows++; else doors++; nm[win ? 'w' : 'd'].push(nameOf(u.main)); }
-      else if (u.state === 'tilted') { if (win) windowsT++; else doorsT++; nm[win ? 'wt' : 'dt'].push(nameOf(u.main)); }
+      if (u.state === 'open') { if (win) windows++; else doors++; nm[win ? 'w' : 'd'].push(contactName(u.main)); }
+      else if (u.state === 'tilted') { if (win) windowsT++; else doorsT++; nm[win ? 'wt' : 'dt'].push(contactName(u.main)); }
     });
     var n = function (c, one, many) { return c + ' ' + (c === 1 ? one : many); };
     var out = [];
@@ -1326,8 +1345,8 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     return out;
   };
   // Promise<true>, wenn scharf geschaltet werden darf (nichts offen oder „Trotzdem scharf schalten“).
-  window.casoraConfirmArm = function (hass, cfg) {
-    var parts = window.casoraArmWarnings(hass, window.casoraArmIds(cfg, hass && hass.user));
+  window.casoraConfirmArm = function (hass, cfg, svc) {
+    var parts = window.casoraArmWarnings(hass, window.casoraArmIds(cfg, hass && hass.user, hass, svc));
     if (!parts.length) return Promise.resolve(true);
     return ask({ title: T('Achtung') + ': ' + parts.map(T).join(', '), text: T('Trotzdem scharf schalten?'),
       yes: T('Trotzdem scharf schalten'), stack: true });
@@ -1348,7 +1367,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
       var ha = document.querySelector('home-assistant');
       // Nur auf einem Casora-Dashboard (Räume mit Sicherheits-Geräten); sonst wie bisher.
       if (!cfg || !ha || !ha.hass) return orig.apply(self, args);
-      return window.casoraConfirmArm(ha.hass, cfg).then(function (ok) {
+      return window.casoraConfirmArm(ha.hass, cfg, msg.service).then(function (ok) {
         // Abbrechen: kein Fehler (sonst zeigte HA „Aktion fehlgeschlagen“ bzw. das Code-Feld „Code falsch“).
         return ok ? orig.apply(self, args) : { context: null, casora_cancelled: true };
       });
