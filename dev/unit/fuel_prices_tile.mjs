@@ -150,7 +150,7 @@ assert.ok(TPL.casora_fuel_prices.state_display.includes("fit('Tankpreise')"), 't
 assert.equal(TYPE.label, 'Fuel prices tile', 'the Add-tile label key');
 assert.equal(PANEL('de')[TYPE.label], 'Tankpreise', 'German Add-tile label');
 assert.equal(PANEL('en')[TYPE.label], 'Fuel prices', 'English Add-tile label');
-assert.equal(PANEL('nl')[TYPE.label], 'Brandstofprijzen', 'Dutch Add-tile label');
+assert.equal(PANEL('nl')[TYPE.label], 'Tanken', 'Dutch Add-tile label (Tanken everywhere the tile is named)');
 assert.equal(PANEL('de')['Fuel prices'], 'Tanken', 'the Studio page keeps its name');
 
 
