@@ -900,6 +900,12 @@
     + '.cs-sv .cs-shot{position:absolute;inset:0;background-size:cover;background-position:center;}'
     // Until (or where) a camera gives no picture: its symbol, quiet in the middle.
     + '.cs-sv .cs-camic{position:absolute;left:50%;top:50%;transform:translate(-50%, -60%);opacity:.3;--mdc-icon-size:' + u(64) + ';}.cs-sv .cs-camic ha-icon{display:flex;}'
+    // A free grid cell: a quiet dashed plate (house icon, „Dashboard“), clearly not a camera tile. No data-sv-act: a tap ends the screensaver.
+    // Landscape and portrait leave different cells free, so the markup holds the plates for the larger count;
+    // cs-nl is the surplus in landscape, cs-np the surplus in portrait (shown again in the portrait block below).
+    + '.cs-sv .cs-free{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:' + u(12) + ';min-width:0;min-height:0;box-sizing:border-box;padding:' + u(24) + ';'
+    +   'border:' + u(4) + ' dashed var(--line, rgba(255,255,255,.28));border-radius:' + u(24) + ';text-align:center;color:var(--ink2);font-size:' + u(22) + ';font-weight:600;line-height:1.3;--mdc-icon-size:' + u(44) + ';}'
+    + '.cs-sv .cs-free ha-icon{display:flex;}.cs-sv .cs-free.cs-nl{display:none;}'
     + '.cs-sv .cs-cam b{position:absolute;left:0;right:0;bottom:0;padding:' + u(44) + ' ' + u(24) + ' ' + u(18) + ';font-size:' + u(25) + ';font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'
     +   'background:linear-gradient(transparent, rgba(0,0,0,.62));}'
     // Month calendar: paper by day, dark by night. No boxes: a hairline per week, today as a filled circle.
@@ -969,6 +975,7 @@
     // Cameras: fewer columns. Calendar: dots only, no titles.
     + '.cs-sv.cs-kameras .sv-head{flex-direction:row;}.cs-sv.cs-kameras .sv-head .cs-clock:last-child{text-align:right;}.cs-sv.cs-kameras .cs-body{top:' + u(168) + ';}'
     + '.cs-sv .cs-ends{font-size:' + u(19) + ';}.cs-sv .cs-ends b{display:block;margin:0;font-size:' + u(27) + ';}.cs-sv .cs-ends span:nth-child(2){font-size:' + u(20) + ';text-align:center;}.cs-sv .cs-ends span:last-child{text-align:right;}'
+    + '.cs-sv .cs-free.cs-nl{display:flex;}.cs-sv .cs-free.cs-np{display:none;}'
     + '.cs-sv .cs-cams{grid-template-columns:repeat(var(--cs-pcols), minmax(0, 1fr));grid-template-rows:repeat(var(--cs-prows), minmax(0, 1fr));}'
     + '.cs-sv .cs-kh{flex-direction:column-reverse;gap:' + u(34) + ';}.cs-sv .cs-kc{text-align:left;}.cs-sv .cs-kg{top:' + u(380) + ';}.cs-sv .cs-km, .cs-sv .cs-ky{font-size:' + u(84) + ';}'
     + '.cs-sv .cs-kl{flex-direction:row;flex-wrap:wrap;gap:' + u(6) + ';}.cs-sv .cs-ke em{display:none;}.cs-sv .cs-kmore{padding-left:0;}'
@@ -1468,7 +1475,17 @@
         var pic = c.shot || c.url;
         return '<button type="button" class="cs-cam" data-sv-act="cam" data-cam="' + esc(c.id) + '"><i class="cs-camic"><ha-icon icon="mdi:cctv"></ha-icon></i><span class="cs-shot"' + (pic ? ' style="background-image:url(&quot;' + esc(cssUrl(pic)) + '&quot;)"' : '') + '></span>'
           + '<b data-no-i18n>' + esc(c.name) + '</b></button>';
-      }).join('') + '</div></div></div>';
+      }).join('') + freeCellsHtml(n, cols, pcols) + '</div></div></div>';
+  };
+  // One plate per free grid cell, for the larger of the two free counts (landscape cols, portrait pcols); the surplus
+  // of each orientation carries a class that the CSS hides there (cs-nl: from the landscape count on, cs-np: portrait).
+  var freeCellsHtml = function (n, cols, pcols) {
+    var free = function (c) { return Math.ceil(n / c) * c - n; };
+    var fl = free(cols), fp = free(pcols), out = '';
+    for (var i = 0; i < Math.max(fl, fp); i++) {
+      out += '<div class="cs-free' + (i >= fl ? ' cs-nl' : '') + (i >= fp ? ' cs-np' : '') + '"><ha-icon icon="mdi:home-outline"></ha-icon>' + esc(T('Dashboard')) + '</div>';
+    }
+    return out;
   };
   // The month like a calendar on the wall: today marked, the appointments of the picked calendars in their colour.
   var WEEKDAY = { monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6, sunday: 7 };
