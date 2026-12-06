@@ -3,6 +3,9 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
+import { saverKindField } from './lib/saver_field.mjs';
+
+const kindField = await saverKindField();
 
 class Element {
   constructor(tag) {
@@ -37,8 +40,8 @@ class Element {
 }
 const read = (path) => fs.readFileSync(new URL('../../custom_components/casora/' + path, import.meta.url), 'utf8');
 class Panel {
-  // The chips read the field's list; here it is the module's own kinds.
-  _fieldFor() { const K = context._casoraSaver.KINDS; return { options: ['', ...K.map((k) => k.id)], optionLabels: { '': 'One after the other', ...Object.fromEntries(K.map((k) => [k.id, k.label])) } }; }
+  // The chips read the field's list: the real field of the Studio.
+  _fieldFor() { return kindField; }
 }
 // The Studio's fold code remembers an open row here (like the browser does).
 const memory = new Map();

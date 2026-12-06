@@ -6,21 +6,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { loadPanel } from './lib/panel_env.mjs';
 
-const dir = new URL('../../custom_components/casora/panel/', import.meta.url);
-const fix = (s) => s.replace(/import\.meta\.url/g, '"http://x/casora-panel.js?v=0"');
 const noop = () => {};
-const stub = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : stub()), apply: () => stub(), construct: () => stub() });
-globalThis.window = { addEventListener: noop, location: { pathname: '/' }, matchMedia: () => ({ matches: false, addEventListener: noop }) };
-globalThis.HTMLElement = class {};
-globalThis.customElements = { get: () => null, define: noop, whenDefined: () => new Promise(() => {}) };
-globalThis.document = stub();
-globalThis.localStorage = { getItem: () => null, setItem: noop };
-const log = console.info;
-console.info = noop;
-new Function(fix(fs.readFileSync(new URL('casora-panel-types.js', dir), 'utf8')))();
-new Function(fix(fs.readFileSync(new URL('casora-panel.js', dir), 'utf8')))();
-console.info = log;
+await loadPanel();
 
 const fields = window.__casoraPanelInternals.SECTIONS.flatMap((s) => s.fields || []);
 const kind = fields.find((f) => f.key === 'casora_screensaver_kind');

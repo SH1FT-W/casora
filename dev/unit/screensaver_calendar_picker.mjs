@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { loadCalendars } from './lib/calendars_block.mjs';
+import { saverKindField } from './lib/saver_field.mjs';
 
 const read = (path) => fs.readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+
+const kindField = await saverKindField();
 
 class Element {
   constructor(tag) {
@@ -50,8 +53,8 @@ class Element {
 }
 
 const Panel = class {
-  // The chips read the field's list; here it is the module's own kinds.
-  _fieldFor() { const K = window._casoraSaver.KINDS; return { options: ['', ...K.map((k) => k.id)], optionLabels: { '': 'One after the other', ...Object.fromEntries(K.map((k) => [k.id, k.label])) } }; }
+  // The chips read the field's list: the real field of the Studio.
+  _fieldFor() { return kindField; }
 };
 const document = { createElement: (tag) => new Element(tag) };
 const window = { matchMedia: () => ({ matches: false }), document };

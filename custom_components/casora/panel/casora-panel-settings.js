@@ -1612,26 +1612,26 @@
       stage.style.cssText = "position:relative;width:100%;aspect-ratio:1180 / 820;max-height:52vh;border-radius:22px;overflow:hidden;background:#101010;";
       wrap.appendChild(stage);
       box.insertBefore(wrap, card);
+      const rooms = () => (this._state && this._state.compact && this._state.compact.rooms) || [];
       // The kind picked in the draft (first room that has one; the same as the module's vars).
-      const picked = () => String(((this._state && this._state.compact && this._state.compact.rooms) || []).map((r) => (r.variables || {}).casora_screensaver_kind).find(Boolean) || "");
+      const picked = () => String(rooms().map((r) => (r.variables || {}).casora_screensaver_kind).find(Boolean) || "");
       // The chips choose (owner 11.11.2026: they looked like a choice but only changed the picture, and „One after the
       // other“, the default, had no chip). A tap writes casora_screensaver_kind to the draft;
       // it is the one control for it (the select is not drawn).
       // The chips come from the field's list (no second list) and work without the module: only the picture waits for it.
-      const f = this._fieldFor("casora_screensaver_kind");
+      const f = this._fieldFor("casora_screensaver_kind") || {};
       let show = picked() || "mix", last = picked(), live = null, extra = () => {};
       const chips = el("div", "cs-saver-chips");
       chips.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;";
       const paint = () => {
         chips.textContent = "";
-        f.options.map((o) => ({ id: o || "mix", label: f.optionLabels[o] })).forEach((k) => {
+        (f.options || []).map((o) => ({ id: o || "mix", label: ((f.optionLabels || {})[o]) || o || "mix" })).forEach((k) => {
           const c = btn(t(k.label), () => {
             if (show === k.id) return;
             show = k.id;
-            const rooms = (this._state && this._state.compact && this._state.compact.rooms) || [];
             const v = k.id === "mix" ? undefined : k.id;
-            rooms.forEach((r) => { r.variables = r.variables || {}; if (v) r.variables.casora_screensaver_kind = v; else delete r.variables.casora_screensaver_kind; });
-            if (typeof this._mirrorToPair === "function") this._mirrorToPair("casora_screensaver_kind", v, rooms);
+            rooms().forEach((r) => { r.variables = r.variables || {}; if (v) r.variables.casora_screensaver_kind = v; else delete r.variables.casora_screensaver_kind; });
+            if (typeof this._mirrorToPair === "function") this._mirrorToPair("casora_screensaver_kind", v, rooms());
             if (typeof this._markDirty === "function") this._markDirty();
             last = picked();
             // The page is drawn again: "Calendar shows" and "Clock shows" follow the new choice.
@@ -1666,7 +1666,7 @@
         }, () => { saverLoad = null; });
         return;
       }
-      // The kind picked in the draft (the working copy of the dashboard, not yet saved).
+      // The draft (the working copy of the dashboard, not yet saved) as a dashboard config, or null without rooms.
       // The module reads a dashboard config: the Studio's rooms carry the same hero variables.
       const draft = () => {
         const rooms = this._state && this._state.compact && Array.isArray(this._state.compact.rooms) ? this._state.compact.rooms : null;

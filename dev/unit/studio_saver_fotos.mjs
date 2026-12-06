@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { loadPanel } from './lib/panel_env.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const copy = (x) => JSON.parse(JSON.stringify(x));
@@ -38,20 +39,11 @@ const all = (root, predicate) => root.children.flatMap((c) => [ ...(predicate(c)
 const byClass = (root, name) => all(root, (e) => e.className.split(/\s+/).includes(name));
 const timers = new Map();
 const document = { createElement: (tag) => new Element(tag), activeElement: null };
-// The chips take their list from the panel's own field: load the real SECTIONS, serve it through _fieldFor.
-const dirP = new URL('../../custom_components/casora/panel/', import.meta.url);
-const noop = () => {};
-const stub = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : stub()), apply: () => stub(), construct: () => stub() });
-Object.assign(globalThis, { window: { addEventListener: noop, location: { pathname: '/' }, matchMedia: () => ({ matches: false, addEventListener: noop }) },
-  HTMLElement: class {}, customElements: { get: () => null, define: noop, whenDefined: () => new Promise(() => {}) }, document: stub(), localStorage: { getItem: () => null, setItem: noop } });
-const quiet = console.info;
-console.info = noop;
-for (const f of ['casora-panel-types.js', 'casora-panel.js']) new Function(fs.readFileSync(new URL(f, dirP), 'utf8').replace(/import\.meta\.url/g, '"http://x/casora-panel.js?v=0"'))();
-console.info = quiet;
-const SECTION_FIELDS = globalThis.window.__casoraPanelInternals.SECTIONS.flatMap((s) => s.fields || []);
+// The chips take their list from the panel's own field: the real Panel's _fieldFor (SECTIONS), through the shared loader.
+const RealPanel = await loadPanel();
 class Panel {
   _markDirty() {}
-  _fieldFor(key) { return SECTION_FIELDS.find((f) => f.key === key) || null; }
+  _fieldFor(key) { return RealPanel.prototype._fieldFor.call(this, key); }
 }
 const win = { matchMedia: () => ({ matches: false }), document };
 const context = vm.createContext({

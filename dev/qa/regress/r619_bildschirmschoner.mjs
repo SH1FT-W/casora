@@ -3,7 +3,7 @@
 // @deckt: custom_components/casora/scripts/local/46-screensaver.js#_casoraSaver custom_components/casora/panel/casora-panel-settings.js#_csSaverPreview
 // Screensavers for wall tablets (46-screensaver.js) and their Studio page:
 //   - the settings start has a tile "Screensaver"; its page shows a preview drawn by the dashboard's own code, a chip
-//     for each of the twelve screensavers, and no select for the kind (the chips are the one control);
+//     for each of the thirteen screensavers, and no select for the kind (the chips are the one control);
 //   - every chip draws its screensaver (an example where the house has nothing to show), the preview follows the
 //     kind in the draft, nothing is saved by looking;
 //   - on the dashboard it starts after the time set (here one minute; ?casora_saver=1 lets a desktop browser count as a
@@ -94,6 +94,9 @@ await P(`for (const r of p._state.compact.rooms) { r.variables.casora_screensave
 await wait(1600);
 s = await state();
 await check('Vorschau folgt der Auswahl', s.kind === 'woche' && s.pressed === 'woche', s.kind);
+await P('p._csRender();');
+await wait(600);
+s = await state();
 await check('no kind select with a start time either', !s.kindRow);
 await pic('auswahl_woche');
 const mid = await c.cmd({ type: 'lovelace/config', url_path: dash });
