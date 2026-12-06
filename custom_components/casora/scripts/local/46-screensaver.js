@@ -894,7 +894,7 @@
     // Landscape and portrait leave different cells free, so the markup holds the plates for the larger count;
     // cs-nl is the surplus in landscape, cs-np the surplus in portrait (shown again in the portrait block below).
     + '.cs-sv .cs-free{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:' + u(12) + ';min-width:0;min-height:0;box-sizing:border-box;padding:' + u(24) + ';'
-    +   'border:' + u(3) + ' dashed var(--line, rgba(255,255,255,.28));border-radius:' + u(28) + ';text-align:center;color:var(--ink2);font-size:' + u(22) + ';font-weight:600;line-height:1.3;--mdc-icon-size:' + u(44) + ';}'
+    +   'border:' + u(4) + ' dashed var(--line, rgba(255,255,255,.28));border-radius:' + u(24) + ';text-align:center;color:var(--ink2);font-size:' + u(22) + ';font-weight:600;line-height:1.3;--mdc-icon-size:' + u(44) + ';}'
     + '.cs-sv .cs-free ha-icon{display:flex;}.cs-sv .cs-free.cs-nl{display:none;}'
     + '.cs-sv .cs-cam b{position:absolute;left:0;right:0;bottom:0;padding:' + u(44) + ' ' + u(24) + ' ' + u(18) + ';font-size:' + u(25) + ';font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'
     +   'background:linear-gradient(transparent, rgba(0,0,0,.62));}'
@@ -1433,7 +1433,8 @@
   // One plate per free grid cell, for the larger of the two free counts (landscape cols, portrait pcols); the surplus
   // of each orientation carries a class that the CSS hides there (cs-nl: from the landscape count on, cs-np: portrait).
   var freeCells = function (n, cols, pcols) {
-    var fl = Math.ceil(n / cols) * cols - n, fp = Math.ceil(n / pcols) * pcols - n, out = '';
+    var free = function (c) { return Math.ceil(n / c) * c - n; };
+    var fl = free(cols), fp = free(pcols), out = '';
     for (var i = 0; i < Math.max(fl, fp); i++) {
       out += '<div class="cs-free' + (i >= fl ? ' cs-nl' : '') + (i >= fp ? ' cs-np' : '') + '"><ha-icon icon="mdi:home-outline"></ha-icon>' + esc(T('Außerhalb der Kamerabilder tippen für das Dashboard')) + '</div>';
     }
