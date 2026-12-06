@@ -183,6 +183,9 @@ for (const l of ['de', 'en', 'nl', 'es', 'fr', 'it', 'nb', 'pl', 'pt']) {
   const gone = { state: 'unavailable', attributes: {} };
   assert.equal(live.tile(states({ entity_id: 'sensor.casora_tanken_zuhause_e10', ...gone }, { entity_id: 'sensor.casora_tanken_zuhause_diesel', ...gone })), 'Nicht verfügbar', 'all unavailable at start');
   assert.equal(live.tile(states({ entity_id: 'sensor.casora_tanken_zuhause_e10', ...gone }, homeSensor({}, { state: '1.642' }, 'diesel'))), 'E10 – · Diesel 1,642 €', 'one type still unavailable (no attributes yet): its label comes from its entity id');
+  // The lookup is by the standard id, but the label must not slice an id that differs: the attribute wins when it is there.
+  const renamed = { 'sensor.casora_tanken_zuhause_e5': homeSensor({}, { entity_id: 'sensor.my_own_name' }, 'e5') };
+  assert.equal(live.tile({ ...renamed, ...states(homeSensor({}, { state: '1.642' }, 'diesel')) }), 'E5 1,749 € · Diesel 1,642 €', 'a sensor whose id differs keeps its label from the fuel attribute');
   assert.equal(live.tile(states(carSensor, homeSensor({}, { state: '1.742' }, 'e10'), homeSensor({}, { state: '1.642' }, 'diesel'))), 'E10 1,742 € · Diesel 1,642 €', 'a car sensor is never a chip');
   assert.equal(live.tile(withStates(homeSensor({}, { state: '1.742' }))), '1,742 € · E10', 'one type: the one-line face is unchanged');
 
