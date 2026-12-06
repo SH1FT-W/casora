@@ -3,7 +3,11 @@
   "Favorites": "Favoriten",
   "Scenes": "Szenen",
   "Ein": "An",
-  "Home": "Zuhause"
+  "Home": "Zuhause",
+  "Kein Kraftstoff gewählt": "Kein Kraftstoff gewählt",
+  "Keine Preisquelle": "Keine Preisquelle",
+  "Einstellen im Studio → Tanken": "Einstellen im Studio → Tanken",
+  "Tankpreise": "Tankpreise"
  },
  "patterns": []
 }

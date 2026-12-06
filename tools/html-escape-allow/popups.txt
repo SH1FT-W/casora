@@ -83,3 +83,5 @@ custom_components/casora/scripts/local/03-popups.js | re:^L\.[ct]$ | colour/labe
 custom_components/casora/scripts/local/03-popups.js | re:^list$ | light popup v3 (house): the house list built by houseBody from escaped parts | 1
 custom_components/casora/scripts/local/03-popups.js | F.bar(tgt.entity_id, value, lo, hi, step) | FBH target bar markup of this file (escapes its numbers) | 1
 custom_components/casora/scripts/local/03-popups.js | tr(v3StatusHtml()) | update search, popup v3: v3StatusHtml() escapes the status words before the translation | 1
+# 12-tanken-zuhause.js: the popup body is the stage (UI.stage escapes) or the view's placeholder (the sensor id is escaped).
+custom_components/casora/scripts/local/12-tanken-zuhause.js | return window._casoraFuelPrices ? window._casoraFuelPrices.body(states, hass) : "" | body() of the Fuel prices popup: stage or placeholder with an escaped id | 1

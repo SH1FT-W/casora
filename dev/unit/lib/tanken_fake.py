@@ -34,6 +34,7 @@ def make(ents, states, cfg=None, unavailable=()):
     tk.cfg = {"key": None, "radius": 5.0, "cars": {}, "last_request": 0.0, **(cfg or {})}
     tk.hist, tk.last_price, tk._last_sample, tk.slots = {}, {}, {}, []
     tk.status = {"ok": None, "error": None}
+    tk.sensors, tk._add = {}, None
     tk._now = lambda: 1000.0
     tk._save_hist = lambda: None
     return tk
