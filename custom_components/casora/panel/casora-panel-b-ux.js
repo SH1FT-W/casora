@@ -785,7 +785,7 @@
       // Waste (E03/E04): one entry for the whole collection, found by its bins' names too ("Bioabfall"). Anchored on the
       // waste calendar or the first bin sensor; picking it adds the waste tile, which finds bins and calendar itself.
       if (typeIds.has("casora_trash") && !rooms.some((r) => (r.tiles || []).some((t) => isTrashTile(t)))) {
-        const src = (id) => W.casoraWasteSource && W.casoraWasteSource(h, id, (W.CASORA_SETTINGS || {}).waste) === true;
+        const src = (id) => W.casoraWasteSource && W.casoraWasteSource(h, id) === true;
         const bins = Object.keys(S).filter((id) => id.startsWith("sensor.") && src(id));
         const cal = Object.keys(S).find((id) => id.startsWith("calendar.") && src(id));
         const anchor = cal || bins.sort()[0];

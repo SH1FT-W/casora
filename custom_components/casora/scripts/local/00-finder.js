@@ -608,7 +608,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     var S = (hass && hass.states) || {};
     var named = V.trash_sensors || cfg.sensors || null;   // {entity_id: label} or [entity_id]
     var ids = named ? (Array.isArray(named) ? named : Object.keys(named))
-      : Object.keys(S).filter(function (eid) { return eid.indexOf('sensor.') === 0 && window.casoraWasteSource(hass, eid, cfg); }).sort();
+      : Object.keys(S).filter(function (eid) { return eid.indexOf('sensor.') === 0 && wasteSource(hass, eid, cfg); }).sort();
     var weich = !!(window._casoraSoft && window._casoraSoft());
     // A configured calendar that is gone (renamed, removed) falls back to the detected one; it only
     // stays when nothing else is found, so the tile can still say the source is unreachable.
@@ -1653,15 +1653,16 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
   var CAL_PALETTE = ['#0A84FF', '#FF453A', '#30D158', '#BF5AF2', '#FF9F0A', '#64D2FF', '#FFD60A', '#FF375F'];
   var calNormMemo = typeof WeakMap === 'function' ? new WeakMap() : null;
   var calAutoMemo = { S: null, E: null, cfg: null, draftWaste: null, out: [] };
-  // The one rule for "is this entity a waste source?" (GLOSSARY): the waste tile, the greeting, auto-setup, the "Add tile"
+  // The one rule for "is this entity a waste source?" the waste tile, the greeting, auto-setup, the "Add tile"
   // suggestion and the Studio picker all ask it. Yes for an entity HA has that the waste settings name (calendar, sensors as
   // map or list), or that comes from Waste Collection Schedule (registry platform, or its default name), or a sensor with
   // daysTo. No name words: they belong to one language each. Returns false, true, or 'hidden' (a source hidden in HA and not
   // named in the settings: the tile still counts it, Studio does not offer it).
+  // cfg: the waste settings; left out, they are read here (as the waste tile does).
   function wasteSource(hass, id, cfg) {
     var st = ((hass && hass.states) || {})[id];
     if (!st) return false;
-    var c = cfg || {}, e = ((hass && hass.entities) || {})[id], a = st.attributes || {};
+    var c = cfg || settings('waste'), e = ((hass && hass.entities) || {})[id], a = st.attributes || {};
     var named = [].concat(c.calendar || [], Array.isArray(c.sensors) ? c.sensors : Object.keys(c.sensors || {})).indexOf(id) >= 0;
     var dom = id.split('.')[0];
     var found = (dom === 'sensor' || dom === 'calendar') && ((e && e.platform === 'waste_collection_schedule')
@@ -1670,7 +1671,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
   }
   window.casoraWasteSource = wasteSource;
   // The waste calendar a caller already knows (wasteCal) counts too.
-  function isWasteCalendar(hass, id, wasteCal) { return !!wasteSource(hass, id, { calendar: wasteCal }); }
+  function isWasteCalendar(hass, id, wasteCal) { return id === wasteCal || !!wasteSource(hass, id, { calendar: wasteCal }); }
   function calNorm(list) {
     var hit = calNormMemo && calNormMemo.get(list);
     if (hit) return hit;

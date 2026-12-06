@@ -1,4 +1,4 @@
-// @deckt: custom_components/casora/scripts/local/00-finder.js#casoraCalendars,isWasteCalendar,casoraHomeNext custom_components/casora/scripts/local/06-kalender.js#cals custom_components/casora/scripts/local/46-screensaver.js#calendars
+// @deckt: custom_components/casora/scripts/local/00-finder.js#casoraCalendars,isWasteCalendar,casoraWasteSource,casoraHomeNext custom_components/casora/scripts/local/06-kalender.js#cals custom_components/casora/scripts/local/46-screensaver.js#calendars
 // V26: one rule for which calendars count, the same on the calendar tile, the line under the greeting and the
 // screensaver (window.casoraCalendars, 00-finder.js). Before, each chose on its own: a visible Workday calendar was on
 // the tile but not under the greeting, the waste calendar was in the screensaver but not under the greeting.

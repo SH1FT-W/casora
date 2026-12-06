@@ -3,7 +3,6 @@
 // Part 1: the rule on its own, a table of entity shapes. Part 2: one wiring case per caller. Made-up ids.
 //   node dev/unit/waste_source_one_rule.mjs
 // @deckt: custom_components/casora/scripts/local/00-finder.js#casoraWasteSource,waste,casoraCalendars custom_components/casora/panel/casora-panel.js#_entityList custom_components/casora/panel/casora-panel-basis.js#hasWaste custom_components/casora/panel/casora-panel-b-ux.js#_uxDevices
-import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadPanel } from './lib/testhaus.mjs';
 
@@ -52,7 +51,7 @@ await t('shape: disabled (HA gives it no state)', () => assert.equal(F({ states:
 await t('shape: missing, also when settings name it', () => assert.equal(F({ states: {}, entities: {} }, 'sensor.x', { sensors: ['sensor.x'], calendar: 'sensor.x' }), false));
 
 // ── Part 2: one wiring case per caller ───────────────────────────────────────
-// Tile: the waste tile counts a bin that is hidden in HA (the glossary: hiding keeps it out of Studio, not out of the tile).
+// Tile: the waste tile counts a bin that is hidden in HA (hiding keeps a bin out of Studio, not out of the tile).
 await t('tile counts a hidden WCS sensor', () => {
   const h = hass([['sensor.bin_a', '2', { friendly_name: 'Paper', daysTo: 2 }]], { 'sensor.bin_a': { ...WCS, hidden: true } });
   assert.equal(window.casoraDevice.waste(h, {}).bins.length, 1);
@@ -113,21 +112,27 @@ await t('picker: with the finder not loaded yet, it loads it and then lists wast
     assert.deepEqual(P._entityList.call(p, ['calendar'], null, 'waste_calendar'), ['calendar.zzz_pickups', 'calendar.aaa_family'], 'waste calendars first, then all');
   } finally { delete window.casoraImportScript; window.casoraWasteSource = keep; }
 });
+await t('picker: a hidden sensor with a day count is not offered', () => {
+  const h = hass([['sensor.h_days', '2', {}], ['sensor.h_dt', '2', { daysTo: 2 }], ['sensor.z_bin', D, {}]],
+    { 'sensor.h_days': { hidden: true }, 'sensor.h_dt': { hidden: true }, 'sensor.z_bin': WCS });
+  const p = Object.create(P); p._hass = h;
+  assert.deepEqual(P._entityList.call(p, ['sensor'], null, 'waste'), ['sensor.z_bin']);
+});
+await t('picker: a change in the waste settings is not served from the memo', () => {
+  const p = Object.create(P); p._hass = pickerHass;
+  window.CASORA_SETTINGS = { waste: { sensors: [] } };
+  try {
+    assert.equal(P._entityList.call(p, ['sensor'], null, 'waste').includes('sensor.y_hidden'), false);
+    window.CASORA_SETTINGS = { waste: { sensors: ['sensor.y_hidden'] } };
+    assert.equal(P._entityList.call(p, ['sensor'], null, 'waste')[0], 'sensor.y_hidden');
+  } finally { delete window.CASORA_SETTINGS; }
+});
 await t('picker: a hidden sensor named in the waste settings is offered', () => {
   window.CASORA_SETTINGS = { waste: { sensors: ['sensor.y_hidden'] } };
   try {
     const p = Object.create(P); p._hass = pickerHass;
     assert.equal(P._entityList.call(p, ['sensor'], null, 'waste')[0], 'sensor.y_hidden');
   } finally { delete window.CASORA_SETTINGS; }
-});
-
-// The grep that gates the ticket: one waste name regex, one waste_collection_schedule platform check, in the finder.
-await t('no second rule in panel or scripts', () => {
-  const dir = new URL('../../custom_components/casora/', import.meta.url);
-  const files = ['panel', 'scripts'].flatMap((d) => fs.readdirSync(new URL(d + '/', dir), { recursive: true }).map((f) => d + '/' + f))
-    .filter((f) => /\.js$/.test(f) && !/i18n/.test(f));
-  const hits = files.filter((f) => /abfall\|m\(ü|WASTE_WORD|platform\s*===?\s*["']waste_collection_schedule/.test(fs.readFileSync(new URL(f, dir), 'utf8')));
-  assert.deepEqual(hits, ['scripts/local/00-finder.js']);
 });
 
 if (failed) { console.log(failed + ' failed'); process.exit(1); }

@@ -5795,11 +5795,13 @@ const isWarningLevelSensor = (h, id) => /^sensor\./.test(id)
 const isGroupEntity = (hass, e) => Array.isArray((((hass && hass.states[e]) || {}).attributes || {}).entity_id);
 // Waste (E05, test 2): the picker ranks by the one waste rule (casoraWasteSource in scripts/local/00-finder.js, loaded on
 // first use) and, for bins, also lists sensors whose state the tile reads: a day count or a date. 2 = source, 1 = readable.
-// Hidden in HA: not offered unless the waste settings name it (the rule says so).
+// Hidden in HA: not offered unless the waste settings name it (the rule says so for a source; any other sensor, here).
 let wasteLoad = null;
 const wasteRank = (h, id, dom) => {
   if (id.split(".")[0] !== dom || !window.casoraWasteSource) return 0;
-  if (window.casoraWasteSource(h, id, (window.CASORA_SETTINGS || {}).waste) === true) return 2;
+  const src = window.casoraWasteSource(h, id);
+  if (src === true) return 2;
+  if (src === 'hidden' || ((h.entities || {})[id] || {}).hidden) return 0;
   const st = (h.states || {})[id] || {}, unit = (st.attributes || {}).unit_of_measurement;
   // A measurement (power, temperature) is no countdown: a day count has no unit, or days.
   return dom === "sensor" && (!unit || /^(d|days?)$/i.test(unit)) && /^(\d+|\d{4}-\d{2}-\d{2}.*)$/.test(String(st.state).trim()) ? 1 : 0;
@@ -5815,7 +5817,7 @@ const ACCEPT_RULES = {
   weather_warning: isWarningLevelSensor,
   group: isGroupEntity,
   waste: (h, id) => wasteRank(h, id, "sensor"),
-  waste_calendar: (h, id) => wasteRank(h, id, "calendar") >> 1,
+  waste_calendar: (h, id) => wasteRank(h, id, "calendar") === 2,
   clock: isClockSensor,
 };
 // accept rules that keep ONLY their hits (the rest add to the domain list), and rules that only sort their hits first.
@@ -23620,7 +23622,8 @@ class CasoraPanel extends HTMLElement {
     // hass.states nur einmal durch alle Entitäten gehen (war über die Hälfte der Zeichenzeit).
     const states = this._hass.states;
     if (!this._entMemo || this._entMemo.states !== states) this._entMemo = { states, map: new Map() };
-    const memoKey = JSON.stringify([domains, classes || null, accept || null]);
+    // The waste rules read Casora's waste settings, so they belong to the key.
+    const memoKey = JSON.stringify([domains, classes || null, accept || null, ACCEPT_FIRST.has(accept) ? (window.CASORA_SETTINGS || {}).waste || null : null]);
     const acc = (accept && ACCEPT_RULES[accept]) || null;
     // The waste rules need the finder: load it once, then draw again (a list made without it is not kept).
     const wasteWait = ACCEPT_FIRST.has(accept) && !window.casoraWasteSource;
