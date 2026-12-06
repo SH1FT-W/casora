@@ -15293,7 +15293,8 @@ window.casoraMenuGlass = {
       + dialSvg(ring) + coverHtml
       + (coverHtml && code !== 'S2' && code !== 'S6' ? '' : '<div class="hui-dl-c' + esc(picCls) + '"' + symHtml + '>' + centerHtml + '</div>')
       + (mo.html ? '<div class="hui-dl-ms"' + mo.liveHtml + '>' + mo.html + '</div>' : '') + '</div>';
-    return { html: dl + belowHtml, cls: ' dial' + (mo.bottom ? ' mb' : '') + cls };
+    // kind: the dial kind dialSvg drew; stage() names it in data-casora-dial.
+    return { html: dl + belowHtml, cls: ' dial' + (mo.bottom ? ' mb' : '') + cls, kind: ring.kind };
   }
   // Video or music (owner decision 01.11.2026): a film, series or TV channel fills the wheel's middle with its cover; music and
   // podcasts keep the turning record. An explicit content type wins; then a known video app, then the device (TV,
@@ -15328,7 +15329,7 @@ window.casoraMenuGlass = {
     o = o || {};
     var code = STAGE_TYPES[type];
     if (!code) return '';
-    var body = '', dialCls = '';
+    var body = '', dialCls = '', dialKind = '';
     // The dial is the look of S1–S4, S7 and of S6 with a ring range (o.dial: false keeps the plate).
     // S6: a ring needs a range – given (o.ring) or a percentage (0–100); other readings keep the chart plate (§4.8).
     var pct6 = code === 'S6' && o.unit === '%' && isFinite(parseFloat(String(o.value).replace(',', '.')));
@@ -15339,7 +15340,7 @@ window.casoraMenuGlass = {
     // Without a wheel (empty, S5, S6 without a ring …) the moons stay quick tiles under the stage.
     var tilesAfterHtml = !dialOn || o.empty ? (o.moons && o.moons.items ? quick(o.moons.items, o.moons.label, o.moons.o) : (Array.isArray(o.moons) ? quick(o.moons) : '')) : '';
     if (o.empty) body = empty(o.empty);
-    else if (dialOn) { var dg = dial(code, o); body = dg.html; dialCls = dg.cls; }
+    else if (dialOn) { var dg = dial(code, o); body = dg.html; dialCls = dg.cls; dialKind = dg.kind; }
     else if (code === 'S1' || code === 'S3') {
       var v = Math.max(0, Math.min(100, Math.round(Number(o.value) || 0)));
       var inv = code === 'S3' ? o.invert !== false : false;
@@ -15413,7 +15414,7 @@ window.casoraMenuGlass = {
     } else body = o.html || '';
     var stCls = 'hui-stage s' + code.slice(1) + dialCls + (o.state === 'off' ? ' off' : '') + (o.state === 'na' ? ' na' : '');
     return '<style>' + STAGE_CSS + (dialCls ? DIAL_CSS : '') + '</style><div class="' + stCls + '" data-casora-stage="' + code + '"'
-      + (dialCls ? ' data-casora-dial="' + (o.segs && o.segs.length ? 'segs' : /^S[123]$/.test(code) ? 'value' : 'level') + '"' : '')
+      + (dialCls ? ' data-casora-dial="' + esc(dialKind) + '"' : '')
       + (o.state === 'na' ? ' aria-disabled="true"' : '') + '>' + body + (o.extra || '') + '</div>'
       + (tilesAfterHtml ? '<div style="height:16px"></div>' + tilesAfterHtml : '');
   }
