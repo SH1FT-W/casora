@@ -4,7 +4,7 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
-## 26.12.7 – 05.12.2026
+## 26.12.7 – 06.12.2026
 
 ### New
 - **TV remote community card (#269):** a tile for TVs and boxes of Home Assistant's Android TV Remote integration shows on/off and the running app. Its popup hosts the Firemote card when it is installed; otherwise Casora brings its own remote with direction pad, back, home, play/pause, volume and the apps. Add it in the Studio under Community.
