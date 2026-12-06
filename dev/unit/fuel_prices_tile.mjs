@@ -1,4 +1,5 @@
 // @deckt: custom_components/casora/panel/casora-panel-types.js#CASORA_TILE_TYPES
+// @deckt: custom_components/casora/panel/casora-panel-settings.js
 // @deckt: custom_components/casora/scripts/local/12-tanken-zuhause.js#_casoraFuelPrices
 // @deckt: custom_components/casora/scripts/local/12-tanken.js#K.open,K.pick,picksHtml,K.price
 // Fuel prices tile (Home fuel types, one to three): offered in "Add tile" only with a Home fuel type sensor, whole-house tile,
@@ -246,6 +247,17 @@ for (const l of ['de', 'en', 'nl', 'es', 'fr', 'it', 'nb', 'pl', 'pt']) {
   const kids = parts['.content .container'].children;
   assert.ok(kids[kids.length - 1].children[0].innerHTML.includes('ab 1,792 €') && !kids[kids.length - 1].children[0].innerHTML.includes('<quick>'), 'no picks: no Schnellwahl (the car path)');
   K2.leave(true);
+}
+
+// ── 12) Studio → Fuel prices → Nearby: a switch per type (E5, E10, Diesel), all off by default, a draft saved with "Save settings" ──
+{
+  const SETTINGS = read('custom_components/casora/panel/casora-panel-settings.js');
+  assert.match(SETTINGS, /const HOME_FUELS = \["e5", "e10", "diesel"\]/, 'the Nearby switches are E5, E10, Diesel, in that order');
+  assert.ok(/home: r\.home_fuels \|\| \[\]/.test(SETTINGS), 'nothing is on until the saved list says so (the backend default is []: tanken_home_test.py)');
+  const nearby = SETTINGS.slice(SETTINGS.indexOf('const gN = this._flowGroup(host, { header: t("Nearby") })'), SETTINGS.indexOf('Data: Tankerkönig, CC BY 4.0")));', SETTINGS.indexOf('const gN =')));
+  assert.ok(nearby.includes('aria-checked') && nearby.includes('F.home = HOME_FUELS.filter') && nearby.includes('this._csBar()'), 'a switch changes the draft F.home and shows the save bar');
+  assert.ok(!/callWS|casora\/tanken\/set/.test(nearby), 'a switch never saves at once (Studio settings are drafts)');
+  assert.ok(/type: "casora\/tanken\/set", radius: cs\.F\.radius, cars: cs\.F\.cars, home_fuels: cs\.F\.home/.test(SETTINGS), '"Save settings" sends the draft');
 }
 
 console.log('ok fuel_prices_tile');
