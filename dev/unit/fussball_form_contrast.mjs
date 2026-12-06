@@ -30,6 +30,7 @@ globalThis.document = { querySelector: (q) => (q === 'home-assistant' ? { hass: 
 globalThis.addEventListener = () => {};
 globalThis.customElements = { whenDefined: () => new Promise(() => {}), get: () => null };
 window._casoraInkOn = inkOn;
+new Function(rd('custom_components/casora/scripts/local/00-finder.js'))();
 new Function(rd('custom_components/casora/scripts/local/11-fussball.js'))();
 const K = window._casoraFootball;
 

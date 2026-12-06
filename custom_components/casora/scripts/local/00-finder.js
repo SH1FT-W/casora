@@ -4617,3 +4617,70 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     present: function (hass) { return rooms(hass).length > 0; },
     isRoom: function (hass, id) { return !!id && rooms(hass).indexOf(id) >= 0; } };
 })();
+
+// ── TV remote: Android TV Remote with the Firemote card (community card, issue #269) ─────────────────────────
+// HA's Android TV Remote integration (androidtv_remote) gives each Android/Google TV a remote entity: on/off,
+// activity_list (the apps the user set up in the integration's options), current_activity (that app's name, else the
+// running package) and the ACTIVITY feature (remote.turn_on with activity launches an app). Casora finds it ONLY by the
+// platform androidtv_remote in the entity registry. The third-party card Firemote (HACS, PRProd/HA-Firemote) drives
+// Android devices through the Android Debug Bridge integration (androidtv): its card's entity is that media player, the
+// Android TV Remote entity is only its faster helper (android_tv_remote_entity). Both integrations register the same
+// device (same MAC), so the ADB player is found on the remote's device.
+//   casoraTvRemoteFind.SOURCE            – the one table: platforms, domains
+//   casoraTvRemoteFind.remotes(hass)     – the Android TV Remote remote entities (sorted)
+//   casoraTvRemoteFind.present(hass)     – the integration is installed (a remote with platform androidtv_remote)
+//   casoraTvRemoteFind.isRemote(hass,id) – id is one of them
+//   casoraTvRemoteFind.adb(hass, id)     – the ADB media player on the same device, else null
+(function () {
+  if (window.casoraTvRemoteFind) return;
+  var SOURCE = { id: 'androidtv_remote', platforms: ['androidtv_remote'], domain: 'remote', adbPlatforms: ['androidtv'] };
+  var memo = { R: null, list: [] };
+  var remotes = function (hass) {
+    var R = (hass && hass.entities) || {};
+    if (memo.R === R) return memo.list;
+    var out = Object.keys(R).filter(function (eid) {
+      var e = R[eid];
+      return !!e && !e.disabled_by && eid.indexOf(SOURCE.domain + '.') === 0 && SOURCE.platforms.indexOf(e.platform) >= 0;
+    }).sort();
+    memo = { R: R, list: out };
+    return out;
+  };
+  var adb = function (hass, id) {
+    var R = (hass && hass.entities) || {}, S = (hass && hass.states) || {};
+    var dev = (R[id] || {}).device_id;
+    if (!dev) return null;
+    var ids = window.casoraDeviceEntities ? window.casoraDeviceEntities(R, dev) : Object.keys(R).filter(function (x) { return (R[x] || {}).device_id === dev; });
+    return ids.filter(function (x) {
+      var e = R[x] || {};
+      return x.indexOf('media_player.') === 0 && !e.disabled_by && SOURCE.adbPlatforms.indexOf(e.platform) >= 0 && !!S[x];
+    }).sort()[0] || null;
+  };
+  window.casoraTvRemoteFind = { SOURCE: SOURCE, remotes: remotes, adb: adb,
+    present: function (hass) { return remotes(hass).length > 0; },
+    isRemote: function (hass, id) { return !!id && remotes(hass).indexOf(id) >= 0; } };
+})();
+
+// Rules the tile and Studio's auto-setup share (one answer for the card, the tile type's onlyIf and casoraAssist.suggest).
+//   casoraPulseInstalled(hass)   – Pulse counts as installed (14-pulse.js, casora_pulse): its "problems" or "monitored"
+//                                  sensor exists, or a device has its status, problem or last_report entity.
+//   casoraTeamTracker(reg, st)   – a Team Tracker sensor (11-fussball.js, casora_football): the registry entry's
+//                                  integration, else the attributes of the state. reg may be null.
+(function () {
+  if (window.casoraPulseInstalled) return;
+  var memo = { R: null, on: false };
+  window.casoraPulseInstalled = function (hass) {
+    var R = (hass && hass.entities) || {};
+    if (memo.R !== R) {
+      memo = { R: R, on: Object.keys(R).some(function (id) {
+        var e = R[id];
+        return !!e && e.platform === 'pulse' && (e.translation_key === 'problems' || e.translation_key === 'monitored'
+          || (!!e.device_id && (e.translation_key === 'status' || e.translation_key === 'problem' || e.translation_key === 'last_report')));
+      }) };
+    }
+    return memo.on;
+  };
+  window.casoraTeamTracker = function (reg, st) {
+    var a = (st && st.attributes) || {};
+    return (!!reg && reg.platform === 'teamtracker') || (a.sport_path != null && 'team_abbr' in a && 'opponent_abbr' in a);
+  };
+})();

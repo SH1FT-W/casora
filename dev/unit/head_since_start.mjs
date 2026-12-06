@@ -3,12 +3,9 @@
 // hour (§3); the head drops its part when the stage already says a time.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadCoreSince } from './lib/core_clock.mjs';
 
 const core = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');
-const a = core.indexOf('    _sinceText(cur) {');
-const b = core.indexOf('\n    }\n', a);
-assert.ok(a > 0 && b > a, '_sinceText');
-const body = core.slice(a + '    _sinceText(cur) {'.length, b);
 const now = Date.now(), iso = (ms) => new Date(ms).toISOString();
 const start = now - 3 * 3600000;
 const states = {};
@@ -17,11 +14,7 @@ for (let i = 0; i < 10; i++) states['sensor.t' + i] = { last_changed: iso(now - 
 globalThis.window = {};
 globalThis.document = { querySelector: () => ({ hass: { states } }) };
 // The start-time rule lives in the shared casoraSinceMs (issue 106: head and stages say the same time).
-const c0 = core.indexOf('  var startC = '), c1 = core.indexOf('  window.casoraStateWord = ', c0);
-assert.ok(c0 > 0 && c1 > c0, 'casoraSinceMs');
-new Function(core.slice(c0, c1))();
-const CasoraPopup = {};
-const since = new Function('CasoraPopup', 'return function (cur) {' + body + '\n};')(CasoraPopup);
+const since = loadCoreSince(window, document);
 assert.equal(since({ last_changed: iso(start + 5000) }), '', 'the restart minute: no „Seit“');
 assert.equal(window.casoraSinceMs({ last_changed: iso(start + 5000) }), null, 'stages get no time for the restart minute either');
 assert.match(since({ last_changed: iso(now - 11 * 60000) }), /^Vor 11 Min\.$/, 'under an hour: „Vor 11 Min.“');

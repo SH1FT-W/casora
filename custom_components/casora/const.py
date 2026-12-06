@@ -39,6 +39,10 @@ SHARED_SCRIPTS = (
     "casora-kompat.js",
 )
 
+# Files casora-core.js loads itself (not resources, so not in SHARED_SCRIPTS): their change time counts into
+# core's ?v=, which core puts on the import, so a changed file is fetched anew.
+CORE_PARTS = ("casora-time.js",)
+
 # Dashboard translation: the runtime plus one phrases file per language (scripts/i18n/<lang>.json),
 # fetched with the runtime's ?v= – its stamp counts the language files too.
 I18N_SCRIPT = "casora-i18n.js"

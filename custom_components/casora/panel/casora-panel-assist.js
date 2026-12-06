@@ -218,21 +218,22 @@
       const home = rooms.find((r) => r.path === "home") || rooms[0] || null;
       Object.keys(S).filter((eid) => /^sensor\./.test(eid)).sort().forEach((eid) => {
         const r = R[eid] || {}, a = (S[eid] || {}).attributes || {};
-        const tt = r.platform === "teamtracker" || (a.sport_path != null && "team_abbr" in a && "opponent_abbr" in a);
-        if (!tt || r.hidden || r.disabled_by || used.has(eid) || r.device_id) return;
+        if (!(window.casoraTeamTracker && window.casoraTeamTracker(r, S[eid])) || r.hidden || r.disabled_by || used.has(eid) || r.device_id) return;
         out.push({ id: eid, device: null, name: a.friendly_name || eid, room: home ? home.name : null, area: null,
           type: "casora_football", entity: eid, reason: "key", rank: 9 });
       });
     }
-    // Pulse: eine Kachel fürs ganze Haus auf der Startseite, solange noch keine Pulse-Kachel da ist.
-    // Hauptentität ist Pulses Sensor „Probleme“ (Integration + translation_key, nicht die Entity-ID).
-    if (typeIds.has("casora_pulse") && !JSON.stringify(rooms).includes("casora_pulse")) {
+    // Pulse: one tile for the whole house on Home, while there is no Pulse tile yet and the Pulse card counts Pulse as
+    // installed (casoraPulseInstalled). The main entity is Pulse's "Problems" sensor (integration + translation_key,
+    // not the entity id); without it empty ("Automatic").
+    if (typeIds.has("casora_pulse") && window.casoraPulseInstalled && window.casoraPulseInstalled(hass)
+      && !JSON.stringify(rooms).includes("casora_pulse")) {
       const R = hass.entities || {}, S = hass.states || {};
       const eid = Object.keys(R).sort().find((id) => R[id] && R[id].platform === "pulse" && R[id].translation_key === "problems" && S[id]);
-      if (eid && !used.has(eid)) {
+      if (!eid || !used.has(eid)) {
         const home = rooms.find((r) => r.path === "home") || rooms[0] || null;
-        out.push({ id: eid, device: null, name: "Pulse", room: home ? home.name : null, area: null,
-          type: "casora_pulse", entity: eid, reason: "key", rank: 9 });
+        out.push({ id: eid || "casora_pulse", device: null, name: "Pulse", room: home ? home.name : null, area: null,
+          type: "casora_pulse", entity: eid || "", reason: "key", rank: 9 });
       }
     }
     // Solar-Tipp und Raumklima kommen nicht von selbst dazu – nur über „Kachel hinzufügen“.

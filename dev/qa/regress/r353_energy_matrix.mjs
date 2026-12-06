@@ -60,7 +60,8 @@ const SETUPS = {
       'sensor.qa_e_wm_energy': E(3.2), 'sensor.qa_e_tv_energy': E(800, 'Wh', 'Fernseher Energie'), 'sensor.qa_e_pump_energy': E(1500, 'Wh', 'Teichpumpe Energie heute') },
     // b7: the solar share in the header with only HA's energy settings (no solar fields on the tile); in words since 01.11.2026.
     want: { home: 1200, share: 'Solar deckt 75 %', flow: { grid: ['300 W', 'Netz'], solar: ['1,5 kW'], battery: ['64 %', '600 W', 'Akku lädt'], home: ['1,2 kW'] },
-      rows: [['Waschmaschine', ['2,1 kW', '2100 W']], ['Fernseher', '120 W'], ['Teichpumpe', '1,5 kWh']] },
+      rows: [['Waschmaschine', ['2,1 kW', '2100 W']], ['Fernseher', '120 W'], ['Teichpumpe', '1,5 kWh']],
+      page: { page: 'energy-focus|battery', tile: ['Akku', '64'], rows: [], head: ['600 W'], notHead: '1,2 kW' } },
   },
   battery_discharging_night: {
     // Night: the inverter is unavailable (asleep = 0 W), the battery discharges, two grid meters.
@@ -106,7 +107,9 @@ SETUPS.two_batteries_no_grid = {
     'sensor.qa_e_b_pct': { state: '99', attributes: { unit_of_measurement: '%', device_class: 'battery', friendly_name: 'Speicher B Ladestand' } } },
   want: { home: 43, flow: { solar: ['300 W'], battery: ['62 %', '50 W', 'Akku entlädt'], home: ['43 W'], grid: null },
     // The list drops the name part both rows share (Speicher), under the label „Akkus“.
-    page: { page: 'energy-focus|battery', tile: ['Akku', '62'], rows: [['A', ['50 W', 'Entlädt', '24']], ['B', ['0 W', '99']]] } },
+    page: { page: 'energy-focus|battery', tile: ['Akku', '62'], rows: [['A', ['50 W', 'Entlädt', '24']], ['B', ['0 W', '99']]],
+      // The page's head: the batteries' power (50 W), not the house's 43 W; the circles open the tiles' pages.
+      head: ['50 W'], notHead: '43 W', circle: ['battery', 'solar'], solarRows: [['A', ['120 W']], ['B', ['180 W']]] } },
 };
 const ROOMS = {
   room_zero: {
@@ -201,7 +204,10 @@ const READ_POPUP = () => {
   const texts = [];
   const walk = (root) => { root.querySelectorAll('*').forEach((e) => { if (e.shadowRoot) walk(e.shadowRoot); if (!e.children.length && vis(e)) texts.push(e.textContent.trim()); }); };
   walk(p.shadowRoot || p); walk(p);
-  return { e1, rows, texts: texts.filter(Boolean) };
+  const s = window.casoraPopup && window.casoraPopup.surface, hs = s && s.querySelector('.header-status');
+  const head = hs && hs.getClientRects().length ? hs.textContent.replace(/[\u200b]/g, '').replace(/\s+/g, ' ').trim() : '';
+  const title = s && s.querySelector('.header-title') ? s.querySelector('.header-title').textContent.trim() : '';
+  return { e1, rows, texts: texts.filter(Boolean), head, title };
 };
 
 const ctx = {};
@@ -289,6 +295,46 @@ async function run(name, S, theme, { view = 0, vars, size = [1440, 900], dark = 
       for (const [label, parts] of W.rows) {
         const r = hit(p2, label);
         await check(`${tag}: Seite listet ${label} (${parts.join(', ')})`, r && parts.every((x) => r.replace(/[\u00a0\u202f]/g, ' ').includes(x)), p2 && p2.rows);
+      }
+      // #308 follow-up: the page's head speaks for the page (the batteries' power), not for the house of the tile behind.
+      if (W.head) {
+        let hd = '';
+        for (let i = 0; i < 10; i++) { hd = ((await page.evaluate(READ_POPUP)) || {}).head || ''; if (hd) break; await page.waitForTimeout(300); }
+        const n = hd.replace(/[\u00a0\u202f]/g, ' ');
+        await check(`${tag}: Seitenkopf ${W.head.join(' · ')}${W.notHead ? ', nicht ' + W.notHead : ''}`,
+          W.head.every((x) => n.includes(x)) && !(W.notHead && n.includes(W.notHead)), hd);
+      }
+    }
+    // #308 follow-up: the flow's circle opens the same page as the tile (it opened the first battery's sensor).
+    if (W.circle) {
+      // Each circle from a freshly opened energy popup (closed, the badge tapped again).
+      const reopen = async () => {
+        await page.evaluate(() => window.casoraPopup && window.casoraPopup.close());
+        await page.waitForTimeout(600);
+        const b2 = await page.evaluate(READ_BADGE);
+        if (b2) { await page.mouse.click(b2.x, b2.y); await page.waitForTimeout(1200); }
+      };
+      for (const k of [].concat(W.circle)) {
+        await reopen();
+        let c = null;
+        for (let i = 0; i < 25; i++) {
+          c = await page.evaluate((key) => {
+            const e = window.__pierce('[data-e1-node="' + key + '"]').find((x) => x.getBoundingClientRect().width > 0);
+            if (!e) return null;
+            const r = e.getBoundingClientRect();
+            return { x: r.x + r.width / 2, y: r.y + r.height / 2, mi: e.getAttribute('data-casora-mi'), page: e.getAttribute('data-casora-page') };
+          }, k);
+          if (c) break;
+          await page.waitForTimeout(400);
+        }
+        if (!(await check(`${tag}: Kreis ${k} im Fluss`, c, c))) continue;
+        await page.mouse.click(c.x, c.y);
+        let p3 = null;
+        const want = k === 'battery' ? W.rows : W.solarRows;
+        const hit = (p, label) => p && p.rows.find((r) => r === label || r.startsWith(label + ' '));
+        for (let i = 0; i < 25; i++) { p3 = await page.evaluate(READ_POPUP); if (want.every(([l]) => hit(p3, l))) break; await page.waitForTimeout(400); }
+        await check(`${tag}: Kreis ${k} öffnet die Seite ${k === 'battery' ? 'Akku' : 'Solar'} (${want.map((r) => r[0]).join(', ')})`,
+          p3 && p3.title === (k === 'battery' ? 'Akku' : 'Solar') && want.every(([l]) => hit(p3, l)), { circle: c, title: p3 && p3.title, rows: p3 && p3.rows });
       }
     }
   }

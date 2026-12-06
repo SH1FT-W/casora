@@ -2,7 +2,7 @@
 // @parallel: ui
 // @deckt: custom_components/casora/panel/casora-panel-settings.js#_csSaverPreview custom_components/casora/scripts/local/46-screensaver.js#canStart,start,pool dashboards/casora/button_card_templates.json#casora_settings_button
 // Screensaver, Hemma comparison 13.11.2026:
-//   - Studio: under „One after the other“ a list of the twelve kinds without ticks (picked row filled), all picked
+//   - Studio: under „One after the other“ a list of the thirteen kinds (the Clock came in 26.12.7) without ticks (picked row filled), all picked
 //     by default; a tap leaves one out (casora_screensaver_mix in the draft, every room); the last one back = all again.
 //   - Studio: „Cover colour“ is a switch, off by default; no light switch (removed again, owner 13.11.2026).
 //   - Dashboard: the ⋯ menu offers „Start screensaver“ on a tablet (here ?casora_saver=1), also without a start
@@ -32,7 +32,7 @@ const list = () => P(`const r = p.shadowRoot; return { rows: [...r.querySelector
   ticks: r.querySelectorAll('.cs-saver-list .rcheck').length,
   vars: [...new Set(p._state.compact.rooms.map((x) => JSON.stringify(x.variables.casora_screensaver_mix ?? null)))] };`);
 let l = await list();
-await check('zwölf Arten in der Liste, alle gewählt, keine Haken', l.rows.length === 12 && l.rows.every((x) => x[1] === 'true') && l.ticks === 0, JSON.stringify(l).slice(0, 300));
+await check('dreizehn Arten in der Liste (mit Uhr), alle gewählt, keine Haken', l.rows.length === 13 && l.rows.some((x) => x[0] === 'uhr') && l.rows.every((x) => x[1] === 'true') && l.ticks === 0, JSON.stringify(l).slice(0, 300));
 // The camera, calendar and photo pickers each sit in the shared row (.adv > .advsum): closed, with one grey line.
 const rows = await P(`return [...p.shadowRoot.querySelectorAll('.cs-saver .adv')].map((x) => [x.classList.contains('open'), (x.querySelector(':scope > .advsum .uxsum') || {}).textContent || '']);`);
 await check('Kameras, Agenda und Fotos: je eine Zeile, zu, mit grauer Zeile; kein Extra-Knopf', rows.length >= 1 && rows.every((x) => !x[0] && x[1])
@@ -40,7 +40,7 @@ await check('Kameras, Agenda und Fotos: je eine Zeile, zu, mit grauer Zeile; kei
 await P(`p.shadowRoot.querySelector('.cs-saver-list .cs-saver-row[data-id="musik"]').click();`);
 await wait(500);
 l = await list();
-await check('Tipp lässt eine weg (Entwurf, jeder Raum)', l.rows.find((x) => x[0] === 'musik')[1] === 'false' && l.vars.length === 1 && JSON.parse(l.vars[0]).length === 11 && !JSON.parse(l.vars[0]).includes('musik'), JSON.stringify(l.vars));
+await check('Tipp lässt eine weg (Entwurf, jeder Raum)', l.rows.find((x) => x[0] === 'musik')[1] === 'false' && l.vars.length === 1 && JSON.parse(l.vars[0]).length === l.rows.length - 1 && !JSON.parse(l.vars[0]).includes('musik'), JSON.stringify(l.vars));
 await P(`p.shadowRoot.querySelector('.cs-saver-list .cs-saver-row[data-id="musik"]').click();`);
 await wait(500);
 l = await list();

@@ -6,6 +6,8 @@
    what the integration hid; a fixture entity without the key leaves the registry alone.
 2. "display_precision" in the fixture: options.sensor.suggested_display_precision; the user's display_precision
    stays; a missing key clears only the suggested value.
+3. "entity_category" in the fixture: the registry entry gets it, also for another integration's entity (no
+   object to set it); a fixture entity without a usable category leaves the registry's category alone.
 """
 
 from __future__ import annotations
@@ -54,6 +56,28 @@ class HiddenByTest(unittest.TestCase):
 
     def test_missing_key_on_visible_entity_stays_visible(self):
         self.assertIsNone(rules.hidden_by_for({}, None))
+
+
+class EntityCategoryTest(unittest.TestCase):
+    def test_fixture_diagnostic_goes_into_the_registry(self):
+        # An entity of another integration (registry_platform) has no object: the category must come from here.
+        entity = {"registry_platform": "tasmota", "entity_category": "diagnostic"}
+        self.assertEqual(rules.entity_category_for(entity, None), "diagnostic")
+
+    def test_fixture_config_replaces_the_registry_category(self):
+        self.assertEqual(rules.entity_category_for({"entity_category": "config"}, "diagnostic"), "config")
+
+    def test_missing_key_keeps_the_registry_category(self):
+        self.assertEqual(rules.entity_category_for({}, "diagnostic"), "diagnostic")
+        self.assertIsNone(rules.entity_category_for({}, None))
+
+    def test_null_category_keeps_the_registry_category(self):
+        # The mock's own fixtures write "entity_category": None; the entity class and HA set theirs.
+        self.assertEqual(rules.entity_category_for({"entity_category": None}, "diagnostic"), "diagnostic")
+
+    def test_unknown_category_keeps_the_registry_category(self):
+        self.assertEqual(rules.entity_category_for({"entity_category": "other"}, "config"), "config")
+        self.assertIsNone(rules.entity_category_for({"entity_category": "other"}, None))
 
 
 class SensorOptionsTest(unittest.TestCase):

@@ -17,6 +17,7 @@ import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
+from homeassistant.const import EntityCategory
 from homeassistant.core import Event, HomeAssistant, ServiceCall, callback
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
@@ -26,8 +27,8 @@ from homeassistant.util import dt as dt_util
 
 from .entity import PLATFORMS, build_classes
 from .haus import compose, skip_entity
-from .registry_rules import (clear_old_platform_entry, hidden_by_for, registry_platform_for, sensor_options_for,
-                             writes_state_directly)
+from .registry_rules import (clear_old_platform_entry, entity_category_for, hidden_by_for, registry_platform_for,
+                             sensor_options_for, writes_state_directly)
 
 DOMAIN = "casora_mock"
 _LOGGER = logging.getLogger(__name__)
@@ -104,6 +105,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if any(e.get("registry_platform") == "advanced_climate" for e in fixture["entities"]):
         from .smart_heating import setup as smart_heating_setup
         smart_heating_setup(hass, mock)
+    # The Android TV Remote remote's services for the test TV box (tv_remote.py, #269).
+    if any(e.get("registry_platform") == "androidtv_remote" for e in fixture["entities"]):
+        from .tv_remote import setup as tv_remote_setup
+        tv_remote_setup(hass, mock)
     from .live import setup as live_setup
     live_setup(hass, mock)
     mock.track_derived()
@@ -209,6 +214,10 @@ class CasoraMock:
             hidden_by = hidden_by_for(e, entry.hidden_by)
             if hidden_by != entry.hidden_by:
                 upd["hidden_by"] = er.RegistryEntryHider(hidden_by) if hidden_by else None
+            # Fixture "entity_category" goes into the registry for every entity (other integrations have no object).
+            category = entity_category_for(e, entry.entity_category)
+            if category != entry.entity_category:
+                upd["entity_category"] = EntityCategory(category)
             if upd:
                 try:
                     ents.async_update_entity(entry.entity_id, **upd)

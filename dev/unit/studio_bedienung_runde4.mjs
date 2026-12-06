@@ -56,7 +56,20 @@ assert.ok(mehr.includes('tr("Only together with “{line}” – use Undo for bo
 // 3) Tastatur: Einbuchstaben-Kürzel abgefangen, Suche sofort fokussiert
 assert.ok(/String\(ev\.key \|\| ""\)\.length !== 1/.test(mehr) && /isContentEditable\)\) return;\n\s*ev\.preventDefault\(\);\n\s*\}\);/.test(mehr),
   'Buchstaben ohne Eingabefeld: preventDefault (HA ignoriert dann a/e/c/d/m)');
-assert.ok(/paint\(\);\n[^\n]*\n[^\n]*\n\s*input\.focus\(\);/.test(mehr), 'Suchfeld bekommt den Fokus sofort');
+// The search field gets focus at once, phone too: _searchSheet does it (dev/unit/search_sheet.mjs); run _mSearch and
+// see that it asks the sheet for it.
+{
+  const proto = {};
+  globalThis.customElements = { whenDefined: () => ({ then: (f) => f() }), get: () => ({ prototype: proto }) };
+  new Function('window', mehr)({ document: { createElement: () => ({}), addEventListener() {}, body: {} } });
+  delete globalThis.customElements;
+  let call = null;
+  const panel = Object.assign(Object.create(proto), { _state: {}, _mCss() {}, _mPopClose() {}, _mSearchItems: () => [],
+    _searchSheet: (o) => { call = o; }, shadowRoot: { querySelector: () => null } });
+  panel._mSearch();
+  assert.ok(call, 'die Suche öffnet über _searchSheet');
+  assert.equal(call.focusOnPhone, true, 'Suchfeld bekommt den Fokus sofort (auch am Handy)');
+}
 
 // 4) Ausgeblendete Räume
 const b = read('panel/casora-panel-b.js');

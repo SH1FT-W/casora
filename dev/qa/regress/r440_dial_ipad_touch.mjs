@@ -9,7 +9,8 @@
 // so the gestures here are synthetic TouchEvents with iOS's rule replayed: the first touchmove is cancelable,
 // and when the page did not prevent it the touch scrolls the popup and every later move is non-cancelable.
 // Expected: iPad (dialog) – knob dragged straight up/down, along the ring's side, resting then dragging all
-// turn; a tap in the gap and a swipe across the middle change nothing; − / + still step (real touch taps in
+// turn; a tap on the ring away from the knob sets the tapped value with one call (also with 3 px of jitter before the
+// lift: the dialog grabs on the first move, the tap still wins), a tap at the knob and in the gap and a swipe across the middle change nothing; − / + still step (real touch taps in
 // WebKit too). Phone (sheet) – the knob turns (thermostat, cover, light) while the sheet stays where it is
 // (26.11.3 candidate, phone: a single cover's popup card is "disabled" in button-card, pointer-events:none, so the
 // ring never got the finger and the sheet dragged instead); a tap in the gap and the middle change nothing; a
@@ -29,6 +30,13 @@ const spy = (page) => page.evaluate(() => {
   const ha = document.querySelector('home-assistant');
   const conn = ha.hass.connection;
   window.__qaCalls = [];
+  window.__qaPaints = [];
+  const UI = window._casoraUI;
+  if (UI && !UI.__qaWrap) {
+    UI.__qaWrap = true;
+    const p0 = UI.dialPaint;
+    UI.dialPaint = function (el, pct) { window.__qaPaints.push(Number(pct)); return p0.apply(this, arguments); };
+  }
   window.__qaPos = {};
   const orig = conn.sendMessagePromise.bind(conn);
   conn.sendMessagePromise = (m) => {
@@ -189,6 +197,29 @@ for (const [tag, ua] of [['iPad', IPAD_UA], ['iPad desktop website', MAC_UA]]) {
     s = await state(page);
     await check(`${tag} ${kind}: tap in the gap and swipe over the middle change nothing`, s.open && s.pct === p0 && s.calls.length === calls0, { p0, s, calls0 });
     void mid;
+    // (f) A finger tap on the ring away from the knob sets the tapped value with one call – still, and with 3 px of
+    // jitter before the lift (the dialog grabs on the first move: the tapped value wins, not the tiny turned one). A
+    // tap at the knob changes nothing.
+    for (const [what, jit] of [['still', 0], ['with 3 px of jitter', 3]]) {
+      await page.waitForTimeout(800);
+      s = await state(page);
+      const deg = 135 + s.pct / 100 * 270 + (s.pct < 50 ? 60 : -60);
+      const tp = pt(s.box, deg, 150), want = (deg - 135) / 270 * 100;
+      await page.evaluate(() => { window.__qaCalls = []; window.__qaPaints = []; });
+      await ios(page, jit ? [tp, { x: tp.x + jit, y: tp.y }] : [tp]);
+      await page.waitForTimeout(500);
+      s = await state(page);
+      const pp = await page.evaluate(() => window.__qaPaints.slice());
+      await check(`${tag} ${kind}: a ${what} tap on the ring away from the knob sets the tapped value (~${Math.round(want)} %), one call`,
+        s.open && s.calls.length === 1 && pp.length > 0 && Math.abs(pp[pp.length - 1] - want) <= 3, { want, pp, s });
+    }
+    await page.waitForTimeout(800);
+    s = await state(page);
+    await page.evaluate(() => { window.__qaCalls = []; });
+    await ios(page, [knobAt(s)]);
+    await page.waitForTimeout(500);
+    s = await state(page);
+    await check(`${tag} ${kind}: a tap at the knob changes nothing, sends nothing`, s.open && s.calls.length === 0, s);
   }
   // A linear slider (brightness bar, UI.slider) in the open popup: dragging by finger sets it.
   // The bar goes where a popup's own content flows: after the cards (.container), where the extra rows (.extra) live.

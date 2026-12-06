@@ -318,6 +318,11 @@ du-Form, „62 %“ mit Leerzeichen (Deutsch), Zahlen über `casoraNum`/`toLocal
 
 Desktop/Tablet – Raumleiste A „Feinschliff“ (`casora-nav-bar`, Tablet-Fassung in `casora-core.js`):
 - Zuhause steht **fest vorn** (Haus-Kreis 30, aktiv in Ton mit weißer Glyphe), dahinter Trenner 1 × 22.
+- Raumliste hinter Zuhause (#224, 05.12.2026): in einem Raum führt Zuhause nach Hause wie bisher; **auf Zuhause** öffnet
+  ein Tipp (Finger, Maus, Enter/Leertaste über `casoraTap`) dasselbe Räume-Blatt wie am Handy (`window.casoraRoomSheet`
+  in `04-navigation.js`, keine zweite Liste), unter dem Zuhause-Knopf; noch ein Tipp, Tipp daneben oder Escape schließt.
+  Die Leiste bleibt scharf über dem Scrim und scrollt wie gehabt. Räume nach HA-Etagen gruppiert (wie am Handy, s. u.).
+  Prüfung: `dev/qa/regress/r9724_raumleiste_raumliste.mjs`, `dev/unit/room_list_floors.mjs`.
 - Räume **frei scrollend** (geändert 11.10.2026, vorher seitenweise mit nur ganzen Namen): die Raumreihe
   scrollt nativ mit Schwung, ohne sichtbare Scrollleiste und ohne Einrasten. **Halbe Namen sind erlaubt**;
   an den Rändern laufen sie per `mask-image` **weich aus** – links erst, wenn dort etwas verborgen ist
@@ -345,3 +350,6 @@ Handy – Navigationsleiste B (`casora-mobile-nav`, nur Casora/Nebel):
 - Alle Tasten 50 × 48 mit Sand-Kreis 36; die aktive Taste ist die weiße Pille **ohne Namen** – der Name
   steht schon groß als Seitentitel darüber (kein doppeltes „Zuhause“).
 - Menüs der Leisten-Knöpfe öffnen nach oben (`casoraMenuGlass.enter` dreht sie um, wenn unten kein Platz ist).
+- Räume-Blatt nach Etagen (#224, #157): hat das Haus HA-Etagen, steht über den Räumen jeder Etage ihr Name (Reihenfolge wie
+  in HA unter Einstellungen › Bereiche), Räume ohne Etage zuletzt unter „Weitere Räume“; ohne Etagen oder alles auf einer
+  Etage die Liste wie bisher. Raum → Bereich über Name/ID (`casoraRoomFloors`). Keine freien Themengruppen.

@@ -5,12 +5,14 @@
 //   node dev/unit/pulse.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadTypes } from './lib/panel_env.mjs';
 
 globalThis.window = globalThis;
 globalThis.document = { querySelector: () => null };
 globalThis.addEventListener = () => {};
 globalThis.customElements = { whenDefined: () => new Promise(() => {}), get: () => null };
 const src = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/00-finder.js', import.meta.url), 'utf8'))();
 new Function(src('custom_components/casora/scripts/local/14-pulse.js'))();
 const P = window._casoraPulse;
 
@@ -208,11 +210,9 @@ assert.ok(more.includes('<span class="pls-pct">64 %</span>'), 'battery badge in 
 assert.ok(P.sec('hero', null, states, hass).includes('3 Probleme'));
 
 // Studio: Kacheltyp nur mit Pulse; Finder-Schlüssel; Assistent schlägt eine Kachel für die Startseite vor.
-// Nur die Typenliste (wie aquarium_felder.mjs) – der Rest der Datei braucht das Panel.
-const tsrc = src('custom_components/casora/panel/casora-panel-types.js');
-const w = {};
-new Function('window', tsrc.slice(0, tsrc.indexOf('\n];\n', tsrc.indexOf('window.CASORA_TILE_TYPES = [')) + 4))(w);
-const type = (w.CASORA_TILE_TYPES || []).find((t) => t.id === 'casora_pulse');
+// The Studio script loaded whole (dev/unit/lib/panel_env.mjs), not sliced from its source text.
+const TYPES = loadTypes();
+const type = (TYPES || []).find((t) => t.id === 'casora_pulse');
 assert.ok(type, 'Kacheltyp casora_pulse');
 assert.equal(type.template, 'casora_pulse');
 assert.equal(type.onlyIf(hass), true);

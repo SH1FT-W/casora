@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadPanel } from './lib/testhaus.mjs';
+import { loadCoreClock } from './lib/core_clock.mjs';
 
 // The browser stands in New York while the profile says "server" (Europe/Amsterdam): only the profile's
 // zone may show. Set before any Date is made.
@@ -19,17 +20,13 @@ const read = (f) => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf
 
 // The dashboard rule, sliced out of core exactly like uhr_ohne_zeit_datum.mjs does: the two helpers, and
 // the casora-clock element that turns them into the line (suffix after the time, uppercase).
-const core = read('custom_components/casora/scripts/casora-core.js');
-const a = core.indexOf('    window.casoraClockText = function');
-const b = core.indexOf('    /* alt: the tile\'s own short form', a);
-assert.ok(a > 0 && b > a, 'clock helpers and the casora-clock element in casora-core.js');
 const coreWin = { casoraLocale: () => 'nl' };
 const root = { hass: null };
 let ClockElement = null;
 const customElements = { get: () => null, define: (name, def) => { if (name === 'casora-clock') ClockElement = def; } };
 class FakeElement { constructor() { this.dataset = {}; this.textContent = ''; } }
-new Function('window', 'document', 'customElements', 'HTMLElement', 'setTimeout', 'clearTimeout', core.slice(a, b))(
-  coreWin, { querySelector: (sel) => (sel === 'home-assistant' ? root : null) }, customElements, FakeElement, () => 0, () => {});
+loadCoreClock(coreWin, { querySelector: (sel) => (sel === 'home-assistant' ? root : null) }, {
+  withElement: true, env: { customElements, HTMLElement: FakeElement, setTimeout: () => 0, clearTimeout: () => {} } });
 assert.equal(typeof coreWin.casoraClockText, 'function', 'casoraClockText in casora-core.js');
 assert.equal(typeof coreWin.casoraClockDate, 'function', 'casoraClockDate in casora-core.js');
 assert.equal(typeof ClockElement, 'function', 'the casora-clock element in casora-core.js');

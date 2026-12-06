@@ -70,6 +70,27 @@
 })();
 // casora-noeval:end
 
+// casora-time:begin – the Display zone helper (casora-time.js) is not a Lovelace resource: core loads it here and
+// defines nothing else until it is in. Lovelace loads resources in no fixed order, so every caller of
+// casoraTimeZone / casoraDayKey runs after this line (cards wait in _casoraCoreWaiters, casora-local.js waits for
+// _casoraFilter). The ?v= is this file's own (the integration counts casora-time.js into it), and the dashboard's
+// preload hint (preload.py) announces exactly this URL.
+{
+  try {
+    await (window._casoraTimeImport || ((u) => import(u)))(new URL('./casora-time.js' + new URL(import.meta.url).search, import.meta.url).href);
+  } catch (e) {
+    // Degraded, device zone only: just the helpers callers need, so nothing throws.
+    console.error('[casora-core] casora-time.js failed to load, the device zone is used:', e);
+    if (!window.casoraTimeZone) window.casoraTimeZone = () => undefined;
+    if (!window.casoraDayKey) {
+      window.casoraDayKey = (t) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    }
+    if (!window.casoraDayStart) window.casoraDayStart = (t, hass, n) => { const d = new Date(typeof t === 'string' ? t + 'T00:00:00' : t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (n || 0)).getTime(); };
+    if (!window.casoraWall) window.casoraWall = (t) => { const d = new Date(t); return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour: d.getHours(), minute: d.getMinutes(), second: d.getSeconds() }; };
+  }
+}
+// casora-time:end
+
 // Media metadata as plain text (#97): some integrations (WiiM/LinkPlay UPnP metadata, for one) send titles with
 // XML/HTML entities in them ("Livin&apos; on the edge"). Escaped once for the page, that showed as "&apos;".
 // Decodes the named entities of XML/HTML plus numeric ones; everything else stays as it is. Trimmed.
@@ -3554,16 +3575,19 @@ window.casoraMenuGlass = {
       return em;
     };
 
+    // One formatter per locale, zone and options: a new one per call (the clock ticks, popups redraw) holds native memory.
+    const clockFmts = {};
+    const clockFmt = (loc, o) => { const k = loc + JSON.stringify(o); return clockFmts[k] || (clockFmts[k] = new Intl.DateTimeFormat(loc, o)); };
     /* The top bar clock without sensor.time (#172): Home Assistant no longer adds the Time & Date integration, and
        the clock stayed empty. The device's own time stands in, in Home Assistant's time zone when the user's
        profile says "server" (hass.locale.time_zone), and an element ticks it at every full minute. */
     window.casoraClockText = function (hass, use12, now) {
       const d = now || new Date();
-      const tz = hass && hass.locale && hass.locale.time_zone === 'server' && hass.config && hass.config.time_zone;
+      const tz = window.casoraTimeZone(hass);
       let h = d.getHours(), m = d.getMinutes();
       if (tz) {
         try {
-          const p = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d);
+          const p = clockFmt('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d);
           h = Number((p.find((x) => x.type === 'hour') || {}).value); m = Number((p.find((x) => x.type === 'minute') || {}).value);
         } catch (e) { /* the device's zone */ }
       }
@@ -3575,12 +3599,8 @@ window.casoraMenuGlass = {
        time, in Home Assistant's zone when the profile says "server". Small and muted, so the clock keeps its width. */
     window.casoraClockDate = function (hass, now) {
       const d = now || new Date();
-      const tz = hass && hass.locale && hass.locale.time_zone === 'server' && hass.config && hass.config.time_zone;
       const loc = window.casoraLocale ? window.casoraLocale() : 'de-DE';
-      const o = { weekday: 'long', day: 'numeric', month: 'long' };
-      try { return new Intl.DateTimeFormat(loc, tz ? Object.assign({ timeZone: tz }, o) : o).format(d); } catch (e) {
-        return new Intl.DateTimeFormat(loc, o).format(d);
-      }
+      return clockFmt(loc, { weekday: 'long', day: 'numeric', month: 'long', timeZone: window.casoraTimeZone(hass) }).format(d);
     };
     // Both parts already escaped.
     window.casoraClockLinesHtml = function (timeHtml, dateHtml) {
@@ -3845,6 +3865,7 @@ window.casoraMenuGlass = {
       casora_humidifier:    'climate',
       casora_light:         'lights',
       casora_media:         'media',
+      casora_tv_remote:     'media',
       casora_game:          'media',
       casora_energy:        'energy',
       casora_lock:          'security',
@@ -5862,13 +5883,24 @@ window.casoraMenuGlass = {
 
         if (this._isMenuRoute(route)) btn.setAttribute('data-has-popup', '');
 
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          if (this._swipedAt && Date.now() - this._swipedAt < 400) return;
-          window.casoraHaptic('selection');
-          this._activate(route, btn);
-        });
+        if (homeFixed && i === 0 && typeof window.casoraTap === 'function') {
+          // #224: Home taps through casoraTap (finger, mouse, Enter/Space): away from Home it goes Home as before, on
+          // Home it opens the room list (the phone's sheet, window.casoraRoomSheet).
+          btn.setAttribute('aria-haspopup', 'dialog');
+          window.casoraTap(btn, () => btn, (hit, e) => {
+            if (this._swipedAt && Date.now() - this._swipedAt < 400) return;
+            window.casoraHaptic('selection');
+            this._homeTap(route, btn, !!(e && e.type === 'keydown'));
+          });
+        } else {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (this._swipedAt && Date.now() - this._swipedAt < 400) return;
+            window.casoraHaptic('selection');
+            this._activate(route, btn);
+          });
+        }
 
         // D-09: mit der Tastatur angesprungenen Raum in Sicht holen (stand sonst außerhalb der Leiste).
         // Fokus-Zeichen nur bei echter Tastatur (Tab/Pfeile, window._casoraKbd) – nach Klick oder Tippen
@@ -6023,6 +6055,52 @@ window.casoraMenuGlass = {
         this._placeIndicator();
       }
       requestAnimationFrame(() => requestAnimationFrame(() => navigate(to)));
+    }
+
+    // #224: Home in the room bar. Away from Home: go Home. On Home: the room list (open/close), so many rooms are
+    // one tap away instead of scrolling the bar. Without the sheet (casora-local not loaded yet) it does nothing new.
+    _homeTap(route, btn, kbd) {
+      const idx = this._els.findIndex((el) => el.btn === btn);
+      const RS = window.casoraRoomSheet;
+      if (idx < 0 || idx !== this._activeIdx || !RS) { this._activate(route, btn); return; }
+      if (RS.isOpen(btn)) { RS.close(); return; }
+      this._closeMenu();
+      const items = this._roomItems();
+      if (!items.length) return;
+      // The bar stays sharp above the sheet's scrim (150) while the list is open, like the phone's bar (hmn-up).
+      this.style.zIndex = '151';
+      RS.open({ anchor: btn, items: items, kbd: kbd || !!window._casoraKbd, hass: this._hass,
+        onClose: () => { this.style.removeProperty('z-index'); } });
+    }
+
+    // The rooms of the bar as the phone's sheet wants them: name as shown, the room's own symbol (variables.room_icon
+    // of its casora_room card, as the phone bar), names for the floor grouping (label, path, room_name).
+    _roomItems() {
+      const RS = window.casoraRoomSheet;
+      const cfg = (() => { try { const hr = huiRoot(); return hr && hr.lovelace && hr.lovelace.config; } catch (_) { return null; } })();
+      const heroOf = (slug) => {
+        const v = cfg && Array.isArray(cfg.views) ? cfg.views.find((x) => x && String(x.path || '') === slug) : null;
+        const c = v && Array.isArray(v.cards) ? v.cards.find((k) => k && [].concat(k.template || []).indexOf('casora_room') >= 0) : null;
+        return (c && c.variables) || {};
+      };
+      const glyph = (g) => {
+        if (typeof g !== 'string' || !g.trim()) return null;
+        g = g.trim();
+        if (/^mdi:/.test(g) || g.charAt(0) === '/') return g;
+        return /^[a-z0-9-]+$/.test(g) ? '/casora_assets/icons/' + g + '.svg' : null;
+      };
+      return this._els.filter((el) => el.room && !this._isMenuRoute(el.route) && el.route.url).map((el) => {
+        const slug = String(el.route.url).replace(/\/+$/, '').split('/').pop();
+        const hv = heroOf(slug);
+        const label = el.label.textContent || el.route.label || slug;
+        const own = glyph(hv.room_icon);
+        return {
+          key: el.route.url, label: label, raw: true, on: false,
+          icon: own || (RS ? RS.iconFor(slug, el.route.icon) : (el.route.icon || 'mdi:door')),
+          names: [el.route.label, label, hv.room_name, slug],
+          run: () => this._activate(el.route, el.btn),
+        };
+      });
     }
 
     // The phone capsule's tap: light blooms from the thumb, rises fast and leaves slowly.
@@ -8817,6 +8895,19 @@ window.casoraMenuGlass = {
           if (!isNaN(dv)) { dSum += dv; dCnt++; }
         }
         if (dCnt && window._casoraDialSet) window._casoraDialSet(el, Math.max(0, Math.min(100, Math.round(dSum / dCnt))));
+        // The Open count word under the value (blinds popup) follows the covers like the head does.
+        var dWordEl = el.dataset.casoraCount ? el.querySelector('.hui-st-w') : null;
+        if (dWordEl) {
+          var dC;
+          try { dC = JSON.parse(el.dataset.casoraCount); } catch (e) { dC = null; }
+          var dW = dC ? window.casoraCoverDialWord(window.casoraCoverSummary(hass.states, dC.ids), dC.scope) : null;
+          // The last string stays on the element: the shown text is split into spans and translated.
+          if (dW != null && dWordEl.dataset.casoraWord !== dW) {
+            dWordEl.dataset.casoraWord = dW;
+            dWordEl.textContent = '';
+            dW.split(' · ').forEach(function (t) { var sp = document.createElement('span'); sp.className = 'l'; sp.textContent = t; dWordEl.appendChild(sp); });
+          }
+        }
         continue;
       }
       if (el.dataset.casoraLive === 'fill') {
@@ -9201,6 +9292,8 @@ window.casoraMenuGlass = {
       };
       this._moreCheck = moreCheck;
       this.content.addEventListener('scroll', moreCheck, { passive: true });
+      // Only a real scroll of the content stamps the dial's scroll window (moreCheck also runs on open and resize).
+      this.content.addEventListener('scroll', () => { window._casoraContentScrollTs = Date.now(); }, { passive: true });
       if (typeof ResizeObserver === 'function') {
         this._moreRO = new ResizeObserver(moreCheck);
         this._moreRO.observe(this.content);
@@ -9697,8 +9790,9 @@ window.casoraMenuGlass = {
       // §3: under an hour „vor 11 Min.“, else „Seit 14:42“.
       var mins = now - lc < 0 ? -1 : window.casoraAgoMin ? window.casoraAgoMin(now - lc) : Math.round((now - lc) / 60000);
       if (mins >= 0 && mins < 60) { var ago0 = mins < 1 ? 'Gerade eben' : 'Vor ' + mins + ' Min.'; return window.casoraTr ? window.casoraTr(ago0) : ago0; }
-      var since = 'Seit ' + (lc.toDateString() === now.toDateString() ? lc.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })
-        : lc.toLocaleDateString(loc, { day: '2-digit', month: '2-digit' }));
+      var tz = window.casoraTimeZone();
+      var since = 'Seit ' + (window.casoraDayKey(lc) === window.casoraDayKey(now) ? lc.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', timeZone: tz })
+        : lc.toLocaleDateString(loc, { day: '2-digit', month: '2-digit', timeZone: tz }));
       return window.casoraTr ? window.casoraTr(since) : since;
     }
     // §3 (owner, 01.11.2026): the status line never repeats the stage's value or sentence („Aus“ in the head and in the
@@ -12970,7 +13064,10 @@ window.casoraMenuGlass = {
     // or rests for a moment first. Turning is relative to where the finger is when the turn starts (the grab) – no
     // jump to the finger, and no catch-up of what the finger did before (settling while it rests, the browser's touch
     // slop, the moves until the decision): owner, iPhone 04.11.2026, the value jumped by 5–7 % on grabbing. A tap
-    // without moving changes nothing. The sheet never takes a touch that began on the ring (_bindSheetDrag).
+    // on the ring away from the knob (the finger never moved over the slop, however long it rested) sets the value
+    // there, like a mouse click; a touch at the knob is a grab and changes nothing. The sheet never takes a touch that
+    // began on the ring (_bindSheetDrag).
+    // A touch that starts within 400 ms of a scroll (the thumb stopping the sheet's momentum) is not a tap.
     // iOS/iPadOS (WebKit) decides scroll vs. page on the FIRST touchmove: if that one is not prevented, the page
     // scrolls and every later touchmove is non-cancelable (iPad 26.11.1: the dial never turned, the page
     // scrolled). So the dial claims the touch from its first move: a touch at the knob (finger-sized, at least
@@ -12978,6 +13075,11 @@ window.casoraMenuGlass = {
     // (iPad) always turns; otherwise (phone sheet) the first real move decides (along the ring turns, else the
     // sheet scrolls), and finger jitter below the slop is held for the dial so resting first still works.
     var DIAL_HOLD = 260, DIAL_SLOP = 6, DIAL_KNOB_PX = 30;
+    // The value a finger tap sets: the touchstart point on the ring, not at the knob, and the finger never moved over
+    // the slop.
+    var dialTap = function (el, b, x, y, knob, maxd, scrolled) {
+      return knob || maxd > DIAL_SLOP || scrolled ? null : dialFrom(el, b, x, y, true);
+    };
     // Is the dial free to take every touch on its ring? In a popup dialog (iPad, desktop) yes – the dialog scrolls
     // from anywhere off the ring; the phone sheet keeps its swipe rules (DH-02).
     var dialFree = function (el) {
@@ -13023,6 +13125,7 @@ window.casoraMenuGlass = {
       n[f]('touchend', tdialEnd);
       n[f]('touchcancel', tdialEnd);
     };
+    // The popup's content scroll (finger and momentum alike) sets window._casoraContentScrollTs, read at touchstart.
     document.addEventListener('touchstart', function (ev) {
       // The same touch dispatched again from further out (button-card stops a touchstart on a card with actions
       // and sends its own – the cover's stage): not a new touch, keep the dial's (iPad: the cover never turned).
@@ -13043,7 +13146,8 @@ window.casoraMenuGlass = {
       ev._casoraDialRing = true;
       var tg = (ev.composedPath && ev.composedPath()[0]) || ev.target;
       tdial = { el: el, root: el.getRootNode(), tgt: tg, id: t.identifier, x0: t.clientX, y0: t.clientY, g0: g,
-        a: g.a, turned: 0, from: from, pct: from == null ? 0 : from, knob: nearKnob, own: nearKnob || dialFree(el), turning: false, decided: false };
+        a: g.a, turned: 0, from: from, pct: from == null ? 0 : from, knob: nearKnob, own: nearKnob || dialFree(el), turning: false, decided: false,
+        maxd: 0, scrolled: Date.now() - (window._casoraContentScrollTs || 0) < 400 };
       tdialTarget(true);
       tdial.hold = setTimeout(function () { if (tdial && !tdial.decided) { tdial.decided = true; tdialGrab(); } }, DIAL_HOLD);
     }, { capture: true, passive: true });
@@ -13067,6 +13171,7 @@ window.casoraMenuGlass = {
       // A redraw before the decision (a cover's live ring): go on with the new element.
       sliderRelink(tdial);
       var dx = t.clientX - tdial.x0, dy = t.clientY - tdial.y0;
+      tdial.maxd = Math.max(tdial.maxd, Math.hypot(dx, dy));
       if (!tdial.decided) {
         if (!ev.cancelable) { tdialDrop(); return; }
         if (tdial.own) {
@@ -13123,12 +13228,21 @@ window.casoraMenuGlass = {
       tdialTarget(false);
       tdial = null;
       clearTimeout(d.hold);
-      if (!d.turning) return;
+      var cancel = ev && ev.type === 'touchcancel';
+      if (!d.turning && cancel) return;
+      // The lift point counts too: Chromium holds back moves inside its own slop.
+      var lt = ev && ev.changedTouches
+        && Array.prototype.find.call(ev.changedTouches, function (c) { return c.identifier === d.id; });
+      if (lt) d.maxd = Math.max(d.maxd, Math.hypot(lt.clientX - d.x0, lt.clientY - d.y0));
       sliderRelink(d);
+      var tap = cancel ? null : dialTap(d.el, d.el.getBoundingClientRect(), d.x0, d.y0, d.knob, d.maxd, d.scrolled);
+      if (!d.turning && tap == null) return;
       d.el.classList.remove('drag');
-      if (ev && ev.type === 'touchcancel') { if (d.from != null) paint(d.el, d.from); return; }
+      if (cancel) { if (d.from != null) paint(d.el, d.from); return; }
       // The finger's tap after turning is not a tap on the popup's background.
       window._casoraSuppressDismiss = Date.now() + 600;
+      // A tap wins over the tiny turn of a jittering finger (a popup dialog grabs on the first move).
+      if (tap != null) { d.pct = tap; paint(d.el, tap); }
       if (d.from != null && d.pct === d.from) return;
       window.casoraHaptic('selection');
       commit({ el: d.el, pct: d.pct, from: d.from });
@@ -13874,6 +13988,12 @@ window.casoraMenuGlass = {
     var avg = n ? Math.round(sum / n) : (list.length ? Math.round(open * 100 / list.length) : null);
     return { ids: list, total: list.length, open: open, closed: list.length - open, avg: avg,
       positions: n, unavailable: gone, moving: opening ? 'opening' : (closing ? 'closing' : null) };
+  };
+  // The word under the popup dial: the Open count (only while some, not all, are open) and the scope. The head and the
+  // dial take the count from the same summary; the dial repaints it from here (paintLive), so it follows moving covers.
+  window.casoraCoverDialWord = function (sum, scope) {
+    var part = sum && sum.open > 0 && sum.open < sum.total ? sum.open + ' von ' + sum.total + ' geöffnet' : '';
+    return [part, scope].filter(Boolean).join(' · ');
   };
   // The words for a summary, the same on tile and popup head (wortliste: „3 von 5 geöffnet“, „Alle geöffnet“).
   // full: with the average („3 von 6 geöffnet · Ø 70 %“), short: for narrow tiles („3 von 6 geöffnet“).
@@ -15008,6 +15128,8 @@ window.casoraMenuGlass = {
       centerHtml = (off && code === 'S1' ? stValue(T_('Aus'), '') : stValue(v, o.unit == null ? '%' : o.unit))
         + (o.word || words ? '<div class="hui-st-w">' + dLines(o.word || '') + '</div>' : '');
       if (o.live && o.live.entities && o.live.entities.length) liveHtml = ' data-casora-live="dial" data-casora-ents="' + esc(JSON.stringify(o.live.entities)) + '" data-casora-attr="' + esc(o.live.attr || 'current_position') + '"';
+      // o.live.count = { ids, scope }: the word under the value repaints its Open count from these covers.
+      if (liveHtml && o.live.count) liveHtml += ' data-casora-count="' + esc(JSON.stringify(o.live.count)) + '"';
       ariaHtml = ' aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + esc(ring.pct) + '" aria-valuetext="' + esc(off && code === 'S1' ? T_('Aus') : v + ' %') + '"';
       if (o.seg && o.seg.length) belowHtml = '<div class="hui-st-seg">' + segments(o.seg) + '</div>';
       // With a record in the middle (media) the value stands under the wheel: „Lautstärke 35 %“.
@@ -15190,7 +15312,8 @@ window.casoraMenuGlass = {
       + dialSvg(ring) + coverHtml
       + (coverHtml && code !== 'S2' && code !== 'S6' ? '' : '<div class="hui-dl-c' + esc(picCls) + '"' + symHtml + '>' + centerHtml + '</div>')
       + (mo.html ? '<div class="hui-dl-ms"' + mo.liveHtml + '>' + mo.html + '</div>' : '') + '</div>';
-    return { html: dl + belowHtml, cls: ' dial' + (mo.bottom ? ' mb' : '') + cls };
+    // kind: the dial kind dialSvg drew; stage() names it in data-casora-dial.
+    return { html: dl + belowHtml, cls: ' dial' + (mo.bottom ? ' mb' : '') + cls, kind: ring.kind };
   }
   // Video or music (owner decision 01.11.2026): a film, series or TV channel fills the wheel's middle with its cover; music and
   // podcasts keep the turning record. An explicit content type wins; then a known video app, then the device (TV,
@@ -15225,7 +15348,7 @@ window.casoraMenuGlass = {
     o = o || {};
     var code = STAGE_TYPES[type];
     if (!code) return '';
-    var body = '', dialCls = '';
+    var body = '', dialCls = '', dialKind = '';
     // The dial is the look of S1–S4, S7 and of S6 with a ring range (o.dial: false keeps the plate).
     // S6: a ring needs a range – given (o.ring) or a percentage (0–100); other readings keep the chart plate (§4.8).
     var pct6 = code === 'S6' && o.unit === '%' && isFinite(parseFloat(String(o.value).replace(',', '.')));
@@ -15236,7 +15359,7 @@ window.casoraMenuGlass = {
     // Without a wheel (empty, S5, S6 without a ring …) the moons stay quick tiles under the stage.
     var tilesAfterHtml = !dialOn || o.empty ? (o.moons && o.moons.items ? quick(o.moons.items, o.moons.label, o.moons.o) : (Array.isArray(o.moons) ? quick(o.moons) : '')) : '';
     if (o.empty) body = empty(o.empty);
-    else if (dialOn) { var dg = dial(code, o); body = dg.html; dialCls = dg.cls; }
+    else if (dialOn) { var dg = dial(code, o); body = dg.html; dialCls = dg.cls; dialKind = dg.kind; }
     else if (code === 'S1' || code === 'S3') {
       var v = Math.max(0, Math.min(100, Math.round(Number(o.value) || 0)));
       var inv = code === 'S3' ? o.invert !== false : false;
@@ -15310,7 +15433,7 @@ window.casoraMenuGlass = {
     } else body = o.html || '';
     var stCls = 'hui-stage s' + code.slice(1) + dialCls + (o.state === 'off' ? ' off' : '') + (o.state === 'na' ? ' na' : '');
     return '<style>' + STAGE_CSS + (dialCls ? DIAL_CSS : '') + '</style><div class="' + stCls + '" data-casora-stage="' + code + '"'
-      + (dialCls ? ' data-casora-dial="' + (o.segs && o.segs.length ? 'segs' : /^S[123]$/.test(code) ? 'value' : 'level') + '"' : '')
+      + (dialCls ? ' data-casora-dial="' + esc(dialKind) + '"' : '')
       + (o.state === 'na' ? ' aria-disabled="true"' : '') + '>' + body + (o.extra || '') + '</div>'
       + (tilesAfterHtml ? '<div style="height:16px"></div>' + tilesAfterHtml : '');
   }

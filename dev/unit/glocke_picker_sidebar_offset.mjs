@@ -1,7 +1,7 @@
 // @deckt: custom_components/casora/panel/casora-panel-glocke.js#openPicker
-// Glocke "Don't notify" picker: the sheet fills the whole window, so with HA's sidebar docked (tablet, 1024 wide)
-// its centred box sat half under the sidebar. Expected: the sheet starts at the panel's left edge, like the
-// add-tile picker (_uxAdd) and the Studio search (_mSearch).
+// Glocke "Don't notify" picker: it opens through the panel's one search sheet (_searchSheet), which owns the
+// offset right of HA's docked sidebar (dev/unit/search_sheet.mjs). Expected: the picker asks the sheet and sets no
+// left offset of its own.
 //   node dev/unit/glocke_picker_sidebar_offset.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -21,7 +21,8 @@ const proto = {};
 const SIDEBAR = 256;
 const root = { ...mk(), getElementById: () => null, querySelector: () => null, activeElement: null };
 root.appendChild = (c) => { created.push(c); return c; };
-const panel = { _flowGroup: () => ({ parentElement: { dataset: {} } }),
+let call = null;
+const panel = { _searchSheet: (o) => { call = o; }, _flowGroup: () => ({ parentElement: { dataset: {} } }),
   _flowRow: (l, o) => { rows.push(o); return { row: mk() }; },
   shadowRoot: root, classList: { contains: () => false }, _hass: { states: {} }, _state: {},
   getBoundingClientRect: () => ({ left: SIDEBAR, top: 0, width: 768, height: 700 }) };
@@ -38,7 +39,9 @@ proto._casoraBellExclude.call(panel, mk(), { notify: { exclude: [] } }, () => {}
 const add = rows.find((r) => r.onTap);
 assert.ok(add, 'the "Add device" row is built');
 add.onTap();
-const sheet = created.find((c) => c.className === 'msearch gx-add');
-assert.ok(sheet, 'the picker sheet is added to the panel');
-assert.equal(sheet.style.left, SIDEBAR + 'px', 'the sheet starts at the panel left edge, not under the sidebar');
+assert.ok(call, 'the picker opens through _searchSheet');
+assert.equal(call.cls, 'gx-add');
+assert.equal(call.ids, 'gx');
+assert.ok(!created.some((c) => /msearch/.test(c.className)), 'the picker adds no sheet of its own');
+assert.ok(call.rows('')[0].empty, 'no device: the sheet shows the empty text');
 console.log('glocke_picker_sidebar_offset: ok');

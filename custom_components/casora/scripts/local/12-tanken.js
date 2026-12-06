@@ -20,7 +20,9 @@
   // The source decides, never the digits.
   var decimalsFor = function (source) { return source === 'fuel_prices' ? 3 : 2; };
   // Bound once per view in info(): I.fmt(p) formats a price; no call site needs to know the source.
-  var priceFor = function (source) { return function (p) { return fmt(p, decimalsFor(source)); }; };
+  var priceFor = function (source) { return function (p) { return K.price(p, source); }; };
+  // The one Tanken price format, also for the Fuel prices tile (12-tanken-zuhause.js): price(1.742, 'fuel_prices') → „1,742“.
+  K.price = function (p, source) { return fmt(p, decimalsFor(source)); };
   var km = function (d) { return fmt(d, 1) + ' km'; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var GAS = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M19.77,7.23L19.78,7.22L16.06,3.5L15,4.56L17.11,6.67C16.17,7.03 15.5,7.93 15.5,9A2.5,2.5 0 0,0 18,11.5C18.36,11.5 18.69,11.42 19,11.29V18.5A1,1 0 0,1 18,19.5A1,1 0 0,1 17,18.5V14A2,2 0 0,0 15,12H14V5A2,2 0 0,0 12,3H6A2,2 0 0,0 4,5V21H14V13.5H15.5V18.5A2.5,2.5 0 0,0 18,21A2.5,2.5 0 0,0 20.5,18.5V9C20.5,8.31 20.22,7.68 19.77,7.23M12,10H6V5H12V10M18,10A1,1 0 0,1 17,9A1,1 0 0,1 18,8A1,1 0 0,1 19,9A1,1 0 0,1 18,10Z'/%3E%3C/svg%3E";
@@ -35,7 +37,8 @@
     for (var i = 0; i < ids.length; i++) { var x = R[m[ids[i]]]; if (x && x.device_id) return x.device_id; }
     return null;
   };
-  K.sensorId = function (p, states) {
+  // Car side only (the car popup's row, watch and page): the car's Tanken sensor id. The view gets the id.
+  K.carSensor = function (p, states) {
     var dev = K.device(p);
     if (!dev || !states) return null;
     var ids = Object.keys(states);
@@ -47,7 +50,7 @@
     }
     return null;
   };
-  K.watch = function (p, states) { var id = K.sensorId(p, states); return id ? [id] : []; };
+  K.watch = function (p, states) { var id = K.carSensor(p, states); return id ? [id] : []; };
   var info = function (st) {
     var a = (st && st.attributes) || {};
     var n = parseFloat(st && st.state);
@@ -118,8 +121,9 @@
     var r = C ? C.read(p, states) : {};
     return { tank: r.ev ? null : r.tank, range: r.range };
   };
-  var adviceFor = function (p, states, I) {
-    var c = carInfo(p, states);
+  // c = { tank, range } of the car; the view gets it from its caller (no car lookup in the view).
+  var adviceFor = function (I, c) {
+    c = c || {};
     return K.advice({ price: I.price, typical: I.typical, hour: new Date().getHours(), tank: c.tank, range: c.range,
       learn: I.learn, fuel: I.fuel, low: I.low });
   };
@@ -129,17 +133,17 @@
   K.item = function (p, states) {
     var HH = window._casoraHH;
     if (!(HH && HH.on())) return null;
-    var id = K.sensorId(p, states);
+    var id = K.carSensor(p, states);
     if (!id) return null;
     var I = info(states[id]);
     var sub;
     if (I.error && !I.stations.length) sub = 'Abruf gestört';
     else if (I.price == null && !I.stations.length) sub = 'Preise werden geladen';
-    else sub = [I.fuel, adviceFor(p, states, I).short].filter(Boolean).join(' · ');
+    else sub = [I.fuel, adviceFor(I, carInfo(p, states)).short].filter(Boolean).join(' · ');
     return { icon: 'mdi:gas-station', iconTone: 'accent', label: 'Tanken', sub: sub,
       value: I.price != null ? 'ab ' + I.fmt(I.price) + ' €' : '—', page: 'tanken|' + (p || '') };
   };
-  (window._casoraPages || (window._casoraPages = {})).tanken = function (arg) { K.open(arg || null); };
+  (window._casoraPages || (window._casoraPages = {})).tanken = function (arg) { K.openFor(arg || null); };
   K.row = function (p, states) {
     var UI = window._casoraUI, it = K.item(p, states);
     if (!UI || !it) return '';
@@ -184,11 +188,13 @@
       .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   };
   K.brand = function (s) {
-    var b = norm(s && s.b), w = ' ' + b + ' ', c = b.replace(/ /g, '');
+    var b = norm(s && s.b), byName = !b;
+    if (byName) b = norm(s && s.n);  // source sends no brand: whole words of the name only
+    var w = ' ' + b + ' ', c = b.replace(/ /g, '');
     if (!b) return null;
     for (var i = 0; i < BRANDS.length; i++) for (var j = 0; j < BRANDS[i][0].length; j++) {
       var a = BRANDS[i][0][j];
-      if (w.indexOf(' ' + a + ' ') >= 0 || (a.length >= 4 && a.indexOf(' ') < 0 && c.indexOf(a) === 0)) return BRANDS[i];
+      if (w.indexOf(' ' + a + ' ') >= 0 || (!byName && a.length >= 4 && a.indexOf(' ') < 0 && c.indexOf(a) === 0)) return BRANDS[i];
     }
     return null;
   };
@@ -244,14 +250,15 @@
     if (t) t.style.display = 'block';
   };
   K.mark = function (s, size, dark) {
-    var px = size + 'px', m = K.brand(s), lg = m && m[1], st = lg ? SEEN[lg] : 0;
+    // size: a number of px, or a CSS length (the list passes the row slot's token).
+    var px = typeof size === 'number' ? size + 'px' : size, m = K.brand(s), lg = m && m[1], st = lg ? SEEN[lg] : 0;
     // Form wie die übrigen Symbole im Popup (abgerundetes Quadrat, --casora-soft-icon-radius), sonst Kreis –
     // vorher stand ein Kreis auf der eckigen Symbol-Fläche und deren Ecken schauten hervor (14.10.2026).
     var wrap = 'class="ct-logo" style="width:' + px + ';height:' + px + ';border-radius:var(--casora-soft-icon-radius, 50%);flex:none;position:relative;overflow:hidden;';
     if (lg && st !== 0) {
       // Weißer Grund nur hinter dem Logo, ohne Rand – wie die Update-Logos (1.5.2).
       return '<div ' + wrap + 'background:#fff;'
-        + (dark ? 'filter:brightness(.84) saturate(.9);' : '') + '" data-logo="bild" data-b="' + esc(s.b) + '">'
+        + (dark ? 'filter:brightness(.84) saturate(.9);' : '') + '" data-logo="bild" data-b="' + esc(m[0][0]) + '">'
         + '<img src="' + esc(lg) + '" data-u="' + esc(lg) + '" alt="" decoding="async" referrerpolicy="no-referrer" '
         + 'onload="window._casoraTank.lg(this)" onerror="window._casoraTank.lg(this,1)" '
         + 'style="position:absolute;' + fit(st || 1, m[2]) + 'display:block;opacity:' + (st ? 1 : 0) + ';transition:opacity .18s">' + pumpHtml(false) + '</div>';
@@ -594,7 +601,7 @@
   var syncMap = function () {
     if (!V) return;
     var hm = V.hm, ph = V.box.querySelector('.ct-mapbox');
-    var id = K.sensorId(V.p, hassStates()), I = id ? info(hassStates()[id]) : null;
+    var id = V.sid, I = id ? info(hassStates()[id]) : null;
     if (!ph || !I || !I.center || !mapOk()) { if (hm) hm.layer.style.display = 'none'; return; }
     var k = tok();
     if (!hm) { V.hmDark = k.dark; hmCreate(V); hm = V.hm; }
@@ -667,7 +674,7 @@
         return { image: LEAD + i, imageFit: 'cover', label: x.n || x.b || '?',
           sub: [x.d != null ? km(x.d) : null, x.o ? 'offen' : 'zu'].filter(Boolean).join(' · '), subTone: x.o ? null : 'warn',
           value: I.fmt(x.p) + ' €' };
-      }), null).replace(/<img src="casora-tank-logo:(\d+)"[^>]*>/g, function (m, i) { return K.mark(rows[+i], 38, dark); });
+      }), null).replace(/<img src="casora-tank-logo:(\d+)"[^>]*>/g, function (m, i) { return K.mark(rows[+i], 'var(--casora-soft-icon-size, 38px)', dark); });
     };
     // §6: above 12 rows show the first 12 and "Alle (n)"; the rest unfolds in place (like the battery list).
     var out = rowsOf(s.slice(0, 12));
@@ -684,12 +691,12 @@
     return new Date(t).toLocaleTimeString(loc(), o);
   };
 
-  K.html = function (p, states, sort, wide, bw) {
+  // The view for one Tanken sensor id. car = { tank, range } or {}; it never looks up a car.
+  K.viewHtml = function (sid, states, sort, wide, bw, car) {
     PSORT = sort || 'guenstig';
     var UI = window._casoraUI;
-    var id = K.sensorId(p, states);
-    if (!UI || !id) return '';
-    var I = info(states[id]), k = tok(), A = adviceFor(p, states, I);
+    if (!UI || !sid || !states || !states[sid]) return '';
+    var I = info(states[sid]), k = tok(), A = adviceFor(I, car);
     var sp = function (px) { return '<div style="height:' + px + 'px"></div>'; };
     var n = I.stations.length;
     var head = UI.line(I.price != null ? 'ab ' + I.fmt(I.price) + ' €' : 'Noch keine Preise',
@@ -720,7 +727,7 @@
     var items = [UI.label('Am günstigsten') + top3(I, k), UI.label('In der Nähe') + seg + sp(12) + '<div class="ct-list">' + list(I, sort) + '</div>'];
     var twoCols = wide && (m || tip), moved = 0, markHtml = '';
     if (twoCols && CB) {
-      var balId = CB.id('tanken', {}, (m ? 'map' : '') + '|' + (A.kind === 'lernen' ? 'learn' : tip ? 'adv' : '') + '|' + items.length, id);
+      var balId = CB.id('tanken', {}, (m ? 'map' : '') + '|' + (A.kind === 'lernen' ? 'learn' : tip ? 'adv' : '') + '|' + items.length, sid);
       moved = CB.split(balId, items.length).k;
       markHtml = '<style>' + CB.reg(balId, { k: moved, reuse: true,
         // The parts as drawn now: the left fixed ones, then the right items (heights in px).
@@ -763,6 +770,18 @@
     var pop = V.pop;
     requestAnimationFrame(function () { if (V && V.pop === pop && typeof pop._fitHeadGap === 'function') pop._fitHeadGap(); });
   };
+  // Schnellwahl (popup v3 §5) above the view for a Home fuel type popup with two or three types: V.picks = [{ sid, text }];
+  // each tile shows the type's price, a tap switches the view (K.pick). The car's popup has none.
+  var picksHtml = function () {
+    var UI = window._casoraUI;
+    if (!V.picks || !UI || !UI.quick) return '';
+    var states = hassStates();
+    var quickHtml = UI.quick(V.picks.map(function (x) {
+      var I = states[x.sid] ? info(states[x.sid]) : null;
+      return { text: x.text, sub: I && I.price != null ? I.fmt(I.price) + ' €' : '–', active: x.sid === V.sid, attrs: { 'data-casora-pick': x.sid } };
+    }));
+    return quickHtml ? quickHtml + '<div style="height:16px"></div>' : '';
+  };
   var render = function (keepScroll) {
     if (!V) return;
     var sr = V.pop.shadowRoot, content = sr.querySelector('.content');
@@ -770,17 +789,20 @@
     var bw = V.box.getBoundingClientRect().width;
     var wide = bw > 700 || (bw === 0 && window.innerWidth > 760);
     var pad = parseFloat(V.box.style.paddingLeft) || 0;
-    V.inner.innerHTML = K.html(V.p, hassStates(), V.sort, wide, bw ? bw - 2 * pad : 0);
+    V.inner.innerHTML = picksHtml() + K.viewHtml(V.sid, hassStates(), V.sort, wide, bw ? bw - 2 * pad : 0, V.car ? V.car() : {});
     V.wide = wide;
     softHead();
-    var sid = K.sensorId(V.p, hassStates());
+    var sid = V.sid;
     if (sid) mountDay(info(hassStates()[sid]));
     syncMap();
     if (content) content.scrollTop = keepScroll ? top : 0;
     if (window._casoraSepScan) window._casoraSepScan(sr);
   };
-  K.open = function (p) {
-    var pop = popEl();
+  // Opens the view for a Tanken sensor id into pop (default: the open popup). car: optional getter → { tank, range }.
+  // title: optional, the header text to keep (the Fuel prices popup has its own name); without it the car's „Tanken“.
+  // picks: optional [{ sid, text }], the Schnellwahl above the view (2+ Home fuel types, the first one is sid).
+  K.open = function (sid, pop, car, title, picks) {
+    pop = pop || popEl();
     if (!pop || V) return false;
     var sr = pop.shadowRoot, cont = sr.querySelector('.content .container');
     var close = sr.querySelector('.header-close'), surf = sr.querySelector('.surface');
@@ -800,7 +822,7 @@
       var lefts = (window.__pierce ? window.__pierce('.hui-srow, .hui-stage', cont) : []).map(function (e) { var q = e.getBoundingClientRect(); return q.width > 0 ? q.left : Infinity; });
       pad = Math.max(0, Math.round(Math.min.apply(null, lefts.concat([srow.getBoundingClientRect().left])) - cr.left));
     }
-    V = { pop: pop, p: p, sort: 'guenstig', hidden: [], title: sr.querySelector('.header-title').textContent };
+    V = { pop: pop, sid: sid || null, car: typeof car === 'function' ? car : null, sort: 'guenstig', picks: picks && picks.length > 1 ? picks : null, hidden: [], title: sr.querySelector('.header-title').textContent };
     [].slice.call(cont.children).forEach(function (c) { V.hidden.push([c, c.style.display]); c.style.display = 'none'; });
     var ex = sr.querySelector('.extra');
     if (ex && !ex.hidden) { V.extra = ex; ex.hidden = true; }
@@ -815,7 +837,8 @@
     V.inner = inner;
     // The head is this view's until it leaves: the car popup's repaints keep off it (#312).
     if (typeof pop._claimHead === 'function') pop._claimHead('tanken', { status: true });
-    sr.querySelector('.header-title').textContent = 'Tanken';
+    if (title == null) sr.querySelector('.header-title').textContent = 'Tanken';
+    else if (title !== '') sr.querySelector('.header-title').textContent = title;
     var ring = sr.querySelector('.header-ring');
     if (ring && !ring.hidden) { V.ring = ring.innerHTML; ring.innerHTML = '<span class="g" style="--g:url(&quot;' + GAS + '&quot;)"></span>'; }
     V.soft = pop.hasAttribute('soft');
@@ -843,7 +866,7 @@
     V.last = null;
     V.poll = setInterval(function () {
       if (!V) return;
-      var id = K.sensorId(V.p, hassStates()), st = id && hassStates()[id];
+      var st = V.sid && hassStates()[V.sid];
       var lu = st ? st.last_updated : null;
       if (V.last !== null && lu !== V.last) render(true);
       V.last = lu;
@@ -883,6 +906,18 @@
     if (content && !closing) content.scrollTop = 0;
   };
   K.active = function () { return !!V; };
+  // Switches the open view to another Schnellwahl type at once (a tap on its tile).
+  K.pick = function (sid) {
+    if (!V || !V.picks || !V.picks.some(function (x) { return x.sid === sid; })) return;
+    V.sid = sid; V.last = null;
+    render(false);
+  };
+  // Car side: the car popup's entry points take the car prefix, look up the Tanken sensor here and hand the id over.
+  var carInfoGetter = function (p) { return function () { return carInfo(p, hassStates()); }; };
+  K.html = function (p, states, sort, wide, bw) {
+    return K.viewHtml(K.carSensor(p, states), states, sort, wide, bw, carInfo(p, states));
+  };
+  K.openFor = function (p) { return K.open(K.carSensor(p, hassStates()), null, carInfoGetter(p)); };
 
   // ── Antippen (wie die Popup-Knöpfe: click + touchend ohne Wischen) ────────
   var last = 0, tp = null;
@@ -896,7 +931,15 @@
         last = Date.now();
         ev.preventDefault(); ev.stopPropagation();
         if (window.casoraHaptic) window.casoraHaptic('light');
-        K.open(el.dataset.casoraTank || null);
+        K.openFor(el.dataset.casoraTank || null);
+        return;
+      }
+      if (el.dataset && el.dataset.casoraPick !== undefined && V) {
+        if (Date.now() - last < 400) return;
+        last = Date.now();
+        if (window.casoraHaptic) window.casoraHaptic('selection');
+        K.pick(el.dataset.casoraPick);
+        ev.preventDefault(); ev.stopPropagation();
         return;
       }
       if (el.classList.contains('hui-sg') && V) {
