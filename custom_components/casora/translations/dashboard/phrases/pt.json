@@ -128,6 +128,7 @@
     "gestern": "ontem",
     "morgen": "amanhã",
     "jetzt": "agora",
+    "beginnt jetzt": "começa agora",
     "gerade eben": "agora mesmo",
     "Gerade eben": "Agora mesmo",
     "ganztägig": "todo o dia",
@@ -3954,6 +3955,22 @@
     [
       "^noch (\\d+)[  ]s$",
       "faltam {1} s"
+    ],
+    [
+      "^noch (\\d+)[  ]Std\\.$",
+      "faltam {1} h"
+    ],
+    [
+      "^noch (\\d+)[  ]Std\\. (\\d+)[  ]Min\\.$",
+      "faltam {1} h {2} min"
+    ],
+    [
+      "^endet in (\\d+)[  ]Min\\.$",
+      "termina em {1} min"
+    ],
+    [
+      "^um (\\d{1,2}:\\d{2}.*)$",
+      "às {1}"
     ],
     [
       "^noch (\\d+)[  ]Min\\.$",

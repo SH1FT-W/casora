@@ -51,11 +51,11 @@ const headline = (title, start, mins, now) => {
 const at = (h, m) => +new Date(2054, 10, 13, h, m || 0);
 
 // 1. The reported case: 14:12, appointment 14:00–15:00. It is running, so it leads with its end.
-assert.deepEqual(headline('Tandarts', at(14), 60, at(14, 12)), ['Tandarts', 'jetzt · bis 15:00'], 'a running appointment leads as running, not "in -12 Min."');
+assert.deepEqual(headline('Tandarts', at(14), 60, at(14, 12)), ['Tandarts', 'noch 48 Min.'], 'a running appointment leads as running, not "in -12 Min."');
 
 // 2. The sweep: every minute from 24 h before the start to 7 days after it, for a short, an hour-long and an
 //    overnight appointment. Never a minus; while it runs it leads as running; before it, it counts down; and every
-//    "in …" text has a translation in each language (a text no pattern matches shows in German).
+//    headline text has a translation in each language (a text no pattern matches shows in German).
 const langs = fs.readdirSync(new URL('../../custom_components/casora/scripts/i18n/', import.meta.url))
   .filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
 const tables = Object.fromEntries(langs.map((l) => [l, phraseTable(l)]));
@@ -72,12 +72,15 @@ for (const mins of [15, 60, 600]) {
     draws++;
     const when = (now - start) / 60000, running = now >= start && now < start + mins * 60000;
     assert.ok(!/-\d/.test(sub), `no minus: ${mins} min appointment, ${when} min from its start: "${sub}"`);
-    if (running) assert.match(sub, /^jetzt · bis /, `running leads as running: ${mins} min appointment, ${when} min from its start`);
-    if (/^in /.test(sub) && !seen.has(sub)) {
+    if (running) assert.ok(!/^in /.test(sub) && !/^um /.test(sub), `running leads as running, no countdown: ${mins} min appointment, ${when} min from its start: "${sub}"`);
+    if (sub && !seen.has(sub)) {
       seen.add(sub);
-      for (const lang of langs) assert.ok(translates(lang, sub), `${lang} translates "${sub}"`);
+      // "Morgen um 09:00" and "<weekday> um 09:00" are put together from separately translated pieces.
+      const joined = sub.match(/^(\S+) (um \d{1,2}:\d{2})$/);
+      const pieces = joined ? [joined[2], ...(joined[1] === 'Morgen' ? ['Morgen'] : [])] : [sub];
+      for (const lang of langs) for (const piece of pieces) assert.ok(translates(lang, piece), `${lang} translates "${piece}" (headline "${sub}")`);
     }
   }
 }
-assert.ok(seen.size > 60, 'the sweep met the countdown texts (' + seen.size + ')');
-console.log('screensaver_dayline_running_pick: ok (' + draws + ' headlines, ' + seen.size + ' countdown texts in ' + langs.length + ' languages)');
+assert.ok(seen.size > 60, 'the sweep met the headline texts (' + seen.size + ')');
+console.log('screensaver_dayline_running_pick: ok (' + draws + ' headlines, ' + seen.size + ' headline texts in ' + langs.length + ' languages)');

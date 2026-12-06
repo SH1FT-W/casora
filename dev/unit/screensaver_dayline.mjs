@@ -32,18 +32,18 @@ const plates = (part) => part.split('<div class="cs-ev').slice(1).map((p) => ({ 
 const day = [ev('Schule', 20, 7, 45, 300), ev('Schwimmkurs', 20, 18, 45, 45), ev('Abendessen', 20, 20, 0, 60), ev('Zahnarzt', 21, 9, 0, 45), ev('Markt', 23, 10, 0, 60)];
 
 // 1. The headline: what is running leads, else the next one; after today's last one, tomorrow's first.
-assert.deepEqual(headOf(draw(day, at(20, 19, 12))), ['Schwimmkurs', 'jetzt · bis 19:30'], 'a running appointment leads, with its end');
+assert.deepEqual(headOf(draw(day, at(20, 19, 12))), ['Schwimmkurs', 'noch 18 Min.'], 'a running appointment leads, with the time left');
 assert.deepEqual(headOf(draw(day, at(20, 18, 20))), ['Schwimmkurs', 'in 25 Min.'], 'nothing running: the next one');
-assert.deepEqual(headOf(draw(day, at(20, 13, 0))), ['Schwimmkurs', 'in 5 Std. 45 Min.']);
-assert.deepEqual(headOf(draw(day, at(20, 21, 30))), ['Zahnarzt', 'Morgen · 09:00'], 'the day is over: tomorrow\'s first');
-assert.deepEqual(headOf(draw(day, at(21, 10, 0))), ['Markt', 'Montag 10:00'], 'a later day: its name');
+assert.deepEqual(headOf(draw(day, at(20, 13, 0))), ['Schwimmkurs', 'um 18:45']);
+assert.deepEqual(headOf(draw(day, at(20, 21, 30))), ['Zahnarzt', 'Morgen um 09:00'], 'the day is over: tomorrow\'s first');
+assert.deepEqual(headOf(draw(day, at(21, 10, 0))), ['Markt', 'Montag um 10:00'], 'a later day: its name');
 assert.deepEqual(headOf(draw(day, at(23, 12, 0))), ['Heute nichts mehr', ''], 'nothing ahead after today\'s appointments: a calm line');
 assert.deepEqual(headOf(draw([{ title: 'Feiertag', start: at(20, 0), end: at(21, 0), allDay: true }], at(20, 12, 0))), ['Heute keine Termine', ''], 'only an all-day entry: no appointments');
 {
   // Two running at once: the one that ends first. One that runs past midnight says the day.
   const two = [ev('Lang', 20, 18, 0, 180), ev('Kurz', 20, 18, 30, 60)];
-  assert.deepEqual(headOf(draw(two, at(20, 19, 0))), ['Kurz', 'jetzt · bis 19:30']);
-  assert.deepEqual(headOf(draw([ev('Nachtschicht', 20, 22, 0, 480)], at(20, 23, 0))), ['Nachtschicht', 'jetzt · bis Sa 06:00']);
+  assert.deepEqual(headOf(draw(two, at(20, 19, 0))), ['Kurz', 'noch 30 Min.']);
+  assert.deepEqual(headOf(draw([ev('Nachtschicht', 20, 22, 0, 480)], at(20, 23, 0))), ['Nachtschicht', 'bis Sa 06:00']);
   const led = plates(layout(draw(day, at(20, 19, 12)), 'wide')).flatMap((p) => p.rows).filter((r) => /cs-lead/.test(r.cls)).map((r) => r.title);
   assert.deepEqual(led, ['Schwimmkurs'], 'the running one carries the accent on the line too');
 }
@@ -158,8 +158,8 @@ assert.equal(draw(day, at(20, 19, 12) + 5000), draw(day, at(20, 19, 12) + 55000)
   win.casoraTr = w2.casoraTr;
   win.casoraLocale = () => 'en-GB';
   try {
-    assert.deepEqual(headOf(draw(day, at(20, 19, 12))), ['Schwimmkurs', 'now · until 19:30']);
-    assert.deepEqual(headOf(draw(day, at(20, 21, 30))), ['Zahnarzt', 'Tomorrow · 09:00']);
+    assert.deepEqual(headOf(draw(day, at(20, 19, 12))), ['Schwimmkurs', '18\u00a0min left']);
+    assert.deepEqual(headOf(draw(day, at(20, 21, 30))), ['Zahnarzt', 'Tomorrow at 09:00']);
     assert.deepEqual(headOf(draw(day, at(20, 18, 20))), ['Schwimmkurs', 'in 25 min']);
     assert.deepEqual(headOf(draw(day, at(23, 12, 0)))[0], 'Nothing more today');
   } finally { delete win.casoraTr; delete win.casoraLocale; }
