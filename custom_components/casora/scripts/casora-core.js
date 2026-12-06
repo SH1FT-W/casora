@@ -9657,11 +9657,19 @@ window.casoraMenuGlass = {
         if (ink) this.style.setProperty('--casora-popup-accent-ink', ink); else this.style.removeProperty('--casora-popup-accent-ink');
         // Text on the accent (a duty month, today's plaque) keeps the ink by contrast.
         if (tink) this.style.setProperty('--casora-popup-accent-text', tink); else this.style.removeProperty('--casora-popup-accent-text');
+        // The stage's main button (lock „Verriegeln“, alarm, dial actions) writes white (06.12.2026): the accent deepens
+        // until white text keeps 4.5 : 1, like the bell deepens its circles.
+        var white45 = function (f) { return !/glyph-dark|glyph-off/.test(String(inkContrast(f, 4.5) || '')); };
+        var deep = acc;
+        if (!white45(deep)) deep = 'color-mix(in srgb, ' + acc + ' 75%, black)';
+        if (!white45(deep)) deep = 'color-mix(in srgb, ' + acc + ' 60%, black)';
+        this.style.setProperty('--casora-popup-accent-deep', deep);
         if (!own) { if (rink) this._headerRing.style.setProperty('--ring-ink', rink); else this._headerRing.style.removeProperty('--ring-ink'); }
       } else {
         this.style.removeProperty('--casora-popup-accent');
         this.style.removeProperty('--casora-popup-accent-ink');
         this.style.removeProperty('--casora-popup-accent-text');
+        this.style.removeProperty('--casora-popup-accent-deep');
         if (!own) this._headerRing.style.removeProperty('--ring-ink');
       }
       var room = !sf ? '' : this._ringSrc ? roomLabelOf(this._ringSrc) : (this._srcRoom || '');
@@ -14426,7 +14434,7 @@ window.casoraMenuGlass = {
     // The popup's own ha-icon rule (margin auto) pushed the pill's symbol to the middle and the word to the edge.
     + '.hui-st-act ha-icon{margin:0 !important;flex:none;}'
     + '.hui-st-act small{font-size:var(--casora-fs-sub, 13px);font-weight:600;opacity:.8;}'
-    + '.hui-st-act.pri{background:var(--casora-popup-accent, var(--casora-soft-primary, #94603B));color:color-mix(in srgb, var(--casora-popup-action-ink, rgba(46,34,20,.9)) 45%, black);}'
+    + '.hui-st-act.pri{background:var(--casora-popup-accent-deep, var(--casora-popup-accent, var(--casora-soft-primary, #94603B)));color:var(--casora-soft-glyph, #fff);}'
     + '.hui-st-act.dng{background:transparent;box-shadow:var(--casora-v3-pill-edge, inset 0 0 0 1.5px ' + S.ctl + ');color:var(--casora-color-red-text, var(--casora-color-red));}'
     + '.hui-st-act:active{transform:scale(var(--casora-press-scale, .97));}'
     // S6: value + trend, chart, range segment.
