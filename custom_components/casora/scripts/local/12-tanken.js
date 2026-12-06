@@ -722,7 +722,7 @@
     var items = [UI.label('Am günstigsten') + top3(I, k), UI.label('In der Nähe') + seg + sp(12) + '<div class="ct-list">' + list(I, sort) + '</div>'];
     var twoCols = wide && (m || tip), moved = 0, markHtml = '';
     if (twoCols && CB) {
-      var balId = CB.id('tanken', {}, (m ? 'map' : '') + '|' + (A.kind === 'lernen' ? 'learn' : tip ? 'adv' : '') + '|' + items.length, id);
+      var balId = CB.id('tanken', {}, (m ? 'map' : '') + '|' + (A.kind === 'lernen' ? 'learn' : tip ? 'adv' : '') + '|' + items.length, sid);
       moved = CB.split(balId, items.length).k;
       markHtml = '<style>' + CB.reg(balId, { k: moved, reuse: true,
         // The parts as drawn now: the left fixed ones, then the right items (heights in px).
