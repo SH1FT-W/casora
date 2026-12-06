@@ -596,6 +596,9 @@
       f.top = { card: secCard(sumIds.concat(extra0.ids.slice(0, 60)), call('_casoraSoftEnergy', 'parts', C), states) };
     }
     else if (typeof fl.top === 'string' && fl.top) f.top = UI.label('Verbraucher') + fl.top;
+    // #331: sensors chosen in the Studio next to the tile's own power sensor are its consumer list (the template's
+    // rows, fl.top, the ones drawing power). While none of them draws, nothing else is listed in their place.
+    else if (ctx.powerId && Array.isArray(v.power_entities) && v.power_entities.some(Boolean)) { /* the chosen list stands */ }
     else if (haCons) {
       C.auto = { ha: true };
       f.top = { card: secCard([C.home].concat(haIds), call('_casoraSoftEnergy', 'auto', C), states) };

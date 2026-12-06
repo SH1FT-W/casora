@@ -94,4 +94,27 @@ const render = (card, hass) => {
   await window.casoraEnergyPrefs.load(hass, true);
   assert.ok(INVERTER.every((id) => top(hass, {}).includes(id)));
 }
+
+// 3. Sensors chosen in the Studio next to the tile's power sensor (the report: one wallbox): while the wallbox is
+//    idle the template has no rows for it, and the search must not fill the list with other devices instead.
+{
+  const hass = house();
+  const ctx = (v, more) => Object.assign({ hass, states: hass.states, variables: v, powerId: 'sensor.hybrid_load_power' }, more);
+  const chosen = { power_entities: ['sensor.wallbox_power'] };
+  assert.equal(E.build(ctx(chosen, { only: 'top' })), null, 'Standard look: no searched list, the template keeps its own rows');
+  const soft = (v, fields) => { window._casoraUI.soft = () => true; try { return E.build(ctx(v, { fields: fields || {} })); } finally { window._casoraUI.soft = () => false; } };
+  const txt = (card) => JSON.stringify(card);
+  assert.ok(!/sensor\.washer_power|sensor\.hybrid_r_power/.test(txt(soft(chosen))), 'Casora look: nothing searched while the chosen ones are idle');
+  // The wallbox charges: the template's rows are the list, as before.
+  assert.ok(/WALLBOX-ROWS/.test(txt(soft(chosen, { top: 'WALLBOX-ROWS' }))));
+  // Nothing chosen: the search as before.
+  assert.ok(/sensor\.washer_power/.test(txt(soft({}))), 'without a chosen list the largest consumers are searched');
+  // HA's individual devices do not replace a chosen list either.
+  hass.ent('sensor.dryer_power', null, 700, 'Trockner Power');
+  hass.ent('sensor.dryer_energy', null, 3, 'Trockner Energy', { device_class: 'energy', unit_of_measurement: 'kWh' });
+  hass.callWS = () => Promise.resolve({ energy_sources: [], device_consumption: [{ stat_consumption: 'sensor.dryer_energy', stat_rate: 'sensor.dryer_power' }] });
+  await window.casoraEnergyPrefs.load(hass, true);
+  assert.ok(/sensor\.dryer_power/.test(txt(soft({}))), "HA's devices without a chosen list");
+  assert.ok(!/sensor\.dryer_power/.test(txt(soft(chosen))), "a chosen list stays the list");
+}
 console.log('ok energy_source_devices');
