@@ -189,6 +189,32 @@ bare.chip('mix');
 assert.ok(bare.p._state.compact.rooms.every((r) => r.variables.casora_screensaver_kind === undefined), 'One after the other deletes the variable');
 assert.equal(bare.root().textContent.includes("The preview appears once"), true, 'the note stays where the picture would be');
 
+// The chips are the only control for the kind: a named group of native buttons, and the keyboard stays on the
+// picked chip although the tap draws the page again (like the photo grid and the rows).
+const keys = studio();
+const chipsOf = (root) => byClass(root, 'cs-saver-chip');
+const group = byClass(keys.root(), 'cs-saver-chips')[0];
+assert.equal(group.getAttribute('role'), 'group');
+assert.equal(group.getAttribute('aria-label'), 'Screensaver', 'the group is named like the setting it replaces');
+assert.ok(chipsOf(keys.root()).every((e) => e.tagName === 'BUTTON' && e.type === 'button'), 'chips are native buttons');
+const uhrChip = (root) => chipsOf(root).find((e) => e.dataset.kind === 'uhr');
+uhrChip(keys.root()).focus();
+keys.chip('uhr');
+assert.ok(keys.root().rootNode.activeElement === uhrChip(keys.root()), 'the keyboard stays on the picked chip after the redraw');
+assert.equal(uhrChip(keys.root()).getAttribute('aria-pressed'), 'true');
+// A tap without the keyboard on the chip moves no focus.
+keys.chip('wort');
+assert.equal(keys.root().rootNode.activeElement, null, 'a mouse tap does not pull focus');
+// Discarding and saving the kind go through the settings bar like every setting.
+await keys.p._csDiscardAll();
+keys.render();
+assert.equal(keys.writes(), 0, 'discard never saves');
+assert.ok(keys.p._state.compact.rooms.every((r) => r.variables.casora_screensaver_kind === undefined), 'discard drops the picked kind');
+assert.equal(chipsOf(keys.root()).find((e) => e.getAttribute('aria-pressed') === 'true').dataset.kind, 'mix');
+keys.chip('woche');
+assert.equal(await keys.p._csSave(), true);
+assert.ok(keys.saved().compact.rooms.every((r) => r.variables.casora_screensaver_kind === 'woche'), 'save keeps the picked kind');
+
 const emptyText = 'No room photos available. Add a photo to a room.';
 for (const kind of ['mix', 'fotos', 'wort']) {
   const empty = studio(kind === 'mix' ? {} : { casora_screensaver_kind: kind }, []);
