@@ -32,12 +32,18 @@ const texts = (inPanel) => {
   // Gerätenamen ebenso (z. B. „HomePod Büro“ in der Wiedergabe – erscheint nur, wenn gerade etwas läuft,
   // also je nach Vorgeschichte: 09.10.2026 im Gate rot, einzeln grün).
   for (const st of Object.values(document.querySelector('home-assistant').hass.states)) {
-    const n = st.attributes && st.attributes.friendly_name; if (n) rooms.add(String(n).trim()); }
+    const n = st.attributes && st.attributes.friendly_name; if (n) rooms.add(String(n).trim());
+    // Calendar event titles are user data too (the Agenda tile: "Tomorrow 11:00 · Müllabfuhr", gate 06.12.2026).
+    const m = st.entity_id && st.entity_id.startsWith('calendar.') && st.attributes && st.attributes.message; if (m) rooms.add(String(m).trim()); }
+  // A text joined with " · " counts by its parts: Casora's own words in it are known to the translation, so a part it
+  // leaves alone is user data (an event title like "Müllabfuhr" in "Tomorrow 11:00 · Müllabfuhr"); German stays flagged
+  // when a part is still one the translation knows.
+  const userOnly = (v) => rooms.has(v) || (v.includes(' · ') && v.split(' · ').every((part) => rooms.has(part.trim()) || tr(part.trim()) === part.trim()));
   (function walk(r) { const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) { const v = n.data.trim(), p = n.parentNode;
       if (!v || !/[A-Za-z]/.test(v) || !p || /STYLE|SCRIPT/.test(p.nodeName)) continue;
       if (!(p.getBoundingClientRect && p.getBoundingClientRect().width > 0)) continue;
-      seen.add(v); if (!rooms.has(v) && (tr(v) !== v || /[äöüÄÖÜß]/.test(v))) left.add(v); }
+      seen.add(v); if (!userOnly(v) && (tr(v) !== v || /[äöüÄÖÜß]/.test(v))) left.add(v); }
     r.querySelectorAll('*').forEach((e) => { if (e.shadowRoot) walk(e.shadowRoot); }); })(inPanel ? window.__panel().shadowRoot : document);
   return { tr: typeof window.casoraTr, german: [...left], secure: seen.has('All secure'), alles: seen.has('Alles sicher') };
 };
