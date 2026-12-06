@@ -57,6 +57,8 @@ for (const [name, ids, waste, want] of cases) {
 }
 // Without any waste key on the rules the answer is as before.
 assert.ok(!B.plan(house(['sensor.bin_paper_days']), ['Kitchen'], Object.assign({}, B.DEFAULTS)).rooms[0].items.some((x) => x.type === 'casora_trash'));
+// rules() also tries to load the finder script (not available here).
+window.casoraImportScript = () => Promise.reject(new Error('offline'));
 // rules() carries the waste section of the one settings call.
 const r = await B.rules({ callWS: async () => ({ settings: { waste: { calendar: 'calendar.pickup_schedule' } } }) });
 assert.deepEqual(r.waste, { calendar: 'calendar.pickup_schedule' }, 'rules carries waste');
