@@ -4,6 +4,17 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.12 – 07.12.2026
+
+### Improved
+- **Fuel prices tip (#347):** with a slow price source (the Fuel Prices integration at its 24 h default), the time-of-day tip no longer counts down its learning days and then vanishes without a word: the tile says the prices come in too rarely for a tip. Tankerkönig keeps its tip as before. Thanks to @ejetzass.
+- **Popups open faster (#348):** opening a popup no longer searches the whole page about ten times; it only looks inside the popup. Thanks to @ejetzass.
+- **Popup columns (#345):** all popup columns are built in one place; nothing changes on screen. Thanks to @ejetzass.
+- **Solar and battery in the Studio (#308):** the energy tile's fields say what they do: usually leave them empty, because Home Assistant's energy settings are added up, and a sensor here replaces them. "Battery today" is now "Battery discharged today". For a storage with only separate charge and discharge sensors the hint points to "Two sensors" in Home Assistant's battery settings.
+
+### Fixed
+- **Energy pages with several sources (#308):** with the second solar system or battery picked in the chart, reading the chart now shows that source's value; before, the big number stayed on the current total.
+
 ## 26.12.11 – 06.12.2026
 
 ### Improved

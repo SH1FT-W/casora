@@ -4,6 +4,17 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.12 – 07.12.2026
+
+### Verbessert
+- **Tankempfehlung (#347):** Bei einer langsamen Preisquelle (Integration Fuel Prices mit ihren 24 Stunden) zählt die Empfehlung zur Tageszeit nicht mehr ihre Lerntage herunter, um dann wortlos zu verschwinden: Die Kachel sagt, dass die Preise für eine Empfehlung zu selten kommen. Tankerkönig behält seine Empfehlung wie bisher. Danke an @ejetzass.
+- **Popups öffnen schneller (#348):** Beim Öffnen eines Popups wird nicht mehr etwa zehnmal die ganze Seite durchsucht, sondern nur das Popup. Danke an @ejetzass.
+- **Popup-Spalten (#345):** Alle Popup-Spalten entstehen an einer Stelle; am Aussehen ändert sich nichts. Danke an @ejetzass.
+- **Solar und Akku im Studio (#308):** Die Felder der Energie-Kachel sagen, was sie tun: meist leer lassen, denn die Energie-Einstellungen von Home Assistant werden zusammengezählt, und ein Sensor hier ersetzt sie. „Akku heute“ heißt jetzt „Akku heute entladen“. Für einen Speicher mit nur getrennten Sensoren für Laden und Entladen verweist der Hinweis auf „Zwei Sensoren“ in den Akku-Einstellungen von Home Assistant.
+
+### Behoben
+- **Energie-Seiten mit mehreren Quellen (#308):** Ist im Diagramm die zweite Solaranlage oder der zweite Akku gewählt, zeigt das Ablesen jetzt den Wert dieser Quelle; vorher blieb die große Zahl auf dem aktuellen Gesamtwert.
+
 ## 26.12.11 – 06.12.2026
 
 ### Verbessert
