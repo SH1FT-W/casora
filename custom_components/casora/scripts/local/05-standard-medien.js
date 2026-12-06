@@ -968,10 +968,11 @@ window._hpMultiTap = function (ev, kind) {
     root.querySelectorAll('*').forEach(function (n) { if (n.shadowRoot) deep(n.shadowRoot, out); });
     return out;
   };
-  var measure = function () {
+  // from: where to search (the open popup, as the timers of wrapOpen pass it). Without it the whole page, as before.
+  var measure = function (from) {
     if (window.innerWidth <= 760) return;
     var ha = document.querySelector('home-assistant');
-    var list = deep(document.body, []).concat(deep(ha && ha.shadowRoot, []));
+    var list = from ? deep(from, []) : deep(document.body, []).concat(deep(ha && ha.shadowRoot, []));
     var changed = false;
     list.forEach(function (st) {
       var re = /\/\*hs:([^:]+):([^*]+)\*\//g, mm;
@@ -1006,7 +1007,8 @@ window._hpMultiTap = function (ev, kind) {
     var o = P.open;
     P.open = function () {
       var r = o.apply(this, arguments);
-      [1200, 3000, 6000].forEach(function (t) { setTimeout(measure, t); });
+      // Searched from the popup; one that closed meanwhile has nothing left to measure.
+      [1200, 3000, 6000].forEach(function (t) { setTimeout(function () { var s = window.casoraPopup.surface; if (s) measure(s); }, t); });
       return r;
     };
     P._hsWrapped = true;
