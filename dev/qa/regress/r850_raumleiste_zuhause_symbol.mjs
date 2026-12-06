@@ -68,7 +68,9 @@ const phoneTexts = async () => {
   const { page: pp, browser } = await open({ width: 393, height: 852, mobile: true, touch: true, dark: false, theme: 'Casora' });
   usePage(pp);
   await dashboard(pp, home(d.phone), 3);
-  const t = (await cards(pp)).filter((x) => x.y < 852).map((x) => x.text).join(' | ');
+  // The derived Cameras tile is left out: since #339 the first save moves it to Home when the cameras stand in several
+  // rooms (qa-arbeit: they do). That is the cameras sync, not the room bar setting this test is about.
+  const t = (await cards(pp)).filter((x) => x.y < 852 && !/^\s*Kameras\b/.test(x.text)).map((x) => x.text).join(' | ');
   const bar = await pp.evaluate(() => window.__pierce('casora-nav-bar').filter((e) => e.getClientRects().length).length);
   await browser.close();
   return { t, bar };
