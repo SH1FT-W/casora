@@ -4,6 +4,17 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.9 – 06.12.2026
+
+### Verbessert
+- **Besser lesbare Designs:** Alle sieben Designs wurden auf Kontrast gemessen, hell und dunkel, am Desktop und am Handy. Zweitschrift, Zustandstext auf leuchtenden Kacheln und Warntexte in Popups sind tagsüber dunkler und nachts heller, wo sie schwer zu lesen waren; Casora Glas hat eine eigene Zweitschrift über dem Foto. In Casora Farbe behalten die Kacheln ihre kräftigen Farben, und die Schrift darauf wird auf hellen Farben wie Gelb, Orange und Türkis dunkel.
+- **Symbole immer weiß:** Symbole auf einem farbigen Kreis sind überall weiß, in der Glocke, auf Kacheln, Badges und in Popups. Wo Weiß schwer lesbar wäre, nimmt die Glocke einen tieferen Ton der Farbe. Auch der Hauptknopf eines Popups, etwa „Verriegeln“ im Schloss-Popup, ist weiß auf tieferem Akzent.
+
+### Behoben
+- **Verbraucher im Energie-Popup (#331):** Sensoren eines Wechselrichters oder einer Batterie aus dem Energie-Dashboard erscheinen nicht mehr als Hausverbraucher, und eine im Studio gewählte Verbraucherliste wird nicht mehr durch die automatische Suche ersetzt.
+- **Agenda-Kachel im englischen Studio:** Die Studio-Vorschau zeigte den nächsten Termin der Agenda-Kachel auf Deutsch („Morgen 11:00“).
+- **Kalender:** Die Tage der Nachbarmonate in der Monatsansicht waren zu blass.
+
 ## 26.12.8 – 06.12.2026
 
 ### Neu

@@ -4,6 +4,17 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.9 – 06.12.2026
+
+### Improved
+- **More readable designs:** all seven designs were measured for contrast, light and dark, on desktop and phone. Secondary text, state text on lit tiles and warning text in popups are darker by day and lighter by night where they were hard to read; Casora Glas got its own secondary text over the photo. In Casora Farbe the tiles keep their bright colours and the text on them turns dark on light colours such as yellow, orange and teal.
+- **Symbols always white:** symbols on a coloured circle are white everywhere, in the bell, on tiles, badges and in popups. Where white would be hard to read, the bell uses a deeper shade of the colour. The main button of a popup, such as "Lock" in the lock popup, is white on a deeper accent too.
+
+### Fixed
+- **Energy popup consumers (#331):** sensors of an inverter or a battery from the Energy dashboard no longer show up as household consumers, and a consumer list you chose in the Studio is no longer replaced by the automatic search.
+- **Agenda tile in the English Studio:** the Studio preview showed the Agenda tile's next appointment in German ("Morgen 11:00").
+- **Calendar:** the days of the neighbouring months in the month view were too faint.
+
 ## 26.12.8 – 06.12.2026
 
 ### New
