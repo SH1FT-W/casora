@@ -2699,6 +2699,9 @@
     "Keine Werte": "Brak wartości",
     "Solaranteil am Verbrauch": "Udział słońca w zużyciu",
     "Preise werden gesammelt": "Zbieranie cen",
+    "Keine Empfehlung möglich": "Brak rekomendacji",
+    "Die Preise hier ändern sich zu selten für eine Empfehlung zur Tageszeit.": "Ceny tutaj zmieniają się zbyt rzadko, by podać rekomendację dotyczącą pory dnia.",
+    "Preise zu selten": "Ceny zmieniają się zbyt rzadko",
     "Warten lohnt sich nicht.": "Czekanie się nie opłaca.",
     "Claude sucht ein Rezept …": "Claude szuka przepisu …",
     "kaum Unterschied": "prawie bez różnicy",
@@ -4810,6 +4813,10 @@
     [
       "^(Super E5|Super E10|Diesel) · Preise werden gesammelt$",
       "{1} · zbieranie cen"
+    ],
+    [
+      "^(Super E5|Super E10|Diesel) · Preise zu selten$",
+      "{1} · ceny zmieniają się zbyt rzadko"
     ],
     [
       "^Die Empfehlung kommt, sobald genug Preise gesammelt sind, in etwa (\\d+) Tagen\\.$",

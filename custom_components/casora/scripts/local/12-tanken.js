@@ -55,18 +55,18 @@
     var a = (st && st.attributes) || {};
     var n = parseFloat(st && st.state);
     return { price: isNaN(n) ? null : n, fuel: FUEL[a.fuel] || a.fuel || '', stations: Array.isArray(a.stations) ? a.stations : [],
-      typical: Array.isArray(a.typical) ? a.typical : null, low: a.low, high: a.high, learn: a.learn_days_left,
+      typical: Array.isArray(a.typical) ? a.typical : null, low: a.low, high: a.high, learn: a.learn_days_left, sparse: a.sparse === true,
       radius: a.radius_km, origin: a.origin, center: Array.isArray(a.center) && a.center.length === 2 && a.center[0] != null ? a.center : null, updated: a.updated, error: a.error, source: a.source, fmt: priceFor(a.source), decimals: decimalsFor(a.source), count: a.count };
   };
 
   // ── Empfehlung (rein rechnerisch, dev/unit/tanken_empfehlung.mjs) ─────────
   // o: price (günstigste offene jetzt), typical (24 Stundenmittel oder null), hour (0–23), tank (%),
-  //    range (km), learn (Resttage der Lernphase), fuel (Anzeigename).
-  // → { kind: lernen|keine|knapp|ohne|warten|jetzt|egal, tone: good|warn|neutral, eyebrow, title, text, short, hour }
+  //    range (km), learn (Resttage der Lernphase), sparse (Preise ändern sich zu selten), fuel (Anzeigename).
+  // → { kind: lernen|selten|keine|knapp|ohne|warten|jetzt|egal, tone: good|warn|neutral, eyebrow, title, text, short, hour }
   K.advice = function (o) {
     o = o || {};
     var fuel = o.fuel || 'Kraftstoff';
-    if (o.learn > 0) {
+    if (o.learn > 0 && !o.sparse) {
       return { kind: 'lernen', tone: 'neutral', eyebrow: 'Lernphase', title: 'Empfehlung kommt bald',
         text: 'Die Empfehlung kommt, sobald genug Preise gesammelt sind, in etwa ' + (o.learn === 1 ? 'einem Tag' : o.learn + ' Tagen') + '.',
         short: 'Preise werden gesammelt' };
@@ -77,6 +77,11 @@
         : o.tank != null ? 'Tank bei ' + Math.round(o.tank) + ' %. ' : 'Noch etwa ' + Math.round(o.range) + ' km. ';
       return { kind: 'knapp', tone: 'warn', eyebrow: 'Tank knapp', title: 'Jetzt tanken',
         text: why + 'Warten lohnt sich nicht.', short: 'Tank knapp' };
+    }
+    // Slow source (too few tip hours filled): say why there is no tip. Tank low and no open station still win.
+    if (o.sparse) {
+      return { kind: 'selten', tone: 'neutral', eyebrow: 'Empfehlung', title: 'Keine Empfehlung möglich',
+        text: 'Die Preise hier ändern sich zu selten für eine Empfehlung zur Tageszeit.', short: 'Preise zu selten' };
     }
     var T = o.typical, h = o.hour;
     // No day curve after the learning days (too few hours filled): no tip, no text.
@@ -125,7 +130,7 @@
   var adviceFor = function (I, c) {
     c = c || {};
     return K.advice({ price: I.price, typical: I.typical, hour: new Date().getHours(), tank: c.tank, range: c.range,
-      learn: I.learn, fuel: I.fuel, low: I.low });
+      learn: I.learn, sparse: I.sparse, fuel: I.fuel, low: I.low });
   };
 
   // ── Zeile im Auto-Popup (unter dem Tankbalken) ───────────────────────────
@@ -313,7 +318,7 @@
     return out;
   };
   var day = function (I, A, k) {
-    if (!I.typical || A.kind === 'lernen' || A.kind === 'ohne' || !dayPoints(I, k).length) return '';
+    if (!I.typical || A.kind === 'lernen' || A.kind === 'selten' || A.kind === 'ohne' || !dayPoints(I, k).length) return '';
     return '<div class="ct-day" style="background:' + k.ROW + ';border-radius:' + k.RAD + ';padding:18px 14px 8px;">'
       + '<div style="font-size:var(--casora-h15-fs,17px);font-weight:var(--casora-h15-fw,700);letter-spacing:var(--casora-h15-ls,-0.01em);text-transform:var(--casora-h15-tt,none);color:var(--casora-h15-c, var(--casora-popup-tiles-text-primary, var(--primary-text-color)));padding:0 6px;text-align:left">'
       + '<span>Typischer Tag</span><span> · </span><span>Ø 14 Tage</span></div>'

@@ -2699,6 +2699,9 @@
     "Keine Werte": "Sin valores",
     "Solaranteil am Verbrauch": "Parte solar del consumo",
     "Preise werden gesammelt": "Recopilando precios",
+    "Keine Empfehlung möglich": "Recomendación no posible",
+    "Die Preise hier ändern sich zu selten für eine Empfehlung zur Tageszeit.": "Los precios aquí cambian con demasiado poca frecuencia para recomendar una hora del día.",
+    "Preise zu selten": "Precios cambian poco",
     "Warten lohnt sich nicht.": "No merece la pena esperar.",
     "Claude sucht ein Rezept …": "Claude busca una receta …",
     "kaum Unterschied": "apenas diferencia",
@@ -4810,6 +4813,10 @@
     [
       "^(Super E5|Super E10|Diesel) · Preise werden gesammelt$",
       "{1} · reuniendo precios"
+    ],
+    [
+      "^(Super E5|Super E10|Diesel) · Preise zu selten$",
+      "{1} · precios cambian poco"
     ],
     [
       "^Die Empfehlung kommt, sobald genug Preise gesammelt sind, in etwa (\\d+) Tagen\\.$",

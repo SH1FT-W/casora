@@ -1,3 +1,4 @@
+// @deckt: custom_components/casora/scripts/local/12-tanken.js#K.advice
 // Tanken im Auto-Popup (1.2): Empfehlungslogik ohne Browser.
 //   node dev/unit/tanken_empfehlung.mjs
 // Erwartet: Lernphase → Hinweis statt Empfehlung, Tank knapp → „Jetzt tanken“, abends im Schnitt
@@ -69,6 +70,19 @@ assert.equal(K.advice({ ...base, typical: null, low: null, learn: 3 }).kind, 'le
 
 // Keine offene Tankstelle.
 assert.equal(K.advice({ ...base, price: null }).kind, 'keine');
+
+// Sparse (a slow source: prices change too rarely): the verdict says why there is no tip, in place of the learning line.
+a = K.advice({ ...base, typical: null, low: null, sparse: true });
+assert.equal(a.kind, 'selten');
+assert.equal(a.tone, 'neutral');
+assert.equal(a.eyebrow, 'Empfehlung');
+assert.equal(a.title, 'Keine Empfehlung möglich');
+assert.equal(a.text, 'Die Preise hier ändern sich zu selten für eine Empfehlung zur Tageszeit.');
+assert.equal(a.short, 'Preise zu selten');
+assert.equal(K.advice({ ...base, typical: null, low: null, sparse: true, learn: 4 }).kind, 'selten');
+assert.equal(K.advice({ ...base, typical: null, low: null, sparse: true, tank: 12, range: 85 }).kind, 'knapp');
+assert.equal(K.advice({ ...base, typical: null, low: null, sparse: true, price: null }).kind, 'keine');
+assert.equal(K.advice({ ...base, sparse: false }).kind, 'warten');
 
 // Empty list: the "first prices come soon" line belongs to the key source only (it polls every 10 minutes).
 const SOON = 'Casora fragt alle 10 Minuten';
