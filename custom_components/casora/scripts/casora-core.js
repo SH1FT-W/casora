@@ -8515,17 +8515,17 @@ window.casoraMenuGlass = {
     return { hue: hue, base: base, html: glyph, off: forcedOff != null ? forcedOff : (idle || ringOff(src)) };
   }
   // ── 1.3 Kopfzeile A ──────────────────────────────────────────────────────
-  // Symbol colour on a device colour (decision 01.11.2026, design-regeln §0, review 2 DD-19/DH-19): white where it keeps
-  // 3 : 1 on the fill (blue, teal, red), else the dark glyph (yellow, orange, light green) – white on yellow was 1,96 : 1.
+  // Ink by contrast on a fill: white where it keeps `min` : 1 (3 when not given), else the dark glyph (yellow, orange,
+  // light green) – white on yellow was 1,96 : 1. Since 06.12.2026 this is the rule for text on a fill only (inkOn with
+  // a min) and what the bell asks to decide when to deepen a circle; symbols are always white (inkOn below).
   // The fill is resolved to its colour where the popup's tokens live; the popup's own accent uses the ink the frame
-  // worked out for it (--casora-popup-accent-ink).
-  // min: the contrast white must reach (3 for a symbol, 4,5 for text on the fill).
-  function inkOn(fill, min) {
+  // worked out for it (--casora-popup-accent-text).
+  function inkContrast(fill, min) {
     if (!fill) return null;
     var white = 'var(--casora-soft-glyph, #fff)', dark = 'var(--casora-soft-glyph-dark, rgba(46,34,20,.88))';
     var f = String(fill), need = Number(min) || 3, key = f + '|' + need;
-    if (/--casora-popup-accent\b/.test(f) && !/--casora-popup-accent-ink/.test(f)) return 'var(--casora-popup-accent-ink, ' + white + ')';
-    var C = inkOn.c || (inkOn.c = { at: 0, m: {} });
+    if (/--casora-popup-accent\b/.test(f) && !/--casora-popup-accent-(ink|text)/.test(f)) return 'var(--casora-popup-accent-text, ' + white + ')';
+    var C = inkContrast.c || (inkContrast.c = { at: 0, m: {} });
     if (Date.now() - C.at > 2000) { C.m = {}; C.at = Date.now(); }
     if (C.m[key]) return C.m[key];
     var see = true, rgbSeen = null;
@@ -8576,20 +8576,33 @@ window.casoraMenuGlass = {
     C.m[key] = out;
     return out;
   }
+  // Symbol colour on a coloured circle (owner, 06.12.2026, replaces the contrast rule of 01.11./26.11.2026): always
+  // white – bell, tiles, badges and popups alike. Only a see-through fill (a sand tint) keeps the theme's off glyph.
+  // min given (4,5): text on the fill, still by contrast (inkContrast).
+  function inkOn(fill, min) {
+    if (!fill) return null;
+    if (Number(min)) return inkContrast(fill, min);
+    var white = 'var(--casora-soft-glyph, #fff)', f = String(fill);
+    if (/--casora-popup-accent\b/.test(f) && !/--casora-popup-accent-(ink|text)/.test(f)) return 'var(--casora-popup-accent-ink, ' + white + ')';
+    var c = String(inkContrast(fill) || '');
+    return /glyph-off/.test(c) ? c : white;
+  }
   window._casoraInkOn = inkOn;
-  // Notification list (owner, 01.11.2026, „B: alle weiß“, then „deutlich dunkler“ like his picture B): white symbols on
-  // a coloured circle, like iOS. A green tone where white stays under 3 : 1 is filled clearly darker – the Casora theme's
-  // own deep shade (--casora-color-green-deep), else the tone mixed 75 % with black. Orange and yellow keep their colour
-  // and the dark symbol like the tiles, badges and popups (decision 26.11.2026, test round d01-01: the same door showed
-  // white on deep orange in the bell and dark on orange in the security popup). ink(fill) answers like inkOn.
+  // Notification list (owner, 01.11.2026, „B: alle weiß“, then „deutlich dunkler“ like his picture B; 06.12.2026: orange
+  // and yellow too, the dark symbol of 26.11.2026 is gone): white symbols on a coloured circle, like iOS. A tone where
+  // white stays under 3 : 1 (green, orange, yellow) is filled clearly darker – the Casora theme's own deep shade
+  // (--casora-color-<green|orange|yellow>-deep), else the tone mixed with black (75 %, 60 % where that is still too
+  // light). ink(fill) answers like inkContrast.
   function notifyTone(tone, ink) {
     if (!tone) return tone;
-    ink = ink || inkOn;
+    ink = ink || inkContrast;
     var isWhite = function (f) { return !/glyph-dark|glyph-off/.test(String(ink(f) || '')); };
-    if (isWhite(tone) || /yellow|orange|tone-heat\b|sec-warn\b|tone-light\b/.test(tone)) return tone;
+    // White already keeps 3 : 1, or the tone is see-through (shows the plate, keeps its off glyph).
+    if (isWhite(tone) || /glyph-off/.test(String(ink(tone) || ''))) return tone;
     var mix = 'color-mix(in srgb, ' + tone + ' 75%, black)';
-    if (!isWhite(mix)) return tone;
-    var deep = /tone-energy\b|color-green\b/.test(tone) ? 'green' : '';
+    if (!isWhite(mix)) mix = 'color-mix(in srgb, ' + tone + ' 60%, black)';
+    var deep = /tone-energy\b|color-green\b/.test(tone) ? 'green' : /tone-heat\b|color-orange\b|sec-warn\b/.test(tone) ? 'orange'
+      : /tone-light\b|color-yellow\b/.test(tone) ? 'yellow' : '';
     return deep ? 'var(--casora-color-' + deep + '-deep, ' + mix + ')' : mix;
   }
   window._casoraNotifyTone = notifyTone;
@@ -9634,18 +9647,21 @@ window.casoraMenuGlass = {
       this._ringOffNow = !!(ring && ring.off);
       this._ringStOff = !!(ring && this._ringSrc && ringOff(this._ringSrc));
       if (!own) this._headerRing.toggleAttribute('off', this._ringOffNow);
-      // Kopfzeile A: Gerätefarbe als Akzent des ganzen Popups (Schalter, Kachel), Symbolfarbe nach Kontrast.
+      // Kopfzeile A: Gerätefarbe als Akzent des ganzen Popups (Schalter, Kachel), Symbol immer Weiß (06.12.2026).
       // An error shows in the head ring and the stage only: switches that are on stay in the device colour, not in the
       // alarm red (user test 07.11.2026: a failed print drew camera and power „on“ in red).
       if (sf && ring) {
         var acc = ring.base && ring.base !== ring.hue && /--casora-color-red\b/.test(String(ring.hue)) ? ring.base : ring.hue;
         this.style.setProperty('--casora-popup-accent', acc);
-        var ink = inkOn(acc), rink = acc === ring.hue ? ink : inkOn(ring.hue);
+        var ink = inkOn(acc), rink = acc === ring.hue ? ink : inkOn(ring.hue), tink = inkContrast(acc);
         if (ink) this.style.setProperty('--casora-popup-accent-ink', ink); else this.style.removeProperty('--casora-popup-accent-ink');
+        // Text on the accent (a duty month, today's plaque) keeps the ink by contrast.
+        if (tink) this.style.setProperty('--casora-popup-accent-text', tink); else this.style.removeProperty('--casora-popup-accent-text');
         if (!own) { if (rink) this._headerRing.style.setProperty('--ring-ink', rink); else this._headerRing.style.removeProperty('--ring-ink'); }
       } else {
         this.style.removeProperty('--casora-popup-accent');
         this.style.removeProperty('--casora-popup-accent-ink');
+        this.style.removeProperty('--casora-popup-accent-text');
         if (!own) this._headerRing.style.removeProperty('--ring-ink');
       }
       var room = !sf ? '' : this._ringSrc ? roomLabelOf(this._ringSrc) : (this._srcRoom || '');
@@ -11676,7 +11692,7 @@ window.casoraMenuGlass = {
   function softIcon(name, fill, off) {
     var sz = 'var(--casora-soft-icon-size, 38px)';
     var bg = off ? S.iconOff : softHue(fill);
-    // DP-17: Weiß nur, wo es auf der Gerätefarbe mindestens 3 : 1 hat (sonst dunkle Tinte auf Gelb/Orange/Grün).
+    // Symbol always white (owner, 06.12.2026; inkOn); only a see-through fill keeps the off glyph.
     var ink = off ? S.glyphOff : ((window._casoraInkOn && window._casoraInkOn(bg)) || S.glyph);
     // 1.3: im Popup Symbol-Kachel (abgerundetes Quadrat, --casora-soft-icon-radius), sonst Kreis.
     var tile = 'width:' + sz + ';height:' + sz + ';border-radius:var(--casora-soft-icon-radius, 50%);background:' + bg + ';flex:none;'
@@ -15401,7 +15417,7 @@ window.casoraMenuGlass = {
     } else if (code === 'S7') {
       var facts = (o.facts || []).filter(Boolean).slice(0, 3);
       var url7 = o.icon && String(o.icon).indexOf(':') < 0 ? (typeof window.casoraIconUrl === 'function' ? window.casoraIconUrl(o.icon) : '/casora_assets/icons/' + o.icon + '.svg') : null;
-      // The symbol's ink by contrast (white on red, dark on green/orange – design-regeln §0).
+      // The symbol is always white (owner, 06.12.2026; inkOn, design-regeln §0).
       var ink7 = o.tone === 'off' ? S.sub : ((window._casoraInkOn && window._casoraInkOn(TONE[o.tone] || TONE.good)) || '#fff');
       body = '<div class="hui-st-stat"><div class="hui-st-sym" style="--st-tone:' + esc((TONE[o.tone] || TONE.good) + ';color:' + ink7) + '">'
         + (url7 ? '<div class="g" style="--g:url(\'' + esc(url7) + '\')"></div>'

@@ -17,8 +17,8 @@ const m1 = core.indexOf('    _syncHeadLine() {', m0);
 assert.ok(m0 > 0 && m1 > m0, 'head methods found');
 const win = { _casoraSoft: () => true, casoraEsc: (s) => String(s) };
 const doc = { querySelector: () => ({ hass: { states: {} } }) };
-const Head = new Function('window', 'document', 'ringFor', 'ringOff', 'roomLabelOf', 'stripRoom', 'inkOn', 'headFit',
-  'return class {\n' + core.slice(m0, m1) + '\n};')(win, doc, () => null, () => false, () => '', (t) => t, () => '#000', () => {});
+const Head = new Function('window', 'document', 'ringFor', 'ringOff', 'roomLabelOf', 'stripRoom', 'inkOn', 'inkContrast', 'headFit',
+  'return class {\n' + core.slice(m0, m1) + '\n};')(win, doc, () => null, () => false, () => '', (t) => t, () => '#000', () => '#000', () => {});
 
 const strip = (h) => String(h).replace(/<[^>]*>/g, '');
 const node = () => {
