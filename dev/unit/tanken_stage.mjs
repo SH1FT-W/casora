@@ -51,7 +51,7 @@ const three = [mk(1), mk(2), mk(3)];
 
 // 2. No logo: the pump icon, never initials – in the list, on the cheapest cards, and when a logo image fails to load.
 {
-  const noBrand = mk(1, { n: 'Esso Express (A1)', b: '' });
+  const noBrand = mk(1, { n: 'Hoofdweg Express (A1)', b: '' });
   const mark = K.mark(noBrand, 38, false);
   assert.ok(mark.includes('mask:url('), 'pump icon');
   assert.ok(!/>[A-Z?]{1,2}</.test(mark), 'no initials in the mark: ' + mark);
