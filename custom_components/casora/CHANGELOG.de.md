@@ -4,6 +4,20 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.8 – 06.12.2026
+
+### Neu
+- **Tankpreis-Kachel ohne Auto (#274, #328):** Unter Studio › Tanken › In der Nähe schaltest du E5, E10 und Diesel ein, gemessen wird von Zuhause aus. Eine neue Kachel Tankpreise zeigt sie nebeneinander (oder den günstigsten Preis mit Anzahl, wenn sie nicht passen), und ihr Popup öffnet die bekannte Tankpreis-Ansicht mit einer Sortenwahl darüber. Danke an @ejetzass.
+
+### Verbessert
+- **Agenda-Kachel in der automatischen Einrichtung (#322):** Die automatische Einrichtung legt jetzt die Agenda-Kachel an, wenn das Haus einen Kalender mit Terminen hat. Danke an @ejetzass.
+- **Pulse- und Fußball-Kachel in der automatischen Einrichtung (#329):** Automatische Einrichtung, Studio und Kacheln entscheiden jetzt nach derselben Regel, ob es Daten gibt. Ein Haus mit Pulse-Geräten ohne Problem-Sensor bekommt jetzt die Pulse-Kachel, und das Studio bietet die Pulse-Kachel nur an, wenn sie Daten fände. Danke an @ejetzass.
+- **Tankstellen-Logos aus dem Namen (#327):** Liefert die Quelle keine Marke, wie die Integration Fuel Prices, liest Casora sie aus dem Namen der Tankstelle; bekannte Marken zeigen dann ihr Logo statt der Zapfsäule. Danke an @ejetzass.
+- **Ein Suchfenster im Studio (#289, #325):** Kachel hinzufügen, die Suche im Studio und die Ignorierliste der Glocke nutzen jetzt ein gemeinsames Suchfenster, mit denselben Tasten und demselben Verhalten. Danke an @ejetzass.
+
+### Behoben
+- **Tankstellen-Logos in der Liste (#330):** In der Liste der Tankstellen saßen die Logos ein paar Pixel versetzt und wurden abgeschnitten. Jetzt passen sie in ihren Platz. Danke an @ejetzass.
+
 ## 26.12.7 – 06.12.2026
 
 ### Neu

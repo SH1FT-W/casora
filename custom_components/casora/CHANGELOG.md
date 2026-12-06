@@ -4,6 +4,20 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.8 – 06.12.2026
+
+### New
+- **Fuel prices tile without a car (#274, #328):** under Studio › Fuel prices › Nearby you switch on E5, E10 and Diesel, with prices measured from home. A new Fuel prices tile shows them side by side (or the cheapest price and a count when they do not fit), and its popup opens the familiar fuel prices view with a choice of fuel above it. Thanks to @ejetzass.
+
+### Improved
+- **Agenda tile in auto-setup (#322):** auto-setup now adds the Agenda tile when the house has a calendar with appointments. Thanks to @ejetzass.
+- **Pulse and football tiles in auto-setup (#329):** auto-setup, the Studio and the tiles now decide with the same rule whether there is data. A house with Pulse devices but no problems sensor now gets the Pulse tile, and the Studio offers the Pulse tile only when it would find data. Thanks to @ejetzass.
+- **Station logos from the name (#327):** when the source sends no brand, as the Fuel Prices integration does, the brand is read from the station name, so known brands show their logo instead of the pump icon. Thanks to @ejetzass.
+- **One search window in the Studio (#289, #325):** adding a tile, the Studio search and the bell's ignore list now share one search window, with the same keys and behaviour everywhere. Thanks to @ejetzass.
+
+### Fixed
+- **Station logos in the list (#330):** in the fuel prices station list the logos sat a few pixels off and were cut off. They now fit their place. Thanks to @ejetzass.
+
 ## 26.12.7 – 06.12.2026
 
 ### New
