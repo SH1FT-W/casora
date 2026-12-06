@@ -2711,8 +2711,8 @@ const SECTIONS = [
         options: ["", "himmel", "land", "fotos", "wort", "uhr", "wetter", "linie", "woche", "musik", "energie", "ruhe", "kameras", "kalender"],
         optionLabels: { "": "One after the other", himmel: "Sky", land: "Landscapes", fotos: "Photos", wort: "Word clock", uhr: "Clock", wetter: "Weather",
           linie: "Day line", woche: "Week", musik: "Music", energie: "Energy flow", ruhe: "House at rest", kameras: "Cameras", kalender: "Calendar" },
-        when: (v) => v.casora_screensaver != null && v.casora_screensaver !== "",
-        hint: "Sky follows the sun and the weather. Landscapes are drawn, nothing is loaded. Photos shows this dashboard's room photos." },
+        // Picked with the chips under the preview (casora-panel-settings.js _csSaverPreview), never drawn as a select.
+        when: () => false },
       // What the Calendar screensaver shows (#231): "" = the month (as before), "2w" = this week and the next from the
       // locale's first weekday (46-screensaver.js S.calGrid). Offered where the calendar can come up.
       { key: "casora_screensaver_calendar_range", sub: "chrome", label: "Calendar shows", type: "select", seg: true, auto: true, scope: "dashboard",

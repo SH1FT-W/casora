@@ -1641,7 +1641,8 @@
       };
       const picked = () => String((typeof SV.vars === "function" ? SV.vars(draft()) : {}).casora_screensaver_kind || "");
       // The chips choose (owner 11.11.2026: they looked like a choice but only changed the picture, and „One after the
-      // other“, the default, had no chip). A tap writes casora_screensaver_kind to the draft like the select below.
+      // other“, the default, had no chip). A tap writes casora_screensaver_kind to the draft;
+      // it is the one control for it (the select is not drawn).
       let show = picked() || "mix", last = picked();
       // Room photos: the Studio does not run the dashboard's casoraPhotoUrl, so the photos showed none and the preview
       // drew a landscape. The Studio's own photo list gives the address (shipped examples by their public path).
@@ -1672,7 +1673,7 @@
             if (typeof this._mirrorToPair === "function") this._mirrorToPair("casora_screensaver_kind", v, rooms);
             if (typeof this._markDirty === "function") this._markDirty();
             last = picked();
-            // The select below shows the new choice: the page is drawn again (the preview follows the draft).
+            // The page is drawn again: "Calendar shows" and "Clock shows" follow the new choice.
             if (typeof this._csRender === "function") { this._csRender(); return; }
             live.update(); paint(); extra();
           }, show !== k.id);

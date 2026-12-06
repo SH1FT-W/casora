@@ -134,6 +134,7 @@ s.participation('fotos');
 assert.deepEqual(s.photos().map((e) => e.getAttribute('aria-pressed')), ['true', 'false'], 're-inclusion restores selection');
 for (const kind of ['fotos', 'wort', 'mix', 'fotos', 'mix']) {
   s.chip(kind);
+  assert.equal(s.p._state.compact.rooms[0].variables.casora_screensaver_kind, kind === 'mix' ? undefined : kind, 'the chip writes the kind to the draft: ' + kind);
   assert.equal(s.photos().length, kind === 'wort' ? 0 : 2, 'visibility for ' + kind);
   assert.deepEqual(copy(s.p._state.compact.rooms[0].variables.casora_screensaver_photos), ['room-a'], 'switching retains selection');
 }
