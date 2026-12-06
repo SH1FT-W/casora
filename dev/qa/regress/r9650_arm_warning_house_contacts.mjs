@@ -11,26 +11,42 @@ await need('Casora dashboard with an alarm panel', dash);
 const { page } = await open({ width: 1600, height: 1000, dark: false });
 await dashboard(page, dash.url + '/' + (dash.config.views[0].path || '0'));
 
-const info = await page.evaluate(() => {
+// The test house's doors are all in some room's security devices (the terrace door through its combined sensor), so
+// the test brings two doors of its own (browser-only, in no room); with configured contact groups they join the first.
+const QA_DOORS = { 'binary_sensor.qa_unlisted_side_door': 'QA side door', 'binary_sensor.qa_unlisted_cellar_door': 'QA cellar door' };
+const extra = await page.evaluate((qa) => {
+  const S = document.querySelector('home-assistant').hass.states, ids = Object.keys(qa);
+  const g = (((window.CASORA_SETTINGS || {}).contacts || {}).groups || []).map((x) => x && x.id).find((x) => x && S[x]);
+  const out = Object.fromEntries(ids.map((id) => [id, { state: 'off', attributes: { device_class: 'door', friendly_name: qa[id] } }]));
+  if (g) out[g] = { state: S[g].state, attributes: { entity_id: [...(S[g].attributes.entity_id || []).filter((x) => !ids.includes(x)), ...ids] } };
+  return out;
+}, QA_DOORS);
+await fakeStates(page, extra, { sticky: true });
+
+const info = await page.evaluate((qa) => {
   const hass = document.querySelector('home-assistant').hass, S = hass.states;
   const flat = (ids) => [].concat(...ids.map((id) => (id.startsWith('binary_sensor.') && Array.isArray(S[id]?.attributes?.entity_id)) ? S[id].attributes.entity_id : [id]));
   // Without hass casoraArmIds gives the rooms' security devices only: what the warning read before.
   const rooms = flat(window.casoraArmIds(window._casoraLovelaceCfg(), hass.user));
   const house = window.casoraHouseContacts(hass);
-  const doors = house.filter((id) => !rooms.includes(id) && /^(door|garage_door|opening)$/.test(String(S[id]?.attributes?.device_class || '')));
-  return { rooms, house, doors: doors.slice(0, 3), alarm: Object.keys(S).find((e) => e.startsWith('alarm_control_panel.')),
-    names: doors.slice(0, 3).map((id) => String((window.casoraContactRowName && window.casoraContactRowName(hass, id).label) || S[id].attributes.friendly_name || id)) };
-});
-await need('an alarm panel and doors only the house list has', info.alarm && info.doors.length >= 2, { doors: info.doors, alarm: info.alarm });
+  // A merged door counts as its combined sensor (as on the badge): open both, name the combined one.
+  const sub = window.casoraContacts(hass).sub || {};
+  const doors = house.filter((id) => !rooms.includes(id) && !rooms.includes(sub[id]) && /^(door|garage_door|opening)$/.test(String(S[id]?.attributes?.device_class || '')))
+    .sort((a, b) => (b in qa) - (a in qa)).slice(0, 3); // the own doors among the (at most three) opened ones
+  const shown = doors.map((id) => sub[id] || id);
+  return { rooms, house, doors, open: [...new Set([...doors, ...shown])], alarm: Object.keys(S).find((e) => e.startsWith('alarm_control_panel.')),
+    names: shown.map((id) => String((window.casoraContactRowName && window.casoraContactRowName(hass, id).label) || S[id]?.attributes?.friendly_name || id)) };
+}, QA_DOORS);
+await need('an alarm panel and doors only the house list has', info.alarm && info.doors.length >= 2 && Object.keys(QA_DOORS).every((id) => info.doors.includes(id)), { doors: info.doors, alarm: info.alarm });
 
-const closed = Object.fromEntries([...info.rooms, ...info.house].filter((e) => e.startsWith('binary_sensor.') || e.startsWith('lock.'))
+const closed = Object.fromEntries([...info.rooms, ...info.house, ...info.open].filter((e) => e.startsWith('binary_sensor.') || e.startsWith('lock.'))
   .map((e) => [e, { state: e.startsWith('lock.') ? 'locked' : 'off' }]));
 const dialog = () => page.evaluate(() => {
   const h = document.querySelector('.casora-askfirst');
   return h && h.shadowRoot ? { title: h.shadowRoot.querySelector('h2').textContent, text: h.shadowRoot.querySelector('p').textContent } : null;
 });
 // Everything closed except the unlisted doors: the real service call waits for the question.
-await fakeStates(page, { ...closed, ...Object.fromEntries(info.doors.map((e) => [e, { state: 'on' }])), [info.alarm]: { state: 'disarmed' } }, { sticky: true });
+await fakeStates(page, { ...closed, ...Object.fromEntries(info.open.map((e) => [e, { state: 'on' }])), [info.alarm]: { state: 'disarmed' } }, { sticky: true });
 await page.evaluate((a) => { window.__qaArm = document.querySelector('home-assistant').hass
   .callService('alarm_control_panel', 'alarm_arm_away', { entity_id: a }).then((r) => r, (e) => ({ err: String(e && e.message || e) })); }, info.alarm);
 await page.waitForTimeout(800);
