@@ -91,21 +91,33 @@ const popupText = async (pg, at) => {
     const T = (s) => window.__pierce(s).map((x) => x.textContent.replace(/\s+/g, ' ').trim());
     const rows = window.__pierce('.lps-row small').map((x) => x.textContent.replace(/\s+/g, ' ').trim());
     const c = window._casoraLightSoft && window._casoraLightSoft.cur;
-    return { head: T('.lps-lbl')[0] || null, old: T('.lp-st')[0] || null, rows, rooms: c && c.rooms ? c.rooms.map((r) => r.lights) : null };
+    // A room page's badge opens the house's popup with its room picked (scopeOf in 03-popups.js): that page lists the
+    // room's lamps, not the rooms. Only a popup with rooms and none picked is the house's list.
+    const f = c && window._casoraLF ? window._casoraLF[c.gid] : undefined;
+    const sel = f !== undefined ? f : c && c.init;
+    const house = !!(c && c.rooms && !(sel >= 0 && c.rooms[sel]));
+    return { head: T('.lps-lbl')[0] || null, old: T('.lp-st')[0] || null, rows, rooms: house ? c.rooms.map((r) => r.lights) : null };
   });
 };
 // What the shared count says, as the numbers a heading or a row may show.
 const ints = (s) => String(s || '').split(' · ').filter((x) => !/%/.test(x)).join(' ').match(/\d+/g)?.map(Number) || [];
+// One lamp: the heading has no count (roomV3: „Lampen im Raum“ alone), its row says On, Off or Offline.
 const headOk = (txt, t) => { const n = ints(txt); const d = t.dead || 0;
-  return d && d >= t.tot ? n.length === 0 : n[0] === t.on && (n.length === 3 ? n[2] === d : d === 0 && n.length === 2); };
+  return t.tot <= 1 || (d && d >= t.tot) ? n.length === 0 : n[0] === t.on && (n.length === 3 ? n[2] === d : d === 0 && n.length === 2); };
 const rowOk = (txt, t) => { const n = ints(txt); const d = t.dead || 0; const off = String(txt).split(' · ').find((x) => /offline/i.test(x)) || '';
   if (d && d >= t.tot) return n.length === 0 && /offline/i.test(txt);
   return (d ? ints(off)[0] === d : !/offline/i.test(txt)) && (n.length >= 2 ? n[0] === t.on : t.on <= 1); };
 const pgOld = (await open({ width: 1440, height: 900, dark: false, theme: 'default' })).page;
 const pgSoft = (await open({ width: 1440, height: 900, dark: false })).page;
+// With a lamp unavailable: the first three light pages that have a lamp besides the tile's own entity (a room whose one
+// lamp is the tile's entity has none to make unavailable; that lamp offline makes the whole tile Offline instead).
+let offlineRooms = 0;
 for (const offline of [false, true]) {
-  for (const v of lightViews.slice(0, 3)) {
+  let done = 0;
+  for (const v of offline ? lightViews : lightViews.slice(0, 3)) {
+    if (done >= 3) break;
     const tag = (offline ? 'one lamp unavailable, ' : '') + '„' + v.path + '“: ';
+    let skip = false;
     for (const [pg, old] of [[pgSoft, false], [pgOld, true]]) {
       usePage(pg);
       await dashboard(pg, DASH + '/' + v.path, 3);
@@ -114,7 +126,7 @@ for (const offline of [false, true]) {
       for (let i = 0; i < 10 && !s.ids.length; i++) { await pg.waitForTimeout(500); s = await surfaces(pg); }
       // A lamp that is not the tile's own entity (that one would make the whole tile Offline, a different thing).
       const lost = s.ids.find((x) => x !== s.tileId);
-      if (offline) await check(tag + 'a lamp to make unavailable found', !!lost, s.ids);
+      if (offline && !lost) { console.log('  info   ' + tag + 'no lamp besides the tile\'s own (' + s.ids.join(', ') + '), next page'); skip = true; break; }
       if (offline && lost) {
         await fakeStates(pg, { [lost]: { state: 'unavailable' } }, { sticky: true });
         await pg.waitForTimeout(1500);
@@ -139,6 +151,9 @@ for (const offline of [false, true]) {
         }
       } else await check(tag + 'room popup heading says what the badge says (on, offline)', p.head != null && headOk(p.head, s.bt), { head: p.head, bt: s.bt });
     }
+    if (skip) continue;
+    done++;
+    if (offline && v !== lightViews[0]) offlineRooms++;
     // The Studio preview of Home (its lights badge and light tile) as the dashboard's Home.
     if (v === lightViews[0]) {
       const o = await open({ width: 1440, height: 900 });
@@ -153,20 +168,24 @@ for (const offline of [false, true]) {
         d = await surfaces(pgSoft);
       }
       usePage(o.page);
-      const st = await o.page.evaluate(async ({ lost }) => {
+      // Sticky like the dashboard's: every real state change hands the Studio HA's states anew (set hass, _liveRefresh)
+      // and redraws the preview – a lamp set on the panel's hass alone was back before the preview was read.
+      const lost = offline ? d.ids.find((x) => x !== d.tileId) : null;
+      if (lost) await fakeStates(o.page, { [lost]: { state: 'unavailable' } }, { sticky: true });
+      const st = await o.page.evaluate(async () => {
         const p = window.__panel();
-        if (lost) { const hass = p._hass; hass.states = { ...hass.states, [lost]: { ...hass.states[lost], state: 'unavailable' } }; p._hass = hass; }
         p._room = 0; p._renderTabs && p._renderTabs(); p._renderForm();
         await new Promise((r) => setTimeout(r, 1500));
         const q = window.__pierce('.mini-badges .pbadge[data-mk="b:lights"] .ptext')[0];
         const t = window.__pierce('.mtile').find((x) => /^Verlichting|^Beleuchtung|^Lighting/.test(x.textContent.trim()) && x.querySelector('.mstate'));
         const ms = (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : null);
         return { badge: ms(q), tile: t ? ms(t.querySelector('.mstate')) : null };
-      }, { lost: offline ? d.ids.find((x) => x !== d.tileId) : null });
+      });
       console.log('  info   Studio: badge „' + st.badge + '“, tile „' + st.tile + '“; dashboard: badge „' + d.badge + '“, tile „' + d.tile + '“');
       await check(tag + 'Studio preview badge says what the dashboard says', st.badge === d.badge, { studio: st.badge, dashboard: d.badge });
       await check(tag + 'Studio preview tile says what the dashboard says', st.tile === d.tile, { studio: st.tile, dashboard: d.tile });
     }
   }
 }
+await check('one lamp unavailable: a room page besides Home checked', offlineRooms > 0, { offlineRooms });
 await finish();
