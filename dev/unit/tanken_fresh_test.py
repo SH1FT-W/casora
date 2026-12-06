@@ -70,10 +70,10 @@ check("HA zone other than the process zone: a fresh stamp is still fresh", sampl
 dt_util.set_default_time_zone(_zone)
 
 # Coverage (every source): after the learning days the curve needs 14 of the 17 tip hours (06 to 22).
-def hist_with(hours, days=8):
+def hist_with(hours, days=8, first=1):
     now = dt_util.now()
     h = {}
-    for dd in range(1, days + 1):
+    for dd in range(first, first + days):
         day = (now - timedelta(days=dd)).strftime("%Y-%m-%d")
         for hr in hours:
             h[f"{day}T{hr:02d}"] = [3.4, 2]
@@ -93,7 +93,7 @@ check("14 of the 17 tip hours filled: curve as today", d["typical"][0] == 1.7 an
 d = typ(range(20), days=3)
 check("during the learning days the curve is unchanged", d["learn_days_left"] > 0 and d["typical"][0] == 1.7)
 
-# Tankerkönig: where every station closes at night only the day hours fill in; that curve stays (no 20-hour rule).
+# Tankerkönig: where every station closes at night only the day hours fill in; that curve stays (14 of the 17 tip hours are enough).
 from custom_components.casora import tanken  # noqa: E402
 
 d = tanken.typical_day(hist_with(range(6, 22)), dt_util.utcnow())
@@ -103,28 +103,49 @@ check("Tankerkönig, stations closed 22 to 6: the curve stays", d["learn_days_le
 # One rule for every source: a slow history is "sparse" (no curve, no countdown promise), whatever the source.
 NOW = dt_util.utcnow()
 d = tanken.typical_day(hist_with([12, 18], days=12), NOW)
-check("a: 1-2 hours a day for 12 days: sparse, no curve, no countdown",
+check("sparse, 12 days of 1-2 hours a day: sparse, no curve, no countdown",
       d.get("sparse") is True and d["typical"] is None and d["learn_days_left"] == 0)
 d = tanken.typical_day(hist_with([12, 18], days=3), NOW)
-check("b: same pattern for 3 days: sparse, no countdown", d.get("sparse") is True and d["learn_days_left"] == 0)
+check("sparse, same pattern for 3 days: sparse, no countdown", d.get("sparse") is True and d["learn_days_left"] == 0)
 d = tanken.typical_day(hist_with([12, 18], days=2), NOW)
-check("b2: only 2 days of sparse data: still counting down", d.get("sparse") is False and d["learn_days_left"] == 5)
+check("two days of sparse data: still counting down", d.get("sparse") is False and d["learn_days_left"] == 5)
 
 two = hist_with(range(18, 24), days=2)  # the older day starts in the evening
 two.update({k: v for k, v in hist_with(range(24), days=1).items()})
 d = tanken.typical_day(two, NOW)
-check("c: 2 days of data starting in the evening: not sparse, countdown as today",
+check("two days of data starting in the evening: not sparse, countdown as today",
       d.get("sparse") is False and d["learn_days_left"] == 5 and d["typical"] is not None)
 
 d = tanken.typical_day(hist_with(list(range(6, 23)), days=12), NOW)
-check("d: Tankerkönig-like, empty nights, 06-22 filled: curve as today",
+check("Tankerkönig-like, empty nights, 06-22 filled: curve as today",
       d.get("sparse") is False and d["learn_days_left"] == 0 and d["typical"][12] == 1.7 and d["typical"][3] is None
       and d["low"] == 1.7)
 d = tanken.typical_day(hist_with(list(range(6, 23)), days=3), NOW)
-check("d2: same, only 3 days: countdown as today", d.get("sparse") is False and d["learn_days_left"] == 4)
+check("Tankerkönig-like, only 3 days: countdown as today", d.get("sparse") is False and d["learn_days_left"] == 4)
 
 d = tanken.typical_day(hist_with(range(24), days=12), NOW)
-check("e: fully filled: unchanged", d.get("sparse") is False and d["learn_days_left"] == 0 and d["typical"][0] == 1.7)
+check("fully filled: unchanged", d.get("sparse") is False and d["learn_days_left"] == 0 and d["typical"][0] == 1.7)
+d = tanken.typical_day(hist_with([12, 18], days=14, first=0), NOW)
+check("sparse, the full 14 days of 1-2 hours a day: sparse, no curve, no countdown",
+      d.get("sparse") is True and d["typical"] is None and d["learn_days_left"] == 0)
+
+
+def drifting(start):
+    """One fresh hour a day, moving +1 clock hour each day for 14 days (a 24 h source whose fetch time drifts)."""
+    h = {}
+    for i in range(14):
+        day = (dt_util.now() - timedelta(days=i)).strftime("%Y-%m-%d")
+        h[f"{day}T{(start + i) % 24:02d}"] = [3.4, 2]
+    return h
+
+
+d = tanken.typical_day(drifting(6), NOW)
+check("drifting hour from 06: 14 different tip hours fill, so not sparse and the curve comes (the rule counts hours, not days)",
+      d.get("sparse") is False and d["typical"] is not None and sum(d["typical"][h] is not None for h in range(6, 23)) == 14)
+d = tanken.typical_day(drifting(12), NOW)
+check("drifting hour from 12: only 11 tip hours fill (the rest fall at 23 and 0-1), so sparse",
+      d.get("sparse") is True and d["typical"] is None and d["learn_days_left"] == 0)
+
 d = tanken.typical_day({}, NOW)
 check("empty history: not sparse, countdown", d.get("sparse") is False and d["learn_days_left"] == 7)
 

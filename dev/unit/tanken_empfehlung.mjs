@@ -1,4 +1,4 @@
-// @deckt: custom_components/casora/scripts/local/12-tanken.js#K.advice
+// @deckt: custom_components/casora/scripts/local/12-tanken.js#K.advice,adviceFor,info,day,verdict,K.viewHtml,K.html
 // Tanken im Auto-Popup (1.2): Empfehlungslogik ohne Browser.
 //   node dev/unit/tanken_empfehlung.mjs
 // Erwartet: Lernphase → Hinweis statt Empfehlung, Tank knapp → „Jetzt tanken“, abends im Schnitt
@@ -71,11 +71,20 @@ assert.equal(K.advice({ ...base, typical: null, low: null, learn: 3 }).kind, 'le
 // Keine offene Tankstelle.
 assert.equal(K.advice({ ...base, price: null }).kind, 'keine');
 
+// Tankerkönig-like curve (nights empty where every station closes, 06-22 filled) gives the verdict of a full curve.
+const nights = day.map((v, h) => (h >= 6 && h <= 22 ? v : null));
+for (const hour of [8, 15, 20, 23]) {
+  const full = K.advice({ ...base, hour }), gaps = K.advice({ ...base, hour, typical: nights });
+  assert.equal(gaps.kind, full.kind, 'hour ' + hour);
+  assert.equal(gaps.title, full.title, 'hour ' + hour);
+}
+assert.equal(K.advice({ ...base, typical: nights }).kind, 'warten');
+
 // Sparse (a slow source: prices change too rarely): the verdict says why there is no tip, in place of the learning line.
 a = K.advice({ ...base, typical: null, low: null, sparse: true });
 assert.equal(a.kind, 'selten');
 assert.equal(a.tone, 'neutral');
-assert.equal(a.eyebrow, 'Empfehlung');
+assert.equal(a.eyebrow, 'Hinweis');
 assert.equal(a.title, 'Keine Empfehlung möglich');
 assert.equal(a.text, 'Die Preise hier ändern sich zu selten für eine Empfehlung zur Tageszeit.');
 assert.equal(a.short, 'Preise zu selten');
@@ -97,6 +106,19 @@ assert.ok(emptyList('key').includes(SOON));
 assert.ok(!emptyList('fuel_prices').includes(SOON));
 assert.ok(!emptyList('integration').includes(SOON));
 assert.ok(emptyList('fuel_prices').includes('Preise werden geladen'));
+
+// The view: 'selten' shows the verdict line and draws no curve; a real curve is drawn.
+const viewOf = (attrs) => {
+  window._casoraUI = { line: () => '', label: (x) => x, tokens: {}, segments: () => '', group: (r) => r.join(''), row: () => '', colBalance: null };
+  window._casoraCar = { map: () => ({ a: 'x' }), read: () => ({}) };
+  const st = { 'sensor.casora_tanken_d_e10': { state: '1.749', attributes: { car_device_id: 'D', fuel: 'e10', source: 'key',
+    stations: [{ n: 'S', p: 1.749, km: 1, lat: 1, lng: 1 }], ...attrs } } };
+  return K.html('p', st, 'guenstig', false, 0);
+};
+const sparseHtml = viewOf({ typical: null, low: null, high: null, learn_days_left: 0, sparse: true });
+assert.ok(sparseHtml.includes('Keine Empfehlung möglich'));
+assert.ok(!sparseHtml.includes('ct-day'));
+assert.ok(viewOf({ typical: day, low: 1.69, high: 1.75, learn_days_left: 0, sparse: false }).includes('ct-day-chart'));
 
 // Ohne Sensor (nicht eingerichtet) keine Zeile.
 window._casoraUI = { group: () => '<g>' };

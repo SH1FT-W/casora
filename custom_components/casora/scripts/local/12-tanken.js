@@ -80,7 +80,7 @@
     }
     // Slow source (too few tip hours filled): say why there is no tip. Tank low and no open station still win.
     if (o.sparse) {
-      return { kind: 'selten', tone: 'neutral', eyebrow: 'Empfehlung', title: 'Keine Empfehlung möglich',
+      return { kind: 'selten', tone: 'neutral', eyebrow: 'Hinweis', title: 'Keine Empfehlung möglich',
         text: 'Die Preise hier ändern sich zu selten für eine Empfehlung zur Tageszeit.', short: 'Preise zu selten' };
     }
     var T = o.typical, h = o.hour;

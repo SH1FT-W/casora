@@ -18,9 +18,10 @@ device attribute.
 Die Tageskurve kommt aus eigenen
 Messwerten (stündliche Mittel der letzten 14 Tage, .storage/casora.tanken_verlauf); bis genug
 Tage gesammelt sind (MIN_DAYS), meldet der Sensor learn_days_left > 0 – das Popup zeigt dann einen
-Hinweis statt einer Empfehlung. Same rule for every source: with at least 3 days of samples but fewer than
-14 of the 17 tip hours (6 to 22 o'clock) filled, the sensor reports sparse (a slow source): no curve, no
-countdown, the popup says there is no tip because prices change too rarely. Umkreis: Standort des Autos, wenn bekannt und unterwegs, sonst Zuhause.
+Hinweis statt einer Empfehlung. Umkreis: Standort des Autos, wenn bekannt und unterwegs, sonst Zuhause.
+Same rule for every source: with at least 3 days of samples but fewer than 14 of the 17 tip hours (6 to 22
+o'clock) filled, the sensor reports sparse (a slow source): no curve, no countdown, and the popup says there is
+no tip because prices change too rarely.
 
 WebSocket (nur Admins):
   casora/tanken/get  → {source, key_set, radius, cars:[…], integration:{stations}, fuel_prices:{stations}, status:{…}}

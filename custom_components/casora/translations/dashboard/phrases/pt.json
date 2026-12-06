@@ -2700,8 +2700,8 @@
     "Solaranteil am Verbrauch": "Parte solar do consumo",
     "Preise werden gesammelt": "A recolher preços",
     "Keine Empfehlung möglich": "Sem recomendação possível",
-    "Die Preise hier ändern sich zu selten für eine Empfehlung zur Tageszeit.": "Os preços aqui mudam com demasiado pouca frequência para uma recomendação por hora do dia.",
-    "Preise zu selten": "Preços mudam raramente",
+    "Die Preise hier ändern sich zu selten für eine Empfehlung zur Tageszeit.": "Os preços aqui mudam com muito pouca frequência para uma recomendação por hora do dia.",
+    "Preise zu selten": "Preços mudam raramente demais",
     "Warten lohnt sich nicht.": "Não compensa esperar.",
     "Claude sucht ein Rezept …": "O Claude procura uma receita …",
     "kaum Unterschied": "quase sem diferença",
@@ -4816,7 +4816,7 @@
     ],
     [
       "^(Super E5|Super E10|Diesel) · Preise zu selten$",
-      "{1} · preços mudam raramente"
+      "{1} · preços mudam raramente demais"
     ],
     [
       "^Die Empfehlung kommt, sobald genug Preise gesammelt sind, in etwa (\\d+) Tagen\\.$",

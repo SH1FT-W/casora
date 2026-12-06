@@ -2701,7 +2701,7 @@
     "Preise werden gesammelt": "Raccolta dei prezzi",
     "Keine Empfehlung möglich": "Nessun consiglio possibile",
     "Die Preise hier ändern sich zu selten für eine Empfehlung zur Tageszeit.": "I prezzi qui cambiano troppo di rado per un consiglio sull'orario.",
-    "Preise zu selten": "Prezzi cambiano di rado",
+    "Preise zu selten": "Prezzi aggiornati troppo di rado",
     "Warten lohnt sich nicht.": "Non conviene aspettare.",
     "Claude sucht ein Rezept …": "Claude cerca una ricetta …",
     "kaum Unterschied": "quasi nessuna differenza",
@@ -4816,7 +4816,7 @@
     ],
     [
       "^(Super E5|Super E10|Diesel) · Preise zu selten$",
-      "{1} · prezzi cambiano di rado"
+      "{1} · prezzi aggiornati troppo di rado"
     ],
     [
       "^Die Empfehlung kommt, sobald genug Preise gesammelt sind, in etwa (\\d+) Tagen\\.$",

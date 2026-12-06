@@ -2701,7 +2701,7 @@
     "Preise werden gesammelt": "Collecte des prix",
     "Keine Empfehlung möglich": "Pas de recommandation possible",
     "Die Preise hier ändern sich zu selten für eine Empfehlung zur Tageszeit.": "Les prix changent ici trop rarement pour une recommandation selon l'heure de la journée.",
-    "Preise zu selten": "Prix changent trop rarement",
+    "Preise zu selten": "Prix trop rarement actualisés",
     "Warten lohnt sich nicht.": "Attendre ne vaut pas la peine.",
     "Claude sucht ein Rezept …": "Claude cherche une recette …",
     "kaum Unterschied": "presque aucune différence",
@@ -4816,7 +4816,7 @@
     ],
     [
       "^(Super E5|Super E10|Diesel) · Preise zu selten$",
-      "{1} · prix changent trop rarement"
+      "{1} · prix trop rarement actualisés"
     ],
     [
       "^Die Empfehlung kommt, sobald genug Preise gesammelt sind, in etwa (\\d+) Tagen\\.$",
