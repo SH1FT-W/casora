@@ -773,11 +773,11 @@
     var UI = window._casoraUI;
     if (!V.picks || !UI || !UI.quick) return '';
     var states = hassStates();
-    var q = UI.quick(V.picks.map(function (x) {
+    var quickHtml = UI.quick(V.picks.map(function (x) {
       var I = states[x.sid] ? info(states[x.sid]) : null;
       return { text: x.text, sub: I && I.price != null ? I.fmt(I.price) + ' €' : '–', active: x.sid === V.sid, attrs: { 'data-casora-pick': x.sid } };
     }));
-    return q ? q + '<div style="height:16px"></div>' : '';
+    return quickHtml ? quickHtml + '<div style="height:16px"></div>' : '';
   };
   var render = function (keepScroll) {
     if (!V) return;
