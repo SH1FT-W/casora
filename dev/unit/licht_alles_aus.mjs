@@ -4,6 +4,7 @@
 //   node dev/unit/licht_alles_aus.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadLightCount } from './lib/light_popup_env.mjs';
 
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/03-popups.js', import.meta.url), 'utf8');
 const a = src.lastIndexOf('(function () {', src.indexOf('if (window._casoraLightSoft) return;'));
@@ -16,6 +17,7 @@ globalThis.window = { addEventListener: (t, f) => { (listeners[t] = listeners[t]
 globalThis.document = { querySelector: () => ({ hass }), documentElement: {} };
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => 'soft' });
 new Function('window', 'document', src.slice(a, b))(window, document);
+loadLightCount(window);
 const S = window._casoraLightSoft;
 // Kopf-Karte des Popups, wie sie eingehängt wäre (S.head gilt seit 26.10.35 nur, solange sie verbunden ist).
 const heroEl = () => ({ isConnected: true });
