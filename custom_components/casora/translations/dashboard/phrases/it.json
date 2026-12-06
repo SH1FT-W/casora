@@ -2966,7 +2966,6 @@
     "Lamellenstellung": "Lamelle",
     "Breaking": "Cambiamento importante",
     "● KI-Fehler": "● Errore IA",
-    "Tippen für das Livebild": "Tocca per l’immagine dal vivo",
     "Bildschirmschoner starten": "Avvia salvaschermo",
     "Zusammen abspielen": "Riproduci insieme",
     "Person erkannt": "Persona rilevata",
@@ -3065,7 +3064,9 @@
     "Startseite": "Home",
     "Wiedergabe/Pause": "Riproduci/Pausa",
     "Stummschalten": "Disattiva audio",
-    "Apps": "App"
+    "Apps": "App",
+    "Zurück zu den Kameras": "Torna alle telecamere",
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Tocca una telecamera per l’immagine dal vivo, altrove per la dashboard"
   },
   "patterns": [
     [

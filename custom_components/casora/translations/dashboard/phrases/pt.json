@@ -2966,7 +2966,6 @@
     "Lamellenstellung": "Lâminas",
     "Breaking": "Alteração importante",
     "● KI-Fehler": "● Erro de IA",
-    "Tippen für das Livebild": "Toque para ver a imagem em direto",
     "Bildschirmschoner starten": "Iniciar proteção de ecrã",
     "Zusammen abspielen": "Reproduzir em conjunto",
     "Person erkannt": "Pessoa detetada",
@@ -3065,7 +3064,9 @@
     "Startseite": "Início",
     "Wiedergabe/Pause": "Reproduzir/Pausa",
     "Stummschalten": "Silenciar",
-    "Apps": "Aplicações"
+    "Apps": "Aplicações",
+    "Zurück zu den Kameras": "Voltar às câmaras",
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Toque numa câmara para a imagem em direto, noutro sítio para o painel"
   },
   "patterns": [
     [

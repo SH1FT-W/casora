@@ -2966,7 +2966,6 @@
     "Lamellenstellung": "Lamele",
     "Breaking": "Istotna zmiana",
     "● KI-Fehler": "● Błąd AI",
-    "Tippen für das Livebild": "Dotknij, aby zobaczyć obraz na żywo",
     "Bildschirmschoner starten": "Uruchom wygaszacz ekranu",
     "Zusammen abspielen": "Odtwarzaj razem",
     "Person erkannt": "Wykryto osobę",
@@ -3065,7 +3064,9 @@
     "Startseite": "Ekran główny",
     "Wiedergabe/Pause": "Odtwórz/Pauza",
     "Stummschalten": "Wycisz",
-    "Apps": "Aplikacje"
+    "Apps": "Aplikacje",
+    "Zurück zu den Kameras": "Wróć do kamer",
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Dotknij kamery, aby zobaczyć obraz na żywo, gdzie indziej – panel"
   },
   "patterns": [
     [
