@@ -12,6 +12,7 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 ### Fixed
 - **Arm warning (#321):** arming the alarm now asks about every open door and window the security badge counts, not only the security devices of the rooms. Doors and windows hidden or excluded in the Studio stay out. Thanks to @ejetzass.
 - **Camera history strip (#332):** the strip no longer builds a new time format every minute, which slowly used up memory on wall tablets. A new test checks every timer for this. Thanks to @ejetzass.
+- **Tile row on tablets:** right after loading, a row whose tiles all fit could keep two page dots and a faded right edge. The row now measures again once the tiles have slid in.
 
 ## 26.12.9 – 06.12.2026
 

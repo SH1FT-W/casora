@@ -12,6 +12,7 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 ### Behoben
 - **Warnung beim Scharfschalten (#321):** Beim Scharfschalten der Alarmanlage fragt Casora jetzt nach allen offenen Türen und Fenstern, die das Sicherheits-Badge zählt, nicht nur nach den Sicherheitsgeräten der Räume. Im Studio ausgeblendete oder ausgeschlossene Türen und Fenster bleiben außen vor. Danke an @ejetzass.
 - **Kamera-Verlaufsleiste (#332):** Die Leiste baut nicht mehr jede Minute ein neues Zeitformat, das auf Wandtablets nach und nach Speicher belegte. Ein neuer Test prüft alle Timer darauf. Danke an @ejetzass.
+- **Kachelreihe auf Tablets:** Direkt nach dem Laden konnte eine Reihe, deren Kacheln alle passen, zwei Seitenpunkte und einen ausgeblendeten rechten Rand behalten. Die Reihe misst jetzt noch einmal, wenn die Kacheln eingeschoben sind.
 
 ## 26.12.9 – 06.12.2026
 
