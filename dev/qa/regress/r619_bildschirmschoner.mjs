@@ -3,9 +3,9 @@
 // @deckt: custom_components/casora/scripts/local/46-screensaver.js#_casoraSaver custom_components/casora/panel/casora-panel-settings.js#_csSaverPreview
 // Screensavers for wall tablets (46-screensaver.js) and their Studio page:
 //   - the settings start has a tile "Screensaver"; its page shows a preview drawn by the dashboard's own code, a chip
-//     for each of the twelve screensavers, and the select offers them all;
+//     for each of the thirteen screensavers, and no select for the kind (the chips are the one control);
 //   - every chip draws its screensaver (an example where the house has nothing to show), the preview follows the
-//     select of the draft, nothing is saved by looking;
+//     kind in the draft, nothing is saved by looking;
 //   - on the dashboard it starts after the time set (here one minute; ?casora_saver=1 lets a desktop browser count as a
 //     tablet) and a touch brings the dashboard back.
 // Pictures: R619_BILD=1.
@@ -34,7 +34,8 @@ const wait = (ms) => page.waitForTimeout(ms);
 
 await P(`p._csShow('n-start')`);
 await wait(900);
-await check('Kachel „Bildschirmschoner“ auf der Einstellungs-Startseite', await P(`return [...p.shadowRoot.querySelectorAll('#pane *')].some((x) => /^(Bildschirmschoner|Screensaver)$/.test((x.textContent || '').trim()));`));
+// By the tile's own marker, not its translated word: the check passes in any Studio language.
+await check('Kachel „Bildschirmschoner“ auf der Einstellungs-Startseite', await P(`return !!p.shadowRoot.querySelector('#pane [data-tile="saver"]');`));
 await pic('start');
 await P(`p._csShow('n-saver')`);
 await wait(1500);
@@ -89,11 +90,15 @@ await check('letztes abgewählt: wieder alle', f.tiles.every((x) => x.on) && f.v
 // The note for a missing dashboard came under every setting of an open dashboard since the preview was added.
 await check('kein „Öffne ein Dashboard“ bei offenem Dashboard', !(await P(`return [...p.shadowRoot.querySelectorAll('.cs-lede')].some((x) => /Open a dashboard in the Studio|Öffne im Studio ein Dashboard/.test(x.textContent));`)));
 // The draft (the working copy of the dashboard) picks a kind: the preview follows it, nothing is saved by looking.
-await check('Auswahl erst mit Startzeit', !s.kindRow);
+await check('no kind select: the chips pick the kind', !s.kindRow);
 await P(`for (const r of p._state.compact.rooms) { r.variables.casora_screensaver = '5'; r.variables.casora_screensaver_kind = 'woche'; }`);
 await wait(1600);
 s = await state();
 await check('Vorschau folgt der Auswahl', s.kind === 'woche' && s.pressed === 'woche', s.kind);
+await P('p._csRender();');
+await wait(600);
+s = await state();
+await check('no kind select with a start time either', !s.kindRow);
 await pic('auswahl_woche');
 const mid = await c.cmd({ type: 'lovelace/config', url_path: dash });
 await check('Ansehen speichert nichts', JSON.stringify(mid) === JSON.stringify(before));

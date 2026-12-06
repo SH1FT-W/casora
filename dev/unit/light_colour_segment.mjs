@@ -6,6 +6,7 @@
 //   node dev/unit/light_colour_segment.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadLightCount } from './lib/light_popup_env.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const src = read('custom_components/casora/scripts/local/03-popups.js');
@@ -20,6 +21,7 @@ globalThis.window = { addEventListener: () => {}, _casoraUI: UI, casoraPopup: { 
 globalThis.document = { querySelector: () => ({ hass }), documentElement: {}, addEventListener: () => {} };
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => 'soft' });
 new Function('window', 'document', src.slice(a, b))(window, document);
+loadLightCount(window);
 const S = window._casoraLightSoft;
 
 const seg = (ids) => {

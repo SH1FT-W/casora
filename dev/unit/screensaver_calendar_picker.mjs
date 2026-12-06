@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { loadCalendars } from './lib/calendars_block.mjs';
+import { saverKindField } from './lib/saver_field.mjs';
 
 const read = (path) => fs.readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+
+const kindField = await saverKindField();
 
 class Element {
   constructor(tag) {
@@ -49,7 +52,10 @@ class Element {
   get isConnected() { return true; }
 }
 
-const Panel = class {};
+const Panel = class {
+  // The chips read the field's list: the real field of the Studio.
+  _fieldFor() { return kindField; }
+};
 const document = { createElement: (tag) => new Element(tag) };
 const window = { matchMedia: () => ({ matches: false }), document };
 loadCalendars(window);
@@ -96,6 +102,7 @@ const makePreview = (variables = {}, states = {
     _hass: { states },
     _imgs: [],
     _uxFold: Panel.prototype._uxFold,
+    _fieldFor: Panel.prototype._fieldFor,
   };
   Panel.prototype._csSaverPreview.call(panel, box, card);
   return { box, variables: panel._state.compact.rooms[0].variables };

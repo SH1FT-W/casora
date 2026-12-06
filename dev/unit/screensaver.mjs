@@ -155,7 +155,7 @@ assert.ok(/data-kind="wetter"/.test(S.html('wetter', ctx({ hourly: [], daily: []
 assert.ok(/data-kind="himmel"/.test(S.html('wetter', ctx({ wx: null }))), 'no weather entity: the sky');
 // The day line shows three hours back and fifteen ahead (#233, more in screensaver_dayline.mjs).
 h = S.html('linie', ctx({ events, now: new Date('2026-11-10T11:00:00') }));
-assert.ok(/Zahnarzt/.test(h) && /cs-past/.test(h) && /cs-lead/.test(h) && /in 7 Std\. 30 Min\./.test(h) && /cs-now/.test(h), 'day line: past, next, now');
+assert.ok(/Zahnarzt/.test(h) && /cs-past/.test(h) && /cs-lead/.test(h) && /um \d\d:\d\d</.test(h) && /cs-now/.test(h), 'day line: past, next, now');
 assert.ok(!/<i>"|Elternabend <i>/.test(h) && /Elternabend &lt;i&gt;/.test(h), 'appointment titles are escaped');
 h = S.html('linie', ctx({ events: [] }));
 assert.ok(/Heute keine Termine/.test(h) && !/cs-ev/.test(h), 'day line without appointments');

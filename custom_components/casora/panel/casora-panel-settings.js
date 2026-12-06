@@ -1612,6 +1612,57 @@
       stage.style.cssText = "position:relative;width:100%;aspect-ratio:1180 / 820;max-height:52vh;border-radius:22px;overflow:hidden;background:#101010;";
       wrap.appendChild(stage);
       box.insertBefore(wrap, card);
+      const rooms = () => (this._state && this._state.compact && this._state.compact.rooms) || [];
+      // The kind picked in the draft (first room that has one; the same as the module's vars).
+      const picked = () => String(rooms().map((r) => (r.variables || {}).casora_screensaver_kind).find(Boolean) || "");
+      // The chips choose (owner 11.11.2026: they looked like a choice but only changed the picture, and „One after the
+      // other“, the default, had no chip). A tap writes casora_screensaver_kind to the draft;
+      // it is the one control for it (the select is not drawn).
+      // The chips come from the field's list (no second list) and work without the module: only the picture waits for it.
+      const f = this._fieldFor("casora_screensaver_kind") || {};
+      let show = picked() || "mix", last = picked(), live = null, extra = () => {};
+      const chips = el("div", "cs-saver-chips");
+      chips.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;";
+      // The only control for the kind: named like the setting it stands for (no select label above it).
+      chips.setAttribute("role", "group");
+      chips.setAttribute("aria-label", t(f.label || "Screensaver"));
+      const focusChip = (id) => {
+        const c = Array.from(chips.children).find((x) => x.dataset.kind === id);
+        if (c) c.focus({ preventScroll: true });
+      };
+      const paint = () => {
+        chips.textContent = "";
+        (f.options || []).map((o) => ({ id: o || "mix", label: ((f.optionLabels || {})[o]) || o || "mix" })).forEach((k) => {
+          const c = btn(t(k.label), () => {
+            if (show === k.id) return;
+            // The tap draws the page again: the keyboard stays on the picked chip, like in the photo grid.
+            const focused = (c.getRootNode() || document).activeElement === c;
+            show = k.id;
+            const v = k.id === "mix" ? undefined : k.id;
+            rooms().forEach((r) => { r.variables = r.variables || {}; if (v) r.variables.casora_screensaver_kind = v; else delete r.variables.casora_screensaver_kind; });
+            if (typeof this._mirrorToPair === "function") this._mirrorToPair("casora_screensaver_kind", v, rooms());
+            if (typeof this._markDirty === "function") this._markDirty();
+            last = picked();
+            // The page is drawn again: "Calendar shows" and "Clock shows" follow the new choice.
+            if (typeof this._csRender === "function") {
+              this._csSaverChipFocus = focused ? k.id : null;
+              this._csRender();
+              this._csSaverChipFocus = null;
+              return;
+            }
+            if (live) live.update();
+            paint(); extra();
+            if (focused) focusChip(k.id);
+          }, show !== k.id);
+          c.classList.add("cs-saver-chip");
+          c.dataset.kind = k.id;
+          c.setAttribute("aria-pressed", show === k.id ? "true" : "false");
+          chips.appendChild(c);
+        });
+      };
+      paint();
+      wrap.appendChild(chips);
+      if (this._csSaverChipFocus) focusChip(this._csSaverChipFocus);
       if (!SV || typeof SV.mount !== "function") {
         stage.appendChild(el("p", "cs-lede", t("The preview appears once the dashboard's scripts have loaded.")));
         stage.firstChild.style.cssText = "position:absolute;inset:0;display:grid;place-items:center;color:#fff;margin:0;padding:16px;text-align:center;";
@@ -1631,7 +1682,7 @@
         }, () => { saverLoad = null; });
         return;
       }
-      // The kind picked in the draft (the working copy of the dashboard, not yet saved).
+      // The draft (the working copy of the dashboard, not yet saved) as a dashboard config, or null without rooms.
       // The module reads a dashboard config: the Studio's rooms carry the same hero variables.
       const draft = () => {
         const rooms = this._state && this._state.compact && Array.isArray(this._state.compact.rooms) ? this._state.compact.rooms : null;
@@ -1639,10 +1690,6 @@
         const nameOf = (r) => (typeof this._roomShown === "function" ? this._roomShown(r) : r.name || r.title || "");
         return rooms ? { views: rooms.map((r) => ({ title: nameOf(r), cards: [{ variables: r.variables || {} }] })) } : null;
       };
-      const picked = () => String((typeof SV.vars === "function" ? SV.vars(draft()) : {}).casora_screensaver_kind || "");
-      // The chips choose (owner 11.11.2026: they looked like a choice but only changed the picture, and „One after the
-      // other“, the default, had no chip). A tap writes casora_screensaver_kind to the draft like the select below.
-      let show = picked() || "mix", last = picked();
       // Room photos: the Studio does not run the dashboard's casoraPhotoUrl, so the photos showed none and the preview
       // drew a landscape. The Studio's own photo list gives the address (shipped examples by their public path).
       const photoUrl = (ref) => {
@@ -1654,36 +1701,10 @@
         if (/-demo(-night)?$/.test(name)) return "/casora_assets/rooms/" + encodeURIComponent(name) + ".jpg";
         return typeof window.casoraPhotoUrl === "function" ? window.casoraPhotoUrl(ref, this._hass) : "";
       };
-      const live = SV.mount(stage, null, { kind: () => show, every: 30000, sample: true,
+      live = SV.mount(stage, null, { kind: () => show, every: 30000, sample: true,
         context: () => ({ config: draft(), photoUrl, vars: typeof SV.vars === "function" ? SV.vars(draft()) : {}, settings: this._cs ? this._cs.S : null }) });
       if (typeof this._images === "function") this._images().then(() => { if (stage.isConnected) { live.update(); extra(); } }, () => {});
       this._csSaverLive = live;
-      const chips = el("div", "cs-saver-chips");
-      chips.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;";
-      const paint = () => {
-        chips.textContent = "";
-        [{ id: "mix", label: "One after the other" }].concat(SV.KINDS).forEach((k) => {
-          const c = btn(t(k.label), () => {
-            if (show === k.id) return;
-            show = k.id;
-            const rooms = (this._state && this._state.compact && this._state.compact.rooms) || [];
-            const v = k.id === "mix" ? undefined : k.id;
-            rooms.forEach((r) => { r.variables = r.variables || {}; if (v) r.variables.casora_screensaver_kind = v; else delete r.variables.casora_screensaver_kind; });
-            if (typeof this._mirrorToPair === "function") this._mirrorToPair("casora_screensaver_kind", v, rooms);
-            if (typeof this._markDirty === "function") this._markDirty();
-            last = picked();
-            // The select below shows the new choice: the page is drawn again (the preview follows the draft).
-            if (typeof this._csRender === "function") { this._csRender(); return; }
-            live.update(); paint(); extra();
-          }, show !== k.id);
-          c.classList.add("cs-saver-chip");
-          c.dataset.kind = k.id;
-          c.setAttribute("aria-pressed", show === k.id ? "true" : "false");
-          chips.appendChild(c);
-        });
-      };
-      paint();
-      wrap.appendChild(chips);
       // Camera, calendar and photo pickers sit in the shared row (.adv > .advsum): the word, and while closed one grey
       // line with the choice: nothing picked = all (cameras: Automatic), else the count; "Nothing to choose" when empty.
       const foldPicker = (host, fold, title, body, picked, total) => {
@@ -1871,7 +1892,7 @@
             "No calendar found. The preview shows an example.", undefined, lists, calendarFold);
         }
       };
-      const extra = () => { drawLists(); photos(); };
+      extra = () => { drawLists(); photos(); };
       extra();
       // The kind of the draft changes: the preview follows it (looked at while the preview is on the page).
       // A setting the picture depends on changes in the draft (the calendar's range, the cover colour): drawn again.

@@ -128,6 +128,7 @@
     "gestern": "ayer",
     "morgen": "mañana",
     "jetzt": "ahora",
+    "beginnt jetzt": "empieza ahora",
     "gerade eben": "justo ahora",
     "Gerade eben": "Justo ahora",
     "ganztägig": "todo el día",
@@ -2968,7 +2969,7 @@
     "Lamellenstellung": "Lamas",
     "Breaking": "Cambio importante",
     "● KI-Fehler": "● Error de IA",
-    "Tippen für das Livebild": "Toca para ver la imagen en directo",
+    "Dashboard": "Panel",
     "Bildschirmschoner starten": "Iniciar salvapantallas",
     "Zusammen abspielen": "Reproducir juntos",
     "Person erkannt": "Persona detectada",
@@ -3067,7 +3068,9 @@
     "Startseite": "Inicio",
     "Wiedergabe/Pause": "Reproducir/Pausa",
     "Stummschalten": "Silenciar",
-    "Apps": "Aplicaciones"
+    "Apps": "Aplicaciones",
+    "Zurück zu den Kameras": "Volver a las cámaras",
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Toca una cámara para la imagen en directo, en otro sitio para el panel"
   },
   "patterns": [
     [
@@ -3957,6 +3960,22 @@
     [
       "^noch (\\d+)[  ]s$",
       "quedan {1} s"
+    ],
+    [
+      "^noch (\\d+)[  ]Std\\.$",
+      "quedan {1} h"
+    ],
+    [
+      "^noch (\\d+)[  ]Std\\. (\\d+)[  ]Min\\.$",
+      "quedan {1} h {2} min"
+    ],
+    [
+      "^endet in (\\d+)[  ]Min\\.$",
+      "termina en {1} min"
+    ],
+    [
+      "^um (\\d{1,2}:\\d{2}.*)$",
+      "a las {1}"
     ],
     [
       "^noch (\\d+)[  ]Min\\.$",

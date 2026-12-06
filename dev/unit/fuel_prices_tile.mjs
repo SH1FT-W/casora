@@ -1,5 +1,6 @@
 // @deckt: custom_components/casora/panel/casora-panel-types.js#CASORA_TILE_TYPES
 // @deckt: custom_components/casora/panel/casora-panel-settings.js
+// @deckt: custom_components/casora/panel/casora-panel.js#tileStateWord
 // @deckt: custom_components/casora/scripts/local/12-tanken-zuhause.js#_casoraFuelPrices
 // @deckt: custom_components/casora/scripts/local/12-tanken.js#K.open,K.pick,picksHtml,K.price
 // Fuel prices tile (Home fuel types, one to three): offered in "Add tile" only with a Home fuel type sensor, whole-house tile,
@@ -264,6 +265,21 @@ for (const l of ['de', 'en', 'nl', 'es', 'fr', 'it', 'nb', 'pl', 'pt']) {
   assert.ok(nearby.includes('aria-checked') && nearby.includes('F.home = HOME_FUELS.filter') && nearby.includes('this._csBar()'), 'a switch changes the draft F.home and shows the save bar');
   assert.ok(!/callWS|casora\/tanken\/set/.test(nearby), 'a switch never saves at once (Studio settings are drafts)');
   assert.ok(/type: "casora\/tanken\/set", radius: cs\.F\.radius, cars: cs\.F\.cars, home_fuels: cs\.F\.home/.test(SETTINGS), '"Save settings" sends the draft');
+}
+
+// ── 13) Studio tile list: the line of a Fuel prices tile is the tile's text with a Home fuel type sensor, "Not set" without ──
+{
+  // tileStateWord is module-private in casora-panel.js: take the function text out of the source.
+  const a = panel.indexOf('const tileStateWord = (kind, tile, ent, states, hass, settings) => {');
+  assert.ok(a > 0, 'tileStateWord found');
+  const tileStateWord = new Function(panel.slice(a, panel.indexOf('\n};', a) + 3) + '\nreturn tileStateWord;')();
+  const tile = { template: 'casora_fuel_prices', variables: {} };
+  const line = (...list) => { load({ _casoraUI: { stage: STAGE } }); return tileStateWord('casora_fuel_prices', tile, undefined, states(...list), {}, {}); };
+  assert.equal(line(homeSensor({}, { state: '1.742' })), '1,742 € · E10', 'one Home fuel type: the tile text, not "Not set"');
+  assert.equal(line(homeSensor({}, { state: '1.742' }, 'e10'), homeSensor({}, { state: '1.642' }, 'diesel')), '1,642 € · Diesel +1', 'two types: the short form');
+  assert.equal(line(homeSensor({ source: null })), 'Keine Preisquelle', 'no price source: the tile text (the panel translates it)');
+  assert.equal(line(), 'Not set', 'no Home fuel type sensor: still "Not set"');
+  assert.equal(line(carSensor), 'Not set', 'a car sensor is no Home fuel type');
 }
 
 console.log('ok fuel_prices_tile');

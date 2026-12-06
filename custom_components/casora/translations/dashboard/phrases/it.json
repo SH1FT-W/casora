@@ -128,6 +128,7 @@
     "gestern": "ieri",
     "morgen": "domani",
     "jetzt": "ora",
+    "beginnt jetzt": "inizia ora",
     "gerade eben": "proprio ora",
     "Gerade eben": "Proprio ora",
     "ganztägig": "tutto il giorno",
@@ -2968,7 +2969,7 @@
     "Lamellenstellung": "Lamelle",
     "Breaking": "Cambiamento importante",
     "● KI-Fehler": "● Errore IA",
-    "Tippen für das Livebild": "Tocca per l’immagine dal vivo",
+    "Dashboard": "Dashboard",
     "Bildschirmschoner starten": "Avvia salvaschermo",
     "Zusammen abspielen": "Riproduci insieme",
     "Person erkannt": "Persona rilevata",
@@ -3067,7 +3068,9 @@
     "Startseite": "Home",
     "Wiedergabe/Pause": "Riproduci/Pausa",
     "Stummschalten": "Disattiva audio",
-    "Apps": "App"
+    "Apps": "App",
+    "Zurück zu den Kameras": "Torna alle telecamere",
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Tocca una telecamera per l’immagine dal vivo, altrove per la dashboard"
   },
   "patterns": [
     [
@@ -3957,6 +3960,22 @@
     [
       "^noch (\\d+)[  ]s$",
       "mancano {1} s"
+    ],
+    [
+      "^noch (\\d+)[  ]Std\\.$",
+      "mancano {1} h"
+    ],
+    [
+      "^noch (\\d+)[  ]Std\\. (\\d+)[  ]Min\\.$",
+      "mancano {1} h {2} min"
+    ],
+    [
+      "^endet in (\\d+)[  ]Min\\.$",
+      "finisce tra {1} min"
+    ],
+    [
+      "^um (\\d{1,2}:\\d{2}.*)$",
+      "alle {1}"
     ],
     [
       "^noch (\\d+)[  ]Min\\.$",

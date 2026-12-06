@@ -128,6 +128,7 @@
     "gestern": "wczoraj",
     "morgen": "jutro",
     "jetzt": "teraz",
+    "beginnt jetzt": "zaczyna się teraz",
     "gerade eben": "przed chwilą",
     "Gerade eben": "Przed chwilą",
     "ganztägig": "cały dzień",
@@ -2968,7 +2969,7 @@
     "Lamellenstellung": "Lamele",
     "Breaking": "Istotna zmiana",
     "● KI-Fehler": "● Błąd AI",
-    "Tippen für das Livebild": "Dotknij, aby zobaczyć obraz na żywo",
+    "Dashboard": "Pulpit",
     "Bildschirmschoner starten": "Uruchom wygaszacz ekranu",
     "Zusammen abspielen": "Odtwarzaj razem",
     "Person erkannt": "Wykryto osobę",
@@ -3067,7 +3068,9 @@
     "Startseite": "Ekran główny",
     "Wiedergabe/Pause": "Odtwórz/Pauza",
     "Stummschalten": "Wycisz",
-    "Apps": "Aplikacje"
+    "Apps": "Aplikacje",
+    "Zurück zu den Kameras": "Wróć do kamer",
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Dotknij kamery, aby zobaczyć obraz na żywo, gdzie indziej – panel"
   },
   "patterns": [
     [
@@ -3957,6 +3960,22 @@
     [
       "^noch (\\d+)[  ]s$",
       "jeszcze {1} s"
+    ],
+    [
+      "^noch (\\d+)[  ]Std\\.$",
+      "jeszcze {1} godz."
+    ],
+    [
+      "^noch (\\d+)[  ]Std\\. (\\d+)[  ]Min\\.$",
+      "jeszcze {1} godz. {2} min"
+    ],
+    [
+      "^endet in (\\d+)[  ]Min\\.$",
+      "kończy się za {1} min"
+    ],
+    [
+      "^um (\\d{1,2}:\\d{2}.*)$",
+      "o {1}"
     ],
     [
       "^noch (\\d+)[  ]Min\\.$",

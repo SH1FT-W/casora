@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { loadPanel } from './lib/panel_env.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const copy = (x) => JSON.parse(JSON.stringify(x));
@@ -21,6 +22,7 @@ class Element {
     if (child.parentNode) child.parentNode.children.splice(child.parentNode.children.indexOf(child), 1);
     this.children.push(child); child.parentNode = this; return child;
   }
+  get firstChild() { return this.children[0] || null; }
   append(...children) { children.forEach((c) => this.appendChild(c)); }
   insertBefore(child, before) {
     this.appendChild(child);
@@ -37,8 +39,11 @@ const all = (root, predicate) => root.children.flatMap((c) => [ ...(predicate(c)
 const byClass = (root, name) => all(root, (e) => e.className.split(/\s+/).includes(name));
 const timers = new Map();
 const document = { createElement: (tag) => new Element(tag), activeElement: null };
+// The chips take their list from the panel's own field: the real Panel's _fieldFor (SECTIONS), through the shared loader.
+const RealPanel = await loadPanel();
 class Panel {
   _markDirty() {}
+  _fieldFor(key) { return RealPanel.prototype._fieldFor.call(this, key); }
 }
 const win = { matchMedia: () => ({ matches: false }), document };
 const context = vm.createContext({
@@ -51,13 +56,14 @@ const context = vm.createContext({
 });
 vm.runInContext(read('custom_components/casora/scripts/local/46-screensaver.js'), context);
 // Rendering the animated preview is a separate seam; keep the real selection/vars APIs.
-win._casoraSaver.mount = () => ({ update() {}, destroy() {} });
+const saverModule = win._casoraSaver;
+saverModule.mount = () => ({ update() {}, destroy() {} });
 vm.runInContext(read('custom_components/casora/panel/casora-panel-settings.js'), context);
 // The shared expander row (.adv > .advsum) comes from the Studio's fold code.
 vm.runInContext(read('custom_components/casora/panel/casora-panel-b-ux.js'), context);
 await new Promise((resolve) => setImmediate(resolve));
 
-function studio(variables = {}, images = ['room-a', 'room-b']) {
+function studio(variables = {}, images = ['room-a', 'room-b'], withModule = true) {
   let saved = { compact: { rooms: images.map((image, i) => ({
     name: 'Room ' + (i + 1), variables: { image, ...copy(variables) },
   })) } };
@@ -79,6 +85,9 @@ function studio(variables = {}, images = ['room-a', 'room-b']) {
   let root;
   const render = () => {
     timers.clear();
+    // The dashboard module may fail to load: the chips must work without it.
+    if (withModule) win._casoraSaver = saverModule; else delete win._casoraSaver;
+    win.casoraImportScript = () => Promise.reject(new Error('offline'));
     root = new Element('section');
     root.rootNode = { activeElement: null };
     const card = new Element('article'); root.appendChild(card);
@@ -134,6 +143,7 @@ s.participation('fotos');
 assert.deepEqual(s.photos().map((e) => e.getAttribute('aria-pressed')), ['true', 'false'], 're-inclusion restores selection');
 for (const kind of ['fotos', 'wort', 'mix', 'fotos', 'mix']) {
   s.chip(kind);
+  assert.equal(s.p._state.compact.rooms[0].variables.casora_screensaver_kind, kind === 'mix' ? undefined : kind, 'the chip writes the kind to the draft: ' + kind);
   assert.equal(s.photos().length, kind === 'wort' ? 0 : 2, 'visibility for ' + kind);
   assert.deepEqual(copy(s.p._state.compact.rooms[0].variables.casora_screensaver_photos), ['room-a'], 'switching retains selection');
 }
@@ -163,6 +173,47 @@ s.render();
 assert.equal(s.photos().length, 0, 'saved exclusion survives reopening');
 s.participation('fotos');
 assert.deepEqual(s.photos().map((e) => e.getAttribute('aria-pressed')), ['false', 'true'], 'saved photo choice survives reopening');
+
+// Without the dashboard module (failed to load) the picture waits, but the chips stay the one control.
+const KIND_IDS = ['mix', 'himmel', 'land', 'fotos', 'wort', 'uhr', 'wetter', 'linie', 'woche', 'musik', 'energie', 'ruhe', 'kameras', 'kalender'];
+const bare = studio({}, ['room-a', 'room-b'], false);
+const chipIds = () => byClass(bare.root(), 'cs-saver-chip').map((e) => e.dataset.kind);
+assert.deepEqual(chipIds(), KIND_IDS, 'all chips exist without the module, in order');
+assert.equal(byClass(bare.root(), 'cs-saver-chip')[0].textContent, 'One after the other');
+bare.chip('uhr');
+assert.ok(bare.p._state.compact.rooms.every((r) => r.variables.casora_screensaver_kind === 'uhr'), 'a tap writes the kind to the draft without the module');
+assert.deepEqual(bare.mirrors.at(-1), ['casora_screensaver_kind', 'uhr']);
+assert.deepEqual(chipIds(), KIND_IDS, 'chips survive the redraw');
+assert.equal(byClass(bare.root(), 'cs-saver-chip').find((e) => e.dataset.kind === 'uhr').getAttribute('aria-pressed'), 'true');
+bare.chip('mix');
+assert.ok(bare.p._state.compact.rooms.every((r) => r.variables.casora_screensaver_kind === undefined), 'One after the other deletes the variable');
+assert.equal(bare.root().textContent.includes("The preview appears once"), true, 'the note stays where the picture would be');
+
+// The chips are the only control for the kind: a named group of native buttons, and the keyboard stays on the
+// picked chip although the tap draws the page again (like the photo grid and the rows).
+const keys = studio();
+const chipsOf = (root) => byClass(root, 'cs-saver-chip');
+const group = byClass(keys.root(), 'cs-saver-chips')[0];
+assert.equal(group.getAttribute('role'), 'group');
+assert.equal(group.getAttribute('aria-label'), 'Screensaver', 'the group is named like the setting it replaces');
+assert.ok(chipsOf(keys.root()).every((e) => e.tagName === 'BUTTON' && e.type === 'button'), 'chips are native buttons');
+const uhrChip = (root) => chipsOf(root).find((e) => e.dataset.kind === 'uhr');
+uhrChip(keys.root()).focus();
+keys.chip('uhr');
+assert.ok(keys.root().rootNode.activeElement === uhrChip(keys.root()), 'the keyboard stays on the picked chip after the redraw');
+assert.equal(uhrChip(keys.root()).getAttribute('aria-pressed'), 'true');
+// A tap without the keyboard on the chip moves no focus.
+keys.chip('wort');
+assert.equal(keys.root().rootNode.activeElement, null, 'a mouse tap does not pull focus');
+// Discarding and saving the kind go through the settings bar like every setting.
+await keys.p._csDiscardAll();
+keys.render();
+assert.equal(keys.writes(), 0, 'discard never saves');
+assert.ok(keys.p._state.compact.rooms.every((r) => r.variables.casora_screensaver_kind === undefined), 'discard drops the picked kind');
+assert.equal(chipsOf(keys.root()).find((e) => e.getAttribute('aria-pressed') === 'true').dataset.kind, 'mix');
+keys.chip('woche');
+assert.equal(await keys.p._csSave(), true);
+assert.ok(keys.saved().compact.rooms.every((r) => r.variables.casora_screensaver_kind === 'woche'), 'save keeps the picked kind');
 
 const emptyText = 'No room photos available. Add a photo to a room.';
 for (const kind of ['mix', 'fotos', 'wort']) {

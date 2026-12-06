@@ -186,6 +186,15 @@
     [['wiro'], 'https://wittrock.de/wp-content/uploads/2020/05/wirologo.png', { zoom: 1.75 }],
     [['mr wash', 'mrwash'], FAV('mrwash.de')], [['bavaria petrol', 'bavariapetrol'], WM('6/60/Bavaria_Petrol_Logo.svg')],
     [['oil'], FAV('oil-tankstellen.de')],
+    // TinQ (NL): logo from the brand site tinq.nl (440 x 140 px), checked 2026-12-06 (image >= 64 px, no placeholder);
+    // Google's icon service only has 16 px there.
+    [['tinq'], 'https://www.tinq.nl/sites/default/files/logo_0.png'],
+    // Haan (NL) is left out: "Haan" is also a German town, so a free station there would show the Dutch rooster.
+    // Dutch brands: whole words of the name, as above; each address checked 2026-12-06 (image >= 64 px, no placeholder).
+    // Pin & Drive: the flame cut from the wide banner on pinendrive.nl (960 x 100 px), its favicon is a generic gear.
+    // BP: Google has 128 px only for www.bp.com.
+    [['bp'], FAV('www.bp.com')], [['tango'], FAV('tango.nl')], [['ok'], FAV('ok.nl')], [['argos'], FAV('argos.nl')],
+    [['pin drive', 'pindrive'], 'https://www.pinendrive.nl/images/logo.png', { crop: [14, 0, 46, 100, 960, 100] }],
   ];
   // „Mr. Wash“ → „mr wash“, „Nordöl“ → „nordoel“, „V-Markt“ → „v markt“.
   var norm = function (t) {
