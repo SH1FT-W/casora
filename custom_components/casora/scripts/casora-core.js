@@ -2608,9 +2608,13 @@ window.casoraMenuGlass = {
 // Tretleistung, Haus-/Raum-Summen oder Gruppen; je Gerät eine Messung (Geräte-Gesamtsensor, sonst
 // der Last-Kanal mit dem höchsten Wert, Eigenverbrauch von powercalc nur ohne anderen Kanal; nie
 // Mittel/Max). Nur gültige Werte über 0 W, kW → W, sortiert nach Leistung.
-// o: { exclude: [ids], area: Bereich oder null, max: 5, visible: fn(ids) → ids, zero: true }.
+// o: { exclude: [ids], sources: [ids], area: Bereich oder null, max: 5, visible: fn(ids) → ids, zero: true }.
 // #79: zero keeps devices at 0 W (a room lists all of its consumers, whatever they draw; the house list stays
 // the largest ones). A powercalc sensor without an area of its own belongs to the area of its source_entity.
+// #331: the house's sources are no consumers, and neither is anything else their device measures (an inverter's
+// output per phase, a battery's charge rate, whatever they are called): o.sources (the popup's solar and battery
+// sensors) and the solar and battery sources of HA's energy settings (power sensor and meters) with their devices,
+// the settings' grid power sensor itself.
 // Rückgabe: { top: [{ id, w }], ids: alle Kandidaten (zum Beobachten) }.
 (function () {
   if (window._casoraAutoConsumers) return;
@@ -2624,6 +2628,20 @@ window.casoraMenuGlass = {
     o = o || {}; states = states || {};
     var R = (hass && hass.entities) || {}, D = (hass && hass.devices) || {};
     var ex = (o.exclude || []).filter(Boolean);
+    var srcIds = {}, srcDevs = {};
+    var source = function (id, device) {
+      if (typeof id !== 'string' || !id) return;
+      srcIds[id] = 1;
+      if (device && R[id] && R[id].device_id) srcDevs[R[id].device_id] = 1;
+    };
+    (o.sources || []).forEach(function (id) { source(id, true); });
+    var prefs = window.casoraEnergyPrefs ? window.casoraEnergyPrefs(hass) : null;
+    ((prefs && prefs.energy_sources) || []).forEach(function (x) {
+      if (!x || ['grid', 'solar', 'battery'].indexOf(x.type) < 0) return;
+      var device = x.type !== 'grid';
+      [x.stat_rate, x.power_config && x.power_config.stat_rate].concat((Array.isArray(x.power) ? x.power : []).map(function (y) { return y && y.stat_rate; }),
+        device ? [x.stat_energy_from, x.stat_energy_to] : []).forEach(function (id) { source(id, device); });
+    });
     var areaOf = function (e, a) {
       var own = e.area_id || (e.device_id && D[e.device_id] && D[e.device_id].area_id) || null;
       if (own || e.platform !== 'powercalc' || !a || !a.source_entity || !R[a.source_entity]) return own;
@@ -2647,6 +2665,7 @@ window.casoraMenuGlass = {
       if (a.device_class && a.device_class !== 'power') return;
       var e = R[id];
       if (!e || e.hidden || e.entity_category) return;
+      if (srcIds[id] || (e.device_id && srcDevs[e.device_id])) return;
       if (Array.isArray(a.entity_id) || e.platform === 'group' || e.platform === 'min_max') return;
       var dv = (e.device_id && D[e.device_id]) || {};
       var own = id + ' ' + (a.friendly_name || '');
