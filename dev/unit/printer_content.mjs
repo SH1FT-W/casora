@@ -17,9 +17,11 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { testhaus } from './lib/testhaus.mjs';
+import { loadBasis } from './lib/local_env.mjs';
 
 const hass = testhaus({ publicOnly: true });
 globalThis.window = globalThis;
+loadBasis();
 globalThis.innerWidth = 1400;
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {}, head: { appendChild: () => {} },
   getElementById: () => null, createElement: () => ({ style: {}, setAttribute: () => {}, appendChild: () => {} }), documentElement: { style: {} } };

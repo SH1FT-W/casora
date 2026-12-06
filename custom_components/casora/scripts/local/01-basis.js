@@ -1019,6 +1019,29 @@ window._casoraColGap = window._casoraColGap || function (keys) {
   }
   return css;
 };
+// Popup column: one button-card stacking fields. o = { entity, watch, field(k), style(k), gap?: px, extra?: css }.
+window._casoraColumn = window._casoraColumn || function (keys, o) {
+  var cf = {}, cs = {}, gap = window._casoraColGap(keys);
+  keys.forEach(function (k) { cf[k] = o.field(k); cs[k] = o.style(k); });
+  if (o.gap) gap = gap.replace('margin-top: 18px', 'margin-top: ' + o.gap + 'px');
+  return {
+    type: 'custom:button-card', entity: o.entity, triggers_update: o.watch, tap_action: { action: 'none' },
+    show_icon: false, show_name: false, show_label: false, show_state: false,
+    card_mod: { style: ':host { display: block; } ha-card { background: transparent !important; border: none !important;'
+      + ' border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none !important;'
+      + ' -webkit-backdrop-filter: none !important; padding: 0 !important; cursor: default !important; overflow: visible !important; }'
+      + ' ha-card.disabled { pointer-events: auto !important; } ha-ripple { display: none !important; }'
+      + ' #container { background: transparent !important; }' },
+    extra_styles: gap + (o.extra || ''),
+    styles: {
+      card: [{ background: 'transparent' }, { border: 'none' }, { 'box-shadow': 'none' }, { padding: '0' }],
+      grid: [{ 'grid-template-areas': keys.map(function (k) { return '"' + k + '"'; }).join(' ') }, { 'grid-template-columns': 'minmax(0, 1fr)' },
+             { 'row-gap': '0' }, { 'align-content': 'start' }],
+      custom_fields: cs,
+    },
+    custom_fields: cf,
+  };
+};
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Casora – lokale Erweiterung des Benachrichtigungscenters

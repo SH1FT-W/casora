@@ -3,8 +3,10 @@
 // 05-weich-mehr.js, H.layout in 02-devices.js) and the template-built fan / air purifier popups.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadBasis } from './lib/local_env.mjs';
 
 globalThis.window = globalThis;
+loadBasis();
 globalThis.innerWidth = 1400;
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {}, head: { appendChild: () => {} },
   createElement: () => ({ style: {}, setAttribute: () => {}, appendChild: () => {} }), documentElement: { style: {} } };

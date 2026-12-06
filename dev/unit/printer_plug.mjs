@@ -5,8 +5,10 @@
 // dial → Verlauf → camera → lists.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadBasis } from './lib/local_env.mjs';
 
 globalThis.window = globalThis;
+loadBasis();
 globalThis.innerWidth = 1400;
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {}, head: { appendChild: () => {} },
   getElementById: () => null, createElement: () => ({ style: {}, setAttribute: () => {}, appendChild: () => {} }), documentElement: { style: {} } };

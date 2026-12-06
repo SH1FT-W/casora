@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
+import { loadBasis } from './lib/local_env.mjs';
 
 const dir = new URL('../../custom_components/casora/scripts/', import.meta.url);
 const read = (p) => fs.readFileSync(new URL(p, dir), 'utf8');
@@ -79,7 +80,8 @@ const legacy = { watch(c) { return c.map((x) => x); }, popup() { return {}; } };
     'sensor.auto_kilometerstand': { entity_id: 'sensor.auto_kilometerstand', device_id: 'car', translation_key: 'mileage' },
   };
   const states = Object.fromEntries(Object.keys(entities).map((id) => [id, { entity_id: id, state: '50', attributes: {} }]));
-  const window = { _casoraUI: {}, _casoraTank: { watch() { throw new Error('fremd'); }, row() { throw new Error('fremd'); } } };
+  globalThis.window = globalThis; loadBasis();
+  const window = { _casoraColGap: globalThis._casoraColGap, _casoraColumn: globalThis._casoraColumn, _casoraUI: {}, _casoraTank: { watch() { throw new Error('fremd'); }, row() { throw new Error('fremd'); } } };
   const document = { querySelector: () => ({ hass: { entities, states } }) };
   new Function('window', 'document', block)(window, document);
   const warn = console.warn; let warned = 0; console.warn = () => { warned++; };

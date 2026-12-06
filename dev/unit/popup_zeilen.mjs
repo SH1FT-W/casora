@@ -6,12 +6,14 @@
 //   node dev/unit/popup_zeilen.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadBasis } from './lib/local_env.mjs';
 
 const src = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const noop = () => {};
 let hass = null;
 let cfg = null;
 globalThis.window = globalThis;
+loadBasis();
 globalThis.location = { pathname: '/casora/home' };
 globalThis.document = { querySelector: (s) => (s === 'home-assistant' ? { hass } : null), addEventListener: noop,
   createElement: () => ({ style: {} }), querySelectorAll: () => [] };

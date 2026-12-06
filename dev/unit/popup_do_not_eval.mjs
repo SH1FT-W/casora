@@ -4,8 +4,10 @@
 // sie blitzen kurz leer auf (17.10.2026: Pulse → Gerät → „Verlauf“ flackerte; davor schon das Licht-Popup).
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadBasis } from './lib/local_env.mjs';
 
 globalThis.window = globalThis;
+loadBasis();
 globalThis.innerWidth = 1400;
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {}, head: { appendChild: () => {} },
   createElement: () => ({ style: {}, setAttribute: () => {}, appendChild: () => {} }), documentElement: { style: {} } };
