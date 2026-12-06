@@ -244,7 +244,8 @@
     if (t) t.style.display = 'block';
   };
   K.mark = function (s, size, dark) {
-    var px = size + 'px', m = K.brand(s), lg = m && m[1], st = lg ? SEEN[lg] : 0;
+    // size: a number of px, or a CSS length (the list passes the row slot's token).
+    var px = typeof size === 'number' ? size + 'px' : size, m = K.brand(s), lg = m && m[1], st = lg ? SEEN[lg] : 0;
     // Form wie die übrigen Symbole im Popup (abgerundetes Quadrat, --casora-soft-icon-radius), sonst Kreis –
     // vorher stand ein Kreis auf der eckigen Symbol-Fläche und deren Ecken schauten hervor (14.10.2026).
     var wrap = 'class="ct-logo" style="width:' + px + ';height:' + px + ';border-radius:var(--casora-soft-icon-radius, 50%);flex:none;position:relative;overflow:hidden;';
@@ -667,7 +668,7 @@
         return { image: LEAD + i, imageFit: 'cover', label: x.n || x.b || '?',
           sub: [x.d != null ? km(x.d) : null, x.o ? 'offen' : 'zu'].filter(Boolean).join(' · '), subTone: x.o ? null : 'warn',
           value: I.fmt(x.p) + ' €' };
-      }), null).replace(/<img src="casora-tank-logo:(\d+)"[^>]*>/g, function (m, i) { return K.mark(rows[+i], 38, dark); });
+      }), null).replace(/<img src="casora-tank-logo:(\d+)"[^>]*>/g, function (m, i) { return K.mark(rows[+i], 'var(--casora-soft-icon-size, 38px)', dark); });
     };
     // §6: above 12 rows show the first 12 and "Alle (n)"; the rest unfolds in place (like the battery list).
     var out = rowsOf(s.slice(0, 12));
