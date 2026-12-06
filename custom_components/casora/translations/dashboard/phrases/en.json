@@ -128,6 +128,7 @@
     "gestern": "yesterday",
     "morgen": "tomorrow",
     "jetzt": "now",
+    "beginnt jetzt": "starting now",
     "gerade eben": "just now",
     "Gerade eben": "Just now",
     "ganztägig": "all day",
@@ -3936,6 +3937,22 @@
     [
       "^noch (\\d+)[  ]s$",
       "{1} s left"
+    ],
+    [
+      "^noch (\\d+)[  ]Std\\.$",
+      "{1} h left"
+    ],
+    [
+      "^noch (\\d+)[  ]Std\\. (\\d+)[  ]Min\\.$",
+      "{1} h {2} min left"
+    ],
+    [
+      "^endet in (\\d+)[  ]Min\\.$",
+      "ends in {1} min"
+    ],
+    [
+      "^um (\\d{1,2}:\\d{2}.*)$",
+      "at {1}"
     ],
     [
       "^noch (\\d+)[  ]Min\\.$",

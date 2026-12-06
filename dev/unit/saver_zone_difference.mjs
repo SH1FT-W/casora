@@ -111,15 +111,16 @@ for (const t of sampleInstants()) {
         assert.equal(JSON.stringify(gotWords.map((x) => x.trim())), JSON.stringify(expectWords.map((x) => x.trim())), 'words ' + tag);
         assert.match(S.nightHtml(now, hass), new RegExp('>' + REF_TIME(now) + '<'), 'night ' + tag);
         // event times: a running event (its end), a next event tomorrow and later today, as the day line says them
-        const end = t + 95 * MIN;
+        const end = t + 150 * MIN;   // two hours or more left: the day line says until when
         const run = strip(S.html('linie', ctx({ events: [{ title: 'Lauf', start: t - 10 * MIN, end, allDay: false }] })));
         assert.ok(run.includes('bis ' + (REF_SAMEDAY(end, now) ? '' : REF_DAYNAME(end, true) + ' ') + REF_HM(end)), 'running ' + tag + ' ' + run);
         for (const dt of [3 * HOUR, 14 * HOUR]) {
           const st = t + dt;
           const tom = new RealDate(now.getFullYear(), now.getMonth(), now.getDate() + 1);
           const mins = Math.round((st - Math.floor(t / MIN) * MIN) / MIN);
-          const oldSub = REF_SAMEDAY(st, now) ? (mins >= 60 ? 'in ' + Math.floor(mins / 60) + ' Std. ' + (mins % 60) + ' Min.' : 'in ' + mins + ' Min.')
-            : REF_SAMEDAY(st, tom) ? 'Morgen · ' + REF_HM(st) : REF_DAYNAME(st) + ' ' + REF_HM(st);
+          const day = REF_DAYNAME(st);
+          const oldSub = REF_SAMEDAY(st, now) ? (mins < 120 ? 'in ' + mins + ' Min.' : 'um ' + REF_HM(st))
+            : REF_SAMEDAY(st, tom) ? 'Morgen um ' + REF_HM(st) : day.charAt(0).toLocaleUpperCase(locale) + day.slice(1) + ' um ' + REF_HM(st);
           const nx = strip(S.html('linie', ctx({ events: [{ title: 'Zug', start: st, end: st + HOUR, allDay: false }] })));
           assert.ok(nx.includes(oldSub), 'next ' + tag + ' ' + oldSub + ' in ' + nx);
         }

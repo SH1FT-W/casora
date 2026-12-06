@@ -37,20 +37,20 @@ for (const [profile, time, date] of [['server', '01:30', 'Samstag, 5. Dezember']
 assert.equal(pick(S.html('himmel', ctx(hass('server'), { vars: { use_12h: true } })), 'cs-time'), '1:30');
 assert.equal(pick(S.html('himmel', ctx(hass('local'), { vars: { use_12h: true } })), 'cs-time'), '7:30');
 
-// Event times and "today": a running event ends 02:15 Amsterdam (20:15 New York on the 4th), another one at 07:00
+// Event times and "today": a running event ends 04:15 Amsterdam (22:15 New York on the 4th), another one at 07:00
 // Amsterdam on the 5th (01:00 New York on the 5th, a different day there).
 const run = (endIso, startIso, profile) => {
   const ev = [{ title: 'Nachtschicht', start: Date.parse(startIso), end: Date.parse(endIso), allDay: false }];
   return S.html('linie', ctx(hass(profile), { events: ev })).replace(/<[^>]+>/g, '|');
 };
-assert.match(run('2026-12-05T01:15:00Z', '2026-12-04T23:30:00Z', 'server'), /bis 02:15/);
-assert.match(run('2026-12-05T01:15:00Z', '2026-12-04T23:30:00Z', 'local'), /bis 20:15/);
+assert.match(run('2026-12-05T03:15:00Z', '2026-12-04T23:30:00Z', 'server'), /bis 04:15/);
+assert.match(run('2026-12-05T03:15:00Z', '2026-12-04T23:30:00Z', 'local'), /bis 22:15/);
 assert.match(run('2026-12-05T06:00:00Z', '2026-12-04T23:30:00Z', 'server'), /bis 07:00/, 'same day in Amsterdam: no weekday');
 assert.match(run('2026-12-05T06:00:00Z', '2026-12-04T23:30:00Z', 'local'), /bis \S+ 01:00/, 'next day in New York: with weekday');
 // The next event: 11:00 Amsterdam on the 5th is later today there, tomorrow in New York (05:00).
 const next = (profile) => S.html('linie', ctx(hass(profile), { events: [{ title: 'Zug', start: Date.parse('2026-12-05T10:00:00Z'), end: Date.parse('2026-12-05T11:00:00Z'), allDay: false }] })).replace(/<[^>]+>/g, '|');
-assert.match(next('server'), /in 9 Std\. 30 Min\./);
-assert.match(next('local'), /Morgen · 05:00/);
+assert.match(next('server'), /um 11:00/);
+assert.match(next('local'), /Morgen um 05:00/);
 
 // The tile's "Seit": the same instants, read through _sinceText with the clock standing at NOW.
 const RealDate = Date;
@@ -74,7 +74,7 @@ const bad = hass('server'); bad.config.time_zone = 'Nowhere/Land';
 const badHtml = S.html('himmel', ctx(bad));
 assert.equal(pick(badHtml, 'cs-time'), '19:30', 'unknown zone: the device clock');
 assert.equal(pick(badHtml, 'cs-date'), 'Freitag, 4. Dezember', 'unknown zone: the device date');
-assert.match(S.html('linie', ctx(bad, { events: [{ title: 'Nachtschicht', start: Date.parse('2026-12-04T23:30:00Z'), end: Date.parse('2026-12-05T01:15:00Z'), allDay: false }] })).replace(/<[^>]+>/g, '|'), /bis 20:15/, 'unknown zone: event times in the device zone');
+assert.match(S.html('linie', ctx(bad, { events: [{ title: 'Nachtschicht', start: Date.parse('2026-12-04T23:30:00Z'), end: Date.parse('2026-12-05T03:15:00Z'), allDay: false }] })).replace(/<[^>]+>/g, '|'), /bis 22:15/, 'unknown zone: event times in the device zone');
 { const h = hass('server'); h.config.time_zone = 'Nowhere/Land'; root.h = h; globalThis.Date = FakeDate;
   try { assert.equal(since({ last_changed: '2026-12-04T23:20:00Z' }), 'Seit 18:20', 'unknown zone: "Seit" in the device zone'); } finally { globalThis.Date = RealDate; } }
 console.log('saver_display_zone: ok');
