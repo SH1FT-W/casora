@@ -1156,7 +1156,10 @@ window.CASORA_EXTRA_ICONS = Object.fromEntries([
       // casoraStateFit holds a second, short form (.sf-s) the dashboard shows only on narrow tiles – read the
       // long one ("Heizt auf 21°" was "Heizt auf 21°Heizt").
       if (d.body) d.body.querySelectorAll(".sf-s").forEach((n) => n.remove());
-      return ((d.body && d.body.textContent) || "").trim() || null;
+      // The whole markup does not match a phrase when casoraStateFit wraps the text ("Morgen 11:00 · Müllabfuhr" of the
+      // Agenda tile stayed German): translate the text that is left once more, as the dashboard does per text node.
+      const txt = ((d.body && d.body.textContent) || "").trim();
+      return (txt && typeof window.casoraTr === "function" ? window.casoraTr(txt) : txt) || null;
     } catch (e) {
       return null;
     }
