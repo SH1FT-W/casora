@@ -19,6 +19,10 @@ Die Tageskurve kommt aus eigenen
 Messwerten (stündliche Mittel der letzten 14 Tage, .storage/casora.tanken_verlauf); bis genug
 Tage gesammelt sind (MIN_DAYS), meldet der Sensor learn_days_left > 0 – das Popup zeigt dann einen
 Hinweis statt einer Empfehlung. Umkreis: Standort des Autos, wenn bekannt und unterwegs, sonst Zuhause.
+Slow source (Fuel Prices): with at least 3 days of samples but fewer than 14 of the 17 tip hours (6 to 22
+o'clock) filled, the sensor reports sparse: no curve, no countdown, and the popup says there is no tip because
+prices change too rarely. Tankerkönig (key, integration) reads every 10 minutes; an empty hour there means every
+station was closed, so its curve stays whatever its hours.
 
 WebSocket (nur Admins):
   casora/tanken/get  → {source, key_set, radius, cars:[…], integration:{stations}, fuel_prices:{stations}, status:{…}}
@@ -76,7 +80,9 @@ HIST_DAYS = 14
 MIN_DAYS = 7                      # ab so vielen Tagen mit Messwerten gibt es eine Empfehlung
 AWAY_KM = 1.5                     # Auto weiter weg als das = unterwegs
 FRESH_MAX = timedelta(hours=1)    # Fuel Prices: only a price this young enters the day curve
-MIN_HOURS = 20                    # Fuel Prices: after the learning days the curve needs a value in this many of 24 hours
+TIP_HOURS = range(6, 23)          # the hours the tip uses (6 to 22 o'clock, as K.advice in 12-tanken.js)
+MIN_TIP_HOURS = 14                # of the 17 tip hours that need a value (the former 20 of 24)
+MIN_SPARSE_DAYS = 3               # days with samples before sparse can be said (one full day lies in between)
 SLOT_STALE = 3600                 # Standort ohne Auto seit 1 h: vergessen
 KEY_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
@@ -158,11 +164,13 @@ def prune_hist(hist: dict[str, list[float]], now: datetime) -> None:
         hist.pop(k, None)
 
 
-def typical_day(hist: dict[str, list[float]], now: datetime, min_hours: int = 0) -> dict[str, Any]:
+def typical_day(hist: dict[str, list[float]], now: datetime, slow: bool = False) -> dict[str, Any]:
     """Stündliche Mittel der letzten 14 Tage, Tief/Hoch, Tage mit Messwerten, Resttage der Lernphase.
 
-    min_hours: hours of 24 that need a value after the learning days, else no curve. Only for slow sources
-    (Fuel Prices); Tankerkönig leaves the night hours empty where every station closes, and that curve stays.
+    sparse (slow sources only, Fuel Prices): at least MIN_SPARSE_DAYS days with samples and fewer than
+    MIN_TIP_HOURS of the tip hours filled. Then no curve and no countdown: the popup says why there is no tip.
+    Tankerkönig samples every 10 minutes; its empty hours are closed stations (for example all open only 7 to 20),
+    not a slow source, so its curve stays.
     """
     cut = (dt_util.as_local(now) - timedelta(days=HIST_DAYS)).strftime("%Y-%m-%dT%H")
     per_hour: list[list[float]] = [[] for _ in range(24)]
@@ -175,15 +183,16 @@ def typical_day(hist: dict[str, list[float]], now: datetime, min_hours: int = 0)
     typ = [round(sum(v) / len(v), 3) if v else None for v in per_hour]
     vals = [v for v in typ if v is not None]
     left = max(0, MIN_DAYS - len(days))
-    if not left and len(vals) < min_hours:
-        # Too many gaps for honest advice: report no curve (the popup then shows no tip).
-        typ, vals = None, []
+    sparse = slow and len(days) >= MIN_SPARSE_DAYS and sum(typ[h] is not None for h in TIP_HOURS) < MIN_TIP_HOURS
+    if sparse:
+        typ, vals, left = None, [], 0
     return {
         "typical": typ,
         "low": min(vals) if vals else None,
         "high": max(vals) if vals else None,
         "days": len(days),
         "learn_days_left": left,
+        "sparse": sparse,
     }
 
 
@@ -628,7 +637,7 @@ class Tanken:
                "center": [round(lat, 3), round(lng, 3)] if lat is not None and lng is not None else None,
                "radius_km": radius, "updated": at, "source": src,
                "error": self.status.get("error") if src == "key" and not self.status.get("ok") else None}
-        out.update(typical_day(hist, now, MIN_HOURS if src == "fuel_prices" else 0))
+        out.update(typical_day(hist, now, slow=src == "fuel_prices"))
         return out
 
     # Sensoren
@@ -785,7 +794,7 @@ class Tanken:
 
 
 SENSOR_DATA_KEYS = ("source", "origin", "center", "radius_km", "updated", "count", "stations", "typical", "low",
-                    "high", "days", "learn_days_left", "error")  # sensor attributes shared by car and home sensors
+                    "high", "days", "learn_days_left", "sparse", "error")  # sensor attributes shared by car and home sensors
 
 
 class TankenSensor(SensorEntity):
@@ -799,7 +808,7 @@ class TankenSensor(SensorEntity):
     _attr_suggested_display_precision = 3
     # Liste und Tageskurve ändern sich bei jedem Abruf – nicht in die Datenbank.
     _unrecorded_attributes = frozenset({"stations", "typical", "low", "high", "days", "learn_days_left",
-                                        "updated", "count", "error", "origin", "radius_km", "source",
+                                        "sparse", "updated", "count", "error", "origin", "radius_km", "source",
                                         "center"})
 
     def __init__(self, tk: Tanken, uid: str, target: dict[str, Any]) -> None:
