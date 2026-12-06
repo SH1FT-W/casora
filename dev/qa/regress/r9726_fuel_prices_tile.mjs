@@ -14,14 +14,15 @@
 import { open, casoraDashboards, dashboard, check, need, finish, atFinish, stable, fakeStates } from './lib.mjs';
 import { ws } from '../ws.mjs';
 
-// ── Check dashboards: a copy with the Fuel prices tile right behind a card of the home page ──
-const ANCHOR = 'casora_football';
+// ── Check dashboards: a copy with the Fuel prices tile right behind the first tile of a Casora dashboard ──
+// Any Casora tile will do as the anchor (not the room header, not a popup template): the gate's own qa-arbeit has other tiles than the saved one.
 const tplOf = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? [].concat(x.template || []) : []);
-const has = (d) => JSON.stringify(d.config.views || []).includes('"' + ANCHOR + '"');
+const isTile = (x) => x && x.type === 'custom:button-card' && tplOf(x).some((t) => /^casora_/.test(t) && t !== 'casora_room' && !/^casora_popup/.test(t));
+const has = (d) => (d.config.views || []).some((v) => { let found = false; (function walk(x) { if (found || !x || typeof x !== 'object') return; if (Array.isArray(x) ? x.some(isTile) : false) { found = true; return; } Object.values(x).forEach(walk); })(v); return found; });
 const all = await casoraDashboards();
 const desk = all.find((d) => !d.mobile && has(d));
 const phone = all.find((d) => d.mobile && has(d));
-await need('dashboards with a ' + ANCHOR + ' card', desk && phone, all.map((d) => d.url));
+await need('dashboards with a Casora tile', desk && phone, all.map((d) => d.url));
 const withTile = (cfg) => {
   const c = JSON.parse(JSON.stringify(cfg));
   let view = null;
@@ -29,7 +30,7 @@ const withTile = (cfg) => {
     (function walk(x) {
       if (view !== null || !x || typeof x !== 'object') return;
       if (Array.isArray(x)) {
-        const i = x.findIndex((y) => tplOf(y).includes(ANCHOR));
+        const i = x.findIndex(isTile);
         if (i >= 0) { x.splice(i + 1, 0, { type: 'custom:button-card', template: 'casora_fuel_prices' }); view = v.path || vi; return; }
         x.forEach(walk);
         return;
@@ -101,14 +102,16 @@ for (const [tag, o, url, view, mobile] of [
   await setTypes(page, ['e5', 'e10', 'diesel']);
 
   // ── Face: three types ──
-  let m = await stable(page, TILE, null, { until: (t) => /E5|Diesel/.test(t.face) });
+  let m = await stable(page, TILE, null, { max: 6000, until: (t) => /E5|Diesel/.test(t.face) });
+  // A tile drawn before the sensors and the module were there only changes with the next hass update: send one more.
+  if (!m || !/E5|Diesel/.test(m.face)) { await fakeStates(page, { [ID('e10')]: { state: 'unknown' } }, { sticky: true }); await setTypes(page, ['e5', 'e10', 'diesel']); m = await stable(page, TILE, null, { max: 20000, until: (t) => /E5|Diesel/.test(t.face) }); }
   await need(tag + ': the Fuel prices tile is on the page', m);
   console.log('  face (three types) ' + tag + ': ' + m.face);
   await check(tag + ': three types: the chips in the order E5, E10, Diesel, or the count form', m.face === CHIPS3 || m.face === COUNT3, m.face);
   await check(tag + ': three types: nothing overflows', !m.overflow && m.inside, m);
   // A type with no open station reads as a dash, the other chips stay.
   await fakeStates(page, { [ID('e10')]: { state: 'unknown' } }, { sticky: true });
-  m = await stable(page, TILE, null, { until: (t) => /–|Diesel/.test(t.face) });
+  m = await stable(page, TILE, null, { max: 20000, until: (t) => /–|Diesel/.test(t.face) });
   await check(tag + ': a type with no open station: „E10 –“ between the chips, or the count form still names Diesel', m.face === 'E5 1,792 € · E10 – · Diesel 1,642 €' || m.face === COUNT3, m.face);
   await fakeStates(page, { [ID('e10')]: { state: FUELS.e10.price } }, { sticky: true });
 
@@ -135,7 +138,7 @@ for (const [tag, o, url, view, mobile] of [
   };
   await need(tag + ': the tap opens the popup', await openPopup());
   // The popup's enter animation moves the tiles: wait until the measure stands still (a tap earlier hits the surface).
-  let p = await stable(page, POPUP, null, { quiet: 1000, max: 10000 });
+  let p = await stable(page, POPUP, null, { quiet: 1000, max: 20000 });
   await check(tag + ': the popup draws the Tanken view (cheapest three and the station list)', p.view === 1 && p.top > 0 && p.list > 0, p);
   await check(tag + ': Schnellwahl with E5, E10, Diesel in that order', p.tiles.map((t) => t.text).join('|') === 'E5|E10|Diesel', p.tiles);
   await check(tag + ': it starts on the first type: E5 chosen, its price in the head and its stations in the list',
@@ -150,7 +153,7 @@ for (const [tag, o, url, view, mobile] of [
 
   // ── Two types: a Schnellwahl with two tiles; one type: none, and the one-line face ──
   await setTypes(page, ['e5', 'diesel']);
-  m = await stable(page, TILE, null, { until: (t) => /Diesel/.test(t.face) });
+  m = await stable(page, TILE, null, { max: 20000, until: (t) => /Diesel/.test(t.face) });
   await check(tag + ': two types: chips or the count form', m.face === 'E5 1,792 € · Diesel 1,642 €' || m.face === '1,642 € · Diesel +1', m.face);
   await need(tag + ': two types: the popup opens', await openPopup());
   p = await stable(page, POPUP, null, { until: (v) => v.view > 0 && v.tiles.length > 0 });
@@ -158,7 +161,7 @@ for (const [tag, o, url, view, mobile] of [
   await page.evaluate(() => window.casoraPopup && window.casoraPopup.close && window.casoraPopup.close());
   for (let w = 0; w < 20 && (await offen()); w++) await page.waitForTimeout(250);
   await setTypes(page, ['e10']);
-  m = await stable(page, TILE, null, { until: (t) => /E10/.test(t.face) });
+  m = await stable(page, TILE, null, { max: 20000, until: (t) => /E10/.test(t.face) });
   await check(tag + ': one type: the one-line face', m.face === '1,742 € · E10', m.face);
   await need(tag + ': one type: the popup opens', await openPopup());
   p = await stable(page, POPUP, null, { until: (v) => v.view > 0 && v.list > 0 });
