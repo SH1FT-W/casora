@@ -11,6 +11,7 @@ process.env.TZ = 'Europe/Berlin';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { timeSource } from './lib/core_clock.mjs';
 
 const DIR = new URL('../../custom_components/casora/scripts/local/', import.meta.url);
 const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.js')).sort();
@@ -93,6 +94,7 @@ const NOT_DRIVEN = {
     'camera picture refresh: builds only a URL, no Intl',
     'fade-out after a touch: only hides the layer',
     'fade-out after a wake: only hides the layer',
+    'redraw after a music button: started by a tap, runs the redraw the driven timers cover',
   ],
 };
 
@@ -136,6 +138,9 @@ const win = {
 };
 win.window = win.globalThis = win.self = win.top = win.parent = win;
 vm.createContext(win);
+// The Display zone helpers come first, as core loads them before any local module.
+cur = 'casora-time.js';
+vm.runInContext(timeSource, win, { filename: cur, timeout: 5000 });
 for (const f of files) {
   cur = f;
   vm.runInContext(fs.readFileSync(new URL(f, DIR), 'utf8'), win, { filename: f, timeout: 5000 });
