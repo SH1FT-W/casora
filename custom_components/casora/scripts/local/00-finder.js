@@ -1310,6 +1310,22 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     });
     return out;
   };
+  // House doors and windows for the Arm warning, as the badge sees them: a merged contact as its combined sensor, with
+  // its tilt sensor. Away and Vacation also take contacts that count only when nobody is home (#141). sees(x): "Who sees this?".
+  window.casoraArmContacts = function (hass, svc, sees) {
+    var cc = contactsShared(hass), only = awayOnly(window.CASORA_SETTINGS), out = [];
+    var away = /(^|\.)alarm_arm_(away|vacation)$/.test(String(svc));
+    var add = function (id) { if (id && out.indexOf(id) < 0) out.push(id); };
+    var take = function (x) {
+      var id = cc.sub[x] || x;
+      if (cc.excl.indexOf(x) >= 0 || !sees(x) || (!away && (only.indexOf(x) >= 0 || only.indexOf(cc.sub[x]) >= 0))) return;
+      add(id);
+      add(cc.tilt[id]);
+    };
+    cc.groups.forEach(function (g) { (g.members || []).forEach(take); });
+    if (away) cc.quiet.forEach(take);
+    return out;
+  };
   // Security row on Home (#39): the house's doors (kind 'door', every contact but windows) or windows
   // ('window') as a sub-badge of their own, with merged sensors as their combined sensor. Empty in a room,
   // for contacts hidden by „Wer sieht das?“, and when the badge lists that kind itself (no twins).
