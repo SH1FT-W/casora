@@ -4,6 +4,15 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.10 – 06.12.2026
+
+### Verbessert
+- **Lampen offline in Popups (#318):** Die Licht-Popups und die Studio-Vorschau zählen Lampen jetzt wie Licht-Badge und Kachel und sagen, wenn Lampen offline sind, etwa „4 von 7 an · 1 offline“. Danke an @ejetzass.
+
+### Behoben
+- **Warnung beim Scharfschalten (#321):** Beim Scharfschalten der Alarmanlage fragt Casora jetzt nach allen offenen Türen und Fenstern, die das Sicherheits-Badge zählt, nicht nur nach den Sicherheitsgeräten der Räume. Im Studio ausgeblendete oder ausgeschlossene Türen und Fenster bleiben außen vor. Danke an @ejetzass.
+- **Kamera-Verlaufsleiste (#332):** Die Leiste baut nicht mehr jede Minute ein neues Zeitformat, das auf Wandtablets nach und nach Speicher belegte. Ein neuer Test prüft alle Timer darauf. Danke an @ejetzass.
+
 ## 26.12.9 – 06.12.2026
 
 ### Verbessert
