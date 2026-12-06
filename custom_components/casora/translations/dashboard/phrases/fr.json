@@ -128,6 +128,7 @@
     "gestern": "hier",
     "morgen": "demain",
     "jetzt": "maintenant",
+    "beginnt jetzt": "commence maintenant",
     "gerade eben": "à l'instant",
     "Gerade eben": "À l'instant",
     "ganztägig": "toute la journée",
@@ -2965,7 +2966,7 @@
     "Lamellenstellung": "Lames",
     "Breaking": "Changement majeur",
     "● KI-Fehler": "● Erreur IA",
-    "Tippen für das Livebild": "Touche pour l’image en direct",
+    "Dashboard": "Tableau de bord",
     "Bildschirmschoner starten": "Lancer l’économiseur d’écran",
     "Zusammen abspielen": "Lire ensemble",
     "Person erkannt": "Personne détectée",
@@ -3064,7 +3065,9 @@
     "Startseite": "Accueil",
     "Wiedergabe/Pause": "Lecture/Pause",
     "Stummschalten": "Couper le son",
-    "Apps": "Applications"
+    "Apps": "Applications",
+    "Zurück zu den Kameras": "Retour aux caméras",
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Touche une caméra pour le direct, ailleurs pour le tableau de bord"
   },
   "patterns": [
     [
@@ -3954,6 +3957,22 @@
     [
       "^noch (\\d+)[  ]s$",
       "encore {1} s"
+    ],
+    [
+      "^noch (\\d+)[  ]Std\\.$",
+      "encore {1} h"
+    ],
+    [
+      "^noch (\\d+)[  ]Std\\. (\\d+)[  ]Min\\.$",
+      "encore {1} h {2} min"
+    ],
+    [
+      "^endet in (\\d+)[  ]Min\\.$",
+      "se termine dans {1} min"
+    ],
+    [
+      "^um (\\d{1,2}:\\d{2}.*)$",
+      "à {1}"
     ],
     [
       "^noch (\\d+)[  ]Min\\.$",

@@ -4,37 +4,17 @@
 //   node dev/unit/studio_setup_assistant.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadPanel } from './lib/testhaus.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+const { P } = await loadPanel();
+// This test draws screens and keeps the setup progress: it brings its own document stub and a localStorage Map.
 const noop = () => {};
-let Panel = null;
 const stub = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : stub()), apply: () => stub(), construct: () => stub() });
-globalThis.window = globalThis;
-globalThis.location = { pathname: '/' };
-globalThis.matchMedia = (q) => ({ matches: /reduced-motion/.test(q), addEventListener: noop });
-globalThis.addEventListener = noop;
-globalThis.removeEventListener = noop;
-globalThis.setTimeout = () => 0;
-globalThis.requestAnimationFrame = () => 0;
-globalThis.fetch = () => Promise.reject(new Error('offline'));
-globalThis.HTMLElement = class {};
-globalThis.innerWidth = 1400;
-globalThis.innerHeight = 900;
+globalThis.document = stub();
 const store = new Map();
 Object.defineProperty(globalThis, 'localStorage', { value: { getItem: (k) => (store.has(k) ? store.get(k) : null),
   setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) }, configurable: true });
-globalThis.customElements = { get: () => Panel, define: (n, c) => { Panel = c; }, whenDefined: () => new Promise(noop) };
-const fix = (s) => s.replace(/import\.meta\.url/g, '"http://x/casora-panel.js?v=0"');
-const info = console.info;
-console.info = noop;
-globalThis.document = stub();
-new Function(fix(read('custom_components/casora/panel/casora-panel-types.js')))();
-new Function(fix(read('custom_components/casora/panel/casora-panel.js')))();
-globalThis.customElements.whenDefined = () => Promise.resolve();
-new Function(fix(read('custom_components/casora/panel/casora-panel-basis.js')))();
-await new Promise((r) => setImmediate(r));
-console.info = info;
-const P = Panel.prototype;
 const SRC = read('custom_components/casora/panel/casora-panel.js');
 
 // ── E04: waste tile on Home ──────────────────────────────────────────────────

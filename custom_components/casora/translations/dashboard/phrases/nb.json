@@ -131,6 +131,7 @@
     "gestern": "i går",
     "morgen": "i morgen",
     "jetzt": "nå",
+    "beginnt jetzt": "starter nå",
     "gerade eben": "nettopp",
     "Gerade eben": "Nettopp",
     "ganztägig": "hele dagen",
@@ -2958,7 +2959,7 @@
     "Lamellenstellung": "Lameller",
     "Breaking": "Brytende endring",
     "● KI-Fehler": "● KI-feil",
-    "Tippen für das Livebild": "Trykk for livebilde",
+    "Dashboard": "Dashbord",
     "Bildschirmschoner starten": "Start skjermsparer",
     "Zusammen abspielen": "Spill sammen",
     "Person erkannt": "Person oppdaget",
@@ -3057,7 +3058,9 @@
     "Startseite": "Startside",
     "Wiedergabe/Pause": "Spill av/Pause",
     "Stummschalten": "Demp",
-    "Apps": "Apper"
+    "Apps": "Apper",
+    "Zurück zu den Kameras": "Tilbake til kameraene",
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Trykk på et kamera for livebilde, andre steder for dashbordet"
   },
   "patterns": [
     [
@@ -3947,6 +3950,22 @@
     [
       "^noch (\\d+)[  ]s$",
       "{1} s igjen"
+    ],
+    [
+      "^noch (\\d+)[  ]Std\\.$",
+      "{1} t igjen"
+    ],
+    [
+      "^noch (\\d+)[  ]Std\\. (\\d+)[  ]Min\\.$",
+      "{1} t {2} min igjen"
+    ],
+    [
+      "^endet in (\\d+)[  ]Min\\.$",
+      "slutter om {1} min"
+    ],
+    [
+      "^um (\\d{1,2}:\\d{2}.*)$",
+      "kl. {1}"
     ],
     [
       "^noch (\\d+)[  ]Min\\.$",

@@ -7,7 +7,7 @@
 //     and its content (first child of ha-card, z-index -9, no pointer events, aria-hidden) whose canvas draws streaks;
 //     the room title stays on top (elementFromPoint finds it, not the layer); at most FPS + a little frames a second
 //   - away to another view and back (HA hangs the parked view back in): the layer draws again, also new weather
-//   - fog: a still veil, no frames; clear weather: no layer at all
+//   - fog and clear weather: no layer at all (a fog veil read as a dirty screen, removed 06.12.2026)
 //   - while the screensaver shows, the layer is hidden and draws nothing
 //   - prefers-reduced-motion: no layer
 //   - phone 393 (WebKit): snow gives the phone's photo shell (casora_mobile_bg) the layer, masked to the photo
@@ -113,7 +113,7 @@ for (const v of [{ name: 'desktop', width: 1440, height: 900, dark: false }, { n
   await pg.waitForTimeout(600);
   L = await layer(pg, 'casora_room');
   const nFog = await fps(pg);
-  await check(v.name + ': fog → still veil, no frames', L.layer && L.fog && nFog === 0, { L, nFog });
+  await check(v.name + ': fog → no veil, no layer, no frames', !L.layer && nFog === 0, { L, nFog });
 
   await fakeStates(pg, { [wx]: { state: 'partlycloudy', attributes: {} } }, { sticky: true });
   L = await layer(pg, 'casora_room');

@@ -1,15 +1,15 @@
 // ── Living house photo: the weather outside, lightly over the room photo (stage 1) ───────────────────────────────────
 // Over the hero photo of Home and the rooms (casora_room on desktop and tablet, casora_mobile_bg behind the phone's
-// header) a light layer follows the weather entity of the dashboard: rain streaks, snow, a fog veil and a soft sway in
+// header) a light layer follows the weather entity of the dashboard: rain streaks, snow and a soft sway in
 // the wind. Clear, cloudy or unknown weather draws nothing at all. The condition is read the way the screensaver reads
 // it (46-screensaver.js, _casoraSaver.weather: unavailable or unknown = no weather).
-// Cost: one canvas per photo, drawn at half resolution with at most FPS frames a second (rain, snow, wind; the fog is a
-// still CSS gradient without a frame loop). Nothing runs while the page is hidden, the screensaver covers the dashboard,
+// Cost: one canvas per photo, drawn at half resolution with at most FPS frames a second (rain, snow, wind).
+// Nothing runs while the page is hidden, the screensaver covers the dashboard,
 // prefers-reduced-motion is set, the performance mode is on or the Studio switch „Weather effects on the dashboard“ is off
 // (variable photo_weather, stored only as false; the phone's shell gets it from Home on save).
 // The layer sits between the photo and everything on it (z-index -9 inside the hero card), so text and tiles stay on
 // top; its strength is capped (MAX) and it fades out where the title sits (desktop: left edge, phone: the dissolve).
-//   window._casoraPhotoWx.mood(st)          → null | { rain, snow, fog, wind: 0…1, dir: ±1, key } (pure)
+//   window._casoraPhotoWx.mood(st)          → null | { rain, snow, wind: 0…1, dir: ±1, key } (pure)
 //   window._casoraPhotoWx.windKmh(st)       → wind speed of a weather state in km/h (NaN without one)
 //   window._casoraPhotoWx.enabled(vars)     → the Studio switch (on unless stored as false)
 //   window._casoraPhotoWx.blocked(env)      → why nothing is drawn ('' = draw): { reduced, perf, hidden, saver }
@@ -22,7 +22,7 @@
   W.FPS = 20;
   // Strongest alpha per layer; in the text zone it is multiplied by TEXT_ZONE (dev/unit/photo_weather.mjs checks the
   // contrast of white text over a mid-grey photo stays at least 4.5 : 1).
-  W.MAX = { rain: 0.34, snow: 0.54, fog: 0.18, wind: 0.16 };
+  W.MAX = { rain: 0.34, snow: 0.54, wind: 0.16 };
   W.TEXT_ZONE = 0.35;
   // Resolution of the canvas against its CSS size: soft streaks and flakes do not need retina pixels.
   W.SCALE = 0.5;
@@ -41,7 +41,7 @@
   var BASE = {
     rainy: { rain: 0.55 }, pouring: { rain: 1 }, 'lightning-rainy': { rain: 0.8 }, hail: { rain: 0.75 },
     snowy: { snow: 0.7 }, 'snowy-rainy': { snow: 0.45, rain: 0.35 },
-    fog: { fog: 1 },
+    // No fog: a grey veil over the photo read as a dirty screen, not as weather (06.12.2026): fog draws nothing.
     windy: { wind: 1 }, 'windy-variant': { wind: 1 },
   };
   W.mood = function (st) {
@@ -56,7 +56,7 @@
     var bearing = parseFloat(((st.attributes || {}).wind_bearing));
     // Bearing = where the wind comes from: from the west half (180…360°) it blows to the right.
     var dir = isFinite(bearing) ? (((bearing % 360) + 360) % 360 >= 180 ? 1 : -1) : 1;
-    var m = { rain: clamp(b.rain || 0), snow: clamp(b.snow || 0), fog: clamp(b.fog || 0), wind: windy ? wind : 0, sway: wind, dir: dir };
+    var m = { rain: clamp(b.rain || 0), snow: clamp(b.snow || 0), wind: windy ? wind : 0, sway: wind, dir: dir };
     // The key changes only in steps people would notice, so a wind reading that wobbles does not rebuild the layer.
     m.key = [st.state, Math.round(wind * 4), dir].join('|');
     return m;
@@ -101,9 +101,6 @@
     + '.casora-pwx[data-where="phone"]{-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,' + W.TEXT_ZONE + ') 0%,#000 calc(var(--casora-mobile-hero-fade-start, 12%) + var(--casora-safe-top, 0px)),transparent calc(var(--casora-mobile-hero-p-handoff, 30%) + var(--casora-safe-top, 0px)));'
     + 'mask-image:linear-gradient(to bottom,rgba(0,0,0,' + W.TEXT_ZONE + ') 0%,#000 calc(var(--casora-mobile-hero-fade-start, 12%) + var(--casora-safe-top, 0px)),transparent calc(var(--casora-mobile-hero-p-handoff, 30%) + var(--casora-safe-top, 0px)));}'
     + '.casora-pwx canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}'
-    + '.casora-pwx .pwx-fog{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;'
-    + 'background:linear-gradient(to bottom,rgba(var(--pwx-fog),calc(var(--pwx-a) * .45)) 0%,rgba(var(--pwx-fog),var(--pwx-a)) 58%,rgba(var(--pwx-fog),calc(var(--pwx-a) * .7)) 100%);}'
-    + '.casora-pwx.fog .pwx-fog{opacity:1;}'
     + '@media (prefers-reduced-motion: reduce){.casora-pwx{display:none !important;}}';
 
   var rnd = Math.random;
@@ -248,13 +245,10 @@
     wrap.className = 'casora-pwx';
     wrap.setAttribute('aria-hidden', 'true');
     wrap.setAttribute('data-where', where === 'phone' ? 'phone' : 'room');
-    var fog = document.createElement('div');
-    fog.className = 'pwx-fog';
     var cv = document.createElement('canvas');
-    wrap.appendChild(fog);
     wrap.appendChild(cv);
     ha.insertBefore(wrap, ha.firstChild);
-    M = { card: card, wrap: wrap, fog: fog, cv: cv, ctx: cv.getContext ? cv.getContext('2d') : null, cw: 0, ch: 0, w: 1, h: 1, mood: null, key: '', drops: [], flakes: [], streaks: [] };
+    M = { card: card, wrap: wrap, cv: cv, ctx: cv.getContext ? cv.getContext('2d') : null, cw: 0, ch: 0, w: 1, h: 1, mood: null, key: '', drops: [], flakes: [], streaks: [] };
     if (typeof ResizeObserver === 'function') {
       M.ro = new ResizeObserver(function () {
         if (!M.wrap.isConnected) return;
@@ -295,9 +289,6 @@
       M.vars = v;
       var dark = !!(hass && hass.themes && hass.themes.darkMode);
       M.dark = dark;
-      M.wrap.classList.toggle('fog', !!m.fog);
-      M.fog.style.setProperty('--pwx-fog', dark ? '150,158,170' : '238,236,232');
-      M.fog.style.setProperty('--pwx-a', String((W.MAX.fog * m.fog).toFixed(3)));
       if (m.key !== M.key) {
         M.key = m.key; M.mood = m;
         if (M.ctx) M.ctx.clearRect(0, 0, M.w, M.h);

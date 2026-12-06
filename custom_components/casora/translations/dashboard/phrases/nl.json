@@ -128,6 +128,7 @@
     "gestern": "gisteren",
     "morgen": "morgen",
     "jetzt": "nu",
+    "beginnt jetzt": "begint nu",
     "gerade eben": "zojuist",
     "Gerade eben": "Zojuist",
     "ganztägig": "hele dag",
@@ -2965,7 +2966,7 @@
     "Lamellenstellung": "Lamellen",
     "Breaking": "Breaking change",
     "● KI-Fehler": "● AI-fout",
-    "Tippen für das Livebild": "Tik voor het livebeeld",
+    "Dashboard": "Dashboard",
     "Bildschirmschoner starten": "Schermbeveiliging starten",
     "Zusammen abspielen": "Samen afspelen",
     "Person erkannt": "Persoon gedetecteerd",
@@ -3064,7 +3065,9 @@
     "Startseite": "Startscherm",
     "Wiedergabe/Pause": "Afspelen/Pauze",
     "Stummschalten": "Dempen",
-    "Apps": "Apps"
+    "Apps": "Apps",
+    "Zurück zu den Kameras": "Terug naar de camera's",
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Tik op een camera voor het livebeeld, ergens anders voor het dashboard"
   },
   "patterns": [
     [
@@ -3954,6 +3957,22 @@
     [
       "^noch (\\d+)[  ]s$",
       "nog {1} s"
+    ],
+    [
+      "^noch (\\d+)[  ]Std\\.$",
+      "nog {1} u"
+    ],
+    [
+      "^noch (\\d+)[  ]Std\\. (\\d+)[  ]Min\\.$",
+      "nog {1} u {2} min"
+    ],
+    [
+      "^endet in (\\d+)[  ]Min\\.$",
+      "eindigt over {1} min"
+    ],
+    [
+      "^um (\\d{1,2}:\\d{2}.*)$",
+      "om {1}"
     ],
     [
       "^noch (\\d+)[  ]Min\\.$",

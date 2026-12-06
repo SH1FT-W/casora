@@ -2467,7 +2467,7 @@ window._casoraColGap = window._casoraColGap || function (keys) {
   if (document.getElementById('casora-desktop-navpill')) return;
   var st = document.createElement('style');
   st.id = 'casora-desktop-navpill';
-  st.textContent = '@media (hover: hover) and (pointer: fine) { html {'
+  st.textContent = '@media (hover: hover) and (pointer: fine), (min-width: 1601px) { html {'
     + ' --casora-chrome-row-top-tablet: 33px;'        /* mittig zu den runden Knöpfen oben rechts */
     + ' --casora-chrome-side-reserve-tablet: 265px;'  /* Platz für HA-Seitenleiste bzw. Knöpfe */
     + ' } }'
@@ -2488,7 +2488,8 @@ window._casoraColGap = window._casoraColGap || function (keys) {
   window._casoraPillPlace = true;
   /* From 768 px, where the phone redirect ends (max-width 767px, casora-redirect.js); 769 left 768 without a bar
      (Prüfrunde d05-01). */
-  var fine = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px)');
+  /* Wider than the tablet range (1600px) is desktop whatever the pointer reports (#338, casora_room). */
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px), (min-width: 1601px)');
   var RESERVE = 275;   // runde Knöpfe rechts (und gleich viel links, damit die Pille mittig bleibt)
   function walk(root, sel, out, d) {
     if (!root || d > 10 || !root.querySelectorAll) return;
@@ -2604,7 +2605,7 @@ window._casoraColGap = window._casoraColGap || function (keys) {
 (function () {
   if (window._casoraTimeGuard) return;
   window._casoraTimeGuard = true;
-  var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine), (min-width: 1601px)');
   var els = { bar: null, times: [], at: 0 };
   // One walk for both: the bar and the clocks (was a whole-page walk each, every 30 s).
   function walk(root, bars, times, d) {

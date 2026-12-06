@@ -31,7 +31,7 @@ const st = (state, attributes = {}) => ({ entity_id: 'weather.home', state, attr
   assert.ok(W.mood(st('snowy')).snow > 0, 'snowy → snow');
   const mix = W.mood(st('snowy-rainy'));
   assert.ok(mix.snow > 0 && mix.rain > 0, 'sleet → snow and rain');
-  assert.equal(W.mood(st('fog')).fog, 1, 'fog → veil');
+  assert.equal(W.mood(st('fog')), null, 'fog draws nothing (a grey veil read as a dirty screen)');
   const windy = W.mood(st('windy', { wind_speed: 2, wind_speed_unit: 'km/h' }));
   assert.ok(windy.wind >= 0.35, 'windy always sways a little');
   assert.ok(W.mood(st('windy-variant')).wind > 0, 'windy-variant sways');
@@ -67,7 +67,6 @@ const st = (state, attributes = {}) => ({ entity_id: 'weather.home', state, attr
   assert.ok(p1.drops > 40 && p1.drops <= 150, 'desktop rain ' + p1.drops);
   assert.equal(p4k.drops, 150, '4K is capped');
   assert.ok(W.plan(W.mood(st('snowy')), 3840, 2160).flakes <= 90, 'snow capped');
-  assert.deepEqual({ ...W.plan(W.mood(st('fog')), 1440, 900) }, { drops: 0, flakes: 0, streaks: 0 }, 'fog needs no particles');
   assert.ok(W.plan(windy, 1440, 900).streaks >= 3, 'wind draws a few streaks');
   assert.equal(W.plan(W.mood(st('rainy', { wind_speed: 40 })), 1440, 900).streaks, 0, 'rain with wind slants, no extra streaks');
   assert.deepEqual({ ...W.plan(null, 100, 100) }, { drops: 0, flakes: 0, streaks: 0 });
@@ -172,10 +171,10 @@ const st = (state, attributes = {}) => ({ entity_id: 'weather.home', state, attr
   run(2);
   assert.ok(cv.draws > d0, 'screensaver gone: draws again');
 
-  // Fog: a still veil, no frame loop.
+  // Fog: no veil, no layer at all.
   W.attach(c, vars, hassOf(st('fog')), 'room');
   run(1); run(1);
-  assert.ok(layer(c).classList.contains('fog'), 'fog veil on');
+  assert.ok(!layer(c), 'fog: no layer');
   assert.equal(timers.size, 0, 'fog: no frame loop');
 
   // Back to clear: layer gone.

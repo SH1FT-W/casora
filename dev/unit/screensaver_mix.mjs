@@ -68,7 +68,7 @@ assert.equal(S.cameras(cams, ['camera.gone']).length, 2, 'picked one gone: all')
 assert.ok(has(cams)('kameras') && !has(bare)('kameras'));
 let h = S.html('kameras', ctx({ hass: cams, kind: 'kameras', cams: S.cameras(cams) }));
 assert.ok(/data-kind="kameras"/.test(h) && (h.match(/class="cs-cam"/g) || []).length === 2 && /--cs-cols:2;--cs-rows:1/.test(h) && /data-cam="camera.garten"/.test(h)
-  && /camera_proxy\/camera\.garten\?token=a/.test(h) && /Tippen für das Livebild/.test(h), 'cameras: a grid of two with their pictures');
+  && /camera_proxy\/camera\.garten\?token=a/.test(h) && /Kamera antippen für das Livebild, woanders für das Dashboard/.test(h), 'cameras: a grid of two with their pictures');
 const many = Array.from({ length: 7 }, (_, i) => ({ id: 'camera.c' + i, name: 'C' + i, url: '/c' + i }));
 assert.match(S.html('kameras', ctx({ cams: many })), /--cs-cols:3;--cs-rows:3;--cs-pcols:2;--cs-prows:4/, 'seven: three columns (portrait two)');
 assert.match(S.html('kameras', ctx({ cams: [] })), /data-kind="himmel"/, 'no camera: the sky');

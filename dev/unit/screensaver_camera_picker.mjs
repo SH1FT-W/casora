@@ -3,6 +3,9 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
+import { saverKindField } from './lib/saver_field.mjs';
+
+const kindField = await saverKindField();
 
 class Element {
   constructor(tag) {
@@ -36,7 +39,10 @@ class Element {
   click() { this.onclick?.(); }
 }
 const read = (path) => fs.readFileSync(new URL('../../custom_components/casora/' + path, import.meta.url), 'utf8');
-class Panel {}
+class Panel {
+  // The chips read the field's list: the real field of the Studio.
+  _fieldFor() { return kindField; }
+}
 // The Studio's fold code remembers an open row here (like the browser does).
 const memory = new Map();
 const context = vm.createContext({

@@ -1435,9 +1435,15 @@ function syncCamerasMobile(pair, hass) {
   sections.forEach((sec) => {
     (sec.tiles || []).forEach((t) => {
       if (t && t.variables && t.variables.casora_derived === "cameras") {
-        owned = t; ownedSec = sec;
+        if (!owned) { owned = t; ownedSec = sec; }
       }
     });
+  });
+  // One derived tile at most: a stray second one (older layouts) would stay behind when the first moves.
+  if (owned) sections.forEach((sec) => {
+    if ((sec.tiles || []).some((t) => t !== owned && t && t.variables && t.variables.casora_derived === "cameras")) {
+      sec.tiles = sec.tiles.filter((t) => t === owned || !(t && t.variables && t.variables.casora_derived === "cameras"));
+    }
   });
   const byHand = sections.some((sec) => (sec.tiles || []).some((t) =>
     t && t.template === "casora_cameras"
@@ -1453,15 +1459,23 @@ function syncCamerasMobile(pair, hass) {
   // Der Name steht als Text im Dashboard: in der Sprache von HA, nicht immer Englisch.
   const lang = String(((hass || {}).locale || {}).language || (hass || {}).language || "en");
   const camsName = /^de/i.test(lang) ? "Kameras" : "Cameras";
+  // #339: the tile belongs to one room only when every camera is in that room; otherwise it goes to Home.
+  const homeLink = (((pair.link || {}).links) || []).find((l) => l.overview && l.section !== null);
+  const homeSec = (homeLink && sections[homeLink.section]) || sections.find(isFav) || sections[0];
+  const areas = cams.map((id) => casoraAreaOf(hass, id));
+  const oneArea = areas.every((a) => a && sameRoomName(a, areas[0])) ? areas[0] : null;
+  const target = (oneArea && sections.find((sec) => sameRoomName(sec.name, oneArea))) || homeSec;
   if (owned) {
     owned.entity = cams[0];
     owned.variables.cameras = cams.slice();
     owned.name = camsName;
+    if (ownedSec !== target) {
+      ownedSec.tiles = (ownedSec.tiles || []).filter((t) => t !== owned);
+      target.tiles = (target.tiles || []).concat([owned]);
+    }
     return cams.length;
   }
 
-  const area = casoraAreaOf(hass, cams[0]);
-  const target = sections.find((sec) => sameRoomName(sec.name, area)) || sections[0];
   target.tiles = target.tiles || [];
   target.tiles.push({
     type: "custom:button-card",
@@ -2711,8 +2725,8 @@ const SECTIONS = [
         options: ["", "himmel", "land", "fotos", "wort", "uhr", "wetter", "linie", "woche", "musik", "energie", "ruhe", "kameras", "kalender"],
         optionLabels: { "": "One after the other", himmel: "Sky", land: "Landscapes", fotos: "Photos", wort: "Word clock", uhr: "Clock", wetter: "Weather",
           linie: "Day line", woche: "Week", musik: "Music", energie: "Energy flow", ruhe: "House at rest", kameras: "Cameras", kalender: "Calendar" },
-        when: (v) => v.casora_screensaver != null && v.casora_screensaver !== "",
-        hint: "Sky follows the sun and the weather. Landscapes are drawn, nothing is loaded. Photos shows this dashboard's room photos." },
+        // Picked with the chips under the preview (casora-panel-settings.js _csSaverPreview), never drawn as a select.
+        when: () => false },
       // What the Calendar screensaver shows (#231): "" = the month (as before), "2w" = this week and the next from the
       // locale's first weekday (46-screensaver.js S.calGrid). Offered where the calendar can come up.
       { key: "casora_screensaver_calendar_range", sub: "chrome", label: "Calendar shows", type: "select", seg: true, auto: true, scope: "dashboard",
@@ -5793,16 +5807,19 @@ const isWarningLevelSensor = (h, id) => /^sensor\./.test(id)
 // Groups in any form: old group.* and the group helpers (light/switch/cover/… groups) – both list their
 // members in attributes.entity_id. accept "group" keeps ONLY those (see _entityList).
 const isGroupEntity = (hass, e) => Array.isArray((((hass && hass.states[e]) || {}).attributes || {}).entity_id);
-// Waste (E05, test 2): the bin sensors and calendars the waste tile reads (Waste Collection Schedule or a sensor
-// with daysTo, as casoraDevice.waste in scripts/local/00-finder.js), plus anything named like waste.
-const WASTE_WORD = /abfall|m(ü|ue|u)ll|tonne|abfuhr|wertstoff|altpapier|bioabfall|restabfall|gelbe?r? sack|waste|trash|garbage|recycl|refuse|\bbins?\b/i;
-const isWasteEntity = (h, id, dom) => {
-  if (id.split(".")[0] !== dom) return false;
-  const st = (h.states || {})[id], e = (h.entities || {})[id];
-  if (!st) return false;
-  if (e && e.platform === "waste_collection_schedule") return true;
-  if (dom === "sensor" && (st.attributes || {}).daysTo !== undefined) return true;
-  return WASTE_WORD.test(id + " " + ((st.attributes || {}).friendly_name || ""));
+// Waste (E05, test 2): the picker ranks by the one waste rule (casoraWasteSource in scripts/local/00-finder.js, loaded on
+// first use). 2 = waste source. 1 = a sensor the tile can read (a day count or a date) that Upstream's finders would also
+// see: visible (the four registry fields) and no timestamp. Else 0.
+let wasteLoad = null;
+const DAY_UNIT = /^(d|days?|tg\.?|tage?n?|j|jours?|dag(en)?|d[ií]as?|giorn[io]|dni)$/i;
+const wasteRank = (h, id, dom) => {
+  if (id.split(".")[0] !== dom || !window.casoraWasteSource) return 0;
+  if (window.casoraWasteSource(h, id)) return 2;
+  const e = (h.entities || {})[id], st = (h.states || {})[id] || {}, at = st.attributes || {};
+  if (e && (e.hidden || e.hidden_by || e.disabled_by || e.entity_category) || at.device_class === "timestamp") return 0;
+  // A measurement (power, temperature) is no countdown: a day count has no unit, or days. Template sensors often name
+  // the unit in the user's language ("Tage", "jours", "dagen"), the tile reads those just the same.
+  return dom === "sensor" && (!at.unit_of_measurement || DAY_UNIT.test(String(at.unit_of_measurement).trim())) && /^(\d+|\d{4}-\d{2}-\d{2}.*)$/.test(String(st.state).trim()) ? 1 : 0;
 };
 // A sensor the top bar's clock can show (Prüfrunde u03-06: the time sensor offered every sensor, a temperature too):
 // the Time & Date sensors, or a state that holds a time „HH:MM“ (alone or beside a date, as the clock reads it).
@@ -5814,13 +5831,13 @@ function isClockSensor(h, id) {
 const ACCEPT_RULES = {
   weather_warning: isWarningLevelSensor,
   group: isGroupEntity,
-  waste: (h, id) => isWasteEntity(h, id, "sensor"),
-  waste_calendar: (h, id) => isWasteEntity(h, id, "calendar"),
+  waste: (h, id) => wasteRank(h, id, "sensor"),
+  waste_calendar: (h, id) => wasteRank(h, id, "calendar") === 2,
   clock: isClockSensor,
 };
 // accept rules that keep ONLY their hits (the rest add to the domain list), and rules that only sort their hits first.
 const ACCEPT_ONLY = new Set(["group", "waste", "clock"]);
-const ACCEPT_FIRST = new Set(["waste_calendar"]);
+const ACCEPT_FIRST = new Set(["waste", "waste_calendar"]);
 
 // The main entity a new tile suggests: by the integration's translation_key (language-independent, however
 // renamed) – WashData, Home Connect, Bambu Lab, NINA/DWD. like/not separate devices with the same key (dryer).
@@ -6871,6 +6888,12 @@ const tileStateWord = (kind, tile, ent, states, hass, settings) => {
   if (kind === "casora_tasks") {
     const T = typeof window !== "undefined" && window._casoraTasks;
     return T && T.tile ? T.tile(states || {}, V) : "Tasks";
+  }
+  // Fuel prices has no entity of its own: with a Home fuel type sensor the line is the tile's text (compact form for
+  // several types, 12-tanken-zuhause.js), else the fallback below says "Not set".
+  if (kind === "casora_fuel_prices") {
+    const F = typeof window !== "undefined" && window._casoraFuelPrices;
+    if (F && F.sensors(states).length) return F.tileShort(states) || F.tile(states);
   }
   if (!ent) return tile && tile.entity ? "—" : "Not set";
   const cap = (x) => (x ? x.charAt(0).toUpperCase() + x.slice(1).replace(/_/g, " ") : "");
@@ -23620,8 +23643,15 @@ class CasoraPanel extends HTMLElement {
     // hass.states nur einmal durch alle Entitäten gehen (war über die Hälfte der Zeichenzeit).
     const states = this._hass.states;
     if (!this._entMemo || this._entMemo.states !== states) this._entMemo = { states, map: new Map() };
-    const memoKey = JSON.stringify([domains, classes || null, accept || null]);
+    // The waste rules read Casora's waste settings, so they belong to the key.
+    const memoKey = JSON.stringify([domains, classes || null, accept || null, ACCEPT_FIRST.has(accept) ? (window.CASORA_SETTINGS || {}).waste || null : null]);
     const acc = (accept && ACCEPT_RULES[accept]) || null;
+    // The waste rules need the finder: load it once, then draw again (a list made without it is not kept).
+    const wasteWait = ACCEPT_FIRST.has(accept) && !window.casoraWasteSource;
+    if (wasteWait && !wasteLoad) {
+      wasteLoad = window.casoraImportScript("local/00-finder.js").then(() => { this._entMemo = null; if (this.isConnected) this._renderForm(); }, () => {});
+      wasteLoad.then(() => { wasteLoad = null; });
+    }
     const hit = this._entMemo.map.get(memoKey);
     if (hit) return hit.slice();
     // Entitäten je Domain einmal je Stand einsortieren; jede Abfrage geht dann nur durch ihre Domains.
@@ -23656,8 +23686,8 @@ class CasoraPanel extends HTMLElement {
         return !isNaN(parseFloat(this._hass.states[e].state)) && want.some((c) => CLASS_NAMES[c] && CLASS_NAMES[c].test(text));
       })
       .sort();
-    if (ACCEPT_FIRST.has(accept)) out.sort((a, b) => (acc(this._hass, b) ? 1 : 0) - (acc(this._hass, a) ? 1 : 0) || (a < b ? -1 : a > b ? 1 : 0));
-    this._entMemo.map.set(memoKey, out);
+    if (ACCEPT_FIRST.has(accept)) out.sort((a, b) => acc(this._hass, b) - acc(this._hass, a) || (a < b ? -1 : a > b ? 1 : 0));
+    if (!wasteWait) this._entMemo.map.set(memoKey, out);
     return out.slice();
   }
 
@@ -25330,15 +25360,15 @@ class CasoraPanel extends HTMLElement {
       : (Array.isArray(members) && members.length ? members.filter(Boolean) : (grp ? [grp] : []));
     if (on("show_lights") && (grp || listed.length || (hl && hl.ids.length))) {
       // The lamps the dashboard's badge counts (casora_badge_light_group: a group's lamps, not its sub-groups).
-      const tally = hl ? null : lightTally(null, this._hass.states, this._hass,
-        window._casoraHomeLightVarsOf ? window._casoraHomeLightVarsOf(V) : null);
+      const tally = lightTally(null, this._hass.states, this._hass,
+        hl ? { lights: hl.ids } : window._casoraHomeLightVarsOf ? window._casoraHomeLightVarsOf(V) : null);
       const lit = tally ? tally.on : lights.filter((e) => (st(e) || {}).state === "on").length;
       // The dashboard badge's words (casoraLightTallyText): one lamp On/Off, several All off/All on/"2 on".
       const tot = tally ? tally.tot : lights.length;
       out.push({
         id: "lights", label: "Lights", icon: "light", color: LIGHT, dim: !lit,
         text: tot <= 1 ? (lit ? "On" : "Off") : !lit ? "All off" : lit === tot ? "All on" : lit + " on",
-        dash: window.casoraLightTallyText ? window.casoraLightTallyText({ on: lit, tot }) : null,
+        dash: tally && window.casoraLightTallyText ? window.casoraLightTallyText(tally) : null,
         subs: (hl ? hl.subs : lights).map((e) => {
           const l = st(e) || {};
           const br = l.attributes && l.attributes.brightness;

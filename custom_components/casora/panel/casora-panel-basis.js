@@ -171,22 +171,11 @@
     return [...new Set(ids)].filter((id) => !inner.has(id));
   }
 
-  // Waste data the waste tile reads (as casoraDevice.waste in scripts/local/00-finder.js): WCS bins or calendar,
-  // a sensor with daysTo, or a calendar named like waste; also a calendar or sensor named in Casora's waste settings
-  // (cfg: map {entity: label} or list), if HA has it.
+  // Auto-setup's waste check: any waste source Studio may offer (casoraWasteSource in scripts/local/00-finder.js, loaded
+  // before plan runs; cfg: Casora's waste settings). No finder (its load failed): no waste tile, but plan still runs.
   function hasWaste(hass, cfg) {
-    const S = hass.states || {}, R = hass.entities || {};
-    const c = cfg || {};
-    // On purpose even when hidden in HA: the waste tile reads these entities, the user picked them.
-    const named = [].concat(c.calendar || [], Array.isArray(c.sensors) ? c.sensors : Object.keys(c.sensors || {}));
-    if (named.some((id) => S[id])) return true;
-    return Object.keys(S).some((id) => {
-      const e = R[id];
-      if (e && (e.hidden || e.disabled_by)) return false;
-      if (e && e.platform === "waste_collection_schedule" && /^(sensor|calendar)\./.test(id)) return true;
-      if (id.startsWith("sensor.") && (S[id].attributes || {}).daysTo !== undefined) return true;
-      return id.startsWith("calendar.") && /abfall|m(ü|ue)ll|waste|trash|garbage/i.test(id + " " + ((S[id].attributes || {}).friendly_name || ""));
-    });
+    const rule = window.casoraWasteSource;
+    return !!rule && Object.keys(hass.states || {}).some((id) => rule(hass, id, cfg));
   }
   function typeById(id) { return (I().TILE_TYPES || []).find((t) => t.id === id) || null; }
   // casoraNoEval (casora-core.js) when loaded, else the same guard: a text starting with "[[[" gets a zero-width space.
