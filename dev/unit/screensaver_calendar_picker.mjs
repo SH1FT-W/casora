@@ -49,7 +49,10 @@ class Element {
   get isConnected() { return true; }
 }
 
-const Panel = class {};
+const Panel = class {
+  // The chips read the field's list; here it is the module's own kinds.
+  _fieldFor() { const K = window._casoraSaver.KINDS; return { options: ['', ...K.map((k) => k.id)], optionLabels: { '': 'One after the other', ...Object.fromEntries(K.map((k) => [k.id, k.label])) } }; }
+};
 const document = { createElement: (tag) => new Element(tag) };
 const window = { matchMedia: () => ({ matches: false }), document };
 loadCalendars(window);
@@ -96,6 +99,7 @@ const makePreview = (variables = {}, states = {
     _hass: { states },
     _imgs: [],
     _uxFold: Panel.prototype._uxFold,
+    _fieldFor: Panel.prototype._fieldFor,
   };
   Panel.prototype._csSaverPreview.call(panel, box, card);
   return { box, variables: panel._state.compact.rooms[0].variables };

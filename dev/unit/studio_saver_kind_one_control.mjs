@@ -5,6 +5,7 @@
 //   node dev/unit/studio_saver_kind_one_control.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 
 const dir = new URL('../../custom_components/casora/panel/', import.meta.url);
 const fix = (s) => s.replace(/import\.meta\.url/g, '"http://x/casora-panel.js?v=0"');
@@ -28,4 +29,14 @@ assert.equal(kind.scope, 'dashboard');
 for (const v of [{}, { casora_screensaver: '5' }, { casora_screensaver: '5', casora_screensaver_kind: 'uhr' }]) {
   assert.equal(kind.when(v), false, 'never drawn as a select: the chips pick the kind (' + JSON.stringify(v) + ')');
 }
+// One list of kinds: the field's options and labels (the chips' source) match the module's KINDS, so a kind added in one place only is red.
+const SV = await (async () => {
+  const ctx = { window: {}, document: undefined, location: { search: '', pathname: '/' }, console, Intl, Date, Math, JSON, setInterval: noop, clearInterval: noop };
+  ctx.window.document = undefined;
+  vm.runInContext(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/46-screensaver.js', import.meta.url), 'utf8'), vm.createContext(ctx));
+  return ctx.window._casoraSaver;
+})();
+assert.deepEqual(kind.options, ['', ...SV.KINDS.map((k) => k.id)], 'field options are "" plus every KINDS id');
+for (const k of SV.KINDS) assert.equal(kind.optionLabels[k.id], k.label, 'label of ' + k.id);
+assert.equal(kind.optionLabels[''], 'One after the other');
 console.log('studio_saver_kind_one_control: the kind has one control, the chips OK');
