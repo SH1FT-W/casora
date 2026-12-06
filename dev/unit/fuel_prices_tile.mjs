@@ -191,6 +191,8 @@ for (const l of ['de', 'en', 'nl', 'es', 'fr', 'it', 'nb', 'pl', 'pt']) {
   assert.equal(live.tileShort(states(homeSensor({}, { state: 'unknown' }, 'e10'), homeSensor({}, { state: '1.742' }, 'diesel'))), '1,742 € · Diesel +1', 'a dash never counts as the cheapest');
   assert.equal(live.tileShort(states(homeSensor({}, { state: 'unknown' }, 'e5'), homeSensor({}, { state: 'unknown' }, 'diesel'))), '– · E5 +1', 'no price at all: a dash for the first type');
   assert.equal(live.tileShort(withStates(homeSensor({}, { state: '1.742' }))), '', 'one type: no short form, nothing to count');
+  assert.equal(live.tileShort(states(homeSensor({ source: null }, {}, 'e10'), homeSensor({ source: null }, {}, 'diesel'))), '', 'no price source: no short form, the tile keeps its own words');
+  assert.equal(live.tileShort(states({ entity_id: 'sensor.casora_tanken_zuhause_e10', ...gone }, { entity_id: 'sensor.casora_tanken_zuhause_diesel', ...gone })), '', 'all unavailable: no short form');
   assert.equal(live.tileShort({}), '', 'no Home fuel type: no short form');
   // The template hands both forms to casoraStateFit (it measures and picks one; its counter pill is tested in statefit_counter_pill.mjs).
   const code = TPL.casora_fuel_prices.state_display.replace(/^\s*\[\[\[/, '').replace(/\]\]\]\s*$/, '');

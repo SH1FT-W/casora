@@ -37,37 +37,42 @@
   F.sensor = function (states) { return F.sensors(states)[0] || null; };
 
   // ── Tile ─────────────────────────────────────────────────────────────────
-  // The price of one sensor („1,74 €“), or null: no open station, or the sensor has no attributes yet.
+  // The price of one sensor („1,74“), or null: no open station, or the sensor has no attributes yet.
   var priceOf = function (st) {
     var n = parseFloat(st.state);
     return isNaN(n) ? null : price(n, (st.attributes || {}).source);
   };
   var labelOf = function (st) { var f = (st.attributes || {}).fuel; return LABEL[f] || f || ''; };
   var down = function (st) { return st.state === 'unavailable'; };
+  var alive = function (list) { return list.filter(function (st) { return !down(st); }); };
+  var noSource = function (list) { return list.every(function (st) { return (st.attributes || {}).source == null; }); };
+  // „1,74 €“, or „–“ for no open station.
+  var priceText = function (st) { var p = priceOf(st); return p == null ? '–' : p + ' €'; };
   // The line on the tile: no Home fuel type switched on; unavailable (HA start, the sensors have no attributes yet) as
   // other tiles word it; no price source (the sensors are there, source null); otherwise the prices. One type reads
   // „1,74 € · E10“; two or three read as chips, „E10 1,74 € · Diesel 1,63 €“ („–“ for a type with no open station).
   F.tile = function (states) {
     var list = F.sensors(states);
     if (!list.length) return 'Kein Kraftstoff gewählt';
-    var live = list.filter(function (st) { return !down(st); });
+    var live = alive(list);
     if (!live.length) return 'Nicht verfügbar';
-    if (live.every(function (st) { return (st.attributes || {}).source == null; })) return 'Keine Preisquelle';
-    if (list.length === 1) return (priceOf(list[0]) == null ? '–' : priceOf(list[0]) + ' €') + ' · ' + labelOf(list[0]);
-    return list.map(function (st) { var p = down(st) ? null : priceOf(st); return labelOf(st) + ' ' + (p == null ? '–' : p + ' €'); }).join(' · ');
+    if (noSource(live)) return 'Keine Preisquelle';
+    if (list.length === 1) return priceText(list[0]) + ' · ' + labelOf(list[0]);
+    return list.map(function (st) { return labelOf(st) + ' ' + (down(st) ? '–' : priceText(st)); }).join(' · ');
   };
   // The short form for a tile too narrow for the chips (casoraStateFit measures and picks): the cheapest open price, its
-  // fuel and „+“ for the other types: „1,63 € · Diesel +2“. One type or none: nothing to count, no short form.
+  // fuel and „+“ for the other types: „1,63 € · Diesel +2“. One type, none, or an empty state (unavailable, no source):
+  // nothing to count, no short form, so the state's own words stay.
   F.tileShort = function (states) {
-    var list = F.sensors(states).filter(function (st) { return !down(st); });
-    if (F.sensors(states).length < 2 || !list.length) return '';
+    var list = F.sensors(states), live = alive(list);
+    if (list.length < 2 || !live.length || noSource(live)) return '';
     var best = null;
-    list.forEach(function (st) {
+    live.forEach(function (st) {
       var n = parseFloat(st.state);
       if (!isNaN(n) && (!best || n < parseFloat(best.state))) best = st;
     });
-    best = best || list[0];
-    return (priceOf(best) == null ? '–' : priceOf(best) + ' €') + ' · ' + labelOf(best) + ' +' + (F.sensors(states).length - 1);
+    best = best || live[0];
+    return priceText(best) + ' · ' + labelOf(best) + ' +' + (list.length - 1);
   };
 
   // ── Popup ────────────────────────────────────────────────────────────────
