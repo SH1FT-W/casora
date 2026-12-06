@@ -767,6 +767,18 @@
     var pop = V.pop;
     requestAnimationFrame(function () { if (V && V.pop === pop && typeof pop._fitHeadGap === 'function') pop._fitHeadGap(); });
   };
+  // Schnellwahl (popup v3 §5) above the view for a Home fuel type popup with two or three types: V.picks = [{ sid, text }];
+  // each tile shows the type's price, a tap switches the view (K.pick). The car's popup has none.
+  var picksHtml = function () {
+    var UI = window._casoraUI;
+    if (!V.picks || !UI || !UI.quick) return '';
+    var states = hassStates();
+    var q = UI.quick(V.picks.map(function (x) {
+      var I = states[x.sid] ? info(states[x.sid]) : null;
+      return { text: x.text, sub: I && I.price != null ? I.fmt(I.price) + ' €' : '–', active: x.sid === V.sid, attrs: { 'data-casora-pick': x.sid } };
+    }));
+    return q ? q + '<div style="height:16px"></div>' : '';
+  };
   var render = function (keepScroll) {
     if (!V) return;
     var sr = V.pop.shadowRoot, content = sr.querySelector('.content');
@@ -774,7 +786,7 @@
     var bw = V.box.getBoundingClientRect().width;
     var wide = bw > 700 || (bw === 0 && window.innerWidth > 760);
     var pad = parseFloat(V.box.style.paddingLeft) || 0;
-    V.inner.innerHTML = K.viewHtml(V.sid, hassStates(), V.sort, wide, bw ? bw - 2 * pad : 0, V.car ? V.car() : {});
+    V.inner.innerHTML = picksHtml() + K.viewHtml(V.sid, hassStates(), V.sort, wide, bw ? bw - 2 * pad : 0, V.car ? V.car() : {});
     V.wide = wide;
     softHead();
     var sid = V.sid;
@@ -785,7 +797,8 @@
   };
   // Opens the view for a Tanken sensor id into pop (default: the open popup). car: optional getter → { tank, range }.
   // title: optional, the header text to keep (the Fuel prices popup has its own name); without it the car's „Tanken“.
-  K.open = function (sid, pop, car, title) {
+  // picks: optional [{ sid, text }], the Schnellwahl above the view (2+ Home fuel types, the first one is sid).
+  K.open = function (sid, pop, car, title, picks) {
     pop = pop || popEl();
     if (!pop || V) return false;
     var sr = pop.shadowRoot, cont = sr.querySelector('.content .container');
@@ -806,7 +819,7 @@
       var lefts = (window.__pierce ? window.__pierce('.hui-srow, .hui-stage', cont) : []).map(function (e) { var q = e.getBoundingClientRect(); return q.width > 0 ? q.left : Infinity; });
       pad = Math.max(0, Math.round(Math.min.apply(null, lefts.concat([srow.getBoundingClientRect().left])) - cr.left));
     }
-    V = { pop: pop, sid: sid || null, car: typeof car === 'function' ? car : null, sort: 'guenstig', hidden: [], title: sr.querySelector('.header-title').textContent };
+    V = { pop: pop, sid: sid || null, car: typeof car === 'function' ? car : null, sort: 'guenstig', picks: picks && picks.length > 1 ? picks : null, hidden: [], title: sr.querySelector('.header-title').textContent };
     [].slice.call(cont.children).forEach(function (c) { V.hidden.push([c, c.style.display]); c.style.display = 'none'; });
     var ex = sr.querySelector('.extra');
     if (ex && !ex.hidden) { V.extra = ex; ex.hidden = true; }
@@ -890,6 +903,12 @@
     if (content && !closing) content.scrollTop = 0;
   };
   K.active = function () { return !!V; };
+  // Switches the open view to another Schnellwahl type at once (a tap on its tile).
+  K.pick = function (sid) {
+    if (!V || !V.picks || !V.picks.some(function (x) { return x.sid === sid; })) return;
+    V.sid = sid; V.last = null;
+    render(false);
+  };
   // Car side: the car popup's entry points take the car prefix, look up the Tanken sensor here and hand the id over.
   var carInfoGetter = function (p) { return function () { return carInfo(p, hassStates()); }; };
   K.html = function (p, states, sort, wide, bw) {
@@ -910,6 +929,14 @@
         ev.preventDefault(); ev.stopPropagation();
         if (window.casoraHaptic) window.casoraHaptic('light');
         K.openFor(el.dataset.casoraTank || null);
+        return;
+      }
+      if (el.dataset && el.dataset.casoraPick !== undefined && V) {
+        if (Date.now() - last < 400) return;
+        last = Date.now();
+        if (window.casoraHaptic) window.casoraHaptic('selection');
+        K.pick(el.dataset.casoraPick);
+        ev.preventDefault(); ev.stopPropagation();
         return;
       }
       if (el.classList.contains('hui-sg') && V) {
