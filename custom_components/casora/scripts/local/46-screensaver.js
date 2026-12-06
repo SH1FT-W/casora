@@ -1802,8 +1802,10 @@
     + '.cs-sv-over *{box-sizing:border-box;}'
     + '.cs-sv-cam{background:#000;display:grid;place-items:center;cursor:pointer;}'
     + '.cs-sv-cam > *{width:100%;height:100%;object-fit:contain;display:block;}.cs-sv-cam ha-camera-stream{--video-max-height:100vh;}'
-    + '.cs-sv-cam .cs-sv-cn{position:absolute;left:24px;top:20px;width:auto;height:auto;font-size:17px;font-weight:700;padding:8px 16px;border-radius:999px;background:rgba(0,0,0,.45);}'
-    + '.cs-sv-cam .cs-sv-back{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:auto;height:auto;display:flex;align-items:center;gap:4px;font-size:17px;font-weight:700;padding:8px 16px 8px 10px;border-radius:999px;background:rgba(0,0,0,.45);white-space:nowrap;pointer-events:none;}'
+    // The camera's name (top left) and the way back (bottom centre): one pill look.
+    + '.cs-sv-cam .cs-sv-cn, .cs-sv-cam .cs-sv-back{position:absolute;width:auto;height:auto;font-size:17px;font-weight:700;padding:8px 16px;border-radius:999px;background:rgba(0,0,0,.45);}'
+    + '.cs-sv-cam .cs-sv-cn{left:24px;top:20px;}'
+    + '.cs-sv-cam .cs-sv-back{left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding-left:12px;white-space:nowrap;pointer-events:none;}'
     + '.cs-sv-back ha-icon{--mdc-icon-size:22px;display:flex;}';
   var openCam = function (id) {
     var hass = hassOf(), st = hass && hass.states && hass.states[id];
