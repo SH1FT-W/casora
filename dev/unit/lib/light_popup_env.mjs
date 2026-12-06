@@ -3,6 +3,7 @@
 //   read(p)            – source text of scripts/local/<p>
 //   cut(src, from, to, what) – src from the marker `from` up to the marker `to`; asserts both are found
 //   loadLightPopup()   – runs the light popup block; asserts its markers are found
+//   loadLightCount(w)  – the shared lamp count of 01-basis.js (casoraLightTally and what it reads) onto window w; the popup counts with it
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -22,4 +23,7 @@ export const loadLightPopup = () => {
   const to = pop.indexOf('\n})();', from);
   assert.ok(from > -1 && to > -1, 'marker not found: start or end of the light popup block of 03-popups.js');
   new Function(pop.slice(from, to + 6))();
+};
+export const loadLightCount = (win) => {
+  new Function('window', cut(read('01-basis.js'), 'window._casoraHomeLightVarsOf = function', 'window.casoraRoomTempOf = function', 'the lamp count in 01-basis.js'))(win);
 };

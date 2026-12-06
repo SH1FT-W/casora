@@ -4,41 +4,13 @@
 //   node dev/unit/alarm_rueckfrage.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { armEnv } from './lib/arm_warning_env.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../custom_components/casora/' + p, import.meta.url), 'utf8');
 
-// casoraOpenings (Kontakt + Kippsensor = eine Öffnung) aus 00-finder.js.
-globalThis.window = globalThis;
-globalThis.document = { querySelector: () => null };
-globalThis.customElements = { whenDefined: () => new Promise(() => {}), get: () => null };
-new Function(read('scripts/local/00-finder.js'))();
-
-const core = read('scripts/casora-core.js');
-const block = (start, end) => { const i = core.indexOf(start); return core.slice(i, core.indexOf(end, i) + end.length); };
-
-const states = {};
-const set = (id, state, attrs = {}) => { states[id] = { entity_id: id, state, attributes: attrs }; };
-const hass = { user: { id: 'admin' }, states, entities: {}, devices: {}, areas: {} };
-let host = null;
-const shown = {};
-const doc = {
-  querySelector: (s) => (s === 'home-assistant' ? { hass } : null),
-  addEventListener() {}, removeEventListener() {},
-  body: { appendChild: (h) => { host = h; } },
-  createElement: () => {
-    const parts = {};
-    const el = { classList: { add() {} }, addEventListener() {}, remove() { host = null; },
-      setAttribute() {}, attachShadow: () => ({ set innerHTML(v) {}, querySelector: (s) => (parts[s] = parts[s] || {
-        focus() {}, classList: { add: (c) => { shown[s + '.class'] = c; } },
-        set textContent(v) { shown[s] = v; } }) }),
-      parts };
-    return el;
-  },
-};
-const w = { addEventListener() {}, casoraHaptic() {}, casoraOpenings: globalThis.casoraOpenings };
-new Function('window', 'document', 'WeakSet', 'CustomEvent', 'setTimeout',
-  block('(function () {\n  var hassUser', '})();\n') + block('(function () {\n  if (window.__casoraAskFirst)', '})();\n'))(
-  w, doc, WeakSet, class {}, () => {});
+// casoraOpenings (Kontakt + Kippsensor = eine Öffnung) aus 00-finder.js, der Kern mit seiner Rückfrage: lib/arm_warning_env.mjs.
+const env = armEnv();
+const { w, hass, states, set, shown } = env;
 assert.equal(typeof w.casoraConfirmArm, 'function');
 
 // Haus: Gruppe „Fenster“ (zwei Fenster), Küchenfenster mit Kippsensor, Haustür (Kontakt), zwei Schlösser.
@@ -100,10 +72,10 @@ assert.deepEqual(warn({ button_card_templates: { x: { variables: { security_enti
 
 // 5) Dialog: Wortlaut, Fokus-Knopf „Abbrechen“, Knöpfe untereinander.
 const tap = async (c, yes) => {
-  host = null; for (const k of Object.keys(shown)) delete shown[k];
+  env.host = null; for (const k of Object.keys(shown)) delete shown[k];
   const p = w.casoraConfirmArm(hass, c);
-  const asked = !!host;
-  if (host) host.parts[yes ? '.yes' : '.no'].onclick();
+  const asked = !!env.host;
+  if (env.host) env.host.parts[yes ? '.yes' : '.no'].onclick();
   return { ok: await p, asked };
 };
 {
@@ -125,11 +97,11 @@ const sent = [];
 const conn = { sendMessagePromise(msg) { sent.push(msg.service || msg.type); return Promise.resolve({ context: {} }); } };
 w.__casoraArmGuard(conn);
 const send = async (service, yes) => {
-  host = null;
+  env.host = null;
   const p = conn.sendMessagePromise({ type: 'call_service', domain: 'alarm_control_panel', service, service_data: { entity_id: 'alarm_control_panel.alarmo' } });
   await Promise.resolve();
-  const asked = !!host;
-  if (host) host.parts[yes ? '.yes' : '.no'].onclick();
+  const asked = !!env.host;
+  if (env.host) env.host.parts[yes ? '.yes' : '.no'].onclick();
   return { r: await p, asked };
 };
 {
@@ -145,7 +117,7 @@ const send = async (service, yes) => {
   assert.equal(c.asked, false, 'Unscharf fragt nie');
   assert.deepEqual(sent, ['alarm_arm_night', 'alarm_disarm']);
   await conn.sendMessagePromise({ type: 'call_service', domain: 'light', service: 'turn_on' });
-  assert.equal(host, null, 'andere Dienste unberührt');
+  assert.equal(env.host, null, 'andere Dienste unberührt');
 }
 {
   for (const id of Object.keys(states)) {
