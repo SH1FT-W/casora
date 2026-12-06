@@ -57,7 +57,7 @@ class FakeEntities:
         self.created.append(SimpleNamespace(domain=domain, platform=platform, unique_id=unique_id,
                                             config_entry=kw.get("config_entry")))
         return SimpleNamespace(entity_id=f"{domain}.{kw.get('suggested_object_id') or unique_id}",
-                               area_id=None, icon=None, name=None, hidden_by=None, options={})
+                               area_id=None, icon=None, name=None, hidden_by=None, entity_category=None, options={})
 
     def async_update_entity(self, entity_id, **kw):
         pass
@@ -125,6 +125,7 @@ def ha_stubs() -> None:
     _module("voluptuous", Schema=Vol.Schema, Required=Vol.Required, In=Vol.In, ALLOW_EXTRA=Vol.ALLOW_EXTRA)
     _module("homeassistant.core", Event=object, HomeAssistant=object, ServiceCall=object,
             callback=lambda fn: fn)
+    _module("homeassistant.const", EntityCategory=lambda value: value)
     _module("homeassistant.config_entries", SOURCE_IMPORT="import", ConfigEntry=object)
     base_schema = SimpleNamespace(extend=lambda schema, **kwargs: schema)
     _module("homeassistant.components.websocket_api",
