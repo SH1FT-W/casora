@@ -21,7 +21,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -62,7 +62,7 @@
           ],
           "state": [
             {
-              "color": "[[[\n  const bad = states[variables.entity_error]?.state === 'on'\n    || (entity?.state || '').toLowerCase() === 'failed';\n  /* Error text on the light active plate, light and dark (≥ 4.5:1; the circle stays --casora-color-red). */\n  return bad ? 'var(--casora-entity-state-active-bad, var(--casora-color-red-text, var(--casora-color-red, #FF4245)))'\n    : 'var(--casora-entity-state-active-color, var(--casora-entity-state-active, var(--secondary-text-color)))';\n]]]\n"
+              "color": "[[[\n  const bad = states[variables.entity_error]?.state === 'on'\n    || (entity?.state || '').toLowerCase() === 'failed';\n  /* Error text on the light active plate, light and dark (≥ 4.5:1; the circle stays --casora-color-red). A tile filled with its tone (Casora Farbe) writes it in the tone's ink. */\n  return bad ? 'color-mix(in srgb, var(--casora-tile-tone-ink-2, #fff) var(--casora-tile-tone-share, 0%), var(--casora-entity-state-active-bad, var(--casora-color-red-text, var(--casora-color-red, #FF4245))))'\n    : 'var(--casora-entity-state-active-color, var(--casora-entity-state-active, var(--secondary-text-color)))';\n]]]\n"
             }
           ]
         },
@@ -299,7 +299,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -492,7 +492,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -617,7 +617,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -707,7 +707,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -774,7 +774,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -3092,7 +3092,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -3184,7 +3184,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -3821,7 +3821,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -4202,7 +4202,7 @@
               "--casora-active-overlay-dur": "0s"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-entity-top-gradient": "none"
@@ -5279,7 +5279,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -5346,7 +5346,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -5675,7 +5675,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -10573,7 +10573,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -10710,7 +10710,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -10783,7 +10783,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -12370,7 +12370,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -17099,7 +17099,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -17348,7 +17348,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -17974,7 +17974,7 @@
       ],
       "state": [
         {
-          "opacity": "[[[\n  if (!variables.has_controls) return \"0.85\";\n  const on = states[variables.thermostat_toggle_helper]?.state === \"on\" && states['input_text.casora_thermostat_active_entity']?.state === (window.casoraOverlayKey?.(entity?.entity_id) ?? entity?.entity_id);\n  return on ? \"0\" : \"0.85\";\n]]]\n"
+          "opacity": "[[[\n  if (!variables.has_controls) return \"0.94\";\n  const on = states[variables.thermostat_toggle_helper]?.state === \"on\" && states['input_text.casora_thermostat_active_entity']?.state === (window.casoraOverlayKey?.(entity?.entity_id) ?? entity?.entity_id);\n  return on ? \"0\" : \"0.85\";\n]]]\n"
         },
         {
           "transition": "[[[\n  const on = states[variables.thermostat_toggle_helper]?.state === \"on\" && states['input_text.casora_thermostat_active_entity']?.state === (window.casoraOverlayKey?.(entity?.entity_id) ?? entity?.entity_id);\n  const commit = !!(window._casoraThermoCommit && Date.now() - window._casoraThermoCommit < 1500);\n  return on ? 'opacity 0.1s ease' : (commit ? 'opacity 0.16s ease 0.20s' : 'opacity 0.10s ease 0.11s');\n]]]\n"
@@ -18171,7 +18171,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -18262,7 +18262,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -18408,7 +18408,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -18466,7 +18466,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -18561,7 +18561,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -18628,7 +18628,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -18803,7 +18803,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -19198,7 +19198,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -19307,7 +19307,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -19402,7 +19402,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -19583,7 +19583,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -19930,7 +19930,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -20048,7 +20048,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"
@@ -20551,7 +20551,7 @@
               "--casora-active-overlay-opacity": "1"
             },
             {
-              "--casora-entity-overlay-tint": "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+              "--casora-entity-overlay-tint": "color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
             },
             {
               "--casora-active-overlay-dur": "0s"

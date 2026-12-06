@@ -69,10 +69,13 @@ for f in ("theme_weich.yaml", "theme_nebel.yaml", "theme_glas.yaml"):
     p = os.path.join(CC, f)
     check(not os.path.exists(p) or "casora-tile-tone-share" not in open(p, encoding="utf-8").read(), f"{f} does not set the tone share")
 tpl = open(os.path.join(ROOT, "dashboards/casora/button_card_templates.json"), encoding="utf-8").read()
-mix = "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))"
+# The tone is deepened by --casora-tile-tone-depth (Farbe 36 %, default 0 %) so white text keeps its contrast (06.12.2026).
+mix = ("color-mix(in srgb, color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)), #000 var(--casora-tile-tone-depth, 0%))"
+       " var(--casora-tile-tone-share, 0%), var(--casora-entity-active-tint-current, rgba(255,255,255,0.94)))")
 check(tpl.count(mix) == 33, f"every active tile state mixes its tone into the fill ({tpl.count(mix)})")
 check('"--casora-entity-overlay-tint": "var(--casora-entity-active-tint-current' not in tpl, "no active state left without the mix")
 check(tpl.count("var(--casora-tile-tone-share, 0%)") == tpl.count("var(--casora-tile-tone-share"), "the share always defaults to 0%")
+check(tpl.count("var(--casora-tile-tone-depth, 0%)") == tpl.count("var(--casora-tile-tone-depth"), "the depth always defaults to 0%")
 
 print("OK" if not FAILS else f"{len(FAILS)} Fehler")
 sys.exit(1 if FAILS else 0)
