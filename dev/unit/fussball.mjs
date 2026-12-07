@@ -5,9 +5,11 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadDayWord } from './lib/day_word.mjs';
+import { loadBasis } from './lib/local_env.mjs';
 
 globalThis.window = globalThis;
 loadDayWord(globalThis);
+loadBasis();
 // Sprache der Oberfläche fest (sonst gälte die des Rechners): Deutsch, für einzelne Prüfungen Englisch.
 let LANG = 'de';
 globalThis.document = { querySelector: (q) => (q === 'home-assistant' ? { hass: { locale: { language: LANG } } } : null) };

@@ -2,16 +2,16 @@
 // Opt-in: Settings › Home & Devices › Security picks the covers that count for security
 // (CASORA_SETTINGS.security.covers); without any, nothing changes. "Evening and night only" (on by default,
 // stored only as covers_night: false) counts them from sunset to sunrise (sun.sun below_horizon; without
-// sun.sun always). A selected cover is open when it is not fully closed: state other than closed, or
-// current_position above 0 – or above security.closed_up_to while at rest (issue 138, also for gates). Unavailable/unknown covers are left out of the count (as the cover badge
+// sun.sun always). A selected cover is open by the blinds tile's rule (window.casoraBlindOpen: a position above
+// security.closed_up_to while at rest, else its state; issue 138, also for gates). Unavailable/unknown covers are left out of the count (as the cover badge
 // hides itself then) and listed in the popup as unavailable. Garage doors, gates and doors (device_class
 // garage/gate/door) already count as "Tor offen" in the security badge and are left out here.
 // "Always show" (#199, covers_always: true, off by default) keeps the sub badge on Home by day and with every cover
 // closed; it counts nothing more for security.
 //   C.cfg()                                   → { ids, night, always }
 //   C.closedUpTo(id)                          → security.closed_up_to_by[id] (0–99), else closed_up_to (0–20), else 0
-//   C.coverOpen(st, kind)                     → window.casoraCoverOpen: kind 'gate' or a picked cover; true | false | null
-//   C.isOpen(st)                              → true | false | null (null = unavailable/unknown)
+//   C.coverOpen(st)                           → window.casoraCoverOpen: a gate; true | false | null
+//   C.isOpen(st)                              → window.casoraBlindOpen: true | false | null (null = unavailable/unknown)
 //   C.isNight(states)                         → true from sunset to sunrise, true without sun.sun
 //   C.scan(states, hass, user)                → { on, active, ids, open, closed, dead, count }
 //   C.count(states, hass, user, v, where)     → open covers that count now on Home (0 elsewhere/by day/off)
@@ -51,10 +51,10 @@
     return whole(sec.closed_up_to, 20) ? sec.closed_up_to : 0;
   };
 
-  // Open for security? The one rule for gates and the picked covers (security badge, its level, arm warning, this module).
-  // kind 'gate' (garage/gate/door): open/opening count, as HA reports them. Otherwise (a picked cover): anything but
-  // fully closed. Opening/closing are in motion and never fall under closed_up_to. null: missing, unavailable, unknown.
-  C.coverOpen = function (st, kind) {
+  // Open for security? The rule for gates (garage/gate/door; security badge, its level, arm warning): open/opening count,
+  // as HA reports them. Opening/closing are in motion and never fall under closed_up_to. null: missing, unavailable,
+  // unknown. A picked blind is judged by window.casoraBlindOpen (casora-core.js), the blinds tile's rule.
+  C.coverOpen = function (st) {
     if (!st) return null;
     var s = low(st.state);
     if (!s || s === 'unavailable' || s === 'unknown') return null;
@@ -62,13 +62,16 @@
     var pos = p == null || p === '' || typeof p === 'boolean' ? NaN : Number(p);
     var t = C.closedUpTo(st.entity_id);
     if (t > 0 && (s === 'open' || s === 'closed') && isFinite(pos) && pos <= t) return false;
-    if (kind === 'gate') return s === 'open' || s === 'opening';
-    return s !== 'closed' || (isFinite(pos) && pos > 0);
+    return s === 'open' || s === 'opening';
   };
   window.casoraCoverOpen = C.coverOpen;
   window.casoraCoverClosedUpTo = C.closedUpTo;   // the blinds count („X von Y geöffnet“) uses the same value (#177)
 
-  C.isOpen = function (st) { return C.coverOpen(st, 'blind'); };
+  // casora-core.js is a resource of its own: the loader waits for it at most 15 s, then runs the modules anyway. Until
+  // its rule is there a blind is not known yet (null) instead of an error that takes the security badge down with it.
+  C.isOpen = function (st) {
+    return typeof window.casoraBlindOpen === 'function' ? window.casoraBlindOpen(st, st && st.entity_id) : null;
+  };
 
   C.isNight = function (states) {
     var sun = states && states['sun.sun'];
@@ -325,7 +328,7 @@
     var UI = window._casoraUI;
     if (!UI) return '';
     var R = C.rows(states, hass, user);
-    var r = R.scan;
+    var r = R.scan, counted = r.open.length + r.closed.length;   // picked (r.ids) minus the unavailable
     if (part === 'contacts') {
       if (!r.active || !R.open.length) return '';
       var ids = r.open.map(function (id) { return closeSvc(id, (states || {})[id]); })
@@ -339,7 +342,7 @@
     if (part === 'hero') {
       var n = r.ids.length;
       var main = !n ? 'Keine Jalousien ausgewählt'
-        : r.open.length ? r.open.length + ' von ' + n + ' geöffnet'
+        : r.open.length ? r.open.length + ' von ' + counted + ' geöffnet'
         : r.closed.length ? (r.closed.length === 1 ? 'Geschlossen' : 'Alle geschlossen')
         : 'Nicht verfügbar';
       var rest = [];
@@ -360,15 +363,15 @@
         tone: r.open.length ? (r.active ? 'warn' : 'off') : r.closed.length ? 'good' : 'off',
         state: !r.open.length && !r.closed.length ? 'na' : null,
         icon: r.open.length ? 'mdi:window-shutter-open' : 'mdi:window-shutter',
-        text: r.open.length ? r.open.length + ' von ' + n7 + ' geöffnet'
+        text: r.open.length ? r.open.length + ' von ' + counted + ' geöffnet'
           : r.closed.length ? (r.closed.length === 1 ? 'Geschlossen' : 'Alle geschlossen') : 'Nicht verfügbar',
         facts: facts7,
         action: ids7.length ? { text: ids7.length > 1 ? 'Alle schließen' : 'Schließen', icon: 'mdi:arrow-collapse-down', primary: true,
           svc: { domain: 'cover', service: 'close_cover', data: { entity_id: ids7 } } } : null,
-        // Dial: one segment per cover, open ones orange while they count (night), grey otherwise.
-        segs: r.ids.map(function (id) {
+        // Dial: one segment per counted cover, open ones orange while they count (night), grey otherwise.
+        segs: r.ids.filter(function (id) { return r.dead.indexOf(id) < 0; }).map(function (id) {
           var op = r.open.indexOf(id) > -1, st = (states || {})[id];
-          return { ok: !op, tone: !op ? (st && st.state !== 'unavailable' ? 'good' : 'off') : r.active ? 'warn' : 'off',
+          return { ok: !op, tone: !op ? 'good' : r.active ? 'warn' : 'off',
             label: (st && st.attributes && (window.casoraEntityName ? window.casoraEntityName.of(null, id, st.attributes.friendly_name) : st.attributes.friendly_name)) || id };
         }),
       });

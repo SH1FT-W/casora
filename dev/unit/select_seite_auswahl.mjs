@@ -5,6 +5,7 @@
 // @deckt: custom_components/casora/scripts/local/18-ziele.js#optionWord,optionMoons,stateWord custom_components/casora/scripts/local/51-smart-heating.js
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const states = {}, entities = {};
 const add = (id, state, attrs, reg) => {
@@ -32,6 +33,7 @@ const core = fs.readFileSync(new URL('../../custom_components/casora/scripts/cas
 const a = core.indexOf('  var RAW = { ready:'), b = core.indexOf('\n  };', core.indexOf('  window._casoraReadableRaw = function')) + 5;
 new Function(core.slice(a, b))();
 const read = (p) => fs.readFileSync(new URL('../../custom_components/casora/scripts/local/' + p, import.meta.url), 'utf8');
+loadSaverClock(globalThis);
 new Function(read('18-ziele.js'))();
 new Function(read('51-smart-heating.js'))();
 const Z = window._casoraZiele;

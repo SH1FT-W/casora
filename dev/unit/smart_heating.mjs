@@ -7,6 +7,7 @@
 //   node dev/unit/smart_heating.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const calls = [];
 const asks = [];
@@ -29,6 +30,7 @@ window._casoraUI = {
 };
 window._casoraSoftKit = { secCard: (watch, code) => ({ watch, code }), layout: (o) => ({ custom_fields: o.fields, o }) };
 window.casoraAsk = (o) => { asks.push(o); return Promise.resolve(true); };
+loadSaverClock(globalThis);
 const load = (p) => new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/' + p, import.meta.url), 'utf8'))();
 load('00-finder.js');
 load('51-smart-heating.js');

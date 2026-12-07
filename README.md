@@ -55,7 +55,7 @@ Every popup puts the one thing you opened it for in the middle, usually a large 
 
 Anything else gets the **Universal tile** or an **own badge**, each with a popup you assemble, or any Home Assistant card as a custom tile. More devices come as Community cards (see [Good to know](#good-to-know)).
 
-**New in 26.11:** popups rebuilt around one dial, a search for rooms, devices and scenes, export and import of whole dashboards, twelve screensavers for wall tablets, four new designs, new tiles and community cards (heat pump, CO detector, Smart Meter, Smart Heating Control), and Casora is in the Marketplace. Every change in the [changelog](CHANGELOG.md).
+Every change, release by release, is in the [changelog](CHANGELOG.md).
 
 <a id="get-started"></a><a id="install"></a><a id="set-up"></a>
 ## Get started
@@ -159,7 +159,7 @@ Rooms, tiles, badges and popups, changed in place with a live preview for deskto
 - **Community cards** (Frigate camera, Reolink doorbell, Velair thermostat, Smart Heating Control, chart, pet tracker, Bring! shopping list, kettle, area map, CO detector, Smart Meter, TV remote) ship with Casora but only appear in **Add a tile** once you add them under **Community** in the Studio. Nothing is downloaded from outside your Home Assistant.
 - **Missing a card?** Request it in the Studio under **Community > Request a card**. Casora prepares a GitHub issue without entity names, rooms or places, shows you the text and you submit it yourself. The Studio then shows where it stands.
 - **After an update** Casora brings your dashboards up to its new templates and saves a version first. Templates you changed yourself stay as they are. It never restarts Home Assistant on its own.
-- **Versions** are `YY.M.N`: year, month and the number of the release in that month. The jump from 1.6.0 was intended.
+- **Versions** are `YY.M.N`: year, month and the number of the release in that month.
 
 <details>
 <summary>Troubleshooting</summary>

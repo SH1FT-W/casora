@@ -269,10 +269,10 @@
   AL.since = function (iso, now) {
     var t = iso ? new Date(iso) : null;
     if (!t || isNaN(t.getTime())) return '';
-    var n = now || new Date(), loc = window.casoraLocale ? window.casoraLocale() : 'de-DE';
-    var same = t.toDateString() === n.toDateString();
-    return 'Seit ' + (same ? t.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })
-      : t.toLocaleDateString(loc, { day: '2-digit', month: '2-digit' }));
+    var n = now || new Date(), loc = window.casoraLocale ? window.casoraLocale() : 'de-DE', timeZone = window.casoraTimeZone();
+    var same = window.casoraDayKey(t) === window.casoraDayKey(n);
+    return 'Seit ' + (same ? t.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', timeZone: timeZone })
+      : t.toLocaleDateString(loc, { day: '2-digit', month: '2-digit', timeZone: timeZone }));
   };
   AL.line = function (ent, states) {
     var UI = window._casoraUI, s = states && states[ent];

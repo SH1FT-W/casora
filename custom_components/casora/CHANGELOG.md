@@ -4,6 +4,28 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.15 – 07.12.2026
+
+### Improved
+- **Light tiles with several lamps (#361):** a tile is offline only when every lamp of its list is, and then says "All offline"; with one lamp out it shows the count, for example "3 on · 1 offline". A tap on its icon or its switch now switches the whole list like the light badge: if any lamp is on, all go off, else all go on. Thanks to @ejetzass.
+
+### Fixed
+- **People popup on the phone (#358):** with at least one person in the people badge, the popup dropped every device tracker, also the ones that stand for other people. Now only trackers that belong to a listed person are left out.
+- **Security:** the phone check on the User-Agent no longer slows down on a crafted header, and the Studio opens only dashboards on the same host.
+
+## 26.12.14 – 07.12.2026
+
+### Improved
+- **Display zone everywhere (#355):** the "since" texts (alarm, person, pet, lock, smart meter, goals, heating, media, switches, contacts), the visit and lock event lists, the heating schedule and the Studio's clock preview now follow the Display zone like the tile and the screensaver. With the profile set to "server" and a tablet in another zone, the heating schedule's "today" is Home Assistant's day. With both zones equal nothing changes. Thanks to @ejetzass.
+- **Security covers (#357):** the security covers and the blinds tile now decide "open" by one rule. A blind closing without a position counts as closed in both, and "X of Y open" counts only covers that are available; with all of them unavailable it says "Unavailable". Thanks to @ejetzass.
+- **Energy popup:** day, week and month now read the same hours of the statistics, and week and month also say up to which hour ("This week · as of 13:00").
+- **Popup columns (#352):** the calendar, football and media columns are built in the same place as all other popup columns; nothing changes on screen. Thanks to @ejetzass.
+
+### Fixed
+- **Typing on an Android tablet (#353):** in landscape the on-screen keyboard made the window so low that the dashboard switched to the phone layout and closed the popup. While a text field has focus that no longer happens; turning the tablet still switches. Thanks to @ejetzass.
+- **Doorbell on the camera tile (#354):** a plain camera tile missed a ring in the first seconds after loading. It now draws itself once more when the data it needs has arrived. Thanks to @ejetzass.
+- **Energy popup, day larger than the week:** a week loaded just before the full hour and a day loaded just after it could show a day larger than its week.
+
 ## 26.12.13 – 07.12.2026
 
 ### Improved

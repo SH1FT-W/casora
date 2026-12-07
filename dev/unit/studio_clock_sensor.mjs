@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadPanel } from './lib/testhaus.mjs';
-import { loadCoreClock } from './lib/core_clock.mjs';
+import { loadCoreClock, loadSaverClock } from './lib/core_clock.mjs';
 
 // The browser stands in New York; the profile "server" means Europe/Amsterdam. Set before any Date is made.
 process.env.TZ = 'America/New_York';
@@ -39,6 +39,7 @@ const dashboardText = (hass, states, variables) => {
 
 // The Studio side: the real preview, drawn through _roomMap (as studio_clock_preview.mjs does).
 const { P, I } = await loadPanel();
+loadSaverClock(globalThis);   // the Studio's clock is casora-time.js, waited for by _load
 class Element {
   constructor() {
     this.style = { setProperty() {} };

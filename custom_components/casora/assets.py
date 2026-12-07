@@ -5,7 +5,6 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
-import re
 import threading
 
 from aiohttp import web
@@ -28,7 +27,18 @@ CACHE_DIR = ".storage/casora_bilder"
 PHOTO_EXT = (".jpg", ".jpeg", ".png")
 WEBP_QUALITY = 80
 PHONE_EDGE = 1280
-PHONE_RE = re.compile(r"iPhone|iPod|Android.*Mobile|Mobile.*Android", re.I)
+
+
+def is_phone(user_agent: str) -> bool:
+    """True for a phone User-Agent (iPhone, iPod, Android with "Mobile"); tablets and desktops are not.
+
+    Plain substring tests instead of a regex: the header comes from unauthenticated requests and
+    "Android.*Mobile" took quadratic time on a long header without "Mobile".
+    """
+    ua = user_agent.lower()
+    return "iphone" in ua or "ipod" in ua or ("android" in ua and "mobile" in ua)
+
+
 # Shipped files only change with an update: cache for a day. Own files (www/casora) can be
 # replaced at any time: always revalidate (ETag, usually 304).
 _SHIPPED_CC = "public, max-age=86400"
@@ -157,7 +167,7 @@ class CasoraAssetsView(HomeAssistantView):
         if path.startswith("rooms/") and found.lower().endswith(PHOTO_EXT):
             headers["Vary"] = "Accept, User-Agent"
             if "image/webp" in request.headers.get("Accept", ""):
-                phone = bool(PHONE_RE.search(request.headers.get("User-Agent", "")))
+                phone = is_phone(request.headers.get("User-Agent", ""))
                 webp = await hass.async_add_executor_job(
                     webp_variant, found, hass.config.path(CACHE_DIR), phone)
                 if webp:

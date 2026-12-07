@@ -38,6 +38,7 @@ const nameIn = (label) => { const l = lists.find((x) => x.label === label); retu
 
 // Security covers popup: „Offen“, „Geschlossen“, „Nicht verfügbar“.
 window._casoraSoftKit = { secCard: () => ({}), layout: () => ({}) };
+(await import('./lib/cover_rule.mjs')).loadCoverRule(window);
 new Function(rd('custom_components/casora/scripts/local/34-security-covers.js'))();
 const SC = window._casoraSecCovers;
 const cv = (state, name) => ({ state, attributes: { friendly_name: name, supported_features: 15, current_position: state === 'open' ? 100 : 0 } });

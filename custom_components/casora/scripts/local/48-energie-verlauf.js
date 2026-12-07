@@ -335,6 +335,13 @@
   var kick = function (el) {
     try { if (typeof window.casoraKick === 'function') window.casoraKick(el); } catch (e) { /* popup closed */ }
   };
+  // HA writes an hour's statistics a few seconds after the full hour (its 5 minute task). The cache windows start a
+  // minute after each 5 minute mark, so day, week and month fetched within one window read the same hours: before,
+  // the week loaded at 12:58 and the day at 13:01 showed a day larger than its week.
+  var LAG = 60000;
+  EV.window = function (now) { return Math.floor(((now == null ? Date.now() : now) - LAG) / 300000); };
+  // The last full hour the statistics reach for a fetch at now.
+  EV.asOf = function (now) { return Math.floor(((now == null ? Date.now() : now) - LAG) / H) * H; };
   EV.load = function (hass, range, el) {
     if (!hass || typeof hass.callWS !== 'function') return null;
     var prefs = window.casoraEnergyPrefs ? window.casoraEnergyPrefs(hass) : null;
@@ -348,17 +355,19 @@
       .forEach(function (id) { if (all.indexOf(id) < 0) all.push(id); });
     var ck = (house ? house.plus.join(',') + '-' + house.minus.join(',') + '|' : '')
       + (src ? src.imp.join(',') + '-' + src.exp.join(',') + '-' + src.solar.join(',') + '|' : '') + plan.range + '|' + plan.starts[0] + '|' + ids.join(',') + '|' + devs.map(function (x) { return x.parent || ''; }).join(',');
-    var key = Math.floor(Date.now() / 300000), hit = cache[ck];
+    var key = EV.window(), hit = cache[ck];
     if (hit && (hit.key === key || hit.busy)) {
       if (el && hit.busy && hit.wait.indexOf(el) < 0) hit.wait.push(el);
       return hit.data || (hit.busy ? 'wait' : null);
     }
     var cell = cache[ck] = { key: key, busy: true, data: hit ? hit.data : null, wait: el ? [el] : [] };
+    var asked = Date.now();
     hass.callWS({ type: 'recorder/statistics_during_period', start_time: new Date(plan.starts[0]).toISOString(),
       end_time: new Date(plan.end).toISOString(), statistic_ids: all, period: plan.per, types: ['change'], units: { energy: 'kWh' } })
       .then(function (r) {
         var pl = EV.plan(range, Date.now(), EV.firstDay(hass)), agg = EV.aggregate(r || {}, devs, pl, house);
         agg.flows = src ? EV.flows(r || {}, src, pl, agg) : null;
+        agg.asOf = EV.asOf(asked);
         cell.data = agg;
       },
         // A hiccup keeps what is on screen; only without anything the error shows.
@@ -471,12 +480,15 @@
     return UI.segments(RANGES.map(function (r) { return { label: LABEL[r], active: r === range }; }), null)
       .replace(/<div class="hui-sg/g, function () { return '<div data-casora-evr="' + UI.esc(RANGES[k++]) + '" class="hui-sg'; });
   };
-  var periodText = function (plan) {
+  // Statistics come by the hour: every range says up to which hour it reads (asOf from the answer, else the clock),
+  // so a week and a day loaded on two sides of a full hour say so.
+  var periodText = function (plan, asOf) {
     var c = CC();
-    if (plan.range === 'week') return T('Diese Woche');
-    if (plan.range === 'month') return c && c.monLong ? c.monLong(plan.starts[0]) : T('Dieser Monat');
-    // Statistics come by the hour: today up to the last whole hour.
-    var hm = c && c.hm ? c.hm(Math.floor(Date.now() / H) * H) : '';
+    var hm = c && c.hm ? c.hm(asOf != null ? asOf : EV.asOf()) : '';
+    if (plan.range === 'week' || plan.range === 'month') {
+      var name = plan.range === 'week' ? T('Diese Woche') : c && c.monLong ? c.monLong(plan.starts[0]) : T('Dieser Monat');
+      return c && c.uhr && hm && plan.cur >= 0 && plan.cur < plan.starts.length ? name + ' · ' + c.uhr(T('Stand') + ' ' + hm) : name;
+    }
     return c && c.uhr && hm ? c.uhr(T('Heute bis') + ' ' + hm) : T('Heute');
   };
   var avgText = function (v, plan) {
@@ -499,7 +511,7 @@
       if (!d1 || (d1 !== 'wait' && !d1.error && !(d1.flows && d1.flows.any))) return '';
       var list = d1 && d1 !== 'wait' && d1.error ? [{ icon: 'mdi:chart-bar', iconTone: OTHER_ROW, label: 'Statistik nicht abrufbar' }]
         : EV.flowRows(d1 && d1 !== 'wait' ? d1.flows : null, src);
-      return UI.group(list, T('Energie') + ' · ' + periodText(pl1))
+      return UI.group(list, T('Energie') + ' · ' + periodText(pl1, d1 && d1 !== 'wait' ? d1.asOf : null))
         + '<div style="margin-top:var(--casora-space-3, 12px);">' + segHtml(UI, rg) + '</div>';
     }
     if (part === 'entry') {
@@ -540,9 +552,9 @@
       }
       var f = EV.fmt(V ? V.total : null);
       var focusRow = V && V.focus ? V.rows.filter(function (r) { return r.selected; })[0] : null;
-      var trend = !V ? periodText(plan)
+      var trend = !V ? periodText(plan, data && data !== 'wait' ? data.asOf : null)
         : focusRow ? [focusRow.name, focusRow.pct != null ? (focusRow.pct === 0 && focusRow.sum > 0 ? '< 1' : focusRow.pct) + ' %' : null, avgText(V.avg, plan)].filter(Boolean).join(' · ')
-          : [periodText(plan), avgText(V.avg, plan)].filter(Boolean).join(' · ');
+          : [periodText(plan, data && data !== 'wait' ? data.asOf : null), avgText(V.avg, plan)].filter(Boolean).join(' · ');
       return UI.stage('chart', { value: f.n, unit: f.u, trend: trend, read: V ? READ : null,
         chart: empty ? UI.empty(empty) : '<div class="hp-chart-slot" style="min-height:' + UI.esc(h + 26) + 'px;pointer-events:auto;"></div>',
         extra: segHtml(UI, range) });

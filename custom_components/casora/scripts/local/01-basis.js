@@ -755,11 +755,30 @@ window.casoraLightBadgeCall = function (entity, states, hass, vars) {
     return { service: 'casora.light_smart_toggle', data: { light_entity: g } };
   }
   // The lamps the badge counts (a room's badge: the room's own, never the house group its popup climbs to).
-  var ids = (window._casoraLightTallyIds ? window._casoraLightTallyIds(entity, S, hass, V) : [])
-    .filter(function (x) { return typeof x === 'string' && x.indexOf('light.') === 0; });
+  return window._casoraLampsCall(window._casoraLightTallyIds ? window._casoraLightTallyIds(entity, S, hass, V) : [], S);
+};
+/* Switch a set of lamps as one: all off when one is on, else all on. Lamps HA cannot reach stay in the call (HA skips
+   them) and never count as on. { service, data }, or null without a lamp. */
+window._casoraLampsCall = function (lamps, states) {
+  var S = states || {};
+  var ids = (lamps || []).filter(function (x) { return typeof x === 'string' && x.indexOf('light.') === 0 && S[x]; });
   if (!ids.length) return null;
   var on = ids.some(function (x) { return S[x].state === 'on'; });
   return { service: on ? 'light.turn_off' : 'light.turn_on', data: { entity_id: ids } };
+};
+/* Icon tap and switch of a light tile (casora_light). A tile with its own list of two or more lamps (variables.lights)
+   switches the lamps it counts like the light badge (owner, 07.12.2026: with only its first lamp switched, a tile whose
+   first lamp was unavailable did nothing on tap). One lamp, no list or an HA group as the tile's entity:
+   casora.light_smart_toggle on the entity, as before. on: what the switch shows (any counted lamp on; null: the entity). */
+window.casoraLightTileCall = function (entity, states, hass, vars) {
+  var S = states || {};
+  var V = vars || {};
+  var eid = (entity && entity.entity_id) || '';
+  var own = S[eid] && S[eid].attributes && Array.isArray(S[eid].attributes.entity_id);
+  var c = !own && Array.isArray(V.lights) && V.lights.length > 1
+    ? window._casoraLampsCall(window._casoraLightTallyIds(entity, S, hass, V), S) : null;
+  if (c) return { service: c.service, data: c.data, on: c.service === 'light.turn_off' };
+  return { service: 'casora.light_smart_toggle', data: { light_entity: eid }, on: null };
 };
 /* How many lamp chips the collective badge's sub-row shows – as the chips of casora_room's badges_lights (and the phone
    room page's room_sub_lights, derived from it): with light_rooms_auto the rooms' groups or lamps of the house, a lone
@@ -1019,7 +1038,7 @@ window._casoraColGap = window._casoraColGap || function (keys) {
   }
   return css;
 };
-// Popup column: one button-card stacking fields. o = { entity, watch, field(k), style(k), gap?: px, extra?: css }.
+// Popup column: one button-card stacking fields. o = { entity, watch, field(k), style(k), gap?: px, extra?: css, rowGap?: css }.
 window._casoraColumn = window._casoraColumn || function (keys, o) {
   var cf = {}, cs = {}, gap = window._casoraColGap(keys);
   keys.forEach(function (k) { cf[k] = o.field(k); cs[k] = o.style(k); });
@@ -1036,7 +1055,7 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
     styles: {
       card: [{ background: 'transparent' }, { border: 'none' }, { 'box-shadow': 'none' }, { padding: '0' }],
       grid: [{ 'grid-template-areas': keys.map(function (k) { return '"' + k + '"'; }).join(' ') }, { 'grid-template-columns': 'minmax(0, 1fr)' },
-             { 'row-gap': '0' }, { 'align-content': 'start' }],
+             { 'row-gap': o.rowGap || '0' }, { 'align-content': 'start' }],
       custom_fields: cs,
     },
     custom_fields: cf,
@@ -2171,8 +2190,7 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
       var lang = (hass && hass.locale && hass.locale.language) || (hass && hass.language) || (window.casoraLocale ? window.casoraLocale() : undefined);
       try { return !!new Intl.DateTimeFormat(lang, { hour: 'numeric' }).resolvedOptions().hour12; } catch (e) { return false; }
     })();
-    if (typeof window.casoraClockText === 'function') return window.casoraClockText(hass, use12, d);
-    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    return typeof window.casoraClockText === 'function' ? window.casoraClockText(hass, use12, d) : '';   // no second copy of the clock rule
   }
 
   // "… ist offen" öffnet upstream das Schloss-Popup. Wir leiten auf das

@@ -161,7 +161,8 @@ const expect = async (tag, r, per) => {
 {
   const { page, browser, r } = await popup({});
   await need('house energy popup with the section „Energie“', r && r.section, r);
-  await check('opens on the week: „Energie · Diese Woche“, segment „Woche“', r.head === 'Energie · Diese Woche' && r.on === 'week', r);
+  // Since 07.12.2026 the week also says up to which hour its statistics reach („Stand 13:00 Uhr“).
+  await check('opens on the week: „Energie · Diese Woche · Stand …“, segment „Woche“', /^Energie · Diese Woche · Stand \d\d:00 Uhr$/.test(r.head || '') && r.on === 'week', r);
   await check('rows: Hausverbrauch, Netzbezug, Einspeisung, Solarerzeugung',
     ['Hausverbrauch', 'Netzbezug', 'Einspeisung', 'Solarerzeugung'].every((l) => rowOf(r, l)) && r.rows.length === 4, r.rows);
   const q = r.qa.asked.find((a) => a.ids.includes('sensor.qa_ef_import'));

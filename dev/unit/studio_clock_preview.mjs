@@ -1,13 +1,14 @@
 // #214: the Studio preview clock drawn through _roomMap: the profile's time zone ("server" = Europe/Amsterdam
 // while the browser stands in New York), a leading zero in the 24-hour form, the dashboard's 12-hour form, the
 // dashboard language for the date (all nine), the suffix uppercased like the dashboard. The time is drawn at
-// once from the local copy; the date waits for the dashboard's language file – one import, one redraw when it
+// once from the shared clock (casora-time.js); the date waits for the dashboard's language file – one import, one redraw when it
 // arrives, none and no error when it fails.
 //   node dev/unit/studio_clock_preview.mjs
-// @deckt: custom_components/casora/panel/casora-panel.js#_roomMap,studioClockText,studioClockDate,studioClockLine
+// @deckt: custom_components/casora/panel/casora-panel.js#_roomMap,studioClockLine
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadPanel } from './lib/testhaus.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 process.env.TZ = 'America/New_York';
 const RealDate = Date;
@@ -20,6 +21,7 @@ assert.equal(new Date().getTimezoneOffset(), 300);
 assert.equal(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', hour: '2-digit', hourCycle: 'h23' }).format(new Date()), '06');
 
 const { P } = await loadPanel();
+loadSaverClock(globalThis);
 class Element {
   constructor() {
     this.style = { setProperty() {} };
@@ -59,7 +61,7 @@ globalThis.dispatchEvent = () => {};
 globalThis.CustomEvent = class {};
 
 // The dashboard's language file, as a dashboard would have it (casoraLocale reads home-assistant's hass).
-// Only this one loads: the clock rule itself is the Studio's local copy and needs no script.
+// The shared clock (casora-time.js) is in, as _load makes sure before the first draw.
 document.querySelector = (selector) => selector === 'home-assistant' ? { hass: panel._hass } : null;
 new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-i18n.js', import.meta.url), 'utf8'))();
 assert.equal(typeof window.casoraLocale, 'function', 'the language file is there');
