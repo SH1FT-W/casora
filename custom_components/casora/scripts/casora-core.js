@@ -16134,6 +16134,15 @@ window.casoraMenuGlass = {
 // Defined here once; the button-card templates call window.casoraCameraAlert (and guard for a core not loaded yet).
 (function () {
   if (window.casoraCameraAlert) return;
+  /* A first hass can come without the registry (hass.entities), before the doorbell rule is loaded, or with a
+     registry that does not list this camera yet. The press is then not read, and button-card would not redraw for
+     it. The card's controller polls until both are there and redraws once; it gives up after RING_WAIT_MAX_MS of waiting
+     in total (reconnects do not restart the count), for good, without a redraw. One poll per card. */
+  const RING_POLL_MS = 500, RING_WAIT_MAX_MS = 60000;
+  const ringReady = function (h, ids) {
+    const r = (h && h.entities) || null;
+    return !!r && ids.length > 0 && ids.every(function (id) { return !!r[id]; }) && typeof window.casoraIsDoorbell === 'function';
+  };
   /* Ring publishes ding/motion as event.* entities whose state is the
      timestamp of the last one, so "recent" is the whole alert model.
      Reading sensor.time subscribes the caller to the minute tick, which
@@ -16192,15 +16201,31 @@ window.casoraMenuGlass = {
     });
     if (card && typeof card.addController === 'function') {
       if (!card._casoraCameraAlertClock) {
-        const clock = { timer: null, disconnected: false, hostDisconnected() {
+        const clock = { timer: null, disconnected: false, ring: null, waited: 0, cams: [], hostDisconnected() {
           if (this.timer !== null) clearTimeout(this.timer);
           this.timer = null;
+          this.stopRing();
           this.disconnected = true;
         }, hostConnected() {
           if (this.disconnected) {
             this.disconnected = false;
             card.requestUpdate('_config', null);
           }
+        }, startRing() {
+          // A removed card can still render (a late hass); hostConnected redraws and starts the poll again.
+          if (this.ring !== null || this.waited >= RING_WAIT_MAX_MS || this.disconnected || card.isConnected === false) return;
+          this.ring = setInterval(() => {
+            this.waited += RING_POLL_MS;
+            if (ringReady(card._hass, this.cams)) {
+              this.stopRing();
+              card.requestUpdate('_config', null);
+            } else if (this.waited >= RING_WAIT_MAX_MS) {
+              this.stopRing();
+            }
+          }, RING_POLL_MS);
+        }, stopRing() {
+          if (this.ring !== null) clearInterval(this.ring);
+          this.ring = null;
         } };
         card._casoraCameraAlertClock = clock;
         card.addController(clock);
@@ -16208,6 +16233,11 @@ window.casoraMenuGlass = {
       const clock = card._casoraCameraAlertClock;
       if (clock.timer !== null) clearTimeout(clock.timer);
       clock.timer = null;
+      if (ringOnly) {
+        clock.cams = cams;
+        if (!ringReady(hass, cams)) clock.startRing();
+        else clock.stopRing();
+      }
       if (unusable && isFinite(expiry)) {
         clock.timer = setTimeout(() => {
           clock.timer = null;
