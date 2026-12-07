@@ -72,7 +72,7 @@ custom_components/casora/scripts/local/03-popups.js | h.headOut('Zuletzt aktuali
 custom_components/casora/scripts/local/03-popups.js | (soft ? UI.group(rr, 'Wartet auf Neustart') : h.headOut('Wartet auf Neustart') + UI.group(rr, null)) | UI.group/headOut markup with fixed headings | 1
 custom_components/casora/scripts/local/03-popups.js | re:^(tr\()?inner\(\)\)?$ | "search for updates" markup, texts esc()'d inside | 2
 # 03-popups.js – soft light popup
-custom_components/casora/scripts/local/03-popups.js | re:^attr\( | attr(o) = esc(JSON.stringify(o)) | 8
+custom_components/casora/scripts/local/03-popups.js | re:^attr\( | attr(o) = esc(JSON.stringify(o)) | 7
 custom_components/casora/scripts/local/03-popups.js | tg | attr(…) = esc(JSON.stringify(…)) | 2
 custom_components/casora/scripts/local/03-popups.js | glyph('light') | fixed icon markup (URL escaped) | 2
 custom_components/casora/scripts/local/03-popups.js | statusLine(sub) | statusLine() escapes every part | 1

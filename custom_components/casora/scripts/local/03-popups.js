@@ -4733,15 +4733,16 @@
       sub = tr('An') + (p != null ? ' · ' + p + ' %' : '')
         + ((!st.attributes.color_mode || st.attributes.color_mode === 'color_temp') && k ? ' · ' + Math.round(k / 50) * 50 + ' K' : '');
     } else sub = tr('Aus');   // short as every row (owner, 03.11.2026: no „zuletzt …“ beside „Aus“)
-    // A dead lamp is not switched: icon and switch carry no toggle tap (its row text still opens its page).
-    var tg = na ? ' aria-disabled="true"' : ' data-lps-tap="' + attr({ a: 'toggle', id: id }) + '"';
+    // A dead lamp is not switched: its tap is 'na', which act() ignores (the id keeps the row order, S.rowOrder).
+    // A dead lamp is not switched: its tap is 'na', which act() ignores (the id keeps the row order, S.rowOrder).
+    var tg = attr({ a: na ? 'na' : 'toggle', id: id });
     var label = shown != null ? shown : short(nameOf(id, states), roomName);
     // The open lamp stays in its room's list, marked as the one in the dial (owner, 01.11.2026): ring + aria-current.
     return '<div class="lps-row' + (on ? ' on' : '') + (na ? ' na' : '') + (self ? ' sel' : '') + '"'
       + (self ? ' aria-current="true"' : ' data-lps-tap="' + attr({ a: 'mi', id: id }) + '"') + '>'
-      + '<div class="lps-ic"' + tg + '>' + glyph('light') + '</div>'
+      + '<div class="lps-ic" data-lps-tap="' + tg + '"' + (na ? ' aria-disabled="true"' : '') + '>' + glyph('light') + '</div>'
       + '<div class="lps-tx"><b>' + esc(label) + '</b><small>' + esc(sub) + '</small></div>'
-      + '<div class="lps-sw" role="switch" tabindex="0" aria-label="' + esc(label) + '" aria-checked="' + (on ? 'true' : 'false') + '"' + tg + '></div>'
+      + '<div class="lps-sw" role="switch" tabindex="0" aria-label="' + esc(label) + '" aria-checked="' + (on ? 'true' : 'false') + '" data-lps-tap="' + tg + '"' + (na ? ' aria-disabled="true"' : '') + '></div>'
       + '</div>';
   };
 
@@ -5403,7 +5404,7 @@
   };
   var act = function (el) {
     var d; try { d = JSON.parse(el.getAttribute('data-lps-tap')); } catch (e) { return; }
-    var h = hassNow(); if (!h || !d) return;
+    var h = hassNow(); if (!h || !d || d.a === 'na') return;
     if (window.casoraHaptic) window.casoraHaptic('light');
     window._casoraSuppressDismiss = Date.now() + 600;
     if (d.a === 'toggle') {

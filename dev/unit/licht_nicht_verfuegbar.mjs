@@ -25,7 +25,7 @@ const lamp = (id, state) => {
 };
 lamp('light.dead', 'unavailable');
 lamp('light.gone', 'unknown');
-lamp('light.ok', 'on');
+lamp('light.ok', 'off');
 const row = (html, id) => html.split('<div class="lps-row').find((r) => r.includes('aria-label="' + id + '"'));
 const toggles = (r) => (r.match(/data-lps-tap="[^"]*toggle/g) || []).length;
 
@@ -35,6 +35,9 @@ const toggles = (r) => (r.match(/data-lps-tap="[^"]*toggle/g) || []).length;
   const html = L.render({ gid: id, rooms: null, flat: { name: 'Room', rid: id, lights: [id], room: [id, 'light.ok'] } }, 'body', states, hass, null);
   const r = row(html, id);
   assert.equal(toggles(r), 0, id + ': no toggle tap on icon or switch');
+  // The icon keeps a tap with the lamp's id (the row order S.rowOrder reads it), but a no-op action.
+  const tap = JSON.parse(r.match(/class="lps-ic" data-lps-tap="([^"]*)"/)[1].replace(/&quot;/g, '"'));
+  assert.deepEqual(tap, { a: 'na', id }, id + ': icon tap names the lamp, action na');
   assert.equal((r.match(/aria-disabled="true"/g) || []).length, 2, id + ': icon and switch aria-disabled');
   assert.equal(stages[0].state, 'na', id + ': dial is na');
   assert.equal(stages[0].svc, null, id + ': dial sends nothing');
@@ -46,6 +49,11 @@ stages.length = 0;
 const okHtml = L.render({ gid: 'light.dead', rooms: null, flat: { name: 'Room', rid: 'light.dead', lights: ['light.dead'], room: ['light.dead', 'light.ok'] } }, 'body', states, hass, null);
 assert.equal(toggles(row(okHtml, 'light.ok')), 2, 'working lamp: toggle on icon and switch');
 assert.ok(!/aria-disabled/.test(row(okHtml, 'light.ok')), 'working lamp: not aria-disabled');
+
+// Seen from the working lamp's page, the dead row is greyed and still opens the dead lamp's own page.
+const other = L.render({ gid: 'light.ok', rooms: null, flat: { name: 'Room', rid: 'light.ok', lights: ['light.ok'], room: ['light.dead', 'light.ok'] } }, 'body', states, hass, null);
+const deadRow = other.split('<div class="lps-row').find((r) => r.includes('aria-label="light.dead"'));
+assert.match(deadRow, /^ na"[^>]*data-lps-tap="[^"]*mi/, 'dead row: class na and its row mi tap');
 
 // Room with one dead and one working dimmable lamp: the dial targets only the working one.
 stages.length = 0;
