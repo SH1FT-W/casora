@@ -10125,7 +10125,7 @@ window.casoraMenuGlass = {
       if (mins >= 0 && mins < 60) { var ago0 = mins < 1 ? 'Gerade eben' : 'Vor ' + mins + ' Min.'; return window.casoraTr ? window.casoraTr(ago0) : ago0; }
       var tz = window.casoraTimeZone();
       var since = 'Seit ' + (window.casoraDayKey(lc) === window.casoraDayKey(now) ? lc.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', timeZone: tz })
-        : lc.toLocaleDateString(loc, { day: '2-digit', month: '2-digit', timeZone: tz }));
+        : window.casoraShortDate(lc));
       return window.casoraTr ? window.casoraTr(since) : since;
     }
     // §3 (owner, 01.11.2026): the status line never repeats the stage's value or sentence („Aus“ in the head and in the

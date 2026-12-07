@@ -29,7 +29,7 @@ const REF_TIME = (now) => { let h = now.getHours(); if (h12) h = ((h + 11) % 12)
 const REF_DATE = (now) => { const d = fmt(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(now); return d.charAt(0).toUpperCase() + d.slice(1); };
 const REF_HM = (ts) => fmt(locale, h12 ? { hour: 'numeric', minute: '2-digit', hour12: true } : { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ts));
 const REF_SINCE = (lc, now, loc) => 'Seit ' + (lc.toDateString() === now.toDateString() ? lc.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })
-  : lc.toLocaleDateString(loc, { day: '2-digit', month: '2-digit' }));
+  : lc.toLocaleDateString(loc, { day: 'numeric', month: 'short' }));
 
 // The day math before it followed the Display zone (46-screensaver.js): the device's own days and hours.
 // Same lookup as the screensaver: getWeekInfo() (Node 24+), the weekInfo getter (Node 22), else Monday.

@@ -26,7 +26,7 @@ const dayStart = (ms) => { const d = new Date(ms); d.setHours(0, 0, 0, 0); retur
 // 07-weich-spezial.js AL.since
 const REF_ALARM = (iso, n) => { const t = new Date(iso);
   const same = t.toDateString() === n.toDateString();
-  return 'Seit ' + (same ? t.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }) : t.toLocaleDateString(loc, { day: '2-digit', month: '2-digit' })); };
+  return 'Seit ' + (same ? t.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }) : t.toLocaleDateString(loc, { day: 'numeric', month: 'short' })); };
 // 15-person.js P.when
 const REF_PERSON = (ms, now) => { const dd = Math.round((dayStart(now) - dayStart(ms)) / 86400000);
   if (dd <= 0) return hm24(ms);
@@ -40,7 +40,7 @@ const lockDay = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x
 const REF_LOCK = (ms, now) => { const t = new Date(ms), d0 = lockDay(now).getTime();
   if (t.getTime() >= d0) return lockHm(t);
   if (t.getTime() >= lockDay(d0 - 1).getTime()) return 'gestern ' + lockHm(t);
-  return t.toLocaleDateString(loc, { day: '2-digit', month: '2-digit' }) + '.'; };
+  return t.toLocaleDateString(loc, { day: 'numeric', month: 'short' }); };
 // 50-smart-meter.js ago, with casora-chart.js C.hm
 const chartHm = (t) => { const o = { hour: '2-digit', minute: '2-digit' };
   try { if (new Intl.DateTimeFormat(loc, o).resolvedOptions().hour12) o.hour = 'numeric'; } catch (e) { /* 12 h */ }
@@ -70,10 +70,10 @@ const REF_MEDIA = (gT, now) => { const d0 = new Date(gT), today = new Date(now);
 // casora_switch (last change row), only the absolute forms (the relative ones come first and are not under test)
 const REF_SWITCH = (lc, now) => { const d = new Date(lc), today = new Date(now); today.setHours(0, 0, 0, 0);
   const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-  return lc >= today.getTime() ? 'seit ' + hm : 'seit ' + d.toLocaleDateString(loc, { day: 'numeric', month: 'numeric' }) + ' ' + hm; };
+  return lc >= today.getTime() ? 'seit ' + hm : 'seit ' + d.toLocaleDateString(loc, { day: 'numeric', month: 'short' }) + ' ' + hm; };
 // casora_popup_contacts _hm
 const REF_CONTACTS = (iso, now) => { const t = new Date(iso);
-  return 'seit ' + (t.toDateString() === new Date(now).toDateString() ? t.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }) : t.toLocaleDateString(loc, { day: '2-digit', month: '2-digit' })); };
+  return 'seit ' + (t.toDateString() === new Date(now).toDateString() ? t.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }) : t.toLocaleDateString(loc, { day: 'numeric', month: 'short' })); };
 
 // 15-person.js visit list (P.lastHtml): time, day label of the first visit of a day, "bis" time
 const REF_VISITS = (starts, now) => { const today = dayStart(now);

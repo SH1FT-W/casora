@@ -55,3 +55,7 @@ const phrase = (l) => JSON.parse(fs.readFileSync(new URL('../../custom_component
 const find = (l) => JSON.stringify(phrase(l)).match(/\["\^Durchschnitt von \(\\\\d\+\) Lampen\$","([^"]+)"\]/);
 assert.equal(find('en')[1], 'Average of {1} lamps');
 assert.equal(find('nl')[1], 'Gemiddelde van {1} lampen');
+
+// Invariant: nothing in the light popup block appends a Kelvin unit to a number.
+assert.ok(!/['"] K['"]/.test(src.slice(a, b)), 'the light popup block draws no " K" text');
+console.log('ok plain_words_light (no Kelvin)');
