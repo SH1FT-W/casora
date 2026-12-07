@@ -22,7 +22,7 @@ const states = (bad) => Object.fromEntries(ids.map((id) => [id, lamp(id, bad.inc
 // The tile's variable, evaluated like button-card does, then the state's value / state_display.
 const tile = (S, lights) => {
   const variables = { lights };
-  variables.offline_members = run(T.casora_light.variables.offline_members || '[[[ return null; ]]]', S[ids[0]], S, variables);
+  variables.offline_members = run(T.casora_light.variables.offline_members, S[ids[0]], S, variables);
   return { variables, offline: run(st.value, S[ids[0]], S, variables), text: run(st.state_display, S[ids[0]], S, variables) };
 };
 
@@ -31,9 +31,10 @@ const tile = (S, lights) => {
 { const S = states(ids.slice(1)); assert.equal(tile(S, ids).offline, false, 'only the last lamp works: not offline'); }
 // No list, or one lamp: the own entity decides, as before.
 for (const lights of [undefined, [], [ids[0]]]) {
-  assert.equal(tile(states([ids[0]]), lights).offline, true, 'own entity unavailable: offline');
+  const dead = tile(states([ids[0]]), lights);
+  assert.equal(dead.offline, true, 'own entity unavailable: offline');
+  assert.match(dead.text, /Offline/);
+  assert.notEqual(dead.text, 'Alle offline');
   assert.equal(tile(states([]), lights).offline, false, 'own entity works: not offline');
-  assert.match(tile(states([ids[0]]), lights).text, /Offline/);
-  assert.notEqual(tile(states([ids[0]]), lights).text, 'Alle offline');
 }
 console.log('ok light tile: offline only when every listed lamp is offline');
