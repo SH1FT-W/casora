@@ -16201,7 +16201,7 @@ window.casoraMenuGlass = {
     });
     if (card && typeof card.addController === 'function') {
       if (!card._casoraCameraAlertClock) {
-        const clock = { timer: null, disconnected: false, ring: null, ringWanted: false, ringDone: false, waited: 0, cams: [], hostDisconnected() {
+        const clock = { timer: null, disconnected: false, ring: null, ringDone: false, waited: 0, cams: [], hostDisconnected() {
           if (this.timer !== null) clearTimeout(this.timer);
           this.timer = null;
           this.stopRing();
@@ -16209,7 +16209,6 @@ window.casoraMenuGlass = {
         }, hostConnected() {
           if (this.disconnected) {
             this.disconnected = false;
-            if (this.ringWanted) this.startRing();
             card.requestUpdate('_config', null);
           }
         }, startRing() {
@@ -16218,11 +16217,9 @@ window.casoraMenuGlass = {
             this.waited += RING_POLL_MS;
             if (ringReady(card._hass, this.cams)) {
               this.stopRing();
-              this.ringWanted = false;
               card.requestUpdate('_config', null);
             } else if (this.waited >= RING_WAIT_MAX_MS) {
               this.stopRing();
-              this.ringWanted = false;
               this.ringDone = true;
             }
           }, RING_POLL_MS);
@@ -16238,8 +16235,7 @@ window.casoraMenuGlass = {
       clock.timer = null;
       if (ringOnly) {
         clock.cams = cams;
-        clock.ringWanted = !ringReady(hass, cams);
-        if (clock.ringWanted) clock.startRing();
+        if (!ringReady(hass, cams)) clock.startRing();
         else clock.stopRing();
       }
       if (unusable && isFinite(expiry)) {

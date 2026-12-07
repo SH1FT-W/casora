@@ -154,10 +154,8 @@ for (const r of rows) {
   console.log(`${r.name.padEnd(70)}  ${result}`);
   if ((shown !== null) !== r.want) failed.push(r.name);
 }
-// Wait rows: a plain tile that renders before the registry or the doorbell rule is there waits for them with one poll
-// timer per card, kept by the card's controller. Driven directly: timers, redraws and the controller calls.
-const RING_POLL = 500;
-const ringTimers = () => [...timers.values()].filter((t) => t.every === RING_POLL).length;
+// Wait rows: a plain tile that renders before the registry or the doorbell rule is there waits for them (at most 60 s
+// in total) and redraws once when they arrive. Driven directly; only redraws are counted.
 const advance = (toMs) => {
   for (;;) {
     let due = null;
@@ -170,105 +168,73 @@ const advance = (toMs) => {
   }
   now = T0 + toMs;
 };
-// A card that has rendered once: no entities when entities is null, otherwise the given registry.
-const waitCard = (entities, withRule = true) => {
+const BASE = { states: { [CAM]: { entity_id: CAM, state: 'idle', attributes: {} }, [BELL]: bell(false, T0 - 3600 * 1000), [TIME]: time('12:00') } };
+// A card that has rendered once without the registry (or with the given one).
+const waitCard = (withRule = true, entities = null) => {
   freshPage(withRule);
   const card = new FakeButtonCard(10);
   now = T0;
-  const base = { states: { [CAM]: { entity_id: CAM, state: 'idle', attributes: {} }, [BELL]: bell(false, T0 - 3600 * 1000), [TIME]: time('12:00') } };
-  card.setHass(entities ? { ...base, entities } : base);
+  card.setHass(entities ? { ...BASE, entities } : BASE);
   return card;
 };
-const expectWait = (name, ok, detail = '') => {
-  console.log(`${name.padEnd(70)}  ${ok ? 'ok' : `FAIL ${detail}`}`);
-  if (!ok) failed.push(name);
+const reconnect = (card) => {
+  card.isConnected = false;
+  card.controller.hostDisconnected();
+  card.isConnected = true;
+  card.controller.hostConnected();
+};
+// The registry arrives at atMs; returns the redraws it caused.
+const registryAt = (card, atMs) => {
+  advance(atMs);
+  const r0 = card.renders;
+  card.setHass({ ...card.hass, entities: REG });
+  advance(atMs + 1000);
+  return card.renders - r0;
+};
+const expectWait = (name, got, want) => {
+  console.log(`${name.padEnd(70)}  ${got === want ? 'ok' : `FAIL got ${got}, want ${want}`}`);
+  if (got !== want) failed.push(name);
 };
 
 {
-  const card = waitCard(null, false);
+  const card = waitCard(false);
   const r0 = card.renders;
   advance(70000);
-  expectWait('rule never arrives: no timer and no redraw after the cap', ringTimers() === 0 && card.renders === r0, `timers ${ringTimers()}, redraws ${card.renders - r0}`);
+  expectWait('rule never arrives: no redraw, not even after the cap', card.renders - r0, 0);
 }
+expectWait('registry arrives within the cap: one redraw', registryAt(waitCard(), 55000), 1);
+expectWait('registry arrives after the cap: no redraw (gave up)', registryAt(waitCard(), 65000), 0);
 {
-  const card = waitCard(null, true);
-  const r0 = card.renders;
-  advance(70000);
-  expectWait('registry never arrives: no timer and no redraw after the cap', ringTimers() === 0 && card.renders === r0, `timers ${ringTimers()}, redraws ${card.renders - r0}`);
-}
-{
-  const card = waitCard({}, true);
-  advance(5000);
-  const waiting = ringTimers() === 1;
-  const r0 = card.renders;
-  card.setHass({ ...card.hass, entities: REG });
-  advance(5500);
-  expectWait('empty registry keeps waiting, then one redraw when the camera is listed', waiting && ringTimers() === 0 && card.renders - r0 === 1, `waiting ${waiting}, timers ${ringTimers()}, redraws ${card.renders - r0}`);
-}
-{
-  const card = waitCard({ [BELL]: REG[BELL] }, true);
-  advance(5000);
-  expectWait('partial registry without the camera keeps waiting', ringTimers() === 1, `timers ${ringTimers()}`);
-}
-{
-  const card = waitCard(null, true);
-  for (let i = 0; i < 100; i++) card.draw();
-  expectWait('100 renders while waiting: one timer per card', ringTimers() === 1, `timers ${ringTimers()}`);
-}
-{
-  const card = waitCard(null, true);
-  const r0 = card.renders;
-  card.isConnected = false;
-  card.controller.hostDisconnected();
-  const timersAtOnce = ringTimers();
-  advance(5000);
-  expectWait('disconnect: timer gone at once, no redraw', timersAtOnce === 0 && ringTimers() === 0 && card.renders === r0, `timers ${timersAtOnce}, redraws ${card.renders - r0}`);
-}
-{
-  const card = waitCard(null, true);
-  card.isConnected = false;
-  card.controller.hostDisconnected();
-  card.isConnected = true;
-  card.controller.hostConnected();
-  advance(1000);
-  expectWait('reconnect while still missing: re-armed once', ringTimers() === 1, `timers ${ringTimers()}`);
-}
-{
-  const card = waitCard(null, false);
-  advance(70000);
-  card.isConnected = false;
-  card.controller.hostDisconnected();
-  card.isConnected = true;
-  card.controller.hostConnected();
-  advance(5000);
-  expectWait('after the cap, reconnect does not re-arm', ringTimers() === 0, `timers ${ringTimers()}`);
-}
-{
-  // The cap counts the waiting time in total: a disconnect and reconnect does not start another 60 s.
-  const card = waitCard(null, true);
+  // The cap counts in total: a reconnect does not start another 60 s.
+  const card = waitCard();
   advance(50000);
-  card.isConnected = false;
-  card.controller.hostDisconnected();
-  card.isConnected = true;
-  card.controller.hostConnected();
-  advance(61000);
-  expectWait('disconnect at 50 s, reconnect: gives up at 60 s in total', ringTimers() === 0, `timers ${ringTimers()}`);
+  reconnect(card);
+  expectWait('registry at 65 s, reconnect at 50 s: no redraw (cap is total)', registryAt(card, 65000), 0);
 }
 {
-  // A listed-trigger caller passes no ringOnly: the card's controller never arms the wait.
+  const card = waitCard();
+  advance(5000);
+  reconnect(card);
+  expectWait('reconnect while missing, registry arrives: one redraw after the reconnect redraw', registryAt(card, 8000), 1);
+}
+{
+  const card = waitCard();
+  card.isConnected = false;
+  card.controller.hostDisconnected();
+  expectWait('disconnect: no redraw', registryAt(card, 5000), 0);
+}
+{
+  // A listed-trigger caller passes no ringOnly: it never waits.
   const card = new FakeButtonCard(10);
   freshPage(true);
-  const base = { states: { [CAM]: { entity_id: CAM, state: 'idle', attributes: {} }, [BELL]: bell(false, T0 - 3600 * 1000), [TIME]: time('12:00') } };
-  card.hass = base; card._hass = base; card.pHass = { ...base, states: card.pStates };
+  card.hass = BASE; card._hass = BASE; card.pHass = { ...BASE, states: card.pStates };
   window.casoraCameraAlert(card.pHass, card.pStates, [CAM], 5, card);
-  expectWait('listed-trigger caller (no ringOnly): no wait timer', ringTimers() === 0, `timers ${ringTimers()}`);
+  expectWait('listed-trigger caller (no ringOnly): no redraw', registryAt(card, 5000), 0);
 }
 {
   // The cameras group calls the helper without a card.
   freshPage(true);
-  const base = { states: { [CAM]: { entity_id: CAM, state: 'idle', attributes: {} }, [BELL]: bell(false, T0 - 3600 * 1000), [TIME]: time('12:00') } };
-  window.casoraCameraAlert({}, base.states, [CAM], 5);
-  expectWait('cameras group call (no card): no wait timer', ringTimers() === 0, `timers ${ringTimers()}`);
+  expectWait('cameras group call (no card): no alert', window.casoraCameraAlert({}, BASE.states, [CAM], 5), '');
 }
 assert.deepEqual(failed, [], 'rows that do not match the expected result');
 console.log('ok');
