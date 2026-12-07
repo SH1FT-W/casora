@@ -473,7 +473,7 @@ class CasoraPhotoView(HomeAssistantView):
     requires_auth = True
 
     async def get(self, request: web.Request, name: str) -> web.StreamResponse:
-        from .assets import CACHE_DIR, PHONE_RE, webp_variant  # noqa: PLC0415
+        from .assets import CACHE_DIR, is_phone, webp_variant  # noqa: PLC0415
 
         hass: HomeAssistant = request.app["hass"]
         found = await hass.async_add_executor_job(photo_file, hass.config.config_dir, name)
@@ -485,7 +485,7 @@ class CasoraPhotoView(HomeAssistantView):
             "Vary": "Accept, User-Agent",
         }
         if found.lower().endswith((".jpg", ".jpeg", ".png")) and "image/webp" in request.headers.get("Accept", ""):
-            phone = bool(PHONE_RE.search(request.headers.get("User-Agent", "")))
+            phone = is_phone(request.headers.get("User-Agent", ""))
             webp = await hass.async_add_executor_job(webp_variant, found, hass.config.path(CACHE_DIR), phone)
             if webp:
                 return web.FileResponse(webp, headers={**headers, "Content-Type": "image/webp"})

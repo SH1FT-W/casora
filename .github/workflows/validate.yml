@@ -5,6 +5,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Read only: hassfest, hacs/action and the changelog check only read the repo (CodeQL actions/missing-workflow-permissions).
+permissions:
+  contents: read
+
 jobs:
   hassfest:
     runs-on: ubuntu-latest
