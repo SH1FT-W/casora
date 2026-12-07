@@ -6,16 +6,14 @@
 // @deckt: dashboards/casora/button_card_templates.json#casora_air_purifier,casora_fan custom_components/casora/scripts/casora-core.js#casoraPresetLabel
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadPresetLabel } from './lib/preset_label.mjs';
 
 const T = JSON.parse(fs.readFileSync(new URL('../../dashboards/casora/button_card_templates.json', import.meta.url), 'utf8'));
 const body = (s) => String(s).trim().replace(/^\[\[\[/, '').replace(/\]\]\]$/, '');
 globalThis.localStorage = { getItem: () => null };
 // The popups' preset words (casoraPresetLabel, casora-core.js): „sleep“ reads „Schlafen“.
-const core = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');
-const c0 = core.indexOf('  var PRESET = {'), c1 = core.indexOf('  // A raw value HA had no words for', c0);
-assert.ok(c0 > 0 && c1 > c0, 'casoraPresetLabel in casora-core.js');
 const helpers = {};
-new Function('window', core.slice(c0, c1))(helpers);
+loadPresetLabel(helpers);
 
 const FAN = 'fan.example_purifier';
 // Draw a popup: its content builds the inner cards, each card's body draws one part. v3: the current popup; else
@@ -85,5 +83,15 @@ for (const k of ['casora_air_purifier', 'casora_fan']) {
   assert.equal(p.value, '42 %', k + ': a % filter as before');
   assert.equal(p.bar, 0.42, k + ': with its bar');
   assert.equal(p.entity, pct[0], k + ': a % filter wins over hours');
+  // A filter sensor with a text state or without a unit has no reading in a unit: it does not take the hours row.
+  const text = ['sensor.example_purifier_filter_state', 'ok', 'h'];
+  const bare = ['sensor.example_purifier_filter_count', '3'];
+  assert.equal(draw(k, noSpeed, [text, bare, remaining]).filter.entity, remaining[0], k + ': text or unitless filter sensors give way');
+
+  // No speed and more than 4 presets: too many for moons, so the presets sit under the status dial.
+  const five = ['auto', 'gentle', 'sleep', 'turbo', 'eco'];
+  const m = draw(k, { state: 'on', attributes: { ...noSpeed.attributes, preset_modes: five } }, []);
+  assert.equal(m.stage[2].moons, null, k + ': no moons for 5 presets');
+  assert.deepEqual(m.stage[2].seg.map((s) => s.svc.data.preset_mode), five, k + ': all 5 presets under the dial');
 }
 console.log('fan_no_speed: ok');
