@@ -4733,14 +4733,15 @@
       sub = tr('An') + (p != null ? ' · ' + p + ' %' : '')
         + ((!st.attributes.color_mode || st.attributes.color_mode === 'color_temp') && k ? ' · ' + Math.round(k / 50) * 50 + ' K' : '');
     } else sub = tr('Aus');   // short as every row (owner, 03.11.2026: no „zuletzt …“ beside „Aus“)
-    var tg = attr({ a: 'toggle', id: id });
+    // A dead lamp is not switched: its tap is 'na', which act() ignores (the id keeps the row order, S.rowOrder).
+    var tg = attr({ a: na ? 'na' : 'toggle', id: id });
     var label = shown != null ? shown : short(nameOf(id, states), roomName);
     // The open lamp stays in its room's list, marked as the one in the dial (owner, 01.11.2026): ring + aria-current.
     return '<div class="lps-row' + (on ? ' on' : '') + (na ? ' na' : '') + (self ? ' sel' : '') + '"'
       + (self ? ' aria-current="true"' : ' data-lps-tap="' + attr({ a: 'mi', id: id }) + '"') + '>'
-      + '<div class="lps-ic" data-lps-tap="' + tg + '">' + glyph('light') + '</div>'
+      + '<div class="lps-ic" data-lps-tap="' + tg + '"' + (na ? ' aria-disabled="true"' : '') + '>' + glyph('light') + '</div>'
       + '<div class="lps-tx"><b>' + esc(label) + '</b><small>' + esc(sub) + '</small></div>'
-      + '<div class="lps-sw" role="switch" tabindex="0" aria-label="' + esc(label) + '" aria-checked="' + (on ? 'true' : 'false') + '" data-lps-tap="' + tg + '"></div>'
+      + '<div class="lps-sw" role="switch" tabindex="0" aria-label="' + esc(label) + '" aria-checked="' + (on ? 'true' : 'false') + '" data-lps-tap="' + tg + '"' + (na ? ' aria-disabled="true"' : '') + '></div>'
       + '</div>';
   };
 
@@ -4888,6 +4889,11 @@
   // moons: the room's scenes as moons around the dial (a function: its UI.quick call is collected).
   var v3Stage = function (ids, states, onlyOn, moons) {
     var UI = window._casoraUI;
+    // Dead lamps are never targeted; none left: the dial is inert (state 'na', as the device tiles).
+    var live = ids.filter(function (id) { var s = states[id]; return s && s.state !== 'unavailable' && s.state !== 'unknown'; });
+    // Only dead lamps: the unavailable dial as the thermostat's (value stage, "–"), not the slider's "Aus".
+    if (!live.length && ids.length) return UI.stage('value', { caption: tr('Helligkeit'), value: '–', unit: '', foot: tr('Nicht verfügbar'), state: 'na' });
+    ids = live;
     var dim = ids.filter(function (id) { return dimmable(states[id]); });
     var lit = dim.filter(function (id) { return states[id].state === 'on'; });
     // Only on/off lamps lit beside dimmable ones (a device's status LED, owner 02.11.2026): the head said „1 von n an“
@@ -5398,7 +5404,7 @@
   };
   var act = function (el) {
     var d; try { d = JSON.parse(el.getAttribute('data-lps-tap')); } catch (e) { return; }
-    var h = hassNow(); if (!h || !d) return;
+    var h = hassNow(); if (!h || !d || d.a === 'na') return;
     if (window.casoraHaptic) window.casoraHaptic('light');
     window._casoraSuppressDismiss = Date.now() + 600;
     if (d.a === 'toggle') {
