@@ -1,7 +1,7 @@
 // The v3 popup of a fan or air purifier on a wide screen put the dial and the Verlauf left and only the short Status
-// list right: the right column ended far above the left. Rule B (popup-richtlinien-v3 §2) gives one column, 552 wide,
-// for such a short right column; these popups build their own grid, so they take it directly. Also §7.1: the one
-// Verlauf sits under the wheel (stage → Verlauf → Status), as on the phone.
+// list right: the right column ended far above the left. popup-richtlinien-v3 §2 gives a popup with only one section
+// one column, 552 wide; these popups build their own grid, so they take it directly. Also §7.1: the one Verlauf sits
+// under the wheel (stage → Verlauf → Status), as on the phone. The phone and the classic popup stay as they were.
 //   node dev/unit/fan_popup_one_column.mjs
 // @deckt: dashboards/casora/button_card_templates.json#casora_air_purifier,casora_fan
 import fs from 'node:fs';
@@ -12,7 +12,7 @@ const body = (s) => String(s).trim().replace(/^\[\[\[/, '').replace(/\]\]\]$/, '
 globalThis.localStorage = { getItem: () => null };
 
 const FAN = 'fan.example_purifier', FILTER = 'sensor.example_purifier_filter_life', PM = 'sensor.example_purifier_pm2_5';
-function content(k, width, withStatus) {
+function content(k, width, withStatus, v3 = true) {
   const states = { [FAN]: { entity_id: FAN, state: 'on', attributes: { supported_features: 57, percentage: 40 } } };
   const entities = { [FAN]: { entity_id: FAN, device_id: 'd1' } };
   if (withStatus) {
@@ -22,7 +22,7 @@ function content(k, width, withStatus) {
     entities[FILTER] = { entity_id: FILTER, device_id: 'd1' };
   }
   const hass = { states, entities, devices: {}, areas: {} };
-  const UI = { soft: () => true, v3: () => true, stage: () => '', esc: String };
+  const UI = { soft: () => v3, v3: () => v3, stage: () => '', esc: String, label: String };
   const window = { _casoraUI: UI, innerWidth: width, _hpChartCfg: () => ({ series: [{}] }), _hpChartTitle: () => '' };
   return new Function('window', 'states', 'hass', 'variables', 'entity', body(T[k].tap_action.casora_popup.content))
     .call({ _config: {} }, window, states, hass, {}, states[FAN]);
@@ -38,7 +38,13 @@ for (const k of ['casora_air_purifier', 'casora_fan']) {
     assert.ok(!flat(wide).some((c) => c.type === 'grid'), `${k}: no two-column grid`);
     assert.deepEqual(parts(wide), withStatus ? ['hero', 'seg', 'chart', 'status'] : ['hero', 'seg'], `${k}: stage → Verlauf → Status`);
   }
-  // The phone keeps its own stack, in the same order.
-  assert.deepEqual(parts(content(k, 400, true)), ['hero', 'seg', 'chart', 'status'], `${k}: phone unchanged`);
+  // The phone keeps its own stack and width, in the same order.
+  const phone = content(k, 700, true);
+  assert.deepEqual(parts(phone), ['hero', 'seg', 'chart', 'status'], `${k}: phone order unchanged`);
+  assert.equal(phone.casora_cols, undefined, `${k}: phone width unchanged`);
+  // The classic popup keeps its two columns.
+  const classic = content(k, 1200, true, false);
+  assert.ok(flat(classic).some((c) => c.type === 'grid'), `${k}: classic popup keeps its grid`);
+  assert.equal(classic.casora_cols, undefined, `${k}: classic popup width unchanged`);
 }
 console.log('fan_popup_one_column: ok');
