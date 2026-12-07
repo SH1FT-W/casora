@@ -4772,7 +4772,7 @@
     else if (on) {
       var p = pct(st), k = st.attributes.color_temp_kelvin;
       sub = tr('An') + (p != null ? ' · ' + p + ' %' : '')
-        + ((!st.attributes.color_mode || st.attributes.color_mode === 'color_temp') && k ? ' · ' + Math.round(k / 50) * 50 + ' K' : '');
+        + ((!st.attributes.color_mode || st.attributes.color_mode === 'color_temp') && k ? ' · ' + tr(whiteWord(id, states, k)) : '');
     } else sub = tr('Aus');   // short as every row (owner, 03.11.2026: no „zuletzt …“ beside „Aus“)
     // A dead lamp is not switched: its tap is 'na', which act() ignores (the id keeps the row order, S.rowOrder).
     var tg = attr({ a: na ? 'na' : 'toggle', id: id });
@@ -4870,6 +4870,11 @@
   };
   S.ctPresets = ctPresets;
   S.ctNearest = ctNearest;
+  // The word of the preset a lamp's white tone stands at (no Kelvin number: it means nothing to most users).
+  var whiteWord = function (id, states, k) {
+    var pr = ctPresets([id], states), n = ctNearest(pr, k);
+    return n > -1 ? pr[n].l : 'Weiß';
+  };
 
   /* Popup v3 „Bühne“ (popup-richtlinien-v3.md §17, Licht): the frame carries data-casora-pv="v3" (template variant,
      localStorage casora_popup_variant) – then stage S1 + scenes as quick choice on the left, the lamps on the right.
@@ -4958,8 +4963,7 @@
     // Colour-only lamps take the tone too (HA emulates color_temp_kelvin as a colour on them, docs/ha-annahmen.md).
     if (ct.length && ctT.length) {
       if (same && same.indexOf('ct') === 0) {
-        var k0 = tones[0].k;
-        curLbl = tr(pr[Number(same.slice(2))].l) + ' ' + Math.round(k0 / 50) * 50 + ' K';
+        curLbl = tr(pr[Number(same.slice(2))].l);
       }
       seg = pr.map(function (p, i) {
         return { label: tr(p.l), active: same === 'ct' + i,
@@ -4991,7 +4995,7 @@
     var avg = litP.length > 1 && litP.some(function (p) { return p !== litP[0]; });
     return UI.stage('slider', { value: v, label: tr('Helligkeit'), icon: 'light', state: v ? null : 'off',
       // Off: the stage value says „Aus“ already – no second „Aus“ under it.
-      word: v ? [plainOn ? tr('An') : avg ? tr('Ø von ' + litP.length + ' Lampen') : word(v)].concat(curLbl ? [curLbl] : []).join(' · ') : '',
+      word: v ? [plainOn ? tr('An') : avg ? tr('Durchschnitt von ' + litP.length + ' Lampen') : word(v)].concat(curLbl ? [curLbl] : []).join(' · ') : '',
       words: ['Aus', 'Gedimmt', 'Volle Helligkeit'],
       svc: dim.length && target.length ? { domain: 'light', service: 'turn_on', field: 'brightness_pct', target: { entity_id: target }, zeroOff: true } : null,
       seg: seg, moons: moons || null, ringColor: ringColor, ringColors: ringColors });
