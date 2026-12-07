@@ -1,6 +1,6 @@
 // Popup v3 §7.1 (01.11.2026): the one Verlauf of a popup with a wheel sits on the left under the wheel, the right
 // column holds lists only; the phone reads stage → Verlauf → lists. Covers both layout helpers (K.layout in
-// 05-weich-mehr.js, H.layout in 02-devices.js) and the template-built fan / air purifier popups.
+// 05-weich-mehr.js, H.layout in 02-devices.js). The template-built fan / air purifier popups: fan_popup_one_column.mjs.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadBasis } from './lib/local_env.mjs';
@@ -65,14 +65,5 @@ assert.deepEqual(keysOf(h1.custom_fields.left.card), ['stage', 'chart'], 'H.layo
 // A chart in the top row (v2 layout) is left alone.
 assert.equal(H.histKey({ top: ['hero', 'chart'], stage: 'stage' }, () => true), null, 'histKey ignores a chart in top');
 
-// Template-built popups: fan and air purifier put the chart into the left column (v3 branch).
-const T = JSON.parse(fs.readFileSync(new URL('../../dashboards/casora/button_card_templates.json', import.meta.url), 'utf8'));
-for (const n of ['casora_fan', 'casora_air_purifier']) {
-  const c = T[n].tap_action.casora_popup.content;
-  const v3 = c.slice(c.indexOf('if (_v3o) {'), c.indexOf('if (typeof window !== \'undefined\' && window.innerWidth > 760) {\n    const top'));
-  assert.ok(/const left3 = \[part\('seg'[\s\S]*?concat\(chart \?/.test(v3), `${n}: Verlauf under the wheel (left column)`);
-  assert.ok(!/right3/.test(v3), `${n}: no Verlauf in the right column`);
-  assert.ok(v3.indexOf('.concat(chart ?') < v3.lastIndexOf("part('status'"), `${n}: phone stage → Verlauf → Status`);
-}
 console.log('popup_v3_history_left: ok');
 process.exit(0);
