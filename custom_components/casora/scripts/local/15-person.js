@@ -294,7 +294,7 @@
       + '<div class="cpe-verlauf" style="background:' + row + ';border-radius:var(--casora-popup-row-radius, 24px);padding:8px 16px 8px 12px;">' + body + '</div>'
       // Blueprint v2 (rule 6): „Ganzer Verlauf ↗“ is a row that leaves Casora for HA's history (was a wide pill).
       + (window._casoraUI && window._casoraUI.row ? '<div style="margin-top:10px;">' + window._casoraUI.group([window._casoraUI.row.out({ icon: 'mdi:chart-timeline-variant',
-        label: 'Ganzer Verlauf', url: '/history?entity_id=' + encodeURIComponent(pid) + '&start_date=' + encodeURIComponent(new Date(dayStart(Date.now()) - 2 * 86400000).toISOString()) })], null) + '</div>' : '')
+        label: 'Ganzer Verlauf', url: '/history?entity_id=' + encodeURIComponent(pid) + '&start_date=' + encodeURIComponent(new Date(window.casoraDayStart(Date.now(), undefined, -2)).toISOString()) })], null) + '</div>' : '')
       + '</div>';
   };
 
@@ -400,7 +400,7 @@
     if (kind === 'hist') {
       try { window.casoraPopup.close(); } catch (e) { /* schon zu */ }
       history.pushState(null, '', '/history?entity_id=' + encodeURIComponent(pid)
-        + '&start_date=' + encodeURIComponent(new Date(dayStart(Date.now()) - 2 * 86400000).toISOString()));
+        + '&start_date=' + encodeURIComponent(new Date(window.casoraDayStart(Date.now(), undefined, -2)).toISOString()));
       window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
       return;
     }

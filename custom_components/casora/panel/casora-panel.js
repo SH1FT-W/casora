@@ -66,11 +66,11 @@ function clock12(hass) {
 
 // The preview clock reads exactly like the dashboard clock (#179) because it is the same code: window.casoraClockText
 // and window.casoraClockDate from scripts/casora-time.js, which _load waits for (casoraTimeReady) before the first
-// draw. Two names are the Studio's own, one line each:
+// draw. Three names are the Studio's own, one line each:
 //   studioClockLine: the shared time text plus the suffix, uppercased, as the casora-clock element draws it.
 //   studioTimeText: the tile's time line; it also reads a time sensor, like the template (dev/unit/studio_clock_sensor.mjs).
+//   studioTwelveHour: the 12-hour form of a time sensor's text (studioTimeText): "12:05 AM", "6:05 PM".
 // If the file could not be loaded, the time stays empty until the next load tries again.
-// The 12-hour form of a time sensor's text (studioTimeText): "12:05 AM", "6:05 PM".
 function studioTwelveHour(h, mm) {
   return ((h % 12) || 12) + ":" + mm + " " + (h >= 12 ? "PM" : "AM");
 }
@@ -27987,8 +27987,8 @@ class CasoraPanel extends HTMLElement {
 
     // Navigation, so the room's place in the tab order reads too.
     // #179: time and date as the dashboard clock draws them (window.casoraClockText/…Date, see studioClockLine): the profile's time
-    // zone, the 12/24-hour setting, the dashboard's language and the suffix. The time stands here without
-    // waiting for a script; the date waits for the dashboard's language file when it is not loaded yet.
+    // zone, the 12/24-hour setting, the dashboard's language and the suffix. The time is there once _load has
+    // waited for casora-time.js; the date waits for the dashboard's language file when it is not loaded yet.
     const d = new Date();
     const use12 = V.use_12h === undefined ? clock12(this._hass) : V.use_12h !== false;
     q(".mini-time").textContent = studioTimeText(this._hass, V, use12, d);
