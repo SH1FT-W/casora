@@ -20,14 +20,15 @@ export function coreCut(from, to) {
   return coreSource.slice(a, b).replaceAll('import.meta.url', JSON.stringify(CORE_URL));
 }
 
-export const CLOCK_FROM = '    // One formatter per locale, zone and options';
+// The clock text and date live in casora-time.js; what core keeps starts here (the lines, casoraClockHtml, the element).
+export const CLOCK_FROM = '    // Both parts already escaped.';
 const CLOCK_TO = "    if (!customElements.get('casora-clock'))";
 const ELEMENT_TO = "    /* alt: the tile's own short form";
 
 // Loads casora-time.js and the clock helpers into `window`. withElement: also the casora-clock element, defined
 // through env.customElements; env.Intl stands in for Intl (a test that counts formatters). Returns window.
 export function loadCoreClock(window, document, { withElement = false, env = {} } = {}) {
-  new Function('window', 'document', timeSource)(window, document);
+  new Function('window', 'document', 'Intl', timeSource)(window, document, env.Intl || Intl);
   const names = ['customElements', 'HTMLElement', 'setTimeout', 'clearTimeout', 'Intl'];
   new Function('window', 'document', ...names, coreCut(CLOCK_FROM, withElement ? ELEMENT_TO : CLOCK_TO))(
     window, document, ...names.map((n) => (n === 'Intl' ? env.Intl || Intl : env[n])));
@@ -45,10 +46,11 @@ export function loadCoreSince(window, document, { time = true } = {}) {
   return new Function('window', 'return function (cur) {' + body + '\n};')(window);
 }
 
-// For tests that run a local module (the screensaver) on its own: only the Display zone helpers (casora-time.js),
-// no core. No root hass (callers pass theirs).
+// For tests that run a local module (the screensaver, the popups, "Seit" builders) on its own: only the Display zone helpers
+// (casora-time.js: casoraWall, casoraDayStart, casoraTimeZone, casoraDayKey), no core; run it before the module.
+// No root hass unless `document` answers one (callers pass theirs).
 // intl: a stand-in for Intl (a test that counts formatter calls).
-export const loadSaverClock = (window, { intl = Intl } = {}) => {
-  new Function('window', 'document', 'Intl', timeSource)(window, { querySelector: () => null }, intl);
+export const loadSaverClock = (window, { intl = Intl, document = { querySelector: () => null } } = {}) => {
+  new Function('window', 'document', 'Intl', timeSource)(window, document, intl);
   return window;
 };

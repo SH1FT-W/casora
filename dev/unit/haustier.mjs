@@ -3,12 +3,14 @@
 // The older layout (device_tracker on the pet device) is checked at the end.  node dev/unit/haustier.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 globalThis.window = globalThis;
 globalThis.document = { querySelector: () => null, addEventListener: () => {} };
 globalThis.addEventListener = () => {};
 globalThis.setTimeout = () => 0;
 const load = (p) => new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/' + p, import.meta.url), 'utf8'))();
+loadSaverClock(globalThis);
 load('00-finder.js');
 load('15-person.js');
 load('26-haustier.js');

@@ -1,8 +1,9 @@
 // The Display zone: the time zone in which Casora shows clock times and dates. It is Home Assistant's zone
 // (hass.config.time_zone) when the user's profile says "server" (hass.locale.time_zone), else the device's own.
-// This is the one place for that rule. casora-core.js loads this file and waits for it, so callers need no fallback.
+// This is the one place for that rule, and for the clock text and date drawn in it. casora-core.js loads this file and
+// waits for it; the Studio loads it before its first draw.
 (function () {
-  if (window.casoraTimeZone) return;
+  if (window.casoraClockText) return;   // the newest helper: a window with the zone helpers but no clock text (older file, core's fallback) loads this file
   // A zone name the browser knows, checked once per name (Intl throws a RangeError for an unknown one).
   var known = {};
   function isKnown(zone) {
@@ -61,5 +62,32 @@
     if (nStarts++ > 500) { starts = {}; nStarts = 0; }
     starts[key] = r;
     return r;
+  };
+  // One formatter per locale, zone and options: a new one per call (the clock ticks, popups redraw) holds native memory.
+  var clockFmts = {};
+  function clockFmt(loc, o) { var k = loc + JSON.stringify(o); return clockFmts[k] || (clockFmts[k] = new Intl.DateTimeFormat(loc, o)); }
+  // The top bar clock without sensor.time (#172): Home Assistant no longer adds the Time & Date integration, and
+  // the clock stayed empty. The device's own time stands in, in Home Assistant's time zone when the user's
+  // profile says "server" (hass.locale.time_zone). Dashboard and Studio preview both draw this text.
+  window.casoraClockText = function (hass, use12, now) {
+    var d = now || new Date();
+    var tz = window.casoraTimeZone(hass);
+    var h = d.getHours(), m = d.getMinutes();
+    if (tz) {
+      try {
+        var p = clockFmt('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d);
+        h = Number((p.find(function (x) { return x.type === 'hour'; }) || {}).value); m = Number((p.find(function (x) { return x.type === 'minute'; }) || {}).value);
+      } catch (e) { /* the device's zone */ }
+    }
+    var mm = String(m).padStart(2, '0');
+    if (!use12) return String(h).padStart(2, '0') + ':' + mm;
+    return ((h % 12) || 12) + ':' + mm + ' ' + (h >= 12 ? 'PM' : 'AM');
+  };
+  // #179: weekday and date under the time ("Donnerstag, 12. November"), in the dashboard's language (casoraLocale from
+  // casora-i18n.js, "de-DE" until it is there) and, like the time, in Home Assistant's zone when the profile says "server".
+  window.casoraClockDate = function (hass, now) {
+    var d = now || new Date();
+    var loc = window.casoraLocale ? window.casoraLocale() : 'de-DE';
+    return clockFmt(loc, { weekday: 'long', day: 'numeric', month: 'long', timeZone: window.casoraTimeZone(hass) }).format(d);
   };
 })();

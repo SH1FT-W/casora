@@ -196,8 +196,9 @@
     if (Math.abs(v) < 0.5 * Math.pow(10, -d)) v = 0;
     return F('n', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
   };
-  C.hm = function (t, h12) {
-    var o = { hour: '2-digit', minute: '2-digit' }; if (h12 != null) o.hour12 = h12;
+  // timeZone: a zone to show it in (the "since" texts); left out, the device's, as the chart's own hours and days are.
+  C.hm = function (t, h12, timeZone) {
+    var o = { hour: '2-digit', minute: '2-digit' }; if (h12 != null) o.hour12 = h12; if (timeZone) o.timeZone = timeZone;
     try { if (F('d', o).resolvedOptions().hour12) o.hour = 'numeric'; } catch (e) {} // 12 h: "7:00 PM"
     return D(t, o);
   };

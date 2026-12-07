@@ -3594,33 +3594,6 @@ window.casoraMenuGlass = {
       return em;
     };
 
-    // One formatter per locale, zone and options: a new one per call (the clock ticks, popups redraw) holds native memory.
-    const clockFmts = {};
-    const clockFmt = (loc, o) => { const k = loc + JSON.stringify(o); return clockFmts[k] || (clockFmts[k] = new Intl.DateTimeFormat(loc, o)); };
-    /* The top bar clock without sensor.time (#172): Home Assistant no longer adds the Time & Date integration, and
-       the clock stayed empty. The device's own time stands in, in Home Assistant's time zone when the user's
-       profile says "server" (hass.locale.time_zone), and an element ticks it at every full minute. */
-    window.casoraClockText = function (hass, use12, now) {
-      const d = now || new Date();
-      const tz = window.casoraTimeZone(hass);
-      let h = d.getHours(), m = d.getMinutes();
-      if (tz) {
-        try {
-          const p = clockFmt('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d);
-          h = Number((p.find((x) => x.type === 'hour') || {}).value); m = Number((p.find((x) => x.type === 'minute') || {}).value);
-        } catch (e) { /* the device's zone */ }
-      }
-      const mm = String(m).padStart(2, '0');
-      if (!use12) return String(h).padStart(2, '0') + ':' + mm;
-      return ((h % 12) || 12) + ':' + mm + ' ' + (h >= 12 ? 'PM' : 'AM');
-    };
-    /* #179: weekday and date under the time („Donnerstag, 12. November“), in the dashboard's language and, like the
-       time, in Home Assistant's zone when the profile says "server". Small and muted, so the clock keeps its width. */
-    window.casoraClockDate = function (hass, now) {
-      const d = now || new Date();
-      const loc = window.casoraLocale ? window.casoraLocale() : 'de-DE';
-      return clockFmt(loc, { weekday: 'long', day: 'numeric', month: 'long', timeZone: window.casoraTimeZone(hass) }).format(d);
-    };
     // Both parts already escaped.
     window.casoraClockLinesHtml = function (timeHtml, dateHtml) {
       return '<span class="casora-clock-date" style="display:inline-grid;justify-items:start;row-gap:3px;line-height:1;">'
@@ -3629,9 +3602,11 @@ window.casoraMenuGlass = {
     };
     window.casoraClockHtml = function (use12, suffix, withDate) {
       const esc = window.casoraEsc || ((x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
-      const timeHtml = esc(window.casoraClockText(rootHass(), use12));
+      // After a failed casora-time.js load there is no clock rule (and no second copy of it): the clock stays empty until reload.
+      const ok = typeof window.casoraClockText === 'function' && typeof window.casoraClockDate === 'function';
+      const timeHtml = ok ? esc(window.casoraClockText(rootHass(), use12)) : '';
       return '<casora-clock data-h12="' + (use12 ? '1' : '') + '" data-suffix="' + esc(suffix || '') + '"' + (withDate ? ' data-date="1"' : '') + '>'
-        + (withDate ? window.casoraClockLinesHtml(timeHtml, esc(window.casoraClockDate(rootHass()))) : timeHtml) + '</casora-clock>';
+        + (withDate ? window.casoraClockLinesHtml(timeHtml, ok ? esc(window.casoraClockDate(rootHass())) : '') : timeHtml) + '</casora-clock>';
     };
     /* A sensor.time without a usable value (unavailable, unknown, empty) counts as missing for camera alert timers. */
     window.casoraTimeUnusable = function (states) {
@@ -3646,6 +3621,7 @@ window.casoraMenuGlass = {
         disconnectedCallback() { clearTimeout(this._t); }
         _tick() {
           clearTimeout(this._t);
+          if (typeof window.casoraClockText !== 'function' || typeof window.casoraClockDate !== 'function') return;   // casora-time.js failed to load: empty, no tick
           const sx = this.dataset.suffix;
           const t = window.casoraClockText(rootHass(), this.dataset.h12 === '1');
           const line = (sx ? t + ' ' + sx : t).toUpperCase();
@@ -17808,9 +17784,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     var use12 = f === '12' ? true : f === '24' ? false : (function () {
       try { return !!new Intl.DateTimeFormat(window.casoraLocale ? window.casoraLocale() : undefined, { hour: 'numeric' }).resolvedOptions().hour12; } catch (e) { return false; }
     })();
-    if (typeof window.casoraClockText === 'function') return window.casoraClockText(h, use12, new Date(ms));
-    var d = new Date(ms);
-    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    return typeof window.casoraClockText === 'function' ? window.casoraClockText(h, use12, new Date(ms)) : '';   // no second copy of the clock rule
   }
   function dayStartOf(ms) { var d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); }
   // The text of one entry: the part after what all labels of the stack share (the device's name), first letter up.

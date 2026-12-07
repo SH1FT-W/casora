@@ -36,8 +36,8 @@ delete globalThis.CASORA_ICONS;
 
 // A Studio without the shared table asks for casora-icons.js before _load goes on to draw anything.
 const imports = [];
-let release;
-globalThis.casoraImportScript = (p) => { imports.push(p); return new Promise((r) => { release = r; }); };
+const releases = [];
+globalThis.casoraImportScript = (p) => { imports.push(p); return new Promise((r) => { releases.push(r); }); };
 let gated = false;
 const fake = {
   _saving: false, _dashUrl: 'x', _wireLeaveGuard() {}, _isDirty: () => false,
@@ -45,11 +45,11 @@ const fake = {
 };
 const done = P._load.call(fake);
 await new Promise((r) => setImmediate(r));
-assert.deepEqual(imports, ['casora-icons.js'], 'the Studio requests the shared icon table');
+assert.ok(imports.includes('casora-icons.js'), 'the Studio requests the shared icon table');   // and casora-time.js (studio_clock_shared.mjs)
 assert.equal(gated, false, 'nothing is drawn while the import runs');
 assert.ok(!I.casoraIconList().includes('garage') && !I.casoraIconList().includes('kitchen'), 'no backup copy: shared glyphs are missing while the import runs');
 globalThis.CASORA_ICONS = table;
-release();
+releases.forEach((r) => r());
 await done;
 assert.equal(gated, true, 'the load goes on once the table is there');
 

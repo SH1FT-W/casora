@@ -6,6 +6,7 @@
 //   node dev/unit/history_current_state.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const MIN = 60000, now = Date.now(), start24 = now - 24 * 60 * MIN;
 const iso = (t) => new Date(t).toISOString();
@@ -39,6 +40,7 @@ window._casoraUI = {
   line: () => '', segments: () => '', label: (t) => '<h>' + t + '</h>',
   group: (rows, head) => '<g>' + rows.map((r) => r.label + '=' + r.value).join(';') + '</g>',
 };
+loadSaverClock(globalThis);
 new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/18-ziele.js', import.meta.url), 'utf8'))();
 const Z = window._casoraZiele;
 

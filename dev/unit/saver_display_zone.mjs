@@ -13,7 +13,7 @@ const NOW = Date.UTC(2026, 11, 5, 0, 30);   // 01:30 Amsterdam, 19:30 the day be
 const win = { matchMedia: () => ({ matches: false }) };
 loadDayWord(win);
 loadSaverClock(win);   // only casora-time.js: the saver needs no core
-assert.equal(win.casoraClockText, undefined, 'no core here, so no casoraClockText');
+assert.equal(win.casoraClockHtml, undefined, 'no core here, so no casoraClockHtml');
 const S = loadSaver(win);
 
 const hass = (profile) => ({ states: {}, language: 'de', locale: { language: 'de', time_format: '24', time_zone: profile }, config: { time_zone: 'Europe/Amsterdam' } });
