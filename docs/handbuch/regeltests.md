@@ -20,6 +20,7 @@ für Fehler, die wirklich wiederkehren.
 | Wortlaut: du-Form, nie „Studio B“, gleiche Schlüssel/Platzhalter, Muster kompilieren | `wortlaut_regeln.mjs`, `wortlaut.mjs`, `phrasen_en.mjs`, `schloss_zustaende.mjs`, `oeffnungen.mjs`, `tools/i18ncheck.py`, `tools/phrase-gaps.py` | statisch |
 | Eigene Fenster an `document.body` (Glocke, Menüs, Dialoge, Suche, Schoner) tragen `data-casora-window` und werden so übersetzt; sonst Grund in derselben Zeile (`// casora-window: none, …`). Glocken-Zeitleiste englisch | `dev/unit/i18n_body_windows.mjs`, `dev/unit/i18n_bell_timeline.mjs`, `dev/qa/regress/r898_body_windows_english.mjs` | statisch + Laufzeit |
 | Werte in HTML-Strings escaped, jeder `esc` voll (& < > " '), Vorlagen mit feindlichen Namen ohne eingeschleustes Markup | `dev/unit/html_escape.mjs` (+ `tools/html-escape-check.mjs`), `dev/qa/regress/r330_html_escape.mjs` | statisch + Laufzeit |
+| Keine neuen Datums- und Uhrzeit-Stellen in der Browser-Zone (Display-Zone-Helfer statt `getHours()`, `toLocaleTimeString()` ohne `timeZone` …); Liste der bekannten Stellen in `tools/display-zone-allow.txt`, ein behobener Fund muss auch von der Liste; echte Dauer/Gerätezeit mit `// display-zone: <kind>, <why>` in derselben Zeile | `dev/unit/display_zone.mjs` (+ `tools/display-zone-check.mjs`) | statisch, Sperrklinke |
 | Keine persönlichen Daten | `tools/privacy-check.py` (pre-commit + Gate) | statisch |
 | Studio-Meldung im Dunkeln lesbar | `studio_toast_dunkel.mjs` | statisch |
 | Keine doppelten Farben im Casora-Look | `farben_zwillinge.mjs` | statisch |

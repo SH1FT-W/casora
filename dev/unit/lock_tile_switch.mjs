@@ -58,7 +58,7 @@ assert.equal(ta.service, L.icon_tap_action.service, 'switch card: same service a
 assert.equal(ta.service_data, L.icon_tap_action.service_data, 'switch card: same targets');
 // The switch drawing follows the group state, not the first lock.
 const sw = tpl.casora_entity.custom_fields.toggle.card.custom_fields.svg;
-assert.ok(sw.includes('(!variables.toggle_entity && variables.lock_state) || states[toggleTarget]?.state'), 'switch follows lock_state');
+assert.ok(sw.includes('(!variables.toggle_entity && (variables.lock_state || variables.toggle_state)) || states[toggleTarget]?.state'), 'switch follows lock_state');
 
 // casora-core: hass-action for lock.unlock asks without "Ask before switching"; lock.lock does not.
 const core = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');

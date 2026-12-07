@@ -4,6 +4,23 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.16 – 07.12.2026
+
+### Behoben
+- **Licht-Popup (#363):** Eine Lampe, die nicht erreichbar ist, wird im Popup nicht mehr geschaltet oder gedimmt. Ihre Seite zeigt „Nicht verfügbar“ mit gesperrtem Regler, und der Raumregler steuert nur die Lampen, die funktionieren. Danke an @ejetzass.
+
+### Qualität
+- **Prüfung der Anzeige-Zeitzone (#365):** Ein Test schlägt jetzt an, wenn neuer Code Datum oder Uhrzeit in der Zeitzone des Browsers statt der Anzeige-Zeitzone liest. Danke an @ejetzass.
+
+## 26.12.15 – 07.12.2026
+
+### Verbessert
+- **Licht-Kacheln mit mehreren Lampen (#361):** Eine Kachel ist erst offline, wenn alle Lampen ihrer Liste es sind, und sagt dann „Alle offline“; fällt eine aus, zeigt sie die Zählung, zum Beispiel „3 an · 1 offline“. Ein Tipp auf ihr Symbol oder ihren Schalter schaltet jetzt die ganze Liste wie das Licht-Badge: Ist eine Lampe an, gehen alle aus, sonst gehen alle an. Danke an @ejetzass.
+
+### Behoben
+- **Personen-Popup am Handy (#358):** Stand mindestens eine Person im Personen-Badge, ließ das Popup alle Geräte-Tracker weg, auch die, die für andere Leute stehen. Jetzt fallen nur noch die Tracker weg, die einer gelisteten Person gehören.
+- **Sicherheit:** Die Handy-Erkennung am User-Agent wird durch einen präparierten Header nicht mehr langsam, und das Studio öffnet nur noch Dashboards auf demselben Host.
+
 ## 26.12.14 – 07.12.2026
 
 ### Verbessert

@@ -135,14 +135,20 @@
   var isPerson = function (id) { return /^person\./.test(String(id || '')); };
   P.isPerson = isPerson;
   // People badge: its single person badges in the phone's badge row. Only persons are rows (owner, 01.11.2026): a
-  // device tracker (phone, watch) in a presence slot or a room's presence row is no extra row. Only trackers set up:
-  // they stand for the people, as on the badge.
+  // person's own device tracker (phone, watch) in a presence slot or a room's presence row is no extra row. Other
+  // trackers stand for people without a person entity, as on the badge.
   var peopleOf = function () {
     var row = deep(haRoot(), function (n) { return n.localName === 'button-card' && tpls(n).indexOf('casora_mobile_filter_badges') >= 0; }, 1)[0];
     if (!row) return [];
     var found = deep(row.shadowRoot || row, function (n) { return n.localName === 'button-card' && tpls(n).indexOf('casora_badge_presence') >= 0 && !!n._stateObj; })
       .filter(function (b, i, a) { return a.findIndex(function (x) { return x._stateObj.entity_id === b._stateObj.entity_id; }) === i; });
-    if (found.some(function (b) { return isPerson(b._stateObj.entity_id); })) found = found.filter(function (b) { return isPerson(b._stateObj.entity_id); });
+    // #358: only a listed person's own trackers (its device_trackers) drop out; a tracker of no listed person stands
+    // for someone without a person entity, as on the badge and the desktop row.
+    var own = [];
+    found.forEach(function (b) {
+      if (isPerson(b._stateObj.entity_id)) own = own.concat((b._stateObj.attributes && b._stateObj.attributes.device_trackers) || []);
+    });
+    found = found.filter(function (b) { return isPerson(b._stateObj.entity_id) || own.indexOf(b._stateObj.entity_id) < 0; });
     return found
       .map(function (b) {
         var s = b._stateObj, ha = document.querySelector('home-assistant'), h = ha && ha.hass;

@@ -65,14 +65,14 @@
   };
   // One formatter per locale, zone and options: a new one per call (the clock ticks, popups redraw) holds native memory.
   var clockFmts = {};
-  function clockFmt(loc, o) { var k = loc + JSON.stringify(o); return clockFmts[k] || (clockFmts[k] = new Intl.DateTimeFormat(loc, o)); }
+  function clockFmt(loc, o) { var k = loc + JSON.stringify(o); return clockFmts[k] || (clockFmts[k] = new Intl.DateTimeFormat(loc, o)); }   // display-zone: device, o carries the zone the caller chose; without one the device zone is meant
   // The top bar clock without sensor.time (#172): Home Assistant no longer adds the Time & Date integration, and
   // the clock stayed empty. The device's own time stands in, in Home Assistant's time zone when the user's
   // profile says "server" (hass.locale.time_zone). Dashboard and Studio preview both draw this text.
   window.casoraClockText = function (hass, use12, now) {
     var d = now || new Date();
     var tz = window.casoraTimeZone(hass);
-    var h = d.getHours(), m = d.getMinutes();
+    var h = d.getHours(), m = d.getMinutes();   // display-zone: device, the device clock; replaced by the Display zone below when tz is set
     if (tz) {
       try {
         var p = clockFmt('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d);
