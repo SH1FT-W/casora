@@ -1,5 +1,5 @@
-// @deckt: custom_components/casora/scripts/local/46-screensaver.js#S.dayLine,S.dayBands,DRAW.linie,CSS
-// Day line: all-day appointments and appointments over 24 hours are Bands (strips over their time in rows above the
+// @deckt: custom_components/casora/scripts/local/46-screensaver.js#S.dayLine,S.dayBands,DRAW.linie,CSS custom_components/casora/scripts/casora-time.js#casoraNextDay
+// Day line: all-day appointments and appointments ending past the same wall time the next day are Bands (strips above the
 // line), never Bars, never the lead. At most 3 rows, the Band that ends soonest gets a row first, the rest is counted
 // in "+N" at the top right. A Band that runs past the window says until when, in every language.
 // (The layout test with Bands on screen is dev/unit/screensaver_dayline_plates.mjs.)
@@ -11,6 +11,7 @@ import { phrases } from './lib/i18n_phrases.mjs';
 import { loadDayWord } from './lib/day_word.mjs';
 import { loadSaverClock } from './lib/core_clock.mjs';
 
+process.env.TZ = 'America/New_York';
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const win = { matchMedia: () => ({ matches: false }) };
 loadSaverClock(win);
@@ -26,7 +27,7 @@ const at = (d, h, m) => +new Date(2026, 10, d, h, m || 0);
 const ev = (title, d, h, m, mins, cal) => ({ title, start: at(d, h, m), end: at(d, h, m) + mins * 60000, allDay: false, cal });
 // All-day as Home Assistant gives it: start at 00:00 of the first day, end at 00:00 after the last day.
 const allday = (title, d0, d1, cal) => ({ title, start: at(d0, 0), end: at(d1 + 1, 0), allDay: true, cal });
-const draw = (events, now, locale) => S.html('linie', S.context({ hass, now: new Date(now), vars: {}, sun: null, wx: null, rooms: [], cals: ['a', 'b', 'c'], events }));
+const draw = (events, now, h = hass) => S.html('linie', S.context({ hass: h, now: new Date(now), vars: {}, sun: null, wx: null, rooms: [], cals: ['a', 'b', 'c'], events }));
 const headOf = (html) => { const m = html.match(/class="cs-sum cs-accent"><b>(.*?)<\/b>(.*?)<\/div>/); return [m[1], m[2]]; };
 const NOW = at(20, 19, 0);
 
@@ -139,6 +140,26 @@ const endsIn = (lang, events) => {
   assert.equal(moreOf(draw(rows.concat([late]), NOW)), 2);
   // Without a count, the same Band is drawn (row 0 reaches the line's end).
   assert.equal(S.dayLine([rows[0], late], NOW).bands.list.length, 2, 'no count: nothing stops it');
+}
+
+// The same wall time tomorrow controls both Band classification and the drawn end when an all-day event has no end.
+// The device is in New York, which changes clocks on different weekends from Home Assistant's Amsterdam.
+for (const [mode, change, startISO, nextISO] of [
+  ['server', 'spring', '2026-03-28T11:00:00.123Z', '2026-03-29T10:00:00.123Z'],
+  ['server', 'fall', '2026-10-24T10:00:00.123Z', '2026-10-25T11:00:00.123Z'],
+  ['server', 'gap', '2026-03-28T01:30:00.123Z', '2026-03-29T01:30:00.123Z'],
+  ['server', 'overlap', '2026-10-24T00:30:00.123Z', '2026-10-25T00:30:00.123Z'],
+  ['local', 'spring', '2026-03-07T17:00:00.123Z', '2026-03-08T16:00:00.123Z'],
+  ['local', 'fall', '2026-10-31T16:00:00.123Z', '2026-11-01T17:00:00.123Z'],
+]) {
+  const h = { ...hass, locale: { ...hass.locale, time_zone: mode }, config: { time_zone: 'Europe/Amsterdam' } };
+  const start = Date.parse(startISO), next = Date.parse(nextISO), now = next - 3600000;
+  const title = 'Appointment';
+  const rendered = (fields) => bandsOf(draw([{ title, start, ...fields }], now, h));
+  assert.deepEqual(rendered({ end: next }), [], `${mode} ${change}: exactly one civil day is a Bar`);
+  assert.deepEqual(rendered({ end: next + 1 }).map((b) => b.title), [title], `${mode} ${change}: one millisecond longer is a Band`);
+  const [band] = rendered({ allDay: true });
+  assert.match(band.style, /right:calc\(77\.78% \+ /, `${mode} ${change}: a missing end draws up to one hour ahead in the 18-hour window`);
 }
 
 console.log('ok screensaver_dayline_bands');

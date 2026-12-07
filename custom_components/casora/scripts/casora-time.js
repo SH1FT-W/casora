@@ -42,6 +42,22 @@
     var o = window.casoraWall(t, hass);
     return o.year + '-' + two(o.month) + '-' + two(o.day);
   };
+  // Resolve a wall time expressed as UTC (whole seconds) with the offsets on either side.
+  // Choose the earlier instant in an overlap, or advance by the gap when the clock skips the wall time.
+  function fromWall(w, tz) {
+    var wall = function (x) { var q = parts(x, tz); return Date.UTC(q.year, q.month - 1, q.day, q.hour, q.minute, q.second); };
+    var cand = [-1, 1].map(function (s) { var y = w + s * 86400000; return w - (wall(y) - y); });
+    if (cand[0] === cand[1]) return cand[0];
+    var ok = cand.filter(function (x) { return wall(x) >= w; });
+    return Math.min.apply(null, ok.length ? ok : cand);
+  }
+  // Tomorrow at the same wall time in the Display zone, including the source milliseconds.
+  window.casoraNextDay = function (t, hass) {
+    var d = new Date(t);
+    if (!isFinite(+d)) return NaN;
+    var tz = window.casoraTimeZone(hass), p = parts(d, tz);
+    return fromWall(Date.UTC(p.year, p.month - 1, p.day + 1, p.hour, p.minute, p.second), tz) + d.getUTCMilliseconds();
+  };
   // Day starts already worked out, by zone and calendar date: a redraw asks for the same few days again and again.
   var starts = {}, nStarts = 0;
   // Epoch ms of the first instant of a calendar day in the Display zone: the day of t, moved by n whole calendar days
@@ -50,15 +66,9 @@
   // from 23:59 to 01:00) it is the first instant of that day; where it happens twice, the first.
   window.casoraDayStart = function (t, hass, n) {
     var tz = window.casoraTimeZone(hass), p = typeof t === 'string' ? { year: +t.slice(0, 4), month: +t.slice(5, 7), day: +t.slice(8, 10) } : parts(t, tz);
-    // The day's midnight read as if the zone were UTC, then shifted by the zone's offset a day before and a day after:
-    // the earlier of those two instants that is on that day (or later) is the start.
     var w = Date.UTC(p.year, p.month - 1, p.day + (n || 0)), key = (tz || '') + '|' + w;
     if (key in starts) return starts[key];
-    var wall = function (x) { var q = parts(x, tz); return Date.UTC(q.year, q.month - 1, q.day, q.hour, q.minute, q.second); };
-    var cand = [-1, 1].map(function (s) { var y = w + s * 86400000; return w - (wall(y) - y); });
-    var r;
-    if (cand[0] === cand[1]) r = cand[0];   // the same offset on both sides: no clock change near this day
-    else { var ok = cand.filter(function (x) { return wall(x) >= w; }); r = Math.min.apply(null, ok.length ? ok : cand); }
+    var r = fromWall(w, tz);
     if (nStarts++ > 500) { starts = {}; nStarts = 0; }
     starts[key] = r;
     return r;

@@ -1250,16 +1250,14 @@
   // room), the evening shows tomorrow morning. Cropping 6–24 to now–24 instead would change the scale every hour and
   // end at midnight. S.dayLine is the model: { from, to, now (%), running, next, lead, items: [{ e, x, x2, past, lead }] }.
   var endOf = function (e) { return e.end && e.end > e.start ? e.end : e.start; };
-  // One day after `ts` by the clock (23 or 25 hours on the day the clocks change).
-  var dayAfter = function (ts) { var d = new Date(ts); return +new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds()); };
-  // A Band: an all-day appointment or one over 24 hours (by the clock). It is no Bar and never leads.
-  var isBand = function (e) { return e.allDay || endOf(e) > dayAfter(e.start); };
+  // A Band: an all-day appointment or one that ends past the same wall time tomorrow. It is no Bar and never leads.
+  var isBand = function (e) { return e.allDay || endOf(e) > window.casoraNextDay(e.start, zoneHass); };
   // The Bands of the window [from, to]: each takes the first row where it meets no other (touching, as at midnight, is
   // not meeting), the one that ends soonest first. Rows beyond LINE.band.max are not drawn but counted.
   // → { list: [{ e, x, x2, row, a, last }], rows, more, h }; h: the room the rows take above the body (0 for none).
   S.dayBands = function (events, from, to, pos) {
     var B = LINE.band, rows = [], list = (events || []).filter(function (e) { return e && isBand(e) && isFinite(e.start); }).map(function (e) {
-      var end = e.end > e.start ? e.end : dayAfter(e.start);
+      var end = e.end > e.start ? e.end : window.casoraNextDay(e.start, zoneHass);
       return { e: e, end: end, a: Math.max(e.start, from), b: Math.min(end, to) };
     }).filter(function (s) { return s.b > s.a; }).sort(function (p, q) { return p.end - q.end || p.a - q.a; });
     list.forEach(function (s) {
