@@ -546,6 +546,15 @@ check(st4["settings"].get("bin_types") == BIN_TYPES, f"import: bin_types taken: 
 out4 = sh.prepare(dict(st4, manifest={"url_path": "x"}, photos={}, icons={}, mobile=None), url_path="x", mobile_url=None,
                   mapping={}, renames={}, with_settings=True)
 check(out4["settings"].get("bin_types") == BIN_TYPES, f"import: bin_types written unchanged: {out4['settings']}")
+# The import writes the store directly (not through settings/set): a file's colour and icon get the same check.
+st5 = sh.read_file(zip_of({"manifest.json": '{"kind": "casora-dashboard", "format": 1}', "dashboard.json": '{"views": []}',
+                           "settings.json": json.dumps({"bin_types": {"list": [
+                               {"words": ["textil"], "color": "url(https://example.invalid/t.png)", "icon": "x", "y": 1},
+                               {"words": []}]}})}))
+check(st5["settings"].get("bin_types") == {"list": [{"words": ["textil"]}]}, f"import: bin_types cleaned: {st5['settings']}")
+st6 = sh.read_file(zip_of({"manifest.json": '{"kind": "casora-dashboard", "format": 1}', "dashboard.json": '{"views": []}',
+                           "settings.json": json.dumps({"bin_types": {"list": "x"}})}))
+check("bin_types" not in st6["settings"], f"import: a broken bin_types is not taken: {st6['settings']}")
 
 print("staging")
 store: dict = {}

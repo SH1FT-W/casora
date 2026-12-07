@@ -128,5 +128,44 @@ class CalendarSettingsTest(unittest.IsolatedAsyncioTestCase):
         await command(hass, connection, {"id": 2, "settings": {"bin_types": {"list": []}}})
         self.assertEqual((await settings.async_load_settings(hass))["bin_types"], {"list": []})
 
+    async def test_bin_types_are_cleaned_on_save(self):
+        data = {}
+
+        async def save(value):
+            nonlocal data
+            data = value
+
+        store = SimpleNamespace(async_save=save, async_load=AsyncMock(side_effect=lambda: data))
+        hass = SimpleNamespace(data={"casora": {"settings_store": store}})
+        connection = SimpleNamespace(send_result=lambda mid, result: None)
+        command = inspect.unwrap(settings.ws_set)
+        good = {"words": ["textil"], "color": "var(--casora-color-pink, #ff4d70)", "icon": "mdi:tshirt-crew"}
+        sent = [
+            good,
+            # Bad colour and icon go, the words stay; unknown keys go.
+            {"words": [" bio ", "", 5, "x" * 500], "color": "url(https://example.invalid/t.png)", "icon": "trash", "x": 1},
+            {"words": ["rest"], "color": "red !important", "icon": 'mdi:x" onload="y'},
+            {"words": ["glas"], "color": "\\75 rl(x)"},
+            {"words": ["papier"], "color": "rgb(1, 2, 3)", "icon": "hass:delete"},
+            # No usable words: dropped.
+            {"words": [], "color": "#123456"}, {"words": "textil"}, {"color": "#123456"}, None, "x", 5,
+        ]
+        await command(hass, connection, {"id": 1, "settings": {"bin_types": {"list": sent, "other": 1}}})
+        self.assertEqual((await settings.async_load_settings(hass))["bin_types"], {"list": [
+            good, {"words": ["bio"]}, {"words": ["rest"]}, {"words": ["glas"]},
+            {"words": ["papier"], "color": "rgb(1, 2, 3)", "icon": "hass:delete"},
+        ]})
+        # Caps: entries, words per entry, word and colour length.
+        many = [{"words": [f"w{i}"]} for i in range(settings.BIN_TYPES_MAX + 5)]
+        many[0] = {"words": [f"v{i}" for i in range(settings.BIN_WORDS_MAX + 5)], "color": "#" + "a" * 300}
+        await command(hass, connection, {"id": 2, "settings": {"bin_types": {"list": many}}})
+        kept = (await settings.async_load_settings(hass))["bin_types"]["list"]
+        self.assertEqual(len(kept), settings.BIN_TYPES_MAX)
+        self.assertEqual(len(kept[0]["words"]), settings.BIN_WORDS_MAX)
+        self.assertNotIn("color", kept[0])
+        # A section that is not even a list is not stored.
+        await command(hass, connection, {"id": 3, "settings": {"bin_types": {"list": "x"}, "waste": {"duty_months": [3]}}})
+        self.assertNotIn("bin_types", await settings.async_load_settings(hass))
+
 if __name__ == "__main__":
     unittest.main()
