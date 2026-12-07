@@ -9,7 +9,7 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 ### Fixed
 - **Lights popup (#363):** a lamp that is unavailable is no longer switched or dimmed from the popup. Its page shows "Unavailable" with an inert dial, and the room dial only drives the lamps that work. Thanks to @ejetzass.
 
-### Maintenance
+### Quality
 - **Display zone check (#365):** a test now fails when new code reads dates or times in the browser's zone instead of the display zone. Thanks to @ejetzass.
 
 ## 26.12.15 – 07.12.2026
