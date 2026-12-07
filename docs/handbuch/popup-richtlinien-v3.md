@@ -369,7 +369,9 @@ Popups über `window._hpChartCfg(entity, titel, zeitraum, farbe, höhe)` (`01-ba
   (552). Die Layout-Bausteine machen das selbst (`HH.layout`, `_casoraSoftKit.layout`: Feld `chart` bzw. `metric` oder
   `history: '<feld>'`; `history: false` nur mit Grund). Ausnahme Bild-Bühne S5 (über beide Spalten). Regeltest
   `dev/unit/popup_v3_history_left.mjs`. Ventilator und Luftreiniger bauen ihr Raster selbst: Zustand ist ihr einziger
-  Abschnitt, darum einspaltig 552 (Bühne → Verlauf → Zustand; Test `fan_popup_one_column.mjs`).
+  Abschnitt. Mit höchstens 2 Zeilen einspaltig 552 (Bühne → Verlauf → Zustand); ab 3 Zeilen bleibt der Zustand rechts
+  neben Bühne und Verlauf, 900 (wie Regel B in §2: einspaltig nur bei kurzer rechter Spalte; Entscheidung 07.12.2026,
+  einspaltig rutschte die Liste bei 900 px Fensterhöhe unter den Rand). Test `fan_popup_one_column.mjs`.
 - **Höchstens ein Diagramm** – entweder auf der Bühne (S6) oder als Abschnitt „Verlauf“, nie beides.
 - **Nie** ein Diagramm über oder neben einer Bühne S1–S5; nie zwei Diagramme nebeneinander.
 - **Mehrere Messgrößen** in einem Diagramm nur mit Legende und höchstens 4 Serien; sonst eine Serie und die Wahl über
