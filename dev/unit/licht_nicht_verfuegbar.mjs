@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { loadLightPopup } from './lib/light_popup_env.mjs';
 
 const stages = [];
-const UI = { stage: (t, o) => { stages.push(o); return ''; }, quick: () => '', settings: () => '', esc: (x) => String(x), page: () => {} };
+const types = [];
+const UI = { stage: (t, o) => { types.push(t); stages.push(o); return ''; }, quick: () => '', settings: () => '', esc: (x) => String(x), page: () => {} };
 const states = {};
 const hass = { states, entities: {}, devices: {}, areas: {}, callService: () => {} };
 const pop = { getAttribute: (k) => (k === 'data-casora-pv' ? 'v3' : null) };
@@ -31,7 +32,7 @@ const toggles = (r) => (r.match(/data-lps-tap="[^"]*toggle/g) || []).length;
 
 // One dead lamp, its own page: no toggle tap, aria-disabled, dial inert and worded.
 ['light.dead', 'light.gone'].forEach((id) => {
-  stages.length = 0;
+  stages.length = 0; types.length = 0;
   const html = L.render({ gid: id, rooms: null, flat: { name: 'Room', rid: id, lights: [id], room: [id, 'light.ok'] } }, 'body', states, hass, null);
   const r = row(html, id);
   assert.equal(toggles(r), 0, id + ': no toggle tap on icon or switch');
@@ -39,9 +40,13 @@ const toggles = (r) => (r.match(/data-lps-tap="[^"]*toggle/g) || []).length;
   const tap = JSON.parse(r.match(/class="lps-ic" data-lps-tap="([^"]*)"/)[1].replace(/&quot;/g, '"'));
   assert.deepEqual(tap, { a: 'na', id }, id + ': icon tap names the lamp, action na');
   assert.equal((r.match(/aria-disabled="true"/g) || []).length, 2, id + ': icon and switch aria-disabled');
+  // Upstream's unavailable dial (thermostat): the value stage with "–", never the lamp slider with its "Aus".
+  assert.equal(types[0], 'value', id + ': value stage');
   assert.equal(stages[0].state, 'na', id + ': dial is na');
-  assert.equal(stages[0].svc, null, id + ': dial sends nothing');
-  assert.equal(stages[0].word, 'Nicht verfügbar');
+  assert.equal(stages[0].value, '–', id + ': shows a dash');
+  assert.equal(stages[0].foot, 'Nicht verfügbar');
+  assert.ok(!stages[0].svc && !stages[0].dialSvc, id + ': dial sends nothing');
+  assert.ok(!JSON.stringify(stages[0]).includes('Aus'), id + ': no "Aus" in the stage');
 });
 
 // A working lamp keeps its toggles and no aria-disabled.

@@ -4891,7 +4891,8 @@
     var UI = window._casoraUI;
     // Dead lamps are never targeted; none left: the dial is inert (state 'na', as the device tiles).
     var live = ids.filter(function (id) { var s = states[id]; return s && s.state !== 'unavailable' && s.state !== 'unknown'; });
-    var dead = !live.length && ids.length > 0;
+    // Only dead lamps: the unavailable dial as the thermostat's (value stage, "–"), not the slider's "Aus".
+    if (!live.length && ids.length) return UI.stage('value', { caption: tr('Helligkeit'), value: '–', unit: '', foot: tr('Nicht verfügbar'), state: 'na' });
     ids = live;
     var dim = ids.filter(function (id) { return dimmable(states[id]); });
     var lit = dim.filter(function (id) { return states[id].state === 'on'; });
@@ -4947,9 +4948,9 @@
     // Several lamps on at different brightness: the value is their average – say so (review 2, E08/fam-09).
     var litP = lit.map(function (id) { return pct(states[id]); }).filter(function (p) { return p != null; });
     var avg = litP.length > 1 && litP.some(function (p) { return p !== litP[0]; });
-    return UI.stage('slider', { value: v, label: tr('Helligkeit'), icon: 'light', state: dead ? 'na' : v ? null : 'off',
+    return UI.stage('slider', { value: v, label: tr('Helligkeit'), icon: 'light', state: v ? null : 'off',
       // Off: the stage value says „Aus“ already – no second „Aus“ under it.
-      word: dead ? tr('Nicht verfügbar') : v ? [plainOn ? tr('An') : avg ? tr('Ø von ' + litP.length + ' Lampen') : word(v)].concat(curLbl ? [curLbl] : []).join(' · ') : '',
+      word: v ? [plainOn ? tr('An') : avg ? tr('Ø von ' + litP.length + ' Lampen') : word(v)].concat(curLbl ? [curLbl] : []).join(' · ') : '',
       words: ['Aus', 'Gedimmt', 'Volle Helligkeit'],
       svc: dim.length && target.length ? { domain: 'light', service: 'turn_on', field: 'brightness_pct', target: { entity_id: target }, zeroOff: true } : null,
       seg: seg, moons: moons || null, ringColor: ringColor, ringColors: ringColors });
