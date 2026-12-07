@@ -536,6 +536,17 @@ check(sh.tiles_of(w_cfg) == sh.tiles_of(NORMAL) and sh.rooms_of(w_cfg) == sh.roo
 nav_tpl = [r for r in (tp.first_routes(w_cfg.get("button_card_templates")) or [])]
 check(not nav_tpl or nav_tpl == NORMAL_VIEWS[0]["cards"][1]["routes"], "templates point at the dashboard's rooms")
 
+print("own bin types travel with the waste settings")
+BIN_TYPES = {"list": [{"words": ["textil"], "color": "#AF52DE", "icon": "mdi:tshirt-crew"}]}
+z4 = zipfile.ZipFile(io.BytesIO(export(settings={"waste": {"duty_months": [3]}, "bin_types": BIN_TYPES})))
+check(json.loads(z4.read("settings.json")).get("bin_types") == BIN_TYPES, "export: bin_types next to waste")
+st4 = sh.read_file(zip_of({"manifest.json": '{"kind": "casora-dashboard", "format": 1}', "dashboard.json": '{"views": []}',
+                           "settings.json": json.dumps({"bin_types": BIN_TYPES})}))
+check(st4["settings"].get("bin_types") == BIN_TYPES, f"import: bin_types taken: {st4['settings']}")
+out4 = sh.prepare(dict(st4, manifest={"url_path": "x"}, photos={}, icons={}, mobile=None), url_path="x", mobile_url=None,
+                  mapping={}, renames={}, with_settings=True)
+check(out4["settings"].get("bin_types") == BIN_TYPES, f"import: bin_types written unchanged: {out4['settings']}")
+
 print("staging")
 store: dict = {}
 tok = sh.stage(store, {"x": 1}, now=0)

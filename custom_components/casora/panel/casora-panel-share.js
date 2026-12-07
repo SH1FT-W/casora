@@ -10,7 +10,8 @@
   const EXPORT_URL = "/api/casora/share/export";
   const IMPORT_URL = "/api/casora/share/import";
   const SECTION_LABEL = { waste: "Waste", calendars: "Calendars", scenes: "Scenes", contacts: "Doors and windows",
-    security: "Security", media: "Now Playing", night_entity: "Night", ebike: "E-bike" };
+    security: "Security", media: "Now Playing", night_entity: "Night", ebike: "E-bike",
+    bin_types: "Bin types" };
   const REASON = {
     not_casora: "This isn't a Casora dashboard file.",
     newer_format: "This file was made by a newer Casora. Update Casora, then try again.",
