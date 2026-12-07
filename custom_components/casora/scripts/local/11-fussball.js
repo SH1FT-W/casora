@@ -812,30 +812,13 @@
   };
   /* Column of sections, as in the calendar popup; stageKeys: these sections stand in the v3 stage. */
   var colCard = function (keys, entityId, stageKeys) {
-    var colStyle = ':host { display: block; } ha-card { background: transparent !important; border: none !important;'
-      + ' border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none !important;'
-      + ' -webkit-backdrop-filter: none !important; padding: 0 !important; cursor: default !important; overflow: visible !important; }'
-      + ' ha-card.disabled { pointer-events: auto !important; } ha-ripple { display: none !important; }'
-      + ' #container { background: transparent !important; }';
-    var cf = {}, cs = {};
-    keys.forEach(function (k) {
-      var inner = 'window._casoraFootball.sec(' + JSON.stringify(k) + ', entity)';
-      if (stageKeys && stageKeys.indexOf(k) > -1) inner = 'window._casoraFootball.stage(' + inner + ')';
-      cf[k] = '[[[ return window._casoraFootball ? ' + inner + ' : ""; ]]]';
-      cs[k] = [{ 'justify-self': 'stretch' }];
-    });
-    return {
-      type: 'custom:button-card', entity: entityId, triggers_update: [entityId],
-      tap_action: { action: 'none' }, show_icon: false, show_name: false, show_label: false, show_state: false,
-      card_mod: { style: colStyle }, extra_styles: window._casoraColGap ? window._casoraColGap(keys) : '',
-      styles: {
-        card: [{ background: 'transparent' }, { border: 'none' }, { 'box-shadow': 'none' }, { padding: '0' }],
-        grid: [{ 'grid-template-areas': keys.map(function (k) { return '"' + k + '"'; }).join(' ') }, { 'grid-template-columns': 'minmax(0, 1fr)' },
-               { 'row-gap': 'var(--casora-popup-sec-gap, 18px)' }, { 'align-content': 'start' }],
-        custom_fields: cs,
+    return window._casoraColumn(keys, { entity: entityId, watch: [entityId], rowGap: 'var(--casora-popup-sec-gap, 18px)',
+      field: function (k) {
+        var inner = 'window._casoraFootball.sec(' + JSON.stringify(k) + ', entity)';
+        if (stageKeys && stageKeys.indexOf(k) > -1) inner = 'window._casoraFootball.stage(' + inner + ')';
+        return '[[[ return window._casoraFootball ? ' + inner + ' : ""; ]]]';
       },
-      custom_fields: cf,
-    };
+      style: function () { return [{ 'justify-self': 'stretch' }]; } });
   };
   K.popup = function (entity) {
     if (!entity) return { type: 'vertical-stack', cards: [] };

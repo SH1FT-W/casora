@@ -3,8 +3,10 @@
 // Popup-Ausdruck der Vorlage casora_trash ausführen.  node dev/unit/abfall_kalender.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadBasis } from './lib/local_env.mjs';
 
 globalThis.window = globalThis;
+loadBasis();
 globalThis.document = { querySelector: () => null };
 globalThis.addEventListener = () => {};
 globalThis.setTimeout = () => 0;  // Mitternachts-/Nachzeichnen-Timer nicht abwarten

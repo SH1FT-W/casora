@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import { loadCalendars } from './lib/calendars_block.mjs';
 import assert from 'node:assert/strict';
+import { loadBasis } from './lib/local_env.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const de = JSON.parse(read('custom_components/casora/translations/panel/de.json')).exact;
@@ -96,7 +97,8 @@ const twAt = panel.indexOf('\nconst tileStateWord = ');
 const twSrc = panel.slice(twAt, panel.indexOf('\n};\n', twAt) + 4);
 assert.ok(/if \(kind === "casora_calendar" && !ent\)/.test(twSrc), 'preview handles the calendar without entity');
 // Popup: anchors on the first calendar that exists (from Settings).
-const cw = { casoraSettings: () => ({ calendars: [{ entity: 'calendar.gone' }, { entity: 'calendar.example_family', name: 'Family' }] }), addEventListener() {}, setTimeout: () => 0, setInterval: () => 0 };
+loadBasis(); // last: its bare window stubs the timers the awaits above need
+const cw = { _casoraColGap: globalThis._casoraColGap, _casoraColumn: globalThis._casoraColumn, casoraSettings: () => ({ calendars: [{ entity: 'calendar.gone' }, { entity: 'calendar.example_family', name: 'Family' }] }), addEventListener() {}, setTimeout: () => 0, setInterval: () => 0 };
 const cdoc = { querySelector: () => null, addEventListener() {} };
 // Its timers (midnight redraw) stay stubs, or the test would not end.
 const noTimer = () => 0;
