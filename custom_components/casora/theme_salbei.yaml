@@ -13,7 +13,7 @@ Casora Salbei:
       secondary-background-color: rgb(213,225,211)
       primary-text-color: '#253A2C'
       text-primary-color: rgba(37,58,44,0.95)
-      secondary-text-color: '#395843'
+      secondary-text-color: '#36533F'
       casora-text-3: rgba(37,58,44,0.45)
       casora-ton-ink: '#2F6549'
       casora-color-sand: '#748A70'
@@ -251,7 +251,7 @@ Casora Salbei:
       primary-text-color: '#DBE8D9'
       text-primary-color: rgba(219,232,217,0.96)
       wa-color-neutral-on-loud: rgb(26,34,29)
-      secondary-text-color: rgba(177,192,175,0.85)
+      secondary-text-color: rgba(177,192,175,0.87)
       casora-text-3: rgba(219,232,217,0.45)
       casora-ton-ink: '#A8D8BE'
       casora-color-sand: '#5E916F'

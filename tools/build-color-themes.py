@@ -59,7 +59,11 @@ DESIGNS = [
      "what": "Salbeigrüne Flächen, Waldgrün als Akzent.",
      "neutral": lambda l: (112, 0.62, -0.035) if l > 0.5 else (140, 1.5, -0.012),
      "accent": (152, 0.34),
-     "fix": fix("#3F7A5C", "#2F6549", "#2E6248", "#7FC29F", "#A8D8BE", "#4F9072", "#B7C6B4", state_dark="#24523B")},
+     "fix": fix("#3F7A5C", "#2F6549", "#2E6248", "#7FC29F", "#A8D8BE", "#4F9072", "#B7C6B4", state_dark="#24523B"),
+     # Dim text (the Sub-line root), 4.5:1 on the inactive tile: dark two steps more opaque
+     # (0.86 sat at the 4.5 edge in measurement), light one step darker (same hue and saturation).
+     "extra": {"dark": {"secondary-text-color": "rgba(177,192,175,0.87)"},
+               "light": {"secondary-text-color": "#36533F"}}},
     {"file": "theme_marine.yaml", "name": "Casora Marine",
      "what": "Warmer Sand mit Marineblau; dunkel Nachtblau mit Sandgold.",
      # The light tones stay Casora's sand; the dark ones (text by day, surfaces by night) turn navy.
@@ -70,7 +74,9 @@ DESIGNS = [
      "what": "Graues Flieder mit Koralle als Akzent.",
      "neutral": lambda l: (258, 0.7, -0.02) if l > 0.5 else (256, 1.6, -0.01),
      "accent": (12, 0.64),
-     "fix": fix("#D9694F", "#B4513A", "#A8482F", "#F08A6E", "#F6B19C", "#D9694F", "#C2BDD0", state_dark="#84321D")},
+     "fix": fix("#D9694F", "#B4513A", "#A8482F", "#F08A6E", "#F6B19C", "#D9694F", "#C2BDD0", state_dark="#84321D"),
+     # Dim text (the Sub-line root) one step more opaque: 4.5:1 on the inactive tile.
+     "extra": {"dark": {"secondary-text-color": "rgba(184,178,197,0.86)"}}},
     {"file": "theme_farbe.yaml", "name": "Casora Farbe",
      "what": "Eingeschaltete Kacheln in der Farbe ihres Geräts, weicher Farbverlauf statt Leinen.",
      "neutral": lambda l: (16, 1.3, 0.0) if l > 0.5 else (300, 1.5, -0.012),

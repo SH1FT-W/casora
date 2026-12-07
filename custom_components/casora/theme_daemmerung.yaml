@@ -251,7 +251,7 @@ Casora Dämmerung:
       primary-text-color: '#E1DDEC'
       text-primary-color: rgba(225,221,236,0.96)
       wa-color-neutral-on-loud: rgb(28,26,35)
-      secondary-text-color: rgba(184,178,197,0.85)
+      secondary-text-color: rgba(184,178,197,0.86)
       casora-text-3: rgba(225,221,236,0.45)
       casora-ton-ink: '#F6B19C'
       casora-color-sand: '#6B5D93'
