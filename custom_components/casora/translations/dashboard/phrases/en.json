@@ -5368,7 +5368,7 @@
       "Unlock {1} locks?"
     ],
     [
-      "^Durchschnitt von (\\d+) Lampen$",
+      "^Mittel aus (\\d+) Lampen$",
       "Average of {1} lamps"
     ],
     [

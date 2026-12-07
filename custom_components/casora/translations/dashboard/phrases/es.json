@@ -5386,7 +5386,7 @@
       "¿Abrir {1} cerraduras?"
     ],
     [
-      "^Durchschnitt von (\\d+) Lampen$",
+      "^Mittel aus (\\d+) Lampen$",
       "Media de {1} lámparas"
     ],
     [

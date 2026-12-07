@@ -4995,7 +4995,7 @@
     var avg = litP.length > 1 && litP.some(function (p) { return p !== litP[0]; });
     return UI.stage('slider', { value: v, label: tr('Helligkeit'), icon: 'light', state: v ? null : 'off',
       // Off: the stage value says „Aus“ already – no second „Aus“ under it.
-      word: v ? [plainOn ? tr('An') : avg ? tr('Durchschnitt von ' + litP.length + ' Lampen') : word(v)].concat(curLbl ? [curLbl] : []).join(' · ') : '',
+      word: v ? [plainOn ? tr('An') : avg ? tr('Mittel aus ' + litP.length + ' Lampen') : word(v)].concat(curLbl ? [curLbl] : []).join(' · ') : '',
       words: ['Aus', 'Gedimmt', 'Volle Helligkeit'],
       svc: dim.length && target.length ? { domain: 'light', service: 'turn_on', field: 'brightness_pct', target: { entity_id: target }, zeroOff: true } : null,
       seg: seg, moons: moons || null, ringColor: ringColor, ringColors: ringColors });

@@ -33,10 +33,10 @@ const render = (ids) => {
   return { word: stages[0].word, html };
 };
 
-// The average: German source text, the dashboard translates it (de "Durchschnitt von 3 Lampen").
+// The average: German source text, the dashboard translates it (de "Mittel aus 3 Lampen").
 lamp('light.a', 255, 2700); lamp('light.b', 128, 2700); lamp('light.c', 64, 2700);
 let r = render(['light.a', 'light.b', 'light.c']);
-assert.ok(r.word.startsWith('Durchschnitt von 3 Lampen'), 'average in words: ' + r.word);
+assert.ok(r.word.startsWith('Mittel aus 3 Lampen'), 'average in words: ' + r.word);
 assert.ok(!r.word.includes('Ø'), 'no Ø sign: ' + r.word);
 
 // White tone: the nearest preset word (2700 / 4000 / 6000), never a Kelvin number.
@@ -51,7 +51,7 @@ for (const [k, want] of [[2400, 'Warm'], [3000, 'Warm'], [3800, 'Neutral'], [552
 
 // The texts. Dutch is the ticket's fallback: "Gemiddelde van 12 lampen" measures 194 px, the dial's word line holds 164 px.
 const phrase = (l) => JSON.parse(fs.readFileSync(new URL('../../custom_components/casora/translations/dashboard/phrases/' + l + '.json', import.meta.url), 'utf8'));
-const find = (l) => JSON.stringify(phrase(l)).match(/\["\^Durchschnitt von \(\\\\d\+\) Lampen\$","([^"]+)"\]/);
+const find = (l) => JSON.stringify(phrase(l)).match(/\["\^Mittel aus \(\\\\d\+\) Lampen\$","([^"]+)"\]/);
 assert.equal(find('en')[1], 'Average of {1} lamps');
 assert.equal(find('nl')[1], 'Gemiddeld, {1} lampen');
 

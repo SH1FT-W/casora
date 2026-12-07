@@ -5386,7 +5386,7 @@
       "Odblokować zamki ({1})?"
     ],
     [
-      "^Durchschnitt von (\\d+) Lampen$",
+      "^Mittel aus (\\d+) Lampen$",
       "Średnia z {1} lamp"
     ],
     [

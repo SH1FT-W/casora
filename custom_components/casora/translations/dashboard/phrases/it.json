@@ -5386,7 +5386,7 @@
       "Sbloccare {1} serrature?"
     ],
     [
-      "^Durchschnitt von (\\d+) Lampen$",
+      "^Mittel aus (\\d+) Lampen$",
       "Media di {1} lampade"
     ],
     [

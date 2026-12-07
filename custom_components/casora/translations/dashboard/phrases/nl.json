@@ -5386,7 +5386,7 @@
       "{1} sloten ontgrendelen?"
     ],
     [
-      "^Durchschnitt von (\\d+) Lampen$",
+      "^Mittel aus (\\d+) Lampen$",
       "Gemiddeld, {1} lampen"
     ],
     [

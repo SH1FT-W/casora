@@ -5379,7 +5379,7 @@
       "Låse opp {1} låser?"
     ],
     [
-      "^Durchschnitt von (\\d+) Lampen$",
+      "^Mittel aus (\\d+) Lampen$",
       "Snitt av {1} lamper"
     ],
     [

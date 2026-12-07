@@ -5386,7 +5386,7 @@
       "Déverrouiller {1} serrures ?"
     ],
     [
-      "^Durchschnitt von (\\d+) Lampen$",
+      "^Mittel aus (\\d+) Lampen$",
       "Moyenne, {1} lampes"
     ],
     [
