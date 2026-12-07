@@ -4733,14 +4733,15 @@
       sub = tr('An') + (p != null ? ' · ' + p + ' %' : '')
         + ((!st.attributes.color_mode || st.attributes.color_mode === 'color_temp') && k ? ' · ' + Math.round(k / 50) * 50 + ' K' : '');
     } else sub = tr('Aus');   // short as every row (owner, 03.11.2026: no „zuletzt …“ beside „Aus“)
-    var tg = attr({ a: 'toggle', id: id });
+    // A dead lamp is not switched: icon and switch carry no toggle tap (its row text still opens its page).
+    var tg = na ? ' aria-disabled="true"' : ' data-lps-tap="' + attr({ a: 'toggle', id: id }) + '"';
     var label = shown != null ? shown : short(nameOf(id, states), roomName);
     // The open lamp stays in its room's list, marked as the one in the dial (owner, 01.11.2026): ring + aria-current.
     return '<div class="lps-row' + (on ? ' on' : '') + (na ? ' na' : '') + (self ? ' sel' : '') + '"'
       + (self ? ' aria-current="true"' : ' data-lps-tap="' + attr({ a: 'mi', id: id }) + '"') + '>'
-      + '<div class="lps-ic" data-lps-tap="' + tg + '">' + glyph('light') + '</div>'
+      + '<div class="lps-ic"' + tg + '>' + glyph('light') + '</div>'
       + '<div class="lps-tx"><b>' + esc(label) + '</b><small>' + esc(sub) + '</small></div>'
-      + '<div class="lps-sw" role="switch" tabindex="0" aria-label="' + esc(label) + '" aria-checked="' + (on ? 'true' : 'false') + '" data-lps-tap="' + tg + '"></div>'
+      + '<div class="lps-sw" role="switch" tabindex="0" aria-label="' + esc(label) + '" aria-checked="' + (on ? 'true' : 'false') + '"' + tg + '></div>'
       + '</div>';
   };
 
@@ -4888,6 +4889,10 @@
   // moons: the room's scenes as moons around the dial (a function: its UI.quick call is collected).
   var v3Stage = function (ids, states, onlyOn, moons) {
     var UI = window._casoraUI;
+    // Dead lamps are never targeted; none left: the dial is inert (state 'na', as the device tiles).
+    var live = ids.filter(function (id) { var s = states[id]; return s && s.state !== 'unavailable' && s.state !== 'unknown'; });
+    var dead = !live.length && ids.length > 0;
+    ids = live;
     var dim = ids.filter(function (id) { return dimmable(states[id]); });
     var lit = dim.filter(function (id) { return states[id].state === 'on'; });
     // Only on/off lamps lit beside dimmable ones (a device's status LED, owner 02.11.2026): the head said „1 von n an“
@@ -4942,9 +4947,9 @@
     // Several lamps on at different brightness: the value is their average – say so (review 2, E08/fam-09).
     var litP = lit.map(function (id) { return pct(states[id]); }).filter(function (p) { return p != null; });
     var avg = litP.length > 1 && litP.some(function (p) { return p !== litP[0]; });
-    return UI.stage('slider', { value: v, label: tr('Helligkeit'), icon: 'light', state: v ? null : 'off',
+    return UI.stage('slider', { value: v, label: tr('Helligkeit'), icon: 'light', state: dead ? 'na' : v ? null : 'off',
       // Off: the stage value says „Aus“ already – no second „Aus“ under it.
-      word: v ? [plainOn ? tr('An') : avg ? tr('Ø von ' + litP.length + ' Lampen') : word(v)].concat(curLbl ? [curLbl] : []).join(' · ') : '',
+      word: dead ? tr('Nicht verfügbar') : v ? [plainOn ? tr('An') : avg ? tr('Ø von ' + litP.length + ' Lampen') : word(v)].concat(curLbl ? [curLbl] : []).join(' · ') : '',
       words: ['Aus', 'Gedimmt', 'Volle Helligkeit'],
       svc: dim.length && target.length ? { domain: 'light', service: 'turn_on', field: 'brightness_pct', target: { entity_id: target }, zeroOff: true } : null,
       seg: seg, moons: moons || null, ringColor: ringColor, ringColors: ringColors });
