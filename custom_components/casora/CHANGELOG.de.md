@@ -4,6 +4,14 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.13 – 07.12.2026
+
+### Verbessert
+- **Ventilator- und Luftreiniger-Popups am breiten Bildschirm (#350):** Bei kurzer Zustandsliste (bis zwei Zeilen) ist das Popup einspaltig und 552 breit: Rad, Verlauf, Zustand, wie am Handy. Ab drei Zustandszeilen bleibt es zweispaltig. Ein Gerät nur mit PM2,5 bekommt keinen leeren Zustand-Block mehr. Danke an @ejetzass.
+
+### Behoben
+- **Ventilatoren und Luftreiniger ohne Drehzahl (#349):** Ein Gerät mit Voreinstellungen, aber ohne Drehzahl zeigte im Popup „Aus“, obwohl es an war, und bot Stufen und einen Regler an, die Home Assistant ablehnt. Das Popup zeigt jetzt ein Zustandsrad mit der Voreinstellung („Schlafen“) und die Voreinstellungen daneben. Ein Filter, der in Stunden zählt, steht als „718 h“ statt „718 %“ da. Danke an @ejetzass.
+
 ## 26.12.12 – 07.12.2026
 
 ### Verbessert
