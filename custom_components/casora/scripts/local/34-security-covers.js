@@ -54,7 +54,7 @@
   // Open for security? The rule for gates (garage/gate/door; security badge, its level, arm warning): open/opening count,
   // as HA reports them. Opening/closing are in motion and never fall under closed_up_to. null: missing, unavailable,
   // unknown. A picked blind is judged by window.casoraBlindOpen (casora-core.js), the blinds tile's rule.
-  C.coverOpen = function (st, kind) {
+  C.coverOpen = function (st) {
     if (!st) return null;
     var s = low(st.state);
     if (!s || s === 'unavailable' || s === 'unknown') return null;
