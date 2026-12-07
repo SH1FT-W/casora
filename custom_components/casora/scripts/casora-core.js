@@ -14006,8 +14006,7 @@ window.casoraMenuGlass = {
         m.forEach(function (x) { add(x, depth + 1); });
         return;
       }
-      var s = String((st && st.state) || '').toLowerCase();
-      if (!st || s === 'unavailable' || s === 'unknown' || !s) { gone++; return; }
+      if (window.casoraBlindOpen(st, id) === null) { gone++; return; }
       list.push(id);
     };
     (Array.isArray(ids) ? ids : [ids]).forEach(function (id) { add(id, 0); });
@@ -14022,10 +14021,7 @@ window.casoraMenuGlass = {
       var p = posOf(id);
       if (s === 'opening') opening = true;
       if (s === 'closing') closing = true;
-      // Within its „Gilt als geschlossen bis“ value a cover at rest is closed, as for security (#177, casoraCoverOpen).
-      var upTo = window.casoraCoverClosedUpTo ? window.casoraCoverClosedUpTo(id) : 0;
-      var closedHere = upTo > 0 && (s === 'open' || s === 'closed') && p != null && p <= upTo;
-      if (!closedHere && (p != null ? p > 0 : (s === 'open' || s === 'opening' || s === 'stopping'))) open++;
+      if (window.casoraBlindOpen(S[id], id)) open++;
       if (p != null) { sum += p; n++; }
     });
     var avg = n ? Math.round(sum / n) : (list.length ? Math.round(open * 100 / list.length) : null);
@@ -14037,6 +14033,18 @@ window.casoraMenuGlass = {
   window.casoraCoverDialWord = function (sum, scope) {
     var part = sum && sum.open > 0 && sum.open < sum.total ? sum.open + ' von ' + sum.total + ' geöffnet' : '';
     return [part, scope].filter(Boolean).join(' · ');
+  };
+  // The one rule for "is this blind open" (Open count; the blinds tile and the security covers both ask it): true,
+  // false, or null for a missing, unavailable or unknown cover. A position wins: open above the cover's „Gilt als
+  // geschlossen bis“ value while at rest. Without a position the state decides (open, opening, stopping).
+  window.casoraBlindOpen = function (st, id) {
+    var s = String((st && st.state) || '').toLowerCase();
+    if (!s || s === 'unavailable' || s === 'unknown') return null;
+    var p = st.attributes && st.attributes.current_position;
+    p = p == null || p === '' ? NaN : Number(p);
+    if (!isFinite(p)) return s === 'open' || s === 'opening' || s === 'stopping';
+    var upTo = window.casoraCoverClosedUpTo ? window.casoraCoverClosedUpTo(id) : 0;
+    return p > (s === 'open' || s === 'closed' ? upTo : 0);
   };
   // The words for a summary, the same on tile and popup head (wortliste: „3 von 5 geöffnet“, „Alle geöffnet“).
   // full: with the average („3 von 6 geöffnet · Ø 70 %“), short: for narrow tiles („3 von 6 geöffnet“).
