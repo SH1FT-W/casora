@@ -24,7 +24,8 @@ function setup({ toggle = 'on' } = {}) {
     addEventListener: (type, f) => { docHandlers[type] = f; },
   };
   const win = {
-    matchMedia: () => mq,
+    // The keyboard only takes height: the width-only query stays false.
+    matchMedia: (q) => (q.includes('max-height') ? mq : { matches: false, addEventListener() {} }),
     location: { pathname: '/house-test/home' },
     history: { replaceState: (_s, _t, url) => { win.location.pathname = url; } },
     dispatchEvent() {}, addEventListener() {},
