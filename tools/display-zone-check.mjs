@@ -21,7 +21,9 @@ casoraTimeZone), never in the browser's. Date and clock code that ignores it is 
 one line "file | trimmed line text" per place. The list can only get shorter:
   - a new place (also next to a fixed one) fails: use the Display zone helpers;
   - a listed place that is gone fails: delete its line from the allow file (a fix removes its entry);
-  - moving code keeps it green; the same text twice is two entries.
+  - moving code keeps it green; the same text twice is two entries;
+  - rewording a listed line shows as one new place plus one stale entry: if it is still the same place and adds no date
+    code, change its entry to the new text in the same commit (better: fix it while you are there).
 A real duration or a deliberate device-zone use opts out on its own line, in a comment: // display-zone: <kind>, <why>
 (kind: ${KINDS.join(', ')}; the reason is required; the same text inside a string does not count; a marker on a line without such code fails).
 Limit: only the text of each [[[ ]]] body is scanned. A [[[ ]]] template nested inside a body (a card built by a template
@@ -111,14 +113,15 @@ export function scan(src) {
 }
 
 // [[[ … ]]] bodies of the template source.
-export function templateBodies(json) {
+// paths: gets the key path of every body ("template.custom_fields.x"), in the same order.
+export function templateBodies(json, paths = []) {
   const bodies = [];
-  const walk = (v) => {
-    if (typeof v === 'string') { const s = v.trim(); if (s.startsWith('[[[') && s.endsWith(']]]')) bodies.push(s.slice(3, -3)); }
-    else if (Array.isArray(v)) v.forEach(walk);
-    else if (v && typeof v === 'object') Object.values(v).forEach(walk);
+  const walk = (v, at) => {
+    if (typeof v === 'string') { const s = v.trim(); if (s.startsWith('[[[') && s.endsWith(']]]')) { bodies.push(s.slice(3, -3)); paths.push(at); } }
+    else if (Array.isArray(v)) v.forEach((x, k) => walk(x, at + '.' + k));
+    else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => walk(x, at ? at + '.' + k : k));
   };
-  walk(JSON.parse(json));
+  walk(JSON.parse(json), '');
   return bodies;
 }
 
@@ -135,7 +138,12 @@ export function scanFile(file) {
   const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
   if (!file.endsWith('.json')) return scan(text);
   const r = { places: [], bad: [] };
-  for (const b of templateBodies(text)) { const s = scan(b); r.places.push(...s.places); r.bad.push(...s.bad); }
+  // In a template the line of the body says little: the place names its key path instead.
+  const paths = [], bodies = templateBodies(text, paths);
+  bodies.forEach((b, k) => {
+    const s = scan(b), at = (x) => ({ ...x, line: paths[k] + ' line ' + x.line });
+    r.places.push(...s.places.map(at)); r.bad.push(...s.bad.map(at));
+  });
   return r;
 }
 

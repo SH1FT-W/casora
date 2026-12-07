@@ -39,6 +39,12 @@ assert.equal(texts('a = d.getHours() + e.getMinutes();').length, 1);
 assert.equal(texts('a = d.getHours();\n a = d.getHours();').length, 2);
 // Template source: only the [[[ … ]]] bodies are code.
 assert.deepEqual(DZ.templateBodies(JSON.stringify({ a: { name: '[[[ return d.getDay(); ]]]', x: 'd.getDay()', n: ['[[[ 1 ]]]'] } })), [' return d.getDay(); ', ' 1 ']);
+{
+  // A template place names its key path (the body's own line number says little about the 8000-line source).
+  const paths = [];
+  DZ.templateBodies(JSON.stringify({ a: { name: '[[[ 1 ]]]', n: ['x', '[[[ 2 ]]]'] } }), paths);
+  assert.deepEqual(paths, ['a.name', 'a.n.1']);
+}
 
 // ── 2. The ratchet ────────────────────────────────────────────────────────────────────────────────────────────────
 const A = 'var a = d.getHours();', B = 'var b = d.getDate();', N = 'var n = d.getFullYear();';
@@ -98,7 +104,8 @@ const A = 'var a = d.getHours();', B = 'var b = d.getDate();', N = 'var n = d.ge
 assert.deepEqual(DZ.parseAllow('# a note\n\na.js | x = a | b;\nb.js | y = d.getDay();\na.js | z'), { 'a.js': ['x = a | b;', 'z'], 'b.js': ['y = d.getDay();'] }, 'file | line text, the text may hold a bar');
 assert.throws(() => DZ.parseAllow('a.js x = d.getDay();'), /file \| text/, 'a line without the bar is an error');
 assert.match(DZ.RULES, /\/\/ display-zone: <kind>, <why>/, 'the message names the marker once, here');
-assert.match(DZ.RULES, /nested/, 'the message names the limit for [[[ ]]] bodies inside bodies');
+assert.match(DZ.RULES, /rewording a listed line/, 'the message says what to do when a listed line only changed its text');
+assert.match(DZ.RULES, /nested/,'the message names the limit for [[[ ]]] bodies inside bodies');
 
 // ── 4. The real code ──────────────────────────────────────────────────────────────────────────────────────────────
 {
