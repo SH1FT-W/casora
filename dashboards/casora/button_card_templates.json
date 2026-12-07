@@ -5631,7 +5631,8 @@
       "toggle_service": "casora.light_smart_toggle",
       "toggle_service_data": "[[[\n  return { light_entity: entity?.entity_id };\n]]]\n",
       "active_override": "[[[\n  /* Issue 126: a tile whose popup lists its own lamps („Lichter im Popup“) or another group counts those lamps\n     („1 an“, window.casoraLightTally) - it is active (icon lit) when that count has a lamp on, also when its own\n     device is off or it has none. Otherwise its entity decides (null: the rule of casora_entity). */\n  const own = Array.isArray(variables.lights) && variables.lights.length > 0;\n  if (!own && !variables.popup_group && !variables.group_entity) return null;\n  if (!window.casoraLightTally) return null;\n  return window.casoraLightTally(entity, states, typeof hass !== 'undefined' ? hass : null, variables).on > 0;\n]]]\n",
-      "casora_default_name": "Licht"
+      "casora_default_name": "Licht",
+      "offline_members": "[[[\n  /* Offline only when every lamp of the tile's own list is (casora_entity, state casora_offline); without a list of two or more the tile's entity decides. */\n  return Array.isArray(variables.lights) && variables.lights.length > 1 ? variables.lights : null;\n]]]\n"
     }
   },
   "casora_lock": {
