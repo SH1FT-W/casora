@@ -632,14 +632,26 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       });
       ids = Object.keys(fromCal).sort();
     }
-    // Own bin types (Studio): rows like WASTE_KINDS plus [icon], checked first. Any CSS colour (accent ids are CSS values).
+    // Own bin types (Studio): rows like WASTE_KINDS plus [icon], checked first. A CSS colour (accent ids are CSS values).
     var escRe = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
     var ownList = settings('bin_types').list;
+    // Stored colour and icon go into style attributes and icon names: only a plain CSS colour (hex, a name, or
+    // rgb/hsl/var/color-mix … of those, no url(), escape or !important) and a set:name icon are taken.
+    var COLOR_FN = /^(var|rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)$/i;
+    var ownColor = function (c) {
+      if (typeof c !== 'string') return null;
+      c = c.trim();
+      if (!c || c.length > 200 || !/^[#a-z0-9(),.%\s\/-]+$/i.test(c)) return null;
+      var fns = c.match(/[a-z-]+(?=\s*\()/gi) || [];
+      if ((c.match(/\(/g) || []).length !== fns.length || fns.some(function (f) { return !COLOR_FN.test(f); })) return null;
+      return c;
+    };
+    var ownIcon = function (i) { return typeof i === 'string' && /^[a-z0-9_-]+:[a-z0-9_-]+$/i.test(i.trim()) ? i.trim() : null; };
     var ownRows = (Array.isArray(ownList) ? ownList : []).map(function (e) {
       var words = e && e.words;
       var w = (Array.isArray(words) ? words : []).map(function (x) { return String(x).trim(); }).filter(Boolean);
-      var c = String((e && e.color) || '').replace(/["<>;{}]/g, '').trim() || null;
-      return w.length ? [new RegExp(w.map(escRe).join('|'), 'i'), c, 'own', c || '#DE8A4E', e.icon] : null;
+      var c = ownColor(e && e.color);
+      return w.length ? [new RegExp(w.map(escRe).join('|'), 'i'), c, 'own', c || '#DE8A4E', ownIcon(e.icon)] : null;
     }).filter(Boolean);
     var bins = ids.filter(function (id) { return S[id] || fromCal[id]; }).map(function (id) {
       var label = (named && !Array.isArray(named) && named[id]) || (fromCal[id] ? fromCal[id].label : wasteLabel(hass, id));

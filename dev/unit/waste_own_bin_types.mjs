@@ -66,6 +66,26 @@ for (const bad of [{ list: 'x' }, { list: { a: 1 } }, { list: [{ words: 'textil'
   assert.deepEqual(plain('Biotonne', bad), plain('Biotonne'), 'bad shape ' + JSON.stringify(bad));
 }
 
+// Stored colour and icon end up in style attributes and icon names: only plain CSS colours and set:name icons are
+// taken. A url(), an escape or !important would let a stored value load from elsewhere or override the look.
+const own = (color, icon) => wasteOf('Textilsammlung', { list: [{ words: ['textil'], color, icon }] }).bins[0];
+for (const ok of ['#8F7E6D', '#abc', pink, 'rgb(1, 2, 3)', 'hsl(10 50% 50% / .5)', 'rebeccapurple',
+  'color-mix(in srgb, var(--casora-color-pink, #ff4d70) 60%, black)']) {
+  assert.equal(own(ok).color, ok, 'colour kept: ' + ok);
+}
+for (const bad of ['url(https://example.invalid/t.png)', 'URL(//example.invalid/t.png)', 'image-set(x 1x)',
+  'red !important', '\\75 rl(x)', 'red) url(x', 'var(--x, url(x))', 'attr(data-x)', 'expression(alert(1))',
+  "red' onload='x", 'red;background:blue', 'red}x{', 7, { a: 1 }]) {
+  const b = own(bad);
+  assert.equal(b.color, '#FF9F0A', 'colour refused: ' + JSON.stringify(bad));
+  assert.ok(!/url|image|attr|expression|!|\\/i.test(b.color + b.tint), 'nothing of it in colour or tint: ' + JSON.stringify(bad));
+}
+assert.equal(own(pink, 'mdi:tshirt-crew').icon, 'mdi:tshirt-crew');
+assert.equal(own(pink, 'hass:delete').icon, 'hass:delete');
+for (const bad of ['trash', '../x', 'mdi:x" onload="y', 'mdi:', ':x', 'mdi:a b', 5, { a: 1 }, ['mdi:x']]) {
+  assert.equal(own(pink, bad).icon, null, 'icon refused: ' + JSON.stringify(bad));
+}
+
 // Popup: each bin row carries its bin's icon.
 const T = JSON.parse(read('dashboards/casora/button_card_templates.json'));
 const popup = new Function('states', 'entity', 'user', 'hass', 'variables', 'html', T.casora_trash.tap_action.casora_popup.content.trim().replace(/^\[\[\[/, '').replace(/\]\]\]$/, ''));
