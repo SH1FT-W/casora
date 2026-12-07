@@ -109,6 +109,7 @@ class CalendarSettingsTest(unittest.IsolatedAsyncioTestCase):
         stored = await settings.async_load_settings(hass)
         self.assertEqual(stored["calendar_options"], {"timed_first": True})
         self.assertEqual(stored["calendar_filter"], "Termin-bbbbbb ffffff")
+
     async def test_bin_types_are_stored_and_an_empty_list_survives(self):
         data = {}
 
@@ -126,7 +127,6 @@ class CalendarSettingsTest(unittest.IsolatedAsyncioTestCase):
         # An empty list is a choice (all bin types deleted), not "nothing set".
         await command(hass, connection, {"id": 2, "settings": {"bin_types": {"list": []}}})
         self.assertEqual((await settings.async_load_settings(hass))["bin_types"], {"list": []})
-
 
 if __name__ == "__main__":
     unittest.main()

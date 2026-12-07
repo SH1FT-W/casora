@@ -681,8 +681,8 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       return {
         id: id, label: label, color: color, tint: tint, icon: (kind && kind[4]) || null,
         // Calendar bins match their own title exactly, so a green bin and green cuttings stay apart.
-        re: fromCal[id] ? new RegExp('^' + label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i')
-          : kind && kind[1] ? kind[0] : new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'),
+        re: fromCal[id] ? new RegExp('^' + escRe(label) + '$', 'i')
+          : kind && kind[1] ? kind[0] : new RegExp(escRe(label), 'i'),
         days: isNaN(days) ? null : days, cal: !!fromCal[id],
       };
     });
