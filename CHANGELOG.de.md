@@ -4,6 +4,14 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.16 – 07.12.2026
+
+### Behoben
+- **Licht-Popup (#363):** Eine Lampe, die nicht erreichbar ist, wird im Popup nicht mehr geschaltet oder gedimmt. Ihre Seite zeigt „Nicht verfügbar“ mit gesperrtem Regler, und der Raumregler steuert nur die Lampen, die funktionieren. Danke an @ejetzass.
+
+### Wartung
+- **Prüfung der Anzeige-Zeitzone (#365):** Ein Test schlägt jetzt an, wenn neuer Code Datum oder Uhrzeit in der Zeitzone des Browsers statt der Anzeige-Zeitzone liest. Danke an @ejetzass.
+
 ## 26.12.15 – 07.12.2026
 
 ### Verbessert

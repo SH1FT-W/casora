@@ -4,6 +4,14 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.16 – 07.12.2026
+
+### Fixed
+- **Lights popup (#363):** a lamp that is unavailable is no longer switched or dimmed from the popup. Its page shows "Unavailable" with an inert dial, and the room dial only drives the lamps that work. Thanks to @ejetzass.
+
+### Maintenance
+- **Display zone check (#365):** a test now fails when new code reads dates or times in the browser's zone instead of the display zone. Thanks to @ejetzass.
+
 ## 26.12.15 – 07.12.2026
 
 ### Improved
