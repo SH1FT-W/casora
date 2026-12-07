@@ -40,7 +40,8 @@ await page.waitForTimeout(800);
 const d1 = await dialog();
 // Seit 07.10.2026 nennt die Rückfrage eine einzelne Öffnung beim Namen („Achtung: Küchenfenster offen“).
 const winName = await page.evaluate((e) => { const S = document.querySelector('home-assistant').hass.states; return String((S[e] && S[e].attributes.friendly_name) || ''); }, win);
-const named = (t) => /Fenster/.test(t) || (winName && t.includes(winName.split(' ')[0]));
+// Case-insensitive: the name can be a compound like "Schlafzimmerfenster".
+const named = (t) => /fenster/i.test(t) || (winName && t.toLowerCase().includes(winName.split(' ')[0].toLowerCase()));
 await check('offenes Fenster → Rückfrage vor dem Scharfschalten', d1 && /Achtung/.test(d1.title) && named(d1.title)
   && /Trotzdem scharf schalten/.test(d1.text), d1);
 if (d1) await page.locator('.casora-askfirst button.no').click();
