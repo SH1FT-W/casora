@@ -50,11 +50,11 @@ for (const [k, want] of [[2400, 'Warm'], [3000, 'Warm'], [3800, 'Neutral'], [552
 }
 console.log('ok plain_words_light');
 
-// The texts: English and Dutch word for word from the ticket's table.
+// The texts. Dutch is the ticket's fallback: "Gemiddelde van 12 lampen" measures 194 px, the dial's word line holds 164 px.
 const phrase = (l) => JSON.parse(fs.readFileSync(new URL('../../custom_components/casora/translations/dashboard/phrases/' + l + '.json', import.meta.url), 'utf8'));
 const find = (l) => JSON.stringify(phrase(l)).match(/\["\^Durchschnitt von \(\\\\d\+\) Lampen\$","([^"]+)"\]/);
 assert.equal(find('en')[1], 'Average of {1} lamps');
-assert.equal(find('nl')[1], 'Gemiddelde van {1} lampen');
+assert.equal(find('nl')[1], 'Gemiddeld, {1} lampen');
 
 // Invariant: nothing in the light popup block appends a Kelvin unit to a number.
 assert.ok(!/['"] K['"]/.test(src.slice(a, b)), 'the light popup block draws no " K" text');

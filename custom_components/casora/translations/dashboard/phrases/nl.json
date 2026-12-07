@@ -5387,7 +5387,7 @@
     ],
     [
       "^Durchschnitt von (\\d+) Lampen$",
-      "Gemiddelde van {1} lampen"
+      "Gemiddeld, {1} lampen"
     ],
     [
       "^(\\d+) Schlösser klemmen$",

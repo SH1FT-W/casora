@@ -5380,7 +5380,7 @@
     ],
     [
       "^Durchschnitt von (\\d+) Lampen$",
-      "Gjennomsnitt av {1} lamper"
+      "Snitt av {1} lamper"
     ],
     [
       "^(\\d+) Schlösser klemmen$",
