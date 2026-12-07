@@ -4,6 +4,14 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.17 – 07.12.2026
+
+### New
+- **Own bin types for the waste tile (#366):** your own entries (words, color, icon) are checked before the built-in bin table, so a collection like "Textile" gets its own color and icon on the tile and in the popup. They are cleaned when saved and go along when a dashboard is shared. Editing them in the Studio follows. Thanks to @ejetzass.
+
+### Improved
+- **Readable dim text (#367):** the dim sub-line color of Dämmerung (dark) and Salbei (dark and light) now reaches 4.5:1 contrast. Thanks to @ejetzass.
+
 ## 26.12.16 – 07.12.2026
 
 ### Fixed

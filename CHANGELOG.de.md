@@ -4,6 +4,14 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.17 – 07.12.2026
+
+### Neu
+- **Eigene Tonnenarten für die Abfall-Kachel (#366):** Eigene Einträge (Stichwörter, Farbe, Symbol) werden vor der eingebauten Tonnenliste geprüft, so bekommt etwa eine „Textilsammlung“ ihre eigene Farbe und ihr eigenes Symbol auf der Kachel und im Popup. Sie werden beim Speichern bereinigt und gehen beim Teilen eines Dashboards mit. Das Bearbeiten im Studio folgt. Danke an @ejetzass.
+
+### Verbessert
+- **Lesbare blasse Schrift (#367):** Die blasse Untertitelfarbe von Dämmerung (dunkel) und Salbei (dunkel und hell) erreicht jetzt 4,5:1 Kontrast. Danke an @ejetzass.
+
 ## 26.12.16 – 07.12.2026
 
 ### Behoben
