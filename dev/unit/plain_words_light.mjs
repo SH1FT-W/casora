@@ -2,7 +2,7 @@
 // word of the nearest preset (Warm / Neutral / Kalt) in the dial label and in the lamp row, and no Kelvin number
 // is drawn by Casora's popup.
 //   node dev/unit/plain_words_light.mjs
-// @deckt: custom_components/casora/scripts/local/03-popups.js#v3Stage,lampRow,ctNearest
+// @deckt: custom_components/casora/scripts/local/03-popups.js#v3Stage,lampRow,ctNearest,whiteWord
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadLightCount } from './lib/light_popup_env.mjs';
@@ -48,7 +48,6 @@ for (const [k, want] of [[2400, 'Warm'], [3000, 'Warm'], [3800, 'Neutral'], [552
   assert.ok(new RegExp('<small>An · 100 % · ' + want + '</small>').test(r.html), k + ' K reads ' + want + ' in the lamp row');
   assert.ok(!/\d\s*K\b/.test(r.html.replace(/<style>[\s\S]*?<\/style>/g, '')), 'lamp row has no Kelvin number');
 }
-console.log('ok plain_words_light');
 
 // The texts. Dutch is the ticket's fallback: "Gemiddelde van 12 lampen" measures 194 px, the dial's word line holds 164 px.
 const phrase = (l) => JSON.parse(fs.readFileSync(new URL('../../custom_components/casora/translations/dashboard/phrases/' + l + '.json', import.meta.url), 'utf8'));

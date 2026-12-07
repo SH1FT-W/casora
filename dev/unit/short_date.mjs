@@ -25,7 +25,8 @@ assert.equal(nodot(w.casoraShortDate(t, null)), '21 nov', 'device zone: still th
 assert.equal(nodot(w.casoraShortDate(t, server)), '22 nov', 'Display zone: already the 22nd in Amsterdam');
 assert.equal(nodot(w.casoraShortDate(new Date(t), server)), '22 nov', 'a Date works too');
 
-// Invariant: a day + month made of digits (no month name) is built nowhere else in the scripts.
+// Invariant: the "since" texts' day + month in two digits (day: '2-digit', month: '2-digit', no weekday or year) is built
+// nowhere outside the helper. Other date formats (coffee, charts, the panel's draft stamp) are not checked here.
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'i18n' ? [] : walk(new URL(e.name + '/', d))) : [new URL(e.name, d)]));
 const hits = walk(dir).filter((f) => f.pathname.endsWith('.js')).flatMap((f) => fs.readFileSync(f, 'utf8').split('\n')
   .filter((l) => /toLocale(Date)?String/.test(l) && /day: '2-digit', month: '2-digit'/.test(l) && !/weekday|year/.test(l)).map(() => f.pathname.split('/').pop()));
