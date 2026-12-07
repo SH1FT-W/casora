@@ -4,6 +4,14 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.13 – 07.12.2026
+
+### Improved
+- **Fan and air purifier popups on a wide screen (#350):** with a short Status list (up to two rows) the popup is one column, 552 wide: dial, history, status, as on the phone. With three or more Status rows it stays two columns. A device with PM2.5 alone no longer gets an empty Status block. Thanks to @ejetzass.
+
+### Fixed
+- **Fans and air purifiers without speed (#349):** a device with presets but no speed showed "Off" in its popup while it was on, and offered levels and a slider that Home Assistant refuses. Its popup now shows a status dial with the preset ("Sleep") and the presets beside it. A filter counted in hours reads "718 h" instead of "718 %". Thanks to @ejetzass.
+
 ## 26.12.12 – 07.12.2026
 
 ### Improved

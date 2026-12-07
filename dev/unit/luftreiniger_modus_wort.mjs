@@ -4,14 +4,12 @@
 // @deckt: dashboards/casora/button_card_templates.json#casora_air_purifier,casora_fan custom_components/casora/scripts/casora-core.js#casoraPresetLabel
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadPresetLabel } from './lib/preset_label.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const T = JSON.parse(read('dashboards/casora/button_card_templates.json'));
-const core = read('custom_components/casora/scripts/casora-core.js');
-const a = core.indexOf('  var PRESET = {'), b = core.indexOf('  // A raw value HA had no words for', a);
-assert.ok(a > 0 && b > a, 'casoraPresetLabel in casora-core.js');
 const window = {};
-new Function('window', core.slice(a, b))(window);
+loadPresetLabel(window);
 const body = (s) => String(s).trim().replace(/^\[\[\[/, '').replace(/\]\]\]$/, '');
 // HA without a translation hands the raw value back.
 const hass = { formatEntityAttributeValue: (e, k, v) => String(v) };
