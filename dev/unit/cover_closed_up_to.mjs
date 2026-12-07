@@ -4,7 +4,7 @@
 // One helper, window.casoraCoverOpen (34-security-covers.js), used by the security badge (all four _sec copies),
 // its level (casoraSecurityLevel), the arm warning (casoraArmWarnings) and the security covers (C.isOpen).
 //   node dev/unit/cover_closed_up_to.mjs
-// @deckt: custom_components/casora/scripts/local/34-security-covers.js#casoraCoverOpen,C.isOpen,C.closedUpTo, custom_components/casora/scripts/local/00-finder.js#securityLevel, custom_components/casora/scripts/casora-core.js#casoraArmWarnings, dashboards/casora/button_card_templates.json#casora_badge_security_group,casora_badge_security
+// @deckt: custom_components/casora/scripts/local/34-security-covers.js#casoraCoverOpen,C.isOpen,C.closedUpTo, custom_components/casora/scripts/local/00-finder.js#securityLevel, custom_components/casora/scripts/casora-core.js#casoraArmWarnings,casoraBlindOpen, dashboards/casora/button_card_templates.json#casora_badge_security_group,casora_badge_security
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadCoverRule } from './lib/cover_rule.mjs';

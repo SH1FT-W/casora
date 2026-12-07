@@ -10,7 +10,7 @@
 // closed; it counts nothing more for security.
 //   C.cfg()                                   → { ids, night, always }
 //   C.closedUpTo(id)                          → security.closed_up_to_by[id] (0–99), else closed_up_to (0–20), else 0
-//   C.coverOpen(st, 'gate')                   → window.casoraCoverOpen: a gate; true | false | null
+//   C.coverOpen(st)                           → window.casoraCoverOpen: a gate; true | false | null
 //   C.isOpen(st)                              → window.casoraBlindOpen: true | false | null (null = unavailable/unknown)
 //   C.isNight(states)                         → true from sunset to sunrise, true without sun.sun
 //   C.scan(states, hass, user)                → { on, active, ids, open, closed, dead, count }
@@ -324,7 +324,7 @@
     var UI = window._casoraUI;
     if (!UI) return '';
     var R = C.rows(states, hass, user);
-    var r = R.scan;
+    var r = R.scan, counted = r.open.length + r.closed.length;   // picked (r.ids) minus the unavailable
     if (part === 'contacts') {
       if (!r.active || !R.open.length) return '';
       var ids = r.open.map(function (id) { return closeSvc(id, (states || {})[id]); })
@@ -336,9 +336,9 @@
       return UI.group(R.open, 'Jalousien', all);
     }
     if (part === 'hero') {
-      var n = r.ids.length, y = r.open.length + r.closed.length;
+      var n = r.ids.length;
       var main = !n ? 'Keine Jalousien ausgewählt'
-        : r.open.length ? r.open.length + ' von ' + y + ' geöffnet'
+        : r.open.length ? r.open.length + ' von ' + counted + ' geöffnet'
         : r.closed.length ? (r.closed.length === 1 ? 'Geschlossen' : 'Alle geschlossen')
         : 'Nicht verfügbar';
       var rest = [];
@@ -359,7 +359,7 @@
         tone: r.open.length ? (r.active ? 'warn' : 'off') : r.closed.length ? 'good' : 'off',
         state: !r.open.length && !r.closed.length ? 'na' : null,
         icon: r.open.length ? 'mdi:window-shutter-open' : 'mdi:window-shutter',
-        text: r.open.length ? r.open.length + ' von ' + (r.open.length + r.closed.length) + ' geöffnet'
+        text: r.open.length ? r.open.length + ' von ' + counted + ' geöffnet'
           : r.closed.length ? (r.closed.length === 1 ? 'Geschlossen' : 'Alle geschlossen') : 'Nicht verfügbar',
         facts: facts7,
         action: ids7.length ? { text: ids7.length > 1 ? 'Alle schließen' : 'Schließen', icon: 'mdi:arrow-collapse-down', primary: true,

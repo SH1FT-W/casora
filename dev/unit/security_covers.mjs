@@ -263,6 +263,7 @@ const bl = (id, state, pos) => Object.assign({ entity_id: id, state, attributes:
   ['at rest 1 %, up to 10', bl('cover.a', 'open', 1), false],
   ['at rest 10 %, up to 10', bl('cover.a', 'open', 10), false],
   ['at rest 11 %, up to 10', bl('cover.a', 'open', 11), true],
+  ['closing at 5 %, up to 10 (moving: the point does not apply)', bl('cover.a', 'closing', 5), true],
   ['unavailable', bl('cover.a', 'unavailable'), null],
   ['unknown', bl('cover.a', 'unknown'), null],
   ['missing', undefined, null],
@@ -272,7 +273,6 @@ const only = { 'cover.a': bl('cover.a', 'closing'), 'sun.sun': states['sun.sun']
 assert.deepEqual(C.scan(only, hass).closed, ['cover.a'], 'closing without position: closed in security');
 assert.equal(window.casoraCoverSummary(only, ['cover.a']).open, 0, 'closing without position: closed on the blinds tile');
 {
-  // The arm warning reads blinds through C.scan / C.isOpen (see 35-phone-hub.js, casora-panel.js), so it follows.
   const mix = { 'cover.a': bl('cover.a', 'open'), 'cover.b': bl('cover.b', 'closed'), 'cover.c': bl('cover.c', 'unavailable'), 'sun.sun': states['sun.sun'] };
   set({ covers: ['cover.a', 'cover.b', 'cover.c'] });
   const m = C.scan(mix, hass);
