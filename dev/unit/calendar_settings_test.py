@@ -120,7 +120,7 @@ class CalendarSettingsTest(unittest.IsolatedAsyncioTestCase):
         hass = SimpleNamespace(data={"casora": {"settings_store": store}})
         connection = SimpleNamespace(send_result=lambda mid, result: None)
         command = inspect.unwrap(settings.ws_set)
-        entry = {"words": ["textil"], "name": "Textile", "color": "#AF52DE", "icon": "mdi:tshirt-crew"}
+        entry = {"words": ["textil"], "color": "#AF52DE", "icon": "mdi:tshirt-crew"}
         await command(hass, connection, {"id": 1, "settings": {"bin_types": {"list": [entry]}}})
         self.assertEqual((await settings.async_load_settings(hass))["bin_types"], {"list": [entry]})
         # An empty list is a choice (all bin types deleted), not "nothing set".

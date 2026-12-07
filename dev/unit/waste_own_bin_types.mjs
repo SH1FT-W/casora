@@ -1,4 +1,4 @@
-// Own bin types (settings bin_types): rows like the built-in table, checked before it. Name, colour (any CSS colour)
+// Own bin types (settings bin_types): rows like the built-in table, checked before it. Colour (any CSS colour)
 // and icon of the first match; entries without words are skipped; nothing stored = the built-in table as before.
 //   LC_ALL=en_US.UTF-8 TZ=UTC node dev/unit/waste_own_bin_types.mjs
 // @deckt: custom_components/casora/scripts/local/00-finder.js#waste custom_components/casora/scripts/local/50-waste-out.js dashboards/casora/button_card_templates.json#casora_trash
@@ -22,28 +22,31 @@ const wasteOf = (title, bin_types) => {
   window._casoraTrashCal = { id: CAL, ts: Date.now(), ev: [{ summary: title, start: { date: iso(1) }, end: { date: iso(2) } }] };
   return window.casoraDevice.waste(hass, { trash_calendar: CAL });
 };
-const textile = { words: ['textil'], name: 'Textile', color: '#AF52DE', icon: 'mdi:tshirt-crew' };
+const pink = 'var(--casora-color-pink, #ff4d70)';
+const textile = { words: ['textil'], color: pink, icon: 'mdi:tshirt-crew' };
 
 let W = wasteOf('Textilsammlung', { list: [textile] });
-assert.equal(W.bins[0].label, 'Textile', 'own name');
-assert.equal(W.bins[0].color, '#AF52DE');
+assert.equal(W.bins[0].label, 'Textilsammlung');
+assert.equal(W.bins[0].color, pink);
 assert.equal(W.bins[0].icon, 'mdi:tshirt-crew');
-assert.equal(W.bins[0].tint, 'rgba(175,82,222,0.25)');
+// A Studio accent is a CSS value: kept, the tint is mixed instead of parsed.
+assert.equal(W.bins[0].tint, 'color-mix(in srgb, ' + pink + ' 25%, transparent)');
+assert.ok(!/NaN/.test(W.bins[0].tint));
 assert.equal(W.next.icon, 'mdi:tshirt-crew', 'next carries the icon');
-assert.equal(W.next.label, 'Textile');
+assert.equal(W.next.color, pink);
 
 // Own entry wins over the table ("bio" is the green bin there).
 W = wasteOf('Biotonne', { list: [{ words: ['bio'], color: '#8F7E6D' }] });
 assert.equal(W.bins[0].color, '#8F7E6D');
-assert.equal(W.bins[0].label, 'Biotonne', 'no own name: the title');
+assert.equal(W.bins[0].label, 'Biotonne');
 assert.equal(W.bins[0].icon, null, 'no own icon: none');
 assert.ok(!('icon' in W.next), 'no own icon: next has no icon key');
 
-// A Studio accent is a CSS value: kept, the tint is mixed instead of parsed.
-const accent = 'var(--casora-color-blue, #0088FF)';
-W = wasteOf('Textilsammlung', { list: [{ words: [' textil ', ''], color: accent }] });
-assert.equal(W.bins[0].color, accent);
-assert.equal(W.bins[0].tint, 'color-mix(in srgb, ' + accent + ' 25%, transparent)');
+// The Soft look keeps the own colour too.
+window._casoraSoft = () => true;
+W = wasteOf('Biotonne', { list: [{ words: ['bio'], color: '#8F7E6D' }] });
+assert.match(W.bins[0].color, /#8F7E6D/);
+delete window._casoraSoft;
 
 // Words are plain text, not regex.
 W = wasteOf('Biotonne', { list: [{ words: ['b.o'], color: '#111111' }] });
@@ -54,7 +57,7 @@ const plain = (t, bt) => { const b = wasteOf(t, bt).bins[0]; return [b.label, b.
 for (const t of ['Biotonne', 'Restmüll', 'Gelber Sack', 'Textilsammlung']) {
   const base = plain(t);
   assert.deepEqual(plain(t, { list: [] }), base, t + ': empty list');
-  assert.deepEqual(plain(t, { list: [{ words: [' '], name: 'X', color: '#123456' }] }), base, t + ': entry without words');
+  assert.deepEqual(plain(t, { list: [{ words: [' '], color: '#123456' }] }), base, t + ': entry without words');
 }
 assert.equal(plain('Biotonne')[1], '#30D158');
 

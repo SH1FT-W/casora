@@ -632,22 +632,20 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       });
       ids = Object.keys(fromCal).sort();
     }
-    // Own bin types (Studio): rows like WASTE_KINDS plus [icon, name], checked first. Any CSS colour (accent ids are CSS values).
+    // Own bin types (Studio): rows like WASTE_KINDS plus [icon], checked first. Any CSS colour (accent ids are CSS values).
     var escRe = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
     var ownList = settings('bin_types').list;
     var ownRows = (Array.isArray(ownList) ? ownList : []).map(function (e) {
       var words = e && e.words;
       var w = (Array.isArray(words) ? words : []).map(function (x) { return String(x).trim(); }).filter(Boolean);
       var c = String((e && e.color) || '').replace(/["<>;{}]/g, '').trim() || null;
-      return w.length ? [new RegExp(w.map(escRe).join('|'), 'i'), c, 'own', c || '#DE8A4E', e.icon, e.name] : null;
+      return w.length ? [new RegExp(w.map(escRe).join('|'), 'i'), c, 'own', c || '#DE8A4E', e.icon] : null;
     }).filter(Boolean);
     var bins = ids.filter(function (id) { return S[id] || fromCal[id]; }).map(function (id) {
-      var explicit = named && !Array.isArray(named) && named[id];
-      var title = explicit || (fromCal[id] ? fromCal[id].label : wasteLabel(hass, id));
-      var kind = ownRows.concat(WASTE_KINDS).filter(function (k) { return k[0].test(title) || k[0].test(id); })[0];
-      var label = explicit || (kind && kind[5]) || title;
+      var label = (named && !Array.isArray(named) && named[id]) || (fromCal[id] ? fromCal[id].label : wasteLabel(hass, id));
+      var kind = ownRows.concat(WASTE_KINDS).filter(function (k) { return k[0].test(label) || k[0].test(id); })[0];
       // No known kind: a colour word in the name (green, blue …) gives the colour (issue #27).
-      var word = !kind && WASTE_WORDS.filter(function (w) { return w[0].test(title); })[0];
+      var word = !kind && WASTE_WORDS.filter(function (w) { return w[0].test(label); })[0];
       var color = kind && kind[1] ? kind[1] : word ? word[1] : '#FF9F0A';
       var st = S[id] || { state: String(fromCal[id].days), attributes: {} };
       // A date as state is a date, not a number of days (parseInt would give the year).
@@ -683,8 +681,8 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       return {
         id: id, label: label, color: color, tint: tint, icon: (kind && kind[4]) || null,
         // Calendar bins match their own title exactly, so a green bin and green cuttings stay apart.
-        re: fromCal[id] ? new RegExp('^' + escRe(title) + '$', 'i')
-          : kind && kind[1] ? kind[0] : new RegExp(escRe(title), 'i'),
+        re: fromCal[id] ? new RegExp('^' + label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i')
+          : kind && kind[1] ? kind[0] : new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'),
         days: isNaN(days) ? null : days, cal: !!fromCal[id],
       };
     });
