@@ -4,6 +4,15 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.15 – 07.12.2026
+
+### Improved
+- **Light tiles with several lamps (#361):** a tile is offline only when every lamp of its list is, and then says "All offline"; with one lamp out it shows the count, for example "3 on · 1 offline". A tap on its icon or its switch now switches the whole list like the light badge: if any lamp is on, all go off, else all go on. Thanks to @ejetzass.
+
+### Fixed
+- **People popup on the phone (#358):** with at least one person in the people badge, the popup dropped every device tracker, also the ones that stand for other people. Now only trackers that belong to a listed person are left out.
+- **Security:** the phone check on the User-Agent no longer slows down on a crafted header, and the Studio opens only dashboards on the same host.
+
 ## 26.12.14 – 07.12.2026
 
 ### Improved
