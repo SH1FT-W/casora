@@ -18248,7 +18248,19 @@
       ],
       "icon": [
         {
-          "color": "[[[\n  /* A custom icon takes the bin colour (the popup rows do the same); on the full bin circle of an active Soft tile (state value:\n     on duty, pickup today or tomorrow) it is the light glyph. Off duty the tile stays quiet on the sand circle. */\n  const W = window.casoraDevice && window.casoraDevice.waste ? window.casoraDevice.waste(hass, variables) : null;\n  const custom = !!(W && W.next && W.next.icon);\n  if (!custom) return 'var(--casora-entity-state, var(--secondary-text-color)) !important';\n  const soft = !!(window._casoraSoft && window._casoraSoft());\n  return (soft && W.duty !== false && W.days != null && W.days <= 1 ? 'var(--casora-waste-glyph, #fff)' : W.next.color) + ' !important';\n]]]\n"
+          "color": "[[[\n  /* A custom icon takes the bin colour (the popup rows do the same); size: the entries below; on the full bin circle of an active Soft tile (state value:\n     on duty, pickup today or tomorrow) it is the light glyph. Off duty the tile stays quiet on the sand circle. */\n  const W = window.casoraDevice && window.casoraDevice.waste ? window.casoraDevice.waste(hass, variables) : null;\n  const custom = !!(W && W.next && W.next.icon);\n  if (!custom) return 'var(--casora-entity-state, var(--secondary-text-color)) !important';\n  const soft = !!(window._casoraSoft && window._casoraSoft());\n  return (soft && W.duty !== false && W.days != null && W.days <= 1 ? 'var(--casora-waste-glyph, #fff)' : W.next.color) + ' !important';\n]]]\n"
+        },
+        {
+          "width": "var(--casora-icon-mask-scale, 60%)"
+        },
+        {
+          "height": "var(--casora-icon-mask-scale, 60%)"
+        },
+        {
+          "inset": "0"
+        },
+        {
+          "margin": "auto"
         }
       ]
     }
