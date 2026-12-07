@@ -179,7 +179,6 @@ const waitCard = (entities, withRule = true) => {
   card.setHass(entities ? { ...base, entities } : base);
   return card;
 };
-const waitFailed = [];
 const expectWait = (name, ok, detail = '') => {
   console.log(`${name.padEnd(70)}  ${ok ? 'ok' : `FAIL ${detail}`}`);
   if (!ok) failed.push(name);
@@ -243,6 +242,17 @@ const expectWait = (name, ok, detail = '') => {
   card.controller.hostConnected();
   advance(5000);
   expectWait('after the cap, reconnect does not re-arm', ringTimers() === 0, `timers ${ringTimers()}`);
+}
+{
+  // The cap counts the waiting time in total: a disconnect and reconnect does not start another 60 s.
+  const card = waitCard(null, true);
+  advance(50000);
+  card.isConnected = false;
+  card.controller.hostDisconnected();
+  card.isConnected = true;
+  card.controller.hostConnected();
+  advance(61000);
+  expectWait('disconnect at 50 s, reconnect: gives up at 60 s in total', ringTimers() === 0, `timers ${ringTimers()}`);
 }
 {
   // A listed-trigger caller passes no ringOnly: the card's controller never arms the wait.
