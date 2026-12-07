@@ -13802,10 +13802,11 @@ class CasoraPanel extends HTMLElement {
         if (key) sessionStorage.setItem("casora_open_room", key);
         else sessionStorage.removeItem("casora_open_room");
       } catch (e) { /* opens on Home */ }
-      window.location.assign("/" + p);
+      window.location.assign("/" + encodeURIComponent(p));
       return;
     }
-    window.location.assign("/" + p + (room && room.path ? "/" + room.path : ""));
+    // HA only asks a stored url_path for a hyphen: encoded, "/evil.host-x" stays one path segment here.
+    window.location.assign("/" + encodeURIComponent(p) + (room && room.path ? "/" + room.path : ""));
   }
 
   _setDash(url_path) {
