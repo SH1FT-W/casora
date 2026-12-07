@@ -106,6 +106,20 @@ assert.equal(pic(hass, { trash_calendar: CAL }), '', 'own icon: no picture');
 wasteOf('Textilsammlung', { list: [] });
 assert.equal(pic(hass, { trash_calendar: CAL }), '/casora_assets/icons/trash.svg', 'no own icon: the trash picture');
 
+// Tile icon colour in the Soft look: the light glyph only where the tile is active (state value, full bin circle);
+// off duty the tile stays quiet on the sand circle, so the own icon keeps its bin colour (a white glyph vanished).
+const tpl = (s) => new Function('hass', 'variables', s.trim().replace(/^\[\[\[/, '').replace(/\]\]\]$/, ''));
+const iconColor = tpl(T.casora_trash.styles.icon[0].color), active = tpl(T.casora_trash.state[0].value);
+const realDevice = window.casoraDevice;
+window._casoraSoft = () => true;
+try {
+  for (const [duty, days] of [[true, 1], [null, 0], [false, 1], [false, 0], [true, 3]]) {
+    window.casoraDevice = { waste: () => ({ duty, days, next: { label: 'Textil', color: pink, icon: 'mdi:tshirt-crew' } }) };
+    const want = active(hass, {}) ? 'var(--casora-waste-glyph, #fff) !important' : pink + ' !important';
+    assert.equal(iconColor(hass, {}), want, 'tile icon colour, duty ' + duty + ', days ' + days);
+  }
+} finally { window.casoraDevice = realDevice; delete window._casoraSoft; }
+
 // Put-out row: the own icon, and it stays after the toggle.
 const notice = [];
 window.casoraNotice = (d) => notice.push(d);
