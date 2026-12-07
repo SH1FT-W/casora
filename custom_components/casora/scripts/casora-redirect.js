@@ -76,7 +76,5 @@
   }
 
   window.addEventListener('location-changed', () => setTimeout(maybeRedirect, 50), true);
-  // The new active element is known a moment after focusout.
-  document.addEventListener('focusout', () => setTimeout(maybeRedirect, 50), true);
   MOBILE_MQ.addEventListener('change', maybeRedirect);
 })();

@@ -1,7 +1,8 @@
 // @deckt: custom_components/casora/scripts/casora-redirect.js
 // The soft keyboard shrinks an Android WebView to ~1097x318, the height query matches and the redirect
 // closed the popup the user was typing in. Expected: no switch while a text field has focus (also inside a
-// shadow root); after focusout it checks again. Without focus the redirect works as before.
+// shadow root). There is no re-check on focusout: the keyboard gives the height back about a second after
+// the field loses focus. Without focus the redirect works as before.
 //   node dev/unit/redirect_keep_focus.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -50,7 +51,7 @@ function setup({ toggle = 'on' } = {}) {
   t.resize(true);
   assert.equal(t.win.location.pathname, '/house-test/home');
 }
-// A focused text field: the keyboard shrinks the window, the dashboard stays; on focusout it switches.
+// A focused text field: the keyboard shrinks the window, the dashboard stays, also after the field blurs.
 for (const [name, el] of [
   ['input', { tagName: 'INPUT', type: 'text' }],
   ['textarea', { tagName: 'TEXTAREA' }],
@@ -62,9 +63,23 @@ for (const [name, el] of [
   t.resize(true);
   assert.equal(t.win.location.pathname, '/house-test/home', name + ': stays while focused');
   t.doc.activeElement = null;
-  t.docHandlers.focusout();
+  if (t.docHandlers.focusout) t.docHandlers.focusout();
   t.flush();
-  assert.equal(t.win.location.pathname, '/house-test-mobile/home', name + ': switches after focusout');
+  assert.equal(t.win.location.pathname, '/house-test/home', name + ': no switch after blur');
+}
+// The tablet sequence (watch log): focus, keyboard opens (query true), field blurs while the query is still
+// true, keyboard closes (query false). The page never leaves the desktop dashboard.
+{
+  const t = setup();
+  t.doc.activeElement = { tagName: 'INPUT', type: 'text' };
+  t.resize(true);
+  assert.equal(t.win.location.pathname, '/house-test/home', 'tablet: keyboard open');
+  t.doc.activeElement = null;
+  if (t.docHandlers.focusout) t.docHandlers.focusout();
+  t.flush();
+  assert.equal(t.win.location.pathname, '/house-test/home', 'tablet: blur, keyboard still open');
+  t.resize(false);
+  assert.equal(t.win.location.pathname, '/house-test/home', 'tablet: keyboard closed');
 }
 // A focused checkbox opens no keyboard: the redirect still works.
 {
