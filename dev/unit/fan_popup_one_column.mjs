@@ -12,12 +12,14 @@ const body = (s) => String(s).trim().replace(/^\[\[\[/, '').replace(/\]\]\]$/, '
 globalThis.localStorage = { getItem: () => null };
 
 const FAN = 'fan.example_purifier', FILTER = 'sensor.example_purifier_filter_life', PM = 'sensor.example_purifier_pm2_5';
-function content(k, width, withStatus, v3 = true) {
+function content(k, width, withStatus, v3 = true, pmOnly = false) {
   const states = { [FAN]: { entity_id: FAN, state: 'on', attributes: { supported_features: 57, percentage: 40 } } };
   const entities = { [FAN]: { entity_id: FAN, device_id: 'd1' } };
-  if (withStatus) {
+  if (withStatus || pmOnly) {
     states[PM] = { entity_id: PM, state: '7', attributes: { unit_of_measurement: 'µg/m³', device_class: 'pm25' } };
     entities[PM] = { entity_id: PM, device_id: 'd1' };
+  }
+  if (withStatus) {
     states[FILTER] = { entity_id: FILTER, state: '42', attributes: { unit_of_measurement: '%' } };
     entities[FILTER] = { entity_id: FILTER, device_id: 'd1' };
   }
@@ -38,6 +40,8 @@ for (const k of ['casora_air_purifier', 'casora_fan']) {
     assert.ok(!flat(wide).some((c) => c.type === 'grid'), `${k}: no two-column grid`);
     assert.deepEqual(parts(wide), withStatus ? ['hero', 'seg', 'chart', 'status'] : ['hero', 'seg'], `${k}: stage → Verlauf → Status`);
   }
+  // PM2,5 alone is the Verlauf, not a Status row: no empty Status section under it.
+  assert.deepEqual(parts(content(k, 1200, false, true, true)), ['hero', 'seg', 'chart'], `${k}: no empty Status for PM2,5 alone`);
   // The phone keeps its own stack and width, in the same order.
   const phone = content(k, 700, true);
   assert.deepEqual(parts(phone), ['hero', 'seg', 'chart', 'status'], `${k}: phone order unchanged`);
