@@ -297,5 +297,19 @@ assert.equal(window.casoraCoverSummary(only, ['cover.a']).open, 0, 'closing with
   assert.equal(stage.segs.length, 0);
   assert.notEqual(C.sec('list', null, dead, hass), 'EMPTY');
 }
+// casora-core.js not run yet (the loader goes on after 15 s without it): the module must not throw, a blind is just not
+// known yet, so the security badge's count and level still work.
+{
+  const keep = window.casoraBlindOpen;
+  delete window.casoraBlindOpen;
+  set({ covers: ['cover.a'] });
+  const late = { 'cover.a': bl('cover.a', 'open', 80), 'sun.sun': states['sun.sun'] };
+  try {
+    assert.equal(C.isOpen(late['cover.a']), null, 'without core: not known yet');
+    assert.equal(C.count(late, hass, null, { place: 'home' }), 0, 'without core: counts nothing, no error');
+    assert.equal(window.casoraSecurityLevel({ states: late, entities: {}, devices: {}, areas: {} }, []), 'ok', 'without core: level still works');
+  } finally { window.casoraBlindOpen = keep; }
+  assert.equal(C.count(late, hass, null, { place: 'home' }), 1, 'core there: counted again');
+}
 set(undefined);
 console.log('security_covers: ok');

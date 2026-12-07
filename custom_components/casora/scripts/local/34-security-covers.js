@@ -67,7 +67,11 @@
   window.casoraCoverOpen = C.coverOpen;
   window.casoraCoverClosedUpTo = C.closedUpTo;   // the blinds count („X von Y geöffnet“) uses the same value (#177)
 
-  C.isOpen = function (st) { return window.casoraBlindOpen(st, st && st.entity_id); };
+  // casora-core.js is a resource of its own: the loader waits for it at most 15 s, then runs the modules anyway. Until
+  // its rule is there a blind is not known yet (null) instead of an error that takes the security badge down with it.
+  C.isOpen = function (st) {
+    return typeof window.casoraBlindOpen === 'function' ? window.casoraBlindOpen(st, st && st.entity_id) : null;
+  };
 
   C.isNight = function (states) {
     var sun = states && states['sun.sun'];
