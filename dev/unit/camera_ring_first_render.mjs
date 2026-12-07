@@ -169,12 +169,12 @@ const advance = (toMs) => {
   now = T0 + toMs;
 };
 const BASE = { states: { [CAM]: { entity_id: CAM, state: 'idle', attributes: {} }, [BELL]: bell(false, T0 - 3600 * 1000), [TIME]: time('12:00') } };
-// A card that has rendered once without the registry (or with the given one).
-const waitCard = (withRule = true, entities = null) => {
+// A card that has rendered once without the registry.
+const waitCard = (withRule = true) => {
   freshPage(withRule);
   const card = new FakeButtonCard(10);
   now = T0;
-  card.setHass(entities ? { ...BASE, entities } : BASE);
+  card.setHass(BASE);
   return card;
 };
 const reconnect = (card) => {
@@ -215,7 +215,20 @@ expectWait('registry arrives after the cap: no redraw (gave up)', registryAt(wai
   const card = waitCard();
   advance(5000);
   reconnect(card);
-  expectWait('reconnect while missing, registry arrives: one redraw after the reconnect redraw', registryAt(card, 8000), 1);
+  expectWait('reconnect while missing, then registry arrives: one more redraw', registryAt(card, 8000), 1);
+}
+{
+  // Given up at 60 s: a later reconnect does not wait again.
+  const card = waitCard();
+  advance(70000);
+  reconnect(card);
+  expectWait('gave up, reconnect at 70 s, registry at 70.2 s: no redraw', registryAt(card, 70200), 0);
+}
+{
+  // Many redraws while waiting still make one poll per card.
+  const card = waitCard();
+  for (let i = 0; i < 100; i++) card.draw();
+  expectWait('100 redraws while waiting, then registry arrives: one redraw', registryAt(card, 5000), 1);
 }
 {
   const card = waitCard();
