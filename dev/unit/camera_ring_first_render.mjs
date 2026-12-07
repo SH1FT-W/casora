@@ -237,6 +237,17 @@ expectWait('registry arrives after the cap: no redraw (gave up)', registryAt(wai
   expectWait('disconnect: no redraw', registryAt(card, 5000), 0);
 }
 {
+  // A removed card that still renders (a late hass) starts no poll: nothing would stop it before the cap.
+  const card = waitCard();
+  card.isConnected = false;
+  card.controller.hostDisconnected();
+  card.draw();
+  expectWait('render while disconnected: no poll timer left', timers.size, 0);
+  card.isConnected = true;
+  card.controller.hostConnected();
+  expectWait('render while disconnected, reconnect, registry: one redraw', registryAt(card, 5000), 1);
+}
+{
   // A listed-trigger caller passes no ringOnly: it never waits.
   const card = new FakeButtonCard(10);
   freshPage(true);

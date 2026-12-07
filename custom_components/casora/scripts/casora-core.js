@@ -16212,7 +16212,8 @@ window.casoraMenuGlass = {
             card.requestUpdate('_config', null);
           }
         }, startRing() {
-          if (this.ring !== null || this.waited >= RING_WAIT_MAX_MS) return;
+          // A removed card can still render (a late hass); hostConnected redraws and starts the poll again.
+          if (this.ring !== null || this.waited >= RING_WAIT_MAX_MS || this.disconnected || card.isConnected === false) return;
           this.ring = setInterval(() => {
             this.waited += RING_POLL_MS;
             if (ringReady(card._hass, this.cams)) {
