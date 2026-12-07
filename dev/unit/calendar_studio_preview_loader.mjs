@@ -15,9 +15,6 @@ assert.ok(loader.includes('quiet("local/06a-kalender-filter.js")'),
   'the Studio preview loads the calendar title rule (06a-kalender-filter.js), not the calendar module');
 assert.ok(!loader.includes('06-kalender.js'), 'the Studio preview does not load the calendar module');
 
-assert.ok(loader.includes('window.casoraTimeZone ? null : quiet("casora-time.js")'),
-  'the Studio preview loads the Display zone helper before the screensaver (the saver calls casoraTimeZone), unless it is there');
-
 const mount = preview.slice(preview.indexOf('SV.mount(stage'), preview.indexOf('if (typeof this._images'));
 assert.ok(mount.includes('settings: this._cs ? this._cs.S : null'),
   'the preview context passes the settings draft to the screensaver, so the saved filter is not used');

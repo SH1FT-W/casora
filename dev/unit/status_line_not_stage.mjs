@@ -4,6 +4,7 @@
 // checks every opened popup („doppelt“).
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 globalThis.window = globalThis;
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {} };
@@ -11,6 +12,7 @@ window.casoraLocale = () => 'de-DE';
 const lines = [];
 window._casoraUI = { line: (main, rest) => { lines.push([main, rest]); return '<div class="hui-line"><b>' + main + '</b></div>'; } };
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/07-weich-spezial.js', import.meta.url), 'utf8');
+loadSaverClock(window);
 try { new Function(src)(); } catch (e) { /* the rest needs a DOM – the alarm helpers exist before */ }
 const AL = window._casoraAlarmSoft;
 assert.ok(AL && AL.since && AL.line, 'alarm helpers loaded');

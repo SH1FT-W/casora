@@ -91,7 +91,7 @@ assert.deepEqual(calls[0].statistic_ids, ['sensor.g_in', 'sensor.pv1', 'sensor.p
 assert.equal(calls[0].period, 'day');
 await tick();
 html = EV.sec('flows', null, {}, hass, null);
-assert.ok(html.indexOf('[Energie · Diese Woche:') === 0, 'heading names the range: ' + html);
+assert.ok(html.indexOf('[Energie · Diese Woche · Stand 15:00 Uhr:') === 0, 'heading names the range and the hour it reads: ' + html);
 assert.ok(html.indexOf('Netzbezug=') > -1 && html.indexOf('Solarerzeugung=') > -1 && html.indexOf('Einspeisung=') > -1);
 assert.ok(/data-casora-evr="day" class="hui-sg"/.test(html) && /data-casora-evr="week" class="hui-sg on"/.test(html)
   && /data-casora-evr="month"/.test(html), 'segment Tag / Woche / Monat on the shared range');
@@ -127,5 +127,5 @@ assert.ok(/_casoraEnergyHistory\.sec\("flows"/.test(mehr), 'section in the house
 assert.ok(/right: \['hist', 'use', 'top', 'flows'\]/.test(mehr) && /narrowOrder: \['stage', 'quick', 'top', 'use', 'flows', 'hist'\]/.test(mehr),
   'right column after „Verlauf“ (balance moves it under the stage, r457); on the phone before it');
 const en = JSON.parse(read('custom_components/casora/translations/dashboard/phrases/en.json')).exact;
-['Hausverbrauch', 'Netzbezug', 'Einspeisung', 'Solarerzeugung', 'Energie', 'Statistik nicht abrufbar', 'Diese Woche'].forEach((k) => assert.ok(en[k], 'en: ' + k));
+['Hausverbrauch', 'Netzbezug', 'Einspeisung', 'Solarerzeugung', 'Energie', 'Statistik nicht abrufbar', 'Diese Woche', 'Stand'].forEach((k) => assert.ok(en[k], 'en: ' + k));
 console.log('energy_flows: ok');

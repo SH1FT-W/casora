@@ -84,7 +84,12 @@
     var h = Math.floor(m / 60), mm = m % 60;
     return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;
   };
-  S.weekday = function (date) { return ((date || new Date()).getDay() + 6) % 7; };
+  // The weekday (0 = Monday) and the minute of the day of a moment in the Display zone (casora-time.js), for the schedule screen's
+  // today tab, "now" mark and highlighted slot. Which slot Home Assistant applies is decided there. The "today" row is the
+  // Display-zone day's, so an edit on it saves into that day's profile (with profile "server" and different dates, that
+  // is not the device's day).
+  S.weekday = function (date) { var w = window.casoraWall(date || new Date()); return (new Date(Date.UTC(w.year, w.month - 1, w.day)).getUTCDay() + 6) % 7; };
+  S.minuteOf = function (date) { var w = window.casoraWall(date || new Date()); return w.hour * 60 + w.minute; };
 
   // ── The room from its Decision sensor ─────────────────────────────────────
   S.model = function (st) {
@@ -206,30 +211,30 @@
     var d = iso ? new Date(iso) : null;
     return d && !isNaN(d.getTime()) ? d : null;
   };
-  // Days from today to a moment's day (0 today, 1 tomorrow …).
-  var dayDiff = function (d, now) {
-    var day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - day0) / 86400000);
+  // A moment's clock and day in the Display zone (casora-time.js): { t: "14:30", days from today's day (0 today, 1 tomorrow …),
+  // wd: weekday, 0 = Monday }. null without a time.
+  var atOf = function (iso, now) {
+    var d = hhmmOf(iso);
+    if (!d) return null;
+    var w = window.casoraWall(d), n = window.casoraWall(now || new Date());
+    var day = function (x) { return Date.UTC(x.year, x.month - 1, x.day); };
+    return { t: S.hhmm(w.hour * 60 + w.minute), days: Math.round((day(w) - day(n)) / 86400000), wd: (new Date(day(w)).getUTCDay() + 6) % 7 };
   };
   // „ab 22:00“, „morgen ab 06:00“, „am Montag ab 06:00“.
   S.when = function (iso, now) {
-    var d = hhmmOf(iso);
-    if (!d) return '';
-    now = now || new Date();
-    var t = S.hhmm(d.getHours() * 60 + d.getMinutes()), days = dayDiff(d, now);
-    if (days <= 0) return 'ab ' + t;
-    if (days === 1) return 'morgen ab ' + t;
-    return 'am ' + LONG[S.weekday(d)] + ' ab ' + t;
+    var a = atOf(iso, now);
+    if (!a) return '';
+    if (a.days <= 0) return 'ab ' + a.t;
+    if (a.days === 1) return 'morgen ab ' + a.t;
+    return 'am ' + LONG[a.wd] + ' ab ' + a.t;
   };
   // „bis 14:30“, „bis morgen 06:00“, „bis Montag 06:00“.
   S.until = function (iso, now) {
-    var d = hhmmOf(iso);
-    if (!d) return '';
-    now = now || new Date();
-    var t = S.hhmm(d.getHours() * 60 + d.getMinutes()), days = dayDiff(d, now);
-    if (days <= 0) return 'bis ' + t;
-    if (days === 1) return 'bis morgen ' + t;
-    return 'bis ' + LONG[S.weekday(d)] + ' ' + t;
+    var a = atOf(iso, now);
+    if (!a) return '';
+    if (a.days <= 0) return 'bis ' + a.t;
+    if (a.days === 1) return 'bis morgen ' + a.t;
+    return 'bis ' + LONG[a.wd] + ' ' + a.t;
   };
   S.next = function (m, now) {
     if (!m || !m.nextChange || !m.nextPreset) return '';
@@ -479,7 +484,7 @@
   var weekHtml = function (UI, id, m, sel, today, date) {
     var temps = PRESETS.map(function (p) { return S.levelTemp(m, p); }).filter(function (t) { return t != null; });
     var lo = temps.length ? Math.min.apply(null, temps) : 0, hi = temps.length ? Math.max.apply(null, temps) : 0;
-    var nowM = date.getHours() * 60 + date.getMinutes();
+    var nowM = S.minuteOf(date);
     var rowsHtml = [0, 1, 2, 3, 4, 5, 6].map(function (w) {
       var on = w === sel, segs = S.daySegments(m, w, today);
       var barHtml = segs.map(function (s) {
@@ -554,7 +559,7 @@
         + (UI.note ? UI.note(T('Gilt für jeden Tag mit diesem Profil') + (dw ? ' · ' + T(dw) : '')) : '');
       return out;
     }
-    var nowM = date.getHours() * 60 + date.getMinutes();
+    var nowM = S.minuteOf(date);
     var segs = S.daySegments(m, sel, today), prof = S.dayProfile(m, sel, today);
     var slots = segs.map(function (s) {
       var t = s.preset === 'frost' ? null : S.levelTemp(m, s.preset);

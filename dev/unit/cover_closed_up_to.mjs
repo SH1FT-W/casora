@@ -4,9 +4,10 @@
 // One helper, window.casoraCoverOpen (34-security-covers.js), used by the security badge (all four _sec copies),
 // its level (casoraSecurityLevel), the arm warning (casoraArmWarnings) and the security covers (C.isOpen).
 //   node dev/unit/cover_closed_up_to.mjs
-// @deckt: custom_components/casora/scripts/local/34-security-covers.js#casoraCoverOpen,C.isOpen,C.closedUpTo, custom_components/casora/scripts/local/00-finder.js#securityLevel, custom_components/casora/scripts/casora-core.js#casoraArmWarnings, dashboards/casora/button_card_templates.json#casora_badge_security_group,casora_badge_security
+// @deckt: custom_components/casora/scripts/local/34-security-covers.js#casoraCoverOpen,C.isOpen,C.closedUpTo, custom_components/casora/scripts/local/00-finder.js#securityLevel, custom_components/casora/scripts/casora-core.js#casoraArmWarnings,casoraBlindOpen, dashboards/casora/button_card_templates.json#casora_badge_security_group,casora_badge_security
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadCoverRule } from './lib/cover_rule.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const T = JSON.parse(read('dashboards/casora/button_card_templates.json'));
@@ -18,6 +19,7 @@ new Function(read('custom_components/casora/scripts/local/00-finder.js'))();
 window.casoraIconUrl = (k) => '/i/' + k + '.svg';
 window._casoraUI = { esc: (t) => String(t), line: () => '', group: () => '', note: () => '' };
 window._casoraSoftKit = { secCard: () => ({}), layout: () => ({}) };
+loadCoverRule(window);
 new Function(read('custom_components/casora/scripts/local/34-security-covers.js'))();
 const C = window._casoraSecCovers;
 
@@ -90,7 +92,7 @@ assert.deepEqual(arm(gate('open', 1)), ['Garage offen'], 'default: as before');
 const blind = (state, pos) => cv(state, { friendly_name: 'Wohnzimmer', current_position: pos });
 set({ covers: ['cover.blind'] });
 assert.equal(C.isOpen(blind('open', 1)), true, 'default: 1 % is open');
-assert.equal(C.isOpen(blind('open', 0)), true, 'default: state open at 0 % stays open, as before');
+assert.equal(C.isOpen(blind('open', 0)), false, 'default: a position wins, 0 % is closed');
 assert.equal(C.isOpen(blind('closed', 5)), true, 'default: closed but at 5 % is open, as before');
 set({ covers: ['cover.blind'], closed_up_to: 2 });
 assert.equal(C.isOpen(blind('open', 1)), false, 'threshold 2: 1 % counts as closed');

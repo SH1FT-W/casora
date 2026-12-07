@@ -1019,7 +1019,7 @@ window._casoraColGap = window._casoraColGap || function (keys) {
   }
   return css;
 };
-// Popup column: one button-card stacking fields. o = { entity, watch, field(k), style(k), gap?: px, extra?: css }.
+// Popup column: one button-card stacking fields. o = { entity, watch, field(k), style(k), gap?: px, extra?: css, rowGap?: css }.
 window._casoraColumn = window._casoraColumn || function (keys, o) {
   var cf = {}, cs = {}, gap = window._casoraColGap(keys);
   keys.forEach(function (k) { cf[k] = o.field(k); cs[k] = o.style(k); });
@@ -1036,7 +1036,7 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
     styles: {
       card: [{ background: 'transparent' }, { border: 'none' }, { 'box-shadow': 'none' }, { padding: '0' }],
       grid: [{ 'grid-template-areas': keys.map(function (k) { return '"' + k + '"'; }).join(' ') }, { 'grid-template-columns': 'minmax(0, 1fr)' },
-             { 'row-gap': '0' }, { 'align-content': 'start' }],
+             { 'row-gap': o.rowGap || '0' }, { 'align-content': 'start' }],
       custom_fields: cs,
     },
     custom_fields: cf,
@@ -2171,8 +2171,7 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
       var lang = (hass && hass.locale && hass.locale.language) || (hass && hass.language) || (window.casoraLocale ? window.casoraLocale() : undefined);
       try { return !!new Intl.DateTimeFormat(lang, { hour: 'numeric' }).resolvedOptions().hour12; } catch (e) { return false; }
     })();
-    if (typeof window.casoraClockText === 'function') return window.casoraClockText(hass, use12, d);
-    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    return typeof window.casoraClockText === 'function' ? window.casoraClockText(hass, use12, d) : '';   // no second copy of the clock rule
   }
 
   // "… ist offen" öffnet upstream das Schloss-Popup. Wir leiten auf das

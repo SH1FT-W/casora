@@ -349,7 +349,9 @@
     var min = Math.max(0, Math.round((now - t) / 60000));
     if (min < 60) return min < 1 ? 'gerade eben' : 'vor ' + min + ' Min.';
     var c = window.casoraChart || null;
-    return 'seit ' + (c && c.hm ? c.hm(t) : new Date(t).toTimeString().slice(0, 5));
+    if (c && c.hm) return 'seit ' + c.hm(t, undefined, window.casoraTimeZone());
+    var w = window.casoraWall(t);
+    return 'seit ' + String(w.hour).padStart(2, '0') + ':' + String(w.minute).padStart(2, '0');
   };
   // The data for the parts: today's values for the day, else the statistics. → { agg, wait, error } (agg null while loading).
   var dataOf = function (hass, m, el) {

@@ -30,4 +30,8 @@ assert.ok(!wide.extra_styles.includes('margin-top: 18px'));
 const one = window._casoraColumn(['a'], { ...base, style: (k) => [{ 'min-width': k }] });
 assert.equal(one.extra_styles, '');
 assert.deepEqual(one.styles.custom_fields.a, [{ 'min-width': 'a' }]);
+// rowGap sets the grid's row-gap; without it the grid keeps '0'.
+assert.deepEqual(col.styles.grid[2], { 'row-gap': '0' });
+const rg = window._casoraColumn(['a', 'b'], { ...base, rowGap: 'var(--g, 18px)' });
+assert.deepEqual(rg.styles.grid[2], { 'row-gap': 'var(--g, 18px)' });
 console.log('ok popup_column_builder');

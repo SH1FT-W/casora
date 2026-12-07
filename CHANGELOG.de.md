@@ -4,6 +4,19 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.14 – 07.12.2026
+
+### Verbessert
+- **Anzeigezone überall (#355):** Die „Seit“-Texte (Alarm, Person, Haustier, Schloss, Smart Meter, Ziele, Heizung, Medien, Schalter, Kontakte), die Besuchs- und die Schloss-Ereignisliste, der Heizplan und die Uhr in der Studio-Vorschau folgen jetzt der Anzeigezone wie Kachel und Bildschirmschoner. Mit dem Profil „server“ und einem Tablet in einer anderen Zone ist „heute“ im Heizplan der Tag von Home Assistant. Sind beide Zonen gleich, ändert sich nichts. Danke an @ejetzass.
+- **Sicherheits-Jalousien (#357):** Sicherheits-Jalousien und Jalousie-Kachel entscheiden „offen“ jetzt nach einer Regel. Eine Jalousie, die ohne Positionsangabe schließt, gilt in beiden als geschlossen, und „X von Y geöffnet“ zählt nur erreichbare Jalousien; sind alle nicht erreichbar, steht „Nicht verfügbar“ da. Danke an @ejetzass.
+- **Energie-Popup:** Tag, Woche und Monat lesen jetzt dieselben Stunden der Statistik, und auch Woche und Monat sagen, bis zu welcher Stunde („Diese Woche · Stand 13:00 Uhr“).
+- **Popup-Spalten (#352):** Die Spalten von Kalender, Fußball und Medien entstehen an derselben Stelle wie alle anderen Popup-Spalten; am Aussehen ändert sich nichts. Danke an @ejetzass.
+
+### Behoben
+- **Tippen auf dem Android-Tablet (#353):** Im Querformat machte die Bildschirmtastatur das Fenster so niedrig, dass das Dashboard aufs Handy-Layout umschaltete und das Popup schloss. Solange ein Textfeld den Fokus hat, passiert das nicht mehr; Drehen schaltet weiter um. Danke an @ejetzass.
+- **Klingel auf der Kamera-Kachel (#354):** Eine einfache Kamera-Kachel verpasste ein Klingeln in den ersten Sekunden nach dem Laden. Sie zeichnet sich jetzt einmal neu, sobald ihre Daten da sind. Danke an @ejetzass.
+- **Energie-Popup, Tag größer als die Woche:** Eine kurz vor der vollen Stunde geladene Woche und ein kurz danach geladener Tag konnten einen Tag zeigen, der größer war als seine Woche.
+
 ## 26.12.13 – 07.12.2026
 
 ### Verbessert

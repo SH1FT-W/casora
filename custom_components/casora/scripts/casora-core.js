@@ -3594,33 +3594,6 @@ window.casoraMenuGlass = {
       return em;
     };
 
-    // One formatter per locale, zone and options: a new one per call (the clock ticks, popups redraw) holds native memory.
-    const clockFmts = {};
-    const clockFmt = (loc, o) => { const k = loc + JSON.stringify(o); return clockFmts[k] || (clockFmts[k] = new Intl.DateTimeFormat(loc, o)); };
-    /* The top bar clock without sensor.time (#172): Home Assistant no longer adds the Time & Date integration, and
-       the clock stayed empty. The device's own time stands in, in Home Assistant's time zone when the user's
-       profile says "server" (hass.locale.time_zone), and an element ticks it at every full minute. */
-    window.casoraClockText = function (hass, use12, now) {
-      const d = now || new Date();
-      const tz = window.casoraTimeZone(hass);
-      let h = d.getHours(), m = d.getMinutes();
-      if (tz) {
-        try {
-          const p = clockFmt('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d);
-          h = Number((p.find((x) => x.type === 'hour') || {}).value); m = Number((p.find((x) => x.type === 'minute') || {}).value);
-        } catch (e) { /* the device's zone */ }
-      }
-      const mm = String(m).padStart(2, '0');
-      if (!use12) return String(h).padStart(2, '0') + ':' + mm;
-      return ((h % 12) || 12) + ':' + mm + ' ' + (h >= 12 ? 'PM' : 'AM');
-    };
-    /* #179: weekday and date under the time („Donnerstag, 12. November“), in the dashboard's language and, like the
-       time, in Home Assistant's zone when the profile says "server". Small and muted, so the clock keeps its width. */
-    window.casoraClockDate = function (hass, now) {
-      const d = now || new Date();
-      const loc = window.casoraLocale ? window.casoraLocale() : 'de-DE';
-      return clockFmt(loc, { weekday: 'long', day: 'numeric', month: 'long', timeZone: window.casoraTimeZone(hass) }).format(d);
-    };
     // Both parts already escaped.
     window.casoraClockLinesHtml = function (timeHtml, dateHtml) {
       return '<span class="casora-clock-date" style="display:inline-grid;justify-items:start;row-gap:3px;line-height:1;">'
@@ -3629,9 +3602,11 @@ window.casoraMenuGlass = {
     };
     window.casoraClockHtml = function (use12, suffix, withDate) {
       const esc = window.casoraEsc || ((x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
-      const timeHtml = esc(window.casoraClockText(rootHass(), use12));
+      // After a failed casora-time.js load there is no clock rule (and no second copy of it): the clock stays empty until reload.
+      const ok = typeof window.casoraClockText === 'function' && typeof window.casoraClockDate === 'function';
+      const timeHtml = ok ? esc(window.casoraClockText(rootHass(), use12)) : '';
       return '<casora-clock data-h12="' + (use12 ? '1' : '') + '" data-suffix="' + esc(suffix || '') + '"' + (withDate ? ' data-date="1"' : '') + '>'
-        + (withDate ? window.casoraClockLinesHtml(timeHtml, esc(window.casoraClockDate(rootHass()))) : timeHtml) + '</casora-clock>';
+        + (withDate ? window.casoraClockLinesHtml(timeHtml, ok ? esc(window.casoraClockDate(rootHass())) : '') : timeHtml) + '</casora-clock>';
     };
     /* A sensor.time without a usable value (unavailable, unknown, empty) counts as missing for camera alert timers. */
     window.casoraTimeUnusable = function (states) {
@@ -3646,6 +3621,7 @@ window.casoraMenuGlass = {
         disconnectedCallback() { clearTimeout(this._t); }
         _tick() {
           clearTimeout(this._t);
+          if (typeof window.casoraClockText !== 'function' || typeof window.casoraClockDate !== 'function') return;   // casora-time.js failed to load: empty, no tick
           const sx = this.dataset.suffix;
           const t = window.casoraClockText(rootHass(), this.dataset.h12 === '1');
           const line = (sx ? t + ' ' + sx : t).toUpperCase();
@@ -14006,8 +13982,7 @@ window.casoraMenuGlass = {
         m.forEach(function (x) { add(x, depth + 1); });
         return;
       }
-      var s = String((st && st.state) || '').toLowerCase();
-      if (!st || s === 'unavailable' || s === 'unknown' || !s) { gone++; return; }
+      if (window.casoraBlindOpen(st, id) === null) { gone++; return; }
       list.push(id);
     };
     (Array.isArray(ids) ? ids : [ids]).forEach(function (id) { add(id, 0); });
@@ -14022,10 +13997,7 @@ window.casoraMenuGlass = {
       var p = posOf(id);
       if (s === 'opening') opening = true;
       if (s === 'closing') closing = true;
-      // Within its „Gilt als geschlossen bis“ value a cover at rest is closed, as for security (#177, casoraCoverOpen).
-      var upTo = window.casoraCoverClosedUpTo ? window.casoraCoverClosedUpTo(id) : 0;
-      var closedHere = upTo > 0 && (s === 'open' || s === 'closed') && p != null && p <= upTo;
-      if (!closedHere && (p != null ? p > 0 : (s === 'open' || s === 'opening' || s === 'stopping'))) open++;
+      if (window.casoraBlindOpen(S[id], id)) open++;
       if (p != null) { sum += p; n++; }
     });
     var avg = n ? Math.round(sum / n) : (list.length ? Math.round(open * 100 / list.length) : null);
@@ -14037,6 +14009,18 @@ window.casoraMenuGlass = {
   window.casoraCoverDialWord = function (sum, scope) {
     var part = sum && sum.open > 0 && sum.open < sum.total ? sum.open + ' von ' + sum.total + ' geöffnet' : '';
     return [part, scope].filter(Boolean).join(' · ');
+  };
+  // The one rule for "is this blind open" (Open count; the blinds tile and the security covers both ask it): true,
+  // false, or null for a missing, unavailable or unknown cover. A position wins: open above the cover's „Gilt als
+  // geschlossen bis“ value while at rest. Without a position the state decides (open, opening, stopping).
+  window.casoraBlindOpen = function (st, id) {
+    var s = String((st && st.state) || '').toLowerCase();
+    if (!s || s === 'unavailable' || s === 'unknown') return null;
+    var p = st.attributes && st.attributes.current_position;
+    p = p == null || p === '' ? NaN : Number(p);
+    if (!isFinite(p)) return s === 'open' || s === 'opening' || s === 'stopping';
+    var upTo = window.casoraCoverClosedUpTo ? window.casoraCoverClosedUpTo(id) : 0;
+    return p > (s === 'open' || s === 'closed' ? upTo : 0);
   };
   // The words for a summary, the same on tile and popup head (wortliste: „3 von 5 geöffnet“, „Alle geöffnet“).
   // full: with the average („3 von 6 geöffnet · Ø 70 %“), short: for narrow tiles („3 von 6 geöffnet“).
@@ -16134,6 +16118,15 @@ window.casoraMenuGlass = {
 // Defined here once; the button-card templates call window.casoraCameraAlert (and guard for a core not loaded yet).
 (function () {
   if (window.casoraCameraAlert) return;
+  /* A first hass can come without the registry (hass.entities), before the doorbell rule is loaded, or with a
+     registry that does not list this camera yet. The press is then not read, and button-card would not redraw for
+     it. The card's controller polls until both are there and redraws once; it gives up after RING_WAIT_MAX_MS of waiting
+     in total (reconnects do not restart the count), for good, without a redraw. One poll per card. */
+  const RING_POLL_MS = 500, RING_WAIT_MAX_MS = 60000;
+  const ringReady = function (h, ids) {
+    const r = (h && h.entities) || null;
+    return !!r && ids.length > 0 && ids.every(function (id) { return !!r[id]; }) && typeof window.casoraIsDoorbell === 'function';
+  };
   /* Ring publishes ding/motion as event.* entities whose state is the
      timestamp of the last one, so "recent" is the whole alert model.
      Reading sensor.time subscribes the caller to the minute tick, which
@@ -16192,15 +16185,31 @@ window.casoraMenuGlass = {
     });
     if (card && typeof card.addController === 'function') {
       if (!card._casoraCameraAlertClock) {
-        const clock = { timer: null, disconnected: false, hostDisconnected() {
+        const clock = { timer: null, disconnected: false, ring: null, waited: 0, cams: [], hostDisconnected() {
           if (this.timer !== null) clearTimeout(this.timer);
           this.timer = null;
+          this.stopRing();
           this.disconnected = true;
         }, hostConnected() {
           if (this.disconnected) {
             this.disconnected = false;
             card.requestUpdate('_config', null);
           }
+        }, startRing() {
+          // A removed card can still render (a late hass); hostConnected redraws and starts the poll again.
+          if (this.ring !== null || this.waited >= RING_WAIT_MAX_MS || this.disconnected || card.isConnected === false) return;
+          this.ring = setInterval(() => {
+            this.waited += RING_POLL_MS;
+            if (ringReady(card._hass, this.cams)) {
+              this.stopRing();
+              card.requestUpdate('_config', null);
+            } else if (this.waited >= RING_WAIT_MAX_MS) {
+              this.stopRing();
+            }
+          }, RING_POLL_MS);
+        }, stopRing() {
+          if (this.ring !== null) clearInterval(this.ring);
+          this.ring = null;
         } };
         card._casoraCameraAlertClock = clock;
         card.addController(clock);
@@ -16208,6 +16217,11 @@ window.casoraMenuGlass = {
       const clock = card._casoraCameraAlertClock;
       if (clock.timer !== null) clearTimeout(clock.timer);
       clock.timer = null;
+      if (ringOnly) {
+        clock.cams = cams;
+        if (!ringReady(hass, cams)) clock.startRing();
+        else clock.stopRing();
+      }
       if (unusable && isFinite(expiry)) {
         clock.timer = setTimeout(() => {
           clock.timer = null;
@@ -17778,9 +17792,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     var use12 = f === '12' ? true : f === '24' ? false : (function () {
       try { return !!new Intl.DateTimeFormat(window.casoraLocale ? window.casoraLocale() : undefined, { hour: 'numeric' }).resolvedOptions().hour12; } catch (e) { return false; }
     })();
-    if (typeof window.casoraClockText === 'function') return window.casoraClockText(h, use12, new Date(ms));
-    var d = new Date(ms);
-    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    return typeof window.casoraClockText === 'function' ? window.casoraClockText(h, use12, new Date(ms)) : '';   // no second copy of the clock rule
   }
   function dayStartOf(ms) { var d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); }
   // The text of one entry: the part after what all labels of the stack share (the device's name), first letter up.

@@ -636,35 +636,20 @@
   /* Spalte aus Abschnitten (custom_fields, je eine Hülle aus sec/wsec), für beide Popups.
      stageKeys: these sections stand in the v3 stage (K.stage). */
   var colCard = function (keys, entityId, watch, vars, fn, stageKeys) {
-    var colStyle = ':host { display: block; } ha-card { background: transparent !important; border: none !important;'
-      + ' border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none !important;'
-      + ' -webkit-backdrop-filter: none !important; padding: 0 !important; cursor: default !important; overflow: visible !important; }'
-      + ' ha-card.disabled { pointer-events: auto !important; } ha-ripple { display: none !important; }'
-      + ' #container { background: transparent !important; }';
-    var cf = {}, cs = {};
-    keys.forEach(function (k) {
-      var inner = 'window._casoraCalendar.' + fn + '(' + JSON.stringify(k) + ', states, hass, variables)';
-      if (stageKeys && stageKeys.indexOf(k) > -1) inner = 'window._casoraCalendar.stage(' + inner + ')';
-      cf[k] = '[[[ return window._casoraCalendar ? ' + inner + ' : ""; ]]]';
-      cs[k] = [{ 'justify-self': 'stretch' }];
-      /* Abfall-Monat (07.10.2026): die Blätter-Pfeile ragen im Weich-Look absichtlich 6 px über die
-         Überschrift hinaus (siehe monthHtml); button-card schneidet seine Felder sonst ab (overflow:
-         hidden), dann fehlte den runden Pfeil-Knöpfen oben ein Stück. */
-      if (k === 'wmonth') cs[k].push({ overflow: 'visible' });
-    });
-    var card = {
-      type: 'custom:button-card', triggers_update: watch, variables: vars,
-      tap_action: { action: 'none' }, show_icon: false, show_name: false, show_label: false, show_state: false,
-      card_mod: { style: colStyle }, extra_styles: window._casoraColGap ? window._casoraColGap(keys) : '',
-      styles: {
-        card: [{ background: 'transparent' }, { border: 'none' }, { 'box-shadow': 'none' }, { padding: '0' }],
-        grid: [{ 'grid-template-areas': keys.map(function (k) { return '"' + k + '"'; }).join(' ') }, { 'grid-template-columns': 'minmax(0, 1fr)' },
-               { 'row-gap': 'var(--casora-popup-sec-gap, 18px)' }, { 'align-content': 'start' }],
-        custom_fields: cs,
+    var card = window._casoraColumn(keys, { entity: entityId, watch: watch, rowGap: 'var(--casora-popup-sec-gap, 18px)',
+      field: function (k) {
+        var inner = 'window._casoraCalendar.' + fn + '(' + JSON.stringify(k) + ', states, hass, variables)';
+        if (stageKeys && stageKeys.indexOf(k) > -1) inner = 'window._casoraCalendar.stage(' + inner + ')';
+        return '[[[ return window._casoraCalendar ? ' + inner + ' : ""; ]]]';
       },
-      custom_fields: cf,
-    };
-    if (entityId) card.entity = entityId;
+      style: function (k) {
+        /* Abfall-Monat (07.10.2026): die Blätter-Pfeile ragen im Weich-Look absichtlich 6 px über die
+           Überschrift hinaus (siehe monthHtml); button-card schneidet seine Felder sonst ab (overflow:
+           hidden), dann fehlte den runden Pfeil-Knöpfen oben ein Stück. */
+        return k === 'wmonth' ? [{ 'justify-self': 'stretch' }, { overflow: 'visible' }] : [{ 'justify-self': 'stretch' }];
+      } });
+    card.variables = vars;
+    if (!entityId) delete card.entity; // a column without an entity has no entity key, as before the builder
     return card;
   };
 

@@ -714,28 +714,17 @@ window._casoraStdLayout = function (ui, o) {
     if (plan.one) { L = L.concat(R); R = []; }
     else if (plan.k) { L = L.concat(R.slice(0, plan.k)); R = R.slice(plan.k); }
   }
-  var pick = function (src, keys) { var r = {}; keys.forEach(function (k) { if (src[k] !== undefined) r[k] = src[k]; }); return r; };
   var colStyle = ':host { --ha-card-box-shadow: none !important; --button-card-box-shadow: none !important; --button-card-box-shadow-hover: none !important; overflow: visible !important; }'
     + '\nha-card { background: transparent !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; cursor: default !important; overflow: visible !important; will-change: auto !important; pointer-events: auto !important; }'
     + '\nha-card::before, ha-card::after, #container::before, #container::after { display: none !important; }'
     + '\nha-card:hover { box-shadow: none !important; }\nha-ripple { display: none !important; }';
   var col = function (keys) {
-    var cs = pick(st, keys);
-    keys.forEach(function (k) { if (!cs[k]) cs[k] = [{ 'justify-self': 'stretch' }]; });
-    return {
-      type: 'custom:button-card', entity: ui.entity, triggers_update: ui.triggers_update, variables: ui.variables,
-      tap_action: { action: 'none' }, hold_action: { action: 'none' },
-      show_icon: false, show_name: false, show_label: false, show_state: false,
-      card_mod: { style: colStyle },
-      extra_styles: (window._casoraColGap ? window._casoraColGap(keys) : '') + (ui.extra_styles_col || ''),
-      styles: {
-        card: [{ background: 'transparent' }, { border: 'none' }, { 'box-shadow': 'none' }, { padding: '0' }],
-        grid: [{ 'grid-template-areas': keys.map(function (k) { return '"' + k + '"'; }).join(' ') },
-               { 'grid-template-columns': 'minmax(0, 1fr)' }, { 'row-gap': '0' }, { 'align-content': 'start' }],
-        custom_fields: cs,
-      },
-      custom_fields: pick(f, keys),
-    };
+    var card = window._casoraColumn(keys, { entity: ui.entity, watch: ui.triggers_update, extra: ui.extra_styles_col,
+      field: function (k) { return f[k]; }, style: function (k) { return st[k] || [{ 'justify-self': 'stretch' }]; } });
+    card.variables = ui.variables;
+    card.hold_action = { action: 'none' };
+    card.card_mod = { style: colStyle };
+    return card;
   };
   var outF = {}, outS = {}, narrow = [], wide = [];
   var center = o.center || [];

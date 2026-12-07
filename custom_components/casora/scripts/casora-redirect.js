@@ -3,6 +3,8 @@
 
   const MOBILE_SUFFIX = /[-_]mobile$/i;
   const MOBILE_MQ  = window.matchMedia('(max-width: 767px), (max-height: 500px)');
+  // Width part alone: the soft keyboard only takes height, so a narrow window is a real phone or rotation.
+  const WIDTH_MQ   = window.matchMedia('(max-width: 767px)');
 
   function getHass() {
     try { return document.querySelector('home-assistant')?.hass || null; }
@@ -24,6 +26,22 @@
     return { desktop, mobile, onMobile };
   }
 
+  // ── Typing ─────────────────────────────────────────────────────────────
+  // An Android WebView shrinks the page for the soft keyboard, and the height query then reads
+  // that as a phone. While a text field has focus (also inside shadow roots) and only the height says
+  // phone, the dashboard stays. The keyboard only takes height, so a narrow width (rotation to portrait,
+  // resized window) and the way back to the desktop dashboard still switch; after blur no further
+  // change event would come for them.
+  const NO_TEXT = /^(checkbox|radio|button|submit|reset|range|color|file|image)$/i;
+
+  function isTyping() {
+    let el = document.activeElement;
+    while (el && el.shadowRoot && el.shadowRoot.activeElement) el = el.shadowRoot.activeElement;
+    if (!el) return false;
+    if (el.tagName === 'INPUT') return !NO_TEXT.test(el.type || '');
+    return el.tagName === 'TEXTAREA' || !!el.isContentEditable;
+  }
+
   // ── Redirect ───────────────────────────────────────────────────────────
   function maybeRedirect() {
     const hass = getHass();
@@ -35,6 +53,7 @@
 
     const wantMobile = MOBILE_MQ.matches;
     if (wantMobile === pair.onMobile) return;
+    if (wantMobile && !WIDTH_MQ.matches && isTyping()) return;
 
     const target = '/' + (wantMobile ? pair.mobile : pair.desktop) + '/home';
     if (path === target) return;
@@ -63,4 +82,6 @@
 
   window.addEventListener('location-changed', () => setTimeout(maybeRedirect, 50), true);
   MOBILE_MQ.addEventListener('change', maybeRedirect);
+  // Rotating while the keyboard is open keeps MOBILE_MQ true (height, then width): only this one changes.
+  WIDTH_MQ.addEventListener('change', maybeRedirect);
 })();

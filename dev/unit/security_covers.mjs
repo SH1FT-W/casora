@@ -1,11 +1,13 @@
 // #76: covers in "Security". Settings › Home & Devices › Security picks the covers that count (CASORA_SETTINGS.security);
 // without any nothing changes. "Evening and night only" (default on) counts them from sunset to sunrise (sun.sun
-// below_horizon, always without sun.sun). Open = state other than closed, or current_position > 0. Unavailable ones are
+// below_horizon, always without sun.sun). Open = the blinds tile's rule (window.casoraBlindOpen). Unavailable ones are
 // left out of the count; garage doors/gates/doors already count as gates. Home only: the security badge counts them
 // (summary icon "Jalousien offen"), the sub-badge "Jalousien · N geöffnet" opens a popup with "Schließen" / "Alle schließen".
 //   node dev/unit/security_covers.mjs
+// @deckt: custom_components/casora/scripts/casora-core.js#casoraBlindOpen,casoraCoverSummary, custom_components/casora/scripts/local/34-security-covers.js#C.isOpen,C.coverOpen,C.sec
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadCoverRule } from './lib/cover_rule.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const T = JSON.parse(read('dashboards/casora/button_card_templates.json'));
@@ -24,6 +26,7 @@ window._casoraUI = {
   note: (t) => '<div class="note">' + esc(t) + '</div>',
 };
 window._casoraSoftKit = { secCard: (watch, code) => ({ watch, code }), layout: (o) => ({ o }) };
+loadCoverRule(window);
 new Function(read('custom_components/casora/scripts/local/34-security-covers.js'))();
 const C = window._casoraSecCovers;
 assert.ok(C && C.scan && C.popup && C.sec, 'module loaded');
@@ -51,8 +54,8 @@ assert.equal(C.isOpen(states['cover.kitchen']), true, '40 % counts as open');
 assert.equal(C.isOpen(states['cover.bed']), false);
 assert.equal(C.isOpen(states['cover.office']), false, 'closed without position');
 assert.equal(C.isOpen(states['cover.odd']), true, 'closed with position 5 is not fully closed');
-assert.equal(C.isOpen(states['cover.moving']), true, 'closing is not closed yet');
-assert.equal(C.isOpen(cv('open', { current_position: 0 })), true, 'state open counts even at position 0');
+assert.equal(C.isOpen(states['cover.moving']), true, 'closing at 30 % is open');
+assert.equal(C.isOpen(cv('open', { current_position: 0 })), false, 'a position wins over the state: 0 % is closed');
 assert.equal(C.isOpen(cv('opening')), true);
 assert.equal(C.isOpen(states['cover.gone']), null);
 assert.equal(C.isOpen(cv('unknown')), null);
@@ -171,7 +174,7 @@ const pop = C.popup(states, hass, {});
 assert.deepEqual(pop.o.top, ['hero']);
 assert.ok(pop.o.fields.list.card.watch.includes('sun.sun') && pop.o.fields.list.card.watch.includes('cover.kitchen'), 'live on covers and sun');
 const hero = C.sec('hero', null, states, hass);
-assert.match(hero, /4 von 6 geöffnet · Bis Sonnenaufgang/);
+assert.match(hero, /4 von 5 geöffnet · Bis Sonnenaufgang/);
 assert.match(hero, /data-tone="warn"/);
 groups.length = 0;
 C.sec('list', null, states, hass);
@@ -242,5 +245,71 @@ assert.equal(evalT(G.icon, { place: 'home' }, day), 'mdi:shield-check', 'securit
 assert.equal(C.show(day, hass, null, { place: 'home' }), true);
 assert.equal(C.show(day, hass, null, { place: 'room' }), false, 'Home only, also with always');
 assert.match(pers, /sec\.covers_always = true; else delete sec\.covers_always/);
+
+// ── One rule for "is this blind open" (Open count): security and the blinds tile ask casoraBlindOpen ──
+// Expected values written by hand from the GLOSSARY entry "Open count": a position wins (open above the closed-up-to
+// point); without a position the state decides (open, opening, stopping = open); unavailable, unknown, missing = null.
+const rule = window.casoraBlindOpen;
+assert.equal(typeof rule, 'function', 'the shared rule exists');
+set({ closed_up_to: 10 });
+const bl = (id, state, pos) => Object.assign({ entity_id: id, state, attributes: pos === undefined ? {} : { current_position: pos } });
+[
+  ['closing, no position', bl('cover.a', 'closing'), false],
+  ['stopping, no position', bl('cover.a', 'stopping'), true],
+  ['opening, no position', bl('cover.a', 'opening'), true],
+  ['open, no position', bl('cover.a', 'open'), true],
+  ['closed, no position', bl('cover.a', 'closed'), false],
+  ['at rest 0 %', bl('cover.a', 'open', 0), false],
+  ['at rest 1 %, up to 10', bl('cover.a', 'open', 1), false],
+  ['at rest 10 %, up to 10', bl('cover.a', 'open', 10), false],
+  ['at rest 11 %, up to 10', bl('cover.a', 'open', 11), true],
+  ['closing at 5 %, up to 10 (moving: the point does not apply)', bl('cover.a', 'closing', 5), true],
+  ['unavailable', bl('cover.a', 'unavailable'), null],
+  ['unknown', bl('cover.a', 'unknown'), null],
+  ['missing', undefined, null],
+].forEach(([name, st, want]) => assert.equal(rule(st, st && st.entity_id), want, 'rule: ' + name));
+set({ covers: ['cover.a'] });
+const only = { 'cover.a': bl('cover.a', 'closing'), 'sun.sun': states['sun.sun'] };
+assert.deepEqual(C.scan(only, hass).closed, ['cover.a'], 'closing without position: closed in security');
+assert.equal(window.casoraCoverSummary(only, ['cover.a']).open, 0, 'closing without position: closed on the blinds tile');
+{
+  const mix = { 'cover.a': bl('cover.a', 'open'), 'cover.b': bl('cover.b', 'closed'), 'cover.c': bl('cover.c', 'unavailable'), 'sun.sun': states['sun.sun'] };
+  set({ covers: ['cover.a', 'cover.b', 'cover.c'] });
+  const m = C.scan(mix, hass);
+  assert.deepEqual([m.open, m.closed, m.dead], [['cover.a'], ['cover.b'], ['cover.c']]);
+  // Picked is not counted: the total leaves the Unavailable entity out, which stays listed.
+  assert.match(C.sec('hero', null, mix, hass), /1 von 2 geöffnet/, 'total Y leaves out the unavailable cover');
+  groups.length = 0; C.sec('list', null, mix, hass);
+  assert.deepEqual(groups.map((g) => g.label), ['Offen', 'Geschlossen', 'Nicht verfügbar'], 'still listed');
+  let stage = null;
+  window._casoraUI.stage = (k, o) => { stage = o; return 'S'; };
+  window._casoraUI.empty = () => 'EMPTY';
+  C.sec('stage', null, mix, hass);
+  assert.equal(stage.segs.length, 2, 'dial: one segment per counted cover (Y)');
+  // Every picked blind unavailable: hero and Stage say so; no Studio hint.
+  const dead = { 'cover.a': bl('cover.a', 'unavailable'), 'cover.b': bl('cover.b', 'unknown'), 'sun.sun': states['sun.sun'] };
+  set({ covers: ['cover.a', 'cover.b'] });
+  assert.match(C.sec('hero', null, dead, hass), /Nicht verfügbar/);
+  assert.doesNotMatch(C.sec('hero', null, dead, hass), /Keine Jalousien/);
+  assert.equal(C.sec('stage', null, dead, hass), 'S');
+  assert.equal(stage.text, 'Nicht verfügbar');
+  assert.equal(stage.empty, undefined, 'no Studio hint');
+  assert.equal(stage.segs.length, 0);
+  assert.notEqual(C.sec('list', null, dead, hass), 'EMPTY');
+}
+// casora-core.js not run yet (the loader goes on after 15 s without it): the module must not throw, a blind is just not
+// known yet, so the security badge's count and level still work.
+{
+  const keep = window.casoraBlindOpen;
+  delete window.casoraBlindOpen;
+  set({ covers: ['cover.a'] });
+  const late = { 'cover.a': bl('cover.a', 'open', 80), 'sun.sun': states['sun.sun'] };
+  try {
+    assert.equal(C.isOpen(late['cover.a']), null, 'without core: not known yet');
+    assert.equal(C.count(late, hass, null, { place: 'home' }), 0, 'without core: counts nothing, no error');
+    assert.equal(window.casoraSecurityLevel({ states: late, entities: {}, devices: {}, areas: {} }, []), 'ok', 'without core: level still works');
+  } finally { window.casoraBlindOpen = keep; }
+  assert.equal(C.count(late, hass, null, { place: 'home' }), 1, 'core there: counted again');
+}
 set(undefined);
 console.log('security_covers: ok');
