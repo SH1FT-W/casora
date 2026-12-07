@@ -3,6 +3,8 @@
 // joins/unjoins, that a player without grouping keeps its popup, which sensors feed a camera's timeline and how the
 // history answer becomes today's events. Also checks the test house (dev/casora_mock/medien.py).
 //   node dev/unit/media_extra.mjs
+// The fixtures write device clock times (06:00 on the axis): pin the zone so the test reads the same off CI.
+process.env.TZ = 'UTC';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
