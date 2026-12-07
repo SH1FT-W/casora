@@ -24,10 +24,24 @@
     return { desktop, mobile, onMobile };
   }
 
+  // ── Typing ─────────────────────────────────────────────────────────────
+  // An Android WebView shrinks the page for the soft keyboard, and the height query then reads
+  // that as a phone. While a text field has focus (also inside shadow roots) the dashboard stays.
+  const NO_TEXT = /^(checkbox|radio|button|submit|reset|range|color|file|image)$/i;
+
+  function isTyping() {
+    let el = document.activeElement;
+    while (el && el.shadowRoot && el.shadowRoot.activeElement) el = el.shadowRoot.activeElement;
+    if (!el) return false;
+    if (el.tagName === 'INPUT') return !NO_TEXT.test(el.type || '');
+    return el.tagName === 'TEXTAREA' || !!el.isContentEditable;
+  }
+
   // ── Redirect ───────────────────────────────────────────────────────────
   function maybeRedirect() {
     const hass = getHass();
     if (hass?.states?.[REDIRECT_TOGGLE]?.state !== 'on') return;
+    if (isTyping()) return;
 
     const path = window.location.pathname;
     const pair = pairFor(hass, path);
@@ -62,5 +76,7 @@
   }
 
   window.addEventListener('location-changed', () => setTimeout(maybeRedirect, 50), true);
+  // The new active element is known a moment after focusout.
+  document.addEventListener('focusout', () => setTimeout(maybeRedirect, 50), true);
   MOBILE_MQ.addEventListener('change', maybeRedirect);
 })();
