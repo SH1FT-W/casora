@@ -46,8 +46,8 @@ const res = await page.evaluate(() => {
   // Zeilen unter der Überschrift in derselben Spalte, bis zur nächsten Überschrift.
   const L = lbl.getBoundingClientRect();
   // Next section heading: upper case as shown (CSS text-transform, e.g. „Verlauf“ since 26.11.27), so innerText;
-  // with a middle dot like „Energie · Diese Woche“ (#210).
-  const next = window.__pierce('*').filter((e) => e !== lbl && e.children.length === 0 && /^[A-ZÄÖÜ ·]{4,}$/.test((e.innerText || e.textContent || '').trim())
+  // with a middle dot like „Energie · Diese Woche“ (#210), and since 07.12.2026 an hour („· Stand 13:00 Uhr“).
+  const next = window.__pierce('*').filter((e) => e !== lbl && e.children.length === 0 && /^[A-ZÄÖÜ0-9 ·:]{4,}$/.test((e.innerText || e.textContent || '').trim())
     && Math.abs(e.getBoundingClientRect().left - L.left) < 30 && e.getBoundingClientRect().top > L.bottom).map((e) => e.getBoundingClientRect().top);
   const stop = next.length ? Math.min(...next) : Infinity;
   const rows = window.__pierce('.hui-row').filter((r) => { const q = r.getBoundingClientRect();
