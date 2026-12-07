@@ -1251,13 +1251,14 @@
   // end at midnight. S.dayLine is the model: { from, to, now (%), running, next, lead, items: [{ e, x, x2, past, lead }] }.
   var endOf = function (e) { return e.end && e.end > e.start ? e.end : e.start; };
   // A Band: an all-day appointment or one that ends past the same wall time tomorrow. It is no Bar and never leads.
-  var isBand = function (e) { return e.allDay || endOf(e) > window.casoraNextDay(e.start, zoneHass); };
+  // If the time module failed to load, only all-day appointments qualify and an unknown end stays unknown.
+  var isBand = function (e) { return e.allDay || endOf(e) > window.casoraNextDay?.(e.start, zoneHass); };
   // The Bands of the window [from, to]: each takes the first row where it meets no other (touching, as at midnight, is
   // not meeting), the one that ends soonest first. Rows beyond LINE.band.max are not drawn but counted.
   // → { list: [{ e, x, x2, row, a, last }], rows, more, h }; h: the room the rows take above the body (0 for none).
   S.dayBands = function (events, from, to, pos) {
     var B = LINE.band, rows = [], list = (events || []).filter(function (e) { return e && isBand(e) && isFinite(e.start); }).map(function (e) {
-      var end = e.end > e.start ? e.end : window.casoraNextDay(e.start, zoneHass);
+      var end = e.end > e.start ? e.end : window.casoraNextDay?.(e.start, zoneHass);
       return { e: e, end: end, a: Math.max(e.start, from), b: Math.min(end, to) };
     }).filter(function (s) { return s.b > s.a; }).sort(function (p, q) { return p.end - q.end || p.a - q.a; });
     list.forEach(function (s) {
