@@ -633,10 +633,13 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       ids = Object.keys(fromCal).sort();
     }
     // Own bin types (Studio): rows like WASTE_KINDS plus [icon, name], checked first. Any CSS colour (accent ids are CSS values).
-    var ownRows = (settings('bin_types').list || []).map(function (e) {
-      var w = ((e && e.words) || []).map(function (x) { return String(x).trim(); }).filter(Boolean);
+    var escRe = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+    var ownList = settings('bin_types').list;
+    var ownRows = (Array.isArray(ownList) ? ownList : []).map(function (e) {
+      var words = e && e.words;
+      var w = (Array.isArray(words) ? words : []).map(function (x) { return String(x).trim(); }).filter(Boolean);
       var c = String((e && e.color) || '').replace(/["<>;{}]/g, '').trim() || null;
-      return w.length ? [new RegExp(w.map(function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|'), 'i'), c, 'own', c || '#DE8A4E', e.icon, e.name] : null;
+      return w.length ? [new RegExp(w.map(escRe).join('|'), 'i'), c, 'own', c || '#DE8A4E', e.icon, e.name] : null;
     }).filter(Boolean);
     var bins = ids.filter(function (id) { return S[id] || fromCal[id]; }).map(function (id) {
       var explicit = named && !Array.isArray(named) && named[id];
@@ -678,10 +681,10 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
         tint = color;
       }
       return {
-        id: id, label: label, color: color, tint: tint, icon: (kind && kind[4]) || 'mdi:trash-can-outline',
+        id: id, label: label, color: color, tint: tint, icon: (kind && kind[4]) || null,
         // Calendar bins match their own title exactly, so a green bin and green cuttings stay apart.
-        re: fromCal[id] ? new RegExp('^' + title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i')
-          : kind && kind[1] ? kind[0] : new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'),
+        re: fromCal[id] ? new RegExp('^' + escRe(title) + '$', 'i')
+          : kind && kind[1] ? kind[0] : new RegExp(escRe(title), 'i'),
         days: isNaN(days) ? null : days, cal: !!fromCal[id],
       };
     });
@@ -717,9 +720,11 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       months: months, duty: duty, days: days, calendarPopup: calPopup !== false,
       // The duty comes from the „your turn“ sensor, not from the months (Prüfrunde u08-05: the popup's month bar).
       dutyBySensor: !!(dutyEnt && S[dutyEnt]),
-      next: nextBins.length ? { label: nextBins.map(function (b) { return b.label; }).join(' + '),
+      // icon only when the own bin type sets one (templates test it as "own icon").
+      next: nextBins.length ? Object.assign({ label: nextBins.map(function (b) { return b.label; }).join(' + '),
                                 first: nextBins[0].label, count: nextBins.length,
-                                tint: nextBins[0].tint, color: nextBins[0].color, icon: nextBins[0].icon } : null,
+                                tint: nextBins[0].tint, color: nextBins[0].color },
+                                nextBins[0].icon ? { icon: nextBins[0].icon } : null) : null,
     };
   }
 

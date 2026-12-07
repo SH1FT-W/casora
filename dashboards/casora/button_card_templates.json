@@ -18143,7 +18143,7 @@
     "double_tap_action": {
       "action": "none"
     },
-    "entity_picture": "[[[\n  /* button-card reads show_icon and show_entity_picture as plain booleans (a template there is always truthy), and a\n     picture wins over the icon: the picture is switched off here, by an empty address, when the Bin type has its own icon. */\n  const W = window.casoraDevice && window.casoraDevice.waste ? window.casoraDevice.waste(hass, variables) : null;\n  const custom = !!(W && W.next && W.next.icon && W.next.icon !== 'mdi:trash-can-outline');\n  return custom ? '' : '/casora_assets/icons/trash.svg';\n]]]\n",
+    "entity_picture": "[[[\n  /* button-card reads show_icon and show_entity_picture as plain booleans (a template there is always truthy), and a\n     picture wins over the icon: the picture is switched off here, by an empty address, when the Bin type has its own icon. */\n  const W = window.casoraDevice && window.casoraDevice.waste ? window.casoraDevice.waste(hass, variables) : null;\n  const custom = !!(W && W.next && W.next.icon);\n  return custom ? '' : '/casora_assets/icons/trash.svg';\n]]]\n",
     "hidden": "[[[\n  const off = (v) => v === false || v === 'false' || v === 0 || v === '0';\n  if (off(variables?.enabled)) return true;\n  /* #211: put out confirmed - hidden until the next pickup, on every device (50-waste-out.js). */\n  const O = window._casoraWasteOut;\n  if (O && O.hidden(hass, variables)) return true;\n  if (String(variables?.show_when ?? 'always') !== 'active') return false;\n  const idle = variables?.idle;\n  return idle === true || idle === 'true' || idle === 1 || idle === '1';\n]]]\n",
     "hold_action": {
       "action": "[[[\n  /* Halten (1.6): Casoras Halten-Menü bzw. dasselbe Popup wie Tippen (22-halten.js); ohne Casora-Popups nichts. */\n  return window.casoraPopup && window.casoraPopup.enabled && window.CASORA_HOLD_MENU !== false ? 'more-info' : 'none';\n]]]\n",
@@ -18243,12 +18243,12 @@
     "styles": {
       "card": [
         {
-          "--casora-icon-mask-active": "[[[\n  /* The trash-can mask of casora_entity is the ready-made look; a custom icon is drawn as an icon instead. */\n  const W = window.casoraDevice && window.casoraDevice.waste ? window.casoraDevice.waste(hass, variables) : null;\n  const custom = !!(W && W.next && W.next.icon && W.next.icon !== 'mdi:trash-can-outline');\n  return custom || variables.icon_never_masked ? '0' : '1';\n]]]\n"
+          "--casora-icon-mask-active": "[[[\n  /* The trash-can mask of casora_entity is the ready-made look; a custom icon is drawn as an icon instead. */\n  const W = window.casoraDevice && window.casoraDevice.waste ? window.casoraDevice.waste(hass, variables) : null;\n  const custom = !!(W && W.next && W.next.icon);\n  return custom || variables.icon_never_masked ? '0' : '1';\n]]]\n"
         }
       ],
       "icon": [
         {
-          "color": "[[[\n  /* A custom icon takes the bin colour (the popup rows do the same); on the full bin circle of a Soft pickup day it is the light glyph. */\n  const W = window.casoraDevice && window.casoraDevice.waste ? window.casoraDevice.waste(hass, variables) : null;\n  const custom = !!(W && W.next && W.next.icon && W.next.icon !== 'mdi:trash-can-outline');\n  if (!custom) return 'var(--casora-entity-state, var(--secondary-text-color)) !important';\n  const soft = !!(window._casoraSoft && window._casoraSoft());\n  return (soft && W.days != null && W.days <= 1 ? 'var(--casora-waste-glyph, #fff)' : W.next.color) + ' !important';\n]]]\n"
+          "color": "[[[\n  /* A custom icon takes the bin colour (the popup rows do the same); on the full bin circle of a Soft pickup day it is the light glyph. */\n  const W = window.casoraDevice && window.casoraDevice.waste ? window.casoraDevice.waste(hass, variables) : null;\n  const custom = !!(W && W.next && W.next.icon);\n  if (!custom) return 'var(--casora-entity-state, var(--secondary-text-color)) !important';\n  const soft = !!(window._casoraSoft && window._casoraSoft());\n  return (soft && W.days != null && W.days <= 1 ? 'var(--casora-waste-glyph, #fff)' : W.next.color) + ' !important';\n]]]\n"
         }
       ]
     }

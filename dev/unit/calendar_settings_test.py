@@ -109,6 +109,24 @@ class CalendarSettingsTest(unittest.IsolatedAsyncioTestCase):
         stored = await settings.async_load_settings(hass)
         self.assertEqual(stored["calendar_options"], {"timed_first": True})
         self.assertEqual(stored["calendar_filter"], "Termin-bbbbbb ffffff")
+    async def test_bin_types_are_stored_and_an_empty_list_survives(self):
+        data = {}
+
+        async def save(value):
+            nonlocal data
+            data = value
+
+        store = SimpleNamespace(async_save=save, async_load=AsyncMock(side_effect=lambda: data))
+        hass = SimpleNamespace(data={"casora": {"settings_store": store}})
+        connection = SimpleNamespace(send_result=lambda mid, result: None)
+        command = inspect.unwrap(settings.ws_set)
+        entry = {"words": ["textil"], "name": "Textile", "color": "#AF52DE", "icon": "mdi:tshirt-crew"}
+        await command(hass, connection, {"id": 1, "settings": {"bin_types": {"list": [entry]}}})
+        self.assertEqual((await settings.async_load_settings(hass))["bin_types"], {"list": [entry]})
+        # An empty list is a choice (all bin types deleted), not "nothing set".
+        await command(hass, connection, {"id": 2, "settings": {"bin_types": {"list": []}}})
+        self.assertEqual((await settings.async_load_settings(hass))["bin_types"], {"list": []})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,7 @@
 // Own bin types (settings bin_types): rows like the built-in table, checked before it. Name, colour (any CSS colour)
 // and icon of the first match; entries without words are skipped; nothing stored = the built-in table as before.
 //   LC_ALL=en_US.UTF-8 TZ=UTC node dev/unit/waste_own_bin_types.mjs
-// @deckt: custom_components/casora/scripts/local/00-finder.js#waste custom_components/casora/scripts/local/50-waste-out.js
+// @deckt: custom_components/casora/scripts/local/00-finder.js#waste custom_components/casora/scripts/local/50-waste-out.js dashboards/casora/button_card_templates.json#casora_trash
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -36,7 +36,8 @@ assert.equal(W.next.label, 'Textile');
 W = wasteOf('Biotonne', { list: [{ words: ['bio'], color: '#8F7E6D' }] });
 assert.equal(W.bins[0].color, '#8F7E6D');
 assert.equal(W.bins[0].label, 'Biotonne', 'no own name: the title');
-assert.equal(W.bins[0].icon, 'mdi:trash-can-outline', 'no own icon: the default');
+assert.equal(W.bins[0].icon, null, 'no own icon: none');
+assert.ok(!('icon' in W.next), 'no own icon: next has no icon key');
 
 // A Studio accent is a CSS value: kept, the tint is mixed instead of parsed.
 const accent = 'var(--casora-color-blue, #0088FF)';
@@ -57,6 +58,11 @@ for (const t of ['Biotonne', 'Restmüll', 'Gelber Sack', 'Textilsammlung']) {
 }
 assert.equal(plain('Biotonne')[1], '#30D158');
 
+// A hand-edited bad shape never breaks the tile: it counts as nothing stored.
+for (const bad of [{ list: 'x' }, { list: { a: 1 } }, { list: [{ words: 'textil', color: '#111111' }] }, { list: [null, 5] }, 'x', 7]) {
+  assert.deepEqual(plain('Biotonne', bad), plain('Biotonne'), 'bad shape ' + JSON.stringify(bad));
+}
+
 // Popup: each bin row carries its bin's icon.
 const T = JSON.parse(read('dashboards/casora/button_card_templates.json'));
 const popup = new Function('states', 'entity', 'user', 'hass', 'variables', 'html', T.casora_trash.tap_action.casora_popup.content.trim().replace(/^\[\[\[/, '').replace(/\]\]\]$/, ''));
@@ -69,6 +75,13 @@ const popIcons = (bt) => {
 };
 assert.deepEqual(popIcons({ list: [textile] }), ['mdi:tshirt-crew'], 'popup row icon');
 assert.deepEqual(popIcons({ list: [] }), ['mdi:trash-can-outline'], 'popup row default icon');
+
+// Tile picture: empty with an own icon (the icon is drawn instead), the trash picture without.
+const pic = new Function('hass', 'variables', T.casora_trash.entity_picture.trim().replace(/^\[\[\[/, '').replace(/\]\]\]$/, ''));
+wasteOf('Textilsammlung', { list: [textile] });
+assert.equal(pic(hass, { trash_calendar: CAL }), '', 'own icon: no picture');
+wasteOf('Textilsammlung', { list: [] });
+assert.equal(pic(hass, { trash_calendar: CAL }), '/casora_assets/icons/trash.svg', 'no own icon: the trash picture');
 
 // Put-out row: the own icon, and it stays after the toggle.
 const notice = [];
