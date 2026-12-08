@@ -18000,9 +18000,12 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
         }
         var r = vacuumRuns(hass, id, line, Date.now());
         var name = nameOf(cur);
+        var VR = window.casoraVacRooms;
         r.done.forEach(function (d) {
           if (d.when < sinceMs) return;
-          events.push({ id: id + '@' + d.when, when: d.when, label: name + ' hat fertig gereinigt',
+          // A room clean (vacuum.clean_area, sensor.casora_vacuum_rooms): „Wohnzimmer gesaugt“ like „Waschmaschine fertig“.
+          var rooms = VR ? VR.doneText(hass, VR.runAreas(hass.states, id, d.start, d.when)) : '';
+          events.push({ id: id + '@' + d.when, when: d.when, label: rooms || name + ' hat fertig gereinigt',
             sub: null, icon: 'vacuum-charge', tone: 'good', sec: false, entity: id, opens: null, once: null, done: true });
         });
         if (r.pause) {

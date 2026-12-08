@@ -3071,9 +3071,34 @@
     "Stummschalten": "Couper le son",
     "Apps": "Applications",
     "Zurück zu den Kameras": "Retour aux caméras",
-    "Kamera antippen für das Livebild, woanders für das Dashboard": "Touche une caméra pour le direct, ailleurs pour le tableau de bord"
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Touche une caméra pour le direct, ailleurs pour le tableau de bord",
+    "Saugt gerade": "Aspiration en cours"
   },
   "patterns": [
+    [
+      "^(.+) saugen\\?$",
+      "Aspirer {=1} ?"
+    ],
+    [
+      "^(.+) wird gesaugt$",
+      "{=1} : aspiration en cours"
+    ],
+    [
+      "^(\\d+) Räume saugen$",
+      "Aspirer {1} pièces"
+    ],
+    [
+      "^(.+) saugen$",
+      "Aspirer {=1}"
+    ],
+    [
+      "^(.+) und (.+) gesaugt$",
+      "Aspiration terminée : {=1} et {=2}"
+    ],
+    [
+      "^(.+) gesaugt$",
+      "Aspiration terminée : {=1}"
+    ],
     [
       "^(\\d+) Rauchmelder offline$",
       "{1} détecteurs de fumée hors ligne"

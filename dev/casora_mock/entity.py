@@ -518,6 +518,16 @@ def build_classes(hass: HomeAssistant) -> dict[str, type]:
         async def async_send_command(self, command, params=None, **kw) -> None:
             return None
 
+        # Clean area (HA 2026.3+, feature CLEAN_AREA 16384, e.g. the Roborock of the test house): one segment per HA
+        # area, so any mapping a test writes into the registry options works; cleaning a segment starts the robot.
+        async def async_get_segments(self):
+            from homeassistant.components.vacuum import Segment
+            from homeassistant.helpers import area_registry as ar
+            return [Segment(id=a.id, name=a.name) for a in ar.async_get(self.hass).async_list_areas()]
+
+        async def async_clean_segments(self, segment_ids, **kw) -> None:
+            self.put("cleaning")
+
     # Lawn mower: state, plus the Gardena activity attribute where the fixture has one (Husqvarna/Landroid-like
     # mowers carry no attributes), read by the mower popup and tile.
     class MLawnMower(MockEntity, LawnMowerEntity):

@@ -354,6 +354,9 @@
       "media_paused": {
         "name": "Casora Multimédia em pausa"
       },
+      "vacuum_rooms": {
+        "name": "Casora Limpeza por divisão"
+      },
       "lueften": {
         "name": "Casora Ventilação"
       },

@@ -3071,9 +3071,34 @@
     "Stummschalten": "Disattiva audio",
     "Apps": "App",
     "Zurück zu den Kameras": "Torna alle telecamere",
-    "Kamera antippen für das Livebild, woanders für das Dashboard": "Tocca una telecamera per l’immagine dal vivo, altrove per la dashboard"
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Tocca una telecamera per l’immagine dal vivo, altrove per la dashboard",
+    "Saugt gerade": "Sta aspirando"
   },
   "patterns": [
+    [
+      "^(.+) saugen\\?$",
+      "Aspirare {=1}?"
+    ],
+    [
+      "^(.+) wird gesaugt$",
+      "{=1}: aspirazione in corso"
+    ],
+    [
+      "^(\\d+) Räume saugen$",
+      "Aspirare {1} stanze"
+    ],
+    [
+      "^(.+) saugen$",
+      "Aspira {=1}"
+    ],
+    [
+      "^(.+) und (.+) gesaugt$",
+      "Aspirazione completata: {=1} e {=2}"
+    ],
+    [
+      "^(.+) gesaugt$",
+      "Aspirazione completata: {=1}"
+    ],
     [
       "^(\\d+) Rauchmelder offline$",
       "{1} rilevatori di fumo offline"

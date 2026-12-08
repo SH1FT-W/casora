@@ -812,6 +812,43 @@ class EnergyPrefs(unittest.TestCase):
         self.assertEqual(battery["capacity"], 2.24)
 
 
+
+class VacuumCleanArea(unittest.TestCase):
+    """Clean one room (owner 08.12.2026). Casora: vacuum_rooms.py reads the mapping from the entity registry options
+    options["vacuum"]["area_mapping"] ({area_id: [segment ids]}), watches vacuum.clean_area calls on the call_service
+    event (target merged into service_data) and entity_registry_updated; 02-devices.js casoraVacRooms calls
+    vacuum.clean_area with cleaning_area_id and checks the feature bit CLEAN_AREA (16384). Since HA 2026.3."""
+
+    def test_feature_service_and_field(self):
+        import yaml
+        from homeassistant.components import vacuum
+        self.assertEqual(int(vacuum.VacuumEntityFeature.CLEAN_AREA), 16384)
+        with open(os.path.join(os.path.dirname(vacuum.__file__), "services.yaml"), encoding="utf-8") as fh:
+            svc = yaml.safe_load(fh)
+        self.assertIn("cleaning_area_id", svc["clean_area"]["fields"])
+        self.assertTrue(svc["clean_area"]["fields"]["cleaning_area_id"]["required"])
+        self.assertTrue(svc["clean_area"]["fields"]["cleaning_area_id"]["selector"]["area"]["multiple"])
+
+    def test_mapping_in_registry_options(self):
+        from homeassistant.components import vacuum
+        here = os.path.dirname(vacuum.__file__)
+        src = ""
+        for f in ("__init__.py", "services.py"):
+            if os.path.exists(os.path.join(here, f)):
+                with open(os.path.join(here, f), encoding="utf-8") as fh:
+                    src += fh.read()
+        self.assertIn('options.get("area_mapping")', src)
+        self.assertRegex(src, r"registry_entry\.options\.get\(DOMAIN")
+        self.assertEqual(vacuum.DOMAIN, "vacuum")
+
+    def test_call_service_event_carries_target(self):
+        from homeassistant import core
+        src = inspect.getsource(core.ServiceRegistry.async_call)
+        self.assertIn("service_data.update(target)", src)
+        self.assertLess(src.index("service_data.update(target)"), src.index("EVENT_CALL_SERVICE"))
+        self.assertEqual(er.EVENT_ENTITY_REGISTRY_UPDATED, "entity_registry_updated")
+
+
 if __name__ == "__main__":
     print(f"HA {HA_VERSION}", flush=True)
     ok = unittest.main(verbosity=2, exit=False).result.wasSuccessful()

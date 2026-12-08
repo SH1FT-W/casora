@@ -3064,9 +3064,34 @@
     "Stummschalten": "Demp",
     "Apps": "Apper",
     "Zurück zu den Kameras": "Tilbake til kameraene",
-    "Kamera antippen für das Livebild, woanders für das Dashboard": "Trykk på et kamera for livebilde, andre steder for dashbordet"
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Trykk på et kamera for livebilde, andre steder for dashbordet",
+    "Saugt gerade": "Støvsuger nå"
   },
   "patterns": [
+    [
+      "^(.+) saugen\\?$",
+      "Støvsuge {=1}?"
+    ],
+    [
+      "^(.+) wird gesaugt$",
+      "{=1} støvsuges"
+    ],
+    [
+      "^(\\d+) Räume saugen$",
+      "Støvsug {1} rom"
+    ],
+    [
+      "^(.+) saugen$",
+      "Støvsug {=1}"
+    ],
+    [
+      "^(.+) und (.+) gesaugt$",
+      "{=1} og {=2} støvsugd"
+    ],
+    [
+      "^(.+) gesaugt$",
+      "{=1} støvsugd"
+    ],
     [
       "^(\\d+) Rauchmelder offline$",
       "{1} røykvarslere frakoblet"

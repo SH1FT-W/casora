@@ -70,6 +70,8 @@ const HOST = {
   casora_badge_humidity: 'climate', casora_badge_air_quality: 'climate', casora_badge_light_group: 'lights',
   casora_badge_presence_group: 'people', casora_badge_presence: 'people', casora_badge_media_group: 'media',
   casora_badge_energy_group: 'energy', casora_badge_scene_group: 'scenes', casora_badge_updates: 'updates',
+  // Clean one room (08.12.2026): sits in the updates slot, right after it.
+  casora_badge_vacuum_room: 'updates',
 };
 for (const [tpl, id] of Object.entries(HOST)) {
   const want = `order:var(--casora-badge-order-${id},${BADGE_ORDER_IDS.indexOf(id) + 1})`;

@@ -4663,6 +4663,7 @@ const casoraTimeReady = () => {
 };
 
 const ICON_FIELD = { key: "icon", label: "Icon", type: "icon" };
+const VACUUM_ROOMS_HINT = "To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then each of these rooms gets a Vacuum button.";
 
 // Lesbare Namen fürs Symbol-Feld („Glühbirne“ statt „light“). Unbekannte: Titelschreibung.
 const ICON_NAMES_DE = {"alarm-fill": "Alarm", "stove-fill": "Herd (gefüllt)", "stove": "Herd", "allergens": "Pollen", "allergens-fill": "Pollen (gefüllt)", "apple-watch": "Uhr", "assist": "Assistent", "assist-fill": "Assistent (gefüllt)", "bell": "Glocke", "bell-badge": "Glocke mit Punkt", "chair": "Stuhl", "co2": "CO₂", "desktop": "Schreibtisch", "ipad": "Tablet", "ipad-landscape": "Tablet quer", "iphone": "Handy", "laptop": "Laptop", "mesh": "Mesh-WLAN", "network": "Netzwerk", "pc": "Computer", "sync": "Synchronisieren", "co2-fill": "CO₂ (gefüllt)", "apple": "Apfel", "aqi-high": "Luftqualität schlecht", "aqi-low": "Luftqualität gut", "aqi-medium": "Luftqualität mittel", "arrow-down": "Pfeil nach unten", "arrow-up": "Pfeil nach oben", "backward": "Zurück", "battery": "Batterie", "bedroom": "Schlafzimmer", "kids-room": "Kinderzimmer", "bathroom": "Badezimmer", "laundry-room": "Waschküche", "blinds-horizontal-closed": "Jalousie zu", "blinds-horizontal-open": "Jalousie offen", "blinds-vertical-closed": "Lamellen zu", "blinds-vertical-open": "Lamellen offen", "clock": "Uhr", "close": "Schließen", "console": "Spielkonsole", "cooling": "Kühlen", "curtain-closed": "Vorhang zu", "curtain-open": "Vorhang offen", "decrease": "Weniger", "default": "Automatisch", "door-closed": "Tür zu", "door-open": "Tür offen", "doorbell": "Türklingel", "electric": "Strom", "energy": "Energie", "exclamation": "Ausrufezeichen", "fan": "Ventilator", "favorites": "Favoriten", "forward": "Vor", "fridge": "Kühlschrank", "gas": "Gas", "heating": "Heizung", "home": "Haus", "homepod": "Lautsprecher (rund)", "humidifier": "Luftbefeuchter", "humidity": "Luftfeuchtigkeit", "increase": "Mehr", "kitchen": "Küche", "lamp": "Stehlampe", "light": "Glühbirne", "living-room": "Wohnzimmer", "lock-fill": "Schloss (gefüllt)", "lock-open-fill": "Schloss offen (gefüllt)", "lock-open": "Schloss offen", "lock-unlocking-fill": "Schloss öffnet (gefüllt)", "lock-unlocking": "Schloss öffnet", "lock": "Schloss", "mdi-fan": "Lüfter", "media": "Medien", "menu": "Menü", "motion": "Bewegung", "music": "Musik", "mute": "Stumm", "pause": "Pause", "pendant-light": "Hängelampe", "pendent": "Pendelleuchte", "person": "Person", "plant": "Pflanze", "play-next": "Nächster Titel", "play": "Wiedergabe", "plug": "Steckdose", "ps5": "PlayStation", "purifier": "Luftreiniger", "roller-shade-closed": "Rollo zu", "roller-shade-open": "Rollo offen", "roman-shade-closed": "Raffrollo zu", "roman-shade-open": "Raffrollo offen", "scenes": "Szenen", "sony": "Fernseher (Sony)", "speaker": "Lautsprecher", "temp-high": "Thermometer hoch", "temp-low": "Thermometer niedrig", "temp-medium": "Thermometer", "thermostat": "Thermostat", "tv-play": "Fernseher mit Wiedergabe", "tv": "Fernseher", "unmute": "Ton an", "updates": "Updates", "vacuum-charge": "Saugroboter lädt", "vacuum-clean": "Saugroboter saugt", "vacuum": "Saugroboter", "weather": "Wetter", "wifi": "WLAN", "window-shade-closed": "Fensterrollo zu", "window-shade-open": "Fensterrollo offen", "settings": "Einstellungen"};
@@ -5134,7 +5135,9 @@ const TILE_TYPES = [
     domains: ["lock"], fields: [TOGGLE_FIELD_ON, ICON_LOCKED_FIELD, ICON_UNLOCKED_FIELD, POPUP_TITLE_NAME] },
   { id: "vacuum", label: "Vacuum", template: "casora_vacuum",
     domains: ["vacuum"], fields: [
-      { ...ICON_FIELD },
+      // A robot that can clean single rooms (HA 2026.3+) but has none assigned: no room button until it has.
+      { ...ICON_FIELD, hintFn: (hass, tile) => (window.casoraVacRooms && hass
+        && window.casoraVacRooms.needsMapping(hass.states, tile && tile.entity) ? VACUUM_ROOMS_HINT : null) },
       BATTERY_FIELD,
       ...PROGRESS_FIELDS,
       // casora_vacuum → window._casoraVac.resolve(): fixed variables before the device finder;
@@ -30676,10 +30679,12 @@ class CasoraPanel extends HTMLElement {
       });
       if (f.advanced && f.group && f.group !== firstGroup) advGroupHead(f.group);
       const hintUnder = () => {
-        if (!f.hint) return;
+        // hintFn: a hint that depends on the house (vacuum without rooms), else none.
+        const text = typeof f.hintFn === "function" ? f.hintFn(this._hass, tile) : f.hint;
+        if (!text) return;
         const h = document.createElement("div");
         h.className = "hint";
-        h.textContent = f.hint;
+        h.textContent = text;
         if (!f.advanced && !f.section) h.dataset.opt = "1";
         const drop = f.section && drops.get(f.section);
         (drop ? drop.body : f.advanced && advBody ? advBody : body).appendChild(h);

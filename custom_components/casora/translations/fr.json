@@ -354,6 +354,9 @@
       "media_paused": {
         "name": "Casora Multimédia en pause"
       },
+      "vacuum_rooms": {
+        "name": "Casora Nettoyage par pièce"
+      },
       "lueften": {
         "name": "Casora Aération"
       },

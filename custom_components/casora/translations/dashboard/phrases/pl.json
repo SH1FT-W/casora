@@ -3071,9 +3071,34 @@
     "Stummschalten": "Wycisz",
     "Apps": "Aplikacje",
     "Zurück zu den Kameras": "Wróć do kamer",
-    "Kamera antippen für das Livebild, woanders für das Dashboard": "Dotknij kamery, aby zobaczyć obraz na żywo, gdzie indziej – panel"
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Dotknij kamery, aby zobaczyć obraz na żywo, gdzie indziej – panel",
+    "Saugt gerade": "Trwa odkurzanie"
   },
   "patterns": [
+    [
+      "^(.+) saugen\\?$",
+      "Odkurzyć {=1}?"
+    ],
+    [
+      "^(.+) wird gesaugt$",
+      "{=1}: trwa odkurzanie"
+    ],
+    [
+      "^(\\d+) Räume saugen$",
+      "Odkurz {1} pomieszczenia"
+    ],
+    [
+      "^(.+) saugen$",
+      "Odkurz {=1}"
+    ],
+    [
+      "^(.+) und (.+) gesaugt$",
+      "Odkurzono: {=1} i {=2}"
+    ],
+    [
+      "^(.+) gesaugt$",
+      "Odkurzono: {=1}"
+    ],
     [
       "^(\\d+) Rauchmelder offline$",
       "Czujniki dymu offline: {1}"

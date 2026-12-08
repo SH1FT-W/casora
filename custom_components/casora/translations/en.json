@@ -354,6 +354,9 @@
       "media_paused": {
         "name": "Casora Media paused"
       },
+      "vacuum_rooms": {
+        "name": "Casora Room cleaning"
+      },
       "lueften": {
         "name": "Casora Ventilation"
       },

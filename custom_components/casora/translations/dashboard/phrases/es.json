@@ -3071,9 +3071,34 @@
     "Stummschalten": "Silenciar",
     "Apps": "Aplicaciones",
     "Zurück zu den Kameras": "Volver a las cámaras",
-    "Kamera antippen für das Livebild, woanders für das Dashboard": "Toca una cámara para la imagen en directo, en otro sitio para el panel"
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Toca una cámara para la imagen en directo, en otro sitio para el panel",
+    "Saugt gerade": "Aspirando ahora"
   },
   "patterns": [
+    [
+      "^(.+) saugen\\?$",
+      "¿Aspirar {=1}?"
+    ],
+    [
+      "^(.+) wird gesaugt$",
+      "{=1}: aspirando"
+    ],
+    [
+      "^(\\d+) Räume saugen$",
+      "Aspirar {1} habitaciones"
+    ],
+    [
+      "^(.+) saugen$",
+      "Aspirar {=1}"
+    ],
+    [
+      "^(.+) und (.+) gesaugt$",
+      "Aspirado: {=1} y {=2}"
+    ],
+    [
+      "^(.+) gesaugt$",
+      "Aspirado: {=1}"
+    ],
     [
       "^(\\d+) Rauchmelder offline$",
       "{1} detectores de humo sin conexión"
