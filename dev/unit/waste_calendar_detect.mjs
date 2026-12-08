@@ -15,11 +15,6 @@ new Function(read('custom_components/casora/scripts/casora-time.js'))(window);
 new Function(read('custom_components/casora/scripts/local/00-finder.js'))();
 
 assert.equal(typeof window.casoraWasteContent, 'function', 'the content verdict is available');
-assert.equal(typeof window.casoraIsCalendarCard, 'function', 'calendar refresh selection is shared');
-assert.equal(window.casoraIsCalendarCard({ _config: { state_display: 'window._casoraCalendar.tile()' } }), true, 'calendar cards are refresh targets');
-assert.equal(window.casoraIsCalendarCard({ _config: { name: '[[[ return casoraHomeNext() ]]]' } }), true, 'greeting cards are refresh targets');
-assert.equal(window.casoraIsCalendarCard({ _config: { custom_fields: { n: '[[[ return casoraHomeNext() ]]]' } } }), true, 'greeting subcards are refresh targets');
-assert.equal(window.casoraIsCalendarCard({ _config: { name: 'ordinary' } }), false, 'unrelated cards are not refresh targets');
 assert.equal(window.casoraWasteContent(['GFT', 'PMD', 'Restafval']), true, 'Dutch Bin type words match');
 assert.equal(window.casoraWasteContent(['GFT', 'PMD', 'Restafval', 'Dentist']), true, 'three of four is a strict majority');
 assert.equal(window.casoraWasteContent(['GFT', 'PMD']), false, 'two events are not enough');
@@ -97,11 +92,10 @@ const otherMonth = { s: new Date(normal.s.getFullYear(), normal.s.getMonth() - 2
 assert.equal(window.casoraWasteJudge(hass, id, [{ summary: 'Dentist' }], otherMonth), false, 'a popup-month judgement is rejected');
 assert.equal(verdict(), true, 'a popup-month fetch cannot replace the verdict');
 
-// Display-zone day: a new Display day makes the verdict stale even when the window endpoints stay put.
+// The verdict belongs to the fetched window: a new Display day inside the same window keeps it (no greeting flicker).
 window.casoraWall = () => ({ year: 2026, month: 12, day: 9 });
-assert.equal(verdict(), false, 'a new Display day makes the verdict stale');
+assert.equal(verdict(), true, 'a new Display day in the same window keeps the verdict');
 window.casoraWall = realWall;
-assert.equal(verdict(), true, 'back on the judged day, the verdict applies again');
 
 // A shifted default window cannot reuse the verdict.
 const defaultWindow = window.casoraCalendarWindow;
@@ -110,12 +104,13 @@ assert.equal(verdict(), false, 'a shifted default date window cannot reuse a sta
 window.casoraCalendarWindow = defaultWindow;
 
 // A failed fetch keeps the last verdict.
-window.casoraWall = () => ({ year: 2026, month: 12, day: 9 });
+window._casoraWasteCals[id].key = 'an older window';
 const kept = { ...window._casoraWasteCals[id] };
+const callsBeforeFailure = apiCalls;
 failNext = true;
 assert.equal(await scan(), false, 'a failed fetch reports no change');
+assert.equal(apiCalls, callsBeforeFailure + 1, 'a verdict for an older window fetches again');
 assert.deepEqual(window._casoraWasteCals[id], kept, 'the last verdict is kept after a failed fetch');
-window.casoraWall = realWall;
 
 // A pending fetch is reused: a redraw while it is in flight does not fire a second request.
 delete window._casoraWasteCals[id];
