@@ -1904,7 +1904,12 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     try { W = window.casoraDevice && window.casoraDevice.waste ? window.casoraDevice.waste(hass, {}) : null; } catch (e) { W = null; }
     var best = null;
     var bins = W && Array.isArray(W.bins) ? W.bins.filter(function (b) { return b && b.days != null && isFinite(b.days) && b.days >= 0; }).sort(function (a, b) { return a.days - b.days; }) : [];
-    // Only configured or positively detected Waste calendars are omitted; a bin-like appointment title alone is not proof.
+    // #205: while the waste part shows a pickup, a waste calendar picked in the Studio is no next event (the pickup
+    // stood in the line twice), nor is an event of another calendar named exactly like a bin on its pickup day.
+    var sameBin = function (title, d) {
+      var n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - day0) / 86400000), m = String(title).trim().toLowerCase();
+      return bins.some(function (b) { return b.days === n && String(b.label || '').trim().toLowerCase() === m; });
+    };
     // The calendars that count, as on the calendar tile and the screensaver (V26, casoraCalendars); one shown only in
     // the popup (tile: false) is no appointment.
     var cals = window.casoraCalendars ? window.casoraCalendars(hass, null) : [];
@@ -1914,18 +1919,18 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       // The shared cache pick of the calendar tile (06-kalender.js), so the greeting names the same appointment.
       // The calendars are passed in: the pick would otherwise read them from the page's Home Assistant.
       var pick = calRule.next(S, { calendars: cals }, function (ev) {
-        return window.casoraWasteCalendar(hass, ev.cal.entity, W && W.calendar);
+        return bins.length && (window.casoraWasteCalendar(hass, ev.cal.entity, W && W.calendar) || sameBin(ev.name, ev.start));
       }, now);
       if (pick) best = { d: pick.start, title: pick.name, allDay: pick.allDay, on: pick.on };
     } else cals.forEach(function (c) {
       var id = c.entity;
       if (c.tile === false || !S[id]) return;
-      if (window.casoraWasteCalendar(hass, id, W && W.calendar)) return;
+      if (bins.length && window.casoraWasteCalendar(hass, id, W && W.calendar)) return;
       var a = S[id].attributes || {};
       if (!a.message || !a.start_time) return;
       if (window.casoraCalendarAllows && !window.casoraCalendarAllows(a.message)) return;
       var d = new Date(String(a.start_time).replace(' ', 'T'));
-      if (isNaN(d)) return;
+      if (isNaN(d) || (bins.length && sameBin(a.message, d))) return;
       if (!best || d < best.d) best = { d: d, title: a.message, allDay: !!a.all_day, on: S[id].state === 'on' };
     });
     var parts = [];
