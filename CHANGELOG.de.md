@@ -4,6 +4,16 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.18 – 08.12.2026
+
+### Neu
+- **Küchen-Timer:** Timer aus Home Assistant (Timer-Helfer) bekommen eine eigene Kachel mit großem Countdown und Ring, ein Popup mit Rad zum Einstellen und Schnelltasten sowie einen Fertig-Zustand. Ein fertiger Timer beendet den Bildschirmschoner, öffnet sein Popup, spielt einen kurzen Ton (abschaltbar) und erscheint in der Glocke; „OK“ räumt ihn auf allen Geräten ab. Läuft ein Timer, zeigt ihn der Bildschirmschoner oben.
+- **Räume saugen:** Im Popup des Saugroboters wählst du einen oder mehrere Räume und startest sie zusammen (ab Home Assistant 2026.3, Räume beim Roboter in Home Assistant zugeordnet). Die Kachel zeigt den Raum, der gerade gesaugt wird, Stopp schickt den Roboter zur Station, und die Glocke meldet „Wohnzimmer gesaugt“.
+- **Warnungen und Pollen auf Zuhause:** Warnungen von DWD und NINA (und GeoSphere Austria) stehen in einer Zeile unter der Begrüßung und im Bildschirmschoner; eine NINA-Kopie einer DWD-Warnung erscheint nur einmal. Pollen erscheinen ab „mittel“ für die Arten, die du im Studio wählst. Ein Tipp öffnet den ganzen Text.
+
+### Behoben
+- **NINA-Warnungen seit Home Assistant 2026.11:** Die Wetterwarn-Kachel und die Glocke zeigten eine NINA-Warnung nur als allgemeine Warnung der niedrigsten Stufe. Sie lesen Überschrift und Stufe wieder.
+
 ## 26.12.17 – 07.12.2026
 
 ### Neu
