@@ -47,6 +47,17 @@ assert.deepEqual(R.activeAreas(hass.states, 'vacuum.robo'), ['living']);
 assert.equal(R.tileWord(hass, 'vacuum.robo'), 'Wohnzimmer · läuft');
 set({ 'vacuum.robo': vac('cleaning'), [R.SENSOR]: sensor({ 'vacuum.robo': ['living', 'kitchen'] }, { 'vacuum.robo': { areas: ['kitchen', 'hall'], at: now } }) });
 assert.equal(R.tileWord(hass, 'vacuum.robo'), 'Küche + Flur · läuft');
+// Phone (owner 08.12.2026): the narrow tile shows only the room(s), „Küche +1“ for several; desktop/tablet unchanged.
+assert.equal(R.tileWord(hass, 'vacuum.robo', true), 'Küche +1');
+set({ 'vacuum.robo': vac('cleaning'), [R.SENSOR]: sensor({ 'vacuum.robo': ['living'] }, { 'vacuum.robo': { areas: ['living'], at: now } }) });
+assert.equal(R.tileWord(hass, 'vacuum.robo', true), 'Wohnzimmer');
+assert.equal(R.tileWord(hass, 'vacuum.robo', false), 'Wohnzimmer · läuft');
+set({ 'vacuum.robo': vac('cleaning'), [R.SENSOR]: sensor({ 'vacuum.robo': ['living'] }, { 'vacuum.robo': { areas: ['living', 'kitchen', 'hall'], at: now } }) });
+assert.equal(R.tileWord(hass, 'vacuum.robo', true), 'Wohnzimmer +2');
+assert.equal(R.tileWord(hass, 'vacuum.robo'), '3 Räume · läuft');
+// The tile asks for the phone form below 768 px (the dashboard's phone breakpoint).
+const T = JSON.parse(read('dashboards/casora/button_card_templates.json'));
+assert.ok(/tileWord\(hass, entity\?\.entity_id, [^)]*matchMedia(?:\?\.)?\('\(max-width: 767px\)'\)\.matches/.test(T.casora_vacuum.state_display), 'tile: phone form below 768 px');
 set({ 'vacuum.robo': vac('docked'), [R.SENSOR]: sensor({ 'vacuum.robo': ['living'] }, { 'vacuum.robo': { areas: ['living'], at: now } }) });
 assert.deepEqual(R.activeAreas(hass.states, 'vacuum.robo'), []);
 assert.equal(R.tileWord(hass, 'vacuum.robo'), '');

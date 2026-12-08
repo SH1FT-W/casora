@@ -5476,9 +5476,15 @@
     });
     return hit && !whole ? out : [];
   };
-  // The vacuum tile while a room clean runs: „Wohnzimmer · läuft“, else ''.
-  R.tileWord = function (hass, vid) {
-    var t = R.roomsText(hass, R.activeAreas((hass && hass.states) || {}, vid));
+  // The vacuum tile while a room clean runs: „Wohnzimmer · läuft“, else ''. On the phone (owner 08.12.2026) the narrow
+  // tile shows only the room: „Wohnzimmer“, several „Wohnzimmer +1“.
+  R.tileWord = function (hass, vid, phone) {
+    var ids = R.activeAreas((hass && hass.states) || {}, vid);
+    if (phone) {
+      var n = ids.map(function (a) { return R.areaName(hass, a); }).filter(Boolean);
+      return n.length ? n[0] + (n.length > 1 ? ' +' + (n.length - 1) : '') : '';
+    }
+    var t = R.roomsText(hass, ids);
     return t ? t + ' · läuft' : '';
   };
   // Studio: a robot that could clean rooms but has none assigned.

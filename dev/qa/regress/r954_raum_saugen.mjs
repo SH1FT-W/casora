@@ -7,7 +7,7 @@
 //   - the room shows no „Saugen“ badge;
 //   - in the vacuum popup several rooms can be picked: „Küche + Flur saugen“; one room → „Wohnzimmer saugen“ starts
 //     vacuum.clean_area for that area;
-//   - while it cleans: the popup's pill „Stopp“, the vacuum tile „Wohnzimmer · läuft“;
+//   - while it cleans: the popup's pill „Stopp“, the vacuum tile „Wohnzimmer · läuft“ (phone: „Wohnzimmer“);
 //   - when it is done the bell says „Wohnzimmer gesaugt“.
 // The robot is the test house's vacuum with CLEAN_AREA; its mapping is written into the registry options like HA's own
 // dialog does, and put back at the end. CASORA_SHOTS=<dir>: one picture per step and variant.
@@ -141,8 +141,9 @@ for (const [vn, o] of [['desktop-hell', { dark: false }], ['desktop-dunkel', { d
   await page.evaluate(() => { const p = window.casoraPopup; if (p && p.element && p.element.hasAttribute('open')) p.close(); });
   await page.waitForTimeout(1200);
   const tt = await tileText(page);
-  // The phone's narrow tile fits the words (casoraStateFit): „Wohnzim… +1“.
-  await check(vn + ': vacuum tile says Wohnzimmer · läuft', touch ? /Wohnzim/.test(tt) : /Wohnzimmer · läuft/.test(tt), tt);
+  // Phone (owner 08.12.2026): only the room, „Wohnzimmer“; desktop „Wohnzimmer · läuft“.
+  if (touch) await check(vn + ': vacuum tile says Wohnzimmer (no „läuft“, no counter)', /Wohnzimmer/.test(tt) && !/läuft|\+\d/.test(tt), tt);
+  else await check(vn + ': vacuum tile says Wohnzimmer · läuft', /Wohnzimmer · läuft/.test(tt), tt);
   await pic(page, vn + '-4-kachel-laeuft');
 
   // Done: back at the dock with a finished status → the bell names the room.
