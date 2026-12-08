@@ -50,4 +50,17 @@ const evil = S.html('evil"x', ctx);
 assert.ok(!evil.includes('data-kind="evil"x"'), 'an id with a quote does not break the attribute');
 assert.ok(evil.includes('data-kind="evil&quot;x"'), 'the id is escaped in data-kind');
 
+// A listed kind may say itself whether it has something to show: with nothing it is left out of the turn, and picked on its
+// own it shows the sky; a built-in kind ignores a listed has() with its id.
+let open = false;
+S.KINDS.push({ id: 'maybe', label: 'Maybe', icon: 'mdi:x', tone: '#000000', draw: () => '<p class="maybe">m</p>', has: (c) => open && c.now === 7 });
+assert.equal(S.has('maybe', { now: 7 }), false, 'nothing to show: not in the turn');
+assert.deepEqual([...S.pool({ casora_screensaver_mix: ['maybe', 'wort'] }, (id) => S.has(id, { now: 7 }))], ['wort'], 'left out of the pool');
+assert.ok(S.html('maybe', ctx).includes('cs-himmel'), 'picked with nothing to show: the sky');
+open = true;
+assert.equal(S.has('maybe', { now: 7 }), true, 'something to show: in the turn');
+assert.ok(S.html('maybe', S.context({ hass: { states: {} }, now: new Date(7), vars: {}, sun: null, rooms: [], cals: [], events: [] })).includes('class="maybe"'), 'drawn by its own function');
+S.KINDS.push({ id: 'wort', label: 'Clash', icon: 'mdi:x', tone: '#000000', has: () => false });
+assert.equal(S.has('wort', {}), true, 'a built-in kind keeps its own rule');
+
 console.log('screensaver_own_draw: ok');
