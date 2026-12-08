@@ -645,23 +645,31 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     var scanKey = key + '|' + scanIds.join(',');
     var scans = window._casoraWasteScans = window._casoraWasteScans || {};
     if (scans[scanKey]) return scans[scanKey];
+    var pending = window._casoraWasteCalendarScans = window._casoraWasteCalendarScans || {};
     var verdicts = window._casoraWasteCals = window._casoraWasteCals || {};
-    var todo = scanIds.filter(function (id) {
+    var work = scanIds.map(function (id) {
+      var itemKey = key + '|' + id;
+      if (pending[itemKey]) return pending[itemKey];
       var prior = verdicts[id];
-      return !prior || prior.key !== key || Date.now() - prior.ts >= 300000;
-    });
-    todo.forEach(function (id) {
-      var prior = verdicts[id];
+      if (prior && prior.key === key && Date.now() - prior.ts < 300000) return null;
       verdicts[id] = { key: key, waste: prior && prior.key === key ? prior.waste : null, ts: Date.now() };
-    });
-    var promise = Promise.all(todo.map(function (id) {
       var q = '?start=' + encodeURIComponent(span.s.toISOString()) + '&end=' + encodeURIComponent(span.e.toISOString());
-      return hass.callApi('GET', 'calendars/' + id + q).then(function (events) {
+      var request = hass.callApi('GET', 'calendars/' + id + q).then(function (events) {
         var current = window.casoraCalendarWindow(hass);
         if (wasteWindowKey(hass, current) !== key) return false;
         return window.casoraWasteJudge(hass, id, events || [], span, true, key);
       }).catch(function () { /* Keep the last verdict after a failed fetch. */ });
-    })).then(function (results) {
+      var shared = request.then(function (result) {
+        if (pending[itemKey] === shared) delete pending[itemKey];
+        return result;
+      }, function (error) {
+        if (pending[itemKey] === shared) delete pending[itemKey];
+        throw error;
+      });
+      pending[itemKey] = shared;
+      return shared;
+    }).filter(Boolean);
+    var promise = Promise.all(work).then(function (results) {
       var changed = results.some(Boolean);
       if (changed && window.casoraKickAll) {
         window.casoraKickAll('calendar', window.casoraIsCalendarCard);

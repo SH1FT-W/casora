@@ -174,24 +174,39 @@ assert.equal(window.casoraWasteCalendar(hass, 'calendar.configured', 'calendar.c
 assert.equal(window.casoraWasteCalendar(hass, 'calendar.other', null), false, 'an unrelated calendar has no warning');
 
 const realDayWall = window.casoraWall;
+let finishFetch;
 window.casoraWall = () => ({ year: 2026, month: 12, day: 8 });
 window._casoraWasteCals['calendar.mock_waste'].ts = 0;
-let finishFetch;
-deferredFetch = () => new Promise((resolve) => { finishFetch = resolve; });
-const callsBeforeJoin = apiCalls;
-const inFlight = window.casoraWasteScan(hass, ['calendar.mock_waste']);
-const joined = window.casoraWasteScan(hass, ['calendar.mock_waste']);
-assert.strictEqual(joined, inFlight, 'same-window scan callers share the waitable in-flight result');
-assert.equal(apiCalls, callsBeforeJoin + 1, 'joining the scan does not make a duplicate API call');
+window._casoraWasteCals['calendar.other'] = { key: '', waste: null, ts: 0 };
+const overlapCalls = [];
+const overlapHass = {
+  ...hass,
+  callApi: (_method, path) => new Promise((resolve) => overlapCalls.push({ path, resolve })),
+};
+const inFlight = window.casoraWasteScan(overlapHass, ['calendar.mock_waste', 'calendar.other']);
+assert.equal(overlapCalls.length, 2, 'the dashboard starts one request for each calendar');
+assert.strictEqual(window.casoraWasteScan(overlapHass, ['calendar.other', 'calendar.mock_waste']), inFlight,
+  'same-window callers with identical lists share the scan promise');
+const joined = window.casoraWasteScan(overlapHass, ['calendar.mock_waste']);
+assert.equal(overlapCalls.length, 2, 'the Studio scope joins overlapping calendar work without another request');
+let joinedSettled = false;
+joined.then(() => { joinedSettled = true; });
+await new Promise((resolve) => setImmediate(resolve));
+assert.equal(joinedSettled, false, 'the overlapping Studio caller waits for the dashboard calendar verdict');
 window.casoraWall = () => ({ year: 2026, month: 12, day: 9 });
-finishFetch(['GFT', 'PMD', 'Restafval'].map((summary) => ({ summary })));
-await inFlight;
-assert.equal(window.casoraWasteCalendar(hass, 'calendar.mock_waste', null), false,
+const nextWindow = window.casoraWasteScan(overlapHass, ['calendar.mock_waste']);
+assert.equal(overlapCalls.length, 3, 'a different current window starts its own request');
+assert.notStrictEqual(nextWindow, joined, 'different windows do not join');
+const events = ['GFT', 'PMD', 'Restafval'].map((summary) => ({ summary }));
+overlapCalls.slice(0, 2).forEach(({ resolve }) => resolve(events));
+overlapCalls[2].resolve(events);
+await Promise.all([inFlight, joined, nextWindow]);
+assert.equal(window.casoraWasteCalendar(hass, 'calendar.mock_waste', null), true,
   'a scan dispatched before midnight cannot commit after the Display day changes with stable endpoints');
 
 window.casoraWall = () => ({ year: 2026, month: 12, day: 8 });
+delete window._casoraWasteCals['calendar.mock_waste'];
 hass.states['calendar.mock_waste'].last_updated = 'late-window-test';
-window._casoraWasteCals['calendar.mock_waste'].ts = 0;
 const calendarCalls = apiCalls;
 deferredFetch = () => new Promise((resolve) => { finishFetch = resolve; });
 homeAssistant = { hass };
