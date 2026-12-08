@@ -223,4 +223,38 @@ assert.equal(window.casoraWasteCalendar(hass, 'calendar.mock_waste', null), fals
 homeAssistant = null;
 deferredFetch = null;
 window.casoraWall = realDayWall;
+
+const realNow = Date.now;
+let now = realNow();
+Date.now = () => now;
+try {
+  window.casoraWall = () => ({ year: 2026, month: 12, day: 8 });
+  delete window._casoraWasteCals['calendar.mock_waste'];
+  const stalledCalls = [];
+  const stalledHass = {
+    ...hass,
+    callApi: (_method, path) => new Promise((resolve) => stalledCalls.push({ path, resolve })),
+  };
+  const stalled = window.casoraWasteScan(stalledHass, ['calendar.mock_waste']);
+  assert.equal(stalledCalls.length, 1, 'a stalled calendar scan starts one request');
+  now += 300001;
+  const retry = window.casoraWasteScan(stalledHass, ['calendar.mock_waste']);
+  assert.equal(stalledCalls.length, 2, 'a same-window stalled request expires after five minutes');
+  stalledCalls[0].resolve(['GFT', 'PMD', 'Restafval'].map((summary) => ({ summary })));
+  await stalled;
+  assert.equal(window.casoraWasteCalendar(hass, 'calendar.mock_waste', null), false,
+    'a replaced same-window request cannot commit its late verdict');
+  assert.strictEqual(window.casoraWasteScan(stalledHass, ['calendar.mock_waste']), retry,
+    'the replaced request cannot clear the current retry slot');
+  stalledCalls[1].resolve([{ summary: 'Dentist' }]);
+  await retry;
+  assert.equal(window.casoraWasteCalendar(hass, 'calendar.mock_waste', null), false,
+    'the current retry commits its verdict');
+  assert.equal(window._casoraWasteCals['calendar.mock_waste'].waste, false,
+    'the current retry replaces the stale verdict with its own result');
+} finally {
+  Date.now = realNow;
+  window.casoraWall = realDayWall;
+}
+
 console.log('waste calendar content detection ok');
