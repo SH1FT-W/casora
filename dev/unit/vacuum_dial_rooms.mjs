@@ -71,7 +71,11 @@ assert.ok(/class="hv-go hint"[^>]*>Räume antippen</.test(h), 'hint when nothing
 assert.ok(!/hv-go dis/.test(h), 'no greyed-out button');
 V.sel['vacuum.example_robot'] = ['kitchen'];
 h = V.inner('v_rooms', c, S);
-assert.ok(/class="hv-go"[^>]*>1 Raum reinigen</.test(h), 'button with a chosen room');
+// Owner 08.12.2026 („Diesen Raum saugen“): the button names the rooms – „Küche saugen“, „Küche + Bad saugen“.
+assert.ok(/class="hv-go"[^>]*>Küche saugen</.test(h), 'button with a chosen room names it');
+V.sel['vacuum.example_robot'] = ['kitchen', 'bath'];
+h = V.inner('v_rooms', c, S);
+assert.ok(/class="hv-go"[^>]*>Küche \+ Bad saugen</.test(h), 'two rooms: both names');
 
 // Every language has the hint.
 for (const l of ['en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'nb']) {

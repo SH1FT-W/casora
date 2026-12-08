@@ -3074,6 +3074,22 @@
   },
   "patterns": [
     [
+      "^(\\d+) Räume saugen$",
+      "Støvsug {1} rom"
+    ],
+    [
+      "^(.+) saugen$",
+      "Støvsug {=1}"
+    ],
+    [
+      "^(.+) und (.+) gesaugt$",
+      "{=1} og {=2} støvsugd"
+    ],
+    [
+      "^(.+) gesaugt$",
+      "{=1} støvsugd"
+    ],
+    [
       "^(\\d+) Rauchmelder offline$",
       "{1} røykvarslere frakoblet"
     ],

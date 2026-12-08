@@ -398,6 +398,11 @@ async def _async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     hass.data[DOMAIN]["timers"] = timers = TimerTracker(hass)
     await timers.async_start()
+    # Clean one room: which vacuum maps which HA area, which rooms it cleans now (vacuum_rooms.py).
+    from .vacuum_rooms import RoomCleanTracker
+
+    hass.data[DOMAIN]["vacuum_rooms"] = vrooms = RoomCleanTracker(hass)
+    await vrooms.async_start()
     # Tanken im Auto-Popup (tanken.py): Sensoren je Auto/Kraftstoff, Abruf nur mit Einrichtung.
     from .tanken import async_setup_tanken
 
@@ -520,6 +525,9 @@ async def _async_teardown(hass: HomeAssistant, entry: ConfigEntry, *, remove_pan
     timers = hass.data.get(DOMAIN, {}).pop("timers", None)
     if timers:
         timers.stop()
+    vrooms = hass.data.get(DOMAIN, {}).pop("vacuum_rooms", None)
+    if vrooms:
+        vrooms.stop()
     upush = hass.data.get(DOMAIN, {}).pop("update_push", None)
     if upush:
         upush.stop()

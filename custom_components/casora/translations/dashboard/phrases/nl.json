@@ -3081,6 +3081,22 @@
   },
   "patterns": [
     [
+      "^(\\d+) Räume saugen$",
+      "{1} kamers stofzuigen"
+    ],
+    [
+      "^(.+) saugen$",
+      "{=1} stofzuigen"
+    ],
+    [
+      "^(.+) und (.+) gesaugt$",
+      "{=1} en {=2} gezogen"
+    ],
+    [
+      "^(.+) gesaugt$",
+      "{=1} gezogen"
+    ],
+    [
       "^(\\d+) Rauchmelder offline$",
       "{1} rookmelders offline"
     ],

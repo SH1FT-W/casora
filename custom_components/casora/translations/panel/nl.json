@@ -3299,7 +3299,8 @@
     "Add timer …": "Kookwekker toevoegen …",
     "Empty: every timer helper in your home.": "Leeg: alle timers in huis.",
     "Kitchen timer: signal tone": "Kookwekker: signaaltoon",
-    "When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.": "Als een kookwekker afloopt, speelt dit dashboard een korte toon, stopt de schermbeveiliging en toont de kookwekker. Browsers spelen pas geluid nadat iemand de pagina een keer heeft aangeraakt; een wandtablet in kioskmodus speelt het meestal meteen."
+    "When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.": "Als een kookwekker afloopt, speelt dit dashboard een korte toon, stopt de schermbeveiliging en toont de kookwekker. Browsers spelen pas geluid nadat iemand de pagina een keer heeft aangeraakt; een wandtablet in kioskmodus speelt het meestal meteen.",
+    "To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.": "Om losse kamers te stofzuigen, wijs je de kamers van de robot toe aan je ruimtes in Home Assistant (instellingen van de stofzuiger). Daarna kies je ze in het venster van de stofzuiger."
   },
   "patterns": [
     [

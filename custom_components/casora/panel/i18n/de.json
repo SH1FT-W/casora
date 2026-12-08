@@ -3298,7 +3298,8 @@
 "Add timer …":"Timer hinzufügen …",
 "Empty: every timer helper in your home.":"Leer: alle Timer-Helfer im Haus.",
 "Kitchen timer: signal tone":"Küchen-Timer: Signalton",
-"When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.":"Läuft ein Timer ab, spielt dieses Dashboard einen kurzen Ton, beendet den Bildschirmschoner und zeigt den Timer. Browser spielen Töne erst, nachdem jemand die Seite einmal berührt hat; ein Wandtablet im Kiosk-Modus spielt ihn meist sofort."
+"When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.":"Läuft ein Timer ab, spielt dieses Dashboard einen kurzen Ton, beendet den Bildschirmschoner und zeigt den Timer. Browser spielen Töne erst, nachdem jemand die Seite einmal berührt hat; ein Wandtablet im Kiosk-Modus spielt ihn meist sofort.",
+"To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.":"Um einzelne Räume zu saugen, ordne die Räume des Roboters in Home Assistant deinen Bereichen zu (Einstellungen des Saugroboters). Dann wählst du sie im Popup des Saugroboters aus."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Handy weicht bei {1} Einstellungen ab"],

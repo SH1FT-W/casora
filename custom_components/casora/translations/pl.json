@@ -354,6 +354,9 @@
       "media_paused": {
         "name": "Casora Multimedia wstrzymane"
       },
+      "vacuum_rooms": {
+        "name": "Casora Sprzątanie pomieszczeń"
+      },
       "lueften": {
         "name": "Casora Wietrzenie"
       },

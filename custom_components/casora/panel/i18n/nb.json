@@ -3298,7 +3298,8 @@
 "Add timer …":"Legg til timer …",
 "Empty: every timer helper in your home.":"Tom: alle timere i hjemmet ditt.",
 "Kitchen timer: signal tone":"Kjøkkentimer: lydsignal",
-"When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.":"Når en timer går ut, spiller dette dashbordet en kort tone, avslutter skjermspareren og viser timeren. Nettlesere spiller lyd først etter at noen har rørt siden; et veggnettbrett i kioskmodus spiller den som regel med en gang."
+"When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.":"Når en timer går ut, spiller dette dashbordet en kort tone, avslutter skjermspareren og viser timeren. Nettlesere spiller lyd først etter at noen har rørt siden; et veggnettbrett i kioskmodus spiller den som regel med en gang.",
+"To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.":"For å støvsuge enkeltrom, tilordne robotens rom til områdene dine i Home Assistant (innstillingene til støvsugeren). Da kan du velge dem i støvsugerens vindu."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Mobil avviker i {1} innstillinger"],

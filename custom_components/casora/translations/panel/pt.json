@@ -3299,7 +3299,8 @@
     "Add timer …": "Adicionar temporizador …",
     "Empty: every timer helper in your home.": "Vazio: todos os temporizadores da casa.",
     "Kitchen timer: signal tone": "Temporizador de cozinha: sinal sonoro",
-    "When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.": "Quando um temporizador termina, este painel toca um sinal curto, sai da proteção de ecrã e mostra o temporizador. Os navegadores só tocam som depois de alguém tocar na página uma vez; um tablet de parede em modo quiosque costuma tocá-lo logo."
+    "When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.": "Quando um temporizador termina, este painel toca um sinal curto, sai da proteção de ecrã e mostra o temporizador. Os navegadores só tocam som depois de alguém tocar na página uma vez; um tablet de parede em modo quiosque costuma tocá-lo logo.",
+    "To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.": "Para aspirar divisões individuais, atribui as divisões do robô às tuas áreas no Home Assistant (definições do aspirador). Depois podes escolhê-las na janela do aspirador."
   },
   "patterns": [
     [
