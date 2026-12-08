@@ -3294,7 +3294,7 @@
     "Amazon Fire": "Amazon Fire",
     "Google TV": "Google TV",
     "Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.": "Meestal leeg: de accu's uit de energie-instellingen van Home Assistant worden bij elkaar opgeteld. Een sensor hier vervangt ze allemaal door deze ene. Hij meet laden en ontladen in één waarde: positief bij laden, negatief bij ontladen (een sensor die ook in de energie-instellingen staat, houdt het teken van daar). Een opslag met alleen aparte sensoren voor laden en ontladen: laat dit leeg en kies twee sensoren (ontladen en laden) voor de accu in de energie-instellingen van Home Assistant.",
-    "To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then each of these rooms gets a Vacuum button.": "Om losse kamers te stofzuigen, wijs je de kamers van de robot toe aan je ruimtes in Home Assistant (instellingen van de stofzuiger). Dan krijgt elke kamer een knop „Stofzuigen”."
+    "To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.": "Om losse kamers te stofzuigen, wijs je de kamers van de robot toe aan je ruimtes in Home Assistant (instellingen van de stofzuiger). Daarna kies je ze in het venster van de stofzuiger."
   },
   "patterns": [
     [

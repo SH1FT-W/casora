@@ -3053,18 +3053,9 @@
     "Stummschalten": "Mute",
     "Apps": "Apps",
     "Zurück zu den Kameras": "Back to the cameras",
-    "Kamera antippen für das Livebild, woanders für das Dashboard": "Tap a camera for the live picture, anywhere else for the dashboard",
-    "Saugt gerade": "Vacuuming now"
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Tap a camera for the live picture, anywhere else for the dashboard"
   },
   "patterns": [
-    [
-      "^(.+) saugen\\?$",
-      "Vacuum {=1}?"
-    ],
-    [
-      "^(.+) wird gesaugt$",
-      "{=1} is being vacuumed"
-    ],
     [
       "^(\\d+) Räume saugen$",
       "Vacuum {1} rooms"

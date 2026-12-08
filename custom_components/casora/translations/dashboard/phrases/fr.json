@@ -3071,18 +3071,9 @@
     "Stummschalten": "Couper le son",
     "Apps": "Applications",
     "Zurück zu den Kameras": "Retour aux caméras",
-    "Kamera antippen für das Livebild, woanders für das Dashboard": "Touche une caméra pour le direct, ailleurs pour le tableau de bord",
-    "Saugt gerade": "Aspiration en cours"
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Touche une caméra pour le direct, ailleurs pour le tableau de bord"
   },
   "patterns": [
-    [
-      "^(.+) saugen\\?$",
-      "Aspirer {=1} ?"
-    ],
-    [
-      "^(.+) wird gesaugt$",
-      "{=1} : aspiration en cours"
-    ],
     [
       "^(\\d+) Räume saugen$",
       "Aspirer {1} pièces"

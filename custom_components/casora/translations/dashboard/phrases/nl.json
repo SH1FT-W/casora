@@ -3071,18 +3071,9 @@
     "Stummschalten": "Dempen",
     "Apps": "Apps",
     "Zurück zu den Kameras": "Terug naar de camera's",
-    "Kamera antippen für das Livebild, woanders für das Dashboard": "Tik op een camera voor het livebeeld, ergens anders voor het dashboard",
-    "Saugt gerade": "Bezig met zuigen"
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Tik op een camera voor het livebeeld, ergens anders voor het dashboard"
   },
   "patterns": [
-    [
-      "^(.+) saugen\\?$",
-      "{=1} stofzuigen?"
-    ],
-    [
-      "^(.+) wird gesaugt$",
-      "{=1} wordt gezogen"
-    ],
     [
       "^(\\d+) Räume saugen$",
       "{1} kamers stofzuigen"

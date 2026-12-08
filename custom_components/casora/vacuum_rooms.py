@@ -7,7 +7,7 @@ the entity's settings; HA keeps that in the entity registry, options["vacuum"]["
 mapping here and hands it to every dashboard through sensor.casora_vacuum_rooms:
 
   areas   {vacuum_id: [area_id, ...]}   areas with at least one segment (the room button, the robot's chips)
-  active  {vacuum_id: {areas, at}}      the room clean in progress (tile "Saugt gerade", popup "Küche · läuft")
+  active  {vacuum_id: {areas, at}}      the room clean in progress (tile "Küche · läuft", popup "Stopp")
   runs    {vacuum_id: [{areas, at}]}    recent starts, newest first (the bell: "Küche gesaugt")
 
 A start is any vacuum.clean_area call (dashboard, automation, voice), seen on the call_service event. A plain

@@ -5427,39 +5427,23 @@
 // HA (since 2026.3) cleans areas: vacuum.clean_area with cleaning_area_id, for a vacuum with the feature CLEAN_AREA
 // (16384) whose segments the user mapped to areas. Which vacuum maps which area, and which rooms it is cleaning now,
 // comes from sensor.casora_vacuum_rooms (vacuum_rooms.py: areas, active, runs) – the same for every device.
-// Pure parts for dev/unit/vacuum_room_clean.mjs; the room badge (casora_badge_vacuum_room), the vacuum tile and popup
-// and the bell read them.
+// Pure parts for dev/unit/vacuum_room_clean.mjs; the vacuum tile, its popup, the bell and the Studio hint read them.
+// (A room-head badge „Saugen“ was dropped by the owner on 08.12.2026: rooms are picked in the vacuum popup.)
 (function () {
   if (window.casoraVacRooms) return;
   var SENSOR = 'sensor.casora_vacuum_rooms';
   var CLEAN_AREA = 16384;
   var R = window.casoraVacRooms = {};
-  var tr = function (x) { return window.casoraTr ? window.casoraTr(x) : x; };
   var attrs = function (states) { var s = states && states[SENSOR]; return (s && s.attributes) || {}; };
-  var gone = function (st) { return !st || st.state === 'unavailable' || st.state === 'unknown'; };
   R.SENSOR = SENSOR;
   R.supports = function (st) { return !!st && (Number((st.attributes || {}).supported_features) & CLEAN_AREA) === CLEAN_AREA; };
   // Areas a vacuum maps (in the user's order), [] without a mapping.
   R.areasOf = function (states, vid) { var a = (attrs(states).areas || {})[vid]; return Array.isArray(a) ? a.slice() : []; };
-  // Vacuums that can clean this area right now (mapped, reachable).
-  R.robotsFor = function (states, area) {
-    if (!area) return [];
-    var A = attrs(states).areas || {};
-    return Object.keys(A).filter(function (vid) {
-      return Array.isArray(A[vid]) && A[vid].indexOf(area) !== -1 && !gone(states[vid]) && R.supports(states[vid]);
-    }).sort();
-  };
   // The room clean in progress: its areas while the robot cleans (or pauses in it), else [].
   R.activeAreas = function (states, vid) {
     var run = (attrs(states).active || {})[vid], st = states && states[vid];
     if (!run || !Array.isArray(run.areas) || !st) return [];
     return st.state === 'cleaning' || st.state === 'paused' ? run.areas.slice() : [];
-  };
-  // The vacuum cleaning this area now, or null.
-  R.cleaningArea = function (states, area) {
-    var act = attrs(states).active || {};
-    var hit = Object.keys(act).sort().filter(function (vid) { return R.activeAreas(states, vid).indexOf(area) !== -1; });
-    return hit[0] || null;
   };
   R.areaName = function (hass, a) { var ar = hass && hass.areas && hass.areas[a]; return ar && ar.name ? String(ar.name) : null; };
   // „Küche“, „Küche + Flur“, „3 Räume“.
@@ -5476,8 +5460,6 @@
     if (!n.length) return '';
     return (n.length === 1 ? n[0] : n.slice(0, -1).join(', ') + ' und ' + n[n.length - 1]) + ' gesaugt';
   };
-  // The rooms of the run that started a cleaning (start = when the robot began, ms): the clean_area call a moment
-  // before (up to 10 minutes; the robot needs a while to leave the dock) or just after it. A plain start: [].
   // The rooms of one cleaning: every start from a moment before it began (the call comes first) until it docked
   // (`end`; a robot that resumes within the quiet time stays in the same cleaning). A plain start in between means the
   // whole home: no room words then.
@@ -5493,42 +5475,6 @@
       r.areas.forEach(function (a) { if (out.indexOf(a) === -1) out.push(a); });
     });
     return hit && !whole ? out : [];
-  };
-  // The room of a dashboard room (its name, the view path or phone filter slug) as an HA area.
-  R.roomArea = function (hass, names) {
-    var list = (names || []).filter(Boolean).map(function (x) { return String(x).replace(/^room_/, ''); });
-    if (!list.length || !hass || !hass.areas) return null;
-    for (var i = 0; i < list.length; i++) if (hass.areas[list[i]]) return list[i];
-    return window.casoraRoomArea ? window.casoraRoomArea(hass, list) : null;
-  };
-  // The badge's words: { show, busy, vid, title, sub } – busy: this room is being cleaned now.
-  R.badge = function (hass, area) {
-    var S = (hass && hass.states) || {};
-    var busyVid = area ? R.cleaningArea(S, area) : null;
-    var vids = R.robotsFor(S, area);
-    if (!busyVid && !vids.length) return { show: false };
-    var vid = busyVid || vids[0];
-    var nm = window.casoraEntityName && S[vid] ? window.casoraEntityName.of(hass, vid, (S[vid].attributes || {}).friendly_name)
-      : ((S[vid] && S[vid].attributes && S[vid].attributes.friendly_name) || vid);
-    return { show: true, busy: !!busyVid, vid: vid, title: busyVid ? 'Saugt gerade' : 'Saugen', sub: String(nm || '') };
-  };
-  // Tap on the room badge: ask first („Wohnzimmer saugen?“), then clean the area; while the room is being cleaned,
-  // „Zur Station“ sends the robot home.
-  R.tap = function (hass, area) {
-    var b = R.badge(hass, area);
-    if (!b.show || !window.casoraAsk) return Promise.resolve(false);
-    var room = R.areaName(hass, area) || tr('Raum');
-    if (window.casoraHaptic) window.casoraHaptic('light');
-    if (b.busy) {
-      return window.casoraAsk({ title: tr(room + ' wird gesaugt'), text: '', yes: tr('Zum Dock') }).then(function (ok) {
-        if (ok) hass.callService('vacuum', 'return_to_base', {}, { entity_id: b.vid });
-        return ok;
-      });
-    }
-    return window.casoraAsk({ title: tr(room + ' saugen?'), text: '', yes: tr('Saugen') }).then(function (ok) {
-      if (ok) hass.callService('vacuum', 'clean_area', { cleaning_area_id: [area] }, { entity_id: b.vid });
-      return ok;
-    });
   };
   // The vacuum tile while a room clean runs: „Wohnzimmer · läuft“, else ''.
   R.tileWord = function (hass, vid) {

@@ -3071,18 +3071,9 @@
     "Stummschalten": "Silenciar",
     "Apps": "Aplicações",
     "Zurück zu den Kameras": "Voltar às câmaras",
-    "Kamera antippen für das Livebild, woanders für das Dashboard": "Toque numa câmara para a imagem em direto, noutro sítio para o painel",
-    "Saugt gerade": "A aspirar agora"
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Toque numa câmara para a imagem em direto, noutro sítio para o painel"
   },
   "patterns": [
-    [
-      "^(.+) saugen\\?$",
-      "Aspirar {=1}?"
-    ],
-    [
-      "^(.+) wird gesaugt$",
-      "{=1}: a aspirar"
-    ],
     [
       "^(\\d+) Räume saugen$",
       "Aspirar {1} divisões"

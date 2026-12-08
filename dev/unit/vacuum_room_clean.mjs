@@ -1,9 +1,9 @@
 // @deckt: custom_components/casora/scripts/local/02-devices.js#casoraVacRooms,goLabel,startedRooms
-// Clean one room (owner 08.12.2026, „Diesen Raum saugen“). The room badge shows only when a vacuum maps the room's HA
-// area (sensor.casora_vacuum_rooms, vacuum_rooms.py); tap asks „Wohnzimmer saugen?“ and calls vacuum.clean_area with
-// cleaning_area_id; while the room is cleaned the badge says „Saugt gerade“ and its question sends the robot home.
-// The vacuum tile says „Wohnzimmer · läuft“, the popup's pill „Stopp“ (return_to_base), the bell „Wohnzimmer gesaugt“.
-// A robot that supports CLEAN_AREA but has no rooms: the Studio hint (needsMapping). Made-up devices and names.
+// Clean single rooms (owner 08.12.2026, „Diesen Raum saugen“). Which vacuum maps which HA area and which rooms it is
+// cleaning comes from sensor.casora_vacuum_rooms (vacuum_rooms.py). The vacuum popup's room chips start
+// vacuum.clean_area („Küche + Flur saugen“); while a room clean runs the tile says „Wohnzimmer · läuft“ and the popup's
+// pill „Stopp“ (return_to_base); the bell says „Wohnzimmer gesaugt“. A robot that supports CLEAN_AREA but has no rooms:
+// the Studio hint (needsMapping). No room-head badge (dropped by the owner, 08.12.2026). Made-up devices and names.
 //   node dev/unit/vacuum_room_clean.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -11,16 +11,12 @@ import assert from 'node:assert/strict';
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const cut = (src, a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); assert.ok(i > -1 && j > i, 'block: ' + a); return src.slice(i, j); };
 
-const calls = [];
-const asks = [];
-let answer = true;
 const hass = {
   areas: { living: { area_id: 'living', name: 'Wohnzimmer' }, kitchen: { area_id: 'kitchen', name: 'Küche' },
     hall: { area_id: 'hall', name: 'Flur' }, bath: { area_id: 'bath', name: 'Bad' } },
   states: {},
-  callService: (d, s, data, target) => { calls.push([d + '.' + s, data, target]); },
 };
-const window = { casoraAsk: (w) => { asks.push(w); return Promise.resolve(answer); } };
+const window = {};
 globalThis.document = { querySelector: (s) => (s === 'home-assistant' ? { hass } : null) };
 const src = read('custom_components/casora/scripts/local/02-devices.js');
 new Function('window', 'document', cut(src, '// ── Clean one room', '// ── Notifications'))(window, globalThis.document);
@@ -32,50 +28,27 @@ const vac = (state, f = FULL) => ({ entity_id: 'x', state, attributes: { support
 const sensor = (areas, active = {}, runs = {}) => ({ state: String(Object.keys(areas).length), attributes: { areas, active, runs } });
 const set = (s) => { hass.states = s; };
 
-// No sensor, no mapping: no badge.
-set({ 'vacuum.robo': vac('docked') });
-assert.equal(R.badge(hass, 'living').show, false, 'without the sensor no badge');
+// Studio hint: a robot that supports rooms but has none assigned; none for a robot that cannot clean rooms.
 set({ 'vacuum.robo': vac('docked'), [R.SENSOR]: sensor({}) });
-assert.equal(R.badge(hass, 'living').show, false, 'without a mapping no badge');
-assert.equal(R.needsMapping(hass.states, 'vacuum.robo'), true, 'Studio hint: supports rooms, none assigned');
+assert.equal(R.needsMapping(hass.states, 'vacuum.robo'), true);
+assert.deepEqual(R.areasOf(hass.states, 'vacuum.robo'), []);
+set({ 'vacuum.robo': vac('docked') });
+assert.equal(R.needsMapping(hass.states, 'vacuum.robo'), false, 'without Casora\'s sensor no hint');
 set({ 'vacuum.old': vac('docked', 4 | 8 | 16 | 4096 | 8192), [R.SENSOR]: sensor({}) });
-assert.equal(R.needsMapping(hass.states, 'vacuum.old'), false, 'no hint for a robot that cannot clean rooms');
-
-// Mapped: the badge in the mapped rooms only.
+assert.equal(R.needsMapping(hass.states, 'vacuum.old'), false);
 set({ 'vacuum.robo': vac('docked'), [R.SENSOR]: sensor({ 'vacuum.robo': ['living', 'kitchen'] }) });
-assert.deepEqual(R.badge(hass, 'living'), { show: true, busy: false, vid: 'vacuum.robo', title: 'Saugen', sub: 'Robo' });
-assert.equal(R.badge(hass, 'bath').show, false, 'unmapped room: no badge');
 assert.equal(R.needsMapping(hass.states, 'vacuum.robo'), false);
-set({ 'vacuum.robo': vac('unavailable'), [R.SENSOR]: sensor({ 'vacuum.robo': ['living'] }) });
-assert.equal(R.badge(hass, 'living').show, false, 'robot offline: no badge');
+assert.deepEqual(R.areasOf(hass.states, 'vacuum.robo'), ['living', 'kitchen'], 'the popup\'s room chips, in the user\'s order');
 
-// Room of a dashboard room: area id, phone filter slug, else the name.
-set({ 'vacuum.robo': vac('docked'), [R.SENSOR]: sensor({ 'vacuum.robo': ['living', 'kitchen'] }) });
-assert.equal(R.roomArea(hass, [null, 'room_kitchen']), 'kitchen');
-assert.equal(R.roomArea(hass, ['living']), 'living');
-
-// Tap: ask, then clean the area.
-await R.tap(hass, 'living');
-assert.equal(asks[0].title, 'Wohnzimmer saugen?');
-assert.equal(asks[0].yes, 'Saugen');
-assert.deepEqual(calls[0], ['vacuum.clean_area', { cleaning_area_id: ['living'] }, { entity_id: 'vacuum.robo' }]);
-answer = false;
-await R.tap(hass, 'living');
-assert.equal(calls.length, 1, 'Abbrechen sends nothing');
-answer = true;
-
-// Cleaning the living room: badge, tile, the robot's areas.
+// Cleaning the living room: tile word and active areas; docked mid-run (mop wash): nothing.
 const now = new Date().toISOString();
 set({ 'vacuum.robo': vac('cleaning'), [R.SENSOR]: sensor({ 'vacuum.robo': ['living', 'kitchen'] }, { 'vacuum.robo': { areas: ['living'], at: now } }) });
-assert.deepEqual(R.badge(hass, 'living'), { show: true, busy: true, vid: 'vacuum.robo', title: 'Saugt gerade', sub: 'Robo' });
-assert.equal(R.badge(hass, 'kitchen').busy, false, 'the other room is not being cleaned');
+assert.deepEqual(R.activeAreas(hass.states, 'vacuum.robo'), ['living']);
 assert.equal(R.tileWord(hass, 'vacuum.robo'), 'Wohnzimmer · läuft');
-await R.tap(hass, 'living');
-assert.equal(asks[asks.length - 1].title, 'Wohnzimmer wird gesaugt');
-assert.deepEqual(calls[calls.length - 1], ['vacuum.return_to_base', {}, { entity_id: 'vacuum.robo' }], 'while cleaning: back to the dock');
-// Docked mid-run (mop wash): no „Saugt gerade“, nothing on the tile.
+set({ 'vacuum.robo': vac('cleaning'), [R.SENSOR]: sensor({ 'vacuum.robo': ['living', 'kitchen'] }, { 'vacuum.robo': { areas: ['kitchen', 'hall'], at: now } }) });
+assert.equal(R.tileWord(hass, 'vacuum.robo'), 'Küche + Flur · läuft');
 set({ 'vacuum.robo': vac('docked'), [R.SENSOR]: sensor({ 'vacuum.robo': ['living'] }, { 'vacuum.robo': { areas: ['living'], at: now } }) });
-assert.equal(R.badge(hass, 'living').busy, false);
+assert.deepEqual(R.activeAreas(hass.states, 'vacuum.robo'), []);
 assert.equal(R.tileWord(hass, 'vacuum.robo'), '');
 
 // Texts.
@@ -110,10 +83,8 @@ assert.ok(/VR\.doneText\(hass, VR\.runAreas\(hass\.states, id, d\.start, d\.when
 // Every language has the new words.
 for (const l of ['en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'nb']) {
   const P = JSON.parse(read('custom_components/casora/translations/dashboard/phrases/' + l + '.json'));
-  assert.ok(P.exact['Saugt gerade'], l + ': Saugt gerade');
   const pats = P.patterns.map((p) => p[0]);
-  for (const k of ['^(.+) saugen\\?$', '^(.+) wird gesaugt$', '^(.+) saugen$', '^(.+) gesaugt$', '^(.+) und (.+) gesaugt$']) assert.ok(pats.includes(k), l + ': ' + k);
-  assert.ok(pats.indexOf('^(.+) saugen\\?$') < pats.indexOf('^(.+) saugen$'), l + ': the question before the plain pattern');
+  for (const k of ['^(\\d+) Räume saugen$', '^(.+) saugen$', '^(.+) gesaugt$', '^(.+) und (.+) gesaugt$']) assert.ok(pats.includes(k), l + ': ' + k);
   assert.ok(pats.indexOf('^(\\d+) Räume saugen$') < pats.indexOf('^(.+) saugen$'), l + ': the count before the plain pattern');
   assert.ok(pats.indexOf('^(.+) und (.+) gesaugt$') < pats.indexOf('^(.+) gesaugt$'), l + ': two rooms before one');
 }
