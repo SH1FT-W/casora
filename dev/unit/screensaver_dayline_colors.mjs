@@ -45,7 +45,7 @@ const NIGHT = grounds(rule('.cs-sv.cs-linie')), DAY = grounds(rule('.cs-sv.cs-li
 // on the line (--cs-ln), so the line is one more partner: every tone must read against it.
 const check = (tones, g, name) => tones.forEach((hex, i) => {
   const bar = rgbOf(hex);
-  [...g.ends, g.ring, g.line].forEach((bg, k) => assert.ok(contrast(bar, bg) >= 3, name + ' tone ' + i + ' ' + hex + ' against ground ' + k + ': ' + contrast(bar, bg).toFixed(2)));
+  [...g.ends, g.ring, g.line].forEach((bg, k) => assert.ok(contrast(bar, bg) >= 3, name + ' tone ' + i + ' ' + hex + ' against the ' + ['ground start', 'ground end', 'ring', 'line'][k] + ': ' + contrast(bar, bg).toFixed(2)));
 });
 check(T.night, NIGHT, 'night');
 check(T.day, DAY, 'day');
