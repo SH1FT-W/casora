@@ -43,7 +43,6 @@
   var SEV = ['Minor', 'Moderate', 'Severe', 'Extreme'];
   var GEO_LEVEL = { yellow: 1, orange: 2, red: 3 };
   var GEO_KIND = { storm: 'Sturm', rain: 'Regen', snow: 'Schnee', black_ice: 'Glatteis', thunderstorm: 'Gewitter', heat: 'Hitze', cold: 'Kälte' };
-  var NINA_KEYS = ['headline', 'severity', 'sender', 'affected_areas', 'more_info_url', 'sent', 'start', 'expires'];
 
   // The warning sources of the house: [{ id, kind: 'dwd'|'nina'|'wetter'|'geo' }], in a stable order.
   A.sources = function (hass) {
@@ -64,51 +63,12 @@
     return out;
   };
 
-  // NINA since HA 2026.11: the texts of slot id from the diagnostic sensors of its device (slot n ↔ the n-th sensor of
-  // each translation_key, numeric order of the entity ids), plus a get_details answer once it has arrived.
-  var details = {};
-  A._details = details;
-  var ninaFields = function (hass, id) {
-    var S = hass.states || {}, E = hass.entities || {}, r = E[id];
-    var f = {};
-    if (!r || !r.device_id) return f;
-    var mates = Object.keys(E).filter(function (x) { var e = E[x]; return e && e.device_id === r.device_id && e.platform === 'nina'; });
-    var slots = mates.filter(function (x) { return x.indexOf('binary_sensor.') === 0 && E[x].translation_key === 'warning'; }).sort(numSort);
-    var n = slots.indexOf(id);
-    if (n < 0) return f;
-    NINA_KEYS.forEach(function (key) {
-      var list = mates.filter(function (x) { return x.indexOf('sensor.') === 0 && E[x].translation_key === key; }).sort(numSort);
-      var st = S[list[n]];
-      if (st && !/^(unknown|unavailable)$/.test(st.state)) f[key] = st.state;
-    });
-    return f;
-  };
-  // Ask nina.get_details once per warning (the slot's `id` attribute changes with the warning).
-  var asked = {};
-  A.fetchNina = function (hass, id) {
-    var st = hass && hass.states && hass.states[id], wid = st && st.attributes && st.attributes.id;
-    if (!wid || !hass.callWS) return;
-    var key = id + '|' + wid;
-    if (asked[key]) return;
-    asked[key] = true;
-    hass.callWS({ type: 'call_service', domain: 'nina', service: 'get_details', target: { entity_id: id }, return_response: true })
-      .then(function (res) {
-        var d = res && res.response && (res.response[id] || res.response);
-        if (d && typeof d === 'object') details[key] = d;
-      }, function () { /* an older NINA without the action: the sensors are enough */ });
-  };
+  // NINA since HA 2026.11 (slot with `id` only, texts in diagnostic sensors and nina.get_details): read by
+  // casoraWarnings.of with hass (01-basis.js), the same reading the weather warning tile and the bell use.
+  A._details = W() ? W()._details : {};
   var ninaOf = function (hass, id) {
-    var st = hass.states[id], a = (st && st.attributes) || {};
-    if (!st || st.state !== 'on') return [];
-    // Up to HA 2026.10 the slot had its texts as attributes, as „Wetter & Warnungen“ still does.
-    if (a.headline || a.severity) return W() ? W().of(st, id) : [];
-    var f = ninaFields(hass, id);
-    var d = details[id + '|' + a.id] || {};
-    var lv = W() ? W().level(String(d.severity || f.severity || '').replace(/^./, function (c) { return c.toUpperCase(); })) : 1;
-    return [{ entity: id, level: lv, severity: SEV[lv - 1], headline: str(d.headline || f.headline), description: str(d.description),
-      instruction: str(d.recommended_actions), event: '', start: d.start || f.start || d.sent || f.sent || null,
-      end: d.expires || f.expires || null, updated: d.sent || f.sent || null, msgType: '', sender: str(d.sender || f.sender),
-      region: str(d.affected_areas || f.affected_areas) }];
+    var st = hass.states[id];
+    return W() && st ? W().of(st, id, hass) : [];
   };
   var geoOf = function (st, id) {
     var a = (st && st.attributes) || {}, lv = GEO_LEVEL[str(st && st.state)];
@@ -174,7 +134,6 @@
       var st = hass.states[id], kind = kinds[id];
       if (!st) return;
       var got = kind === 'nina' ? ninaOf(hass, id) : kind === 'geo' ? geoOf(st, id) : WR ? WR.of(st, id) : [];
-      if (kind === 'nina' && got.length) A.fetchNina(hass, id);
       var src = SOURCE[kind] || (id.indexOf('binary_sensor.') === 0 ? 'NINA' : 'DWD');
       got.forEach(function (w) { raw.push(Object.assign({ sender: '', region: (WR && WR.region(st)) || '' }, w, { sources: [src] })); });
     });

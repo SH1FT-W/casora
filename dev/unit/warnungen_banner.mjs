@@ -238,4 +238,18 @@ const house = () => {
   delete window.casoraKickAll;
 }
 
+// ── 9. The weather warning tile and the bell read NINA's 2026.11 slot the same way (casoraWarnings.of with hass) ──
+{
+  const WR = window.casoraWarnings, h = house(), id = 'binary_sensor.teststadt_warnung_1';
+  h.states[id].attributes.id = 'mow.9';  // a warning section 5 did not ask get_details for (its answer said Minor)
+  assert.equal(WR.isNina(h.entities[id]), true, 'a NINA slot by the registry');
+  assert.equal(WR.isNina(h.entities['sensor.teststadt_headline_1']), false, 'its diagnostics are no slot');
+  const [w] = WR.of(h.states[id], id, h);
+  assert.equal(w.headline, 'Amtliche WARNUNG vor STURMBÖEN');
+  assert.equal(w.level, 2, 'severity „moderate“ = level 2, not the generic lowest');
+  assert.equal(WR.kind(w), 'Sturmböen');
+  assert.deepEqual(WR.list(h.states, [id, 'binary_sensor.teststadt_warnung_2'], h).map((x) => x.level), [2, 1]);
+  assert.equal(WR.top(h.states, [id], h), 2);
+}
+
 console.log('warnungen_banner: ok');

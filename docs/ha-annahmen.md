@@ -221,6 +221,11 @@ Kern-Integrationen (Schlüssel im Test geprüft):
   das verschieben). Beschreibung und Handlungsempfehlung nur über die Aktion `nina.get_details` (Antwort `headline`,
   `description`, `sender`, `severity`, `recommended_actions`, `affected_areas`, `web`, `id`, `sent`, `start`,
   `expires`), einmal je Warnung (`id`). Bis 2026.10 standen die Texte als Attribute am Platz (`casoraWarnings.of`).
+  Dieselbe Lesart nutzen Wetterwarnungs-Kachel, ihr Popup und die Glocke (`01-basis.js` `casoraWarnings.of`/`list`/
+  `top` mit `hass`, `nina`, `isNina`; `isWarnSource`; `00-finder.js` `notifySources`): ein Platz ohne `headline`/
+  `severity`-Attribut wird über sein Gerät gelesen; die Glocke erkennt NINA-Plätze über die Registry, nicht mehr nur
+  über das Präfix `binary_sensor.nina_warning_`. Ohne das zeigten Kachel und Glocke seit 2026.11 nur „Wetterwarnung“
+  der niedrigsten Stufe. Test `dev/qa/regress/r9732_nina_kachel_glocke.mjs`.
   `geosphere_austria_warnings` (HA core): `sensor` `active_warning_level` mit Zustand `none`/`yellow`/`orange`/`red`
   (= Stufe 1–3), Attribute `type` (`storm`, `rain`, `snow`, `black_ice`, `thunderstorm`, `heat`, `cold`), `start`,
   `end`. `dwd_weather_warnings` wie oben, nur `current_warning_level`. NINA wiederholt DWD-Warnungen (Absender

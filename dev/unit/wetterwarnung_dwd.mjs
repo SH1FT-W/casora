@@ -131,7 +131,7 @@ for (const [name, src] of [['tile', JSON.stringify(tile)], ['popup', JSON.string
 assert.ok(popup.tap_action.casora_popup.content.includes('W.region('), 'popup region from the normaliser (DWD region_name)');
 
 // ── the bell reads the same list ──
-assert.ok(basis.includes('WR.of(st, id).forEach(function (w, i) {'), 'bell: one row per warning from casoraWarnings');
+assert.ok(basis.includes('WR.of(st, id, hass).forEach(function (w, i) {'), 'bell: one row per warning from casoraWarnings (NINA 2026.11 through hass)');
 assert.ok(basis.includes('window.casoraWarnings.isLevelSensor(st, id)'), 'bell: a DWD sensor counts as warning source');
 assert.ok(finder.includes("window.casoraWarnings.isLevelSensor(st, id)"), 'bell exceptions list the DWD sensor');
 
