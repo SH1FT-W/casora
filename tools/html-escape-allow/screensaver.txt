@@ -13,7 +13,7 @@ custom_components/casora/scripts/local/46-screensaver.js | re:^(?:base|x|y|pct\(
 custom_components/casora/scripts/local/46-screensaver.js | re:^(?:color|TONES\[\(i \+ j\) % TONES\.length\]|TONE_C\[r\.tone\])$ | colour from the fixed tables of the module | 4
 custom_components/casora/scripts/local/46-screensaver.js | re:^(?:cls|side|GLYPH\[glyph\])$ | fixed class name or glyph of the module | 5
 custom_components/casora/scripts/local/46-screensaver.js | re:^(?:pic|out|title|when|ticks|segs|wide|tall|week|rain|curve|cols|bar2|clock\(ctx\)|items\.join\(\'\'\)|head\(ctx.*\)|node\(.*\)|flow\(.*\))$ | markup built by the module itself: numbers and fixed values, every text through esc() | 26
-custom_components/casora/scripts/local/46-screensaver.js | re:^pct\(.*\)$ | number: a position on the day line in percent, clamped and rounded by the code | 7
+custom_components/casora/scripts/local/46-screensaver.js | re:^pct\(.*\)$ | number: a position on the day line in percent, clamped and rounded by the code | 6
 custom_components/casora/scripts/local/46-screensaver.js | re:^mmss\(m\.(?:pos|dur)\)$ | minutes:seconds built from a number | 2
 # The big clock and the Music screensaver's buttons: the face's ticks from numbers, the hand colour already through esc(),
 # button names from the fixed list of the module, glyphs from its fixed path table.
