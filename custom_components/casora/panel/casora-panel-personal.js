@@ -492,7 +492,7 @@
           if (c.entity && window.casoraWasteCalendar && window.casoraWasteCalendar(hass, c.entity, S.waste && S.waste.calendar)) {
             const w = document.createElement("div");
             w.className = "casora-pwarn";
-            w.textContent = "Waste calendar: the greeting line skips it.";
+            w.textContent = "Abfallkalender: Die Begrüßungszeile lässt ihn aus.";
             calRow.appendChild(w);
           }
         });

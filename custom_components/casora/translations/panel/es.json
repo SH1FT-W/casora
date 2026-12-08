@@ -3294,7 +3294,7 @@
     "Amazon Fire": "Amazon Fire",
     "Google TV": "Google TV",
     "Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.": "Normalmente vacío: las baterías de los ajustes de energía de Home Assistant se suman. Un sensor aquí las sustituye todas por este. Mide la carga y la descarga en un solo valor: positivo al cargar, negativo al descargar (un sensor que también está en los ajustes de energía conserva el signo de allí). Un almacenamiento con sensores separados de carga y descarga: déjalo vacío y elige dos sensores (descarga y carga) para la batería en los ajustes de energía de Home Assistant.",
-    "Waste calendar: the greeting line skips it.": "Calendario de residuos: el saludo lo omite."
+    "Abfallkalender: Die Begrüßungszeile lässt ihn aus.": "Calendario de residuos: el saludo lo omite."
   },
   "patterns": [
     [

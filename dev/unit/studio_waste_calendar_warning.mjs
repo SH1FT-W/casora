@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const studio = read('custom_components/casora/panel/casora-panel-personal.js');
-const phrase = 'Waste calendar: the greeting line skips it.';
+const phrase = 'Abfallkalender: Die Begrüßungszeile lässt ihn aus.';
 assert.match(studio, /casoraWasteCalendar\(hass, c\.entity, S\.waste && S\.waste\.calendar\)/, 'the warning uses the shared rule and the draft setting');
 assert.match(studio, /calRow\.appendChild\(w\)/, 'the warning is attached to the picked calendar row');
 assert.match(studio, /S\.calendars\.forEach/, 'picked calendar rows remain listed');

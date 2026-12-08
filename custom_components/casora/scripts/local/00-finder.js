@@ -564,21 +564,37 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     [/problem|schadstoff|sonderm|gift|hazard|chemisch/i, null, 'hazard', '#D35A4E'],
     [/rest|residual|general|haus|black|huisvuil/i, '#8E8E93', 'rest', '#8F7E6D'],
   ];
-  // Match event titles with the same built-in and Studio-defined Bin types as the Waste tile.
-  function wasteBinTypeMatches(title) {
-    var s = String(title || '');
-    var own = settings('bin_types').list;
-    if (Array.isArray(own) && own.some(function (type) {
-      return type && Array.isArray(type.words) && type.words.some(function (word) {
-        word = String(word || '').trim();
-        return word && s.toLowerCase().indexOf(word.toLowerCase()) >= 0;
-      });
-    })) return true;
-    return WASTE_KINDS.some(function (kind) { return kind[0].test(s); });
+  // Normalize built-in and Studio-defined Bin types once for both the Waste tile and event titles.
+  function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function binTypeRows() {
+    var ownList = settings('bin_types').list;
+    // Only plain CSS colours and set:name icons are accepted from settings; neither enters an unsafe style or icon value.
+    var COLOR_FN = /^(var|rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)$/i;
+    var ownColor = function (c) {
+      if (typeof c !== 'string') return null;
+      c = c.trim();
+      if (!c || c.length > 200 || !/^[#a-z0-9(),.%\s\/-]+$/i.test(c)) return null;
+      var fns = c.match(/[a-z-]+(?=\s*\()/gi) || [];
+      if ((c.match(/\(/g) || []).length !== fns.length || fns.some(function (f) { return !COLOR_FN.test(f); })) return null;
+      return c;
+    };
+    var ownIcon = function (i) { return typeof i === 'string' && /^[a-z0-9_-]+:[a-z0-9_-]+$/i.test(i.trim()) ? i.trim() : null; };
+    var ownRows = (Array.isArray(ownList) ? ownList : []).map(function (e) {
+      var words = e && e.words;
+      var w = (Array.isArray(words) ? words : []).map(function (x) { return String(x).trim(); }).filter(Boolean);
+      var c = ownColor(e && e.color);
+      return w.length ? [new RegExp(w.map(escRe).join('|'), 'i'), c, 'own', c || '#DE8A4E', ownIcon(e.icon)] : null;
+    }).filter(Boolean);
+    return ownRows.concat(WASTE_KINDS);
+  }
+  function binTypeOf(rows, label, id) {
+    label = String(label || '');
+    id = String(id || '');
+    return rows.filter(function (kind) { return kind[0].test(label) || (id && kind[0].test(id)); })[0] || null;
   }
   window.casoraWasteContent = function (titles) {
-    var list = Array.isArray(titles) ? titles : [];
-    return list.length >= 3 && list.filter(wasteBinTypeMatches).length * 2 > list.length;
+    var list = Array.isArray(titles) ? titles : [], rows = binTypeRows();
+    return list.length >= 3 && list.filter(function (title) { return !!binTypeOf(rows, title); }).length * 2 > list.length;
   };
   // The default calendar fetch window, anchored to the Display zone rather than the device zone or popup month.
   window.casoraCalendarWindow = function (hass, now, month) {
@@ -595,18 +611,29 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     var e = window.casoraDayStart ? window.casoraDayStart(end, hass) : new Date(end + 'T00:00:00').getTime();
     return { s: new Date(s), e: new Date(e) };
   };
+  function wasteWindowKey(hass, span) {
+    var zone = window.casoraTimeZone ? window.casoraTimeZone(hass) : '';
+    return String(zone || '') + '|' + span.s.toISOString() + '|' + span.e.toISOString();
+  }
   window.casoraWasteJudge = function (hass, id, events, span) {
     if (!span) return;
     var normal = window.casoraCalendarWindow(hass);
     if (+span.s !== +normal.s || +span.e !== +normal.e) return;
-    (window._casoraWasteCals = window._casoraWasteCals || {})[id] = window.casoraWasteContent((events || []).map(function (ev) { return ev.summary || ''; }));
-    (window._casoraWasteTs = window._casoraWasteTs || {})[id] = Date.now();
+    var key = wasteWindowKey(hass, normal), verdicts = window._casoraWasteCals = window._casoraWasteCals || {};
+    verdicts[id] = { key: key, waste: window.casoraWasteContent((events || []).map(function (ev) { return ev.summary || ''; })), ts: Date.now() };
   };
   window.casoraWasteScan = function (hass, ids) {
     if (!hass || !hass.callApi) return Promise.resolve(false);
-    var span = window.casoraCalendarWindow(hass), times = window._casoraWasteTs = window._casoraWasteTs || {};
-    var todo = (ids || []).filter(function (id) { return id && Date.now() - (times[id] || 0) >= 300000; });
-    todo.forEach(function (id) { times[id] = Date.now(); });
+    var span = window.casoraCalendarWindow(hass), key = wasteWindowKey(hass, span);
+    var verdicts = window._casoraWasteCals = window._casoraWasteCals || {};
+    var todo = (ids || []).filter(function (id) {
+      var prior = verdicts[id];
+      return id && (!prior || prior.key !== key || Date.now() - prior.ts >= 300000);
+    });
+    todo.forEach(function (id) {
+      var prior = verdicts[id];
+      verdicts[id] = { key: key, waste: prior && prior.key === key ? prior.waste : null, ts: Date.now() };
+    });
     return Promise.all(todo.map(function (id) {
       var q = '?start=' + encodeURIComponent(span.s.toISOString()) + '&end=' + encodeURIComponent(span.e.toISOString());
       return hass.callApi('GET', 'calendars/' + id + q).then(function (events) {
@@ -692,30 +719,10 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       });
       ids = Object.keys(fromCal).sort();
     }
-    // Own bin types (Studio): rows like WASTE_KINDS plus [icon], checked first. A CSS colour (accent ids are CSS values).
-    var escRe = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
-    var ownList = settings('bin_types').list;
-    // Stored colour and icon go into style attributes and icon names: only a plain CSS colour (hex, a name, or
-    // rgb/hsl/var/color-mix … of those, no url(), escape or !important) and a set:name icon are taken.
-    var COLOR_FN = /^(var|rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)$/i;
-    var ownColor = function (c) {
-      if (typeof c !== 'string') return null;
-      c = c.trim();
-      if (!c || c.length > 200 || !/^[#a-z0-9(),.%\s\/-]+$/i.test(c)) return null;
-      var fns = c.match(/[a-z-]+(?=\s*\()/gi) || [];
-      if ((c.match(/\(/g) || []).length !== fns.length || fns.some(function (f) { return !COLOR_FN.test(f); })) return null;
-      return c;
-    };
-    var ownIcon = function (i) { return typeof i === 'string' && /^[a-z0-9_-]+:[a-z0-9_-]+$/i.test(i.trim()) ? i.trim() : null; };
-    var ownRows = (Array.isArray(ownList) ? ownList : []).map(function (e) {
-      var words = e && e.words;
-      var w = (Array.isArray(words) ? words : []).map(function (x) { return String(x).trim(); }).filter(Boolean);
-      var c = ownColor(e && e.color);
-      return w.length ? [new RegExp(w.map(escRe).join('|'), 'i'), c, 'own', c || '#DE8A4E', ownIcon(e.icon)] : null;
-    }).filter(Boolean);
+    var binRows = binTypeRows();
     var bins = ids.filter(function (id) { return S[id] || fromCal[id]; }).map(function (id) {
       var label = (named && !Array.isArray(named) && named[id]) || (fromCal[id] ? fromCal[id].label : wasteLabel(hass, id));
-      var kind = ownRows.concat(WASTE_KINDS).filter(function (k) { return k[0].test(label) || k[0].test(id); })[0];
+      var kind = binTypeOf(binRows, label, id);
       // No known kind: a colour word in the name (green, blue …) gives the colour (issue #27).
       var word = !kind && WASTE_WORDS.filter(function (w) { return w[0].test(label); })[0];
       var color = kind && kind[1] ? kind[1] : word ? word[1] : '#FF9F0A';
@@ -1774,7 +1781,9 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
 
   // One rule for the greeting and Studio. Detection only changes the verdict; it never feeds the Waste tile.
   window.casoraWasteCalendar = function (hass, id, wasteCal) {
-    return isWasteCalendar(hass, id, wasteCal) || !!(window._casoraWasteCals && window._casoraWasteCals[id]);
+    if (isWasteCalendar(hass, id, wasteCal)) return true;
+    var verdict = window._casoraWasteCals && window._casoraWasteCals[id];
+    return !!(verdict && verdict.key === wasteWindowKey(hass, window.casoraCalendarWindow(hass)) && verdict.waste === true);
   };
   function calNorm(list) {
     var hit = calNormMemo && calNormMemo.get(list);
@@ -1855,12 +1864,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     try { W = window.casoraDevice && window.casoraDevice.waste ? window.casoraDevice.waste(hass, {}) : null; } catch (e) { W = null; }
     var best = null;
     var bins = W && Array.isArray(W.bins) ? W.bins.filter(function (b) { return b && b.days != null && isFinite(b.days) && b.days >= 0; }).sort(function (a, b) { return a.days - b.days; }) : [];
-    // #205: configured or detected Waste calendars aren't appointments; an event of another calendar named exactly
-    // like a bin on its pickup day isn't one either.
-    var sameBin = function (title, d) {
-      var n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - day0) / 86400000), m = String(title).trim().toLowerCase();
-      return bins.some(function (b) { return b.days === n && String(b.label || '').trim().toLowerCase() === m; });
-    };
+    // Only configured or positively detected Waste calendars are omitted; a bin-like appointment title alone is not proof.
     // The calendars that count, as on the calendar tile and the screensaver (V26, casoraCalendars); one shown only in
     // the popup (tile: false) is no appointment.
     var cals = window.casoraCalendars ? window.casoraCalendars(hass, null) : [];
@@ -1870,7 +1874,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       // The shared cache pick of the calendar tile (06-kalender.js), so the greeting names the same appointment.
       // The calendars are passed in: the pick would otherwise read them from the page's Home Assistant.
       var pick = calRule.next(S, { calendars: cals }, function (ev) {
-        return window.casoraWasteCalendar(hass, ev.cal.entity, W && W.calendar) || (bins.length && sameBin(ev.name, ev.start));
+        return window.casoraWasteCalendar(hass, ev.cal.entity, W && W.calendar);
       }, now);
       if (pick) best = { d: pick.start, title: pick.name, allDay: pick.allDay, on: pick.on };
     } else cals.forEach(function (c) {
@@ -1881,7 +1885,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       if (!a.message || !a.start_time) return;
       if (window.casoraCalendarAllows && !window.casoraCalendarAllows(a.message)) return;
       var d = new Date(String(a.start_time).replace(' ', 'T'));
-      if (isNaN(d) || (bins.length && sameBin(a.message, d))) return;
+      if (isNaN(d)) return;
       if (!best || d < best.d) best = { d: d, title: a.message, allDay: !!a.all_day, on: S[id].state === 'on' };
     });
     var parts = [];

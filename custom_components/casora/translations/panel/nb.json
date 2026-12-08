@@ -3294,7 +3294,7 @@
     "Amazon Fire": "Amazon Fire",
     "Google TV": "Google TV",
     "Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.": "Vanligvis tomt: batteriene fra energiinnstillingene i Home Assistant legges sammen. En sensor her erstatter dem alle med denne ene. Den måler lading og utlading i én verdi: pluss ved lading, minus ved utlading (en sensor som også står i energiinnstillingene, beholder fortegnet derfra). Et lager med bare separate sensorer for lading og utlading: la feltet stå tomt og velg to sensorer (utlading og lading) for batteriet i energiinnstillingene i Home Assistant.",
-    "Waste calendar: the greeting line skips it.": "Avfallskalender: hilsenen hopper over den."
+    "Abfallkalender: Die Begrüßungszeile lässt ihn aus.": "Avfallskalender: hilsenen hopper over den."
   },
   "patterns": [
     [
