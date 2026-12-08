@@ -3297,7 +3297,9 @@
     "Kitchen timer": "Contaminuti",
     "Timers": "Contaminuti",
     "Add timer …": "Aggiungi contaminuti …",
-    "Empty: every timer helper in your home.": "Vuoto: tutti i contaminuti della casa."
+    "Empty: every timer helper in your home.": "Vuoto: tutti i contaminuti della casa.",
+    "Kitchen timer: signal tone": "Contaminuti: segnale acustico",
+    "When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.": "Quando un contaminuti scade, questa dashboard emette un breve segnale, esce dallo screensaver e mostra il contaminuti. I browser riproducono suoni solo dopo che qualcuno ha toccato la pagina; un tablet a parete in modalità kiosk di solito lo riproduce subito."
   },
   "patterns": [
     [

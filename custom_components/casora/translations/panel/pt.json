@@ -3297,7 +3297,9 @@
     "Kitchen timer": "Temporizador de cozinha",
     "Timers": "Temporizadores",
     "Add timer …": "Adicionar temporizador …",
-    "Empty: every timer helper in your home.": "Vazio: todos os temporizadores da casa."
+    "Empty: every timer helper in your home.": "Vazio: todos os temporizadores da casa.",
+    "Kitchen timer: signal tone": "Temporizador de cozinha: sinal sonoro",
+    "When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.": "Quando um temporizador termina, este painel toca um sinal curto, sai da proteção de ecrã e mostra o temporizador. Os navegadores só tocam som depois de alguém tocar na página uma vez; um tablet de parede em modo quiosque costuma tocá-lo logo."
   },
   "patterns": [
     [

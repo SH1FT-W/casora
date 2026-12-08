@@ -4,8 +4,9 @@
 // countdown and a ring for the time left; more timers as a counter pill („4:12 +1“). The popup (v3 „Bühne“) draws the
 // lead timer as an S4 dial (countdown in the middle, the ring empties) with +1 Min. / +5 Min. / Stopp as moons and
 // Pause / Fortsetzen as the main action; with nothing running an S2 dial sets a new timer (− / +, presets 5 / 10 / 15
-// Min. as moons, „Starten“). Right: every timer as a row with one action word. A finished timer goes to the bell; while
-// the screensaver is on show, a small plate on top of it carries the countdown.
+// Min. as moons, „Starten“; turning the ring sets the duration too). Right: every timer as a row with one action word.
+// A finished timer goes to the bell, sounds a short tone, ends the screensaver and opens its popup (K.finished); „OK“
+// counts on every device (K.dismiss). While the screensaver is on show, a small plate on top of it carries the countdown.
 // Facts this relies on (HA timer helper, docs/ha-annahmen.md): state active / paused / idle; attributes duration and
 // remaining as „H:MM:SS“, finishes_at (ISO, only while active), last_transition („finished“ after it ran out, since
 // HA 2026.10); timer.start takes a duration, timer.change adds to a running timer (beyond its duration only from HA
@@ -59,7 +60,51 @@
   var LS = 'casora_kitchen_timer';
   var mem = { last: {}, seen: {} };
   try { var saved = JSON.parse(localStorage.getItem(LS) || 'null'); if (saved && typeof saved === 'object') mem = { last: saved.last || {}, seen: saved.seen || {} }; } catch (e) { /* first visit */ }
+  // Only finish keys of the last day (the first build kept id → last_changed).
+  Object.keys(mem.seen).forEach(function (k) { if (k.indexOf('casora:kitchen-timer:') !== 0 || !(Date.now() - mem.seen[k] < 864e5)) delete mem.seen[k]; });
   var keep = function () { try { localStorage.setItem(LS, JSON.stringify(mem)); } catch (e) { /* memory only */ } };
+
+  // „OK“ on a finished timer counts on every device (owner 08.12.2026): the integration's shared list of removed bell
+  // messages (casora/notify_hidden, notify_hidden.py) keeps the key of that finish – the bell row's own id, so a bell
+  // that shares its list hides the row as well. The list is only ever written on top of what it last said (null:
+  // not here yet, the key waits); without the integration's list the device remembers it (mem.seen).
+  var shared = { all: 0, rows: null }, sharedOn = false, sharedWait = {};
+  K.seenKey = function (id, doneAt) { return 'casora:kitchen-timer:' + id + ':' + doneAt; };
+  K.isSeen = function (id, doneAt) {
+    var k = K.seenKey(id, doneAt);
+    return !!((shared.rows && shared.rows[k] != null) || mem.seen[k] != null || sharedWait[k] != null);
+  };
+  var sendShared = function (hass) {
+    var keys = Object.keys(sharedWait);
+    if (!keys.length || !shared.rows || !hass || !hass.connection || typeof hass.connection.sendMessagePromise !== 'function') return;
+    var rows = Object.assign({}, shared.rows);
+    keys.forEach(function (k) { rows[k] = sharedWait[k]; });
+    sharedWait = {};
+    shared = { all: shared.all, rows: rows };
+    Promise.resolve(hass.connection.sendMessagePromise({ type: 'casora/notify_hidden/set', all: shared.all, rows: rows })).catch(function () { /* this device keeps it (mem.seen) */ });
+  };
+  K.listen = function (hass) {
+    if (sharedOn || !hass || !hass.connection || typeof hass.connection.subscribeMessage !== 'function') return;
+    sharedOn = true;
+    Promise.resolve(hass.connection.subscribeMessage(function (v) {
+      if (!v || typeof v !== 'object') return;
+      shared = { all: +v.all || 0, rows: v.rows && typeof v.rows === 'object' ? v.rows : {} };
+      sendShared(hass);
+      kick();
+      K.redraw();
+    }, { type: 'casora/notify_hidden/subscribe' })).catch(function () { sharedOn = false; });
+  };
+  K.dismiss = function (hass, id) {
+    var st = hass && hass.states && hass.states[id];
+    var it = st ? K.item(id, st, Date.now(), hass) : null;
+    if (!it || it.doneAt == null) return false;
+    var k = K.seenKey(id, it.doneAt);
+    mem.seen[k] = it.doneAt;
+    keep();
+    sharedWait[k] = it.doneAt;
+    sendShared(hass);
+    return true;
+  };
 
   K.nameOf = function (hass, id, st) {
     var fn = st && st.attributes && st.attributes.friendly_name;
@@ -81,7 +126,7 @@
     } else if (it.state === 'idle' && a.last_transition === 'finished') {
       var at = Date.parse(st.last_changed || '');
       it.doneAt = isFinite(at) ? at : null;
-      it.done = it.doneAt != null && t - it.doneAt < K.DONE_MS && mem.seen[id] !== st.last_changed;
+      it.done = it.doneAt != null && t - it.doneAt < K.DONE_MS && !K.isSeen(id, it.doneAt);
     }
     // The total never under what is left (time added on an older HA restarts with a new duration).
     if (it.left != null && (it.total == null || it.total < it.left)) it.total = it.left;
@@ -252,7 +297,9 @@
     // S2: the duration of the new timer; − / + change the draft here (no service), the moons start at once.
     var step = n >= 30 ? 5 : 1;
     return '<div class="kt-new" data-kt-id="' + esc(tg.id) + '">' + UI.stage('value', { caption: tg.name, label: 'Dauer', value: n, unit: 'Min.', digits: 0,
-      min: 0, max: 60, step: 1, noTurn: true, foot: 'Fertig um ' + K.clock(Date.now() + n * 60000, hass),
+      min: 1, max: 60, step: 1, foot: 'Fertig um ' + K.clock(Date.now() + n * 60000, hass),
+      // Turning the ring sets the draft as well (no service: casora-dial-local, casora-core.js commit).
+      dialSvc: { domain: 'timer', service: 'start', local: 'kitchen-timer', target: { entity_id: tg.id }, field: 'minutes', data: { minutes: n } },
       minus: { dis: n <= 1, attrs: { 'data-kt': 'step', 'data-kt-id': tg.id, 'data-kt-d': -step } },
       plus: { dis: n >= K.DRAFT_MAX, attrs: { 'data-kt': 'step', 'data-kt-id': tg.id, 'data-kt-d': step } },
       // S2 has no main action (popup-richtlinien-v3 §4): „Starten“ is the lit moon after the presets.
@@ -326,7 +373,7 @@
       return true;
     }
     if (what === 'ok') {
-      if (st) { mem.seen[id] = st.last_changed; keep(); }
+      K.dismiss(hass, id);
       kick();
       K.redraw();
       return true;
@@ -352,6 +399,20 @@
     }, function (n) {
       if (typeof window.casoraHaptic === 'function') window.casoraHaptic('light');
       K.tap(n, hassNow());
+    });
+  }
+
+  K.dialSet = function (id, value) {
+    var v = Math.round(Number(value));
+    if (!id || !isFinite(v)) return false;
+    draft[id] = Math.max(1, Math.min(K.DRAFT_MAX, v));
+    kick();
+    return true;
+  };
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('casora-dial-local', function (ev) {
+      var d = ev && ev.detail;
+      if (d && d.local === 'kitchen-timer') K.dialSet(d.target && d.target.entity_id, d.value);
     });
   }
 
@@ -396,8 +457,15 @@
     });
   };
   var tiles = [];
+  // Every render of a tile (button-card redraws it on state changes) also runs a round right after it: a finish is
+  // noticed at once, not only at the next 2-second round (which a busy page may delay).
+  var soon = false;
   K.mount = function (el) {
     if (el && tiles.indexOf(el) < 0) tiles.push(el);
+    if (!soon && typeof Promise === 'function' && K.redraw) {
+      soon = true;
+      Promise.resolve().then(function () { soon = false; try { K.redraw(); } catch (e) { K._err = String(e && e.stack || e).slice(0, 400); } });
+    }
     return '';
   };
 
@@ -439,10 +507,89 @@
     + '@keyframes kt-sv-pulse{0%,100%{box-shadow:0 0 0 0 rgba(106,174,120,.55);}50%{box-shadow:0 0 0 18px rgba(106,174,120,0);}}'
     + '@media (prefers-reduced-motion: reduce){.kt-sv.done{animation:none;}}';
   var lastSv = '', doneSig = '', tileSig = '', lastSig = '';
+  // A timer that finishes while this dashboard is open (owner 08.12.2026): a short tone (Studio switch „Kitchen timer:
+  // signal tone“, notify_timer_sound, on unless false), the screensaver ends and the finished timer's popup opens –
+  // only on a Casora dashboard in the foreground, not in the Studio, not while the dashboard is edited or someone types,
+  // and the popup only when no other popup is open. Browsers play sound only after a touch, click or key on the page
+  // (autoplay rules): the tone is ready after the first one; before it a finish stays silent (a wall tablet in kiosk
+  // mode usually allows it from the start).
+  K.frontOk = function (o) {
+    return !!(o && o.dash && !o.hidden && !o.studio && !o.editing && !o.typing);
+  };
+  var frontNow = function () {
+    var ll = window._casoraLLEl, KM = window._casoraKlingelMoment;
+    return {
+      dash: tiles.some(function (t) { return t && t.isConnected; }) || !!window._casoraLocalLoaded,
+      hidden: !!document.hidden,
+      studio: /^\/casora-studio/.test(location.pathname),
+      editing: !!(ll && ll.lovelace && ll.lovelace.editMode),
+      typing: !!(KM && typeof KM.typing === 'function' && KM.typing(document)),
+    };
+  };
+  var audio = null, gesture = false;
+  var unlock = function () {
+    gesture = true;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!audio && AC) audio = new AC();
+      if (audio && audio.state === 'suspended' && audio.resume) audio.resume();
+    } catch (e) { audio = null; }
+  };
+  if (typeof window.addEventListener === 'function') ['pointerdown', 'keydown', 'touchend'].forEach(function (t) { window.addEventListener(t, unlock, { capture: true, passive: true }); });
+  K.soundOn = function () { var N = window._casoraNotify; return !(N && N.timerSound === false); };
+  // Three short high tones (about a second), made in the browser: no sound file.
+  K.beep = function () {
+    if (!gesture || !audio || !K.soundOn()) return false;
+    try {
+      var t0 = audio.currentTime + 0.05;
+      [0, 0.32, 0.64].forEach(function (d) {
+        var o = audio.createOscillator(), g = audio.createGain();
+        o.type = 'sine';
+        o.frequency.value = 880;
+        g.gain.setValueAtTime(0.0001, t0 + d);
+        g.gain.exponentialRampToValueAtTime(0.35, t0 + d + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.22);
+        o.connect(g); g.connect(audio.destination);
+        o.start(t0 + d); o.stop(t0 + d + 0.25);
+      });
+      K._beeps = (K._beeps || 0) + 1;
+      return true;
+    } catch (e) { return false; }
+  };
+  // Open the popup like a tap on the tile (the first kitchen timer tile on screen); none on this dashboard: nothing.
+  K.openPopup = function () {
+    var P = window.casoraPopup;
+    if (P && P.current) return false;
+    var t = tiles.filter(function (x) { return x && x.isConnected && typeof x._handleAction === 'function'; })[0];
+    if (!t) return false;
+    try { t._handleAction({ detail: { action: 'tap' } }, { isIcon: false }); return true; } catch (e) { return false; }
+  };
+  K.finished = function (items) {
+    K._lastFinish = { at: Date.now(), ids: items.map(function (x) { return x.id; }), front: false };
+    if (!K.frontOk(frontNow())) return;
+    K._lastFinish.front = true;
+    K._lastFinish.beep = K.beep();
+    var SV = window._casoraSaver;
+    var was = !!(SV && typeof SV.shown === 'function' && SV.shown());
+    if (was && typeof SV.wake === 'function') SV.wake('kitchen-timer');
+    // After the screensaver's fade (260 ms).
+    // timer-intl: opens a popup once, no Intl object
+    setTimeout(function () { K._lastFinish.opened = K.openPopup(); }, was ? 320 : 0);
+  };
+  var knownDone = null;
   K.redraw = function () {
     var hass = hassNow();
     if (!hass) return;
+    K.listen(hass);
     var sc = K.scan(hass, null);
+    // Finishes seen while this page is open (not the ones it found on loading).
+    var keys = sc.done.map(function (x) { return K.seenKey(x.id, x.doneAt); });
+    if (knownDone) {
+      var fresh = sc.done.filter(function (x, i) { return knownDone.indexOf(keys[i]) < 0 && Date.now() - x.doneAt < 60000; });
+      if (fresh.length) K.finished(fresh);
+    }
+    knownDone = keys;
+    K._known = keys;
     // The bell picks up a timer that just finished (else only at its next round, up to a minute later).
     var sig = sc.done.map(function (x) { return x.id + x.doneAt; }).join('|');
     if (sig !== doneSig) { doneSig = sig; if (window._casoraNotify && window._casoraNotify.refresh) { try { window._casoraNotify.refresh(); } catch (e) { /* next round */ } } }
@@ -467,5 +614,8 @@
     }
     if (html !== lastSv) { host.innerHTML = html; lastSv = html; }
   };
-  if (typeof setInterval === 'function' && typeof document !== 'undefined' && document.querySelector) setInterval(K.redraw, 2000);
+  // One failing round must not end the rounds; the last error stays readable for tests (K._err).
+  if (typeof setInterval === 'function' && typeof document !== 'undefined' && document.querySelector) {
+    setInterval(function () { try { K.redraw(); K._rounds = (K._rounds || 0) + 1; } catch (e) { K._err = String(e && e.stack || e).slice(0, 400); } }, 2000);
+  }
 })();

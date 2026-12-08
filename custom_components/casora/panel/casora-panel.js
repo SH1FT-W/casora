@@ -2890,6 +2890,10 @@ const SECTIONS = [
         always: true, ord: 7 },
       { key: "notify_appliances", sub: "house", glyph: "stove-fill", tone: "var(--casora-popup-ui-good, #30D158)", label: "Appliances", type: "bool", boolDefault: true,
         always: true, ord: 8 },
+      // Kitchen timer (54-kuechen-timer.js): only with a timer helper in the house.
+      { key: "notify_timer_sound", sub: "house", glyph: "kitchen-timer", tone: "var(--casora-tone-heat, var(--casora-color-orange, #FF9F0A))", label: "Kitchen timer: signal tone", type: "bool", boolDefault: true,
+        always: true, ord: 8.5, when: () => !!(doorHass && Object.keys(doorHass.states || {}).some((id) => id.startsWith("timer."))),
+        hint: "When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away." },
       { key: "notify_plants", sub: "house", glyph: "plant", tone: "var(--casora-popup-ui-warn, #FF9F0A)", label: "Plants", type: "bool", boolDefault: true,
         always: true, ord: 9 },
       { key: "notify_battery", sub: "system", glyph: "battery", tone: "var(--casora-popup-ui-bad, #FF453A)", label: "Low battery", type: "bool", boolDefault: true,

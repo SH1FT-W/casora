@@ -3297,7 +3297,9 @@
     "Kitchen timer": "Kjøkkentimer",
     "Timers": "Timere",
     "Add timer …": "Legg til timer …",
-    "Empty: every timer helper in your home.": "Tom: alle timere i hjemmet ditt."
+    "Empty: every timer helper in your home.": "Tom: alle timere i hjemmet ditt.",
+    "Kitchen timer: signal tone": "Kjøkkentimer: lydsignal",
+    "When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.": "Når en timer går ut, spiller dette dashbordet en kort tone, avslutter skjermspareren og viser timeren. Nettlesere spiller lyd først etter at noen har rørt siden; et veggnettbrett i kioskmodus spiller den som regel med en gang."
   },
   "patterns": [
     [

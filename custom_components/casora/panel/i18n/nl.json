@@ -3296,7 +3296,9 @@
 "Kitchen timer":"Keukentimer",
 "Timers":"Timers",
 "Add timer …":"Kookwekker toevoegen …",
-"Empty: every timer helper in your home.":"Leeg: alle timers in huis."
+"Empty: every timer helper in your home.":"Leeg: alle timers in huis.",
+"Kitchen timer: signal tone":"Kookwekker: signaaltoon",
+"When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.":"Als een kookwekker afloopt, speelt dit dashboard een korte toon, stopt de schermbeveiliging en toont de kookwekker. Browsers spelen pas geluid nadat iemand de pagina een keer heeft aangeraakt; een wandtablet in kioskmodus speelt het meestal meteen."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Telefoon wijkt af bij {1} instellingen"],

@@ -3296,7 +3296,9 @@
 "Kitchen timer":"Küchen-Timer",
 "Timers":"Timer",
 "Add timer …":"Timer hinzufügen …",
-"Empty: every timer helper in your home.":"Leer: alle Timer-Helfer im Haus."
+"Empty: every timer helper in your home.":"Leer: alle Timer-Helfer im Haus.",
+"Kitchen timer: signal tone":"Küchen-Timer: Signalton",
+"When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.":"Läuft ein Timer ab, spielt dieses Dashboard einen kurzen Ton, beendet den Bildschirmschoner und zeigt den Timer. Browser spielen Töne erst, nachdem jemand die Seite einmal berührt hat; ein Wandtablet im Kiosk-Modus spielt ihn meist sofort."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Handy weicht bei {1} Einstellungen ab"],

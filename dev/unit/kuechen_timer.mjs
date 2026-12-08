@@ -1,6 +1,7 @@
 // Kitchen timer (tile casora_kitchen_timer, 54-kuechen-timer.js): durations, which timer leads (finished first, then
-// the soonest end, paused after running), the tile's word, „Fertig“ only for 15 minutes and until „OK“, adding time
-// with timer.change only where HA allows it (2026.12, or within the duration), the bell's rows, the screensaver plate.
+// the soonest end, paused after running), the tile's word, „Fertig“ only for 15 minutes and until „OK“ (on every device:
+// the shared list casora/notify_hidden), adding time with timer.change only where HA allows it (2026.12, or within the
+// duration), the bell's rows, the screensaver plate, the dial's draft, when a finish may wake the dashboard and sound.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -131,5 +132,70 @@ assert.equal(K.draft(tea), 6);
 // „Nochmal“ starts the last running duration again, not the helper's configured one.
 K.scan(H({ 'timer.tea': active(400000, '0:08:00', 'Tea') }), null, NOW);
 assert.equal(K.lastDuration(K.item('timer.tea', idle('0:03:00', 'Tea', 'finished', 1000), NOW, null)), 480000);
+
+// ── „OK“ on every device: device A writes the finish into the shared list, device B reads it from there ──
+const device = () => {
+  const st = {}, w = {};
+  const b = { window: w, console, localStorage: { getItem: (k) => st[k] ?? null, setItem: (k, v) => { st[k] = String(v); } } };
+  vm.createContext(b);
+  vm.runInContext(fs.readFileSync(LOCAL + '54-kuechen-timer.js', 'utf8'), b);
+  return w._casoraKitchenTimer;
+};
+const conn = () => {
+  const c = { sent: [], subs: [] };
+  c.subscribeMessage = (cb, msg) => { c.subs.push({ cb, msg }); return Promise.resolve(() => {}); };
+  c.sendMessagePromise = (msg) => { c.sent.push(JSON.parse(JSON.stringify(msg))); return Promise.resolve({}); };
+  c.push = (v) => c.subs.forEach((x) => x.cb(v));
+  return c;
+};
+const A = device(), B = device();
+const cA = conn(), cB = conn();
+const hA = H(fin, { connection: cA }), hB = H(fin, { connection: cB });
+A.listen(hA); B.listen(hB);
+assert.equal(cA.subs[0].msg.type, 'casora/notify_hidden/subscribe');
+const doneAt = A.scan(hA, null, NOW).lead.doneAt;
+const key = A.seenKey('timer.eggs', doneAt);
+assert.equal(key, bell[0].id, 'the key is the bell row\'s id (a shared bell hides it too)');
+// „OK“ before the list came: nothing is written (it would wipe the list), this device hides it at once.
+A.dismiss(hA, 'timer.eggs');
+assert.equal(cA.sent.length, 0);
+assert.equal(A.scan(hA, null, NOW).done.length, 0);
+cA.push({ all: 5, rows: { 'other-message': 123 } });
+assert.equal(cA.sent.length, 1);
+assert.equal(cA.sent[0].type, 'casora/notify_hidden/set');
+assert.equal(cA.sent[0].all, 5, 'Remove all stays as it was');
+assert.equal(cA.sent[0].rows['other-message'], 123, 'the other removed messages stay');
+assert.equal(cA.sent[0].rows[key], doneAt);
+// Device B: still finished until the list says otherwise, then not.
+assert.equal(B.scan(hB, null, NOW).done.length, 1);
+cB.push(cA.sent[0]);
+assert.equal(B.scan(hB, null, NOW).done.length, 0, 'OK on device A clears device B');
+// A later finish of the same timer is a new key: it shows again everywhere.
+const fin2 = { ...run, 'timer.eggs': idle('0:04:30', 'Eggs', 'finished', 1000) };
+assert.equal(B.scan(H(fin2, { connection: cB }), null, NOW).done.length, 1);
+
+// ── The dial's draft (casora-dial-local) ──
+const C = device();
+const teaC = C.scan(H(teaIdle), null, NOW).idle[0];
+assert.equal(C.dialSet('timer.tea', 24.6), true);
+assert.equal(C.draft(teaC), 25);
+C.dialSet('timer.tea', 0);
+assert.equal(C.draft(teaC), 1);
+C.dialSet('timer.tea', 999);
+assert.equal(C.draft(teaC), C.DRAFT_MAX);
+assert.equal(C.dialSet('timer.tea', 'x'), false);
+
+// ── When a finish may come to the front ──
+const ok = { dash: true, hidden: false, studio: false, editing: false, typing: false };
+assert.equal(C.frontOk(ok), true);
+for (const k of ['hidden', 'studio', 'editing', 'typing']) assert.equal(C.frontOk({ ...ok, [k]: true }), false, k);
+assert.equal(C.frontOk({ ...ok, dash: false }), false, 'not on a Casora dashboard');
+// The tone: Studio switch (on unless false), and only after a touch on the page (autoplay rules).
+assert.equal(C.soundOn(), true);
+assert.equal(C.beep(), false, 'no touch yet: silent');
+win._casoraNotify = { timerSound: false };
+assert.equal(K.soundOn(), false, 'Studio switch off');
+win._casoraNotify = { timerSound: true };
+assert.equal(K.soundOn(), true);
 
 console.log('kuechen_timer: ok');

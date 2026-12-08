@@ -3297,7 +3297,9 @@
     "Kitchen timer": "Minuteur de cuisine",
     "Timers": "Minuteurs",
     "Add timer …": "Ajouter un minuteur …",
-    "Empty: every timer helper in your home.": "Vide : tous les minuteurs de la maison."
+    "Empty: every timer helper in your home.": "Vide : tous les minuteurs de la maison.",
+    "Kitchen timer: signal tone": "Minuteur de cuisine : signal sonore",
+    "When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.": "Quand un minuteur se termine, ce tableau de bord joue un court signal, quitte l’économiseur d’écran et affiche le minuteur. Les navigateurs ne jouent un son qu’après que tu as touché la page une fois ; une tablette murale en mode kiosque le joue en général tout de suite."
   },
   "patterns": [
     [

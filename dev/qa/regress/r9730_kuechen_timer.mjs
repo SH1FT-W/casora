@@ -1,17 +1,22 @@
 // @zustand: arbeit
 // @parallel: ui
-// @deckt: custom_components/casora/scripts/local/54-kuechen-timer.js
+// @deckt: custom_components/casora/scripts/local/54-kuechen-timer.js, custom_components/casora/scripts/casora-core.js#configureFrom
 // Kitchen timer (tile casora_kitchen_timer, 08.12.2026): two real timer helpers in the test HA („Nudeln“, „Eier“, made here
 // and removed at the end). On copies of the Casora dashboards (qa-kt, qa-kt-mobile) the tile stands behind a house tile.
 // Expected on desktop and phone (light + dark, theme Casora):
 //   - nothing runs: tile „Bereit“, not highlighted; popup: S2 dial for a new timer with − / +, 5 / 10 / 15 Min., „Starten“
 //   - both run: the one ending first („Eier“) is the tile's name, its countdown ticks, „+1“ for the other; popup: S4 dial
 //     with the countdown, „+1 Min.“ / „+5 Min.“ / „Stopp“ / „Pause“, the timers as a list on the right
+//   - the popup's title is always „Küchen-Timer“ (the timer's name stands in the dial)
+//   - turning the ring of the new timer's dial sets the duration (no service, no timer starts)
 //   - the screensaver (desktop as wall tablet) carries a plate with the countdown on top
-//   - „Eier“ finished: tile „Fertig“, the symbol pulses; the bell has „Eier ist fertig“
+//   - „Eier“ finishes: the screensaver ends, the finished popup opens by itself, a tone plays (after a touch on the
+//     page); tile „Fertig“, the symbol green and pulsing; the bell has „Eier ist fertig“
+//   - „OK“ in the popup clears „Fertig“ here and on another device (a second browser, own localStorage)
+//   - Studio › Settings › Bell & messages has the switch „Kitchen timer: signal tone“, on
 // Pictures: CASORA_KT_BILDER=<folder>.
 import fs from 'node:fs';
-import { open, casoraDashboards, dashboard, check, need, finish, atFinish, stable } from './lib.mjs';
+import { open, casoraDashboards, dashboard, studio, check, need, finish, atFinish, stable } from './lib.mjs';
 import { ws } from '../ws.mjs';
 
 const BILDER = process.env.CASORA_KT_BILDER || '';
@@ -136,6 +141,13 @@ for (const [tag, o, url, view, mobile] of VIEWS) {
     return (el.textContent + ' ' + moons.join(' ') + ' ' + act.join(' ')).replace(/\s+/g, ' ').trim();
   };
   const stageText = () => page.evaluate(STAGE);
+  const title = () => page.evaluate(() => { const e = window.casoraPopup && window.casoraPopup.element; const t = e && e.shadowRoot.querySelector('.header-title'); return t ? t.textContent.trim() : ''; });
+  // A point on the dial's ring (420 viewBox, ring radius 150) in page coordinates.
+  const ringAt = async (deg) => {
+    const b = await page.evaluate(() => { const dl = window.__pierce('.hui-dl').find((n) => n.getBoundingClientRect().width > 0); const r = dl.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width }; });
+    return { x: b.x + (210 + 150 * Math.cos(deg * Math.PI / 180)) * b.w / 420, y: b.y + (210 + 150 * Math.sin(deg * Math.PI / 180)) * b.w / 420 };
+  };
+  const minutes = (t) => Number((/(\d+) ?Min\./.exec(t) || [])[1]);
 
   // ── Nothing runs ──
   let m = await stable(page, TILE);
@@ -155,8 +167,22 @@ for (const [tag, o, url, view, mobile] of VIEWS) {
   });
   await page.waitForTimeout(600);
   const s2 = await stable(page, STAGE);
-  await check(tag + ': + erhöht die Dauer im Popup', plusTap && Number((/(\d+) ?Min\./.exec(s2) || [])[1]) === Number((/(\d+) ?Min\./.exec(s) || [])[1]) + 1, { s, s2 });
+  await check(tag + ': + erhöht die Dauer im Popup', plusTap && minutes(s2) === minutes(s) + 1, { s, s2 });
+  await check(tag + ': Popup-Titel „Küchen-Timer“', (await title()) === 'Küchen-Timer', await title());
   if (BILDER) await page.screenshot({ path: file('popup-neuer-timer') });
+  // Turning the ring (mouse on the desktop): from the knob's side up to the top – about half of 1 … 60 minutes.
+  if (!mobile) {
+    const a = await ringAt(150), b = await ringAt(270);
+    await page.mouse.move(a.x, a.y); await page.mouse.down();
+    await page.mouse.move(b.x, b.y, { steps: 8 });
+    if (BILDER) await page.screenshot({ path: file('popup-rad-drehen') });
+    await page.mouse.up();
+    await page.waitForTimeout(800);
+    const s3 = await stable(page, STAGE);
+    const st = await c.cmd({ type: 'get_states' }).then((l) => l.filter((x) => x.entity_id === EIER || x.entity_id === NUDELN).map((x) => x.state));
+    await check(tag + ': Ring drehen stellt die Dauer (~30 Min.), kein Timer startet', minutes(s3) >= 25 && minutes(s3) <= 36 && st.every((x) => x === 'idle'), { s3, st });
+    if (BILDER) await page.screenshot({ path: file('popup-rad-gedreht') });
+  }
   await closePopup();
 
   // ── Two run ──
@@ -172,6 +198,7 @@ for (const [tag, o, url, view, mobile] of VIEWS) {
   await openPopup();
   s = await stable(page, STAGE);
   await check(tag + ': Popup – Countdown, +1/+5 Min., Stopp, Pause', /4:\d\d/.test(s) && /\+1 Min\./.test(s) && /\+5 Min\./.test(s) && /Stopp/.test(s) && /Pause/.test(s), s);
+  await check(tag + ': Popup-Titel bleibt „Küchen-Timer“, der Name steht im Rad', (await title()) === 'Küchen-Timer' && /Eier/.test(s), await title());
   if (BILDER) await page.screenshot({ path: file('popup-laeuft') });
   await closePopup();
 
@@ -179,6 +206,9 @@ for (const [tag, o, url, view, mobile] of VIEWS) {
   if (!mobile) {
     // ?casora_saver=1 lets the desktop browser start it like a wall tablet.
     await dashboard(page, url + '/' + view + '?casora_saver=1', 3);
+    // A touch on the reloaded page (an empty spot of the hero) – browsers allow the tone only after one.
+    await page.mouse.click(1100, 260);
+    await page.waitForTimeout(300);
     await page.evaluate(() => window._casoraSaver.start());
     const sv = await stable(page, () => { const p = document.querySelector('.cs-sv-layer .kt-sv'); return p ? p.textContent.replace(/\s+/g, ' ').trim() : null; }, undefined, { max: 8000 });
     await check(tag + ': Bildschirmschoner – Platte mit Countdown', sv && /Eier/.test(sv) && /4:\d\d/.test(sv), sv);
@@ -186,22 +216,26 @@ for (const [tag, o, url, view, mobile] of VIEWS) {
     if (BILDER) await page.screenshot({ path: file('schoner-laeuft') });
   }
 
-  // ── „Eier“ finished ──
+  // ── „Eier“ finishes: the screensaver ends, the finished popup opens by itself, a tone ──
+  // The page was touched (taps above): the tone may play (browser autoplay rules).
   await svc('finish', EIER);
-  if (!mobile) {
-    await stable(page, () => { const p = document.querySelector('.cs-sv-layer .kt-sv.done'); return p ? p.textContent : null; }, undefined, { max: 8000, until: (v) => !!v });
-    if (BILDER) await page.screenshot({ path: file('schoner-fertig') });
-    await page.evaluate(() => window._casoraSaver.hide());
-    await dashboard(page, url + '/' + view, 3);
-  }
+  const fin = await stable(page, () => {
+    const SV = window._casoraSaver, P = window.casoraPopup, K = window._casoraKitchenTimer;
+    const dl = window.__pierce('.hui-dl').find((n) => n.getBoundingClientRect().height > 0);
+    return { saver: !!(SV && SV.shown()), popup: !!(P && P.surface), text: dl ? dl.textContent.replace(/\s+/g, ' ') : '', last: K._lastFinish || null, err: K._err || null, rounds: K._rounds, known: K._known, eier: (() => { const h = document.querySelector('home-assistant').hass, st = h.states['timer.eier']; const it = st && K.item('timer.eier', st, Date.now(), h); return st && { s: st.state, lt: st.attributes.last_transition, lc: st.last_changed, done: it.done, seen: it.doneAt != null && K.isSeen('timer.eier', it.doneAt), now: Date.now() }; })() };
+  }, undefined, { max: 12000, until: (v) => v && v.popup && /Fertig/.test(v.text) });
+  await check(tag + ': fertig – Schoner endet, Fertig-Popup öffnet sich von selbst', fin && !fin.saver && fin.popup && /Fertig/.test(fin.text) && /Eier/.test(fin.text), fin);
+  await check(tag + ': fertig – kurzer Ton gespielt', fin && fin.last && fin.last.beep === true, fin && fin.last);
+  await page.waitForTimeout(800);
+  if (BILDER) await page.screenshot({ path: file(mobile ? 'popup-fertig-von-selbst' : 'schoner-endet-popup-fertig') });
+  s = await stable(page, STAGE);
+  await check(tag + ': Popup fertig – Nochmal, OK', /Fertig/.test(s) && /Nochmal/.test(s) && /OK/.test(s), s);
+  await closePopup();
+  if (!mobile) await dashboard(page, url + '/' + view, 3);
   m = await stable(page, TILE, undefined, { until: (v) => v && /Fertig/.test(v.state) });
   await check(tag + ': fertig – „Fertig“, Symbol grün und pulsiert', /Eier/.test(m.name) && /Fertig/.test(m.state) && m.anim === 'casora-kt-pulse' && m.green, m);
   await tileShot('kachel-fertig');
-  await openPopup();
-  s = await stable(page, STAGE);
-  await check(tag + ': Popup fertig – Nochmal, OK', /Fertig/.test(s) && /Nochmal/.test(s) && /OK/.test(s), s);
-  if (BILDER) await page.screenshot({ path: file('popup-fertig') });
-  await closePopup();
+  if (BILDER && !mobile) await page.screenshot({ path: file('dashboard-fertig') });
   // The bell lists it.
   const bell = await stable(page, () => (window._casoraNotify && window._casoraNotify.shown || []).map((r) => r.label).filter((l) => /fertig/.test(l)), undefined, { max: 70000, until: (v) => v && v.length > 0 });
   await check(tag + ': Glocke – „Eier ist fertig“', (bell || []).some((l) => /Eier ist fertig/.test(l)), bell);
@@ -211,6 +245,42 @@ for (const [tag, o, url, view, mobile] of VIEWS) {
     await page.screenshot({ path: file('glocke') });
     await page.evaluate(() => window._casoraNotify.close());
   }
+  // „OK“ counts on every device: a second browser (own localStorage) sees it too.
+  const other = mobile ? null : await open({ width: 1440, height: 1000, scale: 1, dark: o.dark, theme: 'Casora' });
+  if (other) {
+    await dashboard(other.page, url + '/' + view, 3);
+    const mo = await stable(other.page, TILE, undefined, { until: (v) => v && /Fertig/.test(v.state) });
+    await check(tag + ': zweites Gerät zeigt „Fertig“', mo && /Fertig/.test(mo.state), mo);
+  }
+  await openPopup();
+  const okAt = await page.evaluate(() => { const b = window.__pierce('[data-kt="ok"]').find((n) => n.getBoundingClientRect().width > 0); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  await need(tag + ': „OK“ im Popup', okAt);
+  if (mobile) await page.touchscreen.tap(okAt.x, okAt.y); else await page.mouse.click(okAt.x, okAt.y);
+  await page.waitForTimeout(800);
+  await closePopup();
+  m = await stable(page, TILE, undefined, { until: (v) => v && !/Fertig/.test(v.state) });
+  await check(tag + ': „OK“ – hier nicht mehr „Fertig“', m && !/Fertig/.test(m.state) && /Nudeln/.test(m.name), m);
+  if (other) {
+    const mo = await stable(other.page, TILE, undefined, { max: 10000, until: (v) => v && !/Fertig/.test(v.state) });
+    await check(tag + ': „OK“ – auch auf dem zweiten Gerät nicht mehr „Fertig“', mo && !/Fertig/.test(mo.state), mo);
+    await other.browser.close();
+  }
+  await page.context().browser().close();
+}
+
+// ── Studio: the switch „Kitchen timer: signal tone“ (Bell & messages), on by default ──
+{
+  const { page } = await open({ width: 1440, height: 1000, scale: 1, dark: false, lang: 'en' });
+  await dashboard(page, 'qa-kt/' + D.view, 3);
+  await studio(page, 'qa-kt');
+  const P = (src) => page.evaluate((src) => new Function('p', 'return (async () => {' + src + '})()')(window.__panel()), src);
+  await P(`p._csShow('n-bell')`);
+  await page.waitForTimeout(1500);
+  const sw = await P(`const row = p.shadowRoot.querySelector('[data-key="notify_timer_sound"]'); if (!row) return null; row.scrollIntoView({ block: 'center' });
+    const s = row.querySelector('.sw'); return { on: s ? s.getAttribute('aria-checked') : null, text: row.textContent.replace(/\s+/g, ' ').trim().slice(0, 120) };`);
+  await check('Studio: Schalter „Kitchen timer: signal tone“, an', sw && sw.on === 'true' && /Kitchen timer/.test(sw.text), sw);
+  await page.waitForTimeout(600);
+  if (BILDER) await page.screenshot({ path: BILDER + '/studio-schalter-signalton.png' });
   await page.context().browser().close();
 }
 c.close();

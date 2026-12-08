@@ -3296,7 +3296,9 @@
 "Kitchen timer":"Minutnik kuchenny",
 "Timers":"Minutniki",
 "Add timer …":"Dodaj minutnik …",
-"Empty: every timer helper in your home.":"Puste: wszystkie minutniki w domu."
+"Empty: every timer helper in your home.":"Puste: wszystkie minutniki w domu.",
+"Kitchen timer: signal tone":"Minutnik kuchenny: sygnał dźwiękowy",
+"When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.":"Gdy minutnik się skończy, ten pulpit odtwarza krótki sygnał, wyłącza wygaszacz ekranu i pokazuje minutnik. Przeglądarki odtwarzają dźwięk dopiero po pierwszym dotknięciu strony; tablet ścienny w trybie kiosku zwykle odtwarza go od razu."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Telefon różni się w ustawieniach: {1}"],
