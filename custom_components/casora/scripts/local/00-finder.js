@@ -624,72 +624,41 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     return (typeof c.state_display === 'string' && c.state_display.indexOf('_casoraCalendar') !== -1)
       || has(c.name) || has(c.custom_fields && c.custom_fields.n);
   };
-  window.casoraWasteWindowKey = wasteWindowKey;
-  window.casoraWasteJudge = function (hass, id, events, span, normalFetch, dispatchedKey) {
-    if (!span || normalFetch === false) return false;
+  // The verdict is kept with the window it was judged for, and only the normal Display-zone window counts.
+  window.casoraWasteJudge = function (hass, id, events, span) {
     var normal = window.casoraCalendarWindow(hass);
-    if (+span.s !== +normal.s || +span.e !== +normal.e) return false;
+    if (!span || +span.s !== +normal.s || +span.e !== +normal.e) return false;
     var key = wasteWindowKey(hass, normal);
-    if (dispatchedKey && dispatchedKey !== key) return false;
     var verdicts = window._casoraWasteCals = window._casoraWasteCals || {};
     var waste = window.casoraWasteContent((events || []).map(function (ev) { return ev.summary || ''; }));
     var changed = !verdicts[id] || verdicts[id].key !== key || verdicts[id].waste !== waste;
-    verdicts[id] = { key: key, waste: waste, ts: Date.now() };
+    verdicts[id] = { key: key, waste: waste };
     return changed;
   };
+  // One request per calendar at a time: the greeting redraws often, so a pending fetch is reused, not repeated.
   window.casoraWasteScan = function (hass, ids) {
     if (!hass || !hass.callApi) return Promise.resolve(false);
     var span = window.casoraCalendarWindow(hass), key = wasteWindowKey(hass, span);
-    var scanIds = (ids || []).filter(Boolean).slice().sort();
-    var scanKey = key + '|' + scanIds.join(',');
-    var scans = window._casoraWasteScans = window._casoraWasteScans || {};
-    Object.keys(scans).forEach(function (staleKey) {
-      if (Date.now() - scans[staleKey].ts >= 300000) delete scans[staleKey];
-    });
-    var scanSlot = scans[scanKey];
-    if (scanSlot && Date.now() - scanSlot.ts < 300000) return scanSlot.promise;
     var pending = window._casoraWasteCalendarScans = window._casoraWasteCalendarScans || {};
     var verdicts = window._casoraWasteCals = window._casoraWasteCals || {};
-    var work = scanIds.map(function (id) {
-      var pendingSlot = pending[id];
-      if (pendingSlot && pendingSlot.key === key && Date.now() - pendingSlot.ts < 300000) return pendingSlot.promise;
-      var prior = verdicts[id];
-      if (prior && prior.key === key && Date.now() - prior.ts < 300000) return null;
-      verdicts[id] = { key: key, waste: prior && prior.key === key ? prior.waste : null, ts: Date.now() };
-      var q = '?start=' + encodeURIComponent(span.s.toISOString()) + '&end=' + encodeURIComponent(span.e.toISOString());
-      var slot = { key: key, ts: Date.now(), promise: null };
-      var request = hass.callApi('GET', 'calendars/' + id + q).then(function (events) {
-        if (pending[id] !== slot) return false;
-        var current = window.casoraCalendarWindow(hass);
-        if (wasteWindowKey(hass, current) !== key) return false;
-        return window.casoraWasteJudge(hass, id, events || [], span, true, key);
-      }).catch(function () { /* Keep the last verdict after a failed fetch. */ });
-      slot.promise = request.then(function (result) {
-        if (pending[id] === slot) delete pending[id];
-        return result;
-      }, function (error) {
-        if (pending[id] === slot) delete pending[id];
-        throw error;
+    var q = '?start=' + encodeURIComponent(span.s.toISOString()) + '&end=' + encodeURIComponent(span.e.toISOString());
+    var work = (ids || []).filter(Boolean).map(function (id) {
+      if (pending[id]) return pending[id];
+      if (verdicts[id] && verdicts[id].key === key) return null;
+      pending[id] = hass.callApi('GET', 'calendars/' + id + q).then(function (events) {
+        delete pending[id];
+        return window.casoraWasteJudge(hass, id, events || [], span);
+      }, function () {
+        delete pending[id];
+        return false; // Keep the last verdict after a failed fetch.
       });
-      pending[id] = slot;
-      return slot.promise;
+      return pending[id];
     }).filter(Boolean);
-    var currentScan = { ts: Date.now(), promise: null };
-    currentScan.promise = Promise.all(work).then(function (results) {
+    return Promise.all(work).then(function (results) {
       var changed = results.some(Boolean);
-      if (changed && window.casoraKickAll) {
-        window.casoraKickAll('calendar', window.casoraIsCalendarCard);
-      }
+      if (changed && window.casoraKickAll) window.casoraKickAll('calendar', window.casoraIsCalendarCard);
       return changed;
-    }).then(function (changed) {
-      if (scans[scanKey] === currentScan) delete scans[scanKey];
-      return changed;
-    }, function (error) {
-      if (scans[scanKey] === currentScan) delete scans[scanKey];
-      throw error;
     });
-    scans[scanKey] = currentScan;
-    return currentScan.promise;
   };
   var WASTE_WORDS = [
     [/gr(ü|ue)n|green/i, '#30D158'], [/blau|blue/i, '#0A84FF'], [/braun|brown/i, '#8F7E6D'],

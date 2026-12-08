@@ -174,12 +174,9 @@
     }).join(',');
   };
   var loadCache = function (hass, variables, force, popup) {
-    if (!K.month) {
-      var display = window.casoraWall(new Date(), hass);
-      K.month = new Date(display.year, display.month - 1, 1);
-    }
-    var span = window.casoraCalendarWindow(hass, null, K.month);
-    var s = span.s, e = span.e;
+    if (!K.month) K.month = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    var today = day0(new Date()), gs = gridStart(K.month), ws = weekStart(today);
+    var s = gs < ws ? gs : ws, e0 = addD(gs, 42), e1 = addD(today, 32), e = e0 > e1 ? e0 : e1;
     var cals = K.cals(variables), key = ymd(s) + '|' + ymd(e) + '|' + stamp(hass, cals);
     if (!hass || !hass.callApi) return;
     var id = JSON.stringify(cals.map(function (c) { return c.entity; }));
@@ -204,13 +201,10 @@
     cache.loadingKey = key;
     if (popupCache === cache) showCache(cache);
     var failed = {};
-    var wasteKey = window.casoraWasteWindowKey(hass, span);
     var q = '?start=' + encodeURIComponent(s.toISOString()) + '&end=' + encodeURIComponent(e.toISOString());
     Promise.all(cals.map(function (c) {
       return hass.callApi('GET', 'calendars/' + c.entity + q).then(function (r) {
-        r = r || [];
-        if (!popup && window.casoraWasteJudge) window.casoraWasteJudge(hass, c.entity, r, { s: s, e: e }, true, wasteKey);
-        return r.map(function (ev) {
+        return (r || []).map(function (ev) {
           var sd = ev.start && (ev.start.dateTime || ev.start.date), ed = ev.end && (ev.end.dateTime || ev.end.date);
           var all = !(ev.start && ev.start.dateTime);
           var st = all ? parseYmd(sd) : new Date(sd), en = all ? parseYmd(ed || sd) : new Date(ed || sd);
@@ -251,8 +245,7 @@
   // Redraw the calendar tiles and the greeting cards: a cache that completes changes their pick.
   var kickTiles = function () {
     var has = function (v) { return typeof v === 'string' && v.indexOf('casoraHomeNext') !== -1; };
-    // The local predicate is a fallback for standalone module callers; the dashboard shares Finder's predicate.
-    var wants = window.casoraIsCalendarCard || function (el) {
+    var wants = function (el) {
       var c = el._config;
       return c && ((typeof c.state_display === 'string' && c.state_display.indexOf('_casoraCalendar') !== -1)
         || has(c.name) || has(c.custom_fields && c.custom_fields.n));
