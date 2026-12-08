@@ -3,7 +3,7 @@
 // Austria; NINA's copy of a DWD warning is merged into one entry with both sources; pollen shows only for picked types
 // from „mittel“ up; nothing due = no banner.
 //   node dev/unit/warnungen_banner.mjs
-// @deckt: custom_components/casora/scripts/local/54-alerts.js custom_components/casora/scripts/local/01-basis.js#casoraWarnings
+// @deckt: custom_components/casora/scripts/local/55-alerts.js custom_components/casora/scripts/local/01-basis.js#casoraWarnings
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -17,7 +17,7 @@ window.casoraHHMM = (v) => new Date(v).toISOString().slice(11, 16);
 window.casoraDayStart = (v, h, n) => { const d = new Date(typeof v === 'number' ? v : Date.parse(v)); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + (n || 0)); };
 window.casoraSettings = (k) => (k ? window.CASORA_SETTINGS[k] || {} : window.CASORA_SETTINGS);
 new Function('window', block[0])(window);
-new Function('window', R('../../custom_components/casora/scripts/local/54-alerts.js'))(window);
+new Function('window', R('../../custom_components/casora/scripts/local/55-alerts.js'))(window);
 const A = window.casoraAlerts;
 assert.ok(A, 'casoraAlerts');
 

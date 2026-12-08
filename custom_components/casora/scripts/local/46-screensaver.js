@@ -699,7 +699,7 @@
     + '.cs-sv *{box-sizing:border-box;margin:0;padding:0;}'
     + '.cs-sv svg.cs-bg, .cs-sv .cs-bg{position:absolute;inset:0;width:100%;height:100%;display:block;}'
     + '.cs-sv .cs-in{position:absolute;inset:0;transform:translate(var(--cs-dx, 0px), var(--cs-dy, 0px));transition:transform 4s ease;}'
-    // The warnings line (54-alerts.js): small, centred at the top, wanders with the rest against burn-in.
+    // The warnings line (55-alerts.js): small, centred at the top, wanders with the rest against burn-in.
     + '.cs-sv .cs-alert{position:absolute;left:50%;top:' + u(22) + ';z-index:4;max-width:64%;display:flex;align-items:center;gap:' + u(12) + ';'
     + 'padding:' + u(9) + ' ' + u(22) + ' ' + u(9) + ' ' + u(16) + ';border-radius:999px;background:rgba(10,8,6,.34);color:#fff;font-size:' + u(23) + ';font-weight:600;'
     + 'letter-spacing:-.005em;white-space:nowrap;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);'
@@ -707,6 +707,8 @@
     + '.cs-sv .cs-alert i{flex:none;width:' + u(14) + ';height:' + u(14) + ';border-radius:50%;background:var(--cs-a);}'
     + '.cs-sv .cs-alert span{min-width:0;overflow:hidden;text-overflow:ellipsis;}'
     + '.cs-sv.cs-light .cs-alert{background:rgba(42,37,32,.08);color:var(--ink);}'
+    // Kinds with the clock or a heading at the top give the line its own band: the content starts below it.
+    + '.cs-sv.cs-alerted .cs-in{top:' + u(46) + ';}'
     + '.cs-sv .cs-time{font-weight:600;letter-spacing:-.055em;line-height:.92;font-variant-numeric:tabular-nums;}'
     + '.cs-sv .cs-date{font-weight:600;letter-spacing:-.012em;color:var(--ink2);}'
     + '.cs-sv img{filter:brightness(0) invert(1);}.cs-sv.cs-light img{filter:brightness(0);opacity:.8;}'
@@ -1626,7 +1628,7 @@
       energy: o.energy !== undefined ? o.energy : need(['energie']) ? S.energy(hass) : null,
       bell: o.bell !== undefined ? o.bell : need(['ruhe']) ? S.bell() : [],
       people: o.people !== undefined ? o.people : need(['ruhe']) ? S.people(hass) : [],
-      // A warning or pollen that is due, as one small line on every screensaver (54-alerts.js); none in the preview.
+      // A warning or pollen that is due, as one small line on every screensaver (55-alerts.js); none in the preview.
       alert: o.alert !== undefined ? o.alert : !o.sample && window.casoraAlerts ? window.casoraAlerts.line(hass) : null };
   };
   // „mix“ shows one after the other, five minutes each: the kinds of pool (S.pool: picked and with something to
@@ -1639,6 +1641,9 @@
     }
     return ids.indexOf(kind) === -1 ? ids[0] : kind;
   };
+  // The kinds whose clock or heading sits right under the warnings line (measured at 1280x800, 1920x1080, 800x1280).
+  var ALERT_BAND = ['himmel', 'wetter', 'linie', 'woche', 'musik', 'energie', 'kameras', 'kalender'];
+  S.ALERT_BAND = ALERT_BAND;
   var LIGHT_KINDS = ['wort', 'uhr', 'linie', 'woche', 'energie', 'ruhe', 'kalender'], NIGHT_KINDS = LIGHT_KINDS.concat(['wetter']);
   // Night by the sun (by the clock without sun.sun).
   var isNight = function (ctx) { if (ctx.sun) return S.dayShare(ctx.now, ctx.sun.rise, ctx.sun.set) == null; var h = zoneHM(ctx.now, ctx.hass)[0]; return h < 7 || h >= 20; };
@@ -1656,6 +1661,7 @@
     if (k === 'ruhe') cls += !(ctx.bell || []).length ? ' cs-calm' : (ctx.bell || []).some(function (r) { return r.tone !== 'info'; }) ? ' cs-busy' : '';
     var tintHtml = ctx.tint && ctx.media && TINT_KINDS.indexOf(k) > -1 ? '<div class="cs-tint" style="--cs-t:' + esc(ctx.tint) + '"></div>' : '';
     var alertHtml = ctx.alert && ctx.alert.text ? '<div class="cs-alert" style="--cs-a:' + esc(ctx.alert.hue) + '"><i></i><span>' + esc(ctx.alert.text) + '</span></div>' : '';
+    if (alertHtml && ALERT_BAND.indexOf(k) > -1) cls += ' cs-alerted';
     return '<div class="cs-sv cs-' + k + cls + '" data-kind="' + k + '"' + (tintHtml ? ' data-tint="1"' : '') + '>' + tintHtml + DRAW[k](ctx) + alertHtml + '</div>';
   };
   // The wander against burn-in (#230). A step every twenty seconds, at :10, :30 and :50 of the minute: the glide of

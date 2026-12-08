@@ -1,6 +1,6 @@
 // @zustand: arbeit
 // @parallel: ui
-// @deckt: custom_components/casora/scripts/local/54-alerts.js custom_components/casora/scripts/local/46-screensaver.js#context,html dashboards/casora/button_card_templates.json#casora_room,casora_mobile_weather,casora_popup_weather_warning
+// @deckt: custom_components/casora/scripts/local/55-alerts.js custom_components/casora/scripts/local/46-screensaver.js#context,html dashboards/casora/button_card_templates.json#casora_room,casora_mobile_weather,casora_popup_weather_warning
 // Warnings and pollen banner (owner, 08.12.2026). A DWD warning (Sturmböen), NINA's copy of it and a NINA fire warning
 // (HA 2026.11+ shape: the slot carries only `id`, the texts sit in diagnostic sensors of the region's device), plus DWD
 // Pollenflug with Birke 3 and Gräser 2, Birke and Gräser picked in the settings. Expected (desktop and phone 393): one
@@ -133,6 +133,14 @@ for (const [tag, o, d, mobile] of VIEWS) {
   await check(tag + ': Popup nennt beide Quellen (DWD · NINA)', !!pop && /(DWD · NINA|NINA · DWD)/.test(pop), pop);
   await check(tag + ': Popup zeigt die NINA-Warnung mit Text', !!pop && /Großbrand/.test(pop) && /Rauchentwicklung/.test(pop), pop);
   await check(tag + ': Popup zeigt Pollenflug mit Birke und Gräsern', !!pop && /Pollenflug/.test(pop) && /Birke/.test(pop) && /Gräser/.test(pop), pop);
+  // The head's status line is the popup's own line (region, updated), not the NINA slot's state word „Unsicher“
+  // (desktop: the line stood in a column at the bottom and was not lifted into the head).
+  const head = await stable(page, () => {
+    const p = window.__pierce('casora-popup').find((x) => x.hasAttribute('open'));
+    const hs = p && p.shadowRoot.querySelector('.header-status');
+    return hs && !hs.hidden ? hs.textContent.replace(/\s+/g, ' ').trim() : '';
+  }, null, { max: 6000, quiet: 1500 });
+  await check(tag + ': Kopfzeile des Popups ohne „Unsicher“, mit Stand', !/Unsicher/.test(head) && /Heute|Teststadt|Gerade|Vor \d/.test(head), head);
   await page.waitForTimeout(BILDER ? 1600 : 200);
   if (BILDER) await page.screenshot({ path: file('popup') });
   if (BILDER && !mobile) {
@@ -170,6 +178,48 @@ for (const [tag, o, d, mobile] of VIEWS) {
   await check(tag + ': nichts fällig = kein Banner', none === null, none);
   await page.waitForTimeout(600);
   if (BILDER) await page.screenshot({ path: file('nichts') });
+  await page.context().browser().close().catch(() => {});
+}
+
+// The screensaver line keeps a clear distance above the clock or heading of every kind, and nothing is pushed out at
+// the bottom (owner, 08.12.2026: it sat right on the big clock). Wall tablet sizes, landscape and portrait.
+const GAP = 12;
+for (const [w, h] of [[1280, 800], [1920, 1080], [800, 1280]]) {
+  const { page } = await open({ width: w, height: h, scale: 1, dark: false, theme: 'Casora' });
+  usePage(page);
+  await dashboard(page, desk.url + '/' + homeOf(desk), 3);
+  const kinds = await page.evaluate(() => window._casoraSaver.KINDS.map((k) => k.id));
+  for (const k of kinds) {
+    const m = await page.evaluate(async (k) => {
+      const host = document.createElement('div');
+      host.id = 'qa-saver';
+      host.style.cssText = 'position:fixed;inset:0;z-index:2147483000;';
+      document.body.appendChild(host);
+      const hass = document.querySelector('home-assistant').hass;
+      const sv = window._casoraSaver.mount(host, k, { context: () => ({ hass, vars: {},
+        alert: { text: 'Sturmböen · bis 17:00 · +1 weitere · Birke stark · Gräser mittel', hue: '#E08A5C' } }) });
+      window.__qaSaver = sv;
+      await new Promise((r) => setTimeout(r, 600));
+      const a = host.querySelector('.cs-alert'), ab = a && a.getBoundingClientRect();
+      const real = host.querySelector('.cs-sv') && host.querySelector('.cs-sv').dataset.kind;
+      let gap = null, near = '', low = 0;
+      host.querySelectorAll('.cs-sv *').forEach((e) => {
+        if (!ab || e === a || a.contains(e) || (e.closest('svg') && e.tagName !== 'text')) return;
+        if (!([...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()) || e.tagName === 'text')) return;
+        const b = e.getBoundingClientRect();
+        if (!b.width || !b.height || getComputedStyle(e).visibility === 'hidden') return;
+        low = Math.max(low, b.bottom);
+        if (b.right < ab.left || b.left > ab.right) return;
+        const g = Math.round(b.top - ab.bottom);
+        if (gap === null || g < gap) { gap = g; near = e.textContent.trim().slice(0, 24); }
+      });
+      return { real, gap, near, low: Math.round(low), h: innerHeight };
+    }, k);
+    await check(`Schoner ${k} ${w}x${h}: Abstand Zeile–Inhalt ≥ ${GAP} px`, m.gap === null || m.gap >= GAP, m);
+    await check(`Schoner ${k} ${w}x${h}: nichts unten abgeschnitten`, m.low <= m.h + 1, m);
+    if (BILDER && ['himmel', 'linie', 'kalender', 'wort'].includes(k)) await page.screenshot({ path: BILDER + '/schoner-' + w + 'x' + h + '-' + k + '.png' });
+    await page.evaluate(() => { if (window.__qaSaver) window.__qaSaver.destroy(); const x = document.getElementById('qa-saver'); if (x) x.remove(); });
+  }
   await page.context().browser().close().catch(() => {});
 }
 

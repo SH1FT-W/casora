@@ -112,7 +112,7 @@
     const c = s.climate = s.climate && typeof s.climate === "object" ? s.climate : {};
     c.rooms = c.rooms && typeof c.rooms === "object" ? c.rooms : {};
     c.types = c.types && typeof c.types === "object" ? c.types : {};
-    // Warnings and pollen banner (54-alerts.js): banner false = off, pollen = picked types.
+    // Warnings and pollen banner (55-alerts.js): banner false = off, pollen = picked types.
     const al = s.alerts = s.alerts && typeof s.alerts === "object" ? s.alerts : {};
     al.pollen = Array.isArray(al.pollen) ? al.pollen : [];
     return s;
@@ -392,7 +392,7 @@
       }
 
       if (want("alerts")) {
-        // Warnings and pollen banner (owner, 08.12.2026; scripts/local/54-alerts.js): on unless switched off (only
+        // Warnings and pollen banner (owner, 08.12.2026; scripts/local/55-alerts.js): on unless switched off (only
         // „off“ is stored), pollen only for the types picked here, none picked = no pollen.
         const AL = window.casoraAlerts;
         if (!AL) {
@@ -400,7 +400,7 @@
           if (!self._casoraAlertsLoad) {
             const imp = window.casoraImportScript || ((p) => import("/casora_scripts/" + p));
             self._casoraAlertsLoad = Promise.all([window.casoraTr ? null : imp("casora-i18n.js").catch(() => {})])
-              .then(() => imp("local/54-alerts.js")).then(() => render(), () => { self._casoraAlertsLoad = null; });
+              .then(() => imp("local/55-alerts.js")).then(() => render(), () => { self._casoraAlertsLoad = null; });
           }
         }
         const found = AL ? AL.pollenAll(hass) : [];

@@ -211,8 +211,8 @@ Kern-Integrationen (Schlüssel im Test geprüft):
   _description/_instruction/_start/_end` (`01-basis.js` `casoraWarnings`, `casora-panel.js` `isWarningLevelSensor`;
   Test `dev/unit/wetterwarnung_dwd.mjs`, Testhaus `dev/casora_mock/testserver.py`). Erkennung nur über `warning_count`,
   nicht über `translation_key`.
-- Warn- und Pollen-Banner (08.12.2026, `scripts/local/54-alerts.js` `casoraAlerts`; Test `dev/unit/warnungen_banner.mjs`,
-  `dev/qa/regress/r9730_warnungen_banner.mjs`): Quellen nur über die Frontend-Registry (`hass.entities[id].platform`,
+- Warn- und Pollen-Banner (08.12.2026, `scripts/local/55-alerts.js` `casoraAlerts`; Test `dev/unit/warnungen_banner.mjs`,
+  `dev/qa/regress/r9731_warnungen_banner.mjs`): Quellen nur über die Frontend-Registry (`hass.entities[id].platform`,
   `translation_key`, `device_id`). `nina` (HA core): Warnplätze `binary_sensor` mit `translation_key` `warning`; seit
   HA 2026.11 trägt ein aktiver Platz nur noch das Attribut `id`, die Texte stehen in Diagnose-Sensoren desselben Geräts
   (eine Region = ein Gerät) mit `translation_key` `headline`, `severity` (Enum klein: `extreme`/`severe`/`moderate`/
