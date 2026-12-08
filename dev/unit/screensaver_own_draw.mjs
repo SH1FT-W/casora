@@ -63,4 +63,16 @@ assert.ok(S.html('maybe', S.context({ hass: { states: {} }, now: new Date(7), va
 S.KINDS.push({ id: 'wort', label: 'Clash', icon: 'mdi:x', tone: '#000000', has: () => false });
 assert.equal(S.has('wort', {}), true, 'a built-in kind keeps its own rule');
 
+// An own kind draws the screensaver's standard frame: title top-left, the clock top-right (shared time and date formats).
+const frame = S.head(ctx, 'Own title', 'own sub', true);
+assert.ok(frame.includes('<div class="sv-head">') && frame.includes('Own title') && frame.includes('own sub') && frame.includes('cs-accent'), 'the frame carries the title, the sub line and the accent');
+assert.ok(frame.includes('16:42'), 'the frame carries the shared clock');
+
+// An own kind gives sample data for the Studio preview: S.sample asks every listed kind with a sample(ctx) function.
+const sampled = S.context({ hass: { states: {} }, now, vars: {}, sun: null, rooms: [], cals: [], events: [] });
+S.KINDS.push({ id: 'samplekind', label: 'Sample', icon: 'mdi:test-tube', tone: '#336699', sample: (c) => { c.ownRows = ['a', 'b']; }, draw: (c) => '<p>' + (c.ownRows || []).length + '</p>' });
+S.sample(sampled);
+assert.deepEqual(sampled.ownRows, ['a', 'b'], 'the kind\'s sample fills the context in the preview');
+assert.ok(S.html('samplekind', sampled).includes('<p>2</p>'), 'the own draw sees the sample data');
+
 console.log('screensaver_own_draw: ok');

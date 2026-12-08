@@ -10,7 +10,8 @@
 // alternation („mix“, the kinds picked in casora_screensaver_mix) it is skipped instead. The same drawing serves the Studio's preview (mount into any box): all sizes are
 // container units, so it looks the same small and full screen. On the tablet the content wanders a few pixels three
 // times a minute, never together with the clock's digits, so nothing burns in (casora_screensaver_wander, false = off).
-//   window._casoraSaver.KINDS                  → [{ id, label, needs, draw?, has? }] (a kind outside the built-in set: draw(ctx) its own drawing, has(c) whether it has something to show)
+//   window._casoraSaver.KINDS                  → [{ id, label, needs, draw?, has?, sample? }] (a kind outside the built-in set: draw(ctx) its own drawing, has(c) whether it has something to show, sample(ctx) its example for the Studio's preview)
+//   window._casoraSaver.head(ctx, title, sub, accent) → the standard frame (title top left, clock top right) for a kind's own drawing
 //   window._casoraSaver.words(lang, h, m)      → the time as people say it: [{ t, acc }] lines (nine languages)
 //   window._casoraSaver.dayShare(now, rise, set) → 0…1 share of the daylight that has passed, null at night
 //   window._casoraSaver.sky(share)             → the sky's colours for that share (null = night)
@@ -1155,6 +1156,7 @@
   var head = function (ctx, title, sub, accent) {
     return '<div class="sv-head">' + (title ? '<div class="cs-sum' + (accent ? ' cs-accent' : '') + '"><b>' + esc(title) + '</b>' + esc(sub || '') + '</div>' : '') + clock(ctx) + '</div>';
   };
+  S.head = head; // for a listed kind: the same frame
   var clockOf = function (ts) { return hm(ts); };
   // Now, the coming 24 hours as a curve with the rain under it, and the coming days.
   DRAW.wetter = function (ctx) {
@@ -1594,6 +1596,7 @@
     if (!ctx.cams || !ctx.cams.length) ctx.cams = ['Eingang', 'Garten', 'Garage', 'Terrasse'].map(function (n, i) { return { id: 'camera.sample_' + i, name: T(n), url: '', stream: false }; });
     // The cover colour switched on: the example's colour, as long as the real cover has given none.
     if (!ctx.tint && S.on((ctx.vars || {}).casora_screensaver_tint)) ctx.tint = 'rgb(176,104,72)';
+    S.KINDS.forEach(function (k) { if (typeof k.sample === 'function') k.sample(ctx); }); // a listed kind's example
     return ctx;
   };
   S.context = function (o) {
