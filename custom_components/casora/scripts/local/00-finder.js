@@ -613,14 +613,27 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
   };
   function wasteWindowKey(hass, span) {
     var zone = window.casoraTimeZone ? window.casoraTimeZone(hass) : '';
-    return String(zone || '') + '|' + span.s.toISOString() + '|' + span.e.toISOString();
+    var wall = window.casoraWall ? window.casoraWall(new Date(), hass) : null;
+    var today = new Date();
+    var day = wall ? [wall.year, String(wall.month).padStart(2, '0'), String(wall.day).padStart(2, '0')].join('-')
+      : [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
+    return String(zone || '') + '|' + day + '|' + span.s.toISOString() + '|' + span.e.toISOString();
   }
-  window.casoraWasteJudge = function (hass, id, events, span) {
-    if (!span) return;
+  window.casoraIsCalendarCard = function (el) {
+    var c = (el && el._config) || {};
+    var has = function (v) { return typeof v === 'string' && v.indexOf('casoraHomeNext') !== -1; };
+    return (typeof c.state_display === 'string' && c.state_display.indexOf('_casoraCalendar') !== -1)
+      || has(c.name) || has(c.custom_fields && c.custom_fields.n);
+  };
+  window.casoraWasteJudge = function (hass, id, events, span, normalFetch) {
+    if (!span || normalFetch === false) return false;
     var normal = window.casoraCalendarWindow(hass);
-    if (+span.s !== +normal.s || +span.e !== +normal.e) return;
+    if (+span.s !== +normal.s || +span.e !== +normal.e) return false;
     var key = wasteWindowKey(hass, normal), verdicts = window._casoraWasteCals = window._casoraWasteCals || {};
-    verdicts[id] = { key: key, waste: window.casoraWasteContent((events || []).map(function (ev) { return ev.summary || ''; })), ts: Date.now() };
+    var waste = window.casoraWasteContent((events || []).map(function (ev) { return ev.summary || ''; }));
+    var changed = !verdicts[id] || verdicts[id].key !== key || verdicts[id].waste !== waste;
+    verdicts[id] = { key: key, waste: waste, ts: Date.now() };
+    return changed;
   };
   window.casoraWasteScan = function (hass, ids) {
     if (!hass || !hass.callApi) return Promise.resolve(false);
@@ -637,18 +650,14 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     return Promise.all(todo.map(function (id) {
       var q = '?start=' + encodeURIComponent(span.s.toISOString()) + '&end=' + encodeURIComponent(span.e.toISOString());
       return hass.callApi('GET', 'calendars/' + id + q).then(function (events) {
-        window.casoraWasteJudge(hass, id, events || [], span);
+        return window.casoraWasteJudge(hass, id, events || [], span, true);
       }).catch(function () { /* Keep the last verdict after a failed fetch. */ });
-    })).then(function () {
-      if (todo.length && window.casoraKickAll) {
-        var has = function (v) { return typeof v === 'string' && v.indexOf('casoraHomeNext') !== -1; };
-        window.casoraKickAll('calendar', function (el) {
-          var c = el._config || {};
-          return (typeof c.state_display === 'string' && c.state_display.indexOf('_casoraCalendar') !== -1)
-            || has(c.name) || has(c.custom_fields && c.custom_fields.n);
-        });
+    })).then(function (results) {
+      var changed = results.some(Boolean);
+      if (changed && window.casoraKickAll) {
+        window.casoraKickAll('calendar', window.casoraIsCalendarCard);
       }
-      return todo.length > 0;
+      return changed;
     });
   };
   var WASTE_WORDS = [

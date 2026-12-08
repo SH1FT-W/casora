@@ -179,6 +179,7 @@
       K.month = display ? new Date(display.year, display.month - 1, 1) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     }
     var today = day0(new Date()), gs = gridStart(K.month), ws = weekStart(today);
+    // 00-finder.js loads first in the dashboard; keep this fallback for standalone module callers.
     var fallback = { s: gs < ws ? gs : ws, e: (addD(gs, 42) > addD(today, 32) ? addD(gs, 42) : addD(today, 32)) };
     var span = window.casoraCalendarWindow ? window.casoraCalendarWindow(hass, null, K.month) : fallback;
     var s = span.s, e = span.e;
@@ -210,7 +211,7 @@
     Promise.all(cals.map(function (c) {
       return hass.callApi('GET', 'calendars/' + c.entity + q).then(function (r) {
         r = r || [];
-        if (window.casoraWasteJudge) window.casoraWasteJudge(hass, c.entity, r, { s: s, e: e });
+        if (!popup && window.casoraWasteJudge) window.casoraWasteJudge(hass, c.entity, r, { s: s, e: e }, true);
         return r.map(function (ev) {
           var sd = ev.start && (ev.start.dateTime || ev.start.date), ed = ev.end && (ev.end.dateTime || ev.end.date);
           var all = !(ev.start && ev.start.dateTime);
@@ -252,7 +253,8 @@
   // Redraw the calendar tiles and the greeting cards: a cache that completes changes their pick.
   var kickTiles = function () {
     var has = function (v) { return typeof v === 'string' && v.indexOf('casoraHomeNext') !== -1; };
-    var wants = function (el) {
+    // The local predicate is a fallback for standalone module callers; the dashboard shares Finder's predicate.
+    var wants = window.casoraIsCalendarCard || function (el) {
       var c = el._config;
       return c && ((typeof c.state_display === 'string' && c.state_display.indexOf('_casoraCalendar') !== -1)
         || has(c.name) || has(c.custom_fields && c.custom_fields.n));

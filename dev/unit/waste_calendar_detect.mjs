@@ -14,6 +14,11 @@ new Function(read('custom_components/casora/scripts/casora-time.js'))(window);
 new Function(read('custom_components/casora/scripts/local/00-finder.js'))();
 
 assert.equal(typeof window.casoraWasteContent, 'function', 'the content verdict is available');
+assert.equal(typeof window.casoraIsCalendarCard, 'function', 'calendar refresh selection is shared');
+assert.equal(window.casoraIsCalendarCard({ _config: { state_display: 'window._casoraCalendar.tile()' } }), true, 'calendar cards are refresh targets');
+assert.equal(window.casoraIsCalendarCard({ _config: { name: '[[[ return casoraHomeNext() ]]]' } }), true, 'greeting cards are refresh targets');
+assert.equal(window.casoraIsCalendarCard({ _config: { custom_fields: { n: '[[[ return casoraHomeNext() ]]]' } } }), true, 'greeting subcards are refresh targets');
+assert.equal(window.casoraIsCalendarCard({ _config: { name: 'ordinary' } }), false, 'unrelated cards are not refresh targets');
 assert.equal(window.casoraWasteContent(['GFT', 'PMD', 'Restafval']), true, 'Dutch Bin type words match');
 assert.equal(window.casoraWasteContent(['GFT', 'PMD', 'Restafval', 'Dentist']), true, 'three of four is a strict majority');
 assert.equal(window.casoraWasteContent(['GFT', 'PMD']), false, 'two events are not enough');
@@ -65,6 +70,16 @@ const before = window.casoraHomeNext(hass, { casora_greeting_next: true }, new D
 assert.match(before, /GFT/, 'before fetching, a calendar is still an appointment');
 await window.casoraWasteScan(hass, ['calendar.mock_waste']);
 assert.equal(window.casoraWasteCalendar(hass, 'calendar.mock_waste', null), true, 'the fetched calendar is detected');
+await new Promise((resolve) => setImmediate(resolve));
+let cardRefreshes = 0;
+window.casoraKickAll = (_reason, predicate) => {
+  cardRefreshes++;
+  assert.equal(predicate({ _config: { state_display: 'window._casoraCalendar.tile()' } }), true, 'scan refresh uses the shared calendar-card predicate');
+};
+window._casoraWasteCals['calendar.mock_waste'].ts = 0;
+assert.equal(await window.casoraWasteScan(hass, ['calendar.mock_waste']), false, 'a repeated matching verdict is unchanged');
+assert.equal(cardRefreshes, 0, 'an unchanged verdict does not redraw calendar cards');
+delete window.casoraKickAll;
 assert.equal(window.casoraHomeNext(hass, { casora_greeting_next: true }, new Date(2026, 11, 8, 10)), '', 'the greeting skips it after fetch');
 window.casoraDevice.waste = () => ({ bins: [{ label: 'GFT', days: 1 }] });
 assert.equal(window.casoraHomeNext(hass, { casora_greeting_next: true }, new Date(2026, 11, 8, 10)), 'Morgen GFT',
@@ -85,8 +100,16 @@ window._casoraWasteCals['calendar.mock_waste'].ts = 0;
 await window.casoraWasteScan(hass, ['calendar.mock_waste']);
 
 const otherMonth = { s: new Date(normal.s.getFullYear(), normal.s.getMonth() - 2, 1), e: new Date(normal.e.getFullYear(), normal.e.getMonth() - 1, 1) };
-window.casoraWasteJudge(hass, 'calendar.mock_waste', [{ summary: 'Dentist' }], otherMonth);
+window.casoraWasteJudge(hass, 'calendar.mock_waste', [{ summary: 'Dentist' }], otherMonth, true);
 assert.equal(window.casoraWasteCalendar(hass, 'calendar.mock_waste', null), true, 'a popup-month fetch cannot replace the verdict');
+const realWall = window.casoraWall;
+window.casoraWall = () => ({ year: 2026, month: 12, day: 8 });
+const stableSpan = window.casoraCalendarWindow(hass);
+window.casoraWasteJudge(hass, 'calendar.mock_waste', apiEvents, stableSpan, true);
+assert.equal(+stableSpan.e, +window.casoraCalendarWindow(hass).e, 'the selected dates keep the default window endpoints stable');
+window.casoraWall = () => ({ year: 2026, month: 12, day: 9 });
+assert.equal(window.casoraWasteCalendar(hass, 'calendar.mock_waste', null), false, 'a new Display calendar day invalidates the verdict even when the window endpoints stay put');
+window.casoraWall = realWall;
 const defaultWindow = window.casoraCalendarWindow;
 window.casoraCalendarWindow = () => ({ s: new Date(normal.s.getTime() + 86400000), e: new Date(normal.e.getTime() + 86400000) });
 assert.equal(window.casoraWasteCalendar(hass, 'calendar.mock_waste', null), false, 'a shifted default date window cannot reuse a stale verdict');
@@ -128,10 +151,19 @@ window.casoraDevice.waste = realWaste;
 
 checkNormal = false;
 apiEvents = ['GFT', 'PMD', 'Restafval'].map((summary) => ({ summary }));
+window.casoraWasteJudge(hass, 'calendar.mock_waste', apiEvents, normal, true);
+const displayWall = window.casoraWall(new Date(), hass);
+window._casoraCalendar.month = new Date(displayWall.year, displayWall.month - 1, 1);
+apiEvents = [{ summary: 'Dentist' }];
+window._casoraCalendar.load(hass, { calendars }, true);
+await new Promise((resolve) => setImmediate(resolve));
+assert.equal(window.casoraWasteCalendar(hass, 'calendar.mock_waste', null), true,
+  'a popup fetch for the current month cannot replace the verdict even when its span matches the default window');
+apiEvents = ['GFT', 'PMD', 'Restafval'].map((summary) => ({ summary }));
 window._casoraCalendar.month = new Date(normal.s.getFullYear(), normal.s.getMonth() - 2, 1);
 window._casoraCalendar.load(hass, { calendars });
 await new Promise((resolve) => setImmediate(resolve));
-assert.equal(window.casoraWasteCalendar(hass, 'calendar.mock_waste', null), false, 'a real popup-month fetch cannot change the normal-window verdict');
+assert.equal(window.casoraWasteCalendar(hass, 'calendar.mock_waste', null), true, 'a real popup-month fetch cannot change the normal-window verdict');
 
 hass.states['calendar.configured'] = { state: 'off', attributes: {} };
 hass.states['calendar.other'] = { state: 'off', attributes: {} };
