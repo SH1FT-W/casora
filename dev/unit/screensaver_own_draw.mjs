@@ -81,4 +81,9 @@ S.sample(sampled);
 assert.deepEqual(sampled.ownRows, ['a', 'b'], 'the kind\'s sample fills the context in the preview');
 assert.ok(S.html('samplekind', sampled).includes('<p>2</p>'), 'the own draw sees the sample data');
 
+// In the preview a kind whose has() finds nothing in the real house is still drawn with its example, not the sky.
+S.KINDS.push({ id: 'sampledhas', label: 'Example', icon: 'mdi:x', tone: '#000000', has: () => false, sample: (c) => { c.ownRows = ['a']; }, draw: (c) => '<p class="ex">' + c.ownRows.length + '</p>' });
+const preview = S.sample(S.context({ hass: { states: {} }, now, vars: {}, sun: null, rooms: [], cals: [], events: [] }));
+assert.ok(S.html('sampledhas', preview).includes('<p class="ex">1</p>'), 'the preview draws the example, not the sky');
+
 console.log('screensaver_own_draw: ok');
