@@ -40,6 +40,7 @@
     + ".casora-pctl>.scpick{gap:0;margin-right:0;flex:0 0 auto}"
     + ".casora-pctl>.scpick .scval{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}"
     + ".casora-pctl>.scpick .swatch{width:16px;height:16px;flex-basis:16px}"
+    + ".frow .casora-pwarn{flex:0 0 100%;font-size:var(--t-foot);color:var(--casora-popup-ui-warn, #FF9F0A)}"
     + ".casora-tog{display:flex;align-items:center;gap:6px;font-size:var(--t-foot);opacity:.85;white-space:nowrap}"
     // Switches instead of browser checkboxes – as everywhere else in the Studio.
     + ".casora-tog{gap:8px}"
@@ -461,6 +462,15 @@
         const redrawCalendar = () => { if (self._rebuildPreview) self._rebuildPreview(); };
         g = group("calendars", { header: "Calendars",
           footer: "Without calendars here, the calendar tile, the greeting and the screensaver show all of them except holidays, working days and waste." });
+        const imp = window.casoraImportScript || ((p) => import("/casora_scripts/" + p));
+        if (!window.casoraWasteCalendar) {
+          if (!self._casoraWasteImport) {
+            self._casoraWasteImport = true;
+            imp("local/00-finder.js").then(() => { self._casoraWasteImport = false; redrawCalendar(); }, () => { self._casoraWasteImport = false; });
+          }
+        } else if (window.casoraWasteScan && S.calendars.length) {
+          window.casoraWasteScan(hass, S.calendars.map((c) => c && c.entity)).then((did) => { if (did) redrawCalendar(); });
+        }
         S.calendars.forEach((c, i) => {
           const col = colorPick(c.color || CAL_DEFAULT, (v) => { c.color = v; });
           const tog = document.createElement("label");
@@ -473,11 +483,18 @@
           tog.appendChild(cb);
           tog.appendChild(document.createTextNode("On tile"));
           // No row label: the group header (and on its own page the title) already says "Calendars".
-          row(g, "", [
+          const calRow = row(g, "", [
             ent(c.entity, ["calendar"], (v) => { c.entity = v; redrawCalendar(); }),
             txt(c.name, "Name", (v) => { c.name = v; }, true), col, tog,
             del(() => { S.calendars.splice(i, 1); redrawCalendar(); }),
-          ], i ? undefined : "Calendar, name, color and whether it shows on the tile.").classList.add("casora-calrow");
+          ], i ? undefined : "Calendar, name, color and whether it shows on the tile.");
+          calRow.classList.add("casora-calrow");
+          if (c.entity && window.casoraWasteCalendar && window.casoraWasteCalendar(hass, c.entity, S.waste && S.waste.calendar)) {
+            const w = document.createElement("div");
+            w.className = "casora-pwarn";
+            w.textContent = "Waste calendar: the greeting line skips it.";
+            calRow.appendChild(w);
+          }
         });
         addRow(g, "Add calendar", () => { S.calendars.push({ entity: "", name: "", color: CAL_DEFAULT }); redrawCalendar(); });
         row(g, "Hide when the title contains", [txt(S.calendar_filter, "", (v) => { S.calendar_filter = v; redrawCalendar(); })],

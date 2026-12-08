@@ -174,9 +174,14 @@
     }).join(',');
   };
   var loadCache = function (hass, variables, force, popup) {
-    if (!K.month) K.month = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    if (!K.month) {
+      var display = window.casoraWall && window.casoraWall(new Date(), hass);
+      K.month = display ? new Date(display.year, display.month - 1, 1) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    }
     var today = day0(new Date()), gs = gridStart(K.month), ws = weekStart(today);
-    var s = gs < ws ? gs : ws, e0 = addD(gs, 42), e1 = addD(today, 32), e = e0 > e1 ? e0 : e1;
+    var fallback = { s: gs < ws ? gs : ws, e: (addD(gs, 42) > addD(today, 32) ? addD(gs, 42) : addD(today, 32)) };
+    var span = window.casoraCalendarWindow ? window.casoraCalendarWindow(hass, null, K.month) : fallback;
+    var s = span.s, e = span.e;
     var cals = K.cals(variables), key = ymd(s) + '|' + ymd(e) + '|' + stamp(hass, cals);
     if (!hass || !hass.callApi) return;
     var id = JSON.stringify(cals.map(function (c) { return c.entity; }));
@@ -204,7 +209,9 @@
     var q = '?start=' + encodeURIComponent(s.toISOString()) + '&end=' + encodeURIComponent(e.toISOString());
     Promise.all(cals.map(function (c) {
       return hass.callApi('GET', 'calendars/' + c.entity + q).then(function (r) {
-        return (r || []).map(function (ev) {
+        r = r || [];
+        if (window.casoraWasteJudge) window.casoraWasteJudge(hass, c.entity, r, { s: s, e: e });
+        return r.map(function (ev) {
           var sd = ev.start && (ev.start.dateTime || ev.start.date), ed = ev.end && (ev.end.dateTime || ev.end.date);
           var all = !(ev.start && ev.start.dateTime);
           var st = all ? parseYmd(sd) : new Date(sd), en = all ? parseYmd(ed || sd) : new Date(ed || sd);

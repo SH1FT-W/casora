@@ -58,7 +58,7 @@ assert.equal(picked(['calendar.arbeit'])(both), 'Heute 11:00 Meeting', 'a pick g
   assert.equal(line(pick, wcs, { 'calendar.abfall': pickup, 'calendar.familie': cal('Zahnarzt', '2026-11-12 15:00:00') }, bin), 'Donnerstag 15:00 Zahnarzt · Mittwoch Restmüll', '#205: the next own event, even after the pickup');
   assert.equal(line(pick, { 'calendar.familie': { platform: 'google' } }, { 'calendar.abfall': pickup }, { calendar: 'calendar.abfall', ...bin }), 'Mittwoch Restmüll', '#205: the waste calendar set in the settings too');
   assert.equal(line(pick, { 'calendar.familie': { platform: 'google' }, 'calendar.abfall': { platform: 'local_calendar' } }, { 'calendar.abfall': pickup }, bin), 'Mittwoch Restmüll', '#205: an own calendar with the same pickup (same day, same bin)');
-  assert.equal(line(pick, wcs, { 'calendar.abfall': pickup }, { bins: [] }), 'Mittwoch Restmüll', '#205: without a pickup in the waste part the picked waste calendar still shows');
+  assert.equal(line(pick, wcs, { 'calendar.abfall': pickup }, { calendar: 'calendar.abfall', bins: [] }), '', 'a configured Waste calendar stays out of the greeting even without bin data');
   assert.equal(line(pick, wcs, { 'calendar.familie': cal('Restmüll rausstellen', '2026-11-10 19:00:00') }, bin), 'Morgen 19:00 Restmüll rausstellen · Mittwoch Restmüll', '#205: an own event on another day stays');
   assert.equal(line(pick, wcs, { 'calendar.familie': cal('Bio-Markt', '2026-11-11 09:00:00') }, { bins: [{ label: 'Bio', days: 2, re: /bio/i }] }), 'Mittwoch 09:00 Bio-Markt · Mittwoch Bio', '#205: an own event on the pickup day with another name stays');
 }

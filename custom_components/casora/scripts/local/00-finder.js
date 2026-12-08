@@ -564,6 +564,66 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     [/problem|schadstoff|sonderm|gift|hazard|chemisch/i, null, 'hazard', '#D35A4E'],
     [/rest|residual|general|haus|black|huisvuil/i, '#8E8E93', 'rest', '#8F7E6D'],
   ];
+  // Match event titles with the same built-in and Studio-defined Bin types as the Waste tile.
+  function wasteBinTypeMatches(title) {
+    var s = String(title || '');
+    var own = settings('bin_types').list;
+    if (Array.isArray(own) && own.some(function (type) {
+      return type && Array.isArray(type.words) && type.words.some(function (word) {
+        word = String(word || '').trim();
+        return word && s.toLowerCase().indexOf(word.toLowerCase()) >= 0;
+      });
+    })) return true;
+    return WASTE_KINDS.some(function (kind) { return kind[0].test(s); });
+  }
+  window.casoraWasteContent = function (titles) {
+    var list = Array.isArray(titles) ? titles : [];
+    return list.length >= 3 && list.filter(wasteBinTypeMatches).length * 2 > list.length;
+  };
+  // The default calendar fetch window, anchored to the Display zone rather than the device zone or popup month.
+  window.casoraCalendarWindow = function (hass, now, month) {
+    var wall = window.casoraWall ? window.casoraWall(now || new Date(), hass) : null;
+    var y = wall ? wall.year : new Date().getFullYear(), m = wall ? wall.month : new Date().getMonth() + 1;
+    var d = wall ? wall.day : new Date().getDate();
+    var my = month ? month.getFullYear() : y, mm = month ? month.getMonth() + 1 : m;
+    var monday = function (stamp) { return (new Date(stamp).getUTCDay() + 6) % 7; };
+    var grid = Date.UTC(my, mm - 1, 1) - monday(Date.UTC(my, mm - 1, 1)) * 86400000;
+    var week = Date.UTC(y, m - 1, d) - monday(Date.UTC(y, m - 1, d)) * 86400000;
+    var start = new Date(Math.min(grid, week)).toISOString().slice(0, 10);
+    var end = new Date(Math.max(grid + 42 * 86400000, Date.UTC(y, m - 1, d + 32))).toISOString().slice(0, 10);
+    var s = window.casoraDayStart ? window.casoraDayStart(start, hass) : new Date(start + 'T00:00:00').getTime();
+    var e = window.casoraDayStart ? window.casoraDayStart(end, hass) : new Date(end + 'T00:00:00').getTime();
+    return { s: new Date(s), e: new Date(e) };
+  };
+  window.casoraWasteJudge = function (hass, id, events, span) {
+    if (!span) return;
+    var normal = window.casoraCalendarWindow(hass);
+    if (+span.s !== +normal.s || +span.e !== +normal.e) return;
+    (window._casoraWasteCals = window._casoraWasteCals || {})[id] = window.casoraWasteContent((events || []).map(function (ev) { return ev.summary || ''; }));
+    (window._casoraWasteTs = window._casoraWasteTs || {})[id] = Date.now();
+  };
+  window.casoraWasteScan = function (hass, ids) {
+    if (!hass || !hass.callApi) return Promise.resolve(false);
+    var span = window.casoraCalendarWindow(hass), times = window._casoraWasteTs = window._casoraWasteTs || {};
+    var todo = (ids || []).filter(function (id) { return id && Date.now() - (times[id] || 0) >= 300000; });
+    todo.forEach(function (id) { times[id] = Date.now(); });
+    return Promise.all(todo.map(function (id) {
+      var q = '?start=' + encodeURIComponent(span.s.toISOString()) + '&end=' + encodeURIComponent(span.e.toISOString());
+      return hass.callApi('GET', 'calendars/' + id + q).then(function (events) {
+        window.casoraWasteJudge(hass, id, events || [], span);
+      }).catch(function () { /* Keep the last verdict after a failed fetch. */ });
+    })).then(function () {
+      if (todo.length && window.casoraKickAll) {
+        var has = function (v) { return typeof v === 'string' && v.indexOf('casoraHomeNext') !== -1; };
+        window.casoraKickAll('calendar', function (el) {
+          var c = el._config || {};
+          return (typeof c.state_display === 'string' && c.state_display.indexOf('_casoraCalendar') !== -1)
+            || has(c.name) || has(c.custom_fields && c.custom_fields.n);
+        });
+      }
+      return todo.length > 0;
+    });
+  };
   var WASTE_WORDS = [
     [/gr(ü|ue)n|green/i, '#30D158'], [/blau|blue/i, '#0A84FF'], [/braun|brown/i, '#8F7E6D'],
     [/schwarz|grau|black|gr[ae]y/i, '#8E8E93'], [/rot\b|rote|red/i, '#FF453A'],
@@ -1711,6 +1771,11 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
   window.casoraWasteSource = wasteSource;
   // The waste calendar a caller already knows (wasteCal) counts too.
   function isWasteCalendar(hass, id, wasteCal) { return id === wasteCal || !!wasteSource(hass, id, { calendar: wasteCal }); }
+
+  // One rule for the greeting and Studio. Detection only changes the verdict; it never feeds the Waste tile.
+  window.casoraWasteCalendar = function (hass, id, wasteCal) {
+    return isWasteCalendar(hass, id, wasteCal) || !!(window._casoraWasteCals && window._casoraWasteCals[id]);
+  };
   function calNorm(list) {
     var hit = calNormMemo && calNormMemo.get(list);
     if (hit) return hit;
@@ -1790,8 +1855,8 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     try { W = window.casoraDevice && window.casoraDevice.waste ? window.casoraDevice.waste(hass, {}) : null; } catch (e) { W = null; }
     var best = null;
     var bins = W && Array.isArray(W.bins) ? W.bins.filter(function (b) { return b && b.days != null && isFinite(b.days) && b.days >= 0; }).sort(function (a, b) { return a.days - b.days; }) : [];
-    // #205: while the waste part shows a pickup, a waste calendar picked in the Studio is no next event (the pickup
-    // stood in the line twice), nor is an event of another calendar named exactly like a bin on its pickup day.
+    // #205: configured or detected Waste calendars aren't appointments; an event of another calendar named exactly
+    // like a bin on its pickup day isn't one either.
     var sameBin = function (title, d) {
       var n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - day0) / 86400000), m = String(title).trim().toLowerCase();
       return bins.some(function (b) { return b.days === n && String(b.label || '').trim().toLowerCase() === m; });
@@ -1799,18 +1864,19 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     // The calendars that count, as on the calendar tile and the screensaver (V26, casoraCalendars); one shown only in
     // the popup (tile: false) is no appointment.
     var cals = window.casoraCalendars ? window.casoraCalendars(hass, null) : [];
+    if (window.casoraWasteScan && cals.length) window.casoraWasteScan(hass, cals.map(function (c) { return c.entity; }));
     var calRule = window._casoraCalendar;
     if (calRule && calRule.next && cals.length) {
       // The shared cache pick of the calendar tile (06-kalender.js), so the greeting names the same appointment.
       // The calendars are passed in: the pick would otherwise read them from the page's Home Assistant.
       var pick = calRule.next(S, { calendars: cals }, function (ev) {
-        return bins.length && (isWasteCalendar(hass, ev.cal.entity, W && W.calendar) || sameBin(ev.name, ev.start));
+        return window.casoraWasteCalendar(hass, ev.cal.entity, W && W.calendar) || (bins.length && sameBin(ev.name, ev.start));
       }, now);
       if (pick) best = { d: pick.start, title: pick.name, allDay: pick.allDay, on: pick.on };
     } else cals.forEach(function (c) {
       var id = c.entity;
       if (c.tile === false || !S[id]) return;
-      if (bins.length && isWasteCalendar(hass, id, W && W.calendar)) return;
+      if (window.casoraWasteCalendar(hass, id, W && W.calendar)) return;
       var a = S[id].attributes || {};
       if (!a.message || !a.start_time) return;
       if (window.casoraCalendarAllows && !window.casoraCalendarAllows(a.message)) return;
