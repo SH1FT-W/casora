@@ -302,7 +302,7 @@ assert.equal(sword('sensor.qa_temp', '21.5'), '21,5 °C', 'a measurement shows i
 assert.equal(sword('light.qa_gruppe', 'on', { entity_id: ['light.qa_a'] }), 'An', 'a group on/off: its word');
 assert.equal(sword('sensor.qa_code', 'pre_wash_x'), '', 'a raw code: nothing');
 assert.equal(sword('lock.qa_tor', 'unavailable'), 'Offline');
-assert.equal(sword('light.qa_a', 'unavailable'), 'Nicht verfügbar');
+assert.equal(sword('light.qa_a', 'unavailable'), 'Offline');
 
 // ── Room symbols: the Studio's own (room_icon), else the bar's, else none (the sheet draws a house) ──
 const deskIcons = { views: [
