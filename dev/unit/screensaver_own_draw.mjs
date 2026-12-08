@@ -63,6 +63,12 @@ assert.ok(S.html('maybe', S.context({ hass: { states: {} }, now: new Date(7), va
 S.KINDS.push({ id: 'wort', label: 'Clash', icon: 'mdi:x', tone: '#000000', has: () => false });
 assert.equal(S.has('wort', {}), true, 'a built-in kind keeps its own rule');
 
+// A has() that needs the photo rooms: the pool and the drawing see the same rooms, so a kind the pool picked is drawn.
+S.KINDS.push({ id: 'roomkind', label: 'Rooms', icon: 'mdi:x', tone: '#000000', has: (c) => !!(c.rooms && c.rooms.length), draw: (c) => '<p class="rooms">' + c.rooms.length + '</p>' });
+const withRooms = S.context({ hass: { states: {} }, now, vars: {}, sun: null, rooms: [{ name: 'Wohnzimmer', url: '/x.jpg', ref: 'r1' }], cals: [], events: [] });
+assert.deepEqual([...S.pool({ casora_screensaver_mix: ['roomkind'] }, (id) => S.has(id, { rooms: withRooms.rooms }))], ['roomkind'], 'the pool keeps it when the rooms are there');
+assert.ok(S.html('roomkind', withRooms).includes('<p class="rooms">1</p>'), 'a kind the pool picked is drawn, not the sky');
+
 // An own kind draws the screensaver's standard frame: title top-left, the clock top-right (shared time and date formats).
 const frame = S.head(ctx, 'Own title', 'own sub', true);
 assert.ok(frame.includes('<div class="sv-head">') && frame.includes('Own title') && frame.includes('own sub') && frame.includes('cs-accent'), 'the frame carries the title, the sub line and the accent');

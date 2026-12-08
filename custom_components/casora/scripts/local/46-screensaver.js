@@ -1644,7 +1644,7 @@
     h12 = use12(ctx.hass, ctx.vars);
     zoneHass = ctx.hass;
     // Nothing to show (no weather entity, nothing playing, energy not set up, no camera): the sky, with its own look.
-    if ((listed(k) && !S.has(k, { hass: ctx.hass, vars: ctx.vars, now: +ctx.now })) || (k === 'wetter' && !ctx.wx) || (k === 'musik' && !ctx.media) || (k === 'energie' && !ctx.energy) || (k === 'kameras' && !(ctx.cams && ctx.cams.length))) k = 'himmel';
+    if ((listed(k) && !S.has(k, { hass: ctx.hass, vars: ctx.vars, rooms: ctx.rooms, now: +ctx.now })) || (k === 'wetter' && !ctx.wx) || (k === 'musik' && !ctx.media) || (k === 'energie' && !ctx.energy) || (k === 'kameras' && !(ctx.cams && ctx.cams.length))) k = 'himmel';
     // The screensavers with a ground of their own are light by day and deep by night (and with a dark theme).
     var dark = ctx.dark || (NIGHT_KINDS.indexOf(k) > -1 && isNight(ctx));
     var cls = (dark ? ' cs-dark' : '') + (!dark && LIGHT_KINDS.indexOf(k) > -1 ? ' cs-light' : '');
