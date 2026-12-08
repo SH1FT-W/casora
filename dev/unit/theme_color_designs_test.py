@@ -73,9 +73,9 @@ mix = "color-mix(in srgb, var(--casora-icon-color-current, var(--casora-color-te
 # The tone keeps its colour; the text on it is white on a dark tone and dark on a light one (yellow, orange, teal),
 # from the tone's own lightness (decision 06.12.2026, B).
 ink = "oklch(from var(--casora-icon-color-current, var(--casora-color-teal, #4E9E95)) clamp(0.2, calc((0.58 - l) * 1000), 1)"
-check(tpl.count(ink) == 66, f"name and state on every toned tile take the ink from the tone ({tpl.count(ink)})")
+check(tpl.count(ink) == 68, f"name and state on every toned tile take the ink from the tone ({tpl.count(ink)})")
 check("--casora-tile-tone-ink" not in tpl and "--casora-tile-tone-depth" not in tpl, "no fixed white ink, no deepened tone left")
-check(tpl.count(mix) == 33, f"every active tile state mixes its tone into the fill ({tpl.count(mix)})")
+check(tpl.count(mix) == 34, f"every active tile state mixes its tone into the fill ({tpl.count(mix)})")
 check('"--casora-entity-overlay-tint": "var(--casora-entity-active-tint-current' not in tpl, "no active state left without the mix")
 check(tpl.count("var(--casora-tile-tone-share, 0%)") == tpl.count("var(--casora-tile-tone-share"), "the share always defaults to 0%")
 
