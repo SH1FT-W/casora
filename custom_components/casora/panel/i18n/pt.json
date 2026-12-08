@@ -3292,7 +3292,11 @@
 "Homatics":"Homatics",
 "Amazon Fire":"Amazon Fire",
 "Google TV":"Google TV",
-"Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.":"Normalmente vazio: as baterias das definições de energia do Home Assistant são somadas. Um sensor aqui substitui todas por este. Mede a carga e a descarga num só valor: positivo ao carregar, negativo ao descarregar (um sensor que também está nas definições de energia mantém o sinal de lá). Um armazenamento só com sensores separados de carga e descarga: deixe vazio e escolha dois sensores (descarga e carga) para a bateria nas definições de energia do Home Assistant."
+"Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.":"Normalmente vazio: as baterias das definições de energia do Home Assistant são somadas. Um sensor aqui substitui todas por este. Mede a carga e a descarga num só valor: positivo ao carregar, negativo ao descarregar (um sensor que também está nas definições de energia mantém o sinal de lá). Um armazenamento só com sensores separados de carga e descarga: deixe vazio e escolha dois sensores (descarga e carga) para a bateria nas definições de energia do Home Assistant.",
+"Kitchen timer":"Temporizador de cozinha",
+"Timers":"Temporizadores",
+"Add timer …":"Adicionar temporizador …",
+"Empty: every timer helper in your home.":"Vazio: todos os temporizadores da casa."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","O telemóvel difere em {1} definições"],

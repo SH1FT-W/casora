@@ -3071,7 +3071,13 @@
     "Stummschalten": "Wycisz",
     "Apps": "Aplikacje",
     "Zurück zu den Kameras": "Wróć do kamer",
-    "Kamera antippen für das Livebild, woanders für das Dashboard": "Dotknij kamery, aby zobaczyć obraz na żywo, gdzie indziej – panel"
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Dotknij kamery, aby zobaczyć obraz na żywo, gdzie indziej – panel",
+    "Küchen-Timer": "Minutnik kuchenny",
+    "Kein Timer": "Brak minutnika",
+    "Nochmal": "Jeszcze raz",
+    "OK": "OK",
+    "Dauer": "Czas trwania",
+    "Timer": "Minutnik"
   },
   "patterns": [
     [
@@ -5549,6 +5555,18 @@
     [
       "^Wetterwarnung: (.+)$",
       "Ostrzeżenie pogodowe: {1}"
+    ],
+    [
+      "^(\\d+) Timer$",
+      "Minutniki: {1}"
+    ],
+    [
+      "^(.+) ist fertig$",
+      "{=1} – gotowe"
+    ],
+    [
+      "^\\+(\\d+) Min\\.$",
+      "+{1} min"
     ]
   ]
 }

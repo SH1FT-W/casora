@@ -3053,7 +3053,13 @@
     "Stummschalten": "Mute",
     "Apps": "Apps",
     "Zurück zu den Kameras": "Back to the cameras",
-    "Kamera antippen für das Livebild, woanders für das Dashboard": "Tap a camera for the live picture, anywhere else for the dashboard"
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Tap a camera for the live picture, anywhere else for the dashboard",
+    "Küchen-Timer": "Kitchen timer",
+    "Kein Timer": "No timer",
+    "Nochmal": "Again",
+    "OK": "OK",
+    "Dauer": "Duration",
+    "Timer": "Timer"
   },
   "patterns": [
     [
@@ -5531,6 +5537,18 @@
     [
       "^Wetterwarnung: (.+)$",
       "Weather warning: {1}"
+    ],
+    [
+      "^(\\d+) Timer$",
+      "{1} timers"
+    ],
+    [
+      "^(.+) ist fertig$",
+      "{=1} is done"
+    ],
+    [
+      "^\\+(\\d+) Min\\.$",
+      "+{1} min"
     ]
   ]
 }

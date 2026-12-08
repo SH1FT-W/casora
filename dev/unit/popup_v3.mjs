@@ -132,6 +132,8 @@ const MIGRIERT = [
   { popup: 'Aufgaben', vorlagen: ['casora_popup_tasks'], file: '43-aufgaben.js', from: '  T.innerHtml = function', to: '  T.box = function', stages: 1 },
   // S5: HA's own map card mounted into UI.stage('image'), across the wide popup (issue 159).
   { popup: 'Landkarte', vorlagen: ['casora_popup_map'], file: '44-landkarte.js', from: '  M.sec = function', to: '  M.popup = function', stages: 2 },
+  // Kitchen timer: S4 with the countdown (running / paused), S4 „Fertig“, S2 for a new timer, S7 without timers.
+  { popup: 'Küchen-Timer', vorlagen: ['casora_popup_kitchen_timer'], file: '54-kuechen-timer.js', from: '  K.stage = function', to: '  K.rows = function', stages: 4 },
   { popup: 'CO-Melder', vorlagen: ['casora_popup_co'], file: '42-co.js', from: '  C.sec = function', to: "  // The popup's cards: v3", stages: 1 },
   // Built for v3 (card request 208): S6 with the range's cost or usage over stacked bars, Tag · Woche · Monat in the stage.
   // Tanken for one Home fuel type: the empty stage (no Home fuel type, no price source) here; the Tanken view is drawn into the popup.

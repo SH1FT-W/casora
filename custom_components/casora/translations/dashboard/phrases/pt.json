@@ -3071,7 +3071,13 @@
     "Stummschalten": "Silenciar",
     "Apps": "Aplicações",
     "Zurück zu den Kameras": "Voltar às câmaras",
-    "Kamera antippen für das Livebild, woanders für das Dashboard": "Toque numa câmara para a imagem em direto, noutro sítio para o painel"
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Toque numa câmara para a imagem em direto, noutro sítio para o painel",
+    "Küchen-Timer": "Temporizador de cozinha",
+    "Kein Timer": "Sem temporizador",
+    "Nochmal": "De novo",
+    "OK": "OK",
+    "Dauer": "Duração",
+    "Timer": "Temporizador"
   },
   "patterns": [
     [
@@ -5549,6 +5555,18 @@
     [
       "^Wetterwarnung: (.+)$",
       "Aviso meteorológico: {1}"
+    ],
+    [
+      "^(\\d+) Timer$",
+      "{1} temporizadores"
+    ],
+    [
+      "^(.+) ist fertig$",
+      "{=1} terminou"
+    ],
+    [
+      "^\\+(\\d+) Min\\.$",
+      "+{1} min"
     ]
   ]
 }

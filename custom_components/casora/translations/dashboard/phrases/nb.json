@@ -3064,7 +3064,13 @@
     "Stummschalten": "Demp",
     "Apps": "Apper",
     "Zurück zu den Kameras": "Tilbake til kameraene",
-    "Kamera antippen für das Livebild, woanders für das Dashboard": "Trykk på et kamera for livebilde, andre steder for dashbordet"
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Trykk på et kamera for livebilde, andre steder for dashbordet",
+    "Küchen-Timer": "Kjøkkentimer",
+    "Kein Timer": "Ingen timer",
+    "Nochmal": "Igjen",
+    "OK": "OK",
+    "Dauer": "Varighet",
+    "Timer": "Timer"
   },
   "patterns": [
     [
@@ -5542,6 +5548,18 @@
     [
       "^Wetterwarnung: (.+)$",
       "Farevarsel: {1}"
+    ],
+    [
+      "^(\\d+) Timer$",
+      "{1} timere"
+    ],
+    [
+      "^(.+) ist fertig$",
+      "{=1} er ferdig"
+    ],
+    [
+      "^\\+(\\d+) Min\\.$",
+      "+{1} min"
     ]
   ]
 }

@@ -435,6 +435,14 @@ window.CASORA_TILE_TYPES = [
     onlyIf: (hass) => !!(hass && hass.states && Object.keys(hass.states).some((id) => id.startsWith("todo."))),
     fields: [{ key: "lists", label: "Lists", type: "list", noAnchor: true, domains: ["todo"], placeholder: "Add list …", hint: "Empty: every to-do list in your home." },
       ICON, { ...TITLE, placeholder: "Tasks" }] },
+  // Kitchen timer: Home Assistant's timer helpers on one tile (54-kuechen-timer.js); no entity of its own, like Tasks.
+  // Tile: the timer ending soonest with its countdown (a finished one first); popup: the countdown on a dial, add time,
+  // pause, stop, or set a new timer; the screensaver shows a running timer on top.
+  { id: "casora_kitchen_timer", label: "Kitchen timer", template: "casora_kitchen_timer", domains: ["timer"], noEntity: true, icon: "kitchen-timer",
+    color: "var(--casora-tone-heat, var(--casora-color-orange, #FF9F0A))",
+    onlyIf: (hass) => !!(hass && hass.states && Object.keys(hass.states).some((id) => id.startsWith("timer."))),
+    fields: [{ key: "timers", label: "Timers", type: "list", noAnchor: true, domains: ["timer"], placeholder: "Add timer …", hint: "Empty: every timer helper in your home." },
+      ICON, { ...TITLE, placeholder: "Kitchen timer" }] },
   { id: "casora_shopping", label: "Bring! shopping list", template: "casora_shopping", domains: ["todo"],
     icon: "cart", color: "var(--casora-color-green, #30D158)", entityLabel: "List", entityPlaceholder: "Choose your shopping list",
     community: { desc: "How many items are open on the tile. The popup lists them with Bring's specification, ticks one off with a tap, adds new ones and clears the ticked ones. For Bring! and every other to-do list in Home Assistant.",
@@ -802,7 +810,7 @@ window.CASORA_EXTRA_ICONS = Object.fromEntries([
   "window-closed", "heating_coil", "wind", "rooms", "soccer", "pulse", "lawn-mower", "coffee-maker", "paw",
   "coffee-espresso", "coffee-doppio", "coffee-cup", "coffee-cappuccino", "coffee-latte", "coffee-tall", "coffee-water",
   "coffee-milk", "coffee-tea", "chart", "velair", "list", "tasks", "grid", "cart", "universal", "kettle", "co", "heat_pump",
-  "coffee-milk", "coffee-tea", "chart", "velair", "list", "tasks", "grid", "cart", "universal", "kettle", "co", "map", "smart_heating", "tv_remote",
+  "coffee-milk", "coffee-tea", "chart", "velair", "list", "tasks", "grid", "cart", "universal", "kettle", "co", "map", "smart_heating", "kitchen-timer", "tv_remote",
 ].map((n) => [n, "/casora_assets/icons/" + n + ".svg"]));
 
 // Preview: show conditional cards (type: conditional) as the dashboard does –

@@ -798,6 +798,7 @@ const FILTER_CATEGORIES = {
   casora_pet: "unfiltered",
   casora_shopping: "unfiltered",
   casora_tasks: "unfiltered",
+  casora_kitchen_timer: "unfiltered",
   casora_kettle: "unfiltered",
   casora_co: "security",
   casora_smart_meter: "energy",
@@ -4279,7 +4280,7 @@ const autoRoomGlyph = (name) => {
 // Tile types about the whole home: a room's own device (a dishwasher's plug in the
 // kitchen) is no reason to offer them as "Fits <room>".
 const HOUSE_WIDE_TILES = new Set(["energy_tile", "network", "battery", "updates", "casora_alarm",
-  "casora_weather_warning", "casora_solar_tip", "casora_trash", "casora_recipe", "casora_pulse", "casora_calendar", "casora_tasks",
+  "casora_weather_warning", "casora_solar_tip", "casora_trash", "casora_recipe", "casora_pulse", "casora_calendar", "casora_tasks", "casora_kitchen_timer",
   "casora_entity_list", "casora_more", "casora_map", "casora_fuel_prices"]);
 
 // The automatic icon follows the name. A new name it doesn't know ("Küche" →
@@ -6879,6 +6880,11 @@ const tileStateWord = (kind, tile, ent, states, hass, settings) => {
   if (kind === "casora_tasks") {
     const T = typeof window !== "undefined" && window._casoraTasks;
     return T && T.tile ? T.tile(states || {}, V) : "Tasks";
+  }
+  // Kitchen timer: the same word as the tile ("4:12 +1", "Done", "Ready"); 54-kuechen-timer.js, loaded with the modules.
+  if (kind === "casora_kitchen_timer") {
+    const K = typeof window !== "undefined" && window._casoraKitchenTimer;
+    return K && K.tileState ? K.tileState(K.scan({ states: states || {}, entities: {} }, V)) : "Kitchen timer";
   }
   // Fuel prices has no entity of its own: with a Home fuel type sensor the line is the tile's text (compact form for
   // several types, 12-tanken-zuhause.js), else the fallback below says "Not set".

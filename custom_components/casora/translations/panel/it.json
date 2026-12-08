@@ -3293,7 +3293,11 @@
     "Homatics": "Homatics",
     "Amazon Fire": "Amazon Fire",
     "Google TV": "Google TV",
-    "Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.": "Di solito vuoto: le batterie delle impostazioni energia di Home Assistant vengono sommate. Un sensore qui le sostituisce tutte con questo. Misura carica e scarica in un solo valore: positivo in carica, negativo in scarica (un sensore presente anche nelle impostazioni energia mantiene il segno di lì). Un accumulo con sensori separati di carica e scarica: lascia vuoto e scegli due sensori (scarica e carica) per la batteria nelle impostazioni energia di Home Assistant."
+    "Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.": "Di solito vuoto: le batterie delle impostazioni energia di Home Assistant vengono sommate. Un sensore qui le sostituisce tutte con questo. Misura carica e scarica in un solo valore: positivo in carica, negativo in scarica (un sensore presente anche nelle impostazioni energia mantiene il segno di lì). Un accumulo con sensori separati di carica e scarica: lascia vuoto e scegli due sensori (scarica e carica) per la batteria nelle impostazioni energia di Home Assistant.",
+    "Kitchen timer": "Contaminuti",
+    "Timers": "Contaminuti",
+    "Add timer …": "Aggiungi contaminuti …",
+    "Empty: every timer helper in your home.": "Vuoto: tutti i contaminuti della casa."
   },
   "patterns": [
     [

@@ -3071,7 +3071,13 @@
     "Stummschalten": "Dempen",
     "Apps": "Apps",
     "Zurück zu den Kameras": "Terug naar de camera's",
-    "Kamera antippen für das Livebild, woanders für das Dashboard": "Tik op een camera voor het livebeeld, ergens anders voor het dashboard"
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Tik op een camera voor het livebeeld, ergens anders voor het dashboard",
+    "Küchen-Timer": "Keukentimer",
+    "Kein Timer": "Geen timer",
+    "Nochmal": "Opnieuw",
+    "OK": "OK",
+    "Dauer": "Duur",
+    "Timer": "Timer"
   },
   "patterns": [
     [
@@ -5549,6 +5555,18 @@
     [
       "^Wetterwarnung: (.+)$",
       "Weerwaarschuwing: {1}"
+    ],
+    [
+      "^(\\d+) Timer$",
+      "{1} timers"
+    ],
+    [
+      "^(.+) ist fertig$",
+      "{=1} is klaar"
+    ],
+    [
+      "^\\+(\\d+) Min\\.$",
+      "+{1} min"
     ]
   ]
 }

@@ -3071,7 +3071,13 @@
     "Stummschalten": "Couper le son",
     "Apps": "Applications",
     "Zurück zu den Kameras": "Retour aux caméras",
-    "Kamera antippen für das Livebild, woanders für das Dashboard": "Touche une caméra pour le direct, ailleurs pour le tableau de bord"
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Touche une caméra pour le direct, ailleurs pour le tableau de bord",
+    "Küchen-Timer": "Minuteur de cuisine",
+    "Kein Timer": "Aucun minuteur",
+    "Nochmal": "Relancer",
+    "OK": "OK",
+    "Dauer": "Durée",
+    "Timer": "Minuteur"
   },
   "patterns": [
     [
@@ -5549,6 +5555,18 @@
     [
       "^Wetterwarnung: (.+)$",
       "Alerte météo : {1}"
+    ],
+    [
+      "^(\\d+) Timer$",
+      "{1} minuteurs"
+    ],
+    [
+      "^(.+) ist fertig$",
+      "{=1} est terminé"
+    ],
+    [
+      "^\\+(\\d+) Min\\.$",
+      "+{1} min"
     ]
   ]
 }

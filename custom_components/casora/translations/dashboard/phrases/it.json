@@ -3071,7 +3071,13 @@
     "Stummschalten": "Disattiva audio",
     "Apps": "App",
     "Zurück zu den Kameras": "Torna alle telecamere",
-    "Kamera antippen für das Livebild, woanders für das Dashboard": "Tocca una telecamera per l’immagine dal vivo, altrove per la dashboard"
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Tocca una telecamera per l’immagine dal vivo, altrove per la dashboard",
+    "Küchen-Timer": "Contaminuti",
+    "Kein Timer": "Nessun timer",
+    "Nochmal": "Di nuovo",
+    "OK": "OK",
+    "Dauer": "Durata",
+    "Timer": "Contaminuti"
   },
   "patterns": [
     [
@@ -5549,6 +5555,18 @@
     [
       "^Wetterwarnung: (.+)$",
       "Allerta meteo: {1}"
+    ],
+    [
+      "^(\\d+) Timer$",
+      "{1} contaminuti"
+    ],
+    [
+      "^(.+) ist fertig$",
+      "{=1} è finito"
+    ],
+    [
+      "^\\+(\\d+) Min\\.$",
+      "+{1} min"
     ]
   ]
 }
