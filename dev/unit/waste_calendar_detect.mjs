@@ -199,10 +199,13 @@ assert.equal(overlapCalls.length, 3, 'a different current window starts its own 
 assert.notStrictEqual(nextWindow, joined, 'different windows do not join');
 const events = ['GFT', 'PMD', 'Restafval'].map((summary) => ({ summary }));
 overlapCalls.slice(0, 2).forEach(({ resolve }) => resolve(events));
+await Promise.all([inFlight, joined]);
+assert.equal(window.casoraWasteCalendar(hass, 'calendar.mock_waste', null), false,
+  'a scan dispatched before midnight cannot commit after the Display day changes');
 overlapCalls[2].resolve(events);
-await Promise.all([inFlight, joined, nextWindow]);
+await nextWindow;
 assert.equal(window.casoraWasteCalendar(hass, 'calendar.mock_waste', null), true,
-  'a scan dispatched before midnight cannot commit after the Display day changes with stable endpoints');
+  'the new Display-day scan can commit with stable endpoints');
 
 window.casoraWall = () => ({ year: 2026, month: 12, day: 8 });
 delete window._casoraWasteCals['calendar.mock_waste'];
