@@ -3293,7 +3293,15 @@
     "Homatics": "Homatics",
     "Amazon Fire": "Amazon Fire",
     "Google TV": "Google TV",
-    "Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.": "En général vide : les batteries des réglages d'énergie de Home Assistant sont additionnées. Un capteur ici les remplace toutes par celui-ci. Il mesure la charge et la décharge en une seule valeur : positive en charge, négative en décharge (un capteur qui figure aussi dans les réglages d'énergie garde le signe de là-bas). Un stockage avec des capteurs séparés de charge et de décharge : laisse vide et choisis deux capteurs (décharge et charge) pour la batterie dans les réglages d'énergie de Home Assistant."
+    "Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.": "En général vide : les batteries des réglages d'énergie de Home Assistant sont additionnées. Un capteur ici les remplace toutes par celui-ci. Il mesure la charge et la décharge en une seule valeur : positive en charge, négative en décharge (un capteur qui figure aussi dans les réglages d'énergie garde le signe de là-bas). Un stockage avec des capteurs séparés de charge et de décharge : laisse vide et choisis deux capteurs (décharge et charge) pour la batterie dans les réglages d'énergie de Home Assistant.",
+    "Warnings and pollen": "Alertes et pollens",
+    "A calm line on Home when an official warning or pollen is due, and which pollen matter to you.": "Une ligne discrète sur l’accueil quand une alerte officielle ou des pollens sont annoncés, et les pollens qui comptent pour toi.",
+    "Official warnings come from DWD, NINA and GeoSphere Austria by themselves. Pollen shows from “moderate” up, only for the types picked here.": "Les alertes officielles viennent d’elles-mêmes de DWD, NINA et GeoSphere Austria. Les pollens s’affichent à partir de « moyen », seulement pour les types choisis ici.",
+    "Official warnings come from DWD, NINA and GeoSphere Austria by themselves. For pollen, add DWD Pollenflug or Polleninformation from the Marketplace.": "Les alertes officielles viennent d’elles-mêmes de DWD, NINA et GeoSphere Austria. Pour les pollens, ajoute DWD Pollenflug ou Polleninformation depuis le Marketplace.",
+    "Banner on Home": "Bandeau sur l’accueil",
+    "One line under the greeting when a warning or pollen is due": "Une ligne sous la salutation quand une alerte ou des pollens sont annoncés",
+    "Pollen": "Pollens",
+    "Types that matter to you": "Les types qui comptent pour toi"
   },
   "patterns": [
     [

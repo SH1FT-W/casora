@@ -699,6 +699,14 @@
     + '.cs-sv *{box-sizing:border-box;margin:0;padding:0;}'
     + '.cs-sv svg.cs-bg, .cs-sv .cs-bg{position:absolute;inset:0;width:100%;height:100%;display:block;}'
     + '.cs-sv .cs-in{position:absolute;inset:0;transform:translate(var(--cs-dx, 0px), var(--cs-dy, 0px));transition:transform 4s ease;}'
+    // The warnings line (54-alerts.js): small, centred at the top, wanders with the rest against burn-in.
+    + '.cs-sv .cs-alert{position:absolute;left:50%;top:' + u(22) + ';z-index:4;max-width:64%;display:flex;align-items:center;gap:' + u(12) + ';'
+    + 'padding:' + u(9) + ' ' + u(22) + ' ' + u(9) + ' ' + u(16) + ';border-radius:999px;background:rgba(10,8,6,.34);color:#fff;font-size:' + u(23) + ';font-weight:600;'
+    + 'letter-spacing:-.005em;white-space:nowrap;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);'
+    + 'transform:translate(calc(-50% + var(--cs-dx, 0px)), var(--cs-dy, 0px));transition:transform 4s ease;}'
+    + '.cs-sv .cs-alert i{flex:none;width:' + u(14) + ';height:' + u(14) + ';border-radius:50%;background:var(--cs-a);}'
+    + '.cs-sv .cs-alert span{min-width:0;overflow:hidden;text-overflow:ellipsis;}'
+    + '.cs-sv.cs-light .cs-alert{background:rgba(42,37,32,.08);color:var(--ink);}'
     + '.cs-sv .cs-time{font-weight:600;letter-spacing:-.055em;line-height:.92;font-variant-numeric:tabular-nums;}'
     + '.cs-sv .cs-date{font-weight:600;letter-spacing:-.012em;color:var(--ink2);}'
     + '.cs-sv img{filter:brightness(0) invert(1);}.cs-sv.cs-light img{filter:brightness(0);opacity:.8;}'
@@ -1617,7 +1625,9 @@
       media: media,
       energy: o.energy !== undefined ? o.energy : need(['energie']) ? S.energy(hass) : null,
       bell: o.bell !== undefined ? o.bell : need(['ruhe']) ? S.bell() : [],
-      people: o.people !== undefined ? o.people : need(['ruhe']) ? S.people(hass) : [] };
+      people: o.people !== undefined ? o.people : need(['ruhe']) ? S.people(hass) : [],
+      // A warning or pollen that is due, as one small line on every screensaver (54-alerts.js); none in the preview.
+      alert: o.alert !== undefined ? o.alert : !o.sample && window.casoraAlerts ? window.casoraAlerts.line(hass) : null };
   };
   // „mix“ shows one after the other, five minutes each: the kinds of pool (S.pool: picked and with something to
   // show), all without a pool.
@@ -1645,7 +1655,8 @@
     if (k === 'wetter' && !dark && /rain|thunder|snow|fog|mixed|cloudy-fill|lightning/.test(String((ctx.wx || {}).icon || ''))) cls += ' cs-grey';
     if (k === 'ruhe') cls += !(ctx.bell || []).length ? ' cs-calm' : (ctx.bell || []).some(function (r) { return r.tone !== 'info'; }) ? ' cs-busy' : '';
     var tintHtml = ctx.tint && ctx.media && TINT_KINDS.indexOf(k) > -1 ? '<div class="cs-tint" style="--cs-t:' + esc(ctx.tint) + '"></div>' : '';
-    return '<div class="cs-sv cs-' + k + cls + '" data-kind="' + k + '"' + (tintHtml ? ' data-tint="1"' : '') + '>' + tintHtml + DRAW[k](ctx) + '</div>';
+    var alertHtml = ctx.alert && ctx.alert.text ? '<div class="cs-alert" style="--cs-a:' + esc(ctx.alert.hue) + '"><i></i><span>' + esc(ctx.alert.text) + '</span></div>' : '';
+    return '<div class="cs-sv cs-' + k + cls + '" data-kind="' + k + '"' + (tintHtml ? ' data-tint="1"' : '') + '>' + tintHtml + DRAW[k](ctx) + alertHtml + '</div>';
   };
   // The wander against burn-in (#230). A step every twenty seconds, at :10, :30 and :50 of the minute: the glide of
   // four seconds is over before the minute ends, so the layout never moves while the clock's digits change.

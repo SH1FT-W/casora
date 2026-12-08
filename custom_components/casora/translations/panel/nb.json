@@ -3293,7 +3293,15 @@
     "Homatics": "Homatics",
     "Amazon Fire": "Amazon Fire",
     "Google TV": "Google TV",
-    "Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.": "Vanligvis tomt: batteriene fra energiinnstillingene i Home Assistant legges sammen. En sensor her erstatter dem alle med denne ene. Den måler lading og utlading i én verdi: pluss ved lading, minus ved utlading (en sensor som også står i energiinnstillingene, beholder fortegnet derfra). Et lager med bare separate sensorer for lading og utlading: la feltet stå tomt og velg to sensorer (utlading og lading) for batteriet i energiinnstillingene i Home Assistant."
+    "Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.": "Vanligvis tomt: batteriene fra energiinnstillingene i Home Assistant legges sammen. En sensor her erstatter dem alle med denne ene. Den måler lading og utlading i én verdi: pluss ved lading, minus ved utlading (en sensor som også står i energiinnstillingene, beholder fortegnet derfra). Et lager med bare separate sensorer for lading og utlading: la feltet stå tomt og velg to sensorer (utlading og lading) for batteriet i energiinnstillingene i Home Assistant.",
+    "Warnings and pollen": "Farevarsler og pollen",
+    "A calm line on Home when an official warning or pollen is due, and which pollen matter to you.": "En rolig linje på Hjem når et offentlig farevarsel eller pollen er meldt, og hvilke pollen som gjelder deg.",
+    "Official warnings come from DWD, NINA and GeoSphere Austria by themselves. Pollen shows from “moderate” up, only for the types picked here.": "Offentlige farevarsler kommer av seg selv fra DWD, NINA og GeoSphere Austria. Pollen vises fra «middels» og opp, bare for typene valgt her.",
+    "Official warnings come from DWD, NINA and GeoSphere Austria by themselves. For pollen, add DWD Pollenflug or Polleninformation from the Marketplace.": "Offentlige farevarsler kommer av seg selv fra DWD, NINA og GeoSphere Austria. For pollen legger du til DWD Pollenflug eller Polleninformation fra Marketplace.",
+    "Banner on Home": "Banner på Hjem",
+    "One line under the greeting when a warning or pollen is due": "En linje under hilsenen når et farevarsel eller pollen er meldt",
+    "Pollen": "Pollen",
+    "Types that matter to you": "Typer som gjelder deg"
   },
   "patterns": [
     [

@@ -211,6 +211,25 @@ Kern-Integrationen (Schlüssel im Test geprüft):
   _description/_instruction/_start/_end` (`01-basis.js` `casoraWarnings`, `casora-panel.js` `isWarningLevelSensor`;
   Test `dev/unit/wetterwarnung_dwd.mjs`, Testhaus `dev/casora_mock/testserver.py`). Erkennung nur über `warning_count`,
   nicht über `translation_key`.
+- Warn- und Pollen-Banner (08.12.2026, `scripts/local/54-alerts.js` `casoraAlerts`; Test `dev/unit/warnungen_banner.mjs`,
+  `dev/qa/regress/r9730_warnungen_banner.mjs`): Quellen nur über die Frontend-Registry (`hass.entities[id].platform`,
+  `translation_key`, `device_id`). `nina` (HA core): Warnplätze `binary_sensor` mit `translation_key` `warning`; seit
+  HA 2026.11 trägt ein aktiver Platz nur noch das Attribut `id`, die Texte stehen in Diagnose-Sensoren desselben Geräts
+  (eine Region = ein Gerät) mit `translation_key` `headline`, `severity` (Enum klein: `extreme`/`severe`/`moderate`/
+  `minor`/`unknown`), `sender`, `affected_areas`, `more_info_url`, `sent`/`start`/`expires` (die drei Zeiten ab Werk
+  deaktiviert); Platz n gehört zum n-ten Sensor je Schlüssel (Entitäts-IDs numerisch sortiert, umbenannte IDs können
+  das verschieben). Beschreibung und Handlungsempfehlung nur über die Aktion `nina.get_details` (Antwort `headline`,
+  `description`, `sender`, `severity`, `recommended_actions`, `affected_areas`, `web`, `id`, `sent`, `start`,
+  `expires`), einmal je Warnung (`id`). Bis 2026.10 standen die Texte als Attribute am Platz (`casoraWarnings.of`).
+  `geosphere_austria_warnings` (HA core): `sensor` `active_warning_level` mit Zustand `none`/`yellow`/`orange`/`red`
+  (= Stufe 1–3), Attribute `type` (`storm`, `rain`, `snow`, `black_ice`, `thunderstorm`, `heat`, `cold`), `start`,
+  `end`. `dwd_weather_warnings` wie oben, nur `current_warning_level`. NINA wiederholt DWD-Warnungen (Absender
+  „Deutscher Wetterdienst“, gleiche Überschrift): gleiche Überschrift oder gleiche Art in überlappender Zeit = ein
+  Eintrag. Pollen (HACS): `dwd_pollenflug` (mampfes/hacs_dwd_pollenflug) ein `sensor` je Art und Region ohne
+  `translation_key`, Art nur im Namen/der ID („Pollenflug Graeser 124“), Zustand 0–3 in halben Schritten,
+  `state_tomorrow`; `polleninformation` (krissen/polleninformation) ein `sensor` je Allergen mit `allergen_slug`,
+  `numeric_state` 0–4, `tomorrow_numeric_state` (der Allergierisiko-Sensor hat keinen `allergen_slug`). Nicht
+  automatisch gegen HA-Versionen geprüft; Quelltext von HA 2026.12.0 nachgelesen.
 - „Wetter & Warnungen“ (`wetter`, eigene Integration SH1FT-W/wetter-warnungen, #196): Warnplätze 1–5 als `binary_sensor`
   mit `device_class` `safety`, `platform` `wetter`, `translation_key` `warning` (Entitäts-IDs ohne NINA-Präfix, z. B.
   `…_warnung_1`), nach Schwere sortiert (Platz 1 = schwerste), Attribute wie NINA bis HA 2026.10 (`severity`,

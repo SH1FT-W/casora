@@ -3292,7 +3292,15 @@
 "Homatics":"Homatics",
 "Amazon Fire":"Amazon Fire",
 "Google TV":"Google TV",
-"Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.":"Di solito vuoto: le batterie delle impostazioni energia di Home Assistant vengono sommate. Un sensore qui le sostituisce tutte con questo. Misura carica e scarica in un solo valore: positivo in carica, negativo in scarica (un sensore presente anche nelle impostazioni energia mantiene il segno di lì). Un accumulo con sensori separati di carica e scarica: lascia vuoto e scegli due sensori (scarica e carica) per la batteria nelle impostazioni energia di Home Assistant."
+"Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.":"Di solito vuoto: le batterie delle impostazioni energia di Home Assistant vengono sommate. Un sensore qui le sostituisce tutte con questo. Misura carica e scarica in un solo valore: positivo in carica, negativo in scarica (un sensore presente anche nelle impostazioni energia mantiene il segno di lì). Un accumulo con sensori separati di carica e scarica: lascia vuoto e scegli due sensori (scarica e carica) per la batteria nelle impostazioni energia di Home Assistant.",
+"Warnings and pollen":"Allerte e pollini",
+"A calm line on Home when an official warning or pollen is due, and which pollen matter to you.":"Una riga discreta in Home quando c’è un’allerta ufficiale o pollini, e quali pollini contano per te.",
+"Official warnings come from DWD, NINA and GeoSphere Austria by themselves. Pollen shows from “moderate” up, only for the types picked here.":"Le allerte ufficiali arrivano da sole da DWD, NINA e GeoSphere Austria. I pollini compaiono da «medio» in su, solo per i tipi scelti qui.",
+"Official warnings come from DWD, NINA and GeoSphere Austria by themselves. For pollen, add DWD Pollenflug or Polleninformation from the Marketplace.":"Le allerte ufficiali arrivano da sole da DWD, NINA e GeoSphere Austria. Per i pollini aggiungi DWD Pollenflug o Polleninformation dal Marketplace.",
+"Banner on Home":"Banner in Home",
+"One line under the greeting when a warning or pollen is due":"Una riga sotto il saluto quando c’è un’allerta o pollini",
+"Pollen":"Pollini",
+"Types that matter to you":"Tipi che contano per te"
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Il telefono differisce in {1} impostazioni"],

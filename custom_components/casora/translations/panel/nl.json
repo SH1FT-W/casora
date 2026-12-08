@@ -3293,7 +3293,15 @@
     "Homatics": "Homatics",
     "Amazon Fire": "Amazon Fire",
     "Google TV": "Google TV",
-    "Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.": "Meestal leeg: de accu's uit de energie-instellingen van Home Assistant worden bij elkaar opgeteld. Een sensor hier vervangt ze allemaal door deze ene. Hij meet laden en ontladen in één waarde: positief bij laden, negatief bij ontladen (een sensor die ook in de energie-instellingen staat, houdt het teken van daar). Een opslag met alleen aparte sensoren voor laden en ontladen: laat dit leeg en kies twee sensoren (ontladen en laden) voor de accu in de energie-instellingen van Home Assistant."
+    "Usually empty: the batteries from Home Assistant's energy settings are added up. A sensor here replaces them all with this one. It measures charging and discharging in one value: positive while charging, negative while discharging (a sensor that is also in the energy settings keeps its sign from there). A storage with only separate charge and discharge sensors: leave this empty and pick two sensors (discharge and charge) for the battery in Home Assistant's energy settings.": "Meestal leeg: de accu's uit de energie-instellingen van Home Assistant worden bij elkaar opgeteld. Een sensor hier vervangt ze allemaal door deze ene. Hij meet laden en ontladen in één waarde: positief bij laden, negatief bij ontladen (een sensor die ook in de energie-instellingen staat, houdt het teken van daar). Een opslag met alleen aparte sensoren voor laden en ontladen: laat dit leeg en kies twee sensoren (ontladen en laden) voor de accu in de energie-instellingen van Home Assistant.",
+    "Warnings and pollen": "Waarschuwingen en pollen",
+    "A calm line on Home when an official warning or pollen is due, and which pollen matter to you.": "Een rustige regel op Home bij een officiële waarschuwing of pollen, en welke pollen voor jou tellen.",
+    "Official warnings come from DWD, NINA and GeoSphere Austria by themselves. Pollen shows from “moderate” up, only for the types picked here.": "Officiële waarschuwingen komen vanzelf van DWD, NINA en GeoSphere Austria. Pollen verschijnen vanaf „matig”, alleen voor de hier gekozen soorten.",
+    "Official warnings come from DWD, NINA and GeoSphere Austria by themselves. For pollen, add DWD Pollenflug or Polleninformation from the Marketplace.": "Officiële waarschuwingen komen vanzelf van DWD, NINA en GeoSphere Austria. Voeg voor pollen DWD Pollenflug of Polleninformation toe uit de Marketplace.",
+    "Banner on Home": "Banner op Home",
+    "One line under the greeting when a warning or pollen is due": "Een regel onder de begroeting bij een waarschuwing of pollen",
+    "Pollen": "Pollen",
+    "Types that matter to you": "Soorten die voor jou tellen"
   },
   "patterns": [
     [

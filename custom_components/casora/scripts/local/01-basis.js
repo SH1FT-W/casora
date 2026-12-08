@@ -2192,6 +2192,8 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
     })();
     return typeof window.casoraClockText === 'function' ? window.casoraClockText(hass, use12, d) : '';   // no second copy of the clock rule
   }
+  // The warnings banner (54-alerts.js) names the end the same way.
+  window.casoraHHMM = hhmm;
 
   // "… ist offen" öffnet upstream das Schloss-Popup. Wir leiten auf das
   // Türen-&-Fenster-Popup um. Da keine sichtbare Karte dieses Template nutzt,
