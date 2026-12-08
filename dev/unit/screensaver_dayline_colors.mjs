@@ -36,15 +36,16 @@ assert.equal(new Set([...T.night, ...T.day]).size, T.night.length * 2, 'no two t
 const rule = (sel) => S.CSS.match(new RegExp(sel.replace(/\./g, '\\.') + '\\{([^}]*)\\}'))[1];
 const grounds = (css) => {
   const g = css.match(/linear-gradient\(160deg, (#[0-9A-Fa-f]{6}) 0%, (#[0-9A-Fa-f]{6}) 100%\)/);
-  return { ends: [g[1], g[2]].map(rgbOf), ring: rgbOf(css.match(/--cs-gr:(#[0-9A-Fa-f]{6})/)[1]) };
+  const ln = css.match(/--cs-ln:(#[0-9A-Fa-f]{6})/);
+  assert.ok(ln, 'the line has its own color, --cs-ln');
+  return { ends: [g[1], g[2]].map(rgbOf), ring: rgbOf(css.match(/--cs-gr:(#[0-9A-Fa-f]{6})/)[1]), line: rgbOf(ln[1]) };
 };
 const NIGHT = grounds(rule('.cs-sv.cs-linie')), DAY = grounds(rule('.cs-sv.cs-linie.cs-light'));
-// A Bar is ringed by the ground color (cs-seg box-shadow), so what it meets is the ground, and the ring. The line
-// under lane 0 is a faint stripe the ring cuts off from the Bar: not a contrast partner (it would need darker tones
-// than the look chosen, and the Bar is still told apart by its ring).
+// A Bar is ringed by the ground color (cs-seg box-shadow), so what it meets is the ground, and the ring. It also lies
+// on the line (--cs-ln), so the line is one more partner: every tone must read against it.
 const check = (tones, g, name) => tones.forEach((hex, i) => {
   const bar = rgbOf(hex);
-  [...g.ends, g.ring].forEach((bg, k) => assert.ok(contrast(bar, bg) >= 3, name + ' tone ' + i + ' ' + hex + ' against ground ' + k + ': ' + contrast(bar, bg).toFixed(2)));
+  [...g.ends, g.ring, g.line].forEach((bg, k) => assert.ok(contrast(bar, bg) >= 3, name + ' tone ' + i + ' ' + hex + ' against ground ' + k + ': ' + contrast(bar, bg).toFixed(2)));
 });
 check(T.night, NIGHT, 'night');
 check(T.day, DAY, 'day');

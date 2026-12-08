@@ -91,12 +91,12 @@ assert.deepEqual(headOf(draw([{ title: 'Feiertag', start: at(20, 0), end: at(21,
   }
 }
 
-// 3. The colour points forward: the accent starts at now and runs to the end; what is over is the quiet track.
+// 3. The line is one neutral track, no accent strip: the Now dot alone marks the present.
 {
   const html = draw(day, at(20, 19, 12));
-  assert.match(html, /<div class="cs-line"><u style="left:16\.67%"><\/u><\/div>/, 'the accent part starts at now');
-  assert.match(S.CSS, /\.cs-line u\{[^}]*right:0[^}]*var\(--acc\)/, 'and runs to the right end in the accent colour');
-  assert.match(S.CSS, /\.cs-line\{[^}]*var\(--line\)/, 'the track itself is the quiet one');
+  assert.match(html, /<div class="cs-line"><\/div>/, 'the line has no part of its own');
+  assert.ok(!/cs-line u|<u style="left/.test(html), 'no accent strip');
+  assert.match(S.CSS, /\.cs-line\{[^}]*var\(--cs-ln\)/, 'the track is the neutral line colour');
   assert.ok(!/\.cs-line\{[^}]*var\(--acc\)/.test(S.CSS));
 }
 
