@@ -166,6 +166,10 @@
         { k: "weather", sec: "Weather", title: "Weather",
           plain: "Where the weather comes from and what the weather window shows.",
           kw: "wetter quelle vorhersage diagramm gefühlte temperatur details extra werte" },
+        // Warnings and pollen banner (owner, 08.12.2026; casora-panel-personal.js, group "alerts").
+        { k: "alerts", personal: ["alerts"], title: "Warnings and pollen",
+          plain: "A calm line on Home when an official warning or pollen is due, and which pollen matter to you.",
+          kw: "warnungen warnung unwetter nina dwd geosphere zivilschutz katastrophe banner pollen pollenflug allergie heuschnupfen birke gräser warnings alerts pollen allergy hay fever" },
         { k: "outdoor", opt: "outdoor", title: "Outdoor values and electricity price",
           plain: "Outdoor temperature and humidity, and what a kWh costs – for ventilation, heating and energy tips.",
           kw: "außen aussen temperatur feuchte luftfeuchtigkeit strom strompreis kwh preis tibber" },

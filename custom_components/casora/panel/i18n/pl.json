@@ -3299,7 +3299,15 @@
 "Empty: every timer helper in your home.":"Puste: wszystkie minutniki w domu.",
 "Kitchen timer: signal tone":"Minutnik kuchenny: sygnał dźwiękowy",
 "When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.":"Gdy minutnik się skończy, ten pulpit odtwarza krótki sygnał, wyłącza wygaszacz ekranu i pokazuje minutnik. Przeglądarki odtwarzają dźwięk dopiero po pierwszym dotknięciu strony; tablet ścienny w trybie kiosku zwykle odtwarza go od razu.",
-"To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.":"Aby odkurzać pojedyncze pomieszczenia, przypisz pomieszczenia robota do swoich obszarów w Home Assistant (ustawienia odkurzacza). Potem wybierzesz je w oknie odkurzacza."
+"To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.":"Aby odkurzać pojedyncze pomieszczenia, przypisz pomieszczenia robota do swoich obszarów w Home Assistant (ustawienia odkurzacza). Potem wybierzesz je w oknie odkurzacza.",
+"Types that matter to you":"Rodzaje ważne dla ciebie",
+"Official warnings come from DWD, NINA and GeoSphere Austria by themselves. For pollen, add DWD Pollenflug or Polleninformation from the Marketplace.":"Oficjalne ostrzeżenia przychodzą same z DWD, NINA i GeoSphere Austria. Dla pyłków dodaj DWD Pollenflug albo Polleninformation z Marketplace.",
+"A calm line on Home when an official warning or pollen is due, and which pollen matter to you.":"Spokojna linia na stronie głównej, gdy jest oficjalne ostrzeżenie lub pylenie, i które pyłki są dla ciebie ważne.",
+"Pollen":"Pyłki",
+"Banner on Home":"Baner na stronie głównej",
+"Official warnings come from DWD, NINA and GeoSphere Austria by themselves. Pollen shows from “moderate” up, only for the types picked here.":"Oficjalne ostrzeżenia przychodzą same z DWD, NINA i GeoSphere Austria. Pyłki pojawiają się od „średnie” w górę, tylko dla wybranych tutaj rodzajów.",
+"Warnings and pollen":"Ostrzeżenia i pyłki",
+"One line under the greeting when a warning or pollen is due":"Jedna linia pod powitaniem, gdy jest ostrzeżenie lub pylenie"
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Telefon różni się w ustawieniach: {1}"],

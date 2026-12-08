@@ -1658,7 +1658,9 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       }
       // A „Wetter & Warnungen“ slot is a warning source like NINA (#196, 01-basis.js casoraWarnings.isSlot).
       if ((warn && id.indexOf(warn) === 0)
-        || (window.casoraWarnings && window.casoraWarnings.isSlot && window.casoraWarnings.isSlot((hass.entities || {})[id]))) {
+        || (window.casoraWarnings && window.casoraWarnings.isSlot && window.casoraWarnings.isSlot((hass.entities || {})[id]))
+        // A NINA slot of HA 2026.11+ by the registry, as the bell (casoraWarnings.isNina).
+        || (window.casoraWarnings && window.casoraWarnings.isNina && window.casoraWarnings.isNina((hass.entities || {})[id]))) {
         add(id, 'warning', s === 'on');
       }
       // DWD level sensor (issue #55): the same source as in the bell (01-basis.js casoraWarnings).

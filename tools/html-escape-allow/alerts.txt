@@ -1,0 +1,7 @@
+# 55-alerts.js (warnings and pollen banner): the colour from casoraWarnHue or the module's fixed pollen colours, the
+# icon from its fixed table, the ink from _casoraInkOn; the pills join parts built here with esc()'d texts.
+custom_components/casora/scripts/local/55-alerts.js | part.hue | colour from casoraWarnHue or the fixed pollen colours | 3
+custom_components/casora/scripts/local/55-alerts.js | ICON[kind] | fixed icon table of the module | 1
+custom_components/casora/scripts/local/55-alerts.js | ink | colour from _casoraInkOn | 1
+custom_components/casora/scripts/local/55-alerts.js | parts.join('') | pills built by pill() from escaped texts | 1
+dashboards/casora/button_card_templates.json | al | casoraAlerts.banner(): markup built by 55-alerts.js from escaped texts | 2

@@ -3299,7 +3299,15 @@
 "Empty: every timer helper in your home.":"Leer: alle Timer-Helfer im Haus.",
 "Kitchen timer: signal tone":"Küchen-Timer: Signalton",
 "When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.":"Läuft ein Timer ab, spielt dieses Dashboard einen kurzen Ton, beendet den Bildschirmschoner und zeigt den Timer. Browser spielen Töne erst, nachdem jemand die Seite einmal berührt hat; ein Wandtablet im Kiosk-Modus spielt ihn meist sofort.",
-"To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.":"Um einzelne Räume zu saugen, ordne die Räume des Roboters in Home Assistant deinen Bereichen zu (Einstellungen des Saugroboters). Dann wählst du sie im Popup des Saugroboters aus."
+"To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.":"Um einzelne Räume zu saugen, ordne die Räume des Roboters in Home Assistant deinen Bereichen zu (Einstellungen des Saugroboters). Dann wählst du sie im Popup des Saugroboters aus.",
+"Types that matter to you":"Arten, die für dich zählen",
+"Official warnings come from DWD, NINA and GeoSphere Austria by themselves. For pollen, add DWD Pollenflug or Polleninformation from the Marketplace.":"Amtliche Warnungen kommen von selbst aus DWD, NINA und GeoSphere Austria. Für Pollen füge DWD Pollenflug oder Polleninformation aus dem Marketplace hinzu.",
+"A calm line on Home when an official warning or pollen is due, and which pollen matter to you.":"Eine ruhige Zeile unter dem Titel von Zuhause, wenn eine amtliche Warnung oder Pollenflug ansteht, und welche Pollen für dich zählen.",
+"Pollen":"Pollen",
+"Banner on Home":"Zeile unter dem Titel von Zuhause",
+"Official warnings come from DWD, NINA and GeoSphere Austria by themselves. Pollen shows from “moderate” up, only for the types picked here.":"Amtliche Warnungen kommen von selbst aus DWD, NINA und GeoSphere Austria. Pollen erscheinen ab „mittel“, nur für die hier gewählten Arten.",
+"Warnings and pollen":"Warnungen und Pollen",
+"One line under the greeting when a warning or pollen is due":"Eine Zeile unter der Begrüßung, wenn eine Warnung oder Pollenflug ansteht"
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Handy weicht bei {1} Einstellungen ab"],

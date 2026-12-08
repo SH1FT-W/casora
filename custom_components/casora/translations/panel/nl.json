@@ -3300,7 +3300,15 @@
     "Empty: every timer helper in your home.": "Leeg: alle timers in huis.",
     "Kitchen timer: signal tone": "Kookwekker: signaaltoon",
     "When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.": "Als een kookwekker afloopt, speelt dit dashboard een korte toon, stopt de schermbeveiliging en toont de kookwekker. Browsers spelen pas geluid nadat iemand de pagina een keer heeft aangeraakt; een wandtablet in kioskmodus speelt het meestal meteen.",
-    "To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.": "Om losse kamers te stofzuigen, wijs je de kamers van de robot toe aan je ruimtes in Home Assistant (instellingen van de stofzuiger). Daarna kies je ze in het venster van de stofzuiger."
+    "To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.": "Om losse kamers te stofzuigen, wijs je de kamers van de robot toe aan je ruimtes in Home Assistant (instellingen van de stofzuiger). Daarna kies je ze in het venster van de stofzuiger.",
+    "Types that matter to you": "Soorten die voor jou tellen",
+    "Official warnings come from DWD, NINA and GeoSphere Austria by themselves. For pollen, add DWD Pollenflug or Polleninformation from the Marketplace.": "Officiële waarschuwingen komen vanzelf van DWD, NINA en GeoSphere Austria. Voeg voor pollen DWD Pollenflug of Polleninformation toe uit de Marketplace.",
+    "A calm line on Home when an official warning or pollen is due, and which pollen matter to you.": "Een rustige regel op Home bij een officiële waarschuwing of pollen, en welke pollen voor jou tellen.",
+    "Pollen": "Pollen",
+    "Banner on Home": "Banner op Home",
+    "Official warnings come from DWD, NINA and GeoSphere Austria by themselves. Pollen shows from “moderate” up, only for the types picked here.": "Officiële waarschuwingen komen vanzelf van DWD, NINA en GeoSphere Austria. Pollen verschijnen vanaf „matig”, alleen voor de hier gekozen soorten.",
+    "Warnings and pollen": "Waarschuwingen en pollen",
+    "One line under the greeting when a warning or pollen is due": "Een regel onder de begroeting bij een waarschuwing of pollen"
   },
   "patterns": [
     [

@@ -3299,7 +3299,15 @@
 "Empty: every timer helper in your home.":"Vazio: todos os temporizadores da casa.",
 "Kitchen timer: signal tone":"Temporizador de cozinha: sinal sonoro",
 "When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.":"Quando um temporizador termina, este painel toca um sinal curto, sai da proteção de ecrã e mostra o temporizador. Os navegadores só tocam som depois de alguém tocar na página uma vez; um tablet de parede em modo quiosque costuma tocá-lo logo.",
-"To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.":"Para aspirar divisões individuais, atribui as divisões do robô às tuas áreas no Home Assistant (definições do aspirador). Depois podes escolhê-las na janela do aspirador."
+"To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.":"Para aspirar divisões individuais, atribui as divisões do robô às tuas áreas no Home Assistant (definições do aspirador). Depois podes escolhê-las na janela do aspirador.",
+"Types that matter to you":"Tipos que te importam",
+"Official warnings come from DWD, NINA and GeoSphere Austria by themselves. For pollen, add DWD Pollenflug or Polleninformation from the Marketplace.":"Os avisos oficiais chegam sozinhos do DWD, NINA e GeoSphere Austria. Para o pólen, adiciona DWD Pollenflug ou Polleninformation do Marketplace.",
+"A calm line on Home when an official warning or pollen is due, and which pollen matter to you.":"Uma linha discreta no Início quando há um aviso oficial ou pólen, e que pólenes importam para ti.",
+"Pollen":"Pólen",
+"Banner on Home":"Banner no Início",
+"Official warnings come from DWD, NINA and GeoSphere Austria by themselves. Pollen shows from “moderate” up, only for the types picked here.":"Os avisos oficiais chegam sozinhos do DWD, NINA e GeoSphere Austria. O pólen aparece a partir de «médio», só para os tipos escolhidos aqui.",
+"Warnings and pollen":"Avisos e pólen",
+"One line under the greeting when a warning or pollen is due":"Uma linha sob a saudação quando há um aviso ou pólen"
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","O telemóvel difere em {1} definições"],

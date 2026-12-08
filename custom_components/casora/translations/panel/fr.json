@@ -3300,7 +3300,15 @@
     "Empty: every timer helper in your home.": "Vide : tous les minuteurs de la maison.",
     "Kitchen timer: signal tone": "Minuteur de cuisine : signal sonore",
     "When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.": "Quand un minuteur se termine, ce tableau de bord joue un court signal, quitte l’économiseur d’écran et affiche le minuteur. Les navigateurs ne jouent un son qu’après que tu as touché la page une fois ; une tablette murale en mode kiosque le joue en général tout de suite.",
-    "To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.": "Pour aspirer une seule pièce, attribue les pièces du robot à tes zones dans Home Assistant (réglages de l'aspirateur). Tu pourras ensuite les choisir dans la fenêtre de l'aspirateur."
+    "To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.": "Pour aspirer une seule pièce, attribue les pièces du robot à tes zones dans Home Assistant (réglages de l'aspirateur). Tu pourras ensuite les choisir dans la fenêtre de l'aspirateur.",
+    "Types that matter to you": "Les types qui comptent pour toi",
+    "Official warnings come from DWD, NINA and GeoSphere Austria by themselves. For pollen, add DWD Pollenflug or Polleninformation from the Marketplace.": "Les alertes officielles viennent d’elles-mêmes de DWD, NINA et GeoSphere Austria. Pour les pollens, ajoute DWD Pollenflug ou Polleninformation depuis le Marketplace.",
+    "A calm line on Home when an official warning or pollen is due, and which pollen matter to you.": "Une ligne discrète sur l’accueil quand une alerte officielle ou des pollens sont annoncés, et les pollens qui comptent pour toi.",
+    "Pollen": "Pollens",
+    "Banner on Home": "Bandeau sur l’accueil",
+    "Official warnings come from DWD, NINA and GeoSphere Austria by themselves. Pollen shows from “moderate” up, only for the types picked here.": "Les alertes officielles viennent d’elles-mêmes de DWD, NINA et GeoSphere Austria. Les pollens s’affichent à partir de « moyen », seulement pour les types choisis ici.",
+    "Warnings and pollen": "Alertes et pollens",
+    "One line under the greeting when a warning or pollen is due": "Une ligne sous la salutation quand une alerte ou des pollens sont annoncés"
   },
   "patterns": [
     [

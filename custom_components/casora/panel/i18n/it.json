@@ -3299,7 +3299,15 @@
 "Empty: every timer helper in your home.":"Vuoto: tutti i contaminuti della casa.",
 "Kitchen timer: signal tone":"Contaminuti: segnale acustico",
 "When a timer runs out, this dashboard plays a short tone, wakes from the screensaver and shows the timer. Browsers only play sound once someone has touched the page; a wall tablet in kiosk mode usually plays it right away.":"Quando un contaminuti scade, questa dashboard emette un breve segnale, esce dallo screensaver e mostra il contaminuti. I browser riproducono suoni solo dopo che qualcuno ha toccato la pagina; un tablet a parete in modalità kiosk di solito lo riproduce subito.",
-"To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.":"Per aspirare singole stanze, assegna le stanze del robot alle tue aree in Home Assistant (impostazioni dell'aspirapolvere). Poi potrai sceglierle nella finestra dell'aspirapolvere."
+"To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.":"Per aspirare singole stanze, assegna le stanze del robot alle tue aree in Home Assistant (impostazioni dell'aspirapolvere). Poi potrai sceglierle nella finestra dell'aspirapolvere.",
+"Types that matter to you":"Tipi che contano per te",
+"Official warnings come from DWD, NINA and GeoSphere Austria by themselves. For pollen, add DWD Pollenflug or Polleninformation from the Marketplace.":"Le allerte ufficiali arrivano da sole da DWD, NINA e GeoSphere Austria. Per i pollini aggiungi DWD Pollenflug o Polleninformation dal Marketplace.",
+"A calm line on Home when an official warning or pollen is due, and which pollen matter to you.":"Una riga discreta in Home quando c’è un’allerta ufficiale o pollini, e quali pollini contano per te.",
+"Pollen":"Pollini",
+"Banner on Home":"Banner in Home",
+"Official warnings come from DWD, NINA and GeoSphere Austria by themselves. Pollen shows from “moderate” up, only for the types picked here.":"Le allerte ufficiali arrivano da sole da DWD, NINA e GeoSphere Austria. I pollini compaiono da «medio» in su, solo per i tipi scelti qui.",
+"Warnings and pollen":"Allerte e pollini",
+"One line under the greeting when a warning or pollen is due":"Una riga sotto il saluto quando c’è un’allerta o pollini"
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Il telefono differisce in {1} impostazioni"],

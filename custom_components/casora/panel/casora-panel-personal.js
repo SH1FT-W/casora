@@ -112,6 +112,9 @@
     const c = s.climate = s.climate && typeof s.climate === "object" ? s.climate : {};
     c.rooms = c.rooms && typeof c.rooms === "object" ? c.rooms : {};
     c.types = c.types && typeof c.types === "object" ? c.types : {};
+    // Warnings and pollen banner (55-alerts.js): banner false = off, pollen = picked types.
+    const al = s.alerts = s.alerts && typeof s.alerts === "object" ? s.alerts : {};
+    al.pollen = Array.isArray(al.pollen) ? al.pollen : [];
     return s;
   }
 
@@ -386,6 +389,54 @@
             (v) => { S.waste.duty_entity = v; render(); })], "Instead of fixed months");
           // No "Reminder automation" row: the popup's "Push the evening before" switch is gone (popup v3 is clean).
         }, ["Advanced", "Advanced"]);
+      }
+
+      if (want("alerts")) {
+        // Warnings and pollen banner (owner, 08.12.2026; scripts/local/55-alerts.js): on unless switched off (only
+        // „off“ is stored), pollen only for the types picked here, none picked = no pollen.
+        const AL = window.casoraAlerts;
+        if (!AL) {
+          // The module lives with the dashboards: load it (and the dashboard words for the pollen names) once.
+          if (!self._casoraAlertsLoad) {
+            const imp = window.casoraImportScript || ((p) => import("/casora_scripts/" + p));
+            self._casoraAlertsLoad = Promise.all([window.casoraTr ? null : imp("casora-i18n.js").catch(() => {})])
+              .then(() => imp("local/55-alerts.js")).then(() => render(), () => { self._casoraAlertsLoad = null; });
+          }
+        }
+        const found = AL ? AL.pollenAll(hass) : [];
+        g = group("alerts", { header: "Warnings and pollen",
+          footer: found.length
+            ? "Official warnings come from DWD, NINA and GeoSphere Austria by themselves. Pollen shows from “moderate” up, only for the types picked here."
+            : "Official warnings come from DWD, NINA and GeoSphere Austria by themselves. For pollen, add DWD Pollenflug or Polleninformation from the Marketplace." });
+        const al = S.alerts;
+        const sw = self._flowRow(g, { title: "Banner on Home", sub: "One line under the greeting when a warning or pollen is due" });
+        if (typeof self._boolSwitch === "function") {
+          sw.row.appendChild(self._boolSwitch(al.banner !== false, true, (v) => {
+            if (v === false) al.banner = false; else delete al.banner;
+          }, tr("Banner on Home")));
+        }
+        const types = found.length ? found.map((p) => p.type) : (AL ? AL.POLLEN_DWD.slice() : []);
+        al.pollen.forEach((t) => { if (types.indexOf(t) < 0) types.push(t); });
+        const chips = document.createElement("div");
+        chips.className = "casora-chips";
+        const dt = window.casoraTr || ((x) => x);
+        types.forEach((t) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "casora-chip" + (al.pollen.includes(t) ? " on" : "");
+          b.textContent = dt((AL && AL.POLLEN[t]) || t);
+          b.setAttribute("data-no-i18n", "");
+          b.setAttribute("aria-pressed", al.pollen.includes(t) ? "true" : "false");
+          b.onclick = () => {
+            const i = al.pollen.indexOf(t);
+            if (i >= 0) al.pollen.splice(i, 1); else al.pollen.push(t);
+            b.classList.toggle("on", i < 0);
+            b.setAttribute("aria-pressed", i < 0 ? "true" : "false");
+            if (typeof self._csBar === "function") self._csBar();
+          };
+          chips.appendChild(b);
+        });
+        if (types.length) row(g, "Pollen", [chips], "Types that matter to you");
       }
 
       if (want("cameras")) {
