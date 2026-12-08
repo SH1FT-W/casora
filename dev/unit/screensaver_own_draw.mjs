@@ -1,4 +1,4 @@
-// @deckt: custom_components/casora/scripts/local/46-screensaver.js#html,kindAt
+// @deckt: custom_components/casora/scripts/local/46-screensaver.js#html,kindAt,has,pool,sample,head,context
 // Screensavers (46-screensaver.js): a kind listed in window._casoraSaver.KINDS may bring its own draw function
 // (draw(ctx)), so a module outside this file can add a whole screensaver kind. The built-in kinds draw as before.
 //   node dev/unit/screensaver_own_draw.mjs
