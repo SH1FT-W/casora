@@ -598,25 +598,24 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
   };
   // The default calendar fetch window, anchored to the Display zone rather than the device zone or popup month.
   window.casoraCalendarWindow = function (hass, now, month) {
-    var wall = window.casoraWall ? window.casoraWall(now || new Date(), hass) : null;
-    var y = wall ? wall.year : new Date().getFullYear(), m = wall ? wall.month : new Date().getMonth() + 1;
-    var d = wall ? wall.day : new Date().getDate();
-    var my = month ? month.getFullYear() : y, mm = month ? month.getMonth() + 1 : m;
+    var wall = window.casoraWall(now || new Date(), hass);
+    var y = wall.year, m = wall.month, d = wall.day;
+    // K.month is a browser-local month cursor; its middle stays in the same month in every time zone.
+    var monthWall = month ? window.casoraWall(new Date(month.getTime() + 14 * 86400000), hass) : wall;
+    var my = monthWall.year, mm = monthWall.month;
     var monday = function (stamp) { return (new Date(stamp).getUTCDay() + 6) % 7; };
     var grid = Date.UTC(my, mm - 1, 1) - monday(Date.UTC(my, mm - 1, 1)) * 86400000;
     var week = Date.UTC(y, m - 1, d) - monday(Date.UTC(y, m - 1, d)) * 86400000;
     var start = new Date(Math.min(grid, week)).toISOString().slice(0, 10);
     var end = new Date(Math.max(grid + 42 * 86400000, Date.UTC(y, m - 1, d + 32))).toISOString().slice(0, 10);
-    var s = window.casoraDayStart ? window.casoraDayStart(start, hass) : new Date(start + 'T00:00:00').getTime();
-    var e = window.casoraDayStart ? window.casoraDayStart(end, hass) : new Date(end + 'T00:00:00').getTime();
+    var s = window.casoraDayStart(start, hass);
+    var e = window.casoraDayStart(end, hass);
     return { s: new Date(s), e: new Date(e) };
   };
   function wasteWindowKey(hass, span) {
     var zone = window.casoraTimeZone ? window.casoraTimeZone(hass) : '';
-    var wall = window.casoraWall ? window.casoraWall(new Date(), hass) : null;
-    var today = new Date();
-    var day = wall ? [wall.year, String(wall.month).padStart(2, '0'), String(wall.day).padStart(2, '0')].join('-')
-      : [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
+    var wall = window.casoraWall(new Date(), hass);
+    var day = [wall.year, String(wall.month).padStart(2, '0'), String(wall.day).padStart(2, '0')].join('-');
     return String(zone || '') + '|' + day + '|' + span.s.toISOString() + '|' + span.e.toISOString();
   }
   window.casoraIsCalendarCard = function (el) {

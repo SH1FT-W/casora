@@ -42,6 +42,10 @@ function setup({ states, events, settings = {} }) {
   } };
   const ha = { hass, shadowRoot: { querySelectorAll: () => [] } };
   const win = { casoraSettings: () => settings, addEventListener() {} };
+  // The dashboard loads these Display-zone helpers before the calendar module.
+  win.casoraWall = () => ({ year: 2054, month: 11, day: 13 });
+  win.casoraCalendarWindow = () => ({ s: new ClockDate(2054, 10, 1), e: new ClockDate(2054, 11, 25) });
+  win.casoraWasteWindowKey = () => '2054-11-13';
   loadCalendars(win);
   const ctx = vm.createContext({ window: win, document: { querySelector: () => ha }, Date: ClockDate, setTimeout: () => 0, console });
   loadDayWordIn(ctx);

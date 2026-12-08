@@ -175,14 +175,10 @@
   };
   var loadCache = function (hass, variables, force, popup) {
     if (!K.month) {
-      var display = window.casoraWall && window.casoraWall(new Date(), hass);
-      K.month = display ? new Date(display.year, display.month - 1, 1) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+      var display = window.casoraWall(new Date(), hass);
+      K.month = new Date(display.year, display.month - 1, 1);
     }
-    var today = day0(new Date()), gs = gridStart(K.month), ws = weekStart(today);
-    // 00-finder.js loads first in the dashboard; keep this fallback for standalone module callers.
-    var span;
-    if (window.casoraCalendarWindow) span = window.casoraCalendarWindow(hass, null, K.month);
-    else span = { s: gs < ws ? gs : ws, e: (addD(gs, 42) > addD(today, 32) ? addD(gs, 42) : addD(today, 32)) };
+    var span = window.casoraCalendarWindow(hass, null, K.month);
     var s = span.s, e = span.e;
     var cals = K.cals(variables), key = ymd(s) + '|' + ymd(e) + '|' + stamp(hass, cals);
     if (!hass || !hass.callApi) return;
@@ -208,7 +204,7 @@
     cache.loadingKey = key;
     if (popupCache === cache) showCache(cache);
     var failed = {};
-    var wasteKey = window.casoraWasteWindowKey ? window.casoraWasteWindowKey(hass, span) : null;
+    var wasteKey = window.casoraWasteWindowKey(hass, span);
     var q = '?start=' + encodeURIComponent(s.toISOString()) + '&end=' + encodeURIComponent(e.toISOString());
     Promise.all(cals.map(function (c) {
       return hass.callApi('GET', 'calendars/' + c.entity + q).then(function (r) {

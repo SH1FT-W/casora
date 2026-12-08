@@ -58,7 +58,6 @@ custom_components/casora/scripts/local/00-finder.js | n = Math.round((new Date(d
 custom_components/casora/scripts/local/00-finder.js | return o.date ? o.date(d) : d.getDate() + '.' + (d.getMonth() + 1) + '.';
 custom_components/casora/scripts/local/00-finder.js | var t = now || new Date(), day0 = new Date(t); day0.setHours(0, 0, 0, 0);
 custom_components/casora/scripts/local/00-finder.js | return x.toLocaleDateString((hass.locale && hass.locale.language) || hass.language || 'de', { weekday: 'long' });
-custom_components/casora/scripts/local/00-finder.js | var n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - day0) / 86400000), m = String(title).trim().toLowerCase();
 custom_components/casora/scripts/local/00-finder.js | var hm = best.allDay ? '' : ' ' + String(best.d.getHours()).padStart(2, '0') + ':' + String(best.d.getMinutes()).padStart(2, '0');
 custom_components/casora/scripts/local/00-finder.js | if (bins.length) parts.push(word(new Date(day0.getFullYear(), day0.getMonth(), day0.getDate() + bins[0].days)) + ' ' + tr(bins[0].label));
 custom_components/casora/scripts/local/00-finder.js | var hour = o.hour != null ? o.hour : new Date().getHours();
@@ -118,7 +117,6 @@ custom_components/casora/scripts/local/06-kalender.js | var d = new Date().getDa
 custom_components/casora/scripts/local/06-kalender.js | var n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 5);
 custom_components/casora/scripts/local/06-kalender.js | var weekStart = function (d) { var x = day0(d); return addD(x, -((x.getDay() + 6) % 7)); };
 custom_components/casora/scripts/local/06-kalender.js | var gridStart = function (m) { var f = new Date(m.getFullYear(), m.getMonth(), 1); return addD(f, -((f.getDay() + 6) % 7)); };
-custom_components/casora/scripts/local/06-kalender.js | if (!K.month) K.month = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 custom_components/casora/scripts/local/06-kalender.js | var isCur = m.getFullYear() === today.getFullYear() && m.getMonth() === today.getMonth();
 custom_components/casora/scripts/local/06-kalender.js | var cls = 'hcal-d' + (d.getMonth() !== m.getMonth() ? ' o' : '') + (d.getDay() % 6 === 0 ? ' we' : '')
 custom_components/casora/scripts/local/06-kalender.js | g += '<div class="' + cls + '" data-hcal="' + pre + 'day:' + ymd(d) + '"><div class="hcal-n">' + d.getDate() + '</div>'
