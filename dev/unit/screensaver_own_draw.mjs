@@ -44,4 +44,10 @@ const bare = S.html('bare', ctx);
 assert.ok(bare.includes('data-kind="bare"') && bare.includes('cs-sv cs-bare'), 'a kind without any drawing is wrapped');
 assert.ok(bare.length > 'cs-bare'.length + 40, 'a kind without any drawing shows content, not an empty box');
 
+// A listed id goes into the attributes, so it is escaped there (a quote cannot leave the attribute).
+S.KINDS.push({ id: 'evil"x', label: 'Evil', icon: 'mdi:x', tone: '#000000', draw: () => '<p>e</p>' });
+const evil = S.html('evil"x', ctx);
+assert.ok(!evil.includes('data-kind="evil"x"'), 'an id with a quote does not break the attribute');
+assert.ok(evil.includes('data-kind="evil&quot;x"'), 'the id is escaped in data-kind');
+
 console.log('screensaver_own_draw: ok');
