@@ -47,8 +47,12 @@
   // The warning sources of the house: [{ id, kind: 'dwd'|'nina'|'wetter'|'geo' }], in a stable order.
   A.sources = function (hass) {
     var S = (hass && hass.states) || {}, E = (hass && hass.entities) || {}, WR = W(), out = [];
+    // The id and the registry decide first. Through button-card's state proxy every read subscribes the card, and
+    // reading all states made Home watch the whole house: a sensor without a registry entry (a DWD template) is
+    // therefore checked in the frontend's own states, the card reads only the sources found (A.warnings).
+    var ha = typeof document !== 'undefined' && document.querySelector('home-assistant'), RAW = (ha && ha.hass && ha.hass.states) || S;
     Object.keys(S).sort(numSort).forEach(function (id) {
-      var r = E[id], st = S[id];
+      var r = E[id];
       if (r && r.disabled_by) return;
       var p = r && r.platform, k = r && r.translation_key;
       if (id.indexOf('binary_sensor.') === 0) {
@@ -57,7 +61,7 @@
       } else if (id.indexOf('sensor.') === 0) {
         if (p === 'geosphere_austria_warnings' && k === 'active_warning_level') out.push({ id: id, kind: 'geo' });
         else if (p === 'dwd_weather_warnings' ? k === 'current_warning_level'
-          : !r && WR && WR.isLevelSensor(st, id) && !WR.isAdvance(st, id)) out.push({ id: id, kind: 'dwd' });
+          : !r && WR && WR.isLevelSensor(RAW[id], id) && !WR.isAdvance(RAW[id], id)) out.push({ id: id, kind: 'dwd' });
       }
     });
     return out;
