@@ -625,11 +625,14 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     return (typeof c.state_display === 'string' && c.state_display.indexOf('_casoraCalendar') !== -1)
       || has(c.name) || has(c.custom_fields && c.custom_fields.n);
   };
-  window.casoraWasteJudge = function (hass, id, events, span, normalFetch) {
+  window.casoraWasteWindowKey = wasteWindowKey;
+  window.casoraWasteJudge = function (hass, id, events, span, normalFetch, dispatchedKey) {
     if (!span || normalFetch === false) return false;
     var normal = window.casoraCalendarWindow(hass);
     if (+span.s !== +normal.s || +span.e !== +normal.e) return false;
-    var key = wasteWindowKey(hass, normal), verdicts = window._casoraWasteCals = window._casoraWasteCals || {};
+    var key = wasteWindowKey(hass, normal);
+    if (dispatchedKey && dispatchedKey !== key) return false;
+    var verdicts = window._casoraWasteCals = window._casoraWasteCals || {};
     var waste = window.casoraWasteContent((events || []).map(function (ev) { return ev.summary || ''; }));
     var changed = !verdicts[id] || verdicts[id].key !== key || verdicts[id].waste !== waste;
     verdicts[id] = { key: key, waste: waste, ts: Date.now() };
@@ -638,19 +641,25 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
   window.casoraWasteScan = function (hass, ids) {
     if (!hass || !hass.callApi) return Promise.resolve(false);
     var span = window.casoraCalendarWindow(hass), key = wasteWindowKey(hass, span);
+    var scanIds = (ids || []).filter(Boolean).slice().sort();
+    var scanKey = key + '|' + scanIds.join(',');
+    var scans = window._casoraWasteScans = window._casoraWasteScans || {};
+    if (scans[scanKey]) return scans[scanKey];
     var verdicts = window._casoraWasteCals = window._casoraWasteCals || {};
-    var todo = (ids || []).filter(function (id) {
+    var todo = scanIds.filter(function (id) {
       var prior = verdicts[id];
-      return id && (!prior || prior.key !== key || Date.now() - prior.ts >= 300000);
+      return !prior || prior.key !== key || Date.now() - prior.ts >= 300000;
     });
     todo.forEach(function (id) {
       var prior = verdicts[id];
       verdicts[id] = { key: key, waste: prior && prior.key === key ? prior.waste : null, ts: Date.now() };
     });
-    return Promise.all(todo.map(function (id) {
+    var promise = Promise.all(todo.map(function (id) {
       var q = '?start=' + encodeURIComponent(span.s.toISOString()) + '&end=' + encodeURIComponent(span.e.toISOString());
       return hass.callApi('GET', 'calendars/' + id + q).then(function (events) {
-        return window.casoraWasteJudge(hass, id, events || [], span, true);
+        var current = window.casoraCalendarWindow(hass);
+        if (wasteWindowKey(hass, current) !== key) return false;
+        return window.casoraWasteJudge(hass, id, events || [], span, true, key);
       }).catch(function () { /* Keep the last verdict after a failed fetch. */ });
     })).then(function (results) {
       var changed = results.some(Boolean);
@@ -658,7 +667,15 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
         window.casoraKickAll('calendar', window.casoraIsCalendarCard);
       }
       return changed;
+    }).then(function (changed) {
+      delete scans[scanKey];
+      return changed;
+    }, function (error) {
+      delete scans[scanKey];
+      throw error;
     });
+    scans[scanKey] = promise;
+    return promise;
   };
   var WASTE_WORDS = [
     [/gr(ü|ue)n|green/i, '#30D158'], [/blau|blue/i, '#0A84FF'], [/braun|brown/i, '#8F7E6D'],

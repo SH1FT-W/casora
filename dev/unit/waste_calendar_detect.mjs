@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const store = {};
 globalThis.window = globalThis;
-globalThis.document = { querySelector: () => null };
+let homeAssistant = null;
+globalThis.document = { querySelector: () => homeAssistant };
 globalThis.addEventListener = () => {};
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };
 new Function(read('custom_components/casora/scripts/casora-time.js'))(window);
@@ -39,7 +40,7 @@ const appointmentCases = [
   ['GFT', 'PMD', 'Dentist', 'Visit'],
   ['GFT', 'Dentist', 'Visit', 'Lunch'],
 ];
-let checkNormal = true, apiCalls = 0;
+let checkNormal = true, apiCalls = 0, deferredFetch = null;
 const hass = {
   config: { time_zone: 'Europe/Amsterdam' },
   locale: { time_zone: 'server' },
@@ -53,7 +54,7 @@ const hass = {
       assert.equal(query.get('start'), normalStart, 'the fetch starts at the Display-zone window');
       assert.equal(query.get('end'), normalEnd, 'the fetch ends at the Display-zone window');
     }
-    return apiEvents;
+    return deferredFetch ? deferredFetch() : apiEvents;
   },
 };
 window.casoraSettings = () => ({ calendars: [{ entity: 'calendar.mock_waste' }] });
@@ -85,6 +86,7 @@ window.casoraDevice.waste = () => ({ bins: [{ label: 'GFT', days: 1 }] });
 assert.equal(window.casoraHomeNext(hass, { casora_greeting_next: true }, new Date(2026, 11, 8, 10)), 'Morgen GFT',
   'an explicitly detected Waste calendar is skipped once, not repeated as an appointment');
 window.casoraDevice.waste = realWaste;
+await new Promise((resolve) => setImmediate(resolve));
 
 for (const summaries of appointmentCases) {
   apiEvents = summaries.map((summary) => ({ summary }));
@@ -95,6 +97,7 @@ for (const summaries of appointmentCases) {
   assert.equal(window.casoraHomeNext(hass, { casora_greeting_next: true }, new Date(2026, 11, 8, 10)), 'Morgen 00:00 GFT · Morgen GFT', 'non-majority same-bin titles stay appointments in the state fallback');
 }
 window.casoraDevice.waste = realWaste;
+await new Promise((resolve) => setImmediate(resolve));
 apiEvents = ['GFT', 'PMD', 'Restafval'].map((summary) => ({ summary }));
 window._casoraWasteCals['calendar.mock_waste'].ts = 0;
 await window.casoraWasteScan(hass, ['calendar.mock_waste']);
@@ -169,4 +172,37 @@ hass.states['calendar.configured'] = { state: 'off', attributes: {} };
 hass.states['calendar.other'] = { state: 'off', attributes: {} };
 assert.equal(window.casoraWasteCalendar(hass, 'calendar.configured', 'calendar.configured'), true, 'a configured Waste calendar is recognized');
 assert.equal(window.casoraWasteCalendar(hass, 'calendar.other', null), false, 'an unrelated calendar has no warning');
+
+const realDayWall = window.casoraWall;
+window.casoraWall = () => ({ year: 2026, month: 12, day: 8 });
+window._casoraWasteCals['calendar.mock_waste'].ts = 0;
+let finishFetch;
+deferredFetch = () => new Promise((resolve) => { finishFetch = resolve; });
+const callsBeforeJoin = apiCalls;
+const inFlight = window.casoraWasteScan(hass, ['calendar.mock_waste']);
+const joined = window.casoraWasteScan(hass, ['calendar.mock_waste']);
+assert.strictEqual(joined, inFlight, 'same-window scan callers share the waitable in-flight result');
+assert.equal(apiCalls, callsBeforeJoin + 1, 'joining the scan does not make a duplicate API call');
+window.casoraWall = () => ({ year: 2026, month: 12, day: 9 });
+finishFetch(['GFT', 'PMD', 'Restafval'].map((summary) => ({ summary })));
+await inFlight;
+assert.equal(window.casoraWasteCalendar(hass, 'calendar.mock_waste', null), false,
+  'a scan dispatched before midnight cannot commit after the Display day changes with stable endpoints');
+
+window.casoraWall = () => ({ year: 2026, month: 12, day: 8 });
+hass.states['calendar.mock_waste'].last_updated = 'late-window-test';
+window._casoraWasteCals['calendar.mock_waste'].ts = 0;
+const calendarCalls = apiCalls;
+deferredFetch = () => new Promise((resolve) => { finishFetch = resolve; });
+homeAssistant = { hass };
+window._casoraCalendar.next(hass.states, { calendars }, null, new Date(2026, 11, 8, 10));
+assert.equal(apiCalls, calendarCalls + 1, 'the calendar module starts its normal-window fetch');
+window.casoraWall = () => ({ year: 2026, month: 12, day: 9 });
+finishFetch(['GFT', 'PMD', 'Restafval'].map((summary) => ({ summary })));
+await new Promise((resolve) => setImmediate(resolve));
+assert.equal(window.casoraWasteCalendar(hass, 'calendar.mock_waste', null), false,
+  'the calendar module cannot commit a pre-midnight verdict after the Display day changes');
+homeAssistant = null;
+deferredFetch = null;
+window.casoraWall = realDayWall;
 console.log('waste calendar content detection ok');

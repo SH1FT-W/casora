@@ -180,8 +180,9 @@
     }
     var today = day0(new Date()), gs = gridStart(K.month), ws = weekStart(today);
     // 00-finder.js loads first in the dashboard; keep this fallback for standalone module callers.
-    var fallback = { s: gs < ws ? gs : ws, e: (addD(gs, 42) > addD(today, 32) ? addD(gs, 42) : addD(today, 32)) };
-    var span = window.casoraCalendarWindow ? window.casoraCalendarWindow(hass, null, K.month) : fallback;
+    var span;
+    if (window.casoraCalendarWindow) span = window.casoraCalendarWindow(hass, null, K.month);
+    else span = { s: gs < ws ? gs : ws, e: (addD(gs, 42) > addD(today, 32) ? addD(gs, 42) : addD(today, 32)) };
     var s = span.s, e = span.e;
     var cals = K.cals(variables), key = ymd(s) + '|' + ymd(e) + '|' + stamp(hass, cals);
     if (!hass || !hass.callApi) return;
@@ -207,11 +208,12 @@
     cache.loadingKey = key;
     if (popupCache === cache) showCache(cache);
     var failed = {};
+    var wasteKey = window.casoraWasteWindowKey ? window.casoraWasteWindowKey(hass, span) : null;
     var q = '?start=' + encodeURIComponent(s.toISOString()) + '&end=' + encodeURIComponent(e.toISOString());
     Promise.all(cals.map(function (c) {
       return hass.callApi('GET', 'calendars/' + c.entity + q).then(function (r) {
         r = r || [];
-        if (!popup && window.casoraWasteJudge) window.casoraWasteJudge(hass, c.entity, r, { s: s, e: e }, true);
+        if (!popup && window.casoraWasteJudge) window.casoraWasteJudge(hass, c.entity, r, { s: s, e: e }, true, wasteKey);
         return r.map(function (ev) {
           var sd = ev.start && (ev.start.dateTime || ev.start.date), ed = ev.end && (ev.end.dateTime || ev.end.date);
           var all = !(ev.start && ev.start.dateTime);

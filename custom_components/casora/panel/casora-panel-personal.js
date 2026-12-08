@@ -496,7 +496,7 @@
           tog.appendChild(document.createTextNode("On tile"));
           // No row label: the group header (and on its own page the title) already says "Calendars".
           const calRow = row(g, "", [
-            ent(c.entity, ["calendar"], (v) => { c.entity = v; refreshWarning(); redrawCalendar(); }),
+            ent(c.entity, ["calendar"], (v) => { c.entity = v; refreshWarning(); scanWasteCalendars(); redrawCalendar(); }),
             txt(c.name, "Name", (v) => { c.name = v; }, true), col, tog,
             del(() => { S.calendars.splice(i, 1); redrawCalendar(); }),
           ], i ? undefined : "Calendar, name, color and whether it shows on the tile.");
