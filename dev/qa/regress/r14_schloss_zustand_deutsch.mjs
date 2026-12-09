@@ -18,11 +18,11 @@ const direct = await page.evaluate(() => {
   if (typeof window._casoraStateText !== 'function') return null;
   const h = document.querySelector('home-assistant').hass;
   const f = (id, s, m) => window._casoraStateText(h, { entity_id: id, state: s, attributes: {} }, m);
-  return { jammed: f('lock.x', 'jammed'), unav: f('lock.x', 'unavailable'), own: f('lock.x', 'unavailable', { unavailable: 'Offline' }),
+  return { jammed: f('lock.x', 'jammed'), unav: f('lock.x', 'unavailable'), own: f('lock.x', 'unavailable', { unavailable: 'Getrennt' }),
     opening: f('lock.x', 'opening'), cover: f('cover.x', 'open'), unknown: f('sensor.x', 'unknown') };
 });
-await check('Helfer: jammed → Klemmt, unavailable → Nicht verfügbar, eigene Liste gewinnt',
-  !!direct && direct.jammed === 'Klemmt' && direct.unav === 'Nicht verfügbar' && direct.own === 'Offline'
+await check('Helfer: jammed → Klemmt, unavailable → Offline (#370), eigene Liste gewinnt',
+  !!direct && direct.jammed === 'Klemmt' && direct.unav === 'Offline' && direct.own === 'Getrennt'
   && direct.opening === 'Wird geöffnet …' && direct.cover === 'Geöffnet' && direct.unknown === 'Unbekannt', direct);
 
 const locks = await page.evaluate(() => Object.keys(document.querySelector('home-assistant').hass.states).filter((e) => e.startsWith('lock.')));
