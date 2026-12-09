@@ -787,19 +787,21 @@
     // Day line (#233): the line with its hours near the foot of the box, the appointments as plates standing on it.
     // --cs-ly: the line's height over the body's foot (the fewer rows the tallest plate has, the higher, so the
     // whole stands in the middle), --cs-pw: a plate's width (S.LINE).
-    + '.cs-sv.cs-linie{background:linear-gradient(160deg, #173335 0%, #0F2224 100%);--acc:#7FD0C4;--cs-pl:#21403F;--cs-pe:rgba(255,255,255,.17);--cs-gr:#132A2C;--cs-sh:none;}'
-    + '.cs-sv.cs-linie.cs-light{background:linear-gradient(160deg, #E4EEEA 0%, #D2E3DD 100%);--acc:#2F7F76;--cs-pl:#F7FBF9;--cs-pe:rgba(42,37,32,.24);--cs-gr:#DBE8E3;--cs-sh:0 ' + u(3) + ' ' + u(14) + ' rgba(28,44,40,.1);}'
+    + '.cs-sv.cs-linie{background:linear-gradient(160deg, #173335 0%, #0F2224 100%);--acc:#7FD0C4;--cs-pl:#21403F;--cs-pe:rgba(255,255,255,.17);--cs-gr:#132A2C;--cs-ln:#2C4547;--cs-sh:none;}'
+    + '.cs-sv.cs-linie.cs-light{background:linear-gradient(160deg, #E4EEEA 0%, #D2E3DD 100%);--acc:#2F7F76;--cs-pl:#F7FBF9;--cs-pe:rgba(42,37,32,.24);--cs-gr:#DBE8E3;--cs-ln:#FFFFFF;--cs-sh:0 ' + u(3) + ' ' + u(14) + ' rgba(28,44,40,.1);}'
     + '.cs-sv.cs-linie .cs-body{top:' + u(250) + ';bottom:' + u(50) + ';--cs-pw:' + LINE.wide.w + '%;--cs-ly:calc(' + u(84) + ' + (' + LINE.wide.rows + ' - var(--cs-nw, 1)) * ' + u(35.5) + ' - var(--cs-pu, 0cqmin));}'
-    // What is over is the quiet part and fades out at the left; what comes carries the accent.
-    + '.cs-sv .cs-line{position:absolute;left:0;right:0;bottom:calc(var(--cs-ly) - ' + u(5) + ');height:' + u(10) + ';border-radius:99px;background:linear-gradient(90deg, transparent 0%, var(--line) 9%);}'
-    + '.cs-sv .cs-line u{position:absolute;right:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg, var(--acc) 0%, var(--acc) 62%, color-mix(in srgb, var(--acc) 38%, transparent) 100%);}'
+    // One neutral line, faded out at the left, so every calendar tone reads against it.
+    + '.cs-sv .cs-line{position:absolute;left:0;right:0;bottom:calc(var(--cs-ly) - ' + u(5) + ');height:' + u(10) + ';border-radius:99px;background:linear-gradient(90deg, transparent 0%, var(--cs-ln) 9%);}'
     + '.cs-sv .cs-tick{position:absolute;top:calc(100% - var(--cs-ly) + ' + u(26) + ' + var(--cs-td, 0cqmin));width:' + u(80) + ';margin-left:-' + u(40) + ';text-align:center;font-size:' + u(22) + ';font-weight:600;color:var(--ink3);font-variant-numeric:tabular-nums;}'
     // Midnight: the coming day's name, and a notch through the line.
     + '.cs-sv .cs-tick.cs-day{color:var(--ink2);font-weight:700;letter-spacing:.07em;text-transform:uppercase;}'
     + '.cs-sv .cs-tick.cs-day::before{content:"";position:absolute;left:50%;top:calc(-' + u(46) + ' - var(--cs-td, 0cqmin));width:' + u(2) + ';height:calc(' + u(40) + ' + var(--cs-td, 0cqmin));margin-left:-' + u(1) + ';border-radius:99px;background:var(--ink2);}'
     // An appointment on the line: from its start to its end, set off from the line by a ring in the ground's colour.
-    + '.cs-sv .cs-seg{position:absolute;bottom:calc(var(--cs-ly) - ' + u(8) + ');height:' + u(16) + ';min-width:' + u(16) + ';border-radius:99px;background:var(--ink);box-shadow:0 0 0 ' + u(3) + ' var(--cs-gr);}'
-    + '.cs-sv .cs-seg.cs-past{background:color-mix(in srgb, var(--ink) 45%, var(--cs-gr));}'
+    + '.cs-sv .cs-seg{--cs-b:var(--cs-n, var(--ink));position:absolute;bottom:calc(var(--cs-ly) - ' + u(8) + ');height:' + u(16) + ';min-width:' + u(16) + ';border-radius:99px;background:var(--cs-b);box-shadow:0 0 0 ' + u(3) + ' var(--cs-gr);}'
+    + '.cs-sv.cs-light .cs-seg{--cs-b:var(--cs-d, var(--ink))}'
+    + '.cs-sv .cs-seg.cs-past{background:color-mix(in srgb, var(--cs-b) 45%, var(--cs-gr));}'
+    // Cut by the window's edge: square there, round where it really ends.
+    + '.cs-sv .cs-seg.cs-cl{border-top-left-radius:0;border-bottom-left-radius:0;}.cs-sv .cs-seg.cs-cr{border-top-right-radius:0;border-bottom-right-radius:0;}'
     + '.cs-sv .cs-now{position:absolute;bottom:calc(var(--cs-ly) - ' + u(16) + ');width:' + u(32) + ';height:' + u(32) + ';margin-left:-' + u(16) + ';border-radius:50%;background:var(--ink);border:' + u(7) + ' solid var(--acc);box-shadow:0 0 0 ' + u(12) + ' color-mix(in srgb, var(--acc) 26%, transparent);}'
     // A plate stands on a thin post at its first appointment's start, like a flag; the corner at the post is tight.
     + '.cs-sv .cs-stem{position:absolute;bottom:calc(var(--cs-ly) + ' + u(11) + ' + var(--cs-pu, 0cqmin));width:' + u(2) + ';height:' + u(37) + ';border-radius:99px;background:var(--ink3);}'
@@ -1298,7 +1300,11 @@
   DRAW.linie = function (ctx) {
     // By the whole minute: the line moves on with the clock's digits, not with every repaint in between.
     var now = Math.floor(+ctx.now / 60000) * 60000, m = S.dayLine(ctx.events, now, { hass: ctx.hass, cals: ctx.cals, settings: ctx.settings }), cals = ctx.cals || [];
-    var tone = function (e) { var i = cals.indexOf(e.cal); return TONES[(i < 0 ? 0 : i) % TONES.length]; };
+    // The tone's index of an appointment's calendar (-1 when the calendar is not known).
+    var toneIx = function (e) { var i = cals.indexOf(e.cal); return i < 0 ? -1 : i % TONES.length; };
+    var tone = function (e) { return TONES[Math.max(0, toneIx(e))]; };
+    // A Bar's calendar tones: the night one and its darker day shade (CSS picks); ink when the calendar is not known.
+    var barTone = function (e) { var i = toneIx(e); return i < 0 ? '' : ';--cs-n:' + TONES[i] + ';--cs-d:' + DAY_TONES[i]; };
     // The headline: what is running leads (until when), else the next one (in how long; tomorrow or a later day
     // with its time), else a calm line.
     var title, sub = '';
@@ -1335,9 +1341,9 @@
       // Running: solid up to now, light after it (a share of the drawn part).
       if (it.x <= m.now && it.x2 > m.now && b > a) {
         var share = pct((m.now - a) / (b - a) * 100) + '%';
-        st += ';background:linear-gradient(90deg, var(--ink) ' + share + ', color-mix(in srgb, var(--ink) 40%, var(--cs-gr)) ' + share + ')';
+        st += ';background:linear-gradient(90deg, var(--cs-b) ' + share + ', color-mix(in srgb, var(--cs-b) 40%, var(--cs-gr)) ' + share + ')';
       }
-      return '<div class="cs-seg' + (it.past ? ' cs-past' : '') + '" style="left:' + pct(a) + '%;width:' + pct(b - a) + '%' + esc(st) + '"></div>';
+      return '<div class="cs-seg' + (it.past ? ' cs-past' : '') + (it.x < 0 ? ' cs-cl' : '') + (it.x2 > 100 ? ' cs-cr' : '') + '" style="left:' + pct(a) + '%;width:' + pct(b - a) + '%' + esc(barTone(it.e) + st) + '"></div>';
     }).join('');
     var used = {};
     var lay = function (name) {
@@ -1356,11 +1362,14 @@
     };
     var wide = lay('wide'), tall = lay('tall');
     return '<div class="cs-in">' + head(ctx, title, sub, true)
-      + '<div class="cs-body" style="--cs-nw:' + Number(used.wide) + ';--cs-nt:' + Number(used.tall) + ';--cs-pu:' + esc(u(lp.plateUp)) + ';--cs-td:' + esc(u(lp.tickDown)) + '"><div class="cs-line"><u style="left:' + pct(m.now) + '%"></u></div>'
+      + '<div class="cs-body" style="--cs-nw:' + Number(used.wide) + ';--cs-nt:' + Number(used.tall) + ';--cs-pu:' + esc(u(lp.plateUp)) + ';--cs-td:' + esc(u(lp.tickDown)) + '"><div class="cs-line"></div>'
       + ticks + segs + wide + tall + '<div class="cs-now" style="left:' + pct(m.now) + '%"></div></div></div>';
   };
   // Seven days side by side: weather, appointments, waste. Today stands out.
   var TONES = ['#4E9E95', '#5B8FC9', '#6AAE78', '#DE8A4E', '#E8B04A'];
+  // The same tones, darker, for a Bar on the day ground (each at least 3:1 there; dev/unit/screensaver_dayline_colors.mjs).
+  var DAY_TONES = ['#2F7F76', '#3A6FA8', '#3F8A4F', '#B5601F', '#9A6F10'];
+  S.barTones = { night: TONES, day: DAY_TONES };
   var norm = function (s) { return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(); };
   DRAW.woche = function (ctx) {
     var ev = ctx.events || [], bins = ctx.bins || [], daily = ctx.daily || [];
@@ -1541,7 +1550,9 @@
     var starts = [];
     for (var j = 0; j <= g.weeks * 7; j++) starts.push(window.casoraDayStart(g.start, zoneHass, j));
     var nowK = shownYmd(ctx.now, zoneHass);
-    var tone = function (e) { var i = cals.indexOf(e.cal); return TONES[(i < 0 ? 0 : i) % TONES.length]; };
+    // The tone's index of an appointment's calendar (-1 when the calendar is not known).
+    var toneIx = function (e) { var i = cals.indexOf(e.cal); return i < 0 ? -1 : i % TONES.length; };
+    var tone = function (e) { return TONES[Math.max(0, toneIx(e))]; };
     var month = fmt(loc(), { month: 'long', timeZone: window.casoraTimeZone(zoneHass) }).format(ctx.now);
     // The big thing: the month and its year, or the two weeks' first and last day (--cs-n: its length, the
     // stylesheet fits the size to it).

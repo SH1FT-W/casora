@@ -45,7 +45,7 @@ assert.deepEqual(headOf(draw([{ title: 'Feiertag', start: at(20, 0), end: at(21,
   assert.deepEqual(headOf(draw(two, at(20, 19, 0))), ['Kurz', 'noch 30 Min.']);
   assert.deepEqual(headOf(draw([ev('Nachtschicht', 20, 22, 0, 480)], at(20, 23, 0))), ['Nachtschicht', 'bis Sa 06:00']);
   const led = plates(layout(draw(day, at(20, 19, 12)), 'wide')).flatMap((p) => p.rows).filter((r) => /cs-lead/.test(r.cls)).map((r) => r.title);
-  assert.deepEqual(led, ['Schwimmkurs'], 'the running one carries the accent on the line too');
+  assert.deepEqual(led, ['Schwimmkurs'], 'the running one leads');
 }
 
 // 2. No loss of information: close appointments keep their titles (they shrank to a bare dot), in both layouts.
@@ -91,12 +91,11 @@ assert.deepEqual(headOf(draw([{ title: 'Feiertag', start: at(20, 0), end: at(21,
   }
 }
 
-// 3. The colour points forward: the accent starts at now and runs to the end; what is over is the quiet track.
+// 3. The line is one neutral track, no accent strip: the Now dot alone marks the present.
 {
   const html = draw(day, at(20, 19, 12));
-  assert.match(html, /<div class="cs-line"><u style="left:16\.67%"><\/u><\/div>/, 'the accent part starts at now');
-  assert.match(S.CSS, /\.cs-line u\{[^}]*right:0[^}]*var\(--acc\)/, 'and runs to the right end in the accent colour');
-  assert.match(S.CSS, /\.cs-line\{[^}]*var\(--line\)/, 'the track itself is the quiet one');
+  assert.match(html, /<div class="cs-line"><\/div>/, 'the line has no part of its own');
+  assert.match(S.CSS, /\.cs-line\{[^}]*var\(--cs-ln\)/, 'the track is the neutral line colour');
   assert.ok(!/\.cs-line\{[^}]*var\(--acc\)/.test(S.CSS));
 }
 

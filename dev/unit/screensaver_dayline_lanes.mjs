@@ -181,7 +181,7 @@ assert.equal(S.lanePlace(0).tickDown, 0);
   const html = draw([ev('Läuft', 20, 11, 0, 120), ev('Später', 20, 16, 0, 60)], at(20, 12, 0));
   const segs = [...html.matchAll(/<div class="cs-seg[^"]*" style="([^"]*)"/g)].map((x) => x[1]);
   assert.equal(segs.length, 2);
-  assert.match(segs[0], /linear-gradient\(90deg, var\(--ink\) 50\.00%, color-mix\(in srgb, var\(--ink\) 40%, var\(--cs-gr\)\) 50\.00%\)/, 'half of it is over: ' + segs[0]);
+  assert.match(segs[0], /linear-gradient\(90deg, var\(--cs-b\) 50\.00%, color-mix\(in srgb, var\(--cs-b\) 40%, var\(--cs-gr\)\) 50\.00%\)/, 'half of it is over: ' + segs[0]);
   assert.ok(!/gradient/.test(segs[1]));
 }
 // 6. Plates and hour numbers move only when lanes need room.
