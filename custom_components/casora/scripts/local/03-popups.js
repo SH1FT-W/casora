@@ -541,7 +541,7 @@
     var deg = function (n) { return n != null ? fmt(n) + ' ' + TU() : null; };
     var tt = deg(t) || (lo != null && hi != null ? fmt(lo) + '–' + fmt(hi) + ' ' + TU() : null);
     var a = window.casoraClimateActive ? window.casoraClimateActive(e) || {} : {};
-    if (e.state === 'unavailable') return 'Nicht verfügbar';
+    if (e.state === 'unavailable') return 'Offline';
     if (e.state === 'off') return 'Aus';
     if (a.cooling) { var c = deg(t != null ? t : hi); return c ? 'Kühlt auf ' + c : 'Kühlt'; }
     if (F.heating(o, states)) { var h = deg(t != null ? t : lo); return h ? 'Heizt auf ' + h : 'Heizt'; }
@@ -4727,7 +4727,7 @@
     var on = st && st.state === 'on';
     var na = !st || st.state === 'unavailable' || st.state === 'unknown';
     var sub;
-    if (na) sub = tr('Nicht verfügbar');
+    if (na) sub = tr('Offline');
     else if (on) {
       var p = pct(st), k = st.attributes.color_temp_kelvin;
       sub = tr('An') + (p != null ? ' · ' + p + ' %' : '')
@@ -4892,7 +4892,7 @@
     // Dead lamps are never targeted; none left: the dial is inert (state 'na', as the device tiles).
     var live = ids.filter(function (id) { var s = states[id]; return s && s.state !== 'unavailable' && s.state !== 'unknown'; });
     // Only dead lamps: the unavailable dial as the thermostat's (value stage, "–"), not the slider's "Aus".
-    if (!live.length && ids.length) return UI.stage('value', { caption: tr('Helligkeit'), value: '–', unit: '', foot: tr('Nicht verfügbar'), state: 'na' });
+    if (!live.length && ids.length) return UI.stage('value', { caption: tr('Helligkeit'), value: '–', unit: '', foot: tr('Offline'), state: 'na' });
     ids = live;
     var dim = ids.filter(function (id) { return dimmable(states[id]); });
     var lit = dim.filter(function (id) { return states[id].state === 'on'; });

@@ -15967,7 +15967,7 @@ window.casoraMenuGlass = {
 //   window._casoraStateText(hass, stateObj, { unavailable: 'Offline' })
 (function () {
   if (window._casoraStateText) return;
-  var ALL = { unavailable: 'Nicht verfügbar', unknown: 'Unbekannt' };
+  var ALL = { unavailable: 'Offline', unknown: 'Unbekannt' };
   var DOM = {
     lock: { locked: 'Verriegelt', unlocked: 'Entriegelt', locking: 'Wird verriegelt …',
       unlocking: 'Wird entriegelt …', jammed: 'Klemmt', open: 'Geöffnet', opening: 'Wird geöffnet …' },
@@ -16002,7 +16002,7 @@ window.casoraMenuGlass = {
   // anything not written as a lower-case code stays as the device wrote it („iPhone 15“, „WLAN_5G“).
   var KNOWN = { open: 'Geöffnet', closed: 'Geschlossen', opening: 'Öffnet', closing: 'Schließt', stopped: 'Gestoppt',
     locked: 'Verriegelt', unlocked: 'Entriegelt', locking: 'Wird verriegelt …', unlocking: 'Wird entriegelt …', jammed: 'Klemmt',
-    on: 'An', off: 'Aus', not_home: 'Unterwegs', unavailable: 'Nicht verfügbar', unknown: 'Unbekannt' };
+    on: 'An', off: 'Aus', not_home: 'Unterwegs', unavailable: 'Offline', unknown: 'Unbekannt' };
   window._casoraReadableRaw = function (value, e) {
     var v = String(value == null ? '' : value), k = v.trim();
     var w = window._casoraRawWord(k);
@@ -16065,7 +16065,7 @@ window.casoraMenuGlass = {
     var tr = function (x) { return window.casoraTr ? window.casoraTr(x) : x; };
     var txt = '';
     try { txt = h && h.formatEntityState ? h.formatEntityState(cur) : cur.state; } catch (e) { txt = cur.state; }
-    if (cur.state === 'unavailable') txt = /^(camera|lock)\./.test(cur.entity_id) ? tr('Offline') : tr('Nicht verfügbar');
+    if (cur.state === 'unavailable') txt = tr('Offline');
     txt = String(txt || '').trim();
     if (!txt || txt === 'unknown') return '';
     // A tilted door/window is „Gekippt“, as its dial, its list row and its tile say – not HA's „Offen“.

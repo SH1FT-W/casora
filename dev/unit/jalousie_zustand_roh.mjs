@@ -19,5 +19,5 @@ vm.runInNewContext(core.slice(s, core.indexOf('\n})();', s) + 6), { window });
 const roh = { formatEntityState: (e) => e.state }; // wie direkt nach dem Laden
 assert.equal(window._casoraStateText(roh, { entity_id: 'cover.beispiel', state: 'open' }), 'Geöffnet');
 assert.equal(window._casoraStateText(roh, { entity_id: 'cover.beispiel', state: 'closed' }), 'Geschlossen');
-assert.equal(window._casoraStateText(roh, { entity_id: 'cover.beispiel', state: 'unavailable' }), 'Nicht verfügbar');
+assert.equal(window._casoraStateText(roh, { entity_id: 'cover.beispiel', state: 'unavailable' }), 'Offline');
 console.log('ok jalousie_zustand_roh');

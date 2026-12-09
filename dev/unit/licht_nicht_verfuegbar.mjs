@@ -44,7 +44,7 @@ const toggles = (r) => (r.match(/data-lps-tap="[^"]*toggle/g) || []).length;
   assert.equal(types[0], 'value', id + ': value stage');
   assert.equal(stages[0].state, 'na', id + ': dial is na');
   assert.equal(stages[0].value, '–', id + ': shows a dash');
-  assert.equal(stages[0].foot, 'Nicht verfügbar');
+  assert.equal(stages[0].foot, 'Offline');
   assert.ok(!stages[0].svc && !stages[0].dialSvc, id + ': dial sends nothing');
   assert.ok(!JSON.stringify(stages[0]).includes('Aus'), id + ': no "Aus" in the stage');
 });
