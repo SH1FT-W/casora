@@ -670,6 +670,8 @@
     "Die Auswertung startet mit der Heizsaison: Sobald geheizt wird, prüft Claude jeden Montag Heizdauer, Raumtemperaturen, Heizen bei offenem Fenster und den Heizkörper im Bad.": "De analyse begint met het stookseizoen: zodra er wordt gestookt, controleert Claude elke maandag de stooktijd, kamertemperaturen, verwarmen bij open raam en de radiator in de badkamer.",
     "Gesichert": "Beveiligd",
     "Sicher": "Veilig",
+    "Unsicher": "Onveilig",
+    "Manipuliert": "Gemanipuleerd",
     "Braucht Aufmerksamkeit": "Heeft aandacht nodig",
     "Nicht gesichert": "Niet beveiligd",
     "Fortschritt": "Voortgang",

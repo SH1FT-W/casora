@@ -7,10 +7,13 @@
 //   node dev/unit/sicherheit_melder.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSlotWord } from './_slot_word.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const T = JSON.parse(read('dashboards/casora/button_card_templates.json'));
 globalThis.window = globalThis;
+// The separate security badges' words come from the security slot rule (casora-core.js, #369).
+loadSlotWord();
 globalThis.document = { querySelector: () => null, addEventListener: () => {} };
 globalThis.customElements = { whenDefined: () => new Promise(() => {}), get: () => null };
 new Function(read('custom_components/casora/scripts/local/00-finder.js'))();

@@ -6979,9 +6979,14 @@ const selKeyOf = (mk) => {
     const base = id.split(":")[0];
     // Das Szenen-Badge gehört zu „Szenen“ (Dashboard-weit): öffnet dessen Editor wie die anderen Badges.
     if (base === "scenes") return { group: "rooms", key: "Scenes", label: "Scenes", sceneBadge: true };
-    const sec = SECTIONS.find((x) => x.group === "badges"
-      && String(x.label).toLowerCase() === base);
-    return sec ? { group: "badges", key: sec.label, label: sec.label } : null;
+    // By the section's badge id (bid), not its label: "Own badges" (custom:N) and "Updates badge" (updates) are
+    // not their id, so a click on them opened nothing (#369).
+    const sec = SECTIONS.find((x) => x.group === "badges" && (x.bid === base || String(x.label).toLowerCase() === base));
+    if (!sec) return null;
+    // An own badge (custom:N) opens the editor at its entry N (_jumpToEntry).
+    const n = base === "custom" ? Number(id.split(":")[1]) : NaN;
+    return Number.isInteger(n) && n >= 0 ? { group: "badges", key: sec.label, label: sec.label, entry: n }
+      : { group: "badges", key: sec.label, label: sec.label };
   }
   if (s.indexOf("t:") === 0) return { group: "tiles", key: s.slice(2) };
   if (s.indexOf("sec:") === 0) {
@@ -12180,6 +12185,9 @@ class CasoraPanel extends HTMLElement {
         .ownbadge textarea.ownbadge-tpl { flex:1 1 auto; min-width:0; width:100%; box-sizing:border-box; resize:vertical;
           min-height:48px; font:var(--t-foot)/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; white-space:pre-wrap; }
         .ownbadge .scpick { max-width:240px; }
+        /* #369: the entry a click on its badge in the preview opened. */
+        .ownbadge.jumped { animation:ownbadge-jump 1.6s ease-out; border-radius:var(--r-s, 10px); }
+        @keyframes ownbadge-jump { 0%, 35% { background:color-mix(in srgb, var(--accent, #B67A50) 18%, transparent); } 100% { background:transparent; } }
         .scenecolor {
           width:calc(100% + 8px); box-sizing:border-box; margin:0 -4px;
           display:flex; align-items:center; gap:var(--scgap, 11px);
@@ -18940,6 +18948,21 @@ class CasoraPanel extends HTMLElement {
     });
   }
 
+  // After _select with an entry (an own badge clicked in the preview, selKeyOf): scroll the editor to that badge's
+  // block and mark it, once per selection – later redraws (typing in it) keep the scroll where it is (#369).
+  _jumpToEntry(sc, pane) {
+    const sel = this._sel;
+    if (!sel || !Number.isInteger(sel.entry) || sel.entryShown || !pane) return;
+    const box = pane.querySelector('.ownbadge[data-index="' + sel.entry + '"]');
+    if (!box) return;
+    sel.entryShown = true;
+    // Never scrollIntoView: it also scrolls HA's wrapper.
+    const top = box.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
+    sc.scrollTop = Math.max(0, top - 56);
+    box.classList.add("jumped");
+    setTimeout(() => box.classList.remove("jumped"), 1700);
+  }
+
   _scroller() {
     if (this.classList.contains("phone")) {
       const shell = this.shadowRoot.querySelector(".shell");
@@ -20331,6 +20354,7 @@ class CasoraPanel extends HTMLElement {
       // Again after layout: the rebuilt column may be a different height.
       if (floor) pane.style.minHeight = "";
       sc.scrollTop = keepScroll;
+      this._jumpToEntry(sc, pane);
       if (navDir) this._playNav(navDir, navSwapped);
       else if (!instant && !roomSwap) this._playCards(beforeRects);
     });
@@ -25558,11 +25582,17 @@ class CasoraPanel extends HTMLElement {
               icon = isWindow ? (isOpen ? "window-open" : "window-closed") : (isOpen ? "door-open" : "door-closed");
             }
             const alert = isOpen || s === "disarmed" || s === "triggered";
+            // #369: the word comes from the dashboard's rule (casoraSecSlotWord, casora-core.js) – the list above knew
+            // only doors and motion, so occupancy read "Opened" and a tamper sensor "Closed". German, through casoraTr.
+            const dashWord = typeof window.casoraSecSlotWord === "function"
+              ? window.casoraSecSlotWord({ ...x, entity_id: e }, { soft, hass: this._hass, tilted: tilt
+                || (typeof window.casoraContactTilted === "function" && !!window.casoraContactTilted(this._hass, e, x)) })
+              : null;
             return {
               secKey: window.casoraSecSub ? window.casoraSecSub.keyOf(e, (this._hass || {}).states) : null,
               icon, color: TEAL, dim: !alert,
               label: V["security_label_" + (i + 1)] || nameOf(e),
-              text,
+              text: dashWord || text, dash: dashWord,
             };
           }),
       ];

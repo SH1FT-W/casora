@@ -3,10 +3,13 @@
 // words stay when nothing was detected.
 import assert from 'node:assert/strict';
 import { loadCameraAlert } from './_detection_rule.mjs';
+import { loadSlotWord } from './_slot_word.mjs';
 import fs from 'node:fs';
 
 const templates = JSON.parse(fs.readFileSync(new URL('../../dashboards/casora/button_card_templates.json', import.meta.url)));
 globalThis.window = globalThis;
+// The badges' plain state words come from the security slot rule (casora-core.js, #369).
+loadSlotWord();
 const body = (source) => source.trim().slice(3, -3);
 const realNow = Date.now;
 const now = Date.now();

@@ -670,6 +670,8 @@
     "Die Auswertung startet mit der Heizsaison: Sobald geheizt wird, prüft Claude jeden Montag Heizdauer, Raumtemperaturen, Heizen bei offenem Fenster und den Heizkörper im Bad.": "L'analisi parte con la stagione di riscaldamento: appena si accende, Claude controlla ogni lunedì durata del riscaldamento, temperature, riscaldamento a finestre aperte e il termosifone del bagno.",
     "Gesichert": "Protetto",
     "Sicher": "Sicuro",
+    "Unsicher": "Non sicuro",
+    "Manipuliert": "Manomesso",
     "Braucht Aufmerksamkeit": "Da controllare",
     "Nicht gesichert": "Non protetto",
     "Fortschritt": "Avanzamento",
