@@ -3307,7 +3307,8 @@
 "Banner on Home":"Zeile unter dem Titel von Zuhause",
 "Official warnings come from DWD, NINA and GeoSphere Austria by themselves. Pollen shows from “moderate” up, only for the types picked here.":"Amtliche Warnungen kommen von selbst aus DWD, NINA und GeoSphere Austria. Pollen erscheinen ab „mittel“, nur für die hier gewählten Arten.",
 "Warnings and pollen":"Warnungen und Pollen",
-"One line under the greeting when a warning or pollen is due":"Eine Zeile unter der Begrüßung, wenn eine Warnung oder Pollenflug ansteht"
+"One line under the greeting when a warning or pollen is due":"Eine Zeile unter der Begrüßung, wenn eine Warnung oder Pollenflug ansteht",
+"Abfallkalender: Die Begrüßungszeile lässt ihn aus.":"Abfallkalender: Die Begrüßungszeile lässt ihn aus."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Handy weicht bei {1} Einstellungen ab"],

@@ -3307,7 +3307,8 @@
 "Banner on Home":"Banner på Hjem",
 "Official warnings come from DWD, NINA and GeoSphere Austria by themselves. Pollen shows from “moderate” up, only for the types picked here.":"Offentlige farevarsler kommer av seg selv fra DWD, NINA og GeoSphere Austria. Pollen vises fra «middels» og opp, bare for typene valgt her.",
 "Warnings and pollen":"Farevarsler og pollen",
-"One line under the greeting when a warning or pollen is due":"En linje under hilsenen når et farevarsel eller pollen er meldt"
+"One line under the greeting when a warning or pollen is due":"En linje under hilsenen når et farevarsel eller pollen er meldt",
+"Abfallkalender: Die Begrüßungszeile lässt ihn aus.":"Avfallskalender: hilsenen hopper over den."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Mobil avviker i {1} innstillinger"],

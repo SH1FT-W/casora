@@ -29,7 +29,8 @@
     "At most {n} km": "At most {n} km",
     "At least {n} km": "At least {n} km",
     "The sensor decides": "The sensor decides",
-    "Fuel prices tile": "Fuel prices"
+    "Fuel prices tile": "Fuel prices",
+    "Abfallkalender: Die Begrüßungszeile lässt ihn aus.": "Waste calendar: the greeting line skips it."
   },
   "patterns": [
     [

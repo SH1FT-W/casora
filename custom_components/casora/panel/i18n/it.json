@@ -3307,7 +3307,8 @@
 "Banner on Home":"Banner in Home",
 "Official warnings come from DWD, NINA and GeoSphere Austria by themselves. Pollen shows from “moderate” up, only for the types picked here.":"Le allerte ufficiali arrivano da sole da DWD, NINA e GeoSphere Austria. I pollini compaiono da «medio» in su, solo per i tipi scelti qui.",
 "Warnings and pollen":"Allerte e pollini",
-"One line under the greeting when a warning or pollen is due":"Una riga sotto il saluto quando c’è un’allerta o pollini"
+"One line under the greeting when a warning or pollen is due":"Una riga sotto il saluto quando c’è un’allerta o pollini",
+"Abfallkalender: Die Begrüßungszeile lässt ihn aus.":"Calendario dei rifiuti: il saluto lo salta."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Il telefono differisce in {1} impostazioni"],

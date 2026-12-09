@@ -3308,7 +3308,8 @@
     "Banner on Home": "Baner na stronie głównej",
     "Official warnings come from DWD, NINA and GeoSphere Austria by themselves. Pollen shows from “moderate” up, only for the types picked here.": "Oficjalne ostrzeżenia przychodzą same z DWD, NINA i GeoSphere Austria. Pyłki pojawiają się od „średnie” w górę, tylko dla wybranych tutaj rodzajów.",
     "Warnings and pollen": "Ostrzeżenia i pyłki",
-    "One line under the greeting when a warning or pollen is due": "Jedna linia pod powitaniem, gdy jest ostrzeżenie lub pylenie"
+    "One line under the greeting when a warning or pollen is due": "Jedna linia pod powitaniem, gdy jest ostrzeżenie lub pylenie",
+    "Abfallkalender: Die Begrüßungszeile lässt ihn aus.": "Kalendarz odpadów: powitanie go pomija."
   },
   "patterns": [
     [
