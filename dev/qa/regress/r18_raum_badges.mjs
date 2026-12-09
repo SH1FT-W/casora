@@ -11,7 +11,15 @@ const { page } = await open();
 usePage(page);
 const PANEL = () => { const p = window.__panel && window.__panel(); return !!(p && p._hass && (p._state || p._flowMode)); };
 await ready(page, '/casora-studio', PANEL);
-const H = (fn, arg) => page.evaluate(fn, arg);
+// Right after the stress house is set up, Casora may reload the page once (a late options change); a step that meets
+// that reload waits for the Studio again and runs once more instead of failing the whole test.
+const H = async (fn, arg) => {
+  try { return await page.evaluate(fn, arg); } catch (e) {
+    if (!/Execution context was destroyed/.test(String(e && e.message))) throw e;
+    await ready(page, '/casora-studio', PANEL);
+    return page.evaluate(fn, arg);
+  }
+};
 
 const NAMES = ['qa-badges', 'qa-badges-leer'];
 const cleanup = async () => H(async (names) => {
