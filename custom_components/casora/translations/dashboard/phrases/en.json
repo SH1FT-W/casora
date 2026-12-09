@@ -670,6 +670,8 @@
     "Die Auswertung startet mit der Heizsaison: Sobald geheizt wird, prüft Claude jeden Montag Heizdauer, Raumtemperaturen, Heizen bei offenem Fenster und den Heizkörper im Bad.": "The review starts with the heating season: once the heating runs, Claude checks heating time, room temperatures, heating with open windows and the bathroom radiator every Monday.",
     "Gesichert": "Secured",
     "Sicher": "Secure",
+    "Unsicher": "Unsafe",
+    "Manipuliert": "Tampered",
     "Braucht Aufmerksamkeit": "Needs attention",
     "Nicht gesichert": "Not secure",
     "Fortschritt": "Progress",

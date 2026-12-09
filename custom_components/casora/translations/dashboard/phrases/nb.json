@@ -673,6 +673,8 @@
     "Die Auswertung startet mit der Heizsaison: Sobald geheizt wird, prüft Claude jeden Montag Heizdauer, Raumtemperaturen, Heizen bei offenem Fenster und den Heizkörper im Bad.": "Vurderingen starter med fyringssesongen: Så snart det fyres, sjekker Claude hver mandag varmetid, romtemperaturer, oppvarming med åpent vindu og radiatoren på badet.",
     "Gesichert": "Sikret",
     "Sicher": "Sikker",
+    "Unsicher": "Usikker",
+    "Manipuliert": "Manipulert",
     "Braucht Aufmerksamkeit": "Krever oppmerksomhet",
     "Nicht gesichert": "Ikke sikret",
     "Fortschritt": "Fremdrift",

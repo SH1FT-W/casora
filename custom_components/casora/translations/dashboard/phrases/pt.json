@@ -670,6 +670,8 @@
     "Die Auswertung startet mit der Heizsaison: Sobald geheizt wird, prüft Claude jeden Montag Heizdauer, Raumtemperaturen, Heizen bei offenem Fenster und den Heizkörper im Bad.": "A análise começa com a época de aquecimento: assim que se aquecer, o Claude verifica todas as segundas o tempo de aquecimento, as temperaturas, o aquecimento com janelas abertas e o radiador da casa de banho.",
     "Gesichert": "Protegido",
     "Sicher": "Seguro",
+    "Unsicher": "Inseguro",
+    "Manipuliert": "Violado",
     "Braucht Aufmerksamkeit": "Verificar",
     "Nicht gesichert": "Não protegido",
     "Fortschritt": "Progresso",

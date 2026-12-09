@@ -70,6 +70,50 @@
 })();
 // casora-noeval:end
 
+// casora-slotword:begin – the word of one security slot (#369). In core, not in a module of casora-local.js: the
+// badge templates render before the modules are in, and the Studio preview asks the same rule.
+// One rule for a "Device n" of the security badge: its separate badge (casora_badge_security, casora_badge_contact_group)
+// and the Studio preview. Each had its own list of device classes, and every class missing there (tamper, vibration …)
+// fell through to a door's „Geöffnet“/„Geschlossen“ – the Studio even for occupancy. A binary sensor speaks by its
+// device class; door, window, opening and an unknown class keep Geöffnet/Gekippt/Geschlossen.
+// casoraSecSlotWord(entity, { tilted, soft, hass }) → German word (phrases/*.json translate it). Cameras: the base
+// word, the badge puts its detection alert over it. soft: the Soft look's word for locks and alarms (casoraSecurityWord).
+(function () {
+  if (window.casoraSecSlotWord) return;
+  var BIN = {
+    motion: ['Erkannt', 'Frei'], occupancy: ['Erkannt', 'Frei'], presence: ['Erkannt', 'Frei'],
+    smoke: ['Rauch', 'Normal'], gas: ['Gas', 'Normal'], carbon_monoxide: ['Kohlenmonoxid', 'Normal'], moisture: ['Nass', 'Trocken'],
+    tamper: ['Manipuliert', 'OK'], vibration: ['Erkannt', 'Ruhig'], sound: ['Erkannt', 'Ruhig'], safety: ['Unsicher', 'Sicher'],
+    problem: ['Problem', 'OK'], lock: ['Entriegelt', 'Verriegelt'],
+  };
+  window.casoraSecSlotWord = function (entity, o) {
+    o = o || {};
+    var id = String((entity && entity.entity_id) || ''), dom = id.split('.')[0];
+    var s = String((entity && entity.state != null) ? entity.state : '').toLowerCase();
+    var dc = String(((entity && entity.attributes) || {}).device_class || '').toLowerCase();
+    if (s === '' || s === 'unknown' || s === 'unavailable') return 'Offline';
+    var word;
+    if (dom === 'lock') {
+      word = s === 'locked' ? 'Verriegelt' : s === 'unlocked' ? 'Entriegelt' : s === 'jammed' ? 'Klemmt'
+        : s === 'open' || s === 'opening' ? 'Geöffnet' : s === 'locking' ? 'Wird verriegelt …' : s === 'unlocking' ? 'Wird entriegelt …'
+        : ((function () { try { return o.hass && o.hass.formatEntityState ? o.hass.formatEntityState(entity) : ''; } catch (e) { return ''; } })() || s);
+    } else if (dom === 'alarm_control_panel') {
+      word = s === 'disarmed' ? 'Deaktiviert' : s === 'triggered' ? 'Ausgelöst' : s === 'armed_home' ? 'Aktiviert (Zuhause)'
+        : s === 'armed_away' ? 'Aktiviert (Abwesend)' : s === 'armed_custom_bypass' ? 'Aktiviert (Bypass)' : 'Aktiviert';
+    } else if (dom === 'camera') {
+      return s === 'recording' ? 'Aufnahme' : s === 'streaming' ? 'Live' : 'Ruhig';
+    } else if (dom === 'cover') {
+      return s === 'closed' ? 'Geschlossen' : 'Geöffnet';
+    } else if (dom === 'binary_sensor' && BIN[dc]) {
+      return s === 'on' ? BIN[dc][0] : BIN[dc][1];
+    } else {
+      return o.tilted ? 'Gekippt' : s === 'on' || s === 'open' ? 'Geöffnet' : 'Geschlossen';
+    }
+    return (o.soft && window.casoraSecurityWord && window.casoraSecurityWord(id, s)) || word;
+  };
+})();
+// casora-slotword:end
+
 // casora-time:begin – the Display zone helper (casora-time.js) is not a Lovelace resource: core loads it here and
 // defines nothing else until it is in. Lovelace loads resources in no fixed order, so every caller of
 // casoraTimeZone / casoraDayKey runs after this line (cards wait in _casoraCoreWaiters, casora-local.js waits for

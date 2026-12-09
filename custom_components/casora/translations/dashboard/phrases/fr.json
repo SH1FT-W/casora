@@ -670,6 +670,8 @@
     "Die Auswertung startet mit der Heizsaison: Sobald geheizt wird, prüft Claude jeden Montag Heizdauer, Raumtemperaturen, Heizen bei offenem Fenster und den Heizkörper im Bad.": "L'analyse commence avec la saison de chauffe : dès que le chauffage tourne, Claude vérifie chaque lundi la durée de chauffe, les températures, le chauffage fenêtre ouverte et le radiateur de la salle de bain.",
     "Gesichert": "Sécurisé",
     "Sicher": "Sûr",
+    "Unsicher": "Non sûr",
+    "Manipuliert": "Manipulé",
     "Braucht Aufmerksamkeit": "À vérifier",
     "Nicht gesichert": "Non sécurisé",
     "Fortschritt": "Progression",

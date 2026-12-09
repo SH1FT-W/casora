@@ -3,6 +3,7 @@
 // and also when sensor.time exists but has no usable value (unavailable, unknown, empty).
 import assert from 'node:assert/strict';
 import { loadCameraAlert } from './_detection_rule.mjs';
+import { loadSlotWord } from './_slot_word.mjs';
 import fs from 'node:fs';
 import { testhaus } from './lib/testhaus.mjs';
 
@@ -11,6 +12,8 @@ const run = (source, card, hass, entity, variables) =>
   new Function('hass', 'states', 'entity', 'variables', source.trim().slice(3, -3))
     .call(card, hass, hass.states, entity, variables);
 globalThis.window = globalThis;
+// The badges' plain state words come from the security slot rule (casora-core.js, #369).
+loadSlotWord();
 // The clock helpers (casora-time.js): the templates ask window.casoraTimeUnusable whether a sensor.time has a usable value.
 const { loadCoreClock } = await import('./lib/core_clock.mjs');
 loadCoreClock(globalThis, { querySelector: () => ({ hass: null }) });
