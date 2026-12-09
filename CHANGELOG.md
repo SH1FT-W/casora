@@ -4,15 +4,24 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
-## 26.12.18 – 08.12.2026
+## 26.12.18 – 09.12.2026
 
 ### New
 - **Kitchen timer:** timers from Home Assistant (timer helpers) get their own tile with a large countdown and ring, a popup with a dial to set the time and quick buttons, and a done state. A finished timer ends the screensaver, opens its popup, plays a short tone (can be turned off) and shows in the bell; "OK" clears it on every device. While a timer runs, the screensaver shows it at the top.
 - **Clean rooms:** in the robot vacuum popup you pick one or more rooms and start them together (Home Assistant 2026.3 or newer, rooms assigned to the robot in Home Assistant). The tile shows the room being cleaned, Stop sends the robot home, and the bell says "Living room vacuumed".
 - **Warnings and pollen on Home:** warnings from DWD and NINA (and GeoSphere Austria) share one line under the greeting and on the screensaver; a NINA copy of a DWD warning shows once. Pollen appear from "moderate" for the types you pick in the Studio. Tapping opens the full text.
 
+### Improved
+- **Day line on the screensaver (#364):** appointments show in the color of their calendar, in day and night, on a neutral line, and an appointment that runs past the window's edge ends square there. Thanks to @ejetzass.
+
+### Changed
+- **"Offline" for unavailable devices (#370, #362):** device rows, search and the lights popup now say "Offline" for a device that cannot be reached, like the count in the popup's header. Thanks to @ejetzass.
+
 ### Fixed
 - **NINA warnings since Home Assistant 2026.11:** the weather warning tile and the bell showed a NINA warning only as a general warning of the lowest level. They read headline and level again.
+
+### Quality
+- **Screensaver kinds (#371):** a listed screensaver kind can bring its own drawing, so a new kind needs no change to the screensaver core. Nothing changes on screen. Thanks to @ejetzass.
 
 ## 26.12.17 – 07.12.2026
 
