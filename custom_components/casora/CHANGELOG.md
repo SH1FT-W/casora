@@ -4,6 +4,15 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.19 – 10.12.2026
+
+### Improved
+- **Waste calendars in the greeting (#368):** a calendar whose events are mostly bin collections counts as a Waste calendar even when it is not set in the Waste settings, so the greeting line skips it. The Studio marks such a calendar in the calendar list. Thanks to @ejetzass.
+
+### Fixed
+- **Separate security badges (#369):** a motion, occupancy, presence, tamper, vibration or safety sensor in a security slot now speaks by its kind ("Detected", "OK", "Tampered") instead of "Closed", the same on the dashboard and in the Studio preview.
+- **Studio (#369):** a click on an own badge in the preview opens the editor at that badge.
+
 ## 26.12.18 – 09.12.2026
 
 ### New
@@ -143,7 +152,7 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 - **Buttons on the music screensaver:** play/pause, next, previous and volume work right on the screensaver without waking the dashboard. A player paused there stays on show for 10 minutes so you can start it again.
 
 ### Fixed
-- **Several batteries or solar systems (#308):** with more than one battery or solar source, their circles in the energy flow now open the Battery or Solar page instead of the first sensor, and the head of the Battery page shows the batteries' power instead of the house's. Thanks to @carsten862.
+- **Several batteries or solar systems (#308):** with more than one battery or solar source, their circles in the energy flow now open the Battery or Solar page instead of the first sensor, and the head of the Battery page shows the batteries' power instead of the house's.
 
 ## 26.12.6 – 05.12.2026
 
@@ -225,7 +234,7 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 ## 26.11.38 – 30.11.2026
 
 ### Fixed
-- **Power for media players (#239):** a media player that can be switched on and off (for example an AV receiver) now has the on/off switch in its popup header, on desktop and phone, so it can be switched off while it plays. Which players get it now follows what the player supports, not its device class. A player that is on but idle no longer shows its tile switch as off. Thanks to @carsten862.
+- **Power for media players (#239):** a media player that can be switched on and off (for example an AV receiver) now has the on/off switch in its popup header, on desktop and phone, so it can be switched off while it plays. Which players get it now follows what the player supports, not its device class. A player that is on but idle no longer shows its tile switch as off.
 
 ## 26.11.37 – 29.11.2026
 
@@ -249,7 +258,7 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 ## 26.11.35 – 29.11.2026
 
 ### Fixed
-- **Battery cameras (#261):** "Refresh image" on the camera, doorbell and Frigate tiles can be set to "Never". The tile then fetches one picture when it appears and leaves the camera alone afterwards, so a battery doorbell is no longer woken up again and again. Thanks to @carsten862.
+- **Battery cameras (#261):** "Refresh image" on the camera, doorbell and Frigate tiles can be set to "Never". The tile then fetches one picture when it appears and leaves the camera alone afterwards, so a battery doorbell is no longer woken up again and again.
 - **Doorbell press on a plain camera tile (#260):** a camera without listed detection triggers shows "Someone rang" after a press of its own doorbell, instead of keeping the usual state. Thanks to @ejetzass.
 - **Default tile names in the Studio (#259):** a tile without a device shows its default name in the Studio's language, as the dashboard does. Thanks to @ejetzass.
 

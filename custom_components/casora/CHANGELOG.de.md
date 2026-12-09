@@ -4,6 +4,15 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.19 – 10.12.2026
+
+### Verbessert
+- **Müllkalender in der Begrüßung (#368):** Ein Kalender, dessen Termine überwiegend Abholungen sind, gilt als Müllkalender, auch wenn er in den Abfall-Einstellungen nicht gewählt ist; die Begrüßungszeile überspringt ihn. Das Studio kennzeichnet einen solchen Kalender in der Kalenderliste. Danke an @ejetzass.
+
+### Behoben
+- **Einzelne Sicherheits-Badges (#369):** Ein Bewegungs-, Anwesenheits-, Manipulations-, Vibrations- oder Sicherheitssensor in einem Sicherheits-Platz spricht jetzt nach seiner Art („Erkannt“, „OK“, „Manipuliert“) statt „Geschlossen“, im Dashboard und in der Studio-Vorschau gleich.
+- **Studio (#369):** Ein Klick auf ein eigenes Badge in der Vorschau öffnet den Editor an diesem Badge.
+
 ## 26.12.18 – 09.12.2026
 
 ### Neu
@@ -143,7 +152,7 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 - **Knöpfe im Musik-Bildschirmschoner:** Wiedergabe/Pause, weiter, zurück und Lautstärke gehen direkt im Bildschirmschoner, ohne dass das Dashboard aufwacht. Ein dort pausierter Player bleibt 10 Minuten zu sehen, damit du ihn wieder starten kannst.
 
 ### Behoben
-- **Mehrere Akkus oder Solaranlagen (#308):** Bei mehr als einem Akku oder einer Solarquelle öffnen ihre Kreise im Energiefluss jetzt die Akku- bzw. Solarseite statt des ersten Sensors, und der Kopf der Akkuseite zeigt die Leistung der Akkus statt der des Hauses. Danke an @carsten862.
+- **Mehrere Akkus oder Solaranlagen (#308):** Bei mehr als einem Akku oder einer Solarquelle öffnen ihre Kreise im Energiefluss jetzt die Akku- bzw. Solarseite statt des ersten Sensors, und der Kopf der Akkuseite zeigt die Leistung der Akkus statt der des Hauses.
 
 ## 26.12.6 – 05.12.2026
 
@@ -225,7 +234,7 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 ## 26.11.38 – 30.11.2026
 
 ### Behoben
-- **Ein/Aus für Media-Player (#239):** Ein Media-Player, der sich ein- und ausschalten lässt (zum Beispiel ein AV-Receiver), hat jetzt den Ein/Aus-Schalter im Kopf seines Popups, auf Desktop und Handy, und lässt sich so auch während der Wiedergabe ausschalten. Welche Player ihn bekommen, richtet sich jetzt nach dem, was der Player kann, nicht mehr nach seiner Geräteklasse. Ein eingeschalteter Player, der nur bereitsteht, zeigt seinen Kachelschalter nicht mehr als aus. Danke an @carsten862.
+- **Ein/Aus für Media-Player (#239):** Ein Media-Player, der sich ein- und ausschalten lässt (zum Beispiel ein AV-Receiver), hat jetzt den Ein/Aus-Schalter im Kopf seines Popups, auf Desktop und Handy, und lässt sich so auch während der Wiedergabe ausschalten. Welche Player ihn bekommen, richtet sich jetzt nach dem, was der Player kann, nicht mehr nach seiner Geräteklasse. Ein eingeschalteter Player, der nur bereitsteht, zeigt seinen Kachelschalter nicht mehr als aus.
 
 ## 26.11.37 – 29.11.2026
 
@@ -249,7 +258,7 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 ## 26.11.35 – 29.11.2026
 
 ### Behoben
-- **Akku-Kameras (#261):** „Bild auffrischen“ an Kamera-, Klingel- und Frigate-Kachel lässt sich auf „Nie“ stellen. Die Kachel holt dann ein Bild, wenn sie erscheint, und lässt die Kamera danach in Ruhe, eine Akku-Klingel wird also nicht mehr ständig geweckt. Danke an @carsten862.
+- **Akku-Kameras (#261):** „Bild auffrischen“ an Kamera-, Klingel- und Frigate-Kachel lässt sich auf „Nie“ stellen. Die Kachel holt dann ein Bild, wenn sie erscheint, und lässt die Kamera danach in Ruhe, eine Akku-Klingel wird also nicht mehr ständig geweckt.
 - **Klingeln auf der einfachen Kamera-Kachel (#260):** Eine Kamera ohne eingetragene Erkennung zeigt nach einem Druck auf ihre eigene Klingel „Hat geklingelt“ statt des üblichen Zustands. Danke an @ejetzass.
 - **Standardnamen im Studio (#259):** Eine Kachel ohne Gerät zeigt ihren Standardnamen im Studio in dessen Sprache, wie im Dashboard. Danke an @ejetzass.
 
