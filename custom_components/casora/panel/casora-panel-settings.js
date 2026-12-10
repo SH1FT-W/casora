@@ -59,7 +59,7 @@
         // Living photo (52-photo-weather.js): one field of Controls › Screen, shown as a block of its own.
         { k: "photowx", sec: "General", sub: "chrome", keys: ["photo_weather"], title: "Weather effects on the dashboard",
           plain: "Rain, snow, fog and wind outside move lightly over the room photo.",
-          kw: "wetter foto raumfoto regen schnee nebel wind lebendig animation bewegung weather photo rain snow fog living" },
+          kw: "wetter foto raumfoto regen schnee nebel wind lebendig animation bewegung wettereffekt nur zuhause überall raum weather photo rain snow fog living effect home only everywhere room" },
         { k: "time", sec: "Time", title: "Clock", plain: "Show the clock at the top left, as 12 or 24 hours.",
           kw: "uhr uhrzeit zeit 12 stunden 24 clock time zeitsensor suffix" },
         { k: "font", sec: "General", sub: "text", title: "Font", plain: "The typeface of this dashboard, or a font you bring yourself.",
