@@ -4,6 +4,15 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.20 – 10.12.2026
+
+### Improved
+- **Weather effects per room (#374):** "Weather effects on the dashboard" is now a choice: Off, Home only or Everywhere. Each room has its own switch "Weather effect in this room" under Appearance, so with "Home only" you can add a room (a terrace, the garden) and with "Everywhere" leave one out. Existing dashboards keep what they had. On the phone only Home shows the effect, as before.
+- **Covers with a frame:** an album cover with a solid border baked in on all four sides is shown without that border, so the rounded corners no longer look clipped. This applies to media tiles, popups, the room header, the media badge, Now Playing on the phone and the music screensaver. Covers without such a border are shown exactly as before.
+
+### Fixed
+- **Album colour the same in every browser:** the tint taken from a cover could differ between Safari and Chrome, most visibly on covers with fine patterns or dark borders. Now Playing and the screensaver now sample the cover the same way everywhere, and large covers are sampled faster.
+
 ## 26.12.19 – 10.12.2026
 
 ### Improved

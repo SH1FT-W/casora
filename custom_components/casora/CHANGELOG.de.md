@@ -4,6 +4,15 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.20 – 10.12.2026
+
+### Verbessert
+- **Wettereffekte pro Raum (#374):** „Wettereffekte auf dem Dashboard“ ist jetzt eine Auswahl: Aus, Nur Zuhause oder Überall. Jeder Raum hat unter Darstellung einen eigenen Schalter „Wettereffekt in diesem Raum“. So nimmst du bei „Nur Zuhause“ einen Raum dazu (Terrasse, Garten) und bei „Überall“ einen aus. Bestehende Dashboards behalten ihr Verhalten. Am Handy zeigt wie bisher nur Zuhause den Effekt.
+- **Cover mit Rahmen:** Ein Albumcover mit einem einfarbigen, eingebrannten Rand an allen vier Seiten wird ohne diesen Rand gezeigt, damit die runden Ecken nicht mehr abgeschnitten wirken. Das gilt für Medien-Kacheln, Popups, den Raumkopf, das Medien-Badge, „Aktuelle Wiedergabe“ am Handy und den Musik-Bildschirmschoner. Cover ohne solchen Rand bleiben genau wie bisher.
+
+### Behoben
+- **Albumfarbe in jedem Browser gleich:** Der Farbton aus einem Cover konnte sich zwischen Safari und Chrome unterscheiden, am deutlichsten bei Covern mit feinen Mustern oder dunklem Rand. „Aktuelle Wiedergabe“ und der Bildschirmschoner lesen das Cover jetzt überall gleich, große Cover außerdem schneller.
+
 ## 26.12.19 – 10.12.2026
 
 ### Verbessert
