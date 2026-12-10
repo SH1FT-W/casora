@@ -1995,6 +1995,41 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     var r = Number(refreshS) > 0 ? Number(refreshS) : 10;
     return isFinite(ms) && ms <= (2 * r + 5) * 1000;
   };
+  // Cover colours (Now Playing tint, screensaver): an image as n×n RGBA pixels, each the exact average of its block.
+  // drawImage straight onto a tiny canvas leaves the downscale filter to the engine: WebKit interpolates from a few
+  // source pixels, Chromium averages, so a cover with fine detail got another colour in Safari (Hemma 2.6.4 idea).
+  // Here the engine only ever halves (2:1 bilinear averages each 2×2 block in every engine), the rest is plain JS.
+  window.casoraCoverPixels = function (img, n) {
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    if (!w || !h || !n) return null;
+    var src = img;
+    while (Math.max(w, h) > 256 && Math.min(w, h) >= 4 * n) {
+      var w2 = w >> 1, h2 = h >> 1, c = document.createElement('canvas');
+      c.width = w2; c.height = h2;
+      c.getContext('2d').drawImage(src, 0, 0, w2 * 2, h2 * 2, 0, 0, w2, h2);
+      src = c; w = w2; h = h2;
+    }
+    var cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    var x = cv.getContext('2d', { willReadFrequently: true });
+    x.drawImage(src, 0, 0, w, h, 0, 0, w, h);
+    var d = x.getImageData(0, 0, w, h).data, out = new Uint8ClampedArray(n * n * 4);
+    for (var by = 0; by < n; by++) {
+      var y0 = Math.floor(by * h / n), y1 = Math.max(y0 + 1, Math.floor((by + 1) * h / n));
+      for (var bx = 0; bx < n; bx++) {
+        var x0 = Math.floor(bx * w / n), x1 = Math.max(x0 + 1, Math.floor((bx + 1) * w / n));
+        var r = 0, g = 0, b = 0, a = 0, k = 0;
+        for (var y = Math.min(y0, h - 1); y < Math.min(y1, h); y++) for (var xx = Math.min(x0, w - 1); xx < Math.min(x1, w); xx++) {
+          var i = (y * w + xx) * 4, al = d[i + 3];
+          r += d[i] * al; g += d[i + 1] * al; b += d[i + 2] * al; a += al; k++;
+        }
+        var o = (by * n + bx) * 4;
+        if (a) { out[o] = r / a; out[o + 1] = g / a; out[o + 2] = b / a; }
+        out[o + 3] = k ? a / k : 0;
+      }
+    }
+    return out;
+  };
   // u07-04: whether a still picture is a real one – the camera popup says „Kein Bild“ (with „Erneut versuchen“) like the
   // tile does, instead of an empty grey area. A failed or empty answer, or an all-black / one-colour placeholder
   // (as the tile's check), is no picture. A check that cannot run (no createImageBitmap) counts as a picture.

@@ -591,11 +591,8 @@
     var img = new Image();
     img.onload = function () {
       try {
-        var cv = document.createElement('canvas');
-        cv.width = 24; cv.height = 24;
-        var cx = cv.getContext('2d');
-        cx.drawImage(img, 0, 0, 24, 24);
-        var c = S.dominant(cx.getImageData(0, 0, 24, 24).data);
+        // Same 24×24 block averages in every browser (casora-core.js casoraCoverPixels).
+        var px = window.casoraCoverPixels(img, 24), c = px && S.dominant(px);
         if (c) { COVER[url] = 'rgb(' + c.join(',') + ')'; changed(); }
       } catch (e) { /* a picture from elsewhere that may not be read: no tint */ }
     };
