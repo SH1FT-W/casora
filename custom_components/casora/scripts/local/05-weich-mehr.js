@@ -843,7 +843,19 @@
   };
   E.stage3 = function (C, states, hass, self) {
     var UI = window._casoraUI;
-    var b = v3Bits(C, states), w = b.p == null ? null : (Math.abs(b.p) < 20 && b.p < 0 ? 0 : Math.abs(b.p));
+    var b = v3Bits(C, states);
+    // The house sensor without a value while the flow under the number still knows the house (#308: a sensor that is
+    // unavailable now and then): the number of the flow's house circle and of the quick tile, not a dash beside them.
+    // Only while that number is known: with a grid it needs the grid's value, without one (an island) a solar or
+    // battery sensor with a value. A sensor of HA's energy settings without a value counts as 0 W in the flow (a
+    // sleeping inverter, #44), so with every sensor gone the flow's house is „0 W“: the number stays a dash then.
+    var F0 = C.fs, flowLive0 = !!F0 && (F0.solar || []).concat(F0.batHa || [], F0.gridHa || [], [F0.chg, F0.dis, F0.batTile, F0.grid, F0.exp])
+      .some(function (id) { return id && watt(states, id) != null; });
+    if (b.p == null && flowLive0) {
+      var v0 = E.flowValues(F0, states);
+      if (!(F0.has && F0.has.grid) || v0.imp != null || v0.exp != null) b.p = E.flowE1Model(v0).nodes.home.w;
+    }
+    var w = b.p == null ? null : (Math.abs(b.p) < 20 && b.p < 0 ? 0 : Math.abs(b.p));
     var txt = w == null ? '—' : fW(w, hass), cut = txt.lastIndexOf(' ');
     var num0 = cut > 0 ? txt.slice(0, cut) : txt, unit0 = cut > 0 ? txt.slice(cut + 1) : '';
     // The ring: the room's share of the house (E.houseShare), else its power against its usual range (E.roomScale; while
@@ -861,9 +873,16 @@
     // The stage's HTML stays while the popup is open; only a switch between ring and plate (the house's value comes or
     // goes) or the sensor going offline draws it anew. The dial's SVG carries a new filter id on every build, so its
     // HTML is kept as built (else the chart under the wheel was mounted again on every state, r569).
-    var na = C.home && states[C.home] && states[C.home].state === 'unavailable' ? 'na' : null;
+    // With a flow that still has a value the stage is not inert (#308): its circles are sensors of their own and open
+    // their pages, an unavailable house sensor dimmed them all and took their taps (.hui-stage.na). Inert only when
+    // the flow's sensors are gone as well.
+    var na = !flowLive0 && C.home && states[C.home] && states[C.home].state === 'unavailable' ? 'na' : null;
     var mode = (sh ? 'ring' : 'plate') + '|' + na;
-    if (self && self._e3 && self._e3.m !== mode) self._e3 = null;
+    if (self && self._e3 && self._e3.m !== mode) {
+      self._e3 = null;
+      // The stage is drawn anew: the flow in it too, with the values of now (its kept HTML has those of its first build).
+      if (C.fs && window._casoraFlowMemo) window._casoraFlowMemo.delete(self);
+    }
     var memo = self ? (self._e3 || (self._e3 = { n: num0, u: unit0, l: line0, m: mode, sh: sh })) : { n: num0, u: unit0, l: line0, m: mode, sh: sh };
     if (self) setTimeout(function () {
       var r = self.shadowRoot, n = r && r.querySelector('.hui-st-n'), u = r && r.querySelector('.hui-st-u');
@@ -1354,7 +1373,10 @@
   };
   var DOT = 6;
   var e1DotName = function (tag, k, i) { return 'casora-flow-dot-' + tag + '-' + k + '-' + i; };
-  // translate() in percent of the dot's own size, so the dots scale with the stage like the lines do.
+  // The dots scale with the stage like the lines do: translate() in cqw, the stage's width (it is a size container).
+  // Before it the same way in percent of the dot's own size, for a browser without container units. Percent alone
+  // put the dots beside the lines on narrow iPhones (#308): WebKit takes the percent of the dot's box snapped to
+  // device pixels, and a 5.74 px dot snapped to 6 or 5.5 px is 4 % off, 6 px in the middle of the stage.
   // Plain CSS without &, <, >, quotes: it passes esc() unchanged (a <style> is raw text).
   var e1Css = function (P, keys, tag) {
     var n = function (v) { return String(Math.round(v * 100) / 100); };
@@ -1366,7 +1388,8 @@
       E.flowE1Dots(P[k]).dots.forEach(function (fr, i) {
         var fade = fr.some(function (f) { return !f.o; });
         css += '@keyframes ' + e1DotName(tag, k, i) + '{' + fr.map(function (f) {
-          return n(f.p * 100) + '%{transform:translate(' + n(f.x / DOT * 100) + '%,' + n(f.y / DOT * 100) + '%);' + (fade ? 'opacity:' + f.o + ';' : '') + '}';
+          return n(f.p * 100) + '%{transform:translate(' + n(f.x / DOT * 100) + '%,' + n(f.y / DOT * 100) + '%);'
+            + 'transform:translate(' + n(f.x / E1.W * 100) + 'cqw,' + n(f.y / E1.W * 100) + 'cqw);' + (fade ? 'opacity:' + f.o + ';' : '') + '}';
         }).join('') + '}';
       });
     });
@@ -1439,7 +1462,7 @@
       + 'border-radius:var(--casora-popup-row-radius, 24px);padding:18px 20px 20px;box-shadow:var(--casora-popup-plate-shadow, none);'
       + 'font-family:var(--primary-font-family, Inter, system-ui);color:' + INK + ';text-align:left;">'
       + (e1Lbl ? '' : '<div style="font-size:var(--casora-h15-fs,17px);font-weight:var(--casora-h15-fw,700);letter-spacing:var(--casora-h15-ls,-0.01em);text-transform:var(--casora-h15-tt,none);color:var(--casora-h15-c, var(--casora-popup-tiles-text-primary, var(--primary-text-color)));">Energiefluss</div>')
-      + '<div data-e1-stage style="position:relative;width:100%;max-width:' + esc(c.W) + 'px;aspect-ratio:' + esc(c.W) + ' / ' + esc(g.H) + ';margin:' + (e1Lbl ? 0 : 14) + 'px auto 0;">'
+      + '<div data-e1-stage style="position:relative;container-type:inline-size;width:100%;max-width:' + esc(c.W) + 'px;aspect-ratio:' + esc(c.W) + ' / ' + esc(g.H) + ';margin:' + (e1Lbl ? 0 : 14) + 'px auto 0;">'
       + svg + nodesHtml + '</div><style>' + esc(e1Css(P, dotKeys, tag)) + '</style></div>';
   };
   // Writes the model into the existing nodes; text only when it really changes (the translation swaps it afterwards).
