@@ -5,106 +5,67 @@
 // them. Cause: below 393 px the stage is scaled down, and the dots moved by translate() in percent of their own
 // size; WebKit takes that percent of the dot's box snapped to device pixels (5.74 px becomes 5.5 or 6 px), which is
 // 4 % off: 6 px in the middle of the stage. Chromium was right.
-// Expected (375x667 and 320x667 at device scale 2, WebKit and Chromium): every visible dot's centre lies on its
-// line (under 1 px away), also after the popup got narrower while open.
+// Expected: over a full cycle every dot of every line (also the bent ones, also the lines without power, whose dots
+// run hidden) lies on its line, under 1 px away: WebKit at 375, 320 and 393 px (device scale 2) and at 360 and 344 px
+// (scale 3), Chromium at 375 px; also after the popup got narrower while open. With reduced motion the dots are not
+// shown (as before). Without container query units (the cqw declarations taken out in the page) the percent way is
+// still there: Chromium keeps the dots on the lines, the stage keeps its size.
+// The whole matrix (more widths, scales, a turned phone, tablet, desktop): node dev/qa/energiefluss-punkte.mjs
 // The sensors exist only in the browser (invented ids), nothing is saved.
-import { open, casoraDashboard, dashboard, fakeStates, check, need, finish, stable, usePage } from './lib.mjs';
+import { open, casoraDashboard, dashboard, fakeStates, check, need, finish, usePage } from './lib.mjs';
+import { flowIds, flowStates, openFlow, closeFlow, measureFlow, dropCqw } from '../energiefluss-punkte.mjs';
 
 const dash = await casoraDashboard();
 await need('a Casora dashboard', dash);
-const ID = {
-  home: 'sensor.qa_r9737_home', solar: 'sensor.qa_r9737_solar', soc: 'sensor.qa_r9737_soc', grid: 'sensor.qa_r9737_grid',
-  chg: 'sensor.qa_r9737_charge', dis: 'sensor.qa_r9737_discharge',
-};
-const W = { unit_of_measurement: 'W', device_class: 'power', state_class: 'measurement' };
-// Solar to the house and the battery, the grid to the house: three lines with dots, two of them with a bend.
-const START = {
-  [ID.home]: { state: '900', attributes: { ...W, friendly_name: 'Haus' } },
-  [ID.solar]: { state: '700', attributes: { ...W, friendly_name: 'Solar' } },
-  [ID.soc]: { state: '26', attributes: { unit_of_measurement: '%', device_class: 'battery', friendly_name: 'Akku' } },
-  [ID.grid]: { state: '500', attributes: { ...W, friendly_name: 'Netz' } },
-  [ID.chg]: { state: '300', attributes: { ...W, friendly_name: 'Laden' } },
-  [ID.dis]: { state: '0', attributes: { ...W, friendly_name: 'Entladen' } },
-};
-// Each visible dot's distance to its line on screen (in the page).
-const MEASURE = () => {
-  const pop = window.__pierce('casora-popup').find((p) => p.hasAttribute('open'));
-  const box = pop ? window.__pierce('[data-casora-kind="e1"]', pop.shadowRoot)[0] : null;
-  if (!box) return null;
-  const r2 = (v) => Math.round(v * 100) / 100;
-  const out = { stage: r2(box.querySelector('[data-e1-stage]').getBoundingClientRect().width), lines: [], dots: 0, max: 0, worst: null };
-  box.querySelectorAll('[data-e1-dot]').forEach((wrap) => {
-    if (getComputedStyle(wrap).opacity !== '1') return;
-    const k = wrap.getAttribute('data-e1-dot'), line = box.querySelector('[data-e1-line="' + k + '"]');
-    const L = line.getTotalLength(), m = line.getScreenCTM(), pts = [];
-    for (let s = 0; s <= L; s += 0.5) { const p = line.getPointAtLength(s); pts.push([m.a * p.x + m.c * p.y + m.e, m.b * p.x + m.d * p.y + m.f]); }
-    out.lines.push(k);
-    [...wrap.children].forEach((d, i) => {
-      if (getComputedStyle(d).opacity === '0') return;
-      const r = d.getBoundingClientRect(), cx = r.x + r.width / 2, cy = r.y + r.height / 2;
-      let best = 1e9, bx = 0, by = 0;
-      pts.forEach((p) => { const q = Math.hypot(p[0] - cx, p[1] - cy); if (q < best) { best = q; bx = cx - p[0]; by = cy - p[1]; } });
-      out.dots++;
-      if (best > out.max) { out.max = r2(best); out.worst = { line: k, dot: i, dx: r2(bx), dy: r2(by), size: r2(r.width) }; }
-    });
-  });
-  return out;
-};
-// The worst of several moments (the dots move on).
-const worstOf = async (page) => {
-  let worst = null;
-  for (let i = 0; i < 6; i++) {
-    const m = await page.evaluate(MEASURE);
-    if (m && (!worst || m.max > worst.max)) worst = m;
-    await page.waitForTimeout(170);
-  }
-  return worst;
-};
+const ID = flowIds('r9737');
+const onLines = (m) => !!m && m.lines.length === 6 && m.dots >= 12 && m.samples >= 100 && m.max < 1;
 
-for (const [tag, o] of [
-  ['WebKit 375', { width: 375, height: 667, mobile: true, scale: 2, safari: true }],
-  ['WebKit 320', { width: 320, height: 667, mobile: true, scale: 2, safari: true }],
-  ['Chromium 375', { width: 375, height: 667, mobile: true, scale: 2 }],
-  ['Chromium 320', { width: 320, height: 667, mobile: true, scale: 2 }],
+for (const [tag, o, widths] of [
+  ['WebKit @2', { mobile: true, scale: 2, safari: true }, [375, 320, 393]],
+  ['WebKit @3', { mobile: true, scale: 3, safari: true }, [360, 344]],
+  ['Chromium @2', { mobile: true, scale: 2 }, [375]],
 ]) {
-  const { page, browser } = await open(o);
+  const { page, browser } = await open({ ...o, width: widths[0], height: 667 });
   usePage(page);
   await dashboard(page, dash.url, 3);
-  await fakeStates(page, START, { sticky: true });
-  // An energy tile with solar, battery and grid, made in the browser, then tapped.
-  await page.evaluate(async ([I]) => {
-    const h = await window.loadCardHelpers();
-    const el = h.createCardElement({ type: 'custom:button-card', template: 'casora_energy', entity: I.home,
-      variables: { entity_solar_power: I.solar, entity_battery_soc: I.soc, entity_netz_power: I.grid,
-        entity_battery_charge: I.chg, entity_battery_discharge: I.dis } });
-    el.classList.add('qa-r9737');
-    el.hass = document.querySelector('home-assistant').hass;
-    el.style.cssText = 'position:fixed;left:50px;top:300px;width:220px;height:140px;z-index:99999;';
-    document.querySelector('home-assistant').shadowRoot.appendChild(el);
-  }, [ID]);
-  await page.waitForTimeout(1500);
-  const at = await page.evaluate(() => { const el = document.querySelector('home-assistant').shadowRoot.querySelector('.qa-r9737');
-    const r = (el.shadowRoot && el.shadowRoot.querySelector('ha-card') || el).getBoundingClientRect();
-    return { x: r.x + Math.min(r.width, 200) / 2, y: r.y + Math.min(r.height, 120) / 2 }; });
-  await page.touchscreen.tap(at.x, at.y);
-  const seen = await stable(page, (f) => { const m = new Function('return (' + f + ')()')(); return m ? { stage: m.stage, lines: m.lines } : null; },
-    MEASURE.toString(), { max: 12000, quiet: 1500 });
-  await need(tag + ': the energy flow with dots on three lines, scaled down', seen && seen.lines.length >= 3 && seen.stage < 300, seen);
-  // The tile lay over the popup only to be tapped.
-  await page.evaluate(() => { const el = document.querySelector('home-assistant').shadowRoot.querySelector('.qa-r9737'); if (el) el.style.display = 'none'; });
-  await page.waitForTimeout(600);
+  await fakeStates(page, flowStates(ID), { sticky: true });
+  for (const [i, w] of widths.entries()) {
+    if (i) { await closeFlow(page); await page.setViewportSize({ width: w, height: 667 }); await page.waitForTimeout(600); }
+    const n = await openFlow(page, ID);
+    await need(tag + ' ' + w + ': the energy flow in the popup', n >= 3, n);
+    const m = await measureFlow(page);
+    console.log('  ' + tag + ' ' + w + ' ' + JSON.stringify(m));
+    await check(tag + ' ' + w + ': the flow has power on three lines and is ' + (w < 393 ? 'scaled down' : 'at full size'),
+      m && m.shown >= 3 && (w < 393 ? m.stage < 300 : m.stage === 300), m);
+    await check(tag + ' ' + w + ': every dot lies on its line over a full cycle (under 1 px)', onLines(m), m);
+    if (i) continue;
 
-  const m = await worstOf(page);
-  console.log('  ' + tag + ' ' + JSON.stringify(m));
-  await check(tag + ': every dot lies on its line (under 1 px)', m && m.dots >= 6 && m.max < 1, m);
+    // The popup gets narrower while it is open (split view, a turned phone): the dots follow the lines.
+    await page.setViewportSize({ width: w - 35, height: 667 });
+    await page.waitForTimeout(900);
+    const m2 = await measureFlow(page);
+    console.log('  ' + tag + ' ' + w + ' → ' + (w - 35) + ' ' + JSON.stringify(m2));
+    await check(tag + ': narrower while open (' + (w - 35) + '): the stage shrank and every dot lies on its line', onLines(m2) && m2.stage < m.stage, m2);
+    await page.setViewportSize({ width: w, height: 667 });
+    await page.waitForTimeout(600);
 
-  // The popup gets narrower while it is open (split view, a turned phone): the dots follow the lines.
-  if (o.width === 375) {
-    await page.setViewportSize({ width: 340, height: 667 });
-    const w2 = await stable(page, (f) => { const m2 = new Function('return (' + f + ')()')(); return m2 ? m2.stage : null; }, MEASURE.toString(), { max: 6000, quiet: 800 });
-    const m2 = await worstOf(page);
-    console.log('  ' + tag + ' → 340 ' + JSON.stringify(m2));
-    await check(tag + ': narrower while open (340): the stage shrank and every dot lies on its line', m2 && w2 < m.stage && m2.dots >= 6 && m2.max < 1, m2);
+    // Reduced motion: no dots, as before; back without it they run again.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForTimeout(300);
+    const calm = await measureFlow(page, 1);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.waitForTimeout(300);
+    const back = await measureFlow(page, 1);
+    await check(tag + ': reduced motion shows no dots, without it they are back', calm && calm.display === 'none' && calm.shown === 0 && back && back.shown >= 3, { calm, back });
+
+    // A browser without container query units keeps the percent way: right in Chromium, the stage's size unchanged.
+    if (!o.safari) {
+      const cut = await dropCqw(page);
+      await page.waitForTimeout(400);
+      const m3 = await measureFlow(page);
+      console.log('  ' + tag + ' without cqw ' + JSON.stringify(m3));
+      await check(tag + ': without cqw the dots still lie on their lines and the stage keeps its size', cut > 0 && onLines(m3) && m3.stage === m.stage, { cut, m3 });
+    }
   }
   await browser.close();
 }

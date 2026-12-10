@@ -846,7 +846,15 @@
     var b = v3Bits(C, states);
     // The house sensor without a value while the flow under the number still knows the house (#308: a sensor that is
     // unavailable now and then): the number of the flow's house circle and of the quick tile, not a dash beside them.
-    if (b.p == null && C.fs) b.p = E.flowE1Model(E.flowValues(C.fs, states)).nodes.home.w;
+    // Only while that number is known: with a grid it needs the grid's value, without one (an island) a solar or
+    // battery sensor with a value. A sensor of HA's energy settings without a value counts as 0 W in the flow (a
+    // sleeping inverter, #44), so with every sensor gone the flow's house is „0 W“: the number stays a dash then.
+    var F0 = C.fs, flowLive0 = !!F0 && (F0.solar || []).concat(F0.batHa || [], F0.gridHa || [], [F0.chg, F0.dis, F0.batTile, F0.grid, F0.exp])
+      .some(function (id) { return id && watt(states, id) != null; });
+    if (b.p == null && flowLive0) {
+      var v0 = E.flowValues(F0, states);
+      if (!(F0.has && F0.has.grid) || v0.imp != null || v0.exp != null) b.p = E.flowE1Model(v0).nodes.home.w;
+    }
     var w = b.p == null ? null : (Math.abs(b.p) < 20 && b.p < 0 ? 0 : Math.abs(b.p));
     var txt = w == null ? '—' : fW(w, hass), cut = txt.lastIndexOf(' ');
     var num0 = cut > 0 ? txt.slice(0, cut) : txt, unit0 = cut > 0 ? txt.slice(cut + 1) : '';
@@ -865,11 +873,16 @@
     // The stage's HTML stays while the popup is open; only a switch between ring and plate (the house's value comes or
     // goes) or the sensor going offline draws it anew. The dial's SVG carries a new filter id on every build, so its
     // HTML is kept as built (else the chart under the wheel was mounted again on every state, r569).
-    // With the flow as the stage it is never inert (#308): its circles are sensors of their own and open their pages,
-    // an unavailable house sensor dimmed them all and took their taps (.hui-stage.na).
-    var na = !C.fs && C.home && states[C.home] && states[C.home].state === 'unavailable' ? 'na' : null;
+    // With a flow that still has a value the stage is not inert (#308): its circles are sensors of their own and open
+    // their pages, an unavailable house sensor dimmed them all and took their taps (.hui-stage.na). Inert only when
+    // the flow's sensors are gone as well.
+    var na = !flowLive0 && C.home && states[C.home] && states[C.home].state === 'unavailable' ? 'na' : null;
     var mode = (sh ? 'ring' : 'plate') + '|' + na;
-    if (self && self._e3 && self._e3.m !== mode) self._e3 = null;
+    if (self && self._e3 && self._e3.m !== mode) {
+      self._e3 = null;
+      // The stage is drawn anew: the flow in it too, with the values of now (its kept HTML has those of its first build).
+      if (C.fs && window._casoraFlowMemo) window._casoraFlowMemo.delete(self);
+    }
     var memo = self ? (self._e3 || (self._e3 = { n: num0, u: unit0, l: line0, m: mode, sh: sh })) : { n: num0, u: unit0, l: line0, m: mode, sh: sh };
     if (self) setTimeout(function () {
       var r = self.shadowRoot, n = r && r.querySelector('.hui-st-n'), u = r && r.querySelector('.hui-st-u');

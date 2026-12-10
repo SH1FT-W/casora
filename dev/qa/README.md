@@ -455,6 +455,14 @@ Beide brauchen eigene Wegwerf-Test-HAs (nie casora-test :8124) und ändern dort 
   ```sh
   CASORA_PRODKOPIE=/privat/prodkopie CASORA_URL=http://localhost:8197 node dev/qa/prodnachbau.mjs --out /tmp/prodnachbau
   ```
+- **Energiefluss-Punkte** `dev/qa/energiefluss-punkte.mjs` (#308) – liegen die Punkte des Energieflusses auf ihren
+  Linien? Matrix aus WebKit und Chromium, Breiten 320 bis 430, Handy quer, Tablet, Desktop und Gerätefaktoren 1 bis 3,
+  je Zelle frisch geöffnet und nach Größenänderung bei offenem Popup; je Punkt ein voller Umlauf, Ausgabe: größter
+  Abstand in px je Zelle. `--no-cqw` stellt einen Browser ohne Container-Einheiten nach, `--perf` den Leistungsmodus.
+  Nicht im Gate (~10 min); `r9737` prüft einen kleinen Ausschnitt und nutzt dieselben Helfer.
+  ```sh
+  CASORA_URL=http://localhost:8361 CASORA_TOKENS="$(node dev/qa/token.mjs)" node dev/qa/energiefluss-punkte.mjs --scales 2,3
+  ```
 - **Konsole + HA-Log** `dev/qa/konsole.mjs` – Klick-Durchlauf (`alles.mjs`, Standard Desktop +
   Handy 393×852 WebKit, Theme Casora) mit Mitschnitt jeder Browser-Meldung (Fehler, Warnungen,
   Seitenfehler, unbehandelte Promises, fehlgeschlagene Anfragen, HTTP ≥ 400; `CASORA_KONSOLE` in
