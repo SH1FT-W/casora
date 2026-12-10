@@ -2689,7 +2689,7 @@ const SECTIONS = [
       // every name. "All" stays first as before; a stored "rooms" (beta b4) is not an option and so shows the default.
       // Read from the room views like swipe_rooms. The phone's bottom bar is not affected. Drawn as its own block
       // "Room bar" under Settings › Look & feel.
-      // Living photo (scripts/local/52-photo-weather.js): rain, snow, fog and wind of the weather entity, lightly over
+      // Living photo (scripts/local/52-photo-weather.js): rain, snow and wind of the weather entity, lightly over
       // the room photo. A choice since #374: "off", "home" (Home only) or nothing (everywhere, the default); the switch
       // before it stored false for off, which still reads as off (photoWxMode) and is only rewritten when the choice is
       // moved. A room goes against it with photo_weather_room (Appearance). The phone's shell gets both from Home
@@ -2698,7 +2698,7 @@ const SECTIONS = [
         options: ["off", "home", ""],
         optionLabels: { off: "Off", home: "Home only", "": "Everywhere" },
         read: (v) => { const m = photoWxMode(v); return m === "all" ? "" : m; },
-        hint: "Rain, snow, fog and wind from the weather show lightly over the room photo. Clear weather shows nothing. Each room can go its own way under Appearance." },
+        hint: "Rain, snow and wind from the weather show lightly over the room photo. Clear weather shows nothing. Each room can go its own way under Appearance." },
       { key: "nav_names", sub: "chrome", label: "Show names", type: "select", seg: true, auto: true, scope: "dashboard",
         options: ["all", ""],
         optionLabels: { all: "All", "": "Home page as icon" },
