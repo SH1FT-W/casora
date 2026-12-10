@@ -393,10 +393,9 @@
   // hell wie dunkel lesbar bleibt. Fremde Bilder ohne CORS bleiben beim ruhigen Rückfall (Ton).
   var TINT = {}, tintN = 0, painted = [];
   function pickColor(img) {
-    var c = document.createElement('canvas'); c.width = c.height = 24;
-    var x = c.getContext('2d', { willReadFrequently: true });
-    x.drawImage(img, 0, 0, 24, 24);
-    var d = x.getImageData(0, 0, 24, 24).data, R = 0, G = 0, B = 0, W = 0;
+    // Same 24×24 block averages in every browser (casora-core.js casoraCoverPixels).
+    var d = window.casoraCoverPixels(img, 24), R = 0, G = 0, B = 0, W = 0;
+    if (!d) return '';
     for (var i = 0; i < d.length; i += 4) {
       if (d[i + 3] < 128) continue;
       var r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
