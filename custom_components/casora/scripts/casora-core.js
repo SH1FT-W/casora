@@ -2030,6 +2030,148 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     }
     return out;
   };
+  // casora-cover-trim:begin
+  // Cover frame (Hemma 2.6.4 idea): some album covers carry a solid band (white or black frame) baked into all four
+  // edges; inside a rounded box that looks clipped. casoraCoverFrame(px, n) looks at n×n RGBA pixels (casoraCoverPixels,
+  // so the verdict is the same in every browser engine) and returns the share to cut per side, { l, t, r, b }, or null:
+  // only one opaque band of the same colour on all four sides counts; a band thicker than 12 % is design (a white
+  // cover), not a frame; transparent edges are an icon. Every other cover stays exactly as it is.
+  window.casoraCoverFrame = function (px, n) {
+    var CAP = 0.12, MIN = 2, TOL = 34, OUT = 0.03;
+    if (!px || !n || px.length < n * n * 4) return null;
+    var at = function (side, k, p) {
+      var x = side === 'l' ? k : side === 'r' ? n - 1 - k : p, y = side === 't' ? k : side === 'b' ? n - 1 - k : p;
+      return (y * n + x) * 4;
+    };
+    // The band's colour: the average of the top edge line.
+    var ref = [0, 0, 0, 0];
+    for (var p = 0; p < n; p++) { var i0 = at('t', 0, p); for (var c = 0; c < 4; c++) ref[c] += px[i0 + c] / n; }
+    if (ref[3] < 250) return null;
+    var lim = Math.floor(n * OUT), max = Math.floor(n * CAP) + 1, out = {};
+    var even = function (side, k) {
+      for (var q = 0, bad = 0; q < n; q++) {
+        var i = at(side, k, q);
+        if ((px[i + 3] < 250 || Math.abs(px[i] - ref[0]) > TOL || Math.abs(px[i + 1] - ref[1]) > TOL || Math.abs(px[i + 2] - ref[2]) > TOL) && ++bad > lim) return false;
+      }
+      return true;
+    };
+    var sides = ['l', 't', 'r', 'b'];
+    for (var j = 0; j < 4; j++) {
+      var k = 0;
+      while (k < max && even(sides[j], k)) k++;
+      if (k < MIN || k >= max) return null;
+      // One pixel more: the first uneven pixel still holds a part of the band (it is a block average).
+      out[sides[j]] = Math.min(CAP, (k + 1) / n);
+    }
+    return out;
+  };
+  // casoraCoverTrim: the frame cut where covers are shown.
+  //   box(url) → { l, t, r, b } or null (no frame, not known yet, unreadable)
+  //   src(url) → for <img> and CSS url(): a blob URL of the cut cover once it is ready, else url unchanged
+  //   css(url) → for an element with the cover as background-image: background-size/-position that hide the band
+  // The first call reads the cover (160 px, once per cover; HA's rotating token is not part of the key). The verdict
+  // stays in sessionStorage, so a known cover is cut on first paint after a reload (css at once, src once the cut is
+  // drawn). When a frame turns up later, covers already on screen are patched (img src, inline background, the
+  // --np-art / --np-chip-art / --bg-url variables of the Now Playing cards, also inside shadow roots) and the window
+  // event casora-cover-trim fires. Pixels that cannot be read (a foreign cover without CORS headers) leave the cover.
+  window.casoraCoverTrim = window.casoraCoverTrim || (function () {
+    var N = 160, KEEP = 60, SKEY = 'casora.coverFrame';
+    var mem = {}, order = [];
+    var abs = function (u) { try { return new URL(String(u), location.href).href; } catch (e) { return ''; } };
+    // Key without HA's access token, which changes every few minutes for the same picture.
+    var keyOf = function (u) {
+      var a = abs(u), q = a.indexOf('?');
+      if (q < 0) return a;
+      var rest = a.slice(q + 1).split('&').filter(function (x) { return x && x.slice(0, 6) !== 'token=' && x.slice(0, 8) !== 'authSig='; }).sort().join('&');
+      return a.slice(0, q) + (rest ? '?' + rest : '');
+    };
+    var store = null;
+    var verdicts = function () {
+      if (store) return store;
+      try { store = JSON.parse(sessionStorage.getItem(SKEY) || '{}') || {}; } catch (e) { store = {}; }
+      return store;
+    };
+    var remember = function (k, box) {
+      var v = verdicts(), ks = Object.keys(v);
+      if (ks.length > 200) ks.slice(0, ks.length - 150).forEach(function (x) { delete v[x]; });
+      v[k] = box || 0;
+      try { sessionStorage.setItem(SKEY, JSON.stringify(v)); } catch (e) { /* private mode: memory only */ }
+    };
+    var put = function (k, r) {
+      order.push(k); mem[k] = r;
+      if (order.length > KEEP) { var old = mem[order[0]]; delete mem[order.shift()]; if (old && old.blob) try { URL.revokeObjectURL(old.blob); } catch (e) { /* gone */ } }
+    };
+    var cssOf = function (b) {
+      if (!b) return '';
+      // background-position p% puts p% of the picture on p% of the box: p = l / (l + r) shows exactly the inside.
+      var sx = 100 / (1 - b.l - b.r), sy = 100 / (1 - b.t - b.b);
+      var px = b.l + b.r ? b.l / (b.l + b.r) * 100 : 50, py = b.t + b.b ? b.t / (b.t + b.b) * 100 : 50;
+      return 'background-size:' + sx.toFixed(3) + '% ' + sy.toFixed(3) + '%;background-position:' + px.toFixed(3) + '% ' + py.toFixed(3) + '%;';
+    };
+    var cut = function (img, b) {
+      var W = img.naturalWidth, H = img.naturalHeight;
+      var sx = Math.round(W * b.l), sy = Math.round(H * b.t), sw = Math.round(W * (1 - b.l - b.r)), sh = Math.round(H * (1 - b.t - b.b));
+      var cv = document.createElement('canvas'); cv.width = sw; cv.height = sh;
+      cv.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+      return new Promise(function (res) { cv.toBlob(function (bl) { res(bl ? URL.createObjectURL(bl) : null); }, 'image/png'); });
+    };
+    var urlIn = function (v) { var m = /url\(\s*["']?([^"')]*)["']?\s*\)/.exec(v || ''); return m ? m[1] : ''; };
+    // Covers already on screen.
+    var patch = function (k, r) {
+      // The room's Now Playing card may show its own blob of the same cover (_casoraNPArtWarm): that is this cover too.
+      var alias = {};
+      try { var warm = window._casoraNPArtWarm; if (warm && warm.forEach) warm.forEach(function (w) { if (w && w.obj && w.tried && keyOf(w.tried) === k) alias[w.obj] = 1; }); } catch (e) { /* none */ }
+      var same = function (u) { return !!u && u.indexOf('blob:') !== 0 ? keyOf(u) === k : !!alias[u]; };
+      var css = cssOf(r.box), VARS = ['--np-art', '--np-chip-art', '--bg-url'];
+      var walk = function (root) {
+        var all = root.querySelectorAll('*');
+        for (var i = 0; i < all.length; i++) {
+          var el = all[i], st = el.style;
+          if (el.tagName === 'IMG' && r.blob && same(el.getAttribute('src'))) el.src = r.blob;
+          else if (st && st.backgroundImage && same(urlIn(st.backgroundImage))) css.split(';').forEach(function (d) { var kv = d.split(':'); if (kv[1]) st.setProperty(kv[0], kv[1]); });
+          if (st && r.blob) VARS.forEach(function (v) { var val = st.getPropertyValue(v); if (val && same(urlIn(val))) st.setProperty(v, 'url("' + r.blob + '")'); });
+          if (el.shadowRoot) walk(el.shadowRoot);
+        }
+      };
+      try { walk(document); } catch (e) { /* best effort */ }
+      try { window.dispatchEvent(new CustomEvent('casora-cover-trim', { detail: { url: k, box: r.box } })); } catch (e) { /* old browser */ }
+    };
+    var load = function (u, k, r) {
+      var img = new Image(), a = abs(u);
+      // A same-origin cover (HA's media proxy) needs no CORS; a foreign one is asked for it and fails without it.
+      try { if (new URL(a).origin !== location.origin) img.crossOrigin = 'anonymous'; } catch (e) { /* relative */ }
+      img.decoding = 'async';
+      img.onload = function () {
+        var b = r.box;
+        if (!r.known) {
+          try { b = window.casoraCoverFrame(window.casoraCoverPixels(img, N), N); } catch (e) { b = null; }   // tainted canvas: leave it
+          r.known = true; r.box = b; remember(k, b);
+        }
+        if (!b) return;
+        var fin = function (blob) { r.blob = blob; patch(k, r); };
+        try { cut(img, b).then(fin, function () { fin(null); }); } catch (e) { fin(null); }
+      };
+      img.onerror = function () { if (!r.known) { r.known = true; r.box = null; } };
+      img.src = a;
+    };
+    var rec = function (u) {
+      if (!u || typeof u !== 'string' || /^(data:image\/svg|blob:)/i.test(u) || /\.svg(\?|#|$)/i.test(u)) return null;
+      var k = keyOf(u);
+      if (!/^https?:/i.test(k)) return null;
+      if (mem[k]) return mem[k];
+      var v = verdicts()[k], r = { box: v || null, known: v !== undefined, blob: null };
+      put(k, r);
+      // Known without a frame: nothing to load. Known with one: only the cut is drawn.
+      if (!(r.known && !r.box)) load(u, k, r);
+      return r;
+    };
+    return {
+      box: function (u) { var r = rec(u); return r && r.box; },
+      src: function (u) { var r = rec(u); return r && r.blob ? r.blob : u; },
+      css: function (u) { var r = rec(u); return r ? cssOf(r.box) : ''; },
+    };
+  })();
+  // casora-cover-trim:end
   // u07-04: whether a still picture is a real one – the camera popup says „Kein Bild“ (with „Erneut versuchen“) like the
   // tile does, instead of an empty grey area. A failed or empty answer, or an all-black / one-colour placeholder
   // (as the tile's check), is no picture. A check that cannot run (no createImageBitmap) counts as a picture.
@@ -15254,14 +15396,16 @@ window.casoraMenuGlass = {
       // A game console (o.cover.console = its symbol, owner 05.11.2026) is no record either: the game's picture fills the
       // disc, else the quiet disc with the console's symbol; off or without a volume of its own, no volume line.
       var quiet = !!(o.cover && (o.cover.tv || o.cover.console));
+      // A cover with a solid frame baked in is shown without it (casoraCoverTrim, 01-basis.js); others as they are.
+      var coverSrc = function (u) { return window.casoraCoverTrim ? window.casoraCoverTrim.src(u) : u; };
       if (o.cover && !(quiet && off) && !(o.cover.console && !o.svc)) belowHtml = '<div class="hui-dl-vol">' + esc(o.word || '') + ' <span class="hui-st-n">' + esc(v) + '</span>\u202F%</div>' + belowHtml;
       if (quiet && !o.cover.image) coverHtml = '<div class="hui-dl-cover tv"><div class="hui-dl-lbl"><ha-icon icon="' + esc(o.cover.console || 'mdi:television') + '"></ha-icon></div></div>';
       // Music on a TV (Spotify, Apple Music) is a record and turns; everything else on it is video.
       // Video: the cover is the whole disc (same size and circle as the record), no grooves, no turning.
       else if (o.cover && (o.cover.video || o.cover.console) && o.cover.image) coverHtml = '<div class="hui-dl-cover video"><img src="'
-        + (window.casoraSafeUrl ? window.casoraSafeUrl(o.cover.image) : esc(o.cover.image)) + '" alt=""/></div>';
+        + (window.casoraSafeUrl ? window.casoraSafeUrl(coverSrc(o.cover.image)) : esc(coverSrc(o.cover.image))) + '" alt=""/></div>';
       else if (o.cover) coverHtml = '<div class="hui-dl-cover' + (o.cover.spin && !o.cover.video ? ' spin' : '') + (o.cover.image ? '' : ' bare') + '"><div class="hui-dl-lbl">'
-        + (o.cover.image ? '<img src="' + (window.casoraSafeUrl ? window.casoraSafeUrl(o.cover.image) : esc(o.cover.image)) + '" alt=""/>'
+        + (o.cover.image ? '<img src="' + (window.casoraSafeUrl ? window.casoraSafeUrl(coverSrc(o.cover.image)) : esc(coverSrc(o.cover.image))) + '" alt=""/>'
           : '<ha-icon icon="' + esc(o.cover.icon || 'mdi:music-note') + '"></ha-icon>') + '</div></div>';
     } else if (code === 'S2') {
       // Range and service: o.min/o.max/o.step, else what − / + carry (their service with one numeric field).

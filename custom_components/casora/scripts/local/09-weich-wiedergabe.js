@@ -535,7 +535,9 @@
       var cls = 'r tn' + (big ? ' st' : '');
       var col = artU ? tintOf(artU) : '';
       if (!col) cls += ' nc';
-      var art = artU ? ' style="background-image:url(&quot;' + esc(cssUrl(artU)) + '&quot;)"' : '';
+      // A cover with a solid frame baked in is shown without it (casoraCoverTrim, 01-basis.js); others as they are.
+      var trim = artU && window.casoraCoverTrim ? window.casoraCoverTrim.css(artU) : '';
+      var art = artU ? ' style="background-image:url(&quot;' + esc(cssUrl(artU)) + '&quot;);' + esc(trim) + '"' : '';
       var cover = '<div class="cv"' + art + '>' + (artU ? '' : svg(kind === 'player' ? P.note : P.game, 24)) + '</div>';
       var ks = big ? 22 : 20;
       var ctl = (prev ? btn('k', 'prev', P.prev, ks, T('Vorheriger Titel')) : '')

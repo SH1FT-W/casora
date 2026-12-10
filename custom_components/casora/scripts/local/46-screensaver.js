@@ -1428,7 +1428,9 @@
     var m = ctx.media;
     if (!m) return DRAW.himmel(ctx);
     var pct = m.dur && m.pos != null ? Math.max(0, Math.min(100, m.pos / m.dur * 100)) : null;
-    var pic = m.cover ? 'background-image:url(&quot;' + esc(cssUrl(m.cover)) + '&quot;)' : '';
+    // A cover with a solid frame baked in is shown without it (casoraCoverTrim, 01-basis.js); others as they are.
+    var trim = m.cover && window.casoraCoverTrim ? window.casoraCoverTrim.css(m.cover) : '';
+    var pic = m.cover ? 'background-image:url(&quot;' + esc(cssUrl(m.cover)) + '&quot;);' + esc(trim) : '';
     // Without a cover: a note on the cover's own colours.
     return (m.cover ? '<div class="cs-blur" style="' + pic + '"></div>' : '') + '<div class="cs-in' + (S.mediaButtons(m).length ? ' cs-ctl-on' : '') + '"><div class="cs-cover"' + (pic ? ' style="' + pic + '"' : '') + '>' + (m.cover ? '' : NOTE) + '</div>'
       + '<div class="cs-corner"><div class="cs-time">' + esc(timeText(ctx.now)) + '</div><div class="cs-date">' + esc(dateText(ctx.now)) + '</div></div>'
