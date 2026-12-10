@@ -23,7 +23,9 @@ assert.equal(window.casoraWasteContent(['GFT', 'PMD', 'Dentist', 'Visit']), fals
 assert.equal(window.casoraWasteContent(['Dentist', 'Visit', 'Lunch']), false, 'a minority stays appointments');
 window.CASORA_SETTINGS = { bin_types: { list: [{ words: ['textil'], color: '#123456' }, { words: ['textil'], color: '#654321' }] } };
 assert.equal(window.casoraWasteContent(['TEXTILSAMMLUNG', 'Textil', 'textil']), true, 'Studio words match case-insensitively');
-window._casoraTrashCal = { id: 'calendar.mock_waste', ev: [{ summary: 'TEXTILSAMMLUNG', start: { date: '2026-12-09' }, end: { date: '2026-12-10' } }] };
+// A pickup tomorrow, so the test does not age out with the calendar.
+const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+window._casoraTrashCal = { id: 'calendar.mock_waste', ev: [{ summary: 'TEXTILSAMMLUNG', start: { date: day(1) }, end: { date: day(2) } }] };
 assert.equal(window.casoraDevice.waste({ states: { 'calendar.mock_waste': { state: 'off', attributes: {} } }, entities: {}, devices: {} },
   { trash_calendar: 'calendar.mock_waste' }).bins[0].color, '#123456', 'the tile and content matcher keep Studio order');
 window.CASORA_SETTINGS = {};
