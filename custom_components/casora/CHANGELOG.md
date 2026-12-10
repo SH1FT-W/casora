@@ -4,6 +4,12 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.21 – 10.12.2026
+
+### Fixed
+- **Energy popup dimmed and not tappable (#308):** when the house power sensor was unavailable for a moment, the whole energy flow was dimmed and its circles could not be tapped. The flow now stays live as long as any of its sensors has a value, and the large number shows the house value from the flow. Only when nothing has a value is the popup shown as offline.
+- **Energy flow dots beside the lines (#308):** on narrow phones such as the iPhone SE, and in Safari with zoom, the moving dots ran next to their lines. They now stay on the lines at every size.
+
 ## 26.12.20 – 10.12.2026
 
 ### Improved

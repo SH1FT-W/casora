@@ -4,6 +4,12 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.21 – 10.12.2026
+
+### Behoben
+- **Energie-Popup abgedunkelt und nicht antippbar (#308):** War der Haus-Leistungssensor kurz nicht verfügbar, wurde der ganze Energiefluss abgedunkelt, und die Kreise ließen sich nicht antippen. Der Fluss bleibt jetzt bedienbar, solange einer seiner Sensoren einen Wert hat, und die große Zahl zeigt den Hauswert aus dem Fluss. Nur wenn gar nichts einen Wert hat, zeigt das Popup „Offline“.
+- **Punkte im Energiefluss neben der Linie (#308):** Auf schmalen Handys wie dem iPhone SE und in Safari mit Zoom liefen die bewegten Punkte neben ihren Linien. Sie bleiben jetzt in jeder Größe auf der Linie.
+
 ## 26.12.20 – 10.12.2026
 
 ### Verbessert
