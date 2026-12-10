@@ -1,5 +1,6 @@
 // @deckt: custom_components/casora/scripts/local/52-photo-weather.js#_casoraPhotoWx
-// Living house photo (52-photo-weather.js): which weather draws what, the wind in every unit, the Studio switch, why
+// Living house photo (52-photo-weather.js): which weather draws what, the wind in every unit, the Studio choice (off /
+// Home only / everywhere, old boolean values included) with the switch per room (#374), why
 // nothing is drawn, how many particles a photo gets, that text over the layer keeps its contrast, and on a small fake
 // page: a layer only for weather worth showing, none for clear weather, the switch, reduced motion or the performance
 // mode, no frame loop without anything moving or while the page is hidden or the screensaver runs.
@@ -54,6 +55,25 @@ const st = (state, attributes = {}) => ({ entity_id: 'weather.home', state, attr
   assert.equal(W.enabled({ photo_weather: true }), true);
   assert.equal(W.enabled({ photo_weather: false }), false, 'off when false');
   assert.equal(W.enabled({ photo_weather: 'false' }), false);
+
+  // The choice (#374): off / Home only / everywhere; the old switch's boolean still reads (false = off, true = everywhere).
+  for (const [v, want] of [[undefined, 'all'], [null, 'all'], ['', 'all'], [true, 'all'], ['true', 'all'], ['all', 'all'],
+    [false, 'off'], ['false', 'off'], [0, 'off'], ['off', 'off'], ['home', 'home']]) {
+    assert.equal(W.mode({ photo_weather: v }), want, 'mode of ' + JSON.stringify(v));
+  }
+  assert.equal(W.mode(null), 'all', 'no variables: everywhere');
+  assert.equal(W.enabled({ photo_weather: 'home' }), true);
+  assert.equal(W.enabled({ photo_weather: 'off' }), false);
+  // Resolution: [photo_weather, photo_weather_room, on the Home view] → shown.
+  for (const [g, r, home, want] of [
+    ['off', undefined, true, false], ['off', 'on', false, false], [false, 'on', true, false],
+    ['home', undefined, true, true], ['home', undefined, false, false], ['home', 'on', false, true], ['home', 'off', true, false],
+    [undefined, undefined, true, true], [undefined, undefined, false, true], [undefined, 'off', false, false],
+    [undefined, 'off', true, false], [undefined, 'on', false, true], [true, undefined, false, true], [true, 'off', false, false],
+    ['home', null, false, false], ['home', '', true, true],
+  ]) {
+    assert.equal(W.shows({ photo_weather: g, photo_weather_room: r }, home), want, 'shows ' + JSON.stringify([g, r, home]));
+  }
 
   assert.equal(W.blocked({}), '', 'nothing blocks');
   assert.equal(W.blocked({ reduced: true }), 'reduced');
@@ -193,6 +213,43 @@ const st = (state, attributes = {}) => ({ entity_id: 'weather.home', state, attr
   assert.equal(layer(c), undefined, 'reduced motion: no layer');
   mq.reduced = false;
 
+  // The choice per room (#374). Home only: the Home view gets the layer, a room does not, unless it is switched on.
+  const viewOf = new Map();
+  win.casoraOnHomeView = (card) => (viewOf.has(card) ? viewOf.get(card) : null);
+  const hm = mkCard(), rm = mkCard();
+  viewOf.set(hm, true); viewOf.set(rm, false);
+  const homeOnly = { ...vars, photo_weather: 'home' };
+  W.attach(hm, homeOnly, hassOf(st('rainy')), 'room');
+  W.attach(rm, homeOnly, hassOf(st('rainy')), 'room');
+  assert.ok(layer(hm), 'Home only: layer on Home');
+  assert.equal(layer(rm), undefined, 'Home only: no layer in a room');
+  W.attach(rm, { ...homeOnly, photo_weather_room: 'on' }, hassOf(st('rainy')), 'room');
+  assert.ok(layer(rm), 'Home only + room on: layer in the room');
+  W.attach(hm, { ...homeOnly, photo_weather_room: 'off' }, hassOf(st('rainy')), 'room');
+  assert.equal(layer(hm), undefined, 'Home only + Home off: no layer');
+  W.attach(rm, { ...vars, photo_weather_room: 'off' }, hassOf(st('rainy')), 'room');
+  assert.equal(layer(rm), undefined, 'everywhere + room off: no layer');
+  W.attach(rm, vars, hassOf(st('rainy')), 'room');
+  assert.ok(layer(rm), 'everywhere: layer in the room');
+  W.attach(rm, { ...vars, photo_weather: 'off', photo_weather_room: 'on' }, hassOf(st('rainy')), 'room');
+  assert.equal(layer(rm), undefined, 'off: nowhere, also not in a room switched on');
+  // A card not in a view yet (casoraOnHomeView → null) counts as a room and is asked again on the next draw.
+  const late = mkCard();
+  W.attach(late, homeOnly, hassOf(st('rainy')), 'room');
+  assert.equal(layer(late), undefined, 'Home only, view unknown: no layer yet');
+  viewOf.set(late, true);
+  W.attach(late, homeOnly, hassOf(st('rainy')), 'room');
+  assert.ok(layer(late), 'Home only, view known now: layer');
+  // The phone's shell shows Home's photo.
+  const ph = mkCard();
+  W.attach(ph, homeOnly, hassOf(st('rainy')), 'phone');
+  assert.ok(layer(ph), 'Home only: the phone shell counts as Home');
+  W.attach(ph, { ...homeOnly, photo_weather_room: 'off' }, hassOf(st('rainy')), 'phone');
+  assert.equal(layer(ph), undefined, 'phone shell with Home switched off: no layer');
+  [hm, rm, late, ph].forEach((x) => { x.shadowRoot.root = false; });
+  run(2);
+  delete win.casoraOnHomeView;
+
   // Phone: same layer, marked for the phone's mask.
   const p = mkCard();
   W.attach(p, vars, hassOf(st('snowy'), true), 'phone');
@@ -243,10 +300,23 @@ const st = (state, attributes = {}) => ({ entity_id: 'weather.home', state, attr
     const hit = T[tpl].styles.card.find((x) => x['--casora-photo-wx']);
     assert.ok(hit && hit['--casora-photo-wx'].includes("attach(this, variables, hass, '" + where + "')"), tpl + ' attaches the layer');
     assert.ok('photo_weather' in T[tpl].variables, tpl + ' declares photo_weather');
+    assert.ok('photo_weather_room' in T[tpl].variables, tpl + ' declares photo_weather_room');
   }
   const panel = rd('custom_components/casora/panel/casora-panel.js');
-  assert.match(panel, /key: "photo_weather", sub: "chrome", label: "Weather effects on the dashboard", type: "bool", boolDefault: true/, 'Studio field, on by default');
-  assert.match(panel, /\["image", "image_night", "photo_weather"\]/, 'phone shell gets the switch from Home');
+  assert.match(panel, /key: "photo_weather", sub: "chrome", label: "Weather effects on the dashboard", type: "select", seg: true/, 'Studio field, a choice');
+  assert.match(panel, /options: \["off", "home", ""\],\s*optionLabels: \{ off: "Off", home: "Home only", "": "Everywhere" \}/, 'off, Home only, everywhere (the default, stored as nothing)');
+  assert.match(panel, /key: "photo_weather_room", label: "Weather effect in this room", type: "photowx"/, 'room switch under Appearance');
+  assert.match(panel, /\["image", "image_night", "photo_weather", "photo_weather_room"\]/, 'phone shell gets the choice and Home\'s switch from Home');
+  // The Studio reads the stored value like the dashboard does (old boolean included).
+  const fn = (name) => new Function('return (' + panel.match(new RegExp('const ' + name + ' = (.*);'))[1] + ')')();
+  const mode = fn('photoWxMode'), shows = fn('photoWxShows');
+  const D = (() => { const w = {}; vm.runInNewContext(SRC, { window: w, Math, Date, parseFloat, isFinite, String, Number }); return w._casoraPhotoWx; })();
+  for (const g of [undefined, null, '', true, false, 'false', 'off', 'home', 'all']) {
+    assert.equal(mode(g), D.mode({ photo_weather: g }), 'Studio mode of ' + JSON.stringify(g));
+    for (const r of [undefined, 'on', 'off']) for (const home of [true, false]) {
+      assert.equal(shows(mode(g), r, home), D.shows({ photo_weather: g, photo_weather_room: r }, home), 'Studio shows ' + JSON.stringify([g, r, home]));
+    }
+  }
   assert.match(rd('custom_components/casora/panel/casora-panel-settings.js'), /k: "photowx", sec: "General", sub: "chrome", keys: \["photo_weather"\]/, 'block under Look & feel');
 }
 console.log('photo_weather: ok');

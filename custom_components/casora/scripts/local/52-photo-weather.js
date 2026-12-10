@@ -5,13 +5,17 @@
 // it (46-screensaver.js, _casoraSaver.weather: unavailable or unknown = no weather).
 // Cost: one canvas per photo, drawn at half resolution with at most FPS frames a second (rain, snow, wind).
 // Nothing runs while the page is hidden, the screensaver covers the dashboard,
-// prefers-reduced-motion is set, the performance mode is on or the Studio switch „Weather effects on the dashboard“ is off
-// (variable photo_weather, stored only as false; the phone's shell gets it from Home on save).
+// prefers-reduced-motion is set, the performance mode is on or the Studio choice „Weather effects on the dashboard“ says so:
+// variable photo_weather on every room = 'off' | 'home' (Home only) | nothing (everywhere); a boolean from before the
+// choice reads as false = off, true = everywhere. A room can go against it with photo_weather_room = 'on' | 'off'
+// (Studio, room › Appearance). The phone's shell shows Home's photo and gets both from Home on save.
 // The layer sits between the photo and everything on it (z-index -9 inside the hero card), so text and tiles stay on
 // top; its strength is capped (MAX) and it fades out where the title sits (desktop: left edge, phone: the dissolve).
 //   window._casoraPhotoWx.mood(st)          → null | { rain, snow, wind: 0…1, dir: ±1, key } (pure)
 //   window._casoraPhotoWx.windKmh(st)       → wind speed of a weather state in km/h (NaN without one)
-//   window._casoraPhotoWx.enabled(vars)     → the Studio switch (on unless stored as false)
+//   window._casoraPhotoWx.mode(vars)        → the Studio choice: 'off' | 'home' | 'all'
+//   window._casoraPhotoWx.enabled(vars)     → mode is not 'off'
+//   window._casoraPhotoWx.shows(vars, home) → does this room's photo get the effect (home: is it the Home view)
 //   window._casoraPhotoWx.blocked(env)      → why nothing is drawn ('' = draw): { reduced, perf, hidden, saver }
 //   window._casoraPhotoWx.plan(mood, w, h)  → { drops, flakes, streaks } particle counts for a canvas of w × h
 //   window._casoraPhotoWx.attach(card, vars, hass, where) → '0'; called from the card's styles on every render
@@ -61,9 +65,21 @@
     m.key = [st.state, Math.round(wind * 4), dir].join('|');
     return m;
   };
-  W.enabled = function (vars) {
+  // The choice of the dashboard. Before it was a choice, the switch stored false for off and nothing (or true) for on.
+  W.mode = function (vars) {
     var v = vars && vars.photo_weather;
-    return !(v === false || v === 'false' || v === 0 || v === '0');
+    if (v === false || v === 'false' || v === 0 || v === '0' || v === 'off') return 'off';
+    return v === 'home' ? 'home' : 'all';
+  };
+  W.enabled = function (vars) { return W.mode(vars) !== 'off'; };
+  // Off: nowhere. Otherwise the room's own switch wins; without one: Home always, the rooms only with "everywhere".
+  W.shows = function (vars, home) {
+    var mode = W.mode(vars);
+    if (mode === 'off') return false;
+    var r = vars && vars.photo_weather_room;
+    if (r === 'on') return true;
+    if (r === 'off') return false;
+    return mode === 'all' || !!home;
   };
   W.blocked = function (env) {
     var e = env || {};
@@ -85,9 +101,25 @@
   var mm = function (q) { try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch (e) { return false; } };
   var mounts = [];
   var timer = null, gen = 0;
-  var env = function (vars) {
+  // Is the card on the Home view (00-finder.js casoraOnHomeView)? Asked only for "Home only" without a room switch;
+  // a card stays in its view, so the answer is kept once the card hangs in one.
+  var onHome = function (card, where) {
+    if (where === 'phone') return true;
+    if (!card) return false;
+    if (typeof card._casoraPwxHome === 'boolean') return card._casoraPwxHome;
+    var h = typeof window.casoraOnHomeView === 'function' ? window.casoraOnHomeView(card) : null;
+    if (h === true || h === false) card._casoraPwxHome = h;
+    return h === true;
+  };
+  var shown = function (card, vars, where) {
+    var mode = W.mode(vars);
+    if (mode === 'off') return false;
+    var r = vars && vars.photo_weather_room;
+    return W.shows(vars, mode === 'home' && r !== 'on' && r !== 'off' ? onHome(card, where) : false);
+  };
+  var env = function (vars, card, where) {
     return {
-      off: !W.enabled(vars),
+      off: !shown(card, vars, where),
       reduced: mm('(prefers-reduced-motion: reduce)'),
       perf: !!(window._casoraPerf && window._casoraPerf.on && window._casoraPerf.on()),
       hidden: !!document.hidden,
@@ -188,7 +220,7 @@
     for (var i = mounts.length - 1; i >= 0; i--) {
       var M = mounts[i];
       if (!M.wrap.isConnected) { mounts.splice(i, 1); continue; }
-      var why = W.blocked(env(M.vars));
+      var why = W.blocked(env(M.vars, M.card, M.where));
       M.wrap.style.display = why ? 'none' : '';
       if (why) { if (why === 'saver') waiting = true; continue; }
       if (!moving(M)) continue;
@@ -281,12 +313,13 @@
       var id = (where === 'phone' && W._phoneWx) || (window.casoraWx ? window.casoraWx(v, 'entity') : (v.weather_entity || ''));
       var st = id && hass && hass.states ? hass.states[id] : null;
       var m = W.mood(st);
-      var why = W.blocked(env(v));
+      var why = W.blocked(env(v, card, where));
       // Off for good (switch, reduced motion, performance) or nothing to show: no layer in the card at all.
       if (!m || why === 'off' || why === 'reduced' || why === 'perf') { unmount(card); return '0'; }
       var M = mount(card, where);
       if (!M) return '0';
       M.vars = v;
+      M.where = where;
       var dark = !!(hass && hass.themes && hass.themes.darkMode);
       M.dark = dark;
       if (m.key !== M.key) {

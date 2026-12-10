@@ -6016,7 +6016,8 @@
       "hold_mode": null,
       "tile_sort": null,
       "badge_tap": null,
-      "photo_weather": null
+      "photo_weather": null,
+      "photo_weather_room": null
     }
   },
   "casora_mobile_chrome": {
@@ -16905,6 +16906,7 @@
       "climate_sub_order": null,
       "badge_tap": null,
       "photo_weather": null,
+      "photo_weather_room": null,
       "notify_timer_sound": true
     }
   },

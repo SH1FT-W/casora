@@ -11,8 +11,8 @@
 //   - while the screensaver shows, the layer is hidden and draws nothing
 //   - prefers-reduced-motion: no layer
 //   - phone 393 (WebKit): snow gives the phone's photo shell (casora_mobile_bg) the layer, masked to the photo
-//   - Studio: Settings › Look & feel has the block "Weather effects on the dashboard" with one switch, on by default, in English
-//     and German
+//   - Studio: Settings › Look & feel has the block "Weather effects on the dashboard" with the choice off / Home only /
+//     everywhere (#374, r9735), everywhere by default, in English and German
 // Nothing is stored in HA: the weather is put under the page with fakeStates.
 import { open, usePage, casoraDashboard, dashboard, studio, fakeStates, check, need, finish } from './lib.mjs';
 
@@ -153,11 +153,11 @@ for (const lang of ['en', 'de']) {
   const B = await o.page.evaluate(() => {
     const blk = window.__panel().shadowRoot.querySelector('#pane .cn-block[data-pkey="nb-photowx"]');
     if (!blk) return null;
-    const sw = [...blk.querySelectorAll('[role="switch"]')];
-    return { title: (blk.querySelector('.cn-bhead b') || {}).textContent || '', n: sw.length, on: sw[0] && sw[0].getAttribute('aria-checked') };
+    const opts = [...blk.querySelectorAll('.seg .segopt')];
+    return { title: (blk.querySelector('.cn-bhead b') || {}).textContent || '', n: opts.length, on: ((opts.find((b) => b.classList.contains('on')) || {}).textContent || '').trim() };
   });
   const want = lang === 'de' ? /Wettereffekte auf dem Dashboard/ : /Weather effects on the dashboard/;
-  await check('Studio ' + lang + ': block "Weather effects on the dashboard" with one switch, on', B && want.test(B.title) && B.n === 1 && B.on === 'true', B);
+  await check('Studio ' + lang + ': block "Weather effects on the dashboard" with three choices, everywhere', B && want.test(B.title) && B.n === 3 && B.on === (lang === 'de' ? 'Überall' : 'Everywhere'), B);
   await o.browser.close().catch(() => {});
 }
 
