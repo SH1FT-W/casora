@@ -4,6 +4,11 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## Unreleased
+
+### Behoben
+- **Sensorverlauf in der Farbe des Augenblicks (#377):** Ein Fenster, Präsenz- oder Rauchmelder, geöffnet über seine Sicherheits-Badge, zeigte alle früheren Einträge und das Band in der Farbe seines jetzigen Zustands. Dieselbe Öffnung wurde so nachträglich rot oder grün, neben einem grünen Halbkreis. Jeder Eintrag behält jetzt die Farbe seines eigenen Zustands: offenes Fenster, offene Tür oder Garage orange, Rauch, Gas, CO und Wasser rot, Bewegung und Präsenz neutral in Teal. Der Halbkreis nimmt dieselbe Farbe, solange der Sensor aktiv ist, ein offenes Fenster wirkt also nicht mehr „in Ordnung“. Präsenz- und Bewegungsmelder in der Sicherheit zeigen ihr eigenes Symbol statt einer Tür.
+
 ## 26.12.21 – 10.12.2026
 
 ### Behoben

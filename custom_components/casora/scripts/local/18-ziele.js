@@ -635,6 +635,19 @@
   };
   var ACC = 'var(--casora-popup-accent, var(--casora-color-teal, #4E9E95))';
   var DIM = 'var(--casora-soft-icon-off, rgba(140,115,90,0.3))';
+  // Issue #377: a binary sensor's active state has one fixed colour by its kind, for the history dots, the band and the
+  // stage ring alike: open window/door/garage a notice (orange), smoke, gas, water and other alarm classes red, motion,
+  // presence and the rest the neutral teal. Each entry takes it from its own state – never the popup accent, which is
+  // the colour of the badge that opened the popup and so followed the state right now (green or red for every entry).
+  var ALARM_DC = /^(smoke|gas|moisture|problem|safety|carbon_monoxide|heat|tamper)$/;
+  var OPEN_DC = /^(window|door|garage_door|opening)$/;
+  var KIND_COLOR = { warn: 'var(--casora-color-orange, #FF9F0A)', bad: 'var(--casora-color-red, #FF453A)', teal: 'var(--casora-color-teal, #4E9E95)' };
+  var kindTone = function (st) {
+    if (!/^binary_sensor\./.test(String((st && st.entity_id) || ''))) return null;
+    var dc = String(((st && st.attributes) || {}).device_class || '');
+    var t = ALARM_DC.test(dc) ? 'bad' : OPEN_DC.test(dc) ? 'warn' : 'teal';
+    return { tone: t, color: KIND_COLOR[t] };
+  };
 
 
   // Zustandsfarben im Verlauf (16.10.2026, Variante C): Pulse-Status farbig wie Kachel/Popup und nach Schwere
@@ -712,6 +725,7 @@
           var C3 = stateTone(hass, id, st.state) || (sg.segs[0] && stateTone(hass, id, sg.segs[0].s));
           var sum = {};
           var drawn = sg.segs.filter(function (x) { return duo ? Z.isActive(x.s) : true; });
+          var kt = kindTone(st);
           if (C3) {
             // Pulse (state ribbon, handbook §7.6, owner 04.11.2026 option B): one continuous bar, the states blend softly
             // into each other. Was single rounded pills with gaps and a glow (option A, 03.11.2026).
@@ -734,7 +748,7 @@
               var l = (x.start - t0) / (now - t0) * 100, w = ((x.end || now) - x.start) / (now - t0) * 100;
               sum[x.s] = (sum[x.s] || 0) + ((x.end || now) - Math.max(x.start, t0));
               // Two states: only the active spans are drawn (accent), the idle time stays the bare track (issue 104).
-              return '<i' + (duo ? ' class="on"' : '') + ' style="left:' + l.toFixed(2) + '%;width:' + Math.max(0.4, w).toFixed(2) + '%;' + (duo ? '' : 'opacity:' + (0.35 + 0.65 * ((k % 2) ? 0.5 : 1)) + ';') + '"></i>';
+              return '<i' + (duo ? ' class="on"' : '') + ' style="' + (kt ? 'background:' + esc(kt.color) + ';' : '') + 'left:' + l.toFixed(2) + '%;width:' + Math.max(0.4, w).toFixed(2) + '%;' + (duo ? '' : 'opacity:' + (0.35 + 0.65 * ((k % 2) ? 0.5 : 1)) + ';') + '"></i>';
             }).join('') + '</div>';
           }
           var leg = '';
@@ -754,7 +768,8 @@
       if (part === 'm_stage') {
         // S7: the state as the sentence (traffic light: unknown/unavailable orange, an alarm class on red, off grey),
         // the period switch and the band under it.
-        var alarm = bin && st.state === 'on' && /^(smoke|gas|moisture|problem|safety|carbon_monoxide|heat|tamper)$/.test((st.attributes || {}).device_class || '');
+        // The ring in the kind's colour while active (#377: the same as the history), an open window no longer „good“.
+        var kt7 = kindTone(st);
         // Pulse: the ring in the state's traffic light (handbook §4.8 ring (c), r520) – it stayed green for every state.
         var pulseTone = reg(hass, id).platform === 'pulse' ? (PULSE_TONE[st.state] || 'off') : null;
         // Motion and presence (Hemma round #10, owner 13.11.2026): the same words as the tile and the head – „Erkannt“ or
@@ -764,7 +779,7 @@
         // Nothing known since HA's start: the head's word (HA's own, as _headFallback), not a second one.
         var moIdle = (window.casoraStateWord && window.casoraStateWord(hass, st)) || Z.nowWord(hass, id);
         var moWord = mo && mo.known ? window.casoraMotionWord(mo, moIdle) : null;
-        return UI.stage('status', { tone: pulseTone || (bad(st.state) ? 'warn' : alarm ? 'bad' : duo && !Z.isActive(st.state) ? 'off' : 'good'),
+        return UI.stage('status', { tone: pulseTone || (bad(st.state) ? 'warn' : duo && !Z.isActive(st.state) ? 'off' : kt7 ? kt7.tone : 'good'),
           icon: Z.iconOf(st), text: moWord || Z.nowWord(hass, id), state: st.state === 'unavailable' ? 'na' : null,
           moons: Z.optionMoons(hass, id) || undefined,
           moons: Z.optionMoons(hass, id) || undefined,
@@ -842,8 +857,9 @@
           // Each row says how long THIS state lasted, the newest one „seitdem“ (issue 104: „nach“ read as the time since
           // the previous change). Two states: active a filled accent dot, idle an empty ring.
           var tone = stateTone(hass, id, x.s), off = !tone && duo && !Z.isActive(x.s);
+          var kt = kindTone(st);
           return { t: x.start, title: word, sub: x.end ? esc(T('für')) + ' ' + esc(T(dur(x.end - x.start))) : esc(T('seitdem')),
-            color: tone ? tone.dot : off ? null : ACC, ring: off, early: w0 != null && x.start <= w0 + 60000 };
+            color: tone ? tone.dot : off ? null : kt ? kt.color : ACC, ring: off, early: w0 != null && x.start <= w0 + 60000 };
         });
       }
       return head2 + (items.length ? timeline(items, now) : '<div style="padding:14px 4px;opacity:.65;">' + esc(T('Keine Änderung im Zeitraum')) + '</div>') + (v3 ? '' : histLink(id, span));

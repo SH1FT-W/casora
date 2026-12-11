@@ -25615,7 +25615,10 @@ class CasoraPanel extends HTMLElement {
               text = dom === "cover" ? (s === "closed" ? "Closed" : "Opened")
                 : dc === "motion" ? (s === "on" ? "Motion" : "No motion")
                 : tilt ? "Tilted" : (s === "on" ? "Opened" : "Closed");
-              icon = isWindow ? (isOpen ? "window-open" : "window-closed") : (isOpen ? "door-open" : "door-closed");
+              // #377: motion and presence with their own glyph, as the dashboard's badge.
+              icon = dom === "binary_sensor" && dc === "motion" ? "motion"
+                : dom === "binary_sensor" && (dc === "occupancy" || dc === "presence") ? "person"
+                : isWindow ? (isOpen ? "window-open" : "window-closed") : (isOpen ? "door-open" : "door-closed");
             }
             const alert = isOpen || s === "disarmed" || s === "triggered";
             // #369: the word comes from the dashboard's rule (casoraSecSlotWord, casora-core.js) – the list above knew
