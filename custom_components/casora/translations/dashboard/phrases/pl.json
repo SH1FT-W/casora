@@ -3110,9 +3110,21 @@
     "Birke": "Brzoza",
     "gering": "niskie",
     "Gräser": "Trawy",
-    "Wegerich": "Babka"
+    "Wegerich": "Babka",
+    "Reparaturen": "Naprawy",
+    "1 Reparatur": "1 naprawa",
+    "1 Reparatur offen": "1 otwarta naprawa",
+    "Reparatur": "Naprawa"
   },
   "patterns": [
+    [
+      "^(\\d+) Reparaturen offen$",
+      "Otwarte naprawy: {1}"
+    ],
+    [
+      "^(\\d+) Reparaturen$",
+      "Naprawy: {1}"
+    ],
     [
       "^(\\d+) Räume saugen$",
       "Odkurz {1} pomieszczenia"

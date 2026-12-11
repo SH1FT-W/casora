@@ -4,6 +4,11 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## Unreleased
+
+### Added
+- **HA repairs in the Updates popup and the bell (#379):** open repairs from Home Assistant, such as the alert "Update Home Assistant Core to address orjson vulnerabilities", now appear in the Updates popup as their own group "Repairs", the critical ones first, and each one as an entry in the bell, critical repairs and errors highlighted. Tapping one opens the repairs page in Home Assistant. Every open repair counts on the Updates tile and badge. Ignored repairs stay hidden, and an entry disappears once the repair is fixed or ignored. The bell's new category "Repairs" can be turned off under Studio, Settings, Notifications. Only administrators see repairs, as in Home Assistant.
+
 ## 26.12.22 – 11.12.2026
 
 ### Fixed

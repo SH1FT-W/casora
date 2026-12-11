@@ -3110,9 +3110,21 @@
     "Birke": "Berk",
     "gering": "laag",
     "Gräser": "Grassen",
-    "Wegerich": "Weegbree"
+    "Wegerich": "Weegbree",
+    "Reparaturen": "Reparaties",
+    "1 Reparatur": "1 reparatie",
+    "1 Reparatur offen": "1 openstaande reparatie",
+    "Reparatur": "Reparatie"
   },
   "patterns": [
+    [
+      "^(\\d+) Reparaturen offen$",
+      "{1} openstaande reparaties"
+    ],
+    [
+      "^(\\d+) Reparaturen$",
+      "{1} reparaties"
+    ],
     [
       "^(\\d+) Räume saugen$",
       "{1} kamers stofzuigen"

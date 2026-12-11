@@ -31,6 +31,12 @@ WebSocket (every user, the update entities are visible to all):
     restart of HA]}, now and after every change of HA's repair issues. HA's Marketplace (2026.11+) says
     so only with a repair issue restart_required_<GitHub id>_<ref> (no text in release_summary as HACS
     had); the dashboard's restart rule (scripts/casora-core.js casoraNeedsRestart) reads this list.
+
+WebSocket (admins only, like HA's repairs):
+  casora/updates/repairs (subscription) → events {issues: [open repair issues (open_repairs): domain, issue_id,
+    issue_domain, severity (critical|error|warning), translation_key, translation_placeholders, learn_more_url,
+    is_fixable, breaks_in_ha_version, created]}, most urgent first, now and after every change of HA's issue
+    registry. The dashboard's Updates popup lists them under "Repairs" (#379, scripts/casora-core.js casoraRepairs).
 """
 
 from __future__ import annotations
@@ -395,6 +401,21 @@ RESTART_ISSUE_PREFIX = "restart_required_"
 
 
 @callback
+def _restart_entity(reg: er.EntityRegistry, domain: str, issue_id: str) -> str | None:
+    """The store's update entity a restart issue stands for (unique_id = GitHub id, update.store_of), or None."""
+    if domain not in STORE_DOMAINS or not issue_id.startswith(RESTART_ISSUE_PREFIX):
+        return None
+    rid = issue_id[len(RESTART_ISSUE_PREFIX):].split("_", 1)[0]
+    if not rid:
+        return None
+    for store in STORE_DOMAINS:
+        eid = reg.async_get_entity_id("update", store, rid)
+        if eid is not None:
+            return eid
+    return None
+
+
+@callback
 def restart_pending_entities(hass: HomeAssistant) -> list[str]:
     """Update entities whose installed version waits for a restart of HA, from HA's repair issues.
 
@@ -404,21 +425,51 @@ def restart_pending_entities(hass: HomeAssistant) -> list[str]:
     reg = er.async_get(hass)
     out: set[str] = set()
     for (domain, issue_id), issue in list(ir.async_get(hass).issues.items()):
-        if domain not in STORE_DOMAINS or not issue_id.startswith(RESTART_ISSUE_PREFIX):
-            continue
         # Non-persistent issues loaded back from storage after a restart are inactive: that restart happened.
         # An ignored (dismissed) one still counts, the old code keeps running (the Marketplace counts it too).
         if not getattr(issue, "active", True):
             continue
-        rid = issue_id[len(RESTART_ISSUE_PREFIX):].split("_", 1)[0]
-        if not rid:
-            continue
-        for store in STORE_DOMAINS:
-            eid = reg.async_get_entity_id("update", store, rid)
-            if eid is not None:
-                out.add(eid)
-                break
+        eid = _restart_entity(reg, domain, issue_id)
+        if eid is not None:
+            out.add(eid)
     return sorted(out)
+
+
+# Order of HA's repair severities (homeassistant.helpers.issue_registry.IssueSeverity), most urgent first.
+REPAIR_SEVERITIES = ("critical", "error", "warning")
+
+
+@callback
+def open_repairs(hass: HomeAssistant) -> list[dict[str, Any]]:
+    """HA's open repair issues for the dashboard's Updates popup (#379), most urgent first, newest first within.
+
+    Left out like HA's repairs dashboard does by default: inactive issues (non-persistent ones loaded back from
+    storage) and ignored ones (dismissed_version set). Also left out: a store's restart issue whose update entity
+    exists, the popup shows that one as "Restart required" on the update's row already. Title and text are not
+    resolved here: the frontend localizes component.<domain>.issues.<translation_key>.title like HA does."""
+    reg = er.async_get(hass)
+    out: list[dict[str, Any]] = []
+    for (domain, issue_id), issue in list(ir.async_get(hass).issues.items()):
+        if not getattr(issue, "active", True) or issue.dismissed_version is not None:
+            continue
+        if _restart_entity(reg, domain, issue_id) is not None:
+            continue
+        sev = str(issue.severity) if issue.severity else "warning"
+        out.append({
+            "domain": domain,
+            "issue_id": issue_id,
+            "issue_domain": issue.issue_domain,
+            "severity": sev if sev in REPAIR_SEVERITIES else "warning",
+            "translation_key": issue.translation_key,
+            "translation_placeholders": issue.translation_placeholders,
+            "learn_more_url": issue.learn_more_url,
+            "is_fixable": issue.is_fixable,
+            "breaks_in_ha_version": issue.breaks_in_ha_version,
+            "created": issue.created.isoformat() if issue.created else None,
+        })
+    out.sort(key=lambda r: r["created"] or "", reverse=True)
+    out.sort(key=lambda r: REPAIR_SEVERITIES.index(r["severity"]))
+    return out
 
 
 @websocket_api.websocket_command({vol.Required("type"): "casora/updates/restarts"})
@@ -454,6 +505,41 @@ def ws_restarts(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
     _send()
 
 
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "casora/updates/repairs"})
+@callback
+def ws_repairs(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Open repair issues (open_repairs), now and after every change of HA's issue registry. Admins only, like HA's
+    own repairs (repairs/list_issues) and the page they lead to."""
+    last: list[list[dict[str, Any]]] = []
+
+    @callback
+    def _send(_event=None) -> None:
+        issues = open_repairs(hass)
+        if last and last[0] == issues:
+            return
+        last[:] = [issues]
+        connection.send_message(websocket_api.event_message(msg["id"], {"issues": issues}))
+
+    @callback
+    def _update_entity(event_data) -> bool:
+        # A store's restart issue drops out of the list once its update entity is there (open_repairs).
+        return (event_data.get("action") == "create" or "old_entity_id" in event_data) and str(
+            event_data.get("entity_id") or "").startswith("update.")
+
+    unsubs = [hass.bus.async_listen(ir.EVENT_REPAIRS_ISSUE_REGISTRY_UPDATED, _send),
+              hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, _send, event_filter=_update_entity)]
+
+    @callback
+    def _unsub() -> None:
+        for u in unsubs:
+            u()
+
+    connection.subscriptions[msg["id"]] = _unsub
+    connection.send_result(msg["id"])
+    _send()
+
+
 @callback
 def async_setup_updates(hass: HomeAssistant) -> None:
     if hass.data.get(DOMAIN, {}).get("updates_ws"):
@@ -461,4 +547,5 @@ def async_setup_updates(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_list)
     websocket_api.async_register_command(hass, ws_prompt)
     websocket_api.async_register_command(hass, ws_restarts)
+    websocket_api.async_register_command(hass, ws_repairs)
     hass.data.setdefault(DOMAIN, {})["updates_ws"] = True

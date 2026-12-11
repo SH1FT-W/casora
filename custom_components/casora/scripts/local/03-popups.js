@@ -4080,6 +4080,35 @@
       + (soft ? UI.group(rr, 'Wartet auf Neustart') : h.headOut('Wartet auf Neustart') + UI.group(rr, null)) + '</div>';
   };
 
+  // ── Repairs (#379) ──
+  // HA's open repair issues (window.casoraRepairs, casora-core.js) as their own group at the top of the popup, the
+  // urgent ones (critical, error) first and in red. A row leads to HA's repairs page, where the issue is fixed or
+  // ignored (ignored ones drop out here too). Empty for non-admins, like HA's own repairs.
+  var REP_WORD = { critical: 'Kritisch', error: 'Fehler' };
+  X.repairRows = function (hass) {
+    var R = window.casoraRepairs;
+    if (!R) return [];
+    return R.list(hass).map(function (i) {
+      var d = String(i.issue_domain || i.domain || '');
+      return {
+        iconTone: 'rgba(0,0,0,0)', image: 'https://brands.home-assistant.io/_/' + encodeURIComponent(d) + '/icon.png', logo: true,
+        label: i.title, labelLit: true, labelWrap: true,
+        // The severity in front, in red for the urgent ones; no value column, it would squeeze the long titles.
+        sub: [REP_WORD[i.severity] || null, i.source, i.when ? agoMs(i.when) : null].filter(Boolean).join(' · '),
+        subTone: i.urgent ? 'bad' : null, urgent: i.urgent,
+        url: '/config/repairs', tappable: true, out: true,
+      };
+    });
+  };
+  // The group's HTML ('' without repairs); gap: a spacer after it when something follows.
+  X.repairs = function (UI, hass, gap) {
+    var rows = X.repairRows(hass);
+    if (!rows.length) return '';
+    var html = UI.group(rows, 'Reparaturen · ' + rows.length);
+    if (window._casoraBrandSweep) [100, 800].forEach(function (t) { setTimeout(window._casoraBrandSweep, t); });
+    return html + (gap ? '<div style="height:var(--casora-popup-sec-gap, 22px)"></div>' : '');
+  };
+
   // ── Übersprungen (auf-/zuklappbar, Standard zu) ──
   X.skip = function (states, h) {
     var UI = h.UI;

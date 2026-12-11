@@ -3103,9 +3103,21 @@
     "Birke": "Bjørk",
     "gering": "lav",
     "Gräser": "Gress",
-    "Wegerich": "Kjempe"
+    "Wegerich": "Kjempe",
+    "Reparaturen": "Reparasjoner",
+    "1 Reparatur": "1 reparasjon",
+    "1 Reparatur offen": "1 åpen reparasjon",
+    "Reparatur": "Reparasjon"
   },
   "patterns": [
+    [
+      "^(\\d+) Reparaturen offen$",
+      "{1} åpne reparasjoner"
+    ],
+    [
+      "^(\\d+) Reparaturen$",
+      "{1} reparasjoner"
+    ],
     [
       "^(\\d+) Räume saugen$",
       "Støvsug {1} rom"

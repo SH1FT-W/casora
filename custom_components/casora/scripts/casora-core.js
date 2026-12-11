@@ -9261,6 +9261,7 @@ window.casoraMenuGlass = {
       _liveHosts.add(this);
       // Popups ask the restart rule too: start the restart list here, not only with the bell.
       if (typeof window.casoraWatchRestarts === 'function') window.casoraWatchRestarts(h);
+      if (window.casoraRepairs) window.casoraRepairs.watch(h);
       var t = this._targets || [];
       for (var i = 0; i < t.length; i++) { if (t[i]) t[i].hass = h; }
       var host = this.getRootNode && this.getRootNode();
@@ -16720,6 +16721,8 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   }
   // A restart issue came or went (HA's Marketplace): rebuild like for a new notification.
   function restartsChanged() { if (_busy) _busy.then(function () { collect(); }); else collect(); }
+  // HA's repairs (#379, casoraRepairs above): a new list or its titles loaded.
+  window.addEventListener('casora-repairs', restartsChanged);
   // HA shows simple HTML in notifications as well as Markdown: bold and italic become their Markdown marks, a line
   // break a new line, every other tag (img, script …) goes, its text stays. A lone „<“ or „>“ is no tag.
   function pnTags(t) {
@@ -17043,6 +17046,110 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
       if (_restartTry++ < 20) setTimeout(function () { if (_restartConn === conn) window.casoraWatchRestarts({ connection: conn }, null, true); }, 15000);
     });
   };
+
+  /* HA's open repair issues (#379) for the Updates badge, tile and popup: casora/updates/repairs (updates.py), live,
+     admins only like HA's own repairs and the page a row leads to (/config/repairs). Ignored and inactive issues and
+     restart issues already shown on an update's row are left out by the backend.
+       casoraRepairs.watch(hass)   subscribe (cheap to call on every render; non-admins and older backends: nothing)
+       casoraRepairs.list(hass)    [{ domain, issue_id, issue_domain, severity, title, source, when, urgent, … }],
+                                   most urgent first; title as HA's repairs dashboard writes it
+                                   (component.<domain>.issues.<translation_key>.title with the placeholders, loaded with
+                                   hass.loadBackendTranslation('issues')), source = the integration that filed it
+       casoraRepairs.count(hass)   how many are open: they count on the badge and the tile
+       casoraRepairs.urgent(hass)  how many are critical or error: those turn the popup's status red
+     Data changes redraw the cards that read them (casoraKickAll, filter below), the open popup's live rows and the
+     bell (event casora-repairs, one entry per repair). */
+  (function () {
+    if (window.casoraRepairs) return;
+    var R = {}, list = [], conn0 = null, subbed = false, tries = 0, waiting = false, unsub = null, trKey = '';
+    var URGENT = { critical: 1, error: 1 };
+    var hassNow = function (h) {
+      if (h && h.localize) return h;
+      var ha = document.querySelector('home-assistant');
+      return (ha && ha.hass) || h || null;
+    };
+    var admin = function (h) { return !(h && h.user && h.user.is_admin === false); };
+    // Cards whose templates read the repairs: the Updates badge, tile and the popup's sections. Only the card's own
+    // templates count, not the cards nested in it: redrawing the popup's outer layout card would rebuild (and empty)
+    // the open popup instead of its sections.
+    var own = function (k, v) { return k && v && typeof v === 'object' && typeof v.type === 'string' ? undefined : v; };
+    var reads = function (el) {
+      var c = el && (el._config || el.config);
+      if (!c) return false;
+      var s;
+      try { s = JSON.stringify(c, own); } catch (e) { return false; }
+      return /casoraRepairs|_casoraUpdX|_casoraSoftUpd/.test(s);
+    };
+    var repaint = function () {
+      if (typeof window._casoraLiveRepaint === 'function') window._casoraLiveRepaint();
+      if (typeof window.casoraKickAll === 'function') window.casoraKickAll('repairs', reads);
+      window.dispatchEvent(new CustomEvent('casora-repairs'));
+    };
+    // Titles and integration names come from HA's translations; load the ones the list needs, then draw again.
+    var translate = function () {
+      var h = hassNow();
+      var doms = [];
+      list.forEach(function (i) { [i.domain, i.issue_domain].forEach(function (d) { if (d && doms.indexOf(d) < 0) doms.push(d); }); });
+      doms.sort();
+      var key = doms.join(',') + '|' + ((h && h.language) || '');
+      if (!doms.length || key === trKey || !h || typeof h.loadBackendTranslation !== 'function') return;
+      trKey = key;
+      Promise.resolve(h.loadBackendTranslation('issues', doms))
+        .then(function () { return h.loadBackendTranslation('title', doms); })
+        .then(repaint, function () { trKey = ''; });
+    };
+    var name = function (L, d) {
+      var n = d && L ? L('component.' + d + '.title') : '';
+      return n || String(d || '').replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); });
+    };
+    R.list = function (h) {
+      h = hassNow(h);
+      if (!admin(h)) return [];
+      var L = h && typeof h.localize === 'function' ? h.localize : null;
+      return list.map(function (i) {
+        var key = i.translation_key || i.issue_id;
+        var title = L ? L('component.' + i.domain + '.issues.' + key + '.title', i.translation_placeholders || {}) : '';
+        return Object.assign({}, i, {
+          title: title || (name(L, i.domain) + ': ' + key),
+          source: name(L, i.domain),
+          when: Date.parse(i.created || '') || null,
+          urgent: !!URGENT[i.severity],
+        });
+      });
+    };
+    R.count = function (h) { return admin(hassNow(h)) ? list.length : 0; };
+    R.urgent = function (h) { return admin(hassNow(h)) ? list.filter(function (i) { return URGENT[i.severity]; }).length : 0; };
+    R.watch = function (hass, retry) {
+      var conn = hass && hass.connection;
+      if (!conn || typeof conn.subscribeMessage !== 'function' || !admin(hass)) return;
+      if (conn0 !== conn) {
+        if (unsub) { try { unsub(); } catch (e) { /* old socket gone */ } }
+        unsub = null; conn0 = conn; subbed = false; tries = 0; waiting = false;
+        if (typeof conn.addEventListener === 'function') {
+          // After a restart of HA the command may not be registered yet: subscribe again once the socket is back.
+          conn.addEventListener('disconnected', function () {
+            if (conn0 !== conn) return;
+            subbed = false; tries = 0; waiting = false; unsub = null;
+          });
+          conn.addEventListener('ready', function () { if (conn0 === conn) R.watch(hass, true); });
+        }
+      }
+      if (subbed || conn.connected === false || (waiting && !retry)) return;
+      waiting = false;
+      subbed = true;
+      Promise.resolve(conn.subscribeMessage(function (ev) {
+        list = ((ev && ev.issues) || []).filter(function (i) { return i && i.domain && i.issue_id; });
+        translate();
+        repaint();
+      }, { type: 'casora/updates/repairs' }, { resubscribe: false })).then(function (u) { tries = 0; unsub = u; }, function () {
+        // Older backend without the command: retry a few times (Casora may still be loading), then leave it.
+        subbed = false;
+        waiting = true;
+        if (tries++ < 20) setTimeout(function () { if (conn0 === conn) R.watch(hass, true); }, 15000);
+      });
+    };
+    window.casoraRepairs = R;
+  })();
 
   function ago(ms) {
     var s = Math.max(0, (Date.now() - ms) / 1000);
@@ -17591,6 +17698,23 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
         seen: restarts.map(function (st) {
           return st.entity_id + '@' + String((st.attributes || {}).installed_version || '');
         }),
+      });
+    }
+
+    // HA's open repairs (#379, casoraRepairs; admins only, the list is empty for others): one entry each, critical
+    // and error in red. Fixed or ignored in HA, the backend drops it and the entry goes.
+    if (on('repairs') && window.casoraRepairs) {
+      var SEV = { critical: 'Kritisch', error: 'Fehler', warning: 'Warnung' };
+      window.casoraRepairs.list(hass).forEach(function (r) {
+        rows.push({
+          id: 'casora:repair:' + r.domain + ':' + r.issue_id,
+          when: r.when || Date.now(),
+          label: r.title,
+          sub: [SEV[r.severity] || null, r.source].filter(Boolean).join(' · '),
+          icon: r.urgent ? 'exclamation' : 'mdi:wrench-outline',
+          tone: r.urgent ? 'bad' : 'warn',
+          opens: 'casora:repairs',
+        });
       });
     }
 
@@ -18143,6 +18267,8 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     loadHidden(hass);
     watchPn(hass);
     window.casoraWatchRestarts(hass, restartsChanged);
+    // The Updates badge and tile count urgent repairs (#379): start the list with the bell, which every dashboard has.
+    if (window.casoraRepairs) window.casoraRepairs.watch(hass);
 
     var live = standing(hass);
     var ids = watched(hass);
@@ -18900,6 +19026,12 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
           }
           if (close) close();
           if (n.dataset.casoraOpen === 'casora:pn') { if (row && row.pn) showPn(row.pn); return; }
+          // HA's repairs (#379): to HA's repairs page, where they are fixed or ignored (no address for a single one).
+          if (n.dataset.casoraOpen === 'casora:repairs') {
+            history.pushState(null, '', '/config/repairs');
+            window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
+            return;
+          }
           openTarget(n.dataset.casoraOpen, row && row.entity);
           return;
         }
@@ -19389,7 +19521,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
 
   // The categories a dashboard can switch off, as the panel writes them.
   var TYPES = ['safety', 'air', 'locks', 'alarm', 'doorbell', 'doors', 'people',
-    'vacuum', 'appliances', 'plants', 'battery', 'pulse', 'updates', 'restart', 'ha'];
+    'vacuum', 'appliances', 'plants', 'battery', 'pulse', 'updates', 'restart', 'ha', 'repairs'];
 
   // „Bring the doorbell to the front“ (52-klingel-moment.js): on unless the dashboard says false.
   var _doorbellFront = true;

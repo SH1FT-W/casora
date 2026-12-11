@@ -663,6 +663,41 @@ class RepairIssues(unittest.TestCase):
         self.assertIn("self.issues", inspect.getsource(ir.IssueRegistry))
         self.assertIn("active", inspect.signature(ir.IssueEntry).parameters)
 
+    def test_issue_entry_fields_for_the_updates_popup(self):
+        """An IssueEntry carries what HA's repairs dashboard shows and filters by: severity (critical, error, warning),
+        translation_key + translation_placeholders (title = component.<domain>.issues.<key>.title), issue_domain (icon),
+        created, learn_more_url; dismissed_version set = ignored (HA's own list hides it).
+
+        Casora: updates.py open_repairs() / casora/updates/repairs, the Updates popup's "Repairs" group (#379). Red:
+        adapt open_repairs() and the frontend (scripts/casora-core.js casoraRepairs)."""
+        from homeassistant.helpers import issue_registry as ir
+
+        params = inspect.signature(ir.IssueEntry).parameters
+        for field in ("severity", "translation_key", "translation_placeholders", "issue_domain", "created",
+                      "learn_more_url", "dismissed_version", "is_fixable", "breaks_in_ha_version"):
+            self.assertIn(field, params, field)
+        self.assertEqual([str(s) for s in ir.IssueSeverity], ["critical", "error", "warning"])
+        from homeassistant.components.repairs import websocket_api as rws
+
+        self.assertIn('"ignored": issue.dismissed_version is not None', inspect.getsource(rws))
+
+    def test_alerts_are_warnings_with_their_title_as_placeholder(self):
+        """HA's alerts (the orjson notice of #379) are issues of homeassistant_alerts with severity warning, translation
+        key "alert" whose title is just {title}, and issue_domain = the affected integration.
+
+        Casora: the Updates popup and the bell list them as warnings (not red; only critical and error are). Red:
+        check the severity rule in scripts/casora-core.js casoraRepairs.urgent."""
+        # Read, not imported: the component needs the Supervisor client, which a plain venv does not have.
+        import homeassistant.components as comps
+
+        base = os.path.join(os.path.dirname(comps.__file__), "homeassistant_alerts")
+        src = open(os.path.join(base, "__init__.py"), encoding="utf-8").read()
+        self.assertIn("severity=IssueSeverity.WARNING", src)
+        self.assertIn('translation_key="alert"', src)
+        self.assertIn("issue_domain=alert.integration", src)
+        strings = json.load(open(os.path.join(base, "strings.json"), encoding="utf-8"))
+        self.assertEqual(strings["issues"]["alert"]["title"], "{title}")
+
 
 class Marketplace(unittest.TestCase):
     """HA 2026.11+: HACS built into HA as the Marketplace (domain marketplace). Skipped on older versions.

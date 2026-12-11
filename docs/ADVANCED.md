@@ -413,6 +413,7 @@ same way. Every kind of message is on until you switch it off, and the limits ar
 |---|---|---|
 | `notify_safety`, `notify_air`, `notify_locks`, `notify_alarm`, `notify_doorbell`, `notify_doors`, `notify_people`, `notify_vacuum`, `notify_appliances`, `notify_plants`, `notify_battery`, `notify_pulse`, `notify_updates`, `notify_restart` | `true` | `false` leaves that kind of message out of the bell |
 | `notify_ha` | `true` | `false` leaves out Home Assistant's notifications (`persistent_notification.create` from scripts and automations, and Home Assistant's own notices) |
+| `notify_repairs` | `true` | `false` leaves out Home Assistant's open repairs (one entry each, administrators only) |
 | `notification_co2_ppm` | `1800` | CO₂ level in ppm that counts as high |
 | `notification_open_minutes` | `10` | Minutes a door may stay open before it is reported. `0` turns this off |
 | `notification_battery_threshold` | `20` | Battery level in % below which a battery counts as low |
