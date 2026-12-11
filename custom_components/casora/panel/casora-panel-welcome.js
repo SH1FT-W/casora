@@ -240,7 +240,7 @@
   // An optional fourth value is a picture under the text (a file in assets/news, served under /casora_assets/news).
   const WHATS_NEW = [
     ["mdi:wrench-outline", "k0t", "k0"],
-    ["mdi:weather-snowy-rainy", "k1t", "k1"],
+    ["mdi:weather-snowy-rainy", "k1t", "k1", "photo-weather.jpg"],
     ["mdi:history", "k2t", "k2"],
   ];
   // A big release may set its own headline (a TEXT key); the version then stands small under it. null: "New in Casora x".

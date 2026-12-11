@@ -6,7 +6,7 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
 ## 26.12.23 – 11.12.2026
 
-### Added
+### New
 - **HA repairs in the Updates popup and the bell (#379):** open repairs from Home Assistant, such as the alert "Update Home Assistant Core to address orjson vulnerabilities", now appear in the Updates popup as their own group "Repairs", the critical ones first, and each one as an entry in the bell, critical repairs and errors highlighted. Tapping one opens the repairs page in Home Assistant. Every open repair counts on the Updates tile and badge. Ignored repairs stay hidden, and an entry disappears once the repair is fixed or ignored. The bell's new category "Repairs" can be turned off under Studio, Settings, Notifications. Only administrators see repairs, as in Home Assistant.
 
 ## 26.12.22 – 11.12.2026
