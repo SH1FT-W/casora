@@ -95,9 +95,22 @@ assert.equal(window.casoraWasteJudge(hass, id, [{ summary: 'Dentist' }], otherMo
 assert.equal(verdict(), true, 'a popup-month fetch cannot replace the verdict');
 
 // The verdict belongs to the fetched window: a new Display day inside the same window keeps it (no greeting flicker).
-window.casoraWall = () => ({ year: 2026, month: 12, day: 9 });
-assert.equal(verdict(), true, 'a new Display day in the same window keeps the verdict');
-window.casoraWall = realWall;
+// The window's end follows today + 32 days late in the month, so pick another day of this month that keeps the same
+// window (a fixed date expired with the calendar); without one there is no such day to check today.
+const today = realWall(new Date(), hass);
+const sameWindow = (wall) => {
+  window.casoraWall = () => wall;
+  const w = window.casoraCalendarWindow(hass);
+  window.casoraWall = realWall;
+  return +w.s === +normal.s && +w.e === +normal.e;
+};
+const other = Array.from({ length: 31 }, (_, i) => ({ year: today.year, month: today.month, day: i + 1 }))
+  .find((w) => w.day !== today.day && new Date(Date.UTC(w.year, w.month - 1, w.day)).getUTCMonth() === today.month - 1 && sameWindow(w));
+if (other) {
+  window.casoraWall = () => other;
+  assert.equal(verdict(), true, 'a new Display day in the same window keeps the verdict');
+  window.casoraWall = realWall;
+}
 
 // A shifted default window cannot reuse the verdict.
 const defaultWindow = window.casoraCalendarWindow;
