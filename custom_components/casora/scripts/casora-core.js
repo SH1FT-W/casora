@@ -17586,14 +17586,21 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   // damit Entitäten, die nach dem Neustart erst später laden, nicht als neu zählen.
   var SEEN_KEY = 'casora_notify_seen_v1';
   var SEEN_GONE_MS = 2 * 3600 * 1000;
+  // An alarm that is over (#377): `ended` lists { id, k } of rows whose entity reports its calm state again (smoke
+  // detector off, alarm panel no longer triggered). Their key is forgotten at once instead of after SEEN_GONE_MS,
+  // so the next alarm of the same sensor is new again. Unavailable or missing (a restart) keeps the key as before.
 
-  function settleSeen(rows) {
+  function settleSeen(rows, ended) {
     var memo;
     try { memo = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}'); } catch (e) { memo = {}; }
     if (!memo || typeof memo !== 'object' || Array.isArray(memo)) memo = {};
     var before = JSON.stringify(memo);
     var now = Date.now();
     var live = {};
+    (ended || []).forEach(function (x) {
+      var m = x && memo[x.id];
+      if (m && typeof m === 'object') delete m[x.k];
+    });
     rows.forEach(function (r) {
       if (!r || !r.id || !Array.isArray(r.seen) || !r.seen.length) return;
       var m = memo[r.id];
@@ -17627,6 +17634,69 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     if (after !== before) {
       try { localStorage.setItem(SEEN_KEY, after); } catch (e) { /* privat/voll */ }
     }
+    return rows;
+  }
+
+  // An alarm that is over stays in the bell (#377): „Rauch erkannt, 11:05 bis 11:09“ under the detector's name, calm
+  // instead of red, until it is removed (swipe, „Alle entfernen“: the hidden list). Kept in this browser:
+  // `active` holds the live alarm rows (safety, triggered panel) as last seen, `done` the alarms that ended. An
+  // alarm ends when its entity reports its calm state (`ended`, as for settleSeen); unavailable or missing does not
+  // end it. Its time is the end, so a new end counts as new in the bell.
+  var ENDED_KEY = 'casora_notify_ended_v1';
+  var ENDED_MAX = 20;
+  var ENDED_KEEP_MS = 30 * 864e5;
+  var ALARM_ROW = /^casora:(safety|alarm):/;
+
+  function endedRow(x) {
+    return {
+      id: 'casora:ended:' + x.entity + '@' + x.start,
+      when: x.end,
+      label: x.base + ', ' + hmOf(x.start) + ' bis ' + hmOf(x.end),
+      sub: x.sub || null,
+      icon: x.icon,
+      tone: 'good',
+      sec: true,
+      entity: x.entity,
+      ended: { base: x.base, start: x.start, end: x.end },
+    };
+  }
+
+  function settleEnded(rows, ended, S) {
+    var memo;
+    try { memo = JSON.parse(localStorage.getItem(ENDED_KEY) || '{}'); } catch (e) { memo = {}; }
+    if (!memo || typeof memo !== 'object' || Array.isArray(memo)) memo = {};
+    var act = memo.active && typeof memo.active === 'object' && !Array.isArray(memo.active) ? memo.active : {};
+    var done = Array.isArray(memo.done) ? memo.done : [];
+    var before = JSON.stringify({ active: act, done: done });
+    var now = Date.now();
+    rows.forEach(function (r) {
+      var m = r && r.entity && ALARM_ROW.exec(String(r.id || ''));
+      if (!m || !(r.when > 0)) return;
+      act[r.id] = { entity: r.entity, kind: m[1], start: r.when, base: String(r.label || ''), sub: r.sub || null,
+        icon: r.icon || 'exclamation', at: now };
+    });
+    (ended || []).forEach(function (x) {
+      var a = x && act[x.id];
+      if (!a) return;
+      delete act[x.id];
+      var st = S[a.entity];
+      var end = Date.parse((st && st.last_changed) || '');
+      if (!isFinite(end) || end > now) end = now;
+      if (end < a.start) end = a.start;
+      if (done.some(function (d) { return d && d.entity === a.entity && d.start === a.start; })) return;
+      done.push({ entity: a.entity, kind: a.kind, start: a.start, end: end, base: a.base, sub: a.sub, icon: a.icon });
+    });
+    // An alarm whose entity is gone for good (removed device) is dropped after a week.
+    Object.keys(act).forEach(function (k) { if (!act[k] || !(now - act[k].at < 7 * 864e5)) delete act[k]; });
+    done = done.filter(function (d) { return d && d.entity && d.end > now - ENDED_KEEP_MS; })
+      .sort(function (a, b) { return b.end - a.end; }).slice(0, ENDED_MAX);
+    var after = JSON.stringify({ active: act, done: done });
+    if (after !== before) {
+      try { localStorage.setItem(ENDED_KEY, after); } catch (e) { /* privat/voll */ }
+    }
+    done.forEach(function (d) {
+      if (on(d.kind === 'alarm' ? 'alarm' : 'safety')) rows.push(endedRow(d));
+    });
     return rows;
   }
 
@@ -17791,13 +17861,16 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
       carbon_monoxide: { word: 'Kohlenmonoxid erkannt', icon: 'exclamation' },
       safety: { word: 'Sicherheitswarnung', icon: 'exclamation' },
     };
+    // Rows whose alarm is over (#377, settleSeen): the entity reports its calm state, not unavailable or unknown.
+    var ended = [];
     if (on('safety')) {
       ids.forEach(function (id) {
         if (id.indexOf('binary_sensor.') !== 0) return;
         var st = S[id];
-        if (st.state !== 'on') return;
         var kind = SAFETY[dc(st)];
         if (!kind) return;
+        if (st.state === 'off') ended.push({ id: 'casora:safety:' + id, k: id + '|' + dc(st) });
+        if (st.state !== 'on') return;
         rows.push({
           id: 'casora:safety:' + id,
           when: Date.parse(st.last_changed || '') || Date.now(),
@@ -17815,7 +17888,11 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     // Hemma round #11b: a triggered alarm stays at the top like smoke or water (rank 1), as long as it lasts.
     if (on('alarm')) {
       ids.forEach(function (id) {
-        if (id.indexOf('alarm_control_panel.') !== 0 || S[id].state !== 'triggered') return;
+        if (id.indexOf('alarm_control_panel.') !== 0) return;
+        if (S[id].state !== 'triggered') {
+          if (!/^(unavailable|unknown)?$/.test(String(S[id].state || ''))) ended.push({ id: 'casora:alarm:' + id, k: id + '|triggered' });
+          return;
+        }
         var st = S[id];
         var d = describe({ entity_id: id, state: 'triggered' }, st, undefined) || {};
         rows.push({
@@ -18083,7 +18160,10 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     // Auch Zeilen der Erweiterungen (Wetterwarnung, Gerätepflege …) nie für Ausnahmen.
     rows = rows.filter(function (r) { return !(r && r.entity && EX[r.entity]); });
 
-    return settleSeen(rows);
+    rows = settleSeen(rows, ended);
+    rows = settleEnded(rows, ended, S);
+    // An excluded entity has no ended alarm either.
+    return rows.filter(function (r) { return !(r && r.entity && EX[r.entity]); });
   }
 
   // ── Collection ─────────────────────────────────────────────────────────────
@@ -18433,8 +18513,11 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
       var onlyOnce = {};
       // A pinned alarm says it already: its logbook „triggered“ is not a second row.
       var pinned = live.filter(function (r) { return r && r.pinned; });
+      // An ended alarm (#377, settleEnded) says it with its times: the logbook's „ausgelöst“ inside it is not a second row.
+      var over = live.filter(function (r) { return r && r.ended; });
       events.forEach(function (e) {
         if (pinned.some(function (p) { return p.entity === e.entity && p.label === e.label && e.when >= p.when - 60000; })) return;
+        if (over.some(function (p) { return p.entity === e.entity && p.ended.base === e.label && e.when >= p.ended.start - 60000 && e.when <= p.ended.end + 1000; })) return;
         if (e.once) {
           if (onlyOnce[e.once]) return;
           onlyOnce[e.once] = 1;
