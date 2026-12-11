@@ -406,7 +406,8 @@
     if (part === 'stage') {
       var n7 = pend.length, X7 = window._casoraUpdX;
       var rest7 = !n7 && X7 && X7.restartIds ? X7.restartIds(states).length : 0;
-      // HA's repairs (#379): a fact on the stage; urgent ones (critical, error) with nothing to install are the status.
+      // HA's repairs (#379): a fact on the stage; with nothing to install they are the status (red with an urgent one:
+      // critical, error).
       var RP7 = window.casoraRepairs, rep7 = RP7 ? RP7.count(hass) : 0, urg7 = RP7 ? RP7.urgent(hass) : 0;
       if ((n7 || rest7 || rep7) && U._oneCol) U.relayout(states, hass);
       var busy7 = pend.filter(function (id) { return states[id].attributes.in_progress; }).length;
@@ -435,9 +436,9 @@
       return UI.stage('status', {
         moons: srch7 && act7 ? [srch7] : null,
         extra: UC && UC.v3Status ? UC.v3Status() : '',
-        tone: n7 ? (warn7 ? 'bad' : 'warn') : urg7 ? 'bad' : rest7 ? 'warn' : 'good',
-        icon: n7 ? 'updates' : urg7 ? 'mdi:wrench-outline' : rest7 ? 'updates-restart' : 'mdi:check-circle-outline',
-        text: n7 === 0 ? (urg7 ? (urg7 === 1 ? '1 Reparatur offen' : urg7 + ' Reparaturen offen') : rest7 ? 'Neustart ausstehend' : 'Alles aktuell')
+        tone: n7 ? (warn7 ? 'bad' : 'warn') : rep7 ? (urg7 ? 'bad' : 'warn') : rest7 ? 'warn' : 'good',
+        icon: n7 ? 'updates' : rep7 ? 'mdi:wrench-outline' : rest7 ? 'updates-restart' : 'mdi:check-circle-outline',
+        text: n7 === 0 ? (rep7 ? (rep7 === 1 ? '1 Reparatur offen' : rep7 + ' Reparaturen offen') : rest7 ? 'Neustart ausstehend' : 'Alles aktuell')
           : n7 === 1 ? '1 Update verfügbar' : n7 + ' Updates verfügbar',
         facts: facts7, action: act7 || srch7,
         // Dial: one segment per pending update (red with an AI warning, orange otherwise), all green when up to date.

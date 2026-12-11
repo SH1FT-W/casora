@@ -2922,6 +2922,9 @@ const SECTIONS = [
       // #70: notifications from scripts and automations (persistent_notification.create), live from HA.
       { key: "notify_ha", sub: "system", glyph: "bell", tone: "var(--casora-color-teal, #00C3D0)", label: "Home Assistant notifications", type: "bool", boolDefault: true,
         always: true, ord: 12.1, hint: "Messages your automations and scripts create in Home Assistant, and Home Assistant's own notices. Swiping one away in the bell dismisses it in Home Assistant too." },
+      // #379: Home Assistant's open repairs, one entry each (casora-core.js casoraRepairs); admins only, like in HA.
+      { key: "notify_repairs", sub: "system", glyph: "exclamation", tone: "var(--casora-popup-ui-bad, #FF453A)", label: "Home Assistant repairs", type: "bool", boolDefault: true,
+        always: true, ord: 12.15, hint: "Repairs Home Assistant lists under Settings, such as a security alert or a device that needs attention. Critical ones and errors are highlighted; tapping one opens the repairs in Home Assistant. A repair you fix or ignore there leaves the bell. Only administrators see them." },
 
       // Hemma round #11d: one list of removed messages for everyone (notify_hidden.py). Off = per user as before.
       { key: "notification_hidden_shared", sub: "system", glyph: "bell", tone: "var(--casora-color-sand, #9A8672)", label: "Removed for all users", type: "bool", boolDefault: false,

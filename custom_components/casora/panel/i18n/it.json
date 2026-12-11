@@ -3313,7 +3313,9 @@
 "Official warnings come from DWD, NINA and GeoSphere Austria by themselves. Pollen shows from “moderate” up, only for the types picked here.":"Le allerte ufficiali arrivano da sole da DWD, NINA e GeoSphere Austria. I pollini compaiono da «medio» in su, solo per i tipi scelti qui.",
 "Warnings and pollen":"Allerte e pollini",
 "One line under the greeting when a warning or pollen is due":"Una riga sotto il saluto quando c’è un’allerta o pollini",
-"Abfallkalender: Die Begrüßungszeile lässt ihn aus.":"Calendario dei rifiuti: il saluto lo salta."
+"Abfallkalender: Die Begrüßungszeile lässt ihn aus.":"Calendario dei rifiuti: il saluto lo salta.",
+"Home Assistant repairs":"Riparazioni di Home Assistant",
+"Repairs Home Assistant lists under Settings, such as a security alert or a device that needs attention. Critical ones and errors are highlighted; tapping one opens the repairs in Home Assistant. A repair you fix or ignore there leaves the bell. Only administrators see them.":"Riparazioni che Home Assistant elenca in Impostazioni, come un avviso di sicurezza o un dispositivo che richiede attenzione. Quelle critiche e gli errori sono evidenziati; un tocco apre le riparazioni in Home Assistant. Una riparazione risolta o ignorata lì esce dalla campanella. Solo gli amministratori le vedono."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Il telefono differisce in {1} impostazioni"],

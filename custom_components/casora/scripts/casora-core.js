@@ -16721,6 +16721,8 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   }
   // A restart issue came or went (HA's Marketplace): rebuild like for a new notification.
   function restartsChanged() { if (_busy) _busy.then(function () { collect(); }); else collect(); }
+  // HA's repairs (#379, casoraRepairs above): a new list or its titles loaded.
+  window.addEventListener('casora-repairs', restartsChanged);
   // HA shows simple HTML in notifications as well as Markdown: bold and italic become their Markdown marks, a line
   // break a new line, every other tag (img, script …) goes, its text stays. A lone „<“ or „>“ is no tag.
   function pnTags(t) {
@@ -17053,8 +17055,10 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
                                    most urgent first; title as HA's repairs dashboard writes it
                                    (component.<domain>.issues.<translation_key>.title with the placeholders, loaded with
                                    hass.loadBackendTranslation('issues')), source = the integration that filed it
-       casoraRepairs.urgent(hass)  how many are critical or error: those count on the badge and the tile
-     Data changes redraw the cards that read them (casoraKickAll, filter below) and the open popup's live rows. */
+       casoraRepairs.count(hass)   how many are open: they count on the badge and the tile
+       casoraRepairs.urgent(hass)  how many are critical or error: those turn the popup's status red
+     Data changes redraw the cards that read them (casoraKickAll, filter below), the open popup's live rows and the
+     bell (event casora-repairs, one entry per repair). */
   (function () {
     if (window.casoraRepairs) return;
     var R = {}, list = [], conn0 = null, subbed = false, tries = 0, waiting = false, unsub = null, trKey = '';
@@ -17079,6 +17083,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     var repaint = function () {
       if (typeof window._casoraLiveRepaint === 'function') window._casoraLiveRepaint();
       if (typeof window.casoraKickAll === 'function') window.casoraKickAll('repairs', reads);
+      window.dispatchEvent(new CustomEvent('casora-repairs'));
     };
     // Titles and integration names come from HA's translations; load the ones the list needs, then draw again.
     var translate = function () {
@@ -17693,6 +17698,23 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
         seen: restarts.map(function (st) {
           return st.entity_id + '@' + String((st.attributes || {}).installed_version || '');
         }),
+      });
+    }
+
+    // HA's open repairs (#379, casoraRepairs; admins only, the list is empty for others): one entry each, critical
+    // and error in red. Fixed or ignored in HA, the backend drops it and the entry goes.
+    if (on('repairs') && window.casoraRepairs) {
+      var SEV = { critical: 'Kritisch', error: 'Fehler', warning: 'Warnung' };
+      window.casoraRepairs.list(hass).forEach(function (r) {
+        rows.push({
+          id: 'casora:repair:' + r.domain + ':' + r.issue_id,
+          when: r.when || Date.now(),
+          label: r.title,
+          sub: [SEV[r.severity] || null, r.source].filter(Boolean).join(' · '),
+          icon: r.urgent ? 'exclamation' : 'mdi:wrench-outline',
+          tone: r.urgent ? 'bad' : 'warn',
+          opens: 'casora:repairs',
+        });
       });
     }
 
@@ -19004,6 +19026,12 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
           }
           if (close) close();
           if (n.dataset.casoraOpen === 'casora:pn') { if (row && row.pn) showPn(row.pn); return; }
+          // HA's repairs (#379): to HA's repairs page, where they are fixed or ignored (no address for a single one).
+          if (n.dataset.casoraOpen === 'casora:repairs') {
+            history.pushState(null, '', '/config/repairs');
+            window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
+            return;
+          }
           openTarget(n.dataset.casoraOpen, row && row.entity);
           return;
         }
@@ -19493,7 +19521,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
 
   // The categories a dashboard can switch off, as the panel writes them.
   var TYPES = ['safety', 'air', 'locks', 'alarm', 'doorbell', 'doors', 'people',
-    'vacuum', 'appliances', 'plants', 'battery', 'pulse', 'updates', 'restart', 'ha'];
+    'vacuum', 'appliances', 'plants', 'battery', 'pulse', 'updates', 'restart', 'ha', 'repairs'];
 
   // „Bring the doorbell to the front“ (52-klingel-moment.js): on unless the dashboard says false.
   var _doorbellFront = true;

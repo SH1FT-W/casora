@@ -3314,7 +3314,9 @@
     "Official warnings come from DWD, NINA and GeoSphere Austria by themselves. Pollen shows from “moderate” up, only for the types picked here.": "Oficjalne ostrzeżenia przychodzą same z DWD, NINA i GeoSphere Austria. Pyłki pojawiają się od „średnie” w górę, tylko dla wybranych tutaj rodzajów.",
     "Warnings and pollen": "Ostrzeżenia i pyłki",
     "One line under the greeting when a warning or pollen is due": "Jedna linia pod powitaniem, gdy jest ostrzeżenie lub pylenie",
-    "Abfallkalender: Die Begrüßungszeile lässt ihn aus.": "Kalendarz odpadów: powitanie go pomija."
+    "Abfallkalender: Die Begrüßungszeile lässt ihn aus.": "Kalendarz odpadów: powitanie go pomija.",
+    "Home Assistant repairs": "Naprawy Home Assistant",
+    "Repairs Home Assistant lists under Settings, such as a security alert or a device that needs attention. Critical ones and errors are highlighted; tapping one opens the repairs in Home Assistant. A repair you fix or ignore there leaves the bell. Only administrators see them.": "Naprawy, które Home Assistant pokazuje w Ustawieniach, np. alert bezpieczeństwa lub urządzenie wymagające uwagi. Krytyczne i błędy są wyróżnione; dotknięcie otwiera naprawy w Home Assistant. Naprawa rozwiązana lub zignorowana tam znika z dzwonka. Widzą je tylko administratorzy."
   },
   "patterns": [
     [

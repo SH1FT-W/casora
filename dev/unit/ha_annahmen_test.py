@@ -685,8 +685,8 @@ class RepairIssues(unittest.TestCase):
         """HA's alerts (the orjson notice of #379) are issues of homeassistant_alerts with severity warning, translation
         key "alert" whose title is just {title}, and issue_domain = the affected integration.
 
-        Casora: the Updates popup lists them; they are not counted on the badge/tile (only critical and error are).
-        Red: check the counting rule in scripts/casora-core.js casoraRepairs.urgent."""
+        Casora: the Updates popup and the bell list them as warnings (not red; only critical and error are). Red:
+        check the severity rule in scripts/casora-core.js casoraRepairs.urgent."""
         # Read, not imported: the component needs the Supervisor client, which a plain venv does not have.
         import homeassistant.components as comps
 
