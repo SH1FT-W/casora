@@ -1481,6 +1481,8 @@
     FR: ['fr', 'fr-FR'], ES: ['es', 'es-ES'], IT: ['it', 'it-IT'], PL: ['pl', 'pl-PL'], PT: ['pt', 'pt-PT'],
     BE: ['be', 'nl-BE', 'fr-BE'], CZ: ['cz', 'cs-CZ'], AU: ['com.au', 'en-AU'], CA: ['ca', 'en-CA'], US: ['com', 'en-US'] };
   var CK_LANG = { de: 'DE', fr: 'FR', es: 'ES', it: 'IT', pl: 'PL', pt: 'PT', cs: 'CZ' };
+  // A Cookidoo recipe page: an app path on every cookidoo.* domain (apple-app-site-association /recipes/recipe/*).
+  var CK_RECIPE = /^https:\/\/cookidoo\.[a-z]{2,3}(?:\.[a-z]{2})?\/recipes\/recipe\/[a-z]{2}(?:-[A-Z]{2})?\/[A-Za-z0-9-]+\/?(?:[?#][^\s"<>]*)?$/;
   R.ckWeb = function (states, hass) {
     var a = ((states || {})[IDEA] || {}).attributes || {};
     var m = /^https:\/\/(cookidoo\.[a-z]{2,3}(?:\.[a-z]{2})?)\/recipes\/recipe\/([a-z]{2}(?:-[A-Z]{2})?)\//.exec(String(a.link || ''));
@@ -1499,9 +1501,13 @@
      (and on a computer) cookidoo.de opens. Android: cookidoo.* has assetlinks.json for com.vorwerk.cookidoo
      (cookidoo.com: …cookidoo.us), but which paths the app takes is not public. The HA app starts „app://<package>“
      itself (the app, else its Play Store page); a browser gets an intent: URL with the page as fallback. */
+  /* A recipe page (owner 11.12.2026) in the HA app on Android: app:// only starts the app's home screen and an intent:
+     forced onto the package fails with a snackbar if the app does not take the path, so the https page goes to the
+     HA app's external link handling (ACTION_VIEW): the Cookidoo app if it claims /recipes/recipe/*, else the browser. */
   R.ckTarget = function (web, ua, haApp) {
     if (!/Android/i.test(String(ua || ''))) return { url: web, how: 'open' };
     var pkg = /^https:\/\/cookidoo\.com\//.test(web) ? 'com.vorwerk.cookidoo.us' : 'com.vorwerk.cookidoo';
+    if (haApp && CK_RECIPE.test(web)) return { url: web, how: 'assign' };
     if (haApp) return { url: 'app://' + pkg, how: 'assign' };
     return { url: 'intent://' + web.replace(/^https:\/\//, '') + '#Intent;scheme=https;package=' + pkg
       + ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end', how: 'assign' };
@@ -1513,10 +1519,13 @@
     if (t.how === 'assign') window.location.assign(t.url);
     else window.open(t.url, '_blank', 'noopener');
   };
-  R.ckHtml = function (states, hass) {
-    var t = 'Cookidoo-App öffnen';
+  /* recipe: the Cookidoo recipe page the stage shows (owner 11.12.2026) – the button opens it in the app; without one
+     the shopping list. Search is no app path in the apple-app-site-association (checked 11.12.2026), so an unknown
+     recipe gets no search link. */
+  R.ckHtml = function (states, hass, recipe) {
+    var t = recipe ? 'Rezept in Cookidoo öffnen' : 'Cookidoo-App öffnen';
     return '<div class="hui-st-act hrs-ck" role="button" tabindex="0" aria-label="' + esc(t) + '" data-casora-ck="1" data-casora-link="'
-      + esc(R.ckWeb(states, hass)) + '"><ha-icon icon="mdi:chef-hat"></ha-icon><span>' + esc(t) + '</span></div>';
+      + esc(recipe || R.ckWeb(states, hass)) + '"><ha-icon icon="mdi:chef-hat"></ha-icon><span>' + esc(t) + '</span></div>';
   };
   R.stageHtml = function (states) {
     var UI = window._casoraUI; if (!UI || !UI.stage) return '';
@@ -1526,7 +1535,7 @@
       return '<div class="hui-st-act' + (primary ? ' pri' : '') + '" role="button" tabindex="0" aria-label="' + esc(text) + '" ' + attrHtml + '><span>' + esc(text) + '</span></div>';
     };
     var hass0 = (function () { var ha1 = document.querySelector('home-assistant'); return ha1 && ha1.hass; })();
-    var html;
+    var html, recipe = '';
     var td = R.today(states);
     if (td) {
       // „Heute geplant“ is the status line – the caption names the source instead of saying it twice.
@@ -1543,14 +1552,15 @@
           + '<div class="hrs-m">' + esc([mins(a.minuten), 'Thermomix'].filter(Boolean).join(' · ')) + '</div>'
           + (a.warum ? '<div class="hrs-w">' + esc(a.warum) + '</div>' : '');
       } else html += '<div class="hrs-n">' + (a.status === 'error' ? 'Keine Idee gefunden' : 'Noch keine Idee') + '</div>';
-      var link = has && !running && /^https:\/\/cookidoo\./.test(a.link || '');
-      var pillsHtml = (link ? pillHtml('Rezept öffnen', 'data-casora-link="' + esc(a.link) + '"', true) : '')
-        + (has && !running && (a.zutaten || []).length && window.casoraSvc ? pillHtml('Auf die Einkaufsliste', 'data-casora-svc="' + esc(JSON.stringify(window.casoraSvc('casora_rezept_auf_liste'))) + '"', false) : '')
+      // A known Cookidoo recipe goes on the green button below, not on a pill of its own.
+      var link = has && !running && CK_RECIPE.test(a.link || '');
+      if (link) recipe = a.link;
+      var pillsHtml = (has && !running && (a.zutaten || []).length && window.casoraSvc ? pillHtml('Auf die Einkaufsliste', 'data-casora-svc="' + esc(JSON.stringify(window.casoraSvc('casora_rezept_auf_liste'))) + '"', false) : '')
         + (!running && window.casoraSvc ? pillHtml(has ? 'Andere Idee' : 'Idee holen', 'data-casora-svc="' + esc(JSON.stringify(window.casoraSvc('casora_rezept_neu'))) + '"', !has && !link) : '');
       if (pillsHtml) html += '<div class="hrs-b" style="margin-top:10px;">' + pillsHtml + '</div>';
     }
     // The Cookidoo app under both stages (today's dish and the idea): the whole popup is Cookidoo's meal plan and list.
-    html += R.ckHtml(states, hass0);
+    html += R.ckHtml(states, hass0, recipe);
     return UI.stage('content', { html: STAGE_CSS + '<div class="hrs">' + html + '</div>' });
   };
   /* Status line (§3): a short word – what the stage is – never the recipe's name again (prod test 01.11.2026: the name
@@ -2064,13 +2074,15 @@
       } else {
         out += '<div style="font-size:18px;font-weight:600;color:' + T.ink + ';margin-top:6px;">' + (a.status === 'error' ? 'Keine Idee gefunden' : 'Noch keine Idee') + '</div>';
       }
+      var rec = has && !running && CK_RECIPE.test(a.link || '');
       out += '</div><div class="hri-b" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">'
-        + (has && !running && /^https:\/\/cookidoo\./.test(a.link || '') ? btn('Rezept öffnen', 'data-casora-link="' + esc(a.link) + '"', true) : '')
+        // A known Cookidoo recipe (owner 11.12.2026): one button opens it in the app (R.ckOpen), no second app button.
+        + (rec ? btn('Rezept in Cookidoo öffnen', 'data-casora-ck="1" data-casora-link="' + esc(a.link) + '"', true) : '')
         + (has && !running && (a.zutaten || []).length ? btn('Auf die Einkaufsliste', 'data-casora-svc="' + esc(JSON.stringify(window.casoraSvc('casora_rezept_auf_liste'))) + '"', false) : '')
         + (!running ? btn(has ? 'Andere Idee' : 'Idee holen', 'data-casora-svc="' + esc(JSON.stringify(window.casoraSvc('casora_rezept_neu'))) + '"', !has) : '')
         /* Cookidoo-App (24.09.2026): /shopping/* ist ein Universal Link der Cookidoo-App (apple-app-site-association),
            iPhone/iPad springt damit in die App (Einkaufsliste), ohne App bzw. am Mac öffnet cookidoo.de. */
-        + (SF ? '' : btn('Cookidoo-App öffnen', 'data-casora-link="https://cookidoo.de/shopping/de-DE"', false))
+        + (SF || rec ? '' : btn('Cookidoo-App öffnen', 'data-casora-link="https://cookidoo.de/shopping/de-DE"', false))
         + '</div></div>';
       return out;
     }

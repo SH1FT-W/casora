@@ -60,7 +60,7 @@ custom_components/casora/scripts/local/03-popups.js | (sf ? 'color-mix(in srgb, 
 custom_components/casora/scripts/local/03-popups.js | done.map(function (i) { return row(i, true); }).join('') | row() escapes summary/description | 1
 custom_components/casora/scripts/local/03-popups.js | re:^head\('Einkaufsliste' | head() escapes its text | 1
 custom_components/casora/scripts/local/03-popups.js | attr | data attribute built with esc() above | 1
-custom_components/casora/scripts/local/03-popups.js | (SF ? '' : btn('Cookidoo-App öffnen', 'data-casora-link="https://cookidoo.de/shopping/de-DE"', false)) | btn() escapes its label, fixed attribute | 1
+custom_components/casora/scripts/local/03-popups.js | (SF || rec ? '' : btn('Cookidoo-App öffnen', 'data-casora-link="https://cookidoo.de/shopping/de-DE"', false)) | btn() escapes its label, fixed attribute | 1
 # 03-popups.js – vehicle
 custom_components/casora/scripts/local/03-popups.js | out | UI.hero() markup | 1
 custom_components/casora/scripts/local/03-popups.js | (tank() ? tank().row(p, states) : '') | 12-tanken.js row markup builder | 1

@@ -7,6 +7,7 @@ Laufen alte Casora-Pakete noch, hören die Sensoren zusätzlich auf deren Events
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
@@ -45,6 +46,22 @@ def lost_jobs(attrs: dict[str, Any]) -> dict[str, Any]:
 def _cut(value: Any, n: int) -> str:
     s = "" if value is None else str(value)
     return s if len(s) <= n else s[: n - 1].rstrip() + "…"
+
+
+# A clause of the recipe reason about the AI's own search (link, URL, web search) – process talk, not a reason
+# (owner 11.12.2026: „…; ein geprüfter Cookidoo-Link konnte nicht gefunden werden.“ stood under the idea).
+_SEARCH_TALK = re.compile(r"link|\burl\b|web.?such|web.?search|internetsuche", re.IGNORECASE)
+
+
+def _reason(value: Any) -> str:
+    """The recipe's reason without clauses about the search; unchanged when there is none."""
+    s = "" if value is None else str(value).strip()
+    parts = re.split(r"(?<=[.;!?])\s+", s)
+    keep = [p for p in parts if not _SEARCH_TALK.search(p)]
+    if len(keep) == len(parts):
+        return s
+    out = " ".join(keep).strip()
+    return re.sub(r"[;,:]$", ".", out)
 
 
 def _list(value: Any, n: int) -> list:
@@ -323,7 +340,7 @@ class KiSensor(RestoreEntity, SensorEntity):
             self._state = _cut(r.get("name") or self._state, 120)
             a["minuten"] = r.get("minutes")
             a["link"] = r.get("link", "")
-            a["warum"] = _cut(r.get("reason"), 300)
+            a["warum"] = _cut(_reason(r.get("reason")), 300)
             a["zutaten"] = _list(r.get("ingredients"), 10)
             a["erstellt"] = dt_util.now().isoformat()
         self._attrs = a
