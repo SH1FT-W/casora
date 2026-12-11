@@ -4,7 +4,7 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
-## Unreleased
+## 26.12.25 – 12.12.2026
 
 ### Improved
 - **Cookidoo button opens the recipe:** when Claude's recipe idea comes with a Cookidoo recipe, the green button in the Recipes popup now reads "Open recipe in Cookidoo" and opens that recipe in the Cookidoo app; where the app is missing or does not take the link, the recipe opens on cookidoo.de. The separate "Open recipe" button is gone. Without a known recipe the button opens the Cookidoo shopping list as before. The reason under the idea now only says why the dish fits, no longer whether a link was found.
