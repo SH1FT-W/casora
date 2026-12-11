@@ -17586,14 +17586,21 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   // damit Entitäten, die nach dem Neustart erst später laden, nicht als neu zählen.
   var SEEN_KEY = 'casora_notify_seen_v1';
   var SEEN_GONE_MS = 2 * 3600 * 1000;
+  // An alarm that is over (#377): `ended` lists { id, k } of rows whose entity reports its calm state again (smoke
+  // detector off, alarm panel no longer triggered). Their key is forgotten at once instead of after SEEN_GONE_MS,
+  // so the next alarm of the same sensor is new again. Unavailable or missing (a restart) keeps the key as before.
 
-  function settleSeen(rows) {
+  function settleSeen(rows, ended) {
     var memo;
     try { memo = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}'); } catch (e) { memo = {}; }
     if (!memo || typeof memo !== 'object' || Array.isArray(memo)) memo = {};
     var before = JSON.stringify(memo);
     var now = Date.now();
     var live = {};
+    (ended || []).forEach(function (x) {
+      var m = x && memo[x.id];
+      if (m && typeof m === 'object') delete m[x.k];
+    });
     rows.forEach(function (r) {
       if (!r || !r.id || !Array.isArray(r.seen) || !r.seen.length) return;
       var m = memo[r.id];
@@ -17791,13 +17798,16 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
       carbon_monoxide: { word: 'Kohlenmonoxid erkannt', icon: 'exclamation' },
       safety: { word: 'Sicherheitswarnung', icon: 'exclamation' },
     };
+    // Rows whose alarm is over (#377, settleSeen): the entity reports its calm state, not unavailable or unknown.
+    var ended = [];
     if (on('safety')) {
       ids.forEach(function (id) {
         if (id.indexOf('binary_sensor.') !== 0) return;
         var st = S[id];
-        if (st.state !== 'on') return;
         var kind = SAFETY[dc(st)];
         if (!kind) return;
+        if (st.state === 'off') ended.push({ id: 'casora:safety:' + id, k: id + '|' + dc(st) });
+        if (st.state !== 'on') return;
         rows.push({
           id: 'casora:safety:' + id,
           when: Date.parse(st.last_changed || '') || Date.now(),
@@ -17815,7 +17825,11 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     // Hemma round #11b: a triggered alarm stays at the top like smoke or water (rank 1), as long as it lasts.
     if (on('alarm')) {
       ids.forEach(function (id) {
-        if (id.indexOf('alarm_control_panel.') !== 0 || S[id].state !== 'triggered') return;
+        if (id.indexOf('alarm_control_panel.') !== 0) return;
+        if (S[id].state !== 'triggered') {
+          if (!/^(unavailable|unknown)?$/.test(String(S[id].state || ''))) ended.push({ id: 'casora:alarm:' + id, k: id + '|triggered' });
+          return;
+        }
         var st = S[id];
         var d = describe({ entity_id: id, state: 'triggered' }, st, undefined) || {};
         rows.push({
@@ -18083,7 +18097,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     // Auch Zeilen der Erweiterungen (Wetterwarnung, Gerätepflege …) nie für Ausnahmen.
     rows = rows.filter(function (r) { return !(r && r.entity && EX[r.entity]); });
 
-    return settleSeen(rows);
+    return settleSeen(rows, ended);
   }
 
   // ── Collection ─────────────────────────────────────────────────────────────

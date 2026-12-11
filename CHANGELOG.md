@@ -4,6 +4,11 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## Unreleased
+
+### Fixed
+- **Bell without a dot for a repeated alarm (#377):** when a smoke, gas, CO or water detector or an alarm system went off again within two hours of an earlier alarm, the bell listed the alarm but showed no dot, because the new alarm took the time of the first one, which was already read. Every new alarm now counts as new. An alarm that lasts through a restart of Home Assistant stays read.
+
 ## 26.12.23 – 11.12.2026
 
 ### New

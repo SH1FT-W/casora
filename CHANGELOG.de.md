@@ -4,6 +4,11 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## Unreleased
+
+### Behoben
+- **Glocke ohne Punkt bei erneutem Alarm (#377):** Schlug ein Rauch-, Gas-, CO- oder Wassermelder oder eine Alarmanlage innerhalb von zwei Stunden nach einem früheren Alarm erneut an, stand der Alarm in der Glocke, aber ohne Punkt: Der neue Alarm übernahm die Zeit des ersten, der schon gelesen war. Jeder neue Alarm zählt jetzt als neu. Ein Alarm, der über einen Neustart von Home Assistant andauert, bleibt gelesen.
+
 ## 26.12.23 – 11.12.2026
 
 ### Neu
