@@ -39,7 +39,8 @@
       an{{ '' (https://cookidoo.de/recipes/recipe/de-DE/...)'' if cookidoo else '''' }}. Wenn du keinen echten Link findest,
       lass link leer; niemals einen Link erfinden.
 
-      - reason: ein kurzer Satz, warum es diese Woche passt
+      - reason: ein kurzer Satz nur zum Gericht, warum es diese Woche passt (Saison, Wetter, Aufwand); nichts über
+      die Suche oder den Link
 
       - ingredients: die 5–8 wichtigsten Zutaten, kurz (z. B. "500 g Kürbis")'
     structure:

@@ -4,6 +4,11 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## Unreleased
+
+### Verbessert
+- **Cookidoo-Knopf öffnet das Rezept:** Bringt Claudes Rezeptidee ein Cookidoo-Rezept mit, heißt der grüne Knopf im Rezepte-Popup jetzt „Rezept in Cookidoo öffnen“ und öffnet genau dieses Rezept in der Cookidoo-App; fehlt die App oder nimmt sie den Link nicht an, öffnet das Rezept auf cookidoo.de. Der eigene Knopf „Rezept öffnen“ entfällt. Ohne bekanntes Rezept öffnet der Knopf wie bisher die Cookidoo-Einkaufsliste. Die Begründung unter der Idee sagt jetzt nur noch, warum das Gericht passt, nicht mehr, ob ein Link gefunden wurde.
+
 ## 26.12.24 – 11.12.2026
 
 ### Neu

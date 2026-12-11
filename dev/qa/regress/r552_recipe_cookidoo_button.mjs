@@ -5,6 +5,8 @@
 // that opens the Cookidoo app on the device. Expected: the stage ends with that button in Cookidoo green with a white
 // word (contrast ≥ 4,5 : 1, light and dark), its link is the Cookidoo shopping list of the idea's market (Universal Link
 // on iOS / new tab on a computer, app:// or intent: on Android), and at 393 px nothing runs over the popup's edge.
+// Owner (11.12.2026): with a known Cookidoo recipe (the idea's link, as here) the button reads „Rezept in Cookidoo
+// öffnen“ and opens that recipe (Android HA app: the https page to the system), no second „Rezept öffnen“ pill.
 // Made-up idea of the week (fakeStates, sticky) with a cookidoo.de link; the recipe tile built in the browser from
 // the dashboard's casora_recipe template; window.open is stubbed, so nothing leaves the page. Nothing is saved.
 // R552_BILD=<dir>, R552_TAG=vorher|nachher: pictures of the popup (desktop 1440 and phone 393, light and dark).
@@ -17,6 +19,7 @@ await need('Dashboard', dash && dash.url);
 const IDEA = 'sensor.casora_rezept_der_woche';
 const LINK = 'https://cookidoo.de/recipes/recipe/de-DE/r000552';
 const FAKE = { [IDEA]: { state: 'QA Gemüsepfanne mit Reis', attributes: { status: 'ok', minuten: 30, warum: 'Schnell und saisonal.', zutaten: ['Reis', 'Paprika'], link: LINK } } };
+const BTN = 'Rezept in Cookidoo öffnen';
 const DIR = process.env.R552_BILD;
 const TAG = process.env.R552_TAG || 'nachher';
 const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
@@ -35,6 +38,9 @@ async function popupIn({ width, height, mobile, dark, label }) {
   await dashboard(page, dash.url + '/' + ((dash.config.views[0] || {}).path || '0'), 1);
   await need(label + ': Rezept-Skript geladen', await page.evaluate(() => !!(window._casoraRecipe && window.casoraPopup)));
   await fakeStates(page, FAKE, { sticky: true });
+  // The test house's calendar may hold an entry for today, which would take the stage (today's dish has no recipe
+  // id, so its button is the shopping list): the stage shows the idea here.
+  await page.evaluate(() => { window._casoraRecipe.today = () => null; });
   await page.evaluate(() => { window.__qaOpened = []; window.open = (u) => { window.__qaOpened.push(String(u)); return null; }; });
   const made = await page.evaluate(async (IDEA) => {
     const ha = document.querySelector('home-assistant');
@@ -64,7 +70,8 @@ async function popupIn({ width, height, mobile, dark, label }) {
       if (!stage || !stage.getBoundingClientRect().width) return null;
       const b = window.__pierce('.hrs-ck', S)[0];
       const sr = S.getBoundingClientRect(), st = stage.getBoundingClientRect();
-      const out = { stage: true, surfaceW: Math.round(sr.width), scrollW: S.scrollWidth, clientW: S.clientWidth, vw: window.innerWidth };
+      const pill = window.__pierce('.hrs .hui-st-act', S).some((x) => !x.classList.contains('hrs-ck') && /^Rezept öffnen$/.test(String(x.textContent || '').trim()));
+      const out = { stage: true, pill, surfaceW: Math.round(sr.width), scrollW: S.scrollWidth, clientW: S.clientWidth, vw: window.innerWidth };
       if (!b) return out;
       const br = b.getBoundingClientRect(), cs = getComputedStyle(b), span = b.querySelector('span'), ic = b.querySelector('ha-icon');
       return Object.assign(out, { text: String(b.textContent || '').trim(), link: b.getAttribute('data-casora-link'),
@@ -86,17 +93,18 @@ async function popupIn({ width, height, mobile, dark, label }) {
 // Desktop 1440, light: button, colours, link, a click opens the shopping list.
 {
   const { page, r } = await popupIn({ width: 1440, height: 900, mobile: false, dark: false, label: 'Desktop hell' });
-  await check('Desktop: Knopf „Cookidoo-App öffnen“ auf der Bühne', r.text === 'Cookidoo-App öffnen', r);
+  await check('Desktop: Knopf „Rezept in Cookidoo öffnen“ auf der Bühne', r.text === BTN, r);
+  await check('Desktop: keine zweite Pille „Rezept öffnen“', !r.pill, r.pill);
   if (r.text) {
     await check('Desktop: Cookidoo-Grün (rgb(0, 129, 52))', /^rgb\(0, 129, 52\)$/.test(r.bg), r.bg);
     await check('Desktop: weiße Schrift und weißes Symbol', /^rgb\(255, 255, 255\)$/.test(r.fg) && /^rgb\(255, 255, 255\)$/.test(r.icon || ''), r);
     await check('Desktop: Kontrast Schrift ≥ 4,5 : 1', ratio(r.bg, r.fg) >= 4.5, ratio(r.bg, r.fg).toFixed(2));
     await check('Desktop: Trefferfläche ≥ 44 hoch', r.h >= 44, r.h);
-    await check('Desktop: Link = Cookidoo-Einkaufsliste des Rezept-Markts', r.link === 'https://cookidoo.de/shopping/de-DE', r.link);
+    await check('Desktop: Link = das Rezept selbst', r.link === LINK, r.link);
     const tg = await page.evaluate(([w, ua]) => ua.map((u) => window._casoraRecipe.ckTarget(w, u[0], u[1])), [r.link, [[IOS, false], [AND, true], [AND, false], [MAC, false]]]);
     await check('iOS: Universal Link (https) im neuen Fenster', tg[0].url === r.link && tg[0].how === 'open', tg[0]);
-    await check('Android in der HA-App: app://com.vorwerk.cookidoo', tg[1].url === 'app://com.vorwerk.cookidoo' && tg[1].how === 'assign', tg[1]);
-    await check('Android im Browser: intent: mit Paket und Rückfall-Seite', /^intent:\/\/cookidoo\.de\/shopping\/de-DE#Intent;scheme=https;package=com\.vorwerk\.cookidoo;S\.browser_fallback_url=https%3A%2F%2Fcookidoo\.de%2Fshopping%2Fde-DE;end$/.test(tg[2].url), tg[2]);
+    await check('Android in der HA-App: Rezeptseite (https) an das System', tg[1].url === LINK && tg[1].how === 'assign', tg[1]);
+    await check('Android im Browser: intent: mit Paket und Rückfall-Seite', tg[2].url === 'intent://cookidoo.de/recipes/recipe/de-DE/r000552#Intent;scheme=https;package=com.vorwerk.cookidoo;S.browser_fallback_url=' + encodeURIComponent(LINK) + ';end', tg[2]);
     await check('Computer: Seite im neuen Tab', tg[3].url === r.link && tg[3].how === 'open', tg[3]);
     await page.mouse.click(r.x, r.y);
     await page.waitForTimeout(500);
@@ -109,7 +117,7 @@ async function popupIn({ width, height, mobile, dark, label }) {
 // Dark: same green, still readable.
 {
   const { page, r } = await popupIn({ width: 1440, height: 900, mobile: false, dark: true, label: 'Desktop dunkel' });
-  await check('Dunkel: Knopf da, Cookidoo-Grün, Kontrast ≥ 4,5 : 1', r.text === 'Cookidoo-App öffnen' && /^rgb\(0, 129, 52\)$/.test(r.bg) && ratio(r.bg, r.fg) >= 4.5, r);
+  await check('Dunkel: Knopf da, Cookidoo-Grün, Kontrast ≥ 4,5 : 1', r.text === BTN && /^rgb\(0, 129, 52\)$/.test(r.bg) && ratio(r.bg, r.fg) >= 4.5, r);
   await page.context().browser().close();
 }
 
@@ -117,7 +125,7 @@ async function popupIn({ width, height, mobile, dark, label }) {
 for (const dark of [false, true]) {
   const { page, r } = await popupIn({ width: 393, height: 852, mobile: true, dark, label: 'Handy ' + (dark ? 'dunkel' : 'hell') });
   const w = 'Handy ' + (dark ? 'dunkel' : 'hell');
-  await check(w + ': Knopf „Cookidoo-App öffnen“', r.text === 'Cookidoo-App öffnen', r);
+  await check(w + ': Knopf „Rezept in Cookidoo öffnen“', r.text === BTN, r);
   await check(w + ': Popup ohne waagrechten Überlauf', r.scrollW <= r.clientW + 1 && r.surfaceW <= r.vw, r);
   if (r.text) {
     await check(w + ': Knopf innerhalb der Bühne und des Bildschirms', r.left >= r.stL - 1 && r.right <= r.stR + 1 && r.right <= r.vw, r);
@@ -129,7 +137,7 @@ for (const dark of [false, true]) {
       await page.touchscreen.tap(pos[0], pos[1]);
       await page.waitForTimeout(500);
       const opened = await page.evaluate(() => window.__qaOpened);
-      await check(w + ': Tippen gibt den Universal Link (https) weiter', opened.length >= 1 && opened[0] === 'https://cookidoo.de/shopping/de-DE', opened);
+      await check(w + ': Tippen gibt den Universal Link (https) weiter', opened.length >= 1 && opened[0] === LINK, opened);
     }
   }
   await page.context().browser().close();

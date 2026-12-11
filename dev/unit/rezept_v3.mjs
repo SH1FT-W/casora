@@ -3,7 +3,8 @@
 //    up to 3 lines with „…“ (white-space normal, line-clamp 3, issue #3), time, reason and the idea's pills;
 //  - the status line is a short word, never the recipe's name again;
 //  - the right column holds only the meal plan and the shopping list (nothing twice), the head reads „Küche“ / „Rezepte“;
-//  - the stage ends with „Cookidoo-App öffnen“ in Cookidoo green, the app link per market and platform.
+//  - the stage ends with „Cookidoo-App öffnen“ in Cookidoo green, the app link per market and platform; with a known
+//    recipe (the idea's Cookidoo link) „Rezept in Cookidoo öffnen“ opens that recipe instead.
 //   node dev/unit/rezept_v3.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -50,7 +51,7 @@ R.cal.list = [];
 const IDEA_LINK = { 'sensor.casora_rezept_der_woche': { state: NAME, attributes: Object.assign({}, states['sensor.casora_rezept_der_woche'].attributes, { link: 'https://cookidoo.at/recipes/recipe/de-AT/r123' }) } };
 const ck = (html) => (/<div class="hui-st-act hrs-ck"[^>]*data-casora-link="([^"]+)"[^>]*>.*?Cookidoo-App öffnen/.exec(html) || [])[1];
 assert.equal(ck(R.stageHtml(states)), 'https://cookidoo.de/shopping/de-DE', 'button on the idea stage, German default');
-assert.equal(ck(R.stageHtml(IDEA_LINK)), 'https://cookidoo.at/shopping/de-AT', 'market and locale from the idea link');
+assert.equal(R.ckWeb(IDEA_LINK), 'https://cookidoo.at/shopping/de-AT', 'market and locale from the idea link');
 assert.match(R.stageHtml(states), /\.hrs-ck\{[^}]*background:var\(--casora-brand-cookidoo[^}]*color:#fff/, 'Cookidoo green, white word');
 R.cal.list = [{ name: 'Kürbissuppe', when: new Date(t.replace(' ', 'T')), min: 30 }];
 assert.ok(ck(R.stageHtml(states)), 'button also beside today\'s dish');
@@ -71,6 +72,31 @@ assert.deepEqual({ ...R.ckTarget(WEB, MAC, false) }, { url: WEB, how: 'open' });
 assert.deepEqual({ ...R.ckTarget(WEB, AND, true) }, { url: 'app://com.vorwerk.cookidoo', how: 'assign' });
 assert.deepEqual({ ...R.ckTarget(WEB, AND, false) }, { url: 'intent://cookidoo.de/shopping/de-DE#Intent;scheme=https;package=com.vorwerk.cookidoo;S.browser_fallback_url=' + encodeURIComponent(WEB) + ';end', how: 'assign' });
 assert.equal(R.ckTarget('https://cookidoo.com/shopping/en-US', AND, true).url, 'app://com.vorwerk.cookidoo.us');
+
+// Known recipe (owner 11.12.2026): with a Cookidoo recipe link on the idea the green button opens that recipe in the
+// app („Rezept in Cookidoo öffnen“) and the separate „Rezept öffnen“ pill is gone; without a link it stays the
+// shopping list. Today's planned dish carries no recipe id (HA's cookidoo calendar: name and time only), so it keeps
+// the shopping list even when the idea has a link.
+const REC = 'https://cookidoo.at/recipes/recipe/de-AT/r123';
+const ckBtn = (html) => /<div class="hui-st-act hrs-ck"[^>]*data-casora-link="([^"]+)"[^>]*>.*?<span>([^<]+)<\/span>/.exec(html) || [];
+let kb = ckBtn(R.stageHtml(IDEA_LINK));
+assert.equal(kb[1], REC, 'idea with a Cookidoo link: the button opens the recipe');
+assert.equal(kb[2], 'Rezept in Cookidoo öffnen', 'idea with a link: label names the recipe');
+assert.ok(!/>Rezept öffnen</.test(R.stageHtml(IDEA_LINK)), 'no second „Rezept öffnen“ pill beside the button');
+kb = ckBtn(R.stageHtml(states));
+assert.deepEqual([kb[1], kb[2]], ['https://cookidoo.de/shopping/de-DE', 'Cookidoo-App öffnen'], 'no link: shopping list as before');
+const BAD = { 'sensor.casora_rezept_der_woche': { state: NAME, attributes: { link: 'https://cookidoo.de/search/de-DE?query=x' } } };
+assert.equal(ckBtn(R.stageHtml(BAD))[1], 'https://cookidoo.de/shopping/de-DE', 'only a recipe page counts as a known recipe');
+R.cal.list = [{ name: 'Kürbissuppe', when: new Date(t.replace(' ', 'T')), min: 30 }];
+kb = ckBtn(R.stageHtml(IDEA_LINK));
+assert.deepEqual([kb[1], kb[2]], ['https://cookidoo.at/shopping/de-AT', 'Cookidoo-App öffnen'], 'today\'s dish: no recipe id, shopping list');
+R.cal.list = [];
+// Android and a recipe: the HA app hands the https page to the system (ACTION_VIEW, App Link into Cookidoo if the app
+// takes the path, else the browser); app:// would only start the app's home screen. A browser gets the intent: URL
+// with the recipe as data and as fallback.
+assert.deepEqual({ ...R.ckTarget(REC, AND, true) }, { url: REC, how: 'assign' });
+assert.deepEqual({ ...R.ckTarget(REC, AND, false) }, { url: 'intent://cookidoo.at/recipes/recipe/de-AT/r123#Intent;scheme=https;package=com.vorwerk.cookidoo;S.browser_fallback_url=' + encodeURIComponent(REC) + ';end', how: 'assign' });
+assert.deepEqual({ ...R.ckTarget(REC, IOS, false) }, { url: REC, how: 'open' });
 
 // Layout: status line on top, the stage left, right only the meal plan and the shopping list.
 const lay = R.popup({ entity_id: 'sensor.casora_rezept_der_woche' }, {}, states, null);
