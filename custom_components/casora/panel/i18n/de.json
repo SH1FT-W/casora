@@ -3315,7 +3315,13 @@
 "One line under the greeting when a warning or pollen is due":"Eine Zeile unter der Begrüßung, wenn eine Warnung oder Pollenflug ansteht",
 "Abfallkalender: Die Begrüßungszeile lässt ihn aus.":"Abfallkalender: Die Begrüßungszeile lässt ihn aus.",
 "Home Assistant repairs":"Home-Assistant-Reparaturen",
-"Repairs Home Assistant lists under Settings, such as a security alert or a device that needs attention. Critical ones and errors are highlighted; tapping one opens the repairs in Home Assistant. A repair you fix or ignore there leaves the bell. Only administrators see them.":"Reparaturen, die Home Assistant unter Einstellungen auflistet, etwa ein Sicherheitshinweis oder ein Gerät, das Aufmerksamkeit braucht. Kritische und Fehler sind hervorgehoben; ein Tipp öffnet die Reparaturen in Home Assistant. Eine Reparatur, die du dort behebst oder ignorierst, verschwindet aus der Glocke. Nur Administratoren sehen sie."
+"Repairs Home Assistant lists under Settings, such as a security alert or a device that needs attention. Critical ones and errors are highlighted; tapping one opens the repairs in Home Assistant. A repair you fix or ignore there leaves the bell. Only administrators see them.":"Reparaturen, die Home Assistant unter Einstellungen auflistet, etwa ein Sicherheitshinweis oder ein Gerät, das Aufmerksamkeit braucht. Kritische und Fehler sind hervorgehoben; ein Tipp öffnet die Reparaturen in Home Assistant. Eine Reparatur, die du dort behebst oder ignorierst, verschwindet aus der Glocke. Nur Administratoren sehen sie.",
+"Alarm on the phone":"Alarm aufs Handy",
+"A critical push when a smoke, gas, CO or water detector goes off, and an all-clear afterwards.":"Ein kritischer Push, wenn ein Rauch-, Gas-, CO- oder Wassermelder anschlägt, danach eine Entwarnung.",
+"Smoke, gas, CO and water":"Rauch, Gas, CO und Wasser",
+"Right away as a critical alert that sounds even in Do Not Disturb, once per alarm. When it is over, an all-clear replaces it. An alarm panel that triggers counts too. None selected: no push notifications.":"Sofort als kritische Meldung, die auch bei Nicht stören klingelt, einmal je Alarm. Ist er vorbei, ersetzt ihn eine Entwarnung. Eine auslösende Alarmanlage zählt auch. Keine gewählt: keine Push-Meldungen.",
+"Send alarms to":"Alarme senden an",
+"The phones that get the alarm and the all-clear.":"Die Handys, die den Alarm und die Entwarnung bekommen."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Handy weicht bei {1} Einstellungen ab"],

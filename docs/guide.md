@@ -78,13 +78,13 @@ Everything after the first setup happens in the Studio: rooms and room photos, t
 | **Tapping & tablet** | What holding a tile and tapping a badge do, when busy tiles move to the front, going back to Home on a wall tablet and its battery (off by default: a small battery at the top right and a bell entry when it runs low; from Fully Kiosk Browser, or a battery sensor you pick). Advanced: Home Assistant's own popups and plain panels for slow devices. |
 | **Screensaver** | What a wall tablet shows when nobody touches it: which screensaver, after how long, and the photos, cameras and calendars it uses. See [Screensaver](#screensaver). |
 | **Phone** | The dashboard on the phone (search, room groups, room photo, tile size) and Live Activities on the phone's lock screen. |
-| **Bell & messages** | What the bell shows on this dashboard, ventilation push notifications and a push for new versions. Advanced: wording and exceptions for all dashboards (zone wording, mailbox, doors and windows with two sensors, appliance care). |
+| **Bell & messages** | What the bell shows on this dashboard, ventilation push notifications, an alarm push for smoke, gas, CO and water detectors, and a push for new versions. Advanced: wording and exceptions for all dashboards (zone wording, mailbox, doors and windows with two sensors, appliance care). |
 | **Home & devices** | One block per topic, folded until you open it: **Security** (smoke, water and motion detectors, which blinds and gates count as open at night), **Doors and windows** (group, rename or hide them), **Batteries** (the ones the bell should not warn about), **Scenes** (the scene buttons of this dashboard and scenes never to offer), **Music and players**, **Waste collection** (your names for the bins), **Cameras** (per camera, the sensors and events that count as a detection), **Calendars** (the ones the calendar tiles show), **Other devices** and **Room climate** (how each room's temperature and humidity are rated). |
 | **Weather, power & fuel** | This dashboard's weather source and chart values, outdoor temperature and humidity, your electricity price and fuel prices for the car popup. Leave the price empty and Casora uses the grid price from Home Assistant's Energy dashboard. |
 | **AI** | Which AI Casora uses, hints for the AI and a schedule for each AI feature. |
 | **Updates & setup** | The installed version and every version with its release notes (see [Updates](#updates)), and how Casora fills a new dashboard. Advanced: Hemma dashboards and [removing Hemma](#removing-hemma). |
 
-The AI, outdoor and electricity price settings and the ventilation push are also in Home Assistant under Settings → Devices & services → Casora → **Configure**.
+The AI, outdoor and electricity price settings and the ventilation, alarm and version pushes are also in Home Assistant under Settings → Devices & services → Casora → **Configure**.
 
 ## Looks and fonts
 
@@ -382,7 +382,7 @@ Casora runs entirely inside your Home Assistant. It has no cloud service, no acc
 - **Chargers nearby**, if you enter your own Open Charge Map key: Casora asks Open Charge Map for the public chargers within your radius around the car or your home, only when a car window asks for them and at most every 30 minutes per place. A tap on a charger opens its place in Apple Maps on iPhone and iPad, in Google Maps everywhere else.
 - **Football tile:** the popup loads the league table and form from ESPN, the same source the Team Tracker integration uses.
 
-Updates come through the Marketplace or the GitHub release page. Ventilation push notifications and pushes about new Casora versions go only to the devices you select. Your own room photos are stored in `/config/casora_photos` and are served only to logged-in users. Dashboards, versions (`/config/casora_versionen/`), backups (`/config/casora_sicherungen/`) and your settings stay on your Home Assistant instance and are included in its regular backups.
+Updates come through the Marketplace or the GitHub release page. Ventilation push notifications, alarm pushes for hazard detectors and pushes about new Casora versions go only to the devices you select. Your own room photos are stored in `/config/casora_photos` and are served only to logged-in users. Dashboards, versions (`/config/casora_versionen/`), backups (`/config/casora_sicherungen/`) and your settings stay on your Home Assistant instance and are included in its regular backups.
 
 ## FAQ and troubleshooting
 

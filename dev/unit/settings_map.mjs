@@ -48,7 +48,7 @@ const blocks = NEU.flatMap((tl) => tl.blocks.map((b) => ({ ...b, tile: tl.id }))
 const has = (pred, what) => assert.ok(blocks.some(pred), 'no block for ' + what);
 personal.forEach((k) => has((b) => (b.personal || []).includes(k), 'personal section ' + k));
 // Option pages, own pages and the alert page's version push.
-['ai', 'outdoor', 'vent', 'update_push'].forEach((k) => has((b) => b.opt === k, 'options ' + k));
+['ai', 'outdoor', 'vent', 'update_push', 'gefahr_push'].forEach((k) => has((b) => b.opt === k, 'options ' + k));
 has((b) => b.page === 'design', 'design');
 has((b) => b.page === 'live', 'live activities');
 has((b) => b.fuel, 'fuel prices');

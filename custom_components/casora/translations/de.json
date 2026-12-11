@@ -34,6 +34,7 @@
           "lueften_push": "Lüften-Hinweise per Push an",
           "lueften_personen": "Lüften nur melden, wenn zuhause",
           "update_push": "Bei neuen Casora-Versionen benachrichtigen",
+          "gefahr_push": "Alarm bei Rauch, Gas, CO und Wasser an",
           "beta_updates": "Beta-Versionen"
         },
         "data_description": {
@@ -46,6 +47,7 @@
           "lueften_push": "„Jetzt lüften“ (7–22 Uhr), „Fenster schließen“ (7–23 Uhr) nach 10 Min., CO₂ über 2500 ppm sofort. Leer = keine Push-Meldungen.",
           "lueften_personen": "„Jetzt lüften“ nur, wenn eine dieser Personen zuhause ist. Leer = irgendjemand.",
           "update_push": "Ein Push je neuer Version an die gewählten Handys. Antippen öffnet die Casora-Updates. Leer = aus.",
+          "gefahr_push": "Sofort als kritische Meldung, auch im Nicht-stören-Modus, wenn ein Rauch-, Gas-, CO- oder Wassermelder anschlägt oder eine Alarmanlage auslöst. Danach eine Entwarnung. Leer = aus.",
           "beta_updates": "Neue Funktionen früher testen. Betas können Fehler haben. Mit dem Marketplace schaltest du Betas stattdessen im Marketplace ein."
         }
       }

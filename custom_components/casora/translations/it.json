@@ -34,6 +34,7 @@
           "lueften_push": "Inviare gli avvisi di ventilazione a",
           "lueften_personen": "Avvisare solo quando sono a casa",
           "update_push": "Avvisare delle nuove versioni di Casora",
+          "gefahr_push": "Allarme per fumo, gas, CO e acqua a",
           "beta_updates": "Versioni beta"
         },
         "data_description": {
@@ -46,6 +47,7 @@
           "lueften_push": "“Arieggia ora” (7–22) e “Chiudi la finestra” (7–23) dopo 10 min, CO₂ sopra 2500 ppm subito. Vuoto = nessuna notifica push.",
           "lueften_personen": "“Arieggia ora” solo quando una di queste persone è a casa. Vuoto = chiunque.",
           "update_push": "Una notifica per ogni nuova versione ai telefoni selezionati. Toccandola si aprono gli aggiornamenti di Casora. Vuoto = disattivato.",
+          "gefahr_push": "Subito come avviso critico, anche in Non disturbare, quando scatta un rilevatore di fumo, gas, CO o acqua o un antifurto. Poi un avviso di cessato allarme. Vuoto = disattivato.",
           "beta_updates": "Prova prima le nuove funzioni. Le beta possono contenere errori. Con Marketplace, attiva le beta in Marketplace."
         }
       }

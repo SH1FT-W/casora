@@ -4,6 +4,11 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## Unreleased
+
+### New
+- **Alarm push for smoke, gas, CO and water (#377):** Casora can now send a critical push to your phones when a smoke, gas, CO or water detector goes off or an alarm panel triggers. It arrives right away, sounds even in Do Not Disturb (iPhone: allow critical alerts for the Home Assistant app; Android: alarm channel) and names the room, e.g. "Smoke detected: Kitchen". Tapping it opens the Casora dashboard. When the detector is back to normal for a minute, an all-clear such as "Smoke cleared: Kitchen, 11:05 to 11:09" replaces the alarm on the lock screen. One alarm per detector, no repeats, and a restart of Home Assistant with a detector that is already on does not alarm again. Pick the phones under Studio, Settings, Bell & messages, Alarm on the phone; nothing selected means off.
+
 ## 26.12.23 – 11.12.2026
 
 ### New

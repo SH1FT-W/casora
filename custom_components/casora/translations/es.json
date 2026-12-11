@@ -34,6 +34,7 @@
           "lueften_push": "Enviar avisos de ventilación a",
           "lueften_personen": "Avisar solo cuando estén en casa",
           "update_push": "Avisar de nuevas versiones de Casora",
+          "gefahr_push": "Alarma por humo, gas, CO y agua a",
           "beta_updates": "Versiones beta"
         },
         "data_description": {
@@ -46,6 +47,7 @@
           "lueften_push": "“Ventila ahora” (7–22 h) y “Cierra la ventana” (7–23 h) tras 10 min, CO₂ por encima de 2500 ppm al instante. Vacío = sin notificaciones push.",
           "lueften_personen": "“Ventila ahora” solo cuando una de estas personas está en casa. Vacío = cualquiera.",
           "update_push": "Una notificación por cada versión nueva a los móviles seleccionados. Al tocarla se abren las actualizaciones de Casora. Vacío = desactivado.",
+          "gefahr_push": "Al instante como aviso crítico, incluso en No molestar, cuando salta un detector de humo, gas, CO o agua o se dispara una alarma. Después, un aviso de fin. Vacío = desactivado.",
           "beta_updates": "Prueba las funciones nuevas antes. Las betas pueden tener errores. Con Marketplace, activa las betas en Marketplace."
         }
       }

@@ -4,6 +4,11 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## Unreleased
+
+### Neu
+- **Alarm-Push bei Rauch, Gas, CO und Wasser (#377):** Casora schickt jetzt auf Wunsch einen kritischen Push aufs Handy, wenn ein Rauch-, Gas-, CO- oder Wassermelder anschlägt oder eine Alarmanlage auslöst. Er kommt sofort, klingelt auch bei Nicht stören (iPhone: kritische Hinweise für die Home-Assistant-App erlauben; Android: Alarmkanal) und nennt den Raum, etwa „Rauch erkannt: Küche“. Ein Tipp öffnet das Casora-Dashboard. Ist der Melder eine Minute wieder ruhig, ersetzt eine Entwarnung wie „Rauch vorbei: Küche, 11:05 bis 11:09“ den Alarm auf dem Sperrbildschirm. Ein Alarm je Melder, keine Wiederholungen, und ein Neustart von Home Assistant bei schon anschlagendem Melder alarmiert nicht noch einmal. Die Handys wählst du unter Studio › Einstellungen › Glocke & Meldungen › Alarm aufs Handy; keins gewählt heißt aus.
+
 ## 26.12.23 – 11.12.2026
 
 ### Neu

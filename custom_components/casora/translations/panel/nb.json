@@ -3316,7 +3316,13 @@
     "One line under the greeting when a warning or pollen is due": "En linje under hilsenen når et farevarsel eller pollen er meldt",
     "Abfallkalender: Die Begrüßungszeile lässt ihn aus.": "Avfallskalender: hilsenen hopper over den.",
     "Home Assistant repairs": "Home Assistant-reparasjoner",
-    "Repairs Home Assistant lists under Settings, such as a security alert or a device that needs attention. Critical ones and errors are highlighted; tapping one opens the repairs in Home Assistant. A repair you fix or ignore there leaves the bell. Only administrators see them.": "Reparasjoner Home Assistant viser under Innstillinger, for eksempel et sikkerhetsvarsel eller en enhet som trenger tilsyn. Kritiske og feil er uthevet; et trykk åpner reparasjonene i Home Assistant. En reparasjon du løser eller ignorerer der, forsvinner fra bjella. Bare administratorer ser dem."
+    "Repairs Home Assistant lists under Settings, such as a security alert or a device that needs attention. Critical ones and errors are highlighted; tapping one opens the repairs in Home Assistant. A repair you fix or ignore there leaves the bell. Only administrators see them.": "Reparasjoner Home Assistant viser under Innstillinger, for eksempel et sikkerhetsvarsel eller en enhet som trenger tilsyn. Kritiske og feil er uthevet; et trykk åpner reparasjonene i Home Assistant. En reparasjon du løser eller ignorerer der, forsvinner fra bjella. Bare administratorer ser dem.",
+    "Alarm on the phone": "Alarm på mobilen",
+    "A critical push when a smoke, gas, CO or water detector goes off, and an all-clear afterwards.": "Et kritisk varsel når en røyk-, gass-, CO- eller vannvarsler slår ut, og deretter et varsel om at faren er over.",
+    "Smoke, gas, CO and water": "Røyk, gass, CO og vann",
+    "Right away as a critical alert that sounds even in Do Not Disturb, once per alarm. When it is over, an all-clear replaces it. An alarm panel that triggers counts too. None selected: no push notifications.": "Med en gang som kritisk varsel som ringer også i Ikke forstyrr, én gang per alarm. Når den er over, erstattes den av et varsel om at faren er over. Et alarmsystem som utløses teller også. Ingen valgt: ingen pushvarsler.",
+    "Send alarms to": "Send alarmer til",
+    "The phones that get the alarm and the all-clear.": "Mobilene som får alarmen og varselet om at faren er over."
   },
   "patterns": [
     [

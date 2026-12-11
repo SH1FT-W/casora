@@ -3316,7 +3316,13 @@
     "One line under the greeting when a warning or pollen is due": "Une ligne sous la salutation quand une alerte ou des pollens sont annoncés",
     "Abfallkalender: Die Begrüßungszeile lässt ihn aus.": "Calendrier des déchets : le message d’accueil l’ignore.",
     "Home Assistant repairs": "Réparations de Home Assistant",
-    "Repairs Home Assistant lists under Settings, such as a security alert or a device that needs attention. Critical ones and errors are highlighted; tapping one opens the repairs in Home Assistant. A repair you fix or ignore there leaves the bell. Only administrators see them.": "Réparations que Home Assistant liste dans Paramètres, par exemple une alerte de sécurité ou un appareil qui demande de l'attention. Les critiques et les erreurs sont mises en avant ; un appui ouvre les réparations dans Home Assistant. Une réparation résolue ou ignorée là-bas quitte la cloche. Seuls les administrateurs les voient."
+    "Repairs Home Assistant lists under Settings, such as a security alert or a device that needs attention. Critical ones and errors are highlighted; tapping one opens the repairs in Home Assistant. A repair you fix or ignore there leaves the bell. Only administrators see them.": "Réparations que Home Assistant liste dans Paramètres, par exemple une alerte de sécurité ou un appareil qui demande de l'attention. Les critiques et les erreurs sont mises en avant ; un appui ouvre les réparations dans Home Assistant. Une réparation résolue ou ignorée là-bas quitte la cloche. Seuls les administrateurs les voient.",
+    "Alarm on the phone": "Alarme sur le téléphone",
+    "A critical push when a smoke, gas, CO or water detector goes off, and an all-clear afterwards.": "Une notification critique quand un détecteur de fumée, gaz, CO ou eau se déclenche, puis un avis de fin.",
+    "Smoke, gas, CO and water": "Fumée, gaz, CO et eau",
+    "Right away as a critical alert that sounds even in Do Not Disturb, once per alarm. When it is over, an all-clear replaces it. An alarm panel that triggers counts too. None selected: no push notifications.": "Tout de suite en alerte critique qui sonne même en mode Ne pas déranger, une fois par alarme. Une fois terminée, un avis de fin la remplace. Une alarme qui se déclenche compte aussi. Aucun choisi : pas de notifications.",
+    "Send alarms to": "Envoyer les alarmes à",
+    "The phones that get the alarm and the all-clear.": "Les téléphones qui reçoivent l'alarme et l'avis de fin."
   },
   "patterns": [
     [

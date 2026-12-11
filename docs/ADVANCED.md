@@ -423,6 +423,25 @@ same way. Every kind of message is on until you switch it off, and the limits ar
 
 Wording, mailbox and exceptions apply to all dashboards and are set in the Studio, not in YAML.
 
+#### Alarm push for smoke, gas, CO and water
+
+The bell only shows a detector while it is on. For a push on the phone, pick the phones in the Studio under
+**Settings › Bell & messages › Alarm on the phone** (option `gefahr_push`, also under Settings → Devices & services →
+Casora → **Configure**). Nothing selected means no push.
+
+- **Which detectors:** every `binary_sensor` with device class `smoke`, `gas`, `carbon_monoxide` or `moisture`, and
+  every `alarm_control_panel` that goes to `triggered`.
+- **Alarm:** right away as a critical alert, titled with the area of the detector (or its device name) and the
+  detector name as text, e.g. "Smoke detected: Kitchen". On iPhone it sounds even in Do Not Disturb (allow critical
+  alerts for the Home Assistant app once), on Android it uses the alarm channel. Tapping it opens the Casora phone
+  dashboard. One alarm per detector until it is back to normal, no repeats.
+- **All-clear:** once the detector has been back to normal for one minute, a normal push such as "Smoke cleared:
+  Kitchen" with the time span replaces the alarm on the lock screen. A detector that goes off again within that minute
+  continues the same alarm.
+- **Restarts:** a detector needs a known normal state before it can alarm. A detector that was already on before
+  Home Assistant restarted stays quiet; one that was off and is on after the restart alarms. `unavailable` and
+  `unknown` count as neither.
+
 ---
 
 ### :twisted_rightwards_arrows: Smart Row (`casora-smart-row`)

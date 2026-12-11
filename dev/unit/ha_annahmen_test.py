@@ -794,6 +794,18 @@ class WeatherAttributes(unittest.TestCase):
         self.assertTrue(hasattr(WeatherEntity, "native_wind_gust_speed"))
 
 
+class HazardPushStates(unittest.TestCase):
+    """Alarm push for hazard detectors (#377). Casora: hazard_push.py CLASSES/is_active watches binary_sensor with
+    these device classes ("on" = detected) and alarm_control_panel going to "triggered"."""
+
+    def test_device_classes_and_triggered(self):
+        from homeassistant.components.alarm_control_panel import AlarmControlPanelState
+        from homeassistant.components.binary_sensor import BinarySensorDeviceClass as C
+        self.assertEqual([C.SMOKE.value, C.GAS.value, C.CO.value, C.MOISTURE.value],
+                         ["smoke", "gas", "carbon_monoxide", "moisture"])
+        self.assertEqual(AlarmControlPanelState.TRIGGERED.value, "triggered")
+
+
 class EnergyPrefs(unittest.TestCase):
     """Energy settings (#44). Casora: scripts/local/00-finder.js casoraEnergyHouse takes the house from
     energy/get_prefs: grid, solar and battery sources carry their power sensor in stat_rate (power_config for grid

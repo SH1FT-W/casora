@@ -36,6 +36,7 @@ from .ki import (OPT_AI, OPT_AI_MODELS, OPT_AI_WEB, OPT_AUTO, OPT_NOTES, OPT_OUT
                  OPT_RECIPE_LIST,
                  PLAN_OPTS, UPDATE_PLANS, _PLAN_RE, model_names, valid_plan)
 from .lueften_push import OPT_VENT_NOTIFY, OPT_VENT_PERSONS, notify_services
+from .hazard_push import OPT_HAZARD_PUSH
 from .update_push import OPT_UPDATE_PUSH
 from .update_source import LEGACY_OPTIONS, OPT_BETA
 
@@ -103,6 +104,11 @@ def options_schema(hass: HomeAssistant, options: dict[str, Any]) -> vol.Schema:
             selector.EntitySelectorConfig(domain="person", multiple=True)),
         # Push bei neuen Casora-Versionen (update_push.py): leer = aus.
         vol.Optional(OPT_UPDATE_PUSH, description=sug(OPT_UPDATE_PUSH)): selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=[f"notify.{s}" for s in notify_services(hass)],
+                multiple=True, custom_value=True, mode=selector.SelectSelectorMode.DROPDOWN)),
+        # Critical push for smoke, gas, CO, water and alarm panels (hazard_push.py, #377): empty = off.
+        vol.Optional(OPT_HAZARD_PUSH, description=sug(OPT_HAZARD_PUSH)): selector.SelectSelector(
             selector.SelectSelectorConfig(
                 options=[f"notify.{s}" for s in notify_services(hass)],
                 multiple=True, custom_value=True, mode=selector.SelectSelectorMode.DROPDOWN)),

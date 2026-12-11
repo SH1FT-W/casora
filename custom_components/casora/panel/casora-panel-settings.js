@@ -120,6 +120,10 @@
         { k: "updpush", opt: "update_push", title: "New version on the phone",
           plain: "A push to your phone when a new Casora version is out.",
           kw: "push update version neue version handy" },
+        // #377: critical push for smoke, gas, CO, water and alarm panels (hazard_push.py).
+        { k: "hazpush", opt: "gefahr_push", title: "Alarm on the phone",
+          plain: "A critical push when a smoke, gas, CO or water detector goes off, and an all-clear afterwards.",
+          kw: "alarm gefahr rauch rauchmelder gas co kohlenmonoxid wasser leck wassermelder alarmanlage kritisch push handy smoke gas water leak hazard critical alarm panel" },
         { k: "notify", personal: ["notify"], title: "Wording and exceptions", adv: true,
           plain: "How the bell words places, mailbox, combined contacts and device care.",
           kw: "zonen wortlaut briefkasten post ausnahmen kombi kontakt gerätepflege filter" },
@@ -1026,6 +1030,14 @@
           footer: t("One push per new version. Tapping it opens Casora's updates. None selected: no push notifications.") });
         ctlRow(this, g, t("Notify about new Casora versions"), null,
           [chips(this, known.map((id) => [id, notifyLabel(id)]), O.update_push || [], toggleIn(cs, "update_push"))]);
+      } else if (page === "gefahr_push") {
+        // Critical push for hazard detectors (hazard_push.py, #377): phones only (mobile_app), empty = off.
+        const known = (cs.opt.notify_services || []).filter((x) => /^notify\.mobile_app_/.test(x));
+        (O.gefahr_push || []).forEach((x) => { if (!known.includes(x)) known.push(x); });
+        const g = this._flowGroup(host, { header: t("Smoke, gas, CO and water"),
+          footer: t("Right away as a critical alert that sounds even in Do Not Disturb, once per alarm. When it is over, an all-clear replaces it. An alarm panel that triggers counts too. None selected: no push notifications.") });
+        ctlRow(this, g, t("Send alarms to"), t("The phones that get the alarm and the all-clear."),
+          [chips(this, known.map((id) => [id, notifyLabel(id)]), O.gefahr_push || [], toggleIn(cs, "gefahr_push"))]);
       } else if (page === "vent") {
         const known = (cs.opt.notify_services || []).slice();
         (O.lueften_push || []).forEach((x) => { if (!known.includes(x)) known.push(x); });
