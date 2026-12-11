@@ -4,7 +4,7 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
-## Unreleased
+## 26.12.23 – 11.12.2026
 
 ### Neu
 - **HA-Reparaturen im Updates-Popup und in der Glocke (#379):** Offene Reparaturen aus Home Assistant, etwa der Hinweis „Update Home Assistant Core to address orjson vulnerabilities“, stehen jetzt im Updates-Popup in einer eigenen Gruppe „Reparaturen“, die kritischen zuerst, und jede als Eintrag in der Glocke, kritische Reparaturen und Fehler hervorgehoben. Ein Tipp öffnet die Reparaturen in Home Assistant. Jede offene Reparatur zählt auf der Updates-Kachel und am Badge mit. Ignorierte Reparaturen bleiben ausgeblendet, und ein Eintrag verschwindet, sobald die Reparatur erledigt oder ignoriert ist. Die neue Kategorie „Reparaturen“ der Glocke lässt sich unter Studio › Einstellungen › Benachrichtigungen ausschalten. Reparaturen sehen nur Administratoren, wie in Home Assistant.
