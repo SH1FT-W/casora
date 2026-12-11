@@ -1,7 +1,8 @@
 // Ratchet: Casora adds no new browser-zone times (the Display zone, see GLOSSARY).
 //   node tools/display-zone-check.mjs
 // Scans the dashboard scripts, the Studio panel and every [[[ … ]]] expression of the card-template source for date
-// and clock code that ignores the Display zone (METHOD below). A "place" is the trimmed text of its line.
+// and clock code that ignores the Display zone (METHOD below; also new Date(y, m, d, ...) from parts and new Date(string with a time
+// and no zone), see isLocalDate). A "place" is the trimmed text of its line.
 // tools/display-zone-allow.txt lists today's places as "file | line text". The rules, once, are RULES below: it is the
 // message of every failure, so the allow file carries no header and no counts.
 import fs from 'node:fs';
@@ -78,6 +79,43 @@ function argsOf(masked, raw, open) {
   return raw.slice(open + 1, j);
 }
 
+// The literal text inside raw[a, b): what mask() blanked, cut into one string per literal. A literal's own spaces stay in it.
+function literalsOf(masked, raw, a, b) {
+  const out = [];
+  let cur = '', pend = '';
+  const end = () => { if (cur) out.push(cur); cur = pend = ''; };
+  for (let k = a; k < b; k++) {
+    if (masked[k] !== raw[k]) { cur += pend + raw[k]; pend = ''; }
+    else if (raw[k] === ' ' && cur) pend += ' ';
+    else end();
+  }
+  end();
+  return out;
+}
+
+// `new Date(` with its arguments cut at the call's closing bracket: built from parts (two or more arguments, always the
+// browser's zone), or from a string that has a time and no zone (parsed in the browser's zone, unlike a date-only string,
+// which JS reads as UTC). The string may be spread over a concatenation: s + 'T00:00:00'.
+const DATE_NEW = /\bnew\s+Date\s*\(/g;
+const TIME_IN_TEXT = /\d{1,2}:\d{2}/, ZONE_END = /(?:Z|[+-]\d{2}(?::?\d{2})?)\s*$/i, ZONE_ONLY = /^\s*(?:Z|[+-]\d{2}(?::?\d{2})?)\s*$/i;
+function isLocalDate(masked, raw, open) {
+  let depth = 0, close = open;
+  for (; close < masked.length; close++) {
+    if ('([{'.includes(masked[close])) depth++;
+    else if (')]}'.includes(masked[close]) && --depth === 0) break;
+  }
+  const body = masked.slice(open + 1, close);
+  if (/^\s*\.\.\./.test(body)) return false;   // a spread: the number of arguments is unknown
+  depth = 0;
+  for (let k = 0; k < body.length; k++) {
+    if ('([{'.includes(body[k])) depth++;
+    else if (')]}'.includes(body[k])) depth--;
+    else if (body[k] === ',' && depth === 0 && /\S/.test(body.slice(k + 1))) return true;
+  }
+  const lits = literalsOf(masked, raw, open + 1, close);
+  return lits.some((t) => TIME_IN_TEXT.test(t) && !ZONE_END.test(t)) && !lits.some((t) => ZONE_ONLY.test(t));
+}
+
 // Every place in one source text: { line (1-based, informational), text (trimmed line), marker }.
 export function scan(src) {
   const comments = [], m = mask(src, comments), lines = src.split('\n'), found = new Map();
@@ -93,6 +131,12 @@ export function scan(src) {
       hit = !/\btimeZone\b/.test(args) && (DATE_OPTION.test(args) || /\bnew\s+Date\s*\([^()]*(?:\([^()]*\)[^()]*)*\)\s*$/.test(recv));
     } else hit = !/\btimeZone\b/.test(args);
     if (!hit) continue;
+    const line = m.slice(0, r.index).split('\n').length;
+    if (!found.has(line)) found.set(line, { line, text: lines[line - 1].trim() });
+  }
+  DATE_NEW.lastIndex = 0;
+  for (let r; (r = DATE_NEW.exec(m));) {
+    if (!isLocalDate(m, src, r.index + r[0].length - 1)) continue;
     const line = m.slice(0, r.index).split('\n').length;
     if (!found.has(line)) found.set(line, { line, text: lines[line - 1].trim() });
   }

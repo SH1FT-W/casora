@@ -23,6 +23,18 @@ for (const code of ["n.toLocaleString('de', { minimumFractionDigits: 2 })", "(1.
   'var re = /d.getHours()/;']) {
   assert.equal(texts('var a = ' + code + ';').length, 0, 'is no place: ' + code);
 }
+// new Date(...): built from parts (two or more arguments) or from a string with a time and no zone is the browser's zone.
+for (const code of ['new Date(y, m, d)', 'new Date(2000, 0, 1, bh, 0)', 'new Date(+p[0], +p[1] - 1, +p[2])', 'new Date(y,\n m)',
+  "new Date('2026-12-10T10:00:00')", 'new Date("2026-12-10T10:00")', "new Date(k + 'T00:00:00')", "new Date(s.length === 10 ? s + 'T12:00:00' : s)",
+  'new Date(`${k}T00:00:00`)', "new Date('2026-12-10 10:00')", "new Date(day + 'T08:00:00' + '')", 'new Date(a, b,\n c)']) {
+  assert.equal(texts('var a = ' + code + ';').length, 1, 'is a place: ' + code);
+}
+for (const code of ['new Date()', 'new Date(ms)', 'new Date(a + 1)', 'new Date(f(a, b))', 'new Date(Date.UTC(y, m, d))', 'new Date([a, b][0])', 'new Date(...parts)',
+  "new Date('2026-12-10')", "new Date(k + '-01')", "new Date('2026-12-10T10:00:00Z')", "new Date('2026-12-10T10:00:00+01:00')", "new Date('2026-12-10T10:00:00.000-0500')",
+  "new Date(k + 'T00:00:00Z')", "new Date(k + 'T00:00:00' + 'Z')", "new Date(k + 'T00:00:00' + '+01:00')", 'new Date(`${k}T00:00:00Z`)', "new Date('a, b')",
+  "new Date(f('x,y'))", "var s = 'new Date(y, m, d)'", '// new Date(y, m, d)', "var s = 'new Date(\\'T00:00:00\\')'", 'renew Date(y, m)']) {
+  assert.equal(texts('var a = ' + code + ';').length, 0, 'is no place: ' + code);
+}
 // The call's arguments may run over several lines; the place is the line of the call.
 assert.deepEqual(texts("var f = d.toLocaleTimeString(lang,\n  { hour: '2-digit', timeZone: tz });"), []);
 assert.deepEqual(texts("var f = d.toLocaleTimeString(lang,\n  { hour: '2-digit' });"), ["var f = d.toLocaleTimeString(lang,"]);
