@@ -6,6 +6,9 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
 ## Unreleased
 
+### Neu
+- **Beendete Alarme bleiben in der Glocke (#377):** Beruhigt sich ein Rauch-, Gas-, CO- oder Wassermelder oder eine Alarmanlage wieder, behält die Glocke einen Eintrag mit Beginn und Ende, etwa „Rauch erkannt, 11:05 bis 11:09“ unter dem Namen des Melders, in ruhiger Farbe statt Rot. Er bleibt, auch nach dem Neuladen der Seite, bis du ihn wegwischst oder „Alle entfernen“ tippst. Solange der Alarm andauert, steht nur der laufende Eintrag da. Die Einträge merkt sich der Browser bis zu 30 Tage.
+
 ### Behoben
 - **Glocke ohne Punkt bei erneutem Alarm (#377):** Schlug ein Rauch-, Gas-, CO- oder Wassermelder oder eine Alarmanlage innerhalb von zwei Stunden nach einem früheren Alarm erneut an, stand der Alarm in der Glocke, aber ohne Punkt: Der neue Alarm übernahm die Zeit des ersten, der schon gelesen war. Jeder neue Alarm zählt jetzt als neu. Ein Alarm, der über einen Neustart von Home Assistant andauert, bleibt gelesen.
 

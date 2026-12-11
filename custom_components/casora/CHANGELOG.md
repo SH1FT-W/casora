@@ -6,6 +6,9 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
 ## Unreleased
 
+### New
+- **Ended alarms stay in the bell (#377):** when a smoke, gas, CO or water detector or an alarm system calms down again, the bell keeps an entry with start and end, for example "Smoke detected, 11:05 to 11:09" under the detector's name, in a calm colour instead of red. It stays, also after reloading the page, until you swipe it away or use "Remove all". While the alarm lasts, only the live entry is shown. The entries are kept in the browser for up to 30 days.
+
 ### Fixed
 - **Bell without a dot for a repeated alarm (#377):** when a smoke, gas, CO or water detector or an alarm system went off again within two hours of an earlier alarm, the bell listed the alarm but showed no dot, because the new alarm took the time of the first one, which was already read. Every new alarm now counts as new. An alarm that lasts through a restart of Home Assistant stays read.
 
