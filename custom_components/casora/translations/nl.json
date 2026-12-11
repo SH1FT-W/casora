@@ -34,6 +34,7 @@
           "lueften_push": "Ventilatietips per push naar",
           "lueften_personen": "Luchten alleen melden als iemand thuis is",
           "update_push": "Melden bij nieuwe Casora-versies",
+          "gefahr_push": "Alarm bij rook, gas, CO en water naar",
           "beta_updates": "Bètaversies"
         },
         "data_description": {
@@ -46,6 +47,7 @@
           "lueften_push": "“Nu luchten” (7–22 uur), “Raam sluiten” (7–23 uur) na 10 min, CO₂ boven 2500 ppm meteen. Leeg = geen pushmeldingen.",
           "lueften_personen": "“Nu luchten” alleen als een van deze personen thuis is. Leeg = iedereen.",
           "update_push": "Eén push per nieuwe versie naar de gekozen telefoons. Tikken opent de Casora-updates. Leeg = uit.",
+          "gefahr_push": "Meteen als kritieke melding, ook bij Niet storen, als een rook-, gas-, CO- of watermelder of een alarmsysteem afgaat. Daarna een melding dat het voorbij is. Leeg = uit.",
           "beta_updates": "Probeer nieuwe functies eerder. Bèta's kunnen fouten bevatten. Met Marketplace zet je bèta's in plaats daarvan aan in Marketplace."
         }
       }

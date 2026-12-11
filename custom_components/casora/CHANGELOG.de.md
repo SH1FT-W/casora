@@ -7,6 +7,7 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 ## Unreleased
 
 ### Neu
+- **Alarm-Push bei Rauch, Gas, CO und Wasser (#377):** Casora schickt jetzt auf Wunsch einen kritischen Push aufs Handy, wenn ein Rauch-, Gas-, CO- oder Wassermelder anschlägt oder eine Alarmanlage auslöst. Er kommt sofort, klingelt auch bei Nicht stören (iPhone: kritische Hinweise für die Home-Assistant-App erlauben; Android: Alarmkanal) und nennt den Raum, etwa „Rauch erkannt: Küche“. Ein Tipp öffnet das Casora-Dashboard. Ist der Melder eine Minute wieder ruhig, ersetzt eine Entwarnung wie „Rauch vorbei: Küche, 11:05 bis 11:09“ den Alarm auf dem Sperrbildschirm. Ein Alarm je Melder, keine Wiederholungen, und ein Neustart von Home Assistant bei schon anschlagendem Melder alarmiert nicht noch einmal. Die Handys wählst du unter Studio › Einstellungen › Glocke & Meldungen › Alarm aufs Handy; keins gewählt heißt aus.
 - **Beendete Alarme bleiben in der Glocke (#377):** Beruhigt sich ein Rauch-, Gas-, CO- oder Wassermelder oder eine Alarmanlage wieder, behält die Glocke einen Eintrag mit Beginn und Ende, etwa „Rauch erkannt, 11:05 bis 11:09“ unter dem Namen des Melders, in ruhiger Farbe statt Rot. Er bleibt, auch nach dem Neuladen der Seite, bis du ihn wegwischst oder „Alle entfernen“ tippst. Solange der Alarm andauert, steht nur der laufende Eintrag da. Die Einträge merkt sich der Browser bis zu 30 Tage.
 
 ### Behoben

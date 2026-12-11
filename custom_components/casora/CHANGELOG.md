@@ -7,6 +7,7 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 ## Unreleased
 
 ### New
+- **Alarm push for smoke, gas, CO and water (#377):** Casora can now send a critical push to your phones when a smoke, gas, CO or water detector goes off or an alarm panel triggers. It arrives right away, sounds even in Do Not Disturb (iPhone: allow critical alerts for the Home Assistant app; Android: alarm channel) and names the room, e.g. "Smoke detected: Kitchen". Tapping it opens the Casora dashboard. When the detector is back to normal for a minute, an all-clear such as "Smoke cleared: Kitchen, 11:05 to 11:09" replaces the alarm on the lock screen. One alarm per detector, no repeats, and a restart of Home Assistant with a detector that is already on does not alarm again. Pick the phones under Studio, Settings, Bell & messages, Alarm on the phone; nothing selected means off.
 - **Ended alarms stay in the bell (#377):** when a smoke, gas, CO or water detector or an alarm system calms down again, the bell keeps an entry with start and end, for example "Smoke detected, 11:05 to 11:09" under the detector's name, in a calm colour instead of red. It stays, also after reloading the page, until you swipe it away or use "Remove all". While the alarm lasts, only the live entry is shown. The entries are kept in the browser for up to 30 days.
 
 ### Fixed

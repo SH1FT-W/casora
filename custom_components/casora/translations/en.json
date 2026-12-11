@@ -34,6 +34,7 @@
           "lueften_push": "Send ventilation push to",
           "lueften_personen": "Only notify when at home",
           "update_push": "Notify about new Casora versions",
+          "gefahr_push": "Alarm for smoke, gas, CO and water to",
           "beta_updates": "Beta versions"
         },
         "data_description": {
@@ -46,6 +47,7 @@
           "lueften_push": "“Ventilate now” (7–22 h) and “Close window” (7–23 h) after 10 min, CO₂ above 2500 ppm right away. Empty = no push notifications.",
           "lueften_personen": "“Ventilate now” only when one of these people is home. Empty = anyone.",
           "update_push": "One push per new version to the selected phones. Tapping it opens Casora's updates. Empty = off.",
+          "gefahr_push": "Right away as a critical alert, even in Do Not Disturb, when a smoke, gas, CO or water detector goes off or an alarm panel triggers. Then an all-clear. Empty = off.",
           "beta_updates": "Try new features earlier. Betas can have bugs. With the Marketplace, turn on betas in the Marketplace instead."
         }
       }

@@ -34,6 +34,7 @@
           "lueften_push": "Send luftevarsel som push til",
           "lueften_personen": "Varsle bare når noen er hjemme",
           "update_push": "Varsle om nye Casora-versjoner",
+          "gefahr_push": "Alarm for røyk, gass, CO og vann til",
           "beta_updates": "Betaversjoner"
         },
         "data_description": {
@@ -46,6 +47,7 @@
           "lueften_push": "«Luft ut nå» (kl. 7–22) og «Lukk vinduet» (kl. 7–23) etter 10 min, CO₂ over 2500 ppm med en gang. Tomt = ingen pushvarsler.",
           "lueften_personen": "«Luft ut nå» bare når en av disse personene er hjemme. Tomt = hvem som helst.",
           "update_push": "Ett pushvarsel per ny versjon til de valgte mobilene. Trykk på det for å åpne Casora-oppdateringene. Tomt = av.",
+          "gefahr_push": "Med en gang som kritisk varsel, også i Ikke forstyrr, når en røyk-, gass-, CO- eller vannvarsler slår ut eller et alarmsystem utløses. Deretter et varsel om at faren er over. Tomt = av.",
           "beta_updates": "Prøv nye funksjoner tidligere. Betaer kan ha feil. Bruker du Marketplace, slår du på betaer der i stedet."
         }
       }

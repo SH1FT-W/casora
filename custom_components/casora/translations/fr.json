@@ -34,6 +34,7 @@
           "lueften_push": "Envoyer les conseils d'aération à",
           "lueften_personen": "Prévenir seulement quand ils sont à la maison",
           "update_push": "Prévenir des nouvelles versions de Casora",
+          "gefahr_push": "Alarme fumée, gaz, CO et eau vers",
           "beta_updates": "Versions bêta"
         },
         "data_description": {
@@ -46,6 +47,7 @@
           "lueften_push": "« Aérer maintenant » (7 h–22 h) et « Fermer la fenêtre » (7 h–23 h) après 10 min, CO₂ au-dessus de 2500 ppm tout de suite. Vide = pas de notifications push.",
           "lueften_personen": "« Aérer maintenant » seulement quand l'une de ces personnes est à la maison. Vide = n'importe qui.",
           "update_push": "Une notification par nouvelle version sur les téléphones choisis. La toucher ouvre les mises à jour de Casora. Vide = désactivé.",
+          "gefahr_push": "Tout de suite en alerte critique, même en mode Ne pas déranger, quand un détecteur de fumée, gaz, CO ou eau ou une alarme se déclenche. Ensuite un avis de fin. Vide = désactivé.",
           "beta_updates": "Essaie les nouvelles fonctions plus tôt. Les bêtas peuvent avoir des bugs. Avec Marketplace, active les bêtas dans Marketplace."
         }
       }

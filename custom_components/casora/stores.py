@@ -9,6 +9,7 @@ STORE_KEYS = (
     "casora.hemma_removal",
     "casora.live_activity",
     "casora.update_push",
+    "casora.hazard_push",
     "casora.setup_plan",
     "casora.tanken",
     "casora.tanken_verlauf",

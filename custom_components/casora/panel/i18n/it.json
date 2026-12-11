@@ -3315,7 +3315,13 @@
 "One line under the greeting when a warning or pollen is due":"Una riga sotto il saluto quando c’è un’allerta o pollini",
 "Abfallkalender: Die Begrüßungszeile lässt ihn aus.":"Calendario dei rifiuti: il saluto lo salta.",
 "Home Assistant repairs":"Riparazioni di Home Assistant",
-"Repairs Home Assistant lists under Settings, such as a security alert or a device that needs attention. Critical ones and errors are highlighted; tapping one opens the repairs in Home Assistant. A repair you fix or ignore there leaves the bell. Only administrators see them.":"Riparazioni che Home Assistant elenca in Impostazioni, come un avviso di sicurezza o un dispositivo che richiede attenzione. Quelle critiche e gli errori sono evidenziati; un tocco apre le riparazioni in Home Assistant. Una riparazione risolta o ignorata lì esce dalla campanella. Solo gli amministratori le vedono."
+"Repairs Home Assistant lists under Settings, such as a security alert or a device that needs attention. Critical ones and errors are highlighted; tapping one opens the repairs in Home Assistant. A repair you fix or ignore there leaves the bell. Only administrators see them.":"Riparazioni che Home Assistant elenca in Impostazioni, come un avviso di sicurezza o un dispositivo che richiede attenzione. Quelle critiche e gli errori sono evidenziati; un tocco apre le riparazioni in Home Assistant. Una riparazione risolta o ignorata lì esce dalla campanella. Solo gli amministratori le vedono.",
+"Alarm on the phone":"Allarme sul telefono",
+"A critical push when a smoke, gas, CO or water detector goes off, and an all-clear afterwards.":"Una notifica critica quando scatta un rilevatore di fumo, gas, CO o acqua, poi un avviso di cessato allarme.",
+"Smoke, gas, CO and water":"Fumo, gas, CO e acqua",
+"Right away as a critical alert that sounds even in Do Not Disturb, once per alarm. When it is over, an all-clear replaces it. An alarm panel that triggers counts too. None selected: no push notifications.":"Subito come avviso critico che suona anche in Non disturbare, una volta per allarme. Quando è finito, lo sostituisce un avviso di cessato allarme. Conta anche un antifurto che scatta. Nessuno scelto: nessuna notifica.",
+"Send alarms to":"Invia allarmi a",
+"The phones that get the alarm and the all-clear.":"I telefoni che ricevono l'allarme e il cessato allarme."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Il telefono differisce in {1} impostazioni"],

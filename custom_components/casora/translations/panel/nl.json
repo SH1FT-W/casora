@@ -3316,7 +3316,13 @@
     "One line under the greeting when a warning or pollen is due": "Een regel onder de begroeting bij een waarschuwing of pollen",
     "Abfallkalender: Die Begrüßungszeile lässt ihn aus.": "Afvalkalender: de begroeting slaat hem over.",
     "Home Assistant repairs": "Home Assistant-reparaties",
-    "Repairs Home Assistant lists under Settings, such as a security alert or a device that needs attention. Critical ones and errors are highlighted; tapping one opens the repairs in Home Assistant. A repair you fix or ignore there leaves the bell. Only administrators see them.": "Reparaties die Home Assistant onder Instellingen toont, zoals een beveiligingsmelding of een apparaat dat aandacht nodig heeft. Kritieke en fouten worden uitgelicht; tikken opent de reparaties in Home Assistant. Een reparatie die je daar oplost of negeert, verdwijnt uit de bel. Alleen beheerders zien ze."
+    "Repairs Home Assistant lists under Settings, such as a security alert or a device that needs attention. Critical ones and errors are highlighted; tapping one opens the repairs in Home Assistant. A repair you fix or ignore there leaves the bell. Only administrators see them.": "Reparaties die Home Assistant onder Instellingen toont, zoals een beveiligingsmelding of een apparaat dat aandacht nodig heeft. Kritieke en fouten worden uitgelicht; tikken opent de reparaties in Home Assistant. Een reparatie die je daar oplost of negeert, verdwijnt uit de bel. Alleen beheerders zien ze.",
+    "Alarm on the phone": "Alarm op de telefoon",
+    "A critical push when a smoke, gas, CO or water detector goes off, and an all-clear afterwards.": "Een kritieke melding als een rook-, gas-, CO- of watermelder afgaat, en daarna een melding dat het voorbij is.",
+    "Smoke, gas, CO and water": "Rook, gas, CO en water",
+    "Right away as a critical alert that sounds even in Do Not Disturb, once per alarm. When it is over, an all-clear replaces it. An alarm panel that triggers counts too. None selected: no push notifications.": "Meteen als kritieke melding die ook bij Niet storen klinkt, één keer per alarm. Is het voorbij, dan vervangt een melding dat het voorbij is hem. Een alarmsysteem dat afgaat telt ook. Niets gekozen: geen pushmeldingen.",
+    "Send alarms to": "Alarmen sturen naar",
+    "The phones that get the alarm and the all-clear.": "De telefoons die het alarm en de melding dat het voorbij is krijgen."
   },
   "patterns": [
     [

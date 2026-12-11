@@ -3315,7 +3315,13 @@
 "One line under the greeting when a warning or pollen is due":"Uma linha sob a saudação quando há um aviso ou pólen",
 "Abfallkalender: Die Begrüßungszeile lässt ihn aus.":"Calendário de resíduos: a saudação omite-o.",
 "Home Assistant repairs":"Reparações do Home Assistant",
-"Repairs Home Assistant lists under Settings, such as a security alert or a device that needs attention. Critical ones and errors are highlighted; tapping one opens the repairs in Home Assistant. A repair you fix or ignore there leaves the bell. Only administrators see them.":"Reparações que o Home Assistant lista em Definições, como um alerta de segurança ou um dispositivo que precisa de atenção. As críticas e os erros ficam destacados; tocar numa abre as reparações no Home Assistant. Uma reparação resolvida ou ignorada lá sai do sino. Só os administradores as veem."
+"Repairs Home Assistant lists under Settings, such as a security alert or a device that needs attention. Critical ones and errors are highlighted; tapping one opens the repairs in Home Assistant. A repair you fix or ignore there leaves the bell. Only administrators see them.":"Reparações que o Home Assistant lista em Definições, como um alerta de segurança ou um dispositivo que precisa de atenção. As críticas e os erros ficam destacados; tocar numa abre as reparações no Home Assistant. Uma reparação resolvida ou ignorada lá sai do sino. Só os administradores as veem.",
+"Alarm on the phone":"Alarme no telemóvel",
+"A critical push when a smoke, gas, CO or water detector goes off, and an all-clear afterwards.":"Uma notificação crítica quando um detetor de fumo, gás, CO ou água dispara, e depois um aviso de fim.",
+"Smoke, gas, CO and water":"Fumo, gás, CO e água",
+"Right away as a critical alert that sounds even in Do Not Disturb, once per alarm. When it is over, an all-clear replaces it. An alarm panel that triggers counts too. None selected: no push notifications.":"Logo como alerta crítico que toca mesmo em Não incomodar, uma vez por alarme. Quando acaba, um aviso de fim substitui-o. Um alarme que dispara também conta. Nenhum escolhido: sem notificações.",
+"Send alarms to":"Enviar alarmes para",
+"The phones that get the alarm and the all-clear.":"Os telemóveis que recebem o alarme e o aviso de fim."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","O telemóvel difere em {1} definições"],
