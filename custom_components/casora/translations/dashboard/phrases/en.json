@@ -3092,9 +3092,21 @@
     "Birke": "Birch",
     "gering": "low",
     "Gräser": "Grasses",
-    "Wegerich": "Plantain"
+    "Wegerich": "Plantain",
+    "Reparaturen": "Repairs",
+    "1 Reparatur": "1 repair",
+    "1 Reparatur offen": "1 repair open",
+    "Reparatur": "Repair"
   },
   "patterns": [
+    [
+      "^(\\d+) Reparaturen offen$",
+      "{1} repairs open"
+    ],
+    [
+      "^(\\d+) Reparaturen$",
+      "{1} repairs"
+    ],
     [
       "^(\\d+) Räume saugen$",
       "Vacuum {1} rooms"

@@ -111,6 +111,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         tv_remote_setup(hass, mock)
     from .live import setup as live_setup
     live_setup(hass, mock)
+    # Repair issues on demand for the Updates popup (repairs.py, #379).
+    from .repairs import setup as repairs_setup
+    repairs_setup(hass)
     mock.track_derived()
     mock.backfill_history()
     # Test readiness (dev/qa/bereit.mjs --recorder): whether the demo history and statistics are written yet.
