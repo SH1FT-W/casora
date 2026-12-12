@@ -104,3 +104,13 @@ assert.equal(S.vars({ views: [{ cards: [{ variables: { casora_screensaver_wander
   live.destroy();
 }
 console.log('ok screensaver_wander');
+
+// The shade of the landscape and photo kinds sits in the wandering layer: it must reach past every edge by at least the
+// wander, or an undimmed strip of the picture showed along the edge (seen on a wall iPad, 12.12.2026: left and bottom).
+{
+  const far = Math.max(...Array.from({ length: 2000 }, (_, n) => S.driftAt(n).map((v) => Math.abs(parseFloat(v)))).flat());
+  const rule = read('custom_components/casora/scripts/local/46-screensaver.js').match(/\.cs-sv \.cs-shade\{position:absolute;inset:([^;]+);/);
+  assert.ok(rule, 'the shade rule is there');
+  assert.ok(-parseFloat(rule[1]) >= far, `the shade reaches ${-parseFloat(rule[1])} px past the edge, the wander goes up to ${far} px`);
+}
+console.log('screensaver_wander shade ok');

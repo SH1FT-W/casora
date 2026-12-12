@@ -715,7 +715,9 @@
     + '.cs-sv .cs-date{font-weight:600;letter-spacing:-.012em;color:var(--ink2);}'
     + '.cs-sv img{filter:brightness(0) invert(1);}.cs-sv.cs-light img{filter:brightness(0);opacity:.8;}'
     // Pictures (landscapes, photos): the time big at the bottom left over a soft shade, the name at the right.
-    + '.cs-sv .cs-shade{position:absolute;inset:0;background:linear-gradient(0deg, rgba(8,6,5,.78) 0%, rgba(8,6,5,.34) 30%, rgba(8,6,5,0) 56%), linear-gradient(180deg, rgba(8,6,5,.18) 0%, rgba(8,6,5,0) 22%);}'
+    // The shade sits in the wandering layer: it reaches past every edge by more than the wander (S.driftAt: 10 px), or
+    // the picture showed undimmed in a strip along the edge it moved away from.
+    + '.cs-sv .cs-shade{position:absolute;inset:-12px;background:linear-gradient(0deg, rgba(8,6,5,.78) 0%, rgba(8,6,5,.34) 30%, rgba(8,6,5,0) 56%), linear-gradient(180deg, rgba(8,6,5,.18) 0%, rgba(8,6,5,0) 22%);}'
     + '.cs-sv .sv-bar{position:absolute;left:' + u(M) + ';right:' + u(M) + ';bottom:' + u(60) + ';display:flex;justify-content:space-between;align-items:flex-end;gap:' + u(28) + ';}'
     + '.cs-sv .sv-bar .cs-time{font-size:' + u(176) + ';margin-left:-' + u(8) + ';text-shadow:0 ' + u(4) + ' ' + u(40) + ' rgba(0,0,0,.35);}'
     + '.cs-sv .sv-bar .cs-date{font-size:' + u(32) + ';margin-top:' + u(14) + ';color:rgba(255,255,255,.9);text-shadow:0 ' + u(2) + ' ' + u(16) + ' rgba(0,0,0,.4);}'
