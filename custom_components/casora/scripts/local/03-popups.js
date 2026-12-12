@@ -4872,8 +4872,8 @@
   S.ctNearest = ctNearest;
   // The word of the preset a lamp's white tone stands at (no Kelvin number: it means nothing to most users).
   var whiteWord = function (id, states, k) {
-    var pr = ctPresets([id], states), n = ctNearest(pr, k);
-    return n > -1 ? pr[n].l : 'Weiß';
+    var pr = ctPresets([id], states);
+    return pr[ctNearest(pr, k)].l;
   };
 
   /* Popup v3 „Bühne“ (popup-richtlinien-v3.md §17, Licht): the frame carries data-casora-pv="v3" (template variant,
