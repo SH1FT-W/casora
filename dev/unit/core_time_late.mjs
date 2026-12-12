@@ -118,6 +118,22 @@ const hmOf = new Function('window', 'hassOf', 'return ' + coreCut('  function hm
 assert.equal(hmOf(Date.UTC(2026, 10, 11, 13, 5)), '', 'core timeline time: empty without the clock text');
 assert.equal(hmOf.call(null, 0) === '', true, 'and no throw');
 
+// Core's fallback was there first (the dashboard's load failed), then the Studio loads the real file in the same page:
+// the real helpers must win, or the Studio clock stays empty. casoraShortDate is not the sign of "real file loaded",
+// core's fallback defines it too.
+{
+  const w5 = { casoraLocale: () => 'en-US' };
+  w5._casoraTimeImport = () => Promise.reject(new Error('404'));
+  console.error = () => {};
+  await new AsyncFunction('window', 'document', 'location', loadBlock)(w5, document, loc);
+  console.error = err;
+  const fallbackShort = w5.casoraShortDate;
+  new Function('window', 'document', timeSource)(w5, document);
+  assert.equal(typeof w5.casoraClockText, 'function', 'after the fallback, the real file still defines the clock text');
+  assert.equal(w5.casoraClockText(hass, false, at), '22:05', 'the clock draws in the Display zone');
+  assert.notEqual(w5.casoraShortDate, fallbackShort, "and the real short date replaces core's fallback");
+}
+
 // An older casora-time.js (casoraTimeZone only) was loaded before: loading this one still defines the clock text and date,
 // so a Studio load that waits for casoraClockText ends.
 const w4 = { casoraTimeZone: () => 'Asia/Tokyo' };
