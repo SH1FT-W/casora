@@ -10,7 +10,10 @@ const dash = await casoraDashboard();
 await need('ein Casora-Dashboard', dash);
 const { page } = await open({ width: 1440, height: 1000, theme: 'Casora' });
 await dashboard(page, dash.url, 3);
-const VID = await page.evaluate(() => Object.keys(document.querySelector('home-assistant').hass.states).find((k) => k.startsWith('vacuum.')));
+// A robot without CLEAN_AREA (16384): r954 cleans rooms with the other one, and a plain start up to 10 min before a room
+// clean rightly makes the bell drop the room name, so r954 went red whenever this test ran before it (12.12.2026).
+const VID = await page.evaluate(() => Object.values(document.querySelector('home-assistant').hass.states)
+  .find((s) => s.entity_id.startsWith('vacuum.') && !(Number(s.attributes.supported_features) & 16384))?.entity_id);
 await need('Saugroboter im Testhaus', VID);
 const svc = (s) => page.evaluate(([id, s]) => document.querySelector('home-assistant').hass.callService('vacuum', s, { entity_id: id }), [VID, s]);
 atFinish(() => svc('return_to_base').catch(() => {}));
