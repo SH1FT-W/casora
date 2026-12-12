@@ -4,6 +4,11 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.27 – 12.12.2026
+
+### Fixed
+- **Screensaver with a bright strip at the edge:** with landscapes and photos, a thin undimmed strip could show along one or two edges of the screen. The dark shade behind the clock moved along when the content wanders a few pixels against burn-in. It now always covers the whole picture.
+
 ## 26.12.26 – 12.12.2026
 
 ### New

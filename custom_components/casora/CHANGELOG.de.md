@@ -4,6 +4,11 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.27 – 12.12.2026
+
+### Behoben
+- **Bildschirmschoner mit hellem Streifen am Rand:** Bei Landschaften und Fotos konnte an ein oder zwei Bildschirmrändern ein schmaler, nicht abgedunkelter Streifen zu sehen sein. Die dunkle Abschattung hinter der Uhr wanderte mit, wenn sich der Inhalt gegen Einbrennen um ein paar Pixel verschiebt. Sie deckt jetzt immer das ganze Bild ab.
+
 ## 26.12.26 – 12.12.2026
 
 ### Neu
