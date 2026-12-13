@@ -81,11 +81,12 @@ const bar = (page) => page.evaluate(() => {
   const s = window.casoraPopup && window.casoraPopup.surface; if (!s) return null;
   const vis = (q) => window.__pierce(q, s).find((x) => x.getBoundingClientRect().width > 0);
   const sk = vis('.hm-seek'), tr = vis('.hm-prog .hm-track'), f = vis('.hm-prog .hm-fill'), lb = vis('.hm-pos'), kn = vis('.hm-knob');
-  const ring = vis('.hui-dl path.fl.ln'), play = vis('.hm-b.lg');
+  // With a cover the popup shows the cinema stage (r9740): the volume is a bar there, not the dial's ring.
+  const ring = vis('.hui-dl path.fl.ln') || vis('.hm-vol .hm-fill'), play = vis('.hm-b.lg');
   const r = tr && tr.getBoundingClientRect();
   return { seek: !!sk, role: sk ? sk.getAttribute('role') : null, knob: !!kn, label: lb ? lb.textContent : null,
     track: r ? { x: r.x, y: r.y + r.height / 2, w: r.width } : null, frac: f && r ? f.getBoundingClientRect().width / r.width : null,
-    ring: ring ? getComputedStyle(ring).stroke : null, fill: f ? getComputedStyle(f).backgroundColor : null, play: play ? getComputedStyle(play).backgroundColor : null,
+    ring: ring ? (ring.matches('path') ? getComputedStyle(ring).stroke : getComputedStyle(ring).backgroundColor) : null, fill: f ? getComputedStyle(f).backgroundColor : null, play: play ? getComputedStyle(play).backgroundColor : null,
     calls: (window.__qaCalls || []).slice() };
 });
 const seeks = (b) => b.calls.filter((c) => c.s === 'media_seek').map((c) => c.d.seek_position);
@@ -101,7 +102,7 @@ const at = (b, f) => ({ x: b.track.x + b.track.w * f, y: b.track.y });
   await need('desktop: media popup with a progress bar', b && b.track, b);
   await shot('desktop seekable bar');
   await check('desktop: SEEK → slider with a knob', b.seek && b.role === 'slider' && b.knob, b);
-  await check('desktop: ring, bar fill and play button in one colour', b.ring && b.ring === b.fill && b.fill === b.play, { ring: b.ring, fill: b.fill, play: b.play });
+  await check('desktop: volume, bar fill and play button in one colour', b.ring && b.ring === b.fill && b.fill === b.play, { ring: b.ring, fill: b.fill, play: b.play });
   // Drag from 20 % to 70 %: the label shows the target while dragging, release seeks.
   const p0 = at(b, 0.2), p1 = at(b, 0.7);
   await page.mouse.move(p0.x, p0.y); await page.mouse.down();
