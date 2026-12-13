@@ -3,7 +3,7 @@
 //  u09-03 the warning popup's time span „<date> bis <date>“ kept the German „bis“.
 // The warning's own name (from the weather service) stays as it comes.
 //   node dev/unit/i18n_warning_texts.mjs
-// @deckt: custom_components/casora/scripts/local/01-basis.js#hhmm, dashboards/casora/button_card_templates.json#casora_popup_weather_warning
+// @deckt: custom_components/casora/scripts/local/01-basis.js#hhmm, dashboards/casora/button_card_templates.json#casora_popup_weather_warning custom_components/casora/scripts/casora-time.js#casoraUse12
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { phrases } from './lib/i18n_phrases.mjs';

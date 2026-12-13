@@ -1,4 +1,4 @@
-// @deckt: custom_components/casora/scripts/local/47-media-extra.js#_casoraMediaGroup,_casoraCamTimeline,_casoraMediaExtra
+// @deckt: custom_components/casora/scripts/local/47-media-extra.js#_casoraMediaGroup,_casoraCamTimeline,_casoraMediaExtra custom_components/casora/scripts/casora-time.js#casoraUse12
 // Media popup grouping and the camera timeline (47-media-extra.js): which speakers can play together and how a row
 // joins/unjoins, that a player without grouping keeps its popup, which sensors feed a camera's timeline and how the
 // history answer becomes today's events. Also checks the test house (dev/casora_mock/medien.py).

@@ -1,7 +1,7 @@
 // Hemma round #11: the bell stacks repeats of one source (a count instead of three rows and a cut), pins a
 // triggered alarm, can leave out the reader's own comings and goings, and can share removed messages with all users.
 //   node dev/unit/glocke_stapel.mjs
-// @deckt: custom_components/casora/scripts/casora-core.js#_casoraNotify,stackUp,rebuild,unfold,loadHidden,saveHidden,hideRows,ownPerson,standing
+// @deckt: custom_components/casora/scripts/casora-core.js#_casoraNotify,stackUp,rebuild,unfold,loadHidden,saveHidden,hideRows,ownPerson,standing custom_components/casora/scripts/casora-time.js#casoraUse12
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadSaverClock } from './lib/core_clock.mjs';

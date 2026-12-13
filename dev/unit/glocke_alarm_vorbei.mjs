@@ -2,7 +2,7 @@
 // „Rauch erkannt, 11:05 bis 11:09“ under the detector's name, calm (not red), until it is swiped away or removed with
 // „Alle entfernen“, also after a reload. While the alarm lasts only the live row shows. A restart (unavailable) does
 // not end an alarm. A triggered alarm panel the same, without a second „ausgelöst“ row from the logbook.
-// @deckt: custom_components/casora/scripts/casora-core.js#settleEnded,endedRow,settleSeen,standing,collect
+// @deckt: custom_components/casora/scripts/casora-core.js#settleEnded,endedRow,settleSeen,standing,collect custom_components/casora/scripts/casora-time.js#casoraUse12
 //   node dev/unit/glocke_alarm_vorbei.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';

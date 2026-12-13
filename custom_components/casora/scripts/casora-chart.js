@@ -434,7 +434,7 @@
       return /°|kWh|^V$|^A$|pH/.test(this._unit(s)) || Math.abs(v) < 10 ? 1 : 0;
     }
     _h12() {
-      return window.casoraUse12(this._h);
+      return typeof window.casoraUse12 === 'function' ? window.casoraUse12(this._h) : false;
     }
     _draw() {
       var c = this._c, root = this.shadowRoot;

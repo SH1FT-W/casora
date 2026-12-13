@@ -2,7 +2,7 @@
 // outside UI.group, which translates the rows; it showed „Aus“, „Aktiv · Zuhause“, „Gestern“, „vor 2 Std.“.
 // Every text the bell shows in English has to be translated already: tr(text) === text.
 //   node dev/unit/i18n_bell_timeline.mjs
-// @deckt: custom_components/casora/scripts/casora-core.js#_casoraNotify,tlEntries,tlTexts,tlHtml,ago
+// @deckt: custom_components/casora/scripts/casora-core.js#_casoraNotify,tlEntries,tlTexts,tlHtml,ago custom_components/casora/scripts/casora-time.js#casoraUse12
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadSaverClock } from './lib/core_clock.mjs';

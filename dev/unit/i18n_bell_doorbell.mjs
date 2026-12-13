@@ -2,7 +2,7 @@
 // come from the existing dashboard phrases in all nine languages (no new phrases).
 // The expected words are read from the real phrase files (translations/dashboard/phrases/<lang>.json).
 //   node dev/unit/i18n_bell_doorbell.mjs
-// @deckt: custom_components/casora/scripts/casora-core.js#_casoraNotify,tlEntries,tlTexts,tlHtml,ago
+// @deckt: custom_components/casora/scripts/casora-core.js#_casoraNotify,tlEntries,tlTexts,tlHtml,ago custom_components/casora/scripts/casora-time.js#casoraUse12
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadSaverClock } from './lib/core_clock.mjs';

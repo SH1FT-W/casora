@@ -1,4 +1,4 @@
-// @deckt: custom_components/casora/scripts/local/46-screensaver.js#zoneHass,zoneHM,timeText,dateText,hm,shownDayName,sameShownDay,isShownTomorrow,DRAW.wort,DRAW.linie,nightHtml,html custom_components/casora/scripts/casora-core.js#_sinceText
+// @deckt: custom_components/casora/scripts/local/46-screensaver.js#zoneHass,zoneHM,timeText,dateText,hm,shownDayName,sameShownDay,isShownTomorrow,DRAW.wort,DRAW.linie,nightHtml,html custom_components/casora/scripts/casora-core.js#_sinceText custom_components/casora/scripts/casora-time.js#casoraUse12
 // The screensaver's times and the tile's "Seit 14:42" follow the Display zone (Home Assistant's zone when the profile
 // says "server", else the device's). The browser is in New York, Home Assistant in Amsterdam: at 01:30 on 5 December
 // in Amsterdam it is 19:30 on 4 December in New York, so the hour AND the date differ between the two.

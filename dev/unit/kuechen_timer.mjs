@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const LOCAL = new URL('../../custom_components/casora/scripts/local/', import.meta.url).pathname;
 const store = {};
@@ -13,7 +14,7 @@ const box = { window: win, console, localStorage: { getItem: (k) => store[k] ?? 
 vm.createContext(box);
 vm.runInContext(fs.readFileSync(LOCAL + '54-kuechen-timer.js', 'utf8'), box);
 const K = win._casoraKitchenTimer;
-new Function('window', 'document', fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-time.js', import.meta.url), 'utf8'))(win, { querySelector: () => null });   // the real casoraUse12
+loadSaverClock(win);   // the real casoraUse12
 
 // „Fertig um“ follows the profile: 12 → "2:30 PM", 24 → "14:30".
 const t1430 = new Date(2026, 11, 8, 14, 30).getTime();
