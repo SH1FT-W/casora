@@ -4,6 +4,15 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.29 – 13.12.2026
+
+### Neu
+- **Medien-Popup wie im Kino:** Läuft ein Film, eine Serie oder Musik mit Cover, füllt das Cover oben die ganze Breite des Popups, statt klein und rund in der Scheibe zu stecken. Darunter stehen Titel, Fortschritt, Tasten, ein Lautstärkebalken und die Quellen. Ohne Cover und bei Spielekonsolen bleibt die runde Ansicht. Welche Ansicht erscheint, entscheidet sich beim Öffnen, damit die Tasten im offenen Popup nicht verrutschen.
+
+### Behoben
+- **Alarm-Popup zeigt die angetippte Anlage (#391):** Eine Kachel für eine andere Alarmanlage als Alarmo öffnete trotzdem das Popup von Alarmo, ohne Alarmo stand dort „nicht verfügbar“. Jetzt zeigt das Popup die Anlage der Kachel. Wer dort weiter Alarmo möchte, wählt es im Studio im Feld für die Alarmanlage des Popups. Danke an @ejetzass.
+- **Solar-Tipp rechnet richtig mit Akku (#392):** Speiste ein Akku ohne Leistungssensor nachts ins Netz ein, hielt der Tipp das für Solarüberschuss. Außerdem blieb ein Tipp stehen, wenn die Energie-Einstellungen keine Quelle mehr nannten. Dafür reicht jetzt der Leistungssensor am Netzanschluss, die Solaranlage selbst braucht keinen mehr. Hat ein Netzanschluss oder Akku in den Energie-Einstellungen keinen Leistungssensor, erscheint der Tipp in den meisten Häusern nicht mehr; trage den Sensor dort nach. Danke an @ejetzass.
+
 ## 26.12.28 – 13.12.2026
 
 ### Behoben

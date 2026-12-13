@@ -4,6 +4,15 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.29 – 13.12.2026
+
+### New
+- **Media popup like in the cinema:** when a film, a series or music with a cover is playing, the cover fills the whole width at the top of the popup instead of sitting small and round in the disc. Below it are the title, the progress, the keys, a volume bar and the sources. Without a cover and for game consoles the round view stays. The view is chosen when the popup opens, so the keys do not move while it is open.
+
+### Fixed
+- **Alarm popup shows the panel you tapped (#391):** a tile for an alarm panel other than Alarmo still opened the popup for Alarmo, and without Alarmo it said "unavailable". The popup now shows the tile's own panel. If you want Alarmo there, choose it in the Studio in the field for the popup's alarm panel. Thanks to @ejetzass.
+- **Solar tip counts batteries correctly (#392):** when a battery without a power sensor fed the grid at night, the tip took that for surplus solar power. A tip also stayed on when the Energy settings no longer named a source. In return, the power sensor of the grid connection is now enough, the solar system itself no longer needs one. If a grid connection or battery has no power sensor in the Energy settings, the tip no longer appears in most homes; add the sensor there. Thanks to @ejetzass.
+
 ## 26.12.28 – 13.12.2026
 
 ### Fixed
