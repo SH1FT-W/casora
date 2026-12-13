@@ -8,7 +8,7 @@ const T = JSON.parse(fs.readFileSync(new URL('../../custom_components/casora/pan
 const tile = T.casora_alarm;
 assert.ok(typeof tile.entity === 'string' && tile.entity.trim().startsWith('[[['), 'Vorlage setzt eine Ersatz-Entität');
 const run = (variables, states) => new Function('variables', 'states', tile.entity.trim().replace(/^\[\[\[/, '').replace(/\]\]\]$/, ''))(variables, states);
-const id = T.casora_popup_alarm.variables.alarm_entity;
+const id = 'alarm_control_panel.alarmo';
 assert.equal(run({ alarm_entity: id }, { [id]: { state: 'armed_home' } }), id, 'dieselbe Anlage wie das Popup');
 assert.equal(run({ alarm_entity: id }, {}), null, 'ohne Anlage: keine Entität');
 assert.equal(run({}, { [id]: {} }), null);

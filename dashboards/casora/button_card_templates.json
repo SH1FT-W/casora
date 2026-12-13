@@ -12597,7 +12597,6 @@
       "casora_popup_base"
     ],
     "variables": {
-      "alarm_entity": "alarm_control_panel.alarmo",
       "modes": [],
       "require_code": false
     }
