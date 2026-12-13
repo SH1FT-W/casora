@@ -144,6 +144,29 @@
     }).sort();
   };
 
+  // What the open dashboard's kitchen timer tiles list, for everything outside a tile (screensaver plate, bell, „Fertig“):
+  // the timers of all its tiles together. null = every timer: no tile, a tile without a list, or no dashboard open (#381).
+  var dashMemo = { cfg: null, vars: null };
+  K.dashVars = function (cfg) {
+    if (cfg === undefined) cfg = window._casoraLovelaceCfg ? window._casoraLovelaceCfg() : null;
+    if (!cfg) return null;
+    if (dashMemo.cfg === cfg) return dashMemo.vars;
+    var ids = [], tile = false, all = false;
+    (function walk(x, d) {
+      if (!x || typeof x !== 'object' || d > 14) return;
+      if (Array.isArray(x)) { x.forEach(function (y) { walk(y, d + 1); }); return; }
+      if ([].concat(x.template || []).indexOf('casora_kitchen_timer') >= 0) {
+        var own = x.variables && x.variables.timers;
+        tile = true;
+        if (Array.isArray(own) && own.length) ids = ids.concat(own); else all = true;
+        return;
+      }
+      Object.keys(x).forEach(function (k) { walk(x[k], d + 1); });
+    })(cfg.views, 0);
+    dashMemo = { cfg: cfg, vars: tile && !all ? { timers: ids } : null };
+    return dashMemo.vars;
+  };
+
   // Order: finished (newest first), running (soonest end first; paused after the running ones by time left), idle.
   K.scan = function (hass, vars, now) {
     var S = (hass && hass.states) || {}, t = now == null ? Date.now() : +now;
@@ -471,7 +494,7 @@
 
   // ── Bell: a finished timer is a row until it is seen or 15 minutes old ──
   K.bellRows = function (hass, now) {
-    var sc = K.scan(hass, null, now);
+    var sc = K.scan(hass, K.dashVars(), now);
     return sc.done.map(function (it) {
       return { id: 'casora:kitchen-timer:' + it.id + ':' + it.doneAt, when: it.doneAt, label: it.name + ' ist fertig',
         sub: 'Timer · seit ' + K.clock(it.doneAt, hass), icon: 'mdi:timer-check-outline', tone: 'good', entity: it.id,
@@ -576,12 +599,15 @@
     // timer-intl: opens a popup once, no Intl object
     setTimeout(function () { K._lastFinish.opened = K.openPopup(); }, was ? 320 : 0);
   };
-  var knownDone = null;
+  var knownDone = null, lastVars = null;
   K.redraw = function () {
     var hass = hassNow();
     if (!hass) return;
     K.listen(hass);
-    var sc = K.scan(hass, null);
+    var vars = K.dashVars(), vsig = JSON.stringify(vars);
+    // Another dashboard lists other timers: one that finished a moment ago is not news there.
+    if (vsig !== lastVars) { lastVars = vsig; knownDone = null; }
+    var sc = K.scan(hass, vars);
     // Finishes seen while this page is open (not the ones it found on loading).
     var keys = sc.done.map(function (x) { return K.seenKey(x.id, x.doneAt); });
     if (knownDone) {

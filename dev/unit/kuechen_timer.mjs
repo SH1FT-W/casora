@@ -75,6 +75,27 @@ assert.equal(K.tileState(sc), 'Pausiert · 2:00');
 sc = K.scan(H(run, { entities: { 'timer.eggs': { hidden: true } } }), null, NOW);
 assert.equal(sc.lead.id, 'timer.pasta');
 
+// #381: the screensaver plate, the bell and „Fertig“ follow what the open dashboard's tiles list, not every helper.
+{
+  const tile = (timers) => ({ type: 'custom:button-card', template: ['casora_kitchen_timer'], ...(timers ? { variables: { timers } } : {}) });
+  const dash = (...cards) => ({ views: [{ cards: [{ type: 'grid', cards }] }], button_card_templates: { x: tile(['timer.no']) } });
+  const list = (cfg) => { const v = K.dashVars(cfg); return v && [...v.timers]; };
+  assert.deepEqual(list(dash(tile(['timer.eggs']))), ['timer.eggs']);
+  assert.deepEqual(list(dash(tile(['timer.eggs']), tile(['timer.tea']))), ['timer.eggs', 'timer.tea'], 'several tiles: their timers together');
+  assert.deepEqual(list({ views: [{ sections: [{ cards: [tile(['timer.tea'])] }] }] }), ['timer.tea'], 'a sections view too');
+  assert.equal(list(dash(tile(['timer.eggs']), tile())), null, 'a tile without a list shows every timer');
+  assert.equal(list(dash({ type: 'markdown' })), null, 'no tile: every timer, as before');
+  assert.equal(list(null), null, 'no dashboard open');
+  const done = { 'timer.eggs': idle('0:04:30', 'Eggs', 'finished', 60000), 'timer.airing': idle('0:10:00', 'Airing', 'finished', 60000) };
+  const labels = () => [...K.bellRows(H(done), NOW).map((r) => r.label)].sort();
+  assert.deepEqual(labels(), ['Airing ist fertig', 'Eggs ist fertig']);
+  const cfg = dash(tile(['timer.eggs']));
+  win._casoraLovelaceCfg = () => cfg;
+  assert.deepEqual(labels(), ['Eggs ist fertig'], 'the bell leaves an automation timer out');
+  assert.equal(K.scan(H({ 'timer.airing': active(60000, '0:10:00', 'Airing') }), K.dashVars(), NOW).lead, null, 'no plate for it either');
+  delete win._casoraLovelaceCfg;
+}
+
 // Finished: leads, „Fertig“ for 15 minutes, gone after „OK“ on this device.
 const fin = { ...run, 'timer.eggs': idle('0:04:30', 'Eggs', 'finished', 60000) };
 sc = K.scan(H(fin), null, NOW);
