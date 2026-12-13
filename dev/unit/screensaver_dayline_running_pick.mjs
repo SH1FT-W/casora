@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { loadCalendars, finderSrc } from './lib/calendars_block.mjs';
 import { phraseTable } from './lib/i18n_phrases.mjs';
 import { loadDayWordIn } from './lib/day_word.mjs';
+import { loadCalendarWindowIn } from './lib/calendar_window.mjs';
 import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../../custom_components/casora/scripts/local/${p}`, import.meta.url), 'utf8');
@@ -30,6 +31,7 @@ loadCalendars(win);
 const ctx = vm.createContext({ window: win, document: { querySelector: () => ha }, Date: ClockDate, Intl, setTimeout: () => 0,
   setInterval: () => 0, clearInterval() {}, console, location: { search: '', pathname: '/' } });
 loadDayWordIn(ctx);   // casoraDayWord (#301), used by 06-kalender.js and the screensaver
+loadCalendarWindowIn(ctx);
 vm.runInContext(read('06a-kalender-filter.js'), ctx);
 vm.runInContext(read('06-kalender.js'), ctx);
 vm.runInContext(finderSrc.slice(finderSrc.indexOf('// casora-home-next:start'), finderSrc.indexOf('// casora-home-next:end')), ctx);

@@ -598,6 +598,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     var list = Array.isArray(titles) ? titles : [], rows = binTypeRows();
     return list.length >= 3 && list.filter(function (title) { return !!binTypeOf(rows, title); }).length * 2 > list.length;
   };
+  // casora-calendar-window:start
   // The default calendar fetch window, anchored to the Display zone rather than the device zone or popup month.
   window.casoraCalendarWindow = function (hass, now, month) {
     var wall = window.casoraWall(now || new Date(), hass);
@@ -614,6 +615,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     var e = window.casoraDayStart(end, hass);
     return { s: new Date(s), e: new Date(e) };
   };
+  // casora-calendar-window:end
   function wasteWindowKey(span) { return span.s.toISOString() + '|' + span.e.toISOString(); }
   // The verdict is kept with the window it was judged for, and only the normal Display-zone window counts.
   window.casoraWasteJudge = function (hass, id, events, span) {

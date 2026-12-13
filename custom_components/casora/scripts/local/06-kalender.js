@@ -175,10 +175,11 @@
   };
   var loadCache = function (hass, variables, force, popup) {
     if (!K.month) K.month = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-    var today = day0(new Date()), gs = gridStart(K.month), ws = weekStart(today);
-    var s = gs < ws ? gs : ws, e0 = addD(gs, 42), e1 = addD(today, 32), e = e0 > e1 ? e0 : e1;
-    var cals = K.cals(variables), key = ymd(s) + '|' + ymd(e) + '|' + stamp(hass, cals);
+    var cals = K.cals(variables);
     if (!hass || !hass.callApi) return;
+    // The request bounds are the Display zone's, from the one helper the Waste verdict uses too (00-finder.js).
+    var span = window.casoraCalendarWindow(hass, null, K.month), s = span.s, e = span.e;
+    var key = s.toISOString() + '|' + e.toISOString() + '|' + stamp(hass, cals);
     var id = JSON.stringify(cals.map(function (c) { return c.entity; }));
     var cache = caches.get(id);
     if (!cache) {

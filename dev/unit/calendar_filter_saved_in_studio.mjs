@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { loadPanel } from './lib/testhaus.mjs';
 import { calendarsBlock, finderSrc } from './lib/calendars_block.mjs';
 import { loadDayWordIn } from './lib/day_word.mjs';
+import { loadCalendarWindowIn } from './lib/calendar_window.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const local = (p) => fs.readFileSync(new URL(`custom_components/casora/scripts/local/${p}`, ROOT), 'utf8');
@@ -63,6 +64,7 @@ async function dashboard(events, state) {
   const win = { CASORA_SETTINGS: server, addEventListener() {} };
   const ctx = vm.createContext({ window: win, document: { querySelector: () => ha }, Date: ClockDate, setTimeout: () => 0, console });
   loadDayWordIn(ctx);
+  loadCalendarWindowIn(ctx);
   const settingsFn = finderSrc.slice(finderSrc.indexOf('function settings(key) {'), finderSrc.indexOf('window.casoraSettings = settings;') + 'window.casoraSettings = settings;'.length);
   vm.runInContext(settingsFn, ctx);
   vm.runInContext(calendarsBlock(), ctx);
