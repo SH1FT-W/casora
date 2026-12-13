@@ -214,14 +214,9 @@
   };
 
   // ── Clock („Fertig um 18:42“) in the Display zone (casora-time.js) ──────────
-  var h12 = {};   // 12 hours per language, asked once
   K.clock = function (ms, hass) {
-    var h = hass || hassNow(), f = h && h.locale && h.locale.time_format;
-    var lang = window.casoraLocale ? window.casoraLocale() : '';
-    var use12 = f === '12' ? true : f === '24' ? false : h12[lang] != null ? h12[lang] : (h12[lang] = (function () {
-      try { return !!new Intl.DateTimeFormat(lang || undefined, { hour: 'numeric' }).resolvedOptions().hour12; } catch (e) { return false; }   // display-zone: fallback, asks the language for 12 or 24 hours only; the time goes through casoraClockText
-    })());
-    return typeof window.casoraClockText === 'function' ? window.casoraClockText(h, use12, new Date(ms)) : '';   // no second copy of the clock rule
+    var h = hass || hassNow();
+    return typeof window.casoraClockText === 'function' ? window.casoraClockText(h, window.casoraUse12(h), new Date(ms)) : '';   // no second copy of the clock rule
   };
 
   // ── Services ──────────────────────────────────────────────────────────────

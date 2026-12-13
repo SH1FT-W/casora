@@ -45,6 +45,7 @@ assert.ok(tr && tr('Aus') === 'Off', 'English phrase table loaded');
 window.casoraSecurityIcon = () => 'shield';
 window.casoraWatchRestarts = () => {};
 window.casoraNeedsRestart = () => false;
+window.casoraUse12 = (h) => { const l = (h && h.locale) || {}; return l.time_format === '12' || (l.time_format !== '24' && /^en/.test(l.language || '')); };
 window.casoraClockText = (h, use12, d) => ((d.getHours() % 12) || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + (d.getHours() >= 12 ? 'PM' : 'AM');
 window.CASORA_NOTIFY_EXTENSIONS = [];
 

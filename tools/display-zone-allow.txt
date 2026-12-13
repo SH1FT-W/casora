@@ -47,7 +47,6 @@ custom_components/casora/scripts/casora-core.js | return Math.max(1, Math.round(
 custom_components/casora/scripts/casora-core.js | - new Date(then.getFullYear(), then.getMonth(), then.getDate())) / 86400000));
 custom_components/casora/scripts/casora-core.js | var d = Math.round((new Date(new Date().setHours(0, 0, 0, 0)) - new Date(new Date(ms).setHours(0, 0, 0, 0))) / 86400000);
 custom_components/casora/scripts/casora-core.js | midnight.setHours(0, 0, 0, 0);
-custom_components/casora/scripts/casora-core.js | try { return !!new Intl.DateTimeFormat(window.casoraLocale ? window.casoraLocale() : undefined, { hour: 'numeric' }).resolvedOptions().hour12; } catch (e) { return false; }
 custom_components/casora/scripts/casora-core.js | function dayStartOf(ms) { var d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); }
 custom_components/casora/scripts/casora-core.js | day: dayLine ? (dd === 1 ? tr('Gestern') : new Date(m.when).toLocaleDateString(window.casoraLocale ? window.casoraLocale() : 'de-DE', { weekday: 'long' })) : '',
 custom_components/casora/scripts/local/00-finder.js | d.setHours(0, 0, 0, 0); t.setHours(0, 0, 0, 0);
@@ -71,7 +70,6 @@ custom_components/casora/scripts/local/00-finder.js | var d = st0 ? new Date(Str
 custom_components/casora/scripts/local/00-finder.js | var d0 = new Date(String(s0).slice(0, 10) + 'T00:00:00');
 custom_components/casora/scripts/local/00-finder.js | var dates = Object.keys(set).map(function (k) { var d = new Date(k + 'T00:00:00'); return isNaN(d) ? null : d; })
 custom_components/casora/scripts/local/01-basis.js | var slot = window.casoraAssistIdeas ? window.casoraAssistIdeas.slot(new Date().getHours()) : '';
-custom_components/casora/scripts/local/01-basis.js | try { return !!new Intl.DateTimeFormat(lang, { hour: 'numeric' }).resolvedOptions().hour12; } catch (e) { return false; }
 custom_components/casora/scripts/local/01-basis.js | day0.setHours(0, 0, 0, 0);
 custom_components/casora/scripts/local/01-basis.js | if (today.length && now.getHours() < c.waste_until_hour) {
 custom_components/casora/scripts/local/01-basis.js | if (tomorrow.length && now.getHours() >= c.waste_from_hour) {
@@ -221,7 +219,6 @@ custom_components/casora/scripts/local/45-charging.js | try { if (new Intl.DateT
 custom_components/casora/scripts/local/45-charging.js | return new Date(t).toLocaleTimeString(loc(), o);
 custom_components/casora/scripts/local/46-screensaver.js | return fmts[key] || (fmts[key] = new Intl.DateTimeFormat(lang, opts));
 custom_components/casora/scripts/local/47-media-extra.js | C.dayStart = function (now) { var d = new Date(now || Date.now()); d.setHours(0, 0, 0, 0); return d.getTime(); };
-custom_components/casora/scripts/local/47-media-extra.js | if (!(lang in h12)) { try { h12[lang] = !!new Intl.DateTimeFormat(lang, { hour: 'numeric' }).resolvedOptions().hour12; } catch (e) { h12[lang] = false; } }
 custom_components/casora/scripts/local/47-media-extra.js | var d = new Date(ms), h = d.getHours(), mm = String(d.getMinutes()).padStart(2, '0');
 custom_components/casora/scripts/local/48-energie-verlauf.js | var d = new Date(now), y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
 custom_components/casora/scripts/local/48-energie-verlauf.js | var first = range === 'month' ? 1 : day - ((d.getDay() - (firstDay == null ? 1 : firstDay) + 7) % 7);

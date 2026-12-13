@@ -17,6 +17,7 @@ const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf
 const win = {};
 const box = { window: win, console, Date, Math, JSON, String, Number, Array, Object, isFinite, encodeURIComponent };
 vm.createContext(box);
+win.casoraUse12 = (h) => { const l = (h && h.locale) || {}; return l.time_format === '12' || (l.time_format !== '24' && /^en/.test(l.language || '')); };
 vm.runInContext(read('custom_components/casora/scripts/local/47-media-extra.js'), box);
 const G = win._casoraMediaGroup, C = win._casoraCamTimeline, X = win._casoraMediaExtra;
 assert.ok(G && C && X, 'module loads without a document');

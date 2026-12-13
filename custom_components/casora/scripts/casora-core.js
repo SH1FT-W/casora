@@ -126,6 +126,7 @@
     // Degraded, device zone only: just the helpers callers need, so nothing throws.
     console.error('[casora-core] casora-time.js failed to load, the device zone is used:', e);
     if (!window.casoraTimeZone) window.casoraTimeZone = () => undefined;
+    if (!window.casoraUse12) window.casoraUse12 = () => false;
     if (!window.casoraDayKey) {
       window.casoraDayKey = (t) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };   // display-zone: fallback, degraded block when casora-time.js failed to load: device zone by design
     }
@@ -18323,11 +18324,8 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   // day line („Gestern“, weekday) above the first entry of an earlier day; the relative time under the newest few.
   var TL_REL = 3;
   function hmOf(ms) {
-    var h = hassOf(), f = h && h.locale && h.locale.time_format;
-    var use12 = f === '12' ? true : f === '24' ? false : (function () {
-      try { return !!new Intl.DateTimeFormat(window.casoraLocale ? window.casoraLocale() : undefined, { hour: 'numeric' }).resolvedOptions().hour12; } catch (e) { return false; }
-    })();
-    return typeof window.casoraClockText === 'function' ? window.casoraClockText(h, use12, new Date(ms)) : '';   // no second copy of the clock rule
+    var h = hassOf();
+    return typeof window.casoraClockText === 'function' ? window.casoraClockText(h, window.casoraUse12(h), new Date(ms)) : '';   // no second copy of the clock rule
   }
   function dayStartOf(ms) { var d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); }
   // The text of one entry: the part after what all labels of the stack share (the device's name), first letter up.

@@ -45,6 +45,8 @@ assert.ok(a > 0, 'hhmm found');
 const hhmmSrc = BASIS.slice(a, BASIS.indexOf('\n  }\n', a) + 4);
 assert.match(BASIS, /var until = hhmm\(w\.end, hass\);/, 'the bell passes hass');
 const clockWin = { casoraLocale: () => 'en-US' };
+clockWin.casoraUse12 = (h) => { const l = (h && h.locale) || {}; return l.time_format === '12' || (l.time_format !== '24' && /^en/.test(l.language || '')); };
+
 clockWin.casoraClockText = (h, use12, d) => (use12 ? ((d.getHours() % 12) || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + (d.getHours() >= 12 ? 'PM' : 'AM')
   : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'));
 const hhmm = new Function('window', hhmmSrc + '\nreturn hhmm;')(clockWin);

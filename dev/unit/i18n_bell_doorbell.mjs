@@ -35,6 +35,7 @@ window.__casoraI18nPhrases = phrases();
 window.casoraSecurityIcon = () => 'shield';
 window.casoraWatchRestarts = () => {};
 window.casoraNeedsRestart = () => false;
+window.casoraUse12 = (h) => { const l = (h && h.locale) || {}; return l.time_format === '12' || (l.time_format !== '24' && /^en/.test(l.language || '')); };
 window.casoraClockText = (h, use12, d) => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 window.CASORA_NOTIFY_EXTENSIONS = [];
 new Function(finder)(); // the doorbell rule (window.casoraIsDoorbell) loads before the bell, as on the dashboard

@@ -39,6 +39,7 @@ globalThis.dispatchEvent = () => true;
 globalThis.setInterval = () => 0;
 window.casoraSecurityIcon = () => 'shield_alarm';
 const hm = (d) => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+window.casoraUse12 = (h) => { const l = (h && h.locale) || {}; return l.time_format === '12' || (l.time_format !== '24' && /^en/.test(l.language || '')); };
 window.casoraClockText = (h, use12, d) => hm(d);
 const realTimeout = globalThis.setTimeout;
 // A page load: a fresh module on the same localStorage.
