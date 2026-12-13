@@ -116,19 +116,19 @@ check("Sensor unavailable zählt nicht", one(h)[0]["status"] == "ok")
 # Solar
 h = hass_with(sensor__pv=1.5, sensor__home=200, sensor__soc=50)
 h.states.set("sensor.pv", 1.5, unit_of_measurement="kW")
-src = {"mode": "device", "pv": ["sensor.pv"], "home": "sensor.home", "soc": "sensor.soc"}
+src = {"mode": "device", "pv": ["sensor.pv"], "home": "sensor.home", "soc": [("sensor.soc", None)]}
 check("Solar in kW → W, minus Hausbedarf", R.solar_free(h, src) == (1300.0, 50.0), R.solar_free(h, src))
 h.states.set("sensor.home", "unknown")
 check("Hausbedarf fehlt → None", R.solar_free(h, src)[0] is None)
 h = hass_with(sensor__grid=-800, sensor__bat=-300)
-src_e = {"mode": "energy", "grid": ["sensor.grid"], "battery": ["sensor.bat"], "soc": None}
+src_e = {"mode": "energy", "grid": ["sensor.grid"], "battery": ["sensor.bat"], "soc": []}
 check("Energie-Einstellungen: Einspeisung + Laden = übrig", R.solar_free(h, src_e) == (1100.0, None), R.solar_free(h, src_e))
 
 
 def tip(free_pv, home, soc):
     h = hass_with(sensor__pv=free_pv, sensor__home=home, sensor__soc=soc)
     rk = R.Raumklima(h, SimpleNamespace(options={}))
-    rk.solar_enabled, rk.solar = True, {"mode": "device", "pv": ["sensor.pv"], "home": "sensor.home", "soc": "sensor.soc"}
+    rk.solar_enabled, rk.solar = True, {"mode": "device", "pv": ["sensor.pv"], "home": "sensor.home", "soc": [("sensor.soc", None)]}
     rk.compute()
     return rk.solar_state
 
