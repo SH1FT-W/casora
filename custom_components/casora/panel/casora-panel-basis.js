@@ -354,17 +354,20 @@
     const numeric = (id) => Number.isFinite(parseFloat((S[id] || {}).state));
     // A room thermometer by HA's own fields: no odd translation_key, and no device (helper), a device with a
     // humidity sensor, or a thermostat's only temperature sensor.
+    const listed = (e) => !(e.hidden || e.entity_category || e.disabled_by);
     const roomThermometer = (e) => {
       if (e.translation_key && e.translation_key !== "temperature") return false;
       if (!e.device_id) return true;
       const on = Object.keys(S).filter((i) => (R[i] || {}).device_id === e.device_id);
       const dcOf = (i) => (S[i].attributes || {}).device_class;
-      return on.some((i) => dcOf(i) === "humidity") || (on.some((i) => i.startsWith("climate.")) && on.filter((i) => i.startsWith("sensor.") && dcOf(i) === "temperature").length === 1);
+      const hasHumidity = on.some((i) => dcOf(i) === "humidity");
+      const onlyOnThermostat = on.some((i) => i.startsWith("climate.")) && on.filter((i) => i.startsWith("sensor.") && dcOf(i) === "temperature" && listed(R[i])).length === 1;
+      return hasHumidity || onlyOnThermostat;
     };
     const pickSensor = (dc, room) => Object.keys(S).find((id) => {
       if (!id.startsWith("sensor.") || ((S[id].attributes || {}).device_class) !== dc || !numeric(id)) return false;
       const e = R[id];
-      if (!e || e.hidden || e.entity_category || e.disabled_by || plantDev.has(e.device_id)) return false;
+      if (!e || !listed(e) || plantDev.has(e.device_id)) return false;
       const dev = (D[e.device_id] || {});
       if (NOT_ROOM.test([id, (S[id].attributes || {}).friendly_name, dev.name_by_user, dev.name].join(" "))) return false;
       if (dc === "temperature" && !roomThermometer(e)) return false;

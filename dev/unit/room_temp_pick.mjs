@@ -1,3 +1,4 @@
+// @deckt: custom_components/casora/panel/casora-panel-basis.js#fillBadges
 // The room setup suggests the room's own thermometer for the climate badge (temp_sensor_1), judged by HA's own
 // fields (translation_key, device, the device's other entities), not by words: room names here are Dutch and
 // match no word list. The humidity suggestion is unchanged.
