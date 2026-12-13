@@ -1413,6 +1413,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
       var eid = [].concat((msg.target && msg.target.entity_id) || (msg.service_data && msg.service_data.entity_id))[0];
       var at = ha.hass.states[eid] && ha.hass.states[eid].attributes;
       if (at && at.code_format && at.code_arm_required !== false && !(msg.service_data && msg.service_data.code)) {
+        window._casoraArmAsked = 0; // the hold menu's mark: the popup's own arm must still show the Arm warning
         window.casoraPopup.moreInfo(eid);
         return Promise.resolve({ context: null, casora_cancelled: true });
       }

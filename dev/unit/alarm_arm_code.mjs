@@ -36,4 +36,13 @@ o = await arm('alarm_control_panel.disarm_only');
 assert.deepEqual([o.sent, o.opened], [1, []], 'code_arm_required false: sent');
 o = await arm('alarm_control_panel.nocode');
 assert.deepEqual([o.sent, o.opened], [1, []], 'no code_format: sent');
+// Hold menu (22-halten.js) marks its own Arm warning: without a code the popup opens and the mark is cleared,
+// so an arm from the popup within 1.5 s still shows the Arm warning once.
+w._casoraArmAsked = Date.now();
+o = await arm('alarm_control_panel.code');
+assert.deepEqual([o.sent, o.opened], [0, ['alarm_control_panel.code']], 'hold menu mark, no code: nothing sent, popup opened');
+assert.equal(w._casoraArmAsked, 0, 'hold menu mark, no code: mark cleared');
+w._casoraArmAsked = Date.now();
+o = await arm('alarm_control_panel.code', { code: '1234' });
+assert.deepEqual([o.sent, o.opened], [1, []], 'hold menu mark, with a code: sent without the Arm warning');
 console.log('alarm_arm_code: ok');
