@@ -352,12 +352,22 @@
     const plantDev = new Set(Object.keys(S).filter((id) => ((S[id].attributes || {}).device_class === "moisture")).map((id) => (R[id] || {}).device_id).filter(Boolean));
     const NOT_ROOM = /boden|soil|wasser|water|aquarium|pool|nozzle|d(ü|ue)se|bett|bed|cpu|chip|akku|batter|k(ü|ue)hl|fridge|gefrier|freezer|ofen|oven|au(ß|ss)en|outdoor|drucker|printer|ger(ä|ae)t|festplatte|disk|hdd|ssd|nvme|volume|\bnas\b|synology|raid|system|router|server/i;
     const numeric = (id) => Number.isFinite(parseFloat((S[id] || {}).state));
+    // A room thermometer by HA's own fields: no odd translation_key, and no device (helper), a device with a
+    // humidity sensor, or a thermostat's only temperature sensor.
+    const roomThermometer = (e) => {
+      if (e.translation_key && e.translation_key !== "temperature") return false;
+      if (!e.device_id) return true;
+      const on = Object.keys(S).filter((i) => (R[i] || {}).device_id === e.device_id);
+      const dcOf = (i) => (S[i].attributes || {}).device_class;
+      return on.some((i) => dcOf(i) === "humidity") || (on.some((i) => i.startsWith("climate.")) && on.filter((i) => i.startsWith("sensor.") && dcOf(i) === "temperature").length === 1);
+    };
     const pickSensor = (dc, room) => Object.keys(S).find((id) => {
       if (!id.startsWith("sensor.") || ((S[id].attributes || {}).device_class) !== dc || !numeric(id)) return false;
       const e = R[id];
       if (!e || e.hidden || e.entity_category || e.disabled_by || plantDev.has(e.device_id)) return false;
       const dev = (D[e.device_id] || {});
       if (NOT_ROOM.test([id, (S[id].attributes || {}).friendly_name, dev.name_by_user, dev.name].join(" "))) return false;
+      if (dc === "temperature" && !roomThermometer(e)) return false;
       return room ? norm(areaName(id)) === norm(room.name) : true;
     }) || null;
     // A power sensor for the whole room: without a device (helper), at a device named like the
