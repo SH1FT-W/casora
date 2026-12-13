@@ -4,6 +4,14 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.30 – 13.12.2026
+
+### Neu
+- **Spiele im Medien-Popup groß:** Läuft auf einer PlayStation, Xbox oder Nintendo ein Spiel mit Bild, füllt es jetzt wie bei Filmen und Musik oben die ganze Breite des Popups. Bisher steckte es klein in einem leeren Lautstärkering. Ohne Bild oder ausgeschaltet bleibt die ruhige Scheibe mit dem Symbol der Konsole.
+
+### Behoben
+- **Eine gemeinsame Regel für 12 oder 24 Stunden (#394):** Glocke, Küchen-Timer, Diagramme, Bildschirmschoner und Medien entscheiden jetzt an einer Stelle, wie die Uhrzeit aussieht, statt jeweils mit einer eigenen Kopie. Zu sehen ist davon nichts, künftige Korrekturen wirken aber überall. Danke an @ejetzass.
+
 ## 26.12.29 – 13.12.2026
 
 ### Neu

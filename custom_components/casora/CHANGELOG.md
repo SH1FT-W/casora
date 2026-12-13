@@ -4,6 +4,14 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.30 – 13.12.2026
+
+### New
+- **Games large in the media popup:** when a game with a picture is running on a PlayStation, Xbox or Nintendo, the picture now fills the whole width at the top of the popup, as it does for films and music. Until now it sat small inside an empty volume ring. Without a picture or when switched off, the quiet disc with the console's symbol stays.
+
+### Fixed
+- **One shared rule for 12 or 24 hours (#394):** the bell, the kitchen timer, the charts, the screensaver and media now decide in one place how the time is written, instead of each with its own copy. Nothing looks different, but future corrections apply everywhere. Thanks to @ejetzass.
+
 ## 26.12.29 – 13.12.2026
 
 ### New
