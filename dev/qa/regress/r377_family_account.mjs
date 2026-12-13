@@ -5,8 +5,9 @@
 // with file names in the bell, "Dashboard bearbeiten" in the ⋯ menu (it did nothing), and "Löschen" on an HA notification
 // removed it for everyone. Expected on the phone (WebKit 393):
 //  - non-admin: no Casora/HA maintenance notice in the bell, a normal HA notification is there; its popup offers
-//    "Für mich ausblenden" and that leaves it in HA; the ⋯ menu has no "Dashboard bearbeiten" (and, since
-//    02.11.2026, no "Home Assistant" entry for anyone: the Companion app's edge swipe opens HA's sidebar);
+//    "Für mich ausblenden" and that leaves it in HA; the ⋯ menu has no "Dashboard bearbeiten";
+//  - both (#382): in the phone browser the ⋯ menu has "Home Assistant" and it opens HA's sidebar, because the edge swipe
+//    belongs to the browser there (in the Companion app the entry is missing, dev/unit/settings_menu_roles.mjs);
 //  - admin: the Casora notice is there under a German line ("Casora hat aufgeräumt"), the ⋯ menu has both entries.
 // Without the account "Kind" (dev/qa/wegwerf-ha.sh konten) only the admin part runs.
 import { open, casoraDashboard, check, need, finish, atFinish, dashboard, BASE } from './lib.mjs';
@@ -64,7 +65,25 @@ for (const who of kind ? ['admin', 'kind'] : ['admin']) {
   if (who === 'admin') await check('admin: Casora-Wartungsmeldung mit deutscher Zeile', !!own && own.label === 'Casora hat aufgeräumt', rows);
   else await check('kind: keine Casora-Wartungsmeldung', !own, rows);
   const items = await menuOf(page);
-  await check(`${who}: ⋯-Menü ohne „Home Assistant“`, !!items && !items.includes('Home Assistant'), items);
+  await check(`${who}: ⋯-Menü im Browser mit „Home Assistant“`, !!items && items.includes('Home Assistant'), items);
+  const bar = () => page.evaluate(() => { const b = window.__pierce('ha-sidebar')[0], r = b && b.getBoundingClientRect(); return r ? { left: Math.round(r.left), width: Math.round(r.width) } : null; });
+  const bar0 = await bar();
+  // The menu of menuOf() fades out; a tap on ⋯ while it is still there would only close it.
+  await page.waitForFunction(() => !document.querySelector('.casora-settings-menu'), null, { timeout: 5000 }).catch(() => {});
+  await page.evaluate(() => { const b = window.__pierce('button-card').find((x) => [].concat((x._config || {}).template || []).includes('casora_settings_button')
+    && x.getBoundingClientRect().width > 0); (b.shadowRoot.querySelector('ha-card') || b).click(); });
+  await page.waitForTimeout(1200);
+  if (process.env.CASORA_SHOTS) await page.screenshot({ path: `${process.env.CASORA_SHOTS}/menu-${who}.png` });
+  const at = await page.evaluate(() => { const i = [...document.querySelectorAll('.casora-settings-menu [role=menuitem]')].find((x) => x.textContent.trim() === 'Home Assistant');
+    const r = i && i.getBoundingClientRect(); return r && { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  if (at) await page.touchscreen.tap(at.x, at.y);
+  await page.waitForTimeout(1500);
+  const bar1 = await bar();
+  if (process.env.CASORA_SHOTS) await page.screenshot({ path: `${process.env.CASORA_SHOTS}/sidebar-${who}.png` });
+  await check(`${who}: „Home Assistant“ öffnet die Seitenleiste`, !(bar0 && bar0.width > 2) && bar1 && bar1.width > 100 && bar1.left >= 0, { bar0, bar1 });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(800);
+  if ((await bar() || {}).width > 2) { await page.touchscreen.tap(385, 400); await page.waitForTimeout(800); }
   await check(`${who}: „Dashboard bearbeiten“ nur für Admins`, !!items && items.includes('Dashboard bearbeiten') === (who === 'admin'), items);
   if (who === 'kind') {
     // The popup of the HA notification: "Für mich ausblenden" – it stays in HA.

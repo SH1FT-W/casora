@@ -410,6 +410,13 @@ HAs Kopfzeile ist `home-assistant` → `home-assistant-main` → `partial-panel-
 `hass.themes.darkMode`. Fehlt etwas, steht „?“ in der Zeile, die Diagnose öffnet trotzdem. Tests:
 `dev/unit/display_diag.mjs` (Sammler ohne HA), `dev/qa/regress/r563_display_diagnosis.mjs` (echtes HA, Tablet und Handy).
 
+⋯-Menü „Home Assistant“ (Vorlage `casora_settings_button`, Issue 382): `home-assistant-main` öffnet die Seitenleiste auf
+das Ereignis `hass-toggle-menu` mit `detail.open: true`, auch wenn HAs Kopfzeile ausgeblendet ist; `ha-sidebar` in dessen
+Schatten hat geschlossen die Breite 0; die Companion-App steht im User-Agent („Home Assistant/…“) oder setzt
+`window.externalApp`; `hass.kioskMode` meldet HAs eigenen Kioskmodus. Das Zusatzmodul kiosk-mode setzt `window.KioskMode`
+auch dann, wenn es nichts ausblendet – maßgeblich ist `kiosk_mode` in der Dashboard-Konfiguration. Tests:
+`dev/unit/settings_menu_roles.mjs`, `dev/qa/regress/r377_family_account.mjs` (echtes HA).
+
 Home Connect aus HACS (Wäsche/Spüler: `00-finder.js` `casoraLaundryFind.SOURCES`, `live_finder.py`, Zustand/Programm
 `02-devices.js`, `live_activity.py`; Tests `dev/unit/dishwasher_sources.mjs`, `dev/unit/live_finder_test.py`,
 `dev/unit/live_activity_test.py`, Häuser `dev/unit/haeuser/hc_*.json`), Stand 23.10.2026:
