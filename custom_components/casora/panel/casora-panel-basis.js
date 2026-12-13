@@ -382,6 +382,9 @@
     const NOT_ROOM_POWER = /solar|pv\d?\b|akku|batter|einspeis|netz|grid|smart.?meter|phase/i;
     // Watts, but no electricity from the room: rider power on an e-bike, fitness equipment.
     const NOT_ELECTRIC = /rider|fahrer|trett?leistung|cadence|trittfrequenz|drive.?unit|watt.?bike|ergometer/i;
+    // Without 00-finder.js: no sources, no statistic words.
+    const isSource = window.casoraEnergySourceTest ? window.casoraEnergySourceTest(hass) : () => false;
+    const isStat = (id) => window.casoraPowerStat && window.casoraPowerStat(hass, id);
     const pickPowerWhole = (room) => Object.keys(S).find((id) => {
       if (!id.startsWith("sensor.") || ((S[id].attributes || {}).device_class) !== "power" || !numeric(id)) return false;
       const e = R[id];
@@ -419,13 +422,12 @@
       const label = [id, (S[id].attributes || {}).friendly_name, dev.name_by_user, dev.name].join(" ");
       return !NOT_ROOM_POWER.test(label) && !NOT_ELECTRIC.test(label) && !houseMeter(hass, id) && !isSource(id);
     });
-    const isSource = window.casoraEnergySource(hass);
     const DEVICE_TOTAL = /device.?power|total.?power|power.?total|ger(ä|ae)t.?(leistung|gesamt)|gesamt.?leistung/i;
     const CHANNEL = /(?:^|[_\s.])(?:switch|channel|kanal|relay|relais|outlet|socket|output|ausgang|ch|plug|steckdose|l)[ _-]?(\d+)(?=_|$)/gi;
     const chanOf = (id) => { const m = [...id.replace(/^sensor\./, "").matchAll(CHANNEL)]; return m.length ? m[m.length - 1][1] : null; };
     const labelOf = (id) => id + " " + ((S[id] || {}).attributes || {}).friendly_name;
     const perDevice = (ids) => {
-      const c = ids.filter((id) => !window.casoraPowerStat(hass, id));
+      const c = ids.filter((id) => !isStat(id));
       if (c.length < 2) return c;
       const total = c.find((id) => DEVICE_TOTAL.test(labelOf(id)));
       if (total) return [total];

@@ -1,6 +1,7 @@
 // Energie-Popup „Verbraucher“ ohne Zuordnung im Studio (07.10.2026): Casora sucht die größten
 // Verbraucher selbst (window._casoraAutoConsumers, casora-core.js).
 //   node dev/unit/energie_verbraucher_auto.mjs
+// @deckt: custom_components/casora/scripts/casora-core.js#_casoraAutoConsumers, custom_components/casora/scripts/local/00-finder.js#casoraPowerStat
 // Erwartet: nur Leistungssensoren mit gültigem Wert über 0 W; kW → W; Haus-, Netz-, Solar- und
 // Akku-Gesamtsensoren, Gruppen, versteckte/Diagnose-Sensoren und Tretleistung fallen weg; je Gerät
 // eine Messung (Geräte-Gesamtsensor bzw. Last-Kanal vor Eigenverbrauch, nie Mittelwert);

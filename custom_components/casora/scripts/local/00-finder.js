@@ -103,7 +103,7 @@ window.casoraPriceKwh = function (v) {
   // Energy sources of HA's energy settings (and `extra` ids, the popup's own fields) as a test for an entity id: a solar
   // or battery source takes its whole device out, the grid source only its power sensor. Shared by the room badge and
   // the top consumers.
-  window.casoraEnergySource = function (hass, extra) {
+  window.casoraEnergySourceTest = function (hass, extra) {
     var R = (hass && hass.entities) || {}, ids = {}, devs = {};
     var add = function (id, device) {
       if (typeof id !== 'string' || !id) return;
@@ -122,8 +122,8 @@ window.casoraPriceKwh = function (v) {
   };
   // An average, peak, min or max value: the words test the translation_key (English in every language); only a sensor
   // without one is tested by id and name.
-  window.casoraPowerStat = function (hass, id) {
-    var e = (hass && hass.entities && hass.entities[id]) || {}, s = (hass && hass.states && hass.states[id]) || {};
+  window.casoraPowerStat = function (hass, id, states) {
+    var e = (hass && hass.entities && hass.entities[id]) || {}, s = (states || (hass && hass.states) || {})[id] || {};
     return /mittel|durchschnitt|average|\bavg|_avg|mean|maxim|minim|(^|[_\s.])(max|min)([_\s]|$)|peak|spitze/i.test(
       e.translation_key || id + ' ' + ((s.attributes || {}).friendly_name || ''));
   };

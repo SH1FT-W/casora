@@ -2925,7 +2925,8 @@ window.casoraMenuGlass = {
     o = o || {}; states = states || {};
     var R = (hass && hass.entities) || {}, D = (hass && hass.devices) || {};
     var ex = (o.exclude || []).filter(Boolean);
-    var isSource = window.casoraEnergySource(hass, o.sources);
+    var isSource = window.casoraEnergySourceTest ? window.casoraEnergySourceTest(hass, o.sources) : function () { return false; };
+    var isStat = function (id) { return window.casoraPowerStat && window.casoraPowerStat(hass, id, states); };
     var areaOf = function (e, a) {
       var own = e.area_id || (e.device_id && D[e.device_id] && D[e.device_id].area_id) || null;
       if (own || e.platform !== 'powercalc' || !a || !a.source_entity || !R[a.source_entity]) return own;
@@ -2966,7 +2967,7 @@ window.casoraMenuGlass = {
     var picks = order.map(function (k) {
       var list = groups[k];
       ids = ids.concat(list);
-      var base = list.filter(function (id) { return !window.casoraPowerStat(hass, id); });
+      var base = list.filter(function (id) { return !isStat(id); });
       if (!base.length) return null;
       var load = base.filter(function (id) { return (R[id] || {}).platform !== 'powercalc'; });
       var c = load.length ? load : base;

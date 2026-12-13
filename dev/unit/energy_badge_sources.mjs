@@ -2,7 +2,7 @@
 // translation_key, a device with only statistics gives no consumer.
 //   node dev/unit/energy_badge_sources.mjs
 // Same rules in both places (shared helpers in scripts/local/00-finder.js). All ids and names made up.
-// @deckt: custom_components/casora/panel/casora-panel-basis.js#fillBadges, custom_components/casora/scripts/casora-core.js#_casoraAutoConsumers
+// @deckt: custom_components/casora/panel/casora-panel-basis.js#fillBadges, custom_components/casora/scripts/casora-core.js#_casoraAutoConsumers, custom_components/casora/scripts/local/00-finder.js#casoraEnergySourceTest, custom_components/casora/scripts/local/00-finder.js#casoraPowerStat
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -67,6 +67,14 @@ delete hass.states['sensor.yl_b']; delete hass.entities['sensor.yl_b'];
 await setPrefs([]);
 both(['sensor.plug_a'], 'a device with only statistics gives no consumer');
 for (const id of ['sensor.yl_a', 'sensor.yl_c']) { delete hass.states[id]; delete hass.entities[id]; }
+
+// Statistic words in id and name, no translation_key: a device with only such sensors gives no consumer.
+dev('d_words');
+ent('sensor.words_avg', 'd_words', 20, 'Average power', undefined);
+ent('sensor.words_peak', 'd_words', 90, 'Peak power', undefined);
+await setPrefs([]);
+both(['sensor.plug_a'], 'only statistic words, no translation_key: no consumer');
+for (const id of ['sensor.words_avg', 'sensor.words_peak']) { delete hass.states[id]; delete hass.entities[id]; }
 
 // "Max" in a name of a power sensor with translation_key power is a name, not a statistic.
 dev('d_lamp');

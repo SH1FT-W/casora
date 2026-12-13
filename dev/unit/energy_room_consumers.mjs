@@ -17,7 +17,6 @@ for (const [from, to] of [['// 06.10.2026: Leistung eines Raums', '})();'], ['//
   assert.ok(a > 0 && b > a, 'core part missing: ' + from);
   new Function(core.slice(a, b + (to === '})();' ? 5 : 0)))();
 }
-new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/00-finder.js', import.meta.url), 'utf8').split('// ── Is this entity a plant?')[0])();
 const groups = [];
 window._casoraUI = {
   label: (t) => '[' + t + ']', group: (rows) => { groups.push(rows); return 'G' + rows.length; },
