@@ -47,7 +47,7 @@ SECTIONS = ("waste", "calendars", "notify", "scenes", "contacts", "security", "m
 def ai_text_language(hass: HomeAssistant) -> str:
     """Language the AI writes user-facing notes in (named inside a German prompt)."""
     code = str(hass.config.language or "")[:2]
-    return {"de": "Deutsch", "es": "Spanisch (español)", "fr": "Französisch (français)", "it": "Italienisch (italiano)", "nl": "Niederländisch (Nederlands)", "pl": "Polnisch (polski)", "pt": "Portugiesisch (português)", "nb": "Norwegisch (norsk bokmål)"}.get(code, "English")
+    return {"de": "Deutsch", "es": "Spanisch (español)", "fr": "Französisch (français)", "it": "Italienisch (italiano)", "nl": "Niederländisch (Nederlands)", "pl": "Polnisch (polski)", "pt": "Portugiesisch (português)", "nb": "Norwegisch (norsk bokmål)", "sk": "Slowakisch (slovenčina)"}.get(code, "English")
 
 
 def _store(hass: HomeAssistant) -> Store:

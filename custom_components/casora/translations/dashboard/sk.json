@@ -1,0 +1,14 @@
+{
+  "filter.all": "Domov",
+  "filter.climate": "Klíma",
+  "filter.energy": "Energia",
+  "filter.lights": "Svetlá",
+  "filter.media": "Médiá",
+  "filter.presence": "Osoby",
+  "filter.security": "Zabezpečenie",
+  "presence.all_away": "Všetci preč",
+  "presence.all_home": "Všetci doma",
+  "presence.group.title": "Osoby",
+  "presence.n_away": "Preč: {n}",
+  "presence.person": "Osoba"
+}

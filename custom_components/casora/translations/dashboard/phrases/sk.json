@@ -1,0 +1,5641 @@
+{
+  "exact": {
+    "Nur ansehen": "Iba na pozeranie",
+    "Nur ansehen – hier wird nichts geschaltet": "Iba na pozeranie – tu sa nič neprepína",
+    "Alle Änderungen": "Všetky zmeny",
+    "Nebel": "Hmla",
+    "Tankinhalt": "Palivo v nádrži",
+    "Staubbeutel oder Filter fehlt": "Chýba vrecko na prach alebo filter",
+    "Absauggebläse gestört": "Porucha ventilátora odsávania",
+    "Absaugkanal verstopft": "Upchatý kanál odsávania",
+    "Spannungsfehler an der Station": "Porucha napätia stanice",
+    "Reinigungsbürste blockiert": "Zaseknutá čistiaca kefa",
+    "Schmutzwassertank nicht eingerastet": "Nádrž na špinavú vodu nie je zaistená",
+    "Reinigungstank voll oder verstopft": "Čistiaca nádrž je plná alebo upchatá",
+    "Entfernen": "Odstrániť",
+    "Alle entfernen": "Odstrániť všetko",
+    "Alle Meldungen entfernen?": "Odstrániť všetky upozornenia?",
+    "Sie kommen wieder, wenn sich etwas ändert.": "Vrátia sa, keď sa niečo zmení.",
+    "Alle Meldungen entfernt": "Všetky upozornenia odstránené",
+    "Rückgängig": "Späť",
+    "Guten Morgen": "Dobré ráno",
+    "Guten Tag": "Dobrý deň",
+    "Guten Abend": "Dobrý večer",
+    "und": "a",
+    "1 Problem": "1 problém",
+    "1 Batterie bald fällig": "1 batéria čoskoro na výmenu",
+    "Keine Probleme": "Žiadne problémy",
+    "Keine Geräte": "Žiadne zariadenia",
+    "Nicht installiert": "Nie je nainštalované",
+    "Pulse ist nicht installiert": "Pulse nie je nainštalovaný",
+    "Bald fällig": "Čoskoro",
+    "Batterie bald fällig": "Batéria čoskoro na výmenu",
+    "In Pulse öffnen": "Otvoriť v Pulse",
+    "Gewechselt": "Vymenené",
+    "Batterie gewechselt": "Batéria vymenená",
+    "Batteriewechsel gemeldet": "Výmena batérie zaznamenaná",
+    "Wichtig": "Dôležité",
+    "Antwortet nicht": "Nereaguje",
+    "Still": "Ticho",
+    "Hat sich noch nicht gemeldet": "Zatiaľ sa neozvalo",
+    "Still, obwohl das Partnergerät aktiv war": "Ticho, hoci jeho partnerské zariadenie bolo aktívne",
+    "Batterie fast leer": "Batéria takmer vybitá",
+    "Meldet schwache Batterie": "Hlási slabú batériu",
+    "wartet auf erste Meldung": "čaká na prvé hlásenie",
+    "Lernt noch den Rhythmus": "Ešte sa učí svoj rytmus",
+    "Meldet sich wie gewohnt": "Hlási sa ako zvyčajne",
+    "Ausgefallen": "Zlyhalo",
+    "Bitte prüfen": "Skontroluj",
+    "Erinnerung pausiert": "Pripomienka pozastavená",
+    "jede Minute": "každú minútu",
+    "jede Stunde": "každú hodinu",
+    "einmal am Tag": "raz denne",
+    "sonst jede Minute": "zvyčajne každú minútu",
+    "sonst jede Stunde": "zvyčajne každú hodinu",
+    "sonst einmal am Tag": "zvyčajne raz denne",
+    "Alarm!": "Poplach!",
+    "Scharf schalten": "Zapnúť strážanie",
+    "Unscharf schalten": "Vypnúť strážanie",
+    "Alarm beenden": "Zastaviť poplach",
+    "Oder Modus wählen": "Alebo vyber režim",
+    "Code eingeben": "Zadaj kód",
+    "Code falsch": "Nesprávny kód",
+    "Erst Code eingeben": "Najprv zadaj kód",
+    "Alarmanlage ausgeschaltet": "Alarm vypnutý",
+    "Die Alarmanlage wurde ausgelöst": "Spustil sa poplach",
+    "Verlass das Haus oder brich ab": "Opusti dom alebo zruš",
+    "Jetzt unscharf schalten, sonst geht der Alarm los": "Vypni strážanie teraz, inak sa spustí poplach",
+    "Wird scharf …": "Zapína sa strážanie…",
+    "Dieses Gerät ist für dich ausgeblendet": "Toto zariadenie je pre teba skryté",
+    "wird scharf …": "zapína sa strážanie…",
+    "scharf in": "stráži o",
+    "Alarm in": "Poplach o",
+    "ausgelöst": "spustený",
+    "Abholung heute": "Odvoz dnes",
+    "Abholung morgen · heute Abend raus": "Odvoz zajtra · vylož dnes večer",
+    "Abholung": "Odvoz",
+    "Casora wurde aktualisiert": "Casora bola aktualizovaná",
+    "Keine Abholung": "Žiadny odvoz",
+    "An": "Zap.",
+    "Aus": "Vyp.",
+    "an": "zap.",
+    "aus": "vyp.",
+    "Neu laden": "Znova načítať",
+    "Neu laden (Cache leeren)": "Znova načítať (vymazať cache)",
+    "Offen": "Otvoriť",
+    "offen": "otvorené",
+    "Geöffnet": "Otvorené",
+    "Geschlossen": "Zatvorené",
+    "geöffnet": "otvorené",
+    "geschlossen": "zatvorené",
+    "Verriegelt": "Zamknuté",
+    "Entriegelt": "Odomknuté",
+    "Bereit": "Pripravené",
+    "Fertig": "Hotovo",
+    "Pausiert": "Pozastavené",
+    "Läuft": "Beží",
+    "läuft": "beží",
+    "Läuft …": "Beží…",
+    "Lädt": "Nabíja sa",
+    "Getrennt": "Odpojené",
+    "Verbunden": "Pripojené",
+    "Fehler": "Chyba",
+    "Nicht verfügbar": "Nedostupné",
+    "nicht verfügbar": "nedostupné",
+    "Gerade nicht verfügbar": "Momentálne nedostupné",
+    "Keine": "Žiadne",
+    "Keine aktiv": "Nič aktívne",
+    "Kein Dienst": "Bez služby",
+    "Neu": "Nové",
+    "Alle": "Všetko",
+    "Gesamt": "Spolu",
+    "Fällig": "Na rade",
+    "Überfällig": "Po termíne",
+    "Übersprungen": "Preskočené",
+    "Gelöst": "Vyriešené",
+    "Ausgelöst": "Spustené",
+    "Kühl": "Chladno",
+    "Heiß": "Horúco",
+    "Sehr heiß": "Veľmi horúco",
+    "Mäßig": "Mierne",
+    "mäßig": "mierne",
+    "Gut": "Dobré",
+    "Schlecht": "Zlé",
+    "Sehr schlecht": "Veľmi zlé",
+    "Ausgezeichnet": "Výborné",
+    "Außergewöhnlich": "Výnimočné",
+    "heute": "dnes",
+    "gestern": "včera",
+    "morgen": "zajtra",
+    "jetzt": "teraz",
+    "beginnt jetzt": "začína teraz",
+    "gerade eben": "práve teraz",
+    "Gerade eben": "Práve teraz",
+    "ganztägig": "celý deň",
+    "jede Woche": "každý týždeň",
+    "Demnächst": "Čoskoro",
+    "Früher": "Skôr",
+    "Diese Woche": "Tento týždeň",
+    "Letzte 30 Tage": "Posledných 30 dní",
+    "Nächste 4 Wochen": "Ďalšie 4 týždne",
+    "30 Tage": "30 dní",
+    "7 Tage": "7 dní",
+    "Älter als ein Tag": "Staršie ako deň",
+    "Räume": "Miestnosti",
+    "Raum": "Miestnosť",
+    "Szenen": "Scény",
+    "Szene": "Scéna",
+    "Favoriten": "Obľúbené",
+    "Aktivität": "Aktivita",
+    "Akku": "Batéria",
+    "Akku schwach": "Slabá batéria",
+    "Tablet-Akku schwach": "Slabá batéria tabletu",
+    "Tablet-Akku fast leer": "Batéria tabletu takmer vybitá",
+    "Dieses Wandtablet laden": "Nabi tento nástenný tablet",
+    "Akku verbraucht": "Batéria vybitá",
+    "Akku & Strom": "Batéria a napájanie",
+    "Akku Lecksensor": "Batéria senzora úniku vody",
+    "Akku Temperaturfühler": "Batéria teplomera",
+    "Akku-Bereich": "Dojazd na batériu",
+    "Akku-Gesundheit": "Stav batérie",
+    "Aktualisieren": "Aktualizácia",
+    "Aktueller Raum": "Aktuálna miestnosť",
+    "Aktueller Verbrauch": "Aktuálna spotreba",
+    "Alarm ausgelöst": "Poplach spustený",
+    "Alarm ausgelöst!": "Poplach spustený!",
+    "Alarm läuft an": "Zapína sa strážanie",
+    "Alle An": "Všetko zap.",
+    "Alle Aus": "Všetko vyp.",
+    "Alle an": "Všetko zap.",
+    "Alle aus": "Všetko vyp.",
+    "Alles aus": "Všetko vyp.",
+    "1 Licht im Haus ausschalten?": "Vypnúť 1 svetlo v dome?",
+    "Alle Lichter": "Všetky svetlá",
+    "Alle Räume aus": "Všetky miestnosti vyp.",
+    "Alle Szenen": "Všetky scény",
+    "Alle Temperaturen im Normalbereich": "Všetky teploty v norme",
+    "Alle Türen entriegelt": "Všetky dvere odomknuté",
+    "Alle Türen verriegelt": "Všetky dvere zamknuté",
+    "Alle aktualisieren": "Aktualizovať všetko",
+    "Alle entriegelt": "Všetko odomknuté",
+    "Alle geschlossen": "Všetko zatvorené",
+    "Alle geöffnet": "Všetko otvorené",
+    "Alle offline": "Všetko offline",
+    "Alle unterwegs": "Všetci preč",
+    "Alle verriegelt": "Všetko zamknuté",
+    "Alle zuhause": "Všetci doma",
+    "Alles im grünen Bereich": "Všetko v poriadku",
+    "An · alle Räume warm genug": "Zap. · všetky miestnosti dosť teplé",
+    "AquaStop ausgelöst": "AquaStop sa spustil",
+    "Aufnahme nicht verfügbar": "Záznam nedostupný",
+    "Ausfüllen": "Doplniť",
+    "Außenluft": "Vonkajší vzduch",
+    "Außenluft belastet": "Vonkajší vzduch znečistený",
+    "Außenluft enthält mehr Wasser": "Vonkajší vzduch obsahuje viac vlhkosti",
+    "Außenluft ist feuchter": "Vonku je vlhšie",
+    "Außenluft ist trockener": "Vonku je suchšie",
+    "Außentemperatur": "Vonkajšia teplota",
+    "Bald lüften": "Čoskoro vyvetraj",
+    "Beifahrertür": "Dvere spolujazdca",
+    "Bekommt zu viel Licht": "Dostáva priveľa svetla",
+    "Bereit zum Starten": "Pripravené na spustenie",
+    "Bereit zur Anpassung": "Pripravené na nastavenie",
+    "Bestätigen": "Potvrdiť",
+    "Betttemperatur gestört": "Porucha teploty podložky",
+    "Bewölkt": "Zamračené",
+    "Bitte nachfüllen": "Doplň",
+    "Bitte nicht stören: an": "Nerušiť: zap.",
+    "Bitte nicht stören: aus": "Nerušiť: vyp.",
+    "Braucht Dünger": "Potrebuje hnojivo",
+    "Braucht etwas Pflege": "Potrebuje trochu starostlivosti",
+    "Braucht mehr Licht": "Potrebuje viac svetla",
+    "Braucht sofortige Pflege": "Potrebuje starostlivosť teraz",
+    "Bypass und Entladen": "Obchádzka a vybíjanie",
+    "CO₂ erhöht – lüften": "Zvýšené CO₂ – vyvetraj",
+    "CO₂ hoch – Fenster öffnen": "Vysoké CO₂ – otvor okno",
+    "Claude schaut sich das Bild an …": "Claude si prezerá obrázok…",
+    "Cookidoo-App öffnen": "Otvoriť aplikáciu Cookidoo",
+    "Rezept in Cookidoo öffnen": "Otvoriť recept v Cookidoo",
+    "Apple Music öffnen": "Otvoriť Apple Music",
+    "Dock-Fehler": "Chyba stanice",
+    "Dosiermenge je Stoß": "Dávka na impulz",
+    "Druck": "Tlač",
+    "Druck abbrechen": "Zrušiť tlač",
+    "Druck läuft gerade": "Práve tlačí",
+    "Druck prüfen": "Skontrolovať tlač",
+    "Druckbett heizt vor": "Predhrieva sa podložka",
+    "Druckbett kühlt ab": "Podložka chladne",
+    "Du bist diesen Monat nicht dran": "Tento mesiac nie si na rade",
+    "Durchgänge erfasst": "Zaznamenané cykly",
+    "Düngeanlage": "Dávkovacie čerpadlo",
+    "Dünger": "Hnojivo",
+    "Düse": "Tryska",
+    "Düse heizt auf": "Zahrieva sa tryska",
+    "Düse kühlt ab": "Tryska chladne",
+    "Düse verstopft": "Upchatá tryska",
+    "Düse wird gereinigt": "Čistí sa tryska",
+    "Düsentemperatur gestört": "Porucha teploty trysky",
+    "EU-Data-Act-Portal, kommt verzögert": "Portál EU Data Act, prichádza s oneskorením",
+    "Eigene Leistung": "Vlastný odber",
+    "Eingriff nötig": "Treba konať",
+    "Einkaufsliste nicht verfügbar": "Nákupný zoznam nedostupný",
+    "Energie heute": "Energia dnes",
+    "Erde zu feucht": "Pôda príliš mokrá",
+    "Erde zu trocken": "Pôda príliš suchá",
+    "Erhöhte Partikelbelastung": "Zvýšené prachové častice",
+    "Erste Schicht wird geprüft": "Kontroluje sa prvá vrstva",
+    "Fahrertür": "Dvere vodiča",
+    "Falls das Ende nicht erkannt wird": "Ak sa koniec nerozpozná",
+    "Fehler aufgetreten": "Vyskytla sa chyba",
+    "Fehler bei der Anfrage.": "Požiadavka zlyhala.",
+    "Fehler bei der Spracheingabe.": "Hlasový vstup zlyhal.",
+    "Fehler gemeldet": "Nahlásená chyba",
+    "Fehler in der ersten Schicht": "Prvá vrstva zlyhala",
+    "Fenster": "Okná",
+    "Fenster & Schiebedach": "Okná a strešné okno",
+    "Fenster &amp; Schiebedach": "Okná &amp; strešné okno",
+    "Fenster hinten links": "Ľavé zadné okno",
+    "Fenster hinten rechts": "Pravé zadné okno",
+    "Fenster offen": "Okno otvorené",
+    "Fenster schließen": "Zatvoriť okno",
+    "Fenster vorne links": "Ľavé predné okno",
+    "Fenster vorne rechts": "Pravé predné okno",
+    "Fenster weit auf, nach Außentemperatur": "Okná dokorán, čas podľa vonkajšej teploty",
+    "Fenster-Erkennung": "Rozpoznanie okna",
+    "Fensterläden": "Rolety",
+    "Fernstart am Gerät nicht erlaubt": "Diaľkové spustenie na spotrebiči nie je povolené",
+    "Feuchte": "Vlhkosť",
+    "Feuchter draußen": "Vonku je vlhšie",
+    "Filter": "Filter",
+    "Filter & Kondensator reinigen": "Vyčisti filter a kondenzátor",
+    "Filter reinigen": "Vyčisti filter",
+    "Filter verstopft": "Upchatý filter",
+    "Firmware passt nicht": "Nesúlad firmvéru",
+    "Firmware-Update verfügbar": "Dostupná aktualizácia firmvéru",
+    "Fläche": "Plocha",
+    "Fläche insgesamt": "Celková plocha",
+    "Frischwasser auffüllen": "Doplň čistú vodu",
+    "Frontabdeckung prüfen": "Skontroluj predný kryt",
+    "Fußbodenheizung": "Podlahové kúrenie",
+    "Fährt herunter": "Vypína sa",
+    "Fährt zum Dock": "Vracia sa do stanice",
+    "Fährt zum Ziel": "Ide k cieľu",
+    "Fährt zur Moppwäsche": "Ide na umytie mopu",
+    "Gehärteter Stahl": "Kalená oceľ",
+    "Gerade kein Überschuss": "Momentálne žiadny prebytok",
+    "Kein Sensor": "Žiadny senzor",
+    "Kein Überschuss": "Žiadny prebytok",
+    "Kein Sensor gewählt": "Nie je vybraný senzor",
+    "Jetzt nutzen": "Použi ho teraz",
+    "Keiner": "Žiadne",
+    "Hausverbrauch": "Spotreba domu",
+    "Solar-Tipp": "Solárny tip",
+    "Sobald Sonnenstrom übrig ist, steht hier, welches Gerät sich lohnt.": "Keď je solárny prebytok, tu uvidíš, ktorý spotrebič sa oplatí zapnúť.",
+    "Gereinigte Fläche": "Vyčistená plocha",
+    "Gerät": "Zariadenie",
+    "Geräte": "Zariadenia",
+    "Geräte laufen schon": "Spotrebiče už bežia",
+    "Gerätemeldung (HMS)": "Hlásenie zariadenia (HMS)",
+    "Geräteprofil": "Profil zariadenia",
+    "Gerätestatus": "Stav zariadenia",
+    "Geschirrspüler": "Umývačka riadu",
+    "Waschmaschine": "Práčka",
+    "Trockner": "Sušička",
+    "3D-Drucker": "3D tlačiareň",
+    "Saugroboter": "Robotický vysávač",
+    "Gilt bis morgen 9:00, dann übernimmt wieder der HA-Zeitplan.": "Platí do zajtra 9:00, potom znova preberie rozvrh z HA.",
+    "Für Räder mit Bosch Smart System: Die Werte kommen aus der Integration Bosch eBike (Marketplace: Xunil99/ha-bosch-ebike).": "Pre bicykle s Bosch Smart System: hodnoty pochádzajú z integrácie Bosch eBike (Marketplace: Xunil99/ha-bosch-ebike).",
+    "Gründlich": "Dôkladne",
+    "Gründlich+": "Dôkladne+",
+    "Hauptbürste": "Hlavná kefa",
+    "Hauptbürste blockiert": "Hlavná kefa zablokovaná",
+    "Hauptspülen": "Hlavné plákanie",
+    "Hauptwäsche": "Hlavné pranie",
+    "Heizkörper": "Radiátor",
+    "Heizung": "Kúrenie",
+    "Herausnehmen und ausspülen": "Vyber a opláchni",
+    "Home Assistant jetzt neu starten?": "Reštartovať Home Assistant teraz?",
+    "Höhenmeter": "Prevýšenie",
+    "Höhenmeter gesamt": "Celkové prevýšenie",
+    "Hört zu …": "Počúvam…",
+    "In der Cookidoo-App auf \"Meine Woche\" planen": "Naplánuj to v aplikácii Cookidoo v časti „Môj týždeň“",
+    "Info-Licht am Boden": "Svetlo podlahovej informácie",
+    "Jetzt lüften": "Vyvetraj teraz",
+    "Jetzt prüfen": "Skontrolovať teraz",
+    "KI prüft noch …": "AI ešte kontroluje…",
+    "KI-Blick auf den Druck": "Pohľad AI na tlač",
+    "KI-Check steht noch aus": "Kontrola AI čaká",
+    "Kalender nicht erreichbar": "Kalendár je nedostupný",
+    "Kaum Aktivität": "Takmer žiadna aktivita",
+    "Kehrt zurück": "Vracia sa",
+    "Kehrt zurück & Moppwäsche": "Návrat a umytie mopu",
+    "Kein Bild – die Kamera ist aus, schläft oder ist offline.": "Žiadny obraz – kamera je vypnutá, spí alebo je offline.",
+    "Die Kamera ist aus oder offline und liefert gerade kein Bild.": "Kamera je vypnutá alebo offline a momentálne nemá obraz.",
+    "Kein Zugriff aufs Mikrofon – bitte in den Einstellungen erlauben.": "Žiadny prístup k mikrofónu – povoľ ho v nastaveniach.",
+    "Keine Antwort erhalten.": "Neprišla žiadna odpoveď.",
+    "Keine Batteriesensoren gefunden": "Nenašli sa žiadne senzory batérie",
+    "Keine Daten": "Žiadne údaje",
+    "Keine Detailbeschreibung verfügbar.": "Podrobný popis nie je k dispozícii.",
+    "Keine Idee gefunden": "Nenašiel sa žiadny nápad",
+    "Keine Kameras": "Žiadne kamery",
+    "Keine Kameras verfügbar": "Nie sú dostupné žiadne kamery",
+    "Keine Pflanzensensoren konfiguriert": "Nie sú nastavené žiadne senzory rastlín",
+    "Keine Rückmeldung": "Bez odozvy",
+    "Keine Sensoren": "Žiadne senzory",
+    "Keine Statusdaten": "Žiadne údaje o stave",
+    "Keine Szene aktiv": "Žiadna aktívna scéna",
+    "Keine Szenen": "Žiadne scény",
+    "Keine Termine": "Žiadne udalosti",
+    "Keine Tonnen gefunden": "Nenašli sa žiadne nádoby",
+    "Keine Updates in 30 Tagen": "Žiadne aktualizácie za 30 dní",
+    "Keine Updates offen": "Žiadne čakajúce aktualizácie",
+    "Keine Verbindung": "Bez pripojenia",
+    "Keine Verbindung zu Home Assistant.": "Žiadne pripojenie k Home Assistantu.",
+    "Keine Warnung": "Žiadne varovanie",
+    "Keine aktiven Warnungen": "Žiadne aktívne varovania",
+    "Klarspülen": "Plákanie",
+    "Klarspüler": "Leštidlo",
+    "Kosten Monat": "Náklady tento mesiac",
+    "Kosten heute": "Náklady dnes",
+    "Kosten letzter Durchgang": "Náklady posledného cyklu",
+    "Kosten pro Tag": "Náklady za deň",
+    "Kurz volle Leistung": "Krátky boost na plný výkon",
+    "Laut Anker-App": "Podľa aplikácie Anker",
+    "Lautstärke": "Hlasitosť",
+    "Wiedergabeposition": "Pozícia prehrávania",
+    "Leert Staubbehälter": "Vyprázdňuje sa zásobník",
+    "Leistung": "Výkon",
+    "Leistung der Station": "Výkon stanice",
+    "Leistung jetzt": "Výkon teraz",
+    "Leistung · 24 Stunden": "Výkon · 24 hodín",
+    "Letzte Aufgabe": "Posledná úloha",
+    "Letzte Aufnahme": "Posledný záznam",
+    "Letzte Durchgänge": "Posledné cykly",
+    "Letzte Fahrt": "Posledná jazda",
+    "Letzte Reinigung": "Posledné čistenie",
+    "Licht": "Svetlo",
+    "Licht nicht erreichbar": "Svetlo nedostupné",
+    "Licht offline": "Svetlo offline",
+    "Feuchte gut": "Vlhkosť v poriadku",
+    "Luft gut": "Vzduch je dobrý",
+    "Luft zu feucht": "Vzduch príliš vlhký",
+    "Luft zu trocken": "Vzduch príliš suchý",
+    "Luftfeuchte außen": "Vonkajšia vlhkosť",
+    "Luftqualität": "Kvalita vzduchu",
+    "Luftqualität ist gut": "Kvalita vzduchu je dobrá",
+    "Luftqualität ist hervorragend": "Kvalita vzduchu je výborná",
+    "Luftqualität ist mäßig": "Kvalita vzduchu je priemerná",
+    "Luftqualität nicht verfügbar": "Kvalita vzduchu nedostupná",
+    "Länger abwesend": "Dlhšie preč",
+    "Lässt sich nicht fortsetzen": "Nedá sa pokračovať",
+    "Läuft seit": "Beží od",
+    "Lüften": "Vetrať",
+    "Lüften empfohlen": "Odporúča sa vetrať",
+    "Lüften erkannt": "Zistené vetranie",
+    "Lüften hilft gegen Feuchte": "Vetranie pomáha proti vlhkosti",
+    "Lüften hilft nicht gegen Feuchte": "Vetranie proti vlhkosti nepomôže",
+    "Lüfter zu langsam": "Ventilátor príliš pomalý",
+    "Lüftet": "Vetrá sa",
+    "Maschine läuft gerade": "Stroj beží",
+    "Maschinenpflege fällig": "Údržba stroja na rade",
+    "Material wird geprüft": "Kontroluje sa materiál",
+    "Mikrofon nicht verfügbar.": "Mikrofón nedostupný.",
+    "Min. übrig": "min zostáva",
+    "Mopp nicht angebracht": "Mop nie je nasadený",
+    "Moppwäsche": "Umývanie mopu",
+    "Moppwäsche gestört": "Porucha umývania mopu",
+    "Pause · wäscht Mopp": "Pozastavené · umýva sa mop",
+    "Pause · saugt ab": "Pozastavené · vyprázdňuje sa zásobník",
+    "Pause · trocknet": "Pozastavené · suší sa mop",
+    "Pause · lädt": "Pozastavené · nabíja sa",
+    "Pause · an der Station": "Pozastavené · v stanici",
+    "Muss gedüngt werden": "Treba pohnojiť",
+    "NO₂ erkannt – lüften": "Zistené NO₂ – vyvetraj",
+    "Nachfüllen & Pflege": "Doplnenie a starostlivosť",
+    "Nachfüllen &amp; Pflege": "Doplnenie &amp; starostlivosť",
+    "Neu auswerten": "Znova vyhodnotiť",
+    "Neu prüfen": "Skontrolovať znova",
+    "Neu starten": "Reštartovať",
+    "Nicht stören": "Nerušiť",
+    "Nichts Neues": "Nič nové",
+    "Nichts geplant": "Nič naplánované",
+    "Nichts läuft": "Nič nehrá",
+    "Nichts in den nächsten 30 Tagen": "Nič v najbližších 30 dňoch",
+    "Noch keine Idee": "Zatiaľ žiadny nápad",
+    "Noch nicht geprüft": "Zatiaľ neskontrolované",
+    "Nächste Abholung": "Najbližší odvoz",
+    "Nächste Solltemperatur": "Ďalšia cieľová teplota",
+    "Nächster Service": "Najbližší servis",
+    "Nährstoffe": "Živiny",
+    "Oberer Stoßfänger gedrückt": "Stlačený horný nárazník",
+    "Per Bluetooth nicht erreichbar": "Nedostupné cez Bluetooth",
+    "Pflanze kämpft": "Rastlina strádá",
+    "Pflanze schwächelt": "Rastlina slabne",
+    "Pflege": "Starostlivosť",
+    "Pflege fällig": "Starostlivosť na rade",
+    "Prognose für dieses Programm": "Predpoveď pre tento program",
+    "Programm": "Program",
+    "Programm abbrechen": "Zrušiť program",
+    "Programm abgebrochen": "Program zrušený",
+    "Programm abgeschlossen": "Program dokončený",
+    "Programm aus der Roborock-App": "Program z aplikácie Roborock",
+    "Programm festlegen": "Nastaviť program",
+    "Programm „Maschinenpflege“ mit Reiniger starten": "Spusti program „údržba stroja“ s čistiacim prostriedkom",
+    "Prüfen": "Skontrolovať",
+    "Prüft …": "Kontroluje sa…",
+    "Prüfung fehlgeschlagen": "Kontrola zlyhala",
+    "Aktiviert · Bypass": "Stráži · obídené",
+    "Einzelne Sensoren ausgenommen": "Niektoré senzory vynechané",
+    "Alarm aus": "Alarm vyp.",
+    "Rezepte": "Recepty",
+    "Kühlt": "Chladenie",
+    "Entfeuchten": "Suché",
+    "Nur Lüfter": "Iba ventilátor",
+    "Keine KI eingerichtet (Einstellungen → KI-Aufgaben)": "Nie je nastavená AI (Nastavenia → Úlohy AI)",
+    "Auswertung fehlgeschlagen.": "Analýza zlyhala.",
+    "Qualität": "Kvalita",
+    "Reichweite jetzt": "Dojazd teraz",
+    "Reichweite voller Akku": "Dojazd na plnú batériu",
+    "Restzeit": "Zostávajúci čas",
+    "Roboter lädt nicht": "Robot sa nenabíja",
+    "Räder blockiert": "Kolesá zablokované",
+    "Räder hängen in der Luft": "Kolesá zdvihnuté",
+    "Räume antippen": "Klepni na miestnosti",
+    "Räume reinigen": "Vyčistiť miestnosti",
+    "Saugstärke": "Sací výkon",
+    "Saugt & wischt Raum": "Vysáva a mopuje miestnosť",
+    "Schalte alle Lichter aus": "Vypnúť všetky svetlá",
+    "Scharfschaltung läuft": "Zapína sa strážanie",
+    "Fenster ist offen": "Okno je otvorené",
+    "Schließen": "Zatvoriť",
+    "Zurück": "Späť",
+    "Schließt": "Zatvára sa",
+    "Schließt bei Temperatursturz": "Zatvorí sa pri poklese teploty",
+    "Schließt sich …": "Zatvára sa…",
+    "Schmutzfänger (Station)": "Lapač nečistôt (stanica)",
+    "Schmutzfänger prüfen": "Skontroluj lapač nečistôt",
+    "Seitenbürste": "Bočná kefa",
+    "Seitenbürste blockiert": "Bočná kefa zablokovaná",
+    "Sensordaten nicht verfügbar": "Údaje senzora nedostupné",
+    "Sensoren temporär deaktiviert": "Senzory dočasne vypnuté",
+    "Service fällig": "Servis na rade",
+    "Sirene an": "Siréna zap.",
+    "Sirene auslösen?": "Spustiť sirénu?",
+    "Solaranteil heute": "Podiel solárnej energie dnes",
+    "Spaßmodus": "Zábavný režim",
+    "Speiseplan nicht verfügbar": "Jedálniček nedostupný",
+    "Spülen": "Plákanie",
+    "Starten": "Spustiť",
+    "Startet später": "Spustí sa neskôr",
+    "Staubbehälter fehlt": "Chýba zásobník na prach",
+    "Staubbehälter leeren": "Vyprázdni zásobník na prach",
+    "Std. übrig": "h zostáva",
+    "Steckdose nicht erreichbar": "Zásuvka nedostupná",
+    "Stoßfänger klemmt": "Nárazník zaseknutý",
+    "Stoßlüften": "Nárazové vetranie",
+    "Stromstärke": "Prúd",
+    "Süßwasser": "Čistá voda",
+    "Taste an der Steckdose": "Tlačidlo na zásuvke",
+    "Tasten am Gerät gesperrt": "Tlačidlá zariadenia zamknuté",
+    "Tasten an der Station": "Tlačidlá stanice",
+    "Teils bewölkt": "Polooblačno",
+    "Teilweise bewölkt": "Polooblačno",
+    "Teilweise geöffnet": "Čiastočne otvorené",
+    "Temperatur": "Teplota",
+    "Temperatur am Heizkörper": "Teplota radiátora",
+    "Temperatur im AMS": "Teplota AMS",
+    "Temperatur im Haus": "Teplota doma",
+    "Temperatur im Normalbereich": "Teplota v norme",
+    "Temperatur kritisch": "Kritická teplota",
+    "Temperaturfühler": "Teplomer",
+    "Temperaturfühler offline": "Teplomer offline",
+    "Ton an": "Zvuk zap.",
+    "Trotzdem aus": "Napriek tomu vypnúť",
+    "Tür": "Dvere",
+    "Tür entriegelt": "Dvere odomknuté",
+    "Tür hinten links": "Ľavé zadné dvere",
+    "Tür hinten rechts": "Pravé zadné dvere",
+    "Tür ist offen": "Dvere sú otvorené",
+    "Tür offen": "Dvere otvorené",
+    "Tür verriegelt": "Dvere zamknuté",
+    "Türen": "Dvere",
+    "Türen & Fenster": "Dvere a okná",
+    "Türen & Fenster überwacht": "Dvere a okná sú strážené",
+    "Türen & Klappen": "Dvere a kapoty",
+    "Türen &amp; Klappen": "Dvere &amp; kapoty",
+    "Unbekanntes Programm": "Neznámy program",
+    "VOCs erkannt – lüften": "Zistené VOC – vyvetraj",
+    "Ventilöffnung": "Otvorenie ventilu",
+    "Verbrauch": "Spotreba",
+    "Verbrauch Monat": "Spotreba tento mesiac",
+    "Verbrauch heute": "Spotreba dnes",
+    "Verbrauch pro Tag": "Spotreba za deň",
+    "Verfügbare Updates": "Dostupné aktualizácie",
+    "Verlauf nicht verfügbar": "História nedostupná",
+    "Verzögerter Start": "Odložený štart",
+    "Vollständig geladen": "Úplne nabité",
+    "Vorhänge": "Závesy",
+    "Vorspülen": "Predplákanie",
+    "Vorwäsche": "Predpieranie",
+    "Wasser erkannt": "Zistená voda",
+    "Wasser erkannt!": "Zistená voda!",
+    "Wasserbehälter leer": "Nádrž na vodu je prázdna",
+    "Wasserstärke": "Prietok vody",
+    "Weiter": "Ďalej",
+    "Weitere Geräte": "Ďalšie zariadenia",
+    "Welche Fenster sind offen?": "Ktoré okná sú otvorené?",
+    "Welche Lichter sind an?": "Ktoré svetlá svietia?",
+    "Weniger als 1 Min. übrig": "Zostáva menej ako 1 min",
+    "Windig & bewölkt": "Veterno a oblačno",
+    "Wird übernommen": "Použije sa",
+    "Wird abgebrochen": "Ruší sa",
+    "Wird aktiviert …": "Zapína sa…",
+    "Wird aktualisiert": "Aktualizuje sa",
+    "Wird deaktiviert …": "Vypína sa…",
+    "Wird eingerichtet": "Nastavuje sa",
+    "Wird entfernt": "Odstraňuje sa",
+    "Wird erkannt …": "Zisťuje sa…",
+    "Wird geladen …": "Načítava sa…",
+    "Wird geleert": "Vyprázdňuje sa",
+    "Wird gewaschen": "Umýva sa",
+    "Wird installiert": "Inštaluje sa",
+    "Wird unscharf geschaltet": "Vypína sa strážanie",
+    "Wirklich öffnen?": "Naozaj otvoriť?",
+    "Wischt Raum": "Mopuje miestnosť",
+    "Wärmeanforderung": "Potreba tepla",
+    "Zeitplan überschrieben": "Rozvrh prepísaný",
+    "Zeitüberschreitung – bitte nochmal versuchen.": "Časový limit vypršal – skús to znova.",
+    "Zieltemperatur alle Räume": "Cieľová teplota, všetky miestnosti",
+    "Zu viel Dünger": "Priveľa hnojiva",
+    "Zuletzt aktualisiert": "Naposledy aktualizované",
+    "Zuletzt gedruckt": "Naposledy tlačené",
+    "Zum Öffnen tippen": "Klepni na otvorenie",
+    "Zurücksetzen": "Resetovať",
+    "Zusätzliche Käufe": "Dodatočné nákupy",
+    "Zählerstand": "Stav počítadla",
+    "außen": "vonku",
+    "Öffnen": "Otvoriť",
+    "Öffnet": "Otvára sa",
+    "Öffnet sich …": "Otvára sa…",
+    "Ölstand": "Hladina oleja",
+    "Ölwechsel": "Výmena oleja",
+    "Idee der Woche von Claude": "Claudov nápad týždňa",
+    "Lüftungs-Coach": "Kouč vetrania",
+    "Heizungs-Coach": "Kouč kúrenia",
+    "Energie-Coach": "Kouč energie",
+    "Raumklima": "Klíma v miestnosti",
+    "Keine Klimasensoren in diesem Raum": "V tejto miestnosti nie sú žiadne klimatické senzory",
+    "Ein Feuchte- oder CO₂-Sensor im Raum genügt": "Stačí senzor vlhkosti alebo CO₂ v miestnosti",
+    "Sonnenstrom übrig": "Voľná solárna energia",
+    "Fahrzeug": "Vozidlo",
+    "Rezept der Woche": "Recept týždňa",
+    "Schlösser": "Zámky",
+    "Beleuchtung": "Osvetlenie",
+    "Jalousien": "Žalúzie",
+    "Klima": "Klíma",
+    "Energie": "Energia",
+    "Sicherheit": "Zabezpečenie",
+    "Medien": "Médiá",
+    "Personen": "Osoby",
+    "Batterien": "Batérie",
+    "Netzwerk": "Sieť",
+    "Pflanzen": "Rastliny",
+    "Kameras": "Kamery",
+    "Kalender": "Kalendár",
+    "Abfall": "Odpad",
+    "Abfall heute": "Odpad dnes",
+    "Abfall morgen": "Odpad zajtra",
+    "Restmüll": "Zmesový odpad",
+    "Biomüll": "Bioodpad",
+    "Bio": "Bio",
+    "Papier": "Papier",
+    "Gelber Sack": "Recyklácia",
+    "Wertstoff": "Recyklácia",
+    "Abkühlen": "Chladne",
+    "Abpumpen nicht möglich": "Nedá sa vypustiť",
+    "Abbrechen": "Zrušiť",
+    "Beispiel-Künstler": "Ukážkový interpret",
+    "Türen offen": "Dvere otvorené",
+    "Zuletzt": "Naposledy",
+    "Zuletzt:": "Naposledy:",
+    "Entlädt": "Vybíja sa",
+    "Weißton": "Odtieň bielej",
+    "Helligkeit": "Jas",
+    "Farbe": "Farba",
+    "Temperaturverlauf": "História teploty",
+    "Fenster offen · noch": "Okno otvorené · stále",
+    "Zu feucht": "Príliš vlhko",
+    "Luftfeuchte": "Vlhkosť",
+    "Heizt": "Kúri",
+    "Heizen": "Kúrenie",
+    "Kühlen": "Chladenie",
+    "Druckt": "Tlačí",
+    "Reinigt": "Čistí",
+    "Saugt": "Vysáva",
+    "Angedockt": "V stanici",
+    "Lädt auf": "Nabíja sa",
+    "Unterwegs": "Preč",
+    "Zuhause": "Doma",
+    "Abwesend": "Preč",
+    "Luft": "Vzduch",
+    "Wasser": "Voda",
+    "Strom": "Elektrina",
+    "Solar": "Solár",
+    "Netz": "Sieť",
+    "Haus": "Dom",
+    "Einspeisung": "Dodávka do siete",
+    "Netzbezug": "Odber zo siete",
+    "Autarkie": "Sebestačnosť",
+    "Eigenverbrauch": "Vlastná spotreba",
+    "Heute": "Dnes",
+    "Dieser Monat": "Tento mesiac",
+    "Diesen Monat": "Tento mesiac",
+    "Monat": "Mesiac",
+    "Woche": "Týždeň",
+    "Jahr": "Rok",
+    "Schwach": "Nízke",
+    "Voll": "Plné",
+    "Leer": "Prázdne",
+    "Niedrig": "Nízke",
+    "Hoch": "Vysoké",
+    "Mittel": "Stredné",
+    "Normal": "Normálne",
+    "Online": "Online",
+    "Offline": "Offline",
+    "Unbekannt": "Neznáme",
+    "Bauteillüfter": "Ventilátor chladenia dielu",
+    "Druckkopflüfter": "Ventilátor hotendu",
+    "Druckraumlüfter": "Ventilátor komory",
+    "Lüfter": "Ventilátor",
+    "Claude wertet einmal pro Woche (samstags 10 Uhr) Feuchte, CO₂ und Fensterzeiten aus und sagt, wo, wann und wie lange sich Lüften lohnt.": "Raz týždenne (v sobotu o 10:00) Claude prejde vlhkosť, CO₂ a časy otvorenia okien a povie ti, kde, kedy a ako dlho sa oplatí vetrať.",
+    "Die Auswertung startet mit der Heizsaison: Sobald geheizt wird, prüft Claude jeden Montag Heizdauer, Raumtemperaturen, Heizen bei offenem Fenster und den Heizkörper im Bad.": "Kontrola začína vykurovacou sezónou: keď kúrenie beží, Claude každý pondelok skontroluje čas kúrenia, teploty v miestnostiach, kúrenie s otvoreným oknom a radiátor v kúpeľni.",
+    "Gesichert": "Zabezpečené",
+    "Sicher": "Bezpečné",
+    "Unsicher": "Nebezpečné",
+    "Manipuliert": "Manipulácia",
+    "Braucht Aufmerksamkeit": "Vyžaduje pozornosť",
+    "Nicht gesichert": "Nezabezpečené",
+    "Fortschritt": "Priebeh",
+    "Schicht": "Vrstva",
+    "Aufgabe": "Úloha",
+    "Steuerung": "Ovládanie",
+    "Pausieren": "Pozastaviť",
+    "Abspielen": "Prehrať",
+    "Fortsetzen": "Pokračovať",
+    "Druckraumlicht": "Svetlo komory",
+    "Kamera": "Kamera",
+    "Temperaturen": "Teploty",
+    "Druckbett": "Podložka",
+    "Steckdose": "Zásuvka",
+    "Spannung": "Napätie",
+    "Luftfeuchtigkeit im AMS": "Vlhkosť AMS",
+    "Drucker": "Tlačiareň",
+    "Druckzeit insgesamt": "Celkový čas tlače",
+    "Druckplatte": "Tlačová podložka",
+    "Texturiert (PEI)": "Textúrovaná (PEI)",
+    "Glatt (PEI)": "Hladká (PEI)",
+    "Edelstahl": "Nerezová oceľ",
+    "Einstellungen": "Nastavenia",
+    "Luftfeuchtigkeit": "Vlhkosť",
+    "Wohlfühlbereich 40–60 %": "Komfortný rozsah 40–60 %",
+    "Status": "Stav",
+    "Modus": "Režim",
+    "Zustand": "Stav",
+    "Zielwert": "Cieľ",
+    "Feinstaub PM2,5": "Prachové častice PM2.5",
+    "Bodenfeuchtigkeit": "Vlhkosť pôdy",
+    "Beleuchtungsstärke": "Osvetlenosť",
+    "Bewegung": "Pohyb",
+    "Ausschalten": "Vypnúť",
+    "Einschalten": "Zapnúť",
+    "Durchschnitt im Haus": "Priemer domu",
+    "Halbe Ladung": "Polovičná náplň",
+    "Heizkreise mit Strom versorgt": "Vykurovacie okruhy pod prúdom",
+    "Kindersicherung": "Detská poistka",
+    "Nur im Betrieb schaltbar": "Iba počas chodu",
+    "Verbindung": "Pripojenie",
+    "Weitere Einstellungen": "Ďalšie nastavenia",
+    "Nächste Stunden": "Najbližšie hodiny",
+    "Nachtlicht": "Nočné svetlo",
+    "Anzeige": "Displej",
+    "Automatik": "Auto",
+    "Heizpause": "Pauza kúrenia",
+    "Temperaturabsenkung": "Útlm",
+    "Abgerufen": "Načítané",
+    "Abpumpen": "Vypúšťa sa",
+    "AdBlue-Reichweite": "Dojazd AdBlue",
+    "Akkufehler": "Chyba batérie",
+    "Akkustand": "Stav batérie",
+    "Aktiv": "Aktívne",
+    "Aktiver": "Aktívny",
+    "Aktivieren": "Aktivovať",
+    "Aktiviert": "Aktivované",
+    "Aktualisiert": "Aktualizované",
+    "Aktuell": "Aktuálne",
+    "Anbieter": "Poskytovateľ",
+    "Angenehm": "Príjemne",
+    "Angepasst": "Upravené",
+    "Angezogen": "Zabrzdené",
+    "Anpassen": "Upraviť",
+    "Anzeigen": "Zobraziť",
+    "Aquarien": "Akváriá",
+    "Aquarium-Doktor": "Akváriový doktor",
+    "Aufgehoben": "Zdvihnuté",
+    "Aufheben": "Zdvihnúť",
+    "Aufheizen": "Zahrieva sa",
+    "Aufmerksamkeit": "Pozor",
+    "Aufnahme": "Nahráva",
+    "Aufwachen": "Prebúdza sa",
+    "Ausblenden": "Skryť",
+    "Ausgeschaltet": "Vyp.",
+    "Ausgewogen": "Vyvážené",
+    "Ausstehend": "Čaká sa",
+    "Automatisch": "Automaticky",
+    "Badezimmer": "Kúpeľňa",
+    "Batterie": "Batéria",
+    "Beckenlicht": "Svetlo nádrže",
+    "Bedeckt": "Zatiahnuté",
+    "Beenden": "Stop",
+    "Beendet": "Dokončené",
+    "Benachrichtigungen": "Upozornenia",
+    "Beobachten": "Sledovať",
+    "Bereitschaft": "Pohotovosť",
+    "Beschattungsautomatik": "Automatika tienenia",
+    "Betriebsart": "Prevádzkový režim",
+    "Betriebssystem": "Operačný systém",
+    "Bezug": "Zo siete",
+    "Bild": "Obraz",
+    "Blockiert": "Zablokované",
+    "Bodenfeuchte": "Vlhkosť pôdy",
+    "Büro": "Pracovňa",
+    "Datenstand": "Údaje k",
+    "Deaktivieren": "Deaktivovať",
+    "Deaktiviert": "Strážanie vypnuté",
+    "Diebstahl": "Krádež",
+    "Dosieren": "Dávka",
+    "Dosiert": "Dávkované",
+    "Druckfehler": "Chyba tlače",
+    "Durchgang": "Cyklus",
+    "Durchgängen": "cykly",
+    "Eigene": "Vlastné",
+    "Eigenversorgung": "Sebestačnosť",
+    "Eingeschaltet": "Zap.",
+    "Einkaufsliste": "Nákupný zoznam",
+    "Einpassen": "Fit",
+    "Einweichen": "Namáčanie",
+    "Endet": "Končí",
+    "Energiebedarf": "Potreba energie",
+    "Energieverbrauch": "Spotreba energie",
+    "Entkalken": "Odvápniť",
+    "Entwarnung": "Všetko v poriadku",
+    "Erinnerung": "Pripomienka",
+    "Erkannt": "Zistené",
+    "Erkennung": "Detekcia",
+    "Erledigt": "Hotovo",
+    "Extrem": "Extrémne",
+    "Fahrt": "Jazda",
+    "Fahrten": "Jazdy",
+    "Fahrzeit": "Čas jazdy",
+    "Favorit": "Obľúbené",
+    "Fehlgeschlagen": "Zlyhalo",
+    "Fernstart": "Diaľkový štart",
+    "Feststellbremse": "Parkovacia brzda",
+    "Filamentwechsel": "Výmena filamentu",
+    "Flur": "Chodba",
+    "Frei": "Voľné",
+    "Freigeben": "Schváliť",
+    "Gekippt": "Naklopené",
+    "Gemeldet": "Nahlásené",
+    "Gering": "Nízke",
+    "Geringer": "Nižšie",
+    "Geschwindigkeit": "Rýchlosť",
+    "Gestartet": "Spustené",
+    "Gestern": "Včera",
+    "Gestoppt": "Zastavené",
+    "Gesund": "Zdravá",
+    "Gewitter": "Búrka",
+    "HA-Zeitplan": "Rozvrh HA",
+    "Hagel": "Krupobitie",
+    "Handeln": "Konať",
+    "Hauptschalter": "Hlavný vypínač",
+    "Hauswirtschaftsraum": "Technická miestnosť",
+    "Heckklappe": "Piate dvere",
+    "Hinweis": "Poznámka",
+    "Hinweise": "Poznámky",
+    "Inaktiv": "Neaktívne",
+    "Inspektion": "Kontrola",
+    "Installiert": "Nainštalované",
+    "Intensiv": "Intenzívne",
+    "Isoliert": "Izolované",
+    "Jalousien-Automatik": "Automatika žalúzií",
+    "Jetzt": "Teraz",
+    "Kalibrierung": "Kalibrácia",
+    "Kalorien": "Kalórie",
+    "Kalt": "Studené",
+    "Kaltstart": "Studený štart",
+    "Kanal": "Kanál",
+    "Kartierung": "Mapovanie",
+    "Kilometerstand": "Stav tachometra",
+    "Klar": "Jasno",
+    "Klingel": "Zvonček",
+    "Knitterschutz": "Proti krčeniu",
+    "Kritisch": "Kritické",
+    "Küche": "Kuchyňa",
+    "LAN-Download": "Sťahovanie cez LAN",
+    "Ladefehler": "Chyba nabíjania",
+    "Ladevorrang": "Priorita nabíjania",
+    "Ladezyklen": "Nabíjacie cykly",
+    "Lagerwartung": "Údržba ložísk",
+    "Langzeit": "Dlhodobo",
+    "Lecksensor": "Senzor úniku vody",
+    "Leicht": "Svetlo",
+    "Leise": "Tiché",
+    "Leiser": "Tichšie",
+    "Lichtsteuerung": "Ovládanie svetla",
+    "Luftdruck": "Tlak vzduchu",
+    "Luftreiniger": "Čistička vzduchu",
+    "Manuell": "Manuálne",
+    "Markisen": "Markízy",
+    "Maschinenpflege": "Údržba stroja",
+    "Maschinenreinigung": "Čistenie stroja",
+    "Meerwasser": "Slaná voda",
+    "Meldefehler": "Chyba hlásenia",
+    "Messwerte": "Merania",
+    "Minuten": "minúty",
+    "Motorhaube": "Kapota",
+    "Motorstunden": "Motohodiny",
+    "Nacht": "Noc",
+    "Nachtmodus": "Nočný režim",
+    "Neustart": "Reštart",
+    "Nivellieren": "Vyrovnávanie",
+    "Notfall": "Núdza",
+    "Notstrom": "Záložné napájanie",
+    "Optionen": "Možnosti",
+    "Orten": "Nájsť",
+    "Patrouille": "Hliadka",
+    "Pflanzen-Doktor": "Doktor rastlín",
+    "Profil": "Profil",
+    "Punktreinigung": "Bodové čistenie",
+    "Quelle": "Zdroj",
+    "Raumluft": "Vnútorný vzduch",
+    "Raumreinigung": "Čistenie miestnosti",
+    "Raumtemperatur": "Izbová teplota",
+    "Rausstellen": "Vyložiť",
+    "Referenzfahrt": "Navádzanie do nuly",
+    "Regen": "Dážď",
+    "Regeneriersalz": "Soľ do umývačky",
+    "Regnerisch": "Daždivo",
+    "Reichweite": "Dojazd",
+    "Reinigen": "Čisté",
+    "Reinigung": "Čistenie",
+    "Reinigungen": "Čistenia",
+    "Reinigungsmodus": "Režim čistenia",
+    "Ruhig": "Všetko pokojné",
+    "Salz": "Soľ",
+    "Sanft": "Šetrne",
+    "Sauber": "Vyčistiť",
+    "Saugen": "Vysávať",
+    "Schiebedach": "Strešné okno",
+    "Schildkröte": "Korytnačka",
+    "Schlafzimmer": "Spálňa",
+    "Schleudern": "Odstreďovanie",
+    "Schnee": "Sneh",
+    "Schneefall": "Sneženie",
+    "Schneeregen": "Dážď so snehom",
+    "Schnell": "Rýchlo",
+    "Schnellwahl": "Rýchly výber",
+    "Schrittverlust": "Strata krokov",
+    "Schutzladung": "Ochranné nabíjanie",
+    "Schwer": "Vážne",
+    "Sensoren": "Senzory",
+    "Sicherheitswarnung": "Bezpečnostné varovanie",
+    "Sichtweite": "Viditeľnosť",
+    "Slicen": "Slicovanie",
+    "Sofort": "Okamžite",
+    "Solaranlage": "Solárny systém",
+    "Sonnig": "Slnečno",
+    "Speiseplan": "Jedálniček",
+    "Starker": "Silné",
+    "Starkregen": "Silný dážď",
+    "Startet": "Spúšťa sa",
+    "Statistik": "Štatistika",
+    "Stufe": "Stupeň",
+    "Stumm": "Stlmené",
+    "Stunde": "hodina",
+    "Stunden": "hodiny",
+    "Tagen": "dni",
+    "Tarif": "Tarifa",
+    "Tastensperre": "Zámok tlačidiel",
+    "Technik": "Výbava",
+    "Temperaturwarnung": "Varovanie pred teplotou",
+    "Terrasse": "Terasa",
+    "Tonnen": "Nádoby",
+    "Trittfrequenz": "Kadencia",
+    "Trocken": "Suché",
+    "Trocknen": "Sušenie",
+    "Trocknet": "Suší sa",
+    "Trommelreinigung": "Čistenie bubna",
+    "Unklar": "Nejasné",
+    "Unkritisch": "Nekritické",
+    "Unscharf": "Strážanie vypnuté",
+    "Unter": "Pod",
+    "Unterbrochen": "Prerušené",
+    "Unwetter": "Nebezpečné počasie",
+    "Urlaub": "Dovolenka",
+    "VERBLEIBEND": "ZOSTÁVA",
+    "Ventil-Anpassung": "Nastavenie ventilov",
+    "Verriegelung": "Zamyká sa",
+    "Vorbereitung": "Pripravuje sa",
+    "WLAN-Download": "Sťahovanie cez Wi-Fi",
+    "Warm": "Teplé",
+    "Warnung": "Varovanie",
+    "Wartung": "Údržba",
+    "Waschen": "Pranie",
+    "Waschküche": "Bielizeň",
+    "Wasserbedarf": "Potreba vody",
+    "Wassertemperatur": "Teplota vody",
+    "Wetterwarnung": "Varovanie pred počasím",
+    "Wiedergabe": "Prehrávanie",
+    "Windig": "Veterno",
+    "Wischen": "Mop",
+    "Wischmodus": "Režim mopovania",
+    "Wischt": "Mopuje",
+    "Wohnzimmer": "Obývačka",
+    "Zeitplan": "Rozvrh",
+    "Zonenreinigung": "Čistenie zóny",
+    "Überschwemmung": "Povodeň",
+    "überschwemmung": "povodeň",
+    "Januar": "Január",
+    "Februar": "Február",
+    "März": "Marec",
+    "Mär": "Mar",
+    "April": "Apríl",
+    "Mai": "Máj",
+    "Juni": "Jún",
+    "Juli": "Júl",
+    "August": "August",
+    "September": "September",
+    "Oktober": "Október",
+    "November": "November",
+    "Dezember": "December",
+    "Montag": "Pondelok",
+    "Dienstag": "Utorok",
+    "Mittwoch": "Streda",
+    "Donnerstag": "Štvrtok",
+    "Freitag": "Piatok",
+    "Samstag": "Sobota",
+    "Sonntag": "Nedeľa",
+    "1 Reinigung": "1 čistenie",
+    "1 Update braucht Aufmerksamkeit": "1 aktualizácia vyžaduje pozornosť",
+    "AMS getrennt": "AMS odpojený",
+    "AMS wird vorbereitet": "Pripravuje sa AMS",
+    "Ablaufpumpe blockiert": "Vypúšťacie čerpadlo zablokované",
+    "Absturzsensor verschmutzt": "Senzor schodov znečistený",
+    "Abwesend scharf schalten?": "Strážiť v neprítomnosti?",
+    "Aktiviert (Abwesend)": "Stráži (preč)",
+    "Aktiviert (Bypass)": "Stráži (obídené)",
+    "Aktiviert (Zuhause)": "Stráži (doma)",
+    "Aktiviert (Nacht)": "Stráži (noc)",
+    "Aktiviert (Urlaub)": "Stráži (dovolenka)",
+    "Alarm deaktiviert": "Strážanie vypnuté",
+    "Alles aktuell": "Všetko aktuálne",
+    "Alles eingekauft": "Všetko kúpené",
+    "Alles gelesen": "Všetko prečítané",
+    "Als beendet markieren": "Označiť ako dokončené",
+    "Amtliche Warnung": "Úradné varovanie",
+    "Andere Idee": "Iný nápad",
+    "Aquarium-Licht": "Svetlo akvária",
+    "Auf die Einkaufsliste": "Pridať do nákupného zoznamu",
+    "Automatisch erkennen": "Rozpoznať automaticky",
+    "Batterie schwach": "Slabá batéria",
+    "Betrifft bei dir": "Týka sa ťa",
+    "Bett wird nivelliert": "Vyrovnáva sa podložka",
+    "Bewegung erkannt": "Zistený pohyb",
+    "Bewegungsmelder inaktiv": "Senzor pohybu neaktívny",
+    "Bitte warten": "Počkaj, prosím",
+    "Bluetooth-Verbindung kurz unterbrochen": "Pripojenie Bluetooth krátko prerušené",
+    "Braucht dringend Aufmerksamkeit": "Naliehavo vyžaduje pozornosť",
+    "Braucht etwas Aufmerksamkeit": "Vyžaduje trochu pozornosti",
+    "braucht Aufmerksamkeit": "vyžaduje pozornosť",
+    "Breaking Change betrifft dich": "zásadná zmena sa ťa týka",
+    "Breaking Changes betreffen dich": "zásadné zmeny sa ťa týkajú",
+    "CO₂-Wert hoch": "Vysoké CO₂",
+    "Claude liest die Release-Notes …": "Claude číta poznámky k vydaniu…",
+    "Claude prüft Bodenfeuchte, Licht, Temperatur und Luftfeuchte der letzten 7 Tage passend zur Art und gibt einen Pflegetipp.": "Claude porovná vlhkosť pôdy, svetlo, teplotu a vlhkosť vzduchu za posledných 7 dní s nárokmi druhu a dá ti tip na starostlivosť.",
+    "Zu hoch": "Príliš vysoko",
+    "Zu niedrig": "Príliš nízko",
+    "Claude prüft Heizdauer, Raumtemperaturen, Heizen bei offenem Fenster und den Heizkörper im Bad der letzten 7 Tage.": "Claude prejde čas kúrenia, teploty v miestnostiach, kúrenie s otvoreným oknom a radiátor v kúpeľni za posledných 7 dní.",
+    "Code eingeben …": "Zadaj kód…",
+    "Dashboard bearbeiten": "Upraviť dashboard",
+    "Deine Region": "Tvoj región",
+    "Details in der Bambu-App": "Podrobnosti v aplikácii Bambu",
+    "Diebstahl gemeldet": "Nahlásená krádež",
+    "Du bist diesen Monat dran": "Tento mesiac si na rade ty",
+    "Du bist dran": "Si na rade",
+    "Nicht dran": "Nie si na rade",
+    "Dock getrennt": "Stanica odpojená",
+    "Druckbett wird gescannt": "Skenuje sa podložka",
+    "Drucker offline": "Tlačiareň offline",
+    "Druckplatte wird erkannt": "Rozpoznáva sa tlačová podložka",
+    "Eigenes Tagesprofil der Lampe": "Vlastný denný profil lampy",
+    "Eingriff erforderlich": "Treba zasiahnuť",
+    "Einmalig erlaubt": "Povolené raz",
+    "Endet gleich": "Čoskoro končí",
+    "Energie gesamt": "Celková energia",
+    "Erkennung fortsetzen": "Obnoviť detekciu",
+    "Erkennung pausieren": "Pozastaviť detekciu",
+    "Wenn die Maschine kurz angehalten wird": "Keď sa stroj na chvíľu pozastaví",
+    "Ersparnis gesamt": "Celková úspora",
+    "Erst saugen, dann wischen": "Najprv vysávať, potom mopovať",
+    "Extra Trocken": "Extra suché",
+    "Extreme Warnung": "Extrémne varovanie",
+    "Extremes Unwetter": "Extrémne počasie",
+    "Extrusion wird kalibriert": "Kalibruje sa extrúzia",
+    "Fahrzeit gesamt": "Celkový čas jazdy",
+    "Farben nach deiner Automation": "Farby z tvojej automatizácie",
+    "Fast fertig": "Takmer hotovo",
+    "Feinstaub PM2.5": "Prachové častice PM2.5",
+    "Fernsteuerung aktiv": "Diaľkové ovládanie aktívne",
+    "Feste Zieltemperatur": "Pevná cieľová teplota",
+    "Filament wird entladen": "Vyťahuje sa filament",
+    "Filament wird geladen": "Zavádza sa filament",
+    "Fluss wird kalibriert": "Kalibruje sa prietok",
+    "Frag Assist …": "Opýtaj sa Assist…",
+    "Frischwassertank leer": "Nádrž na čistú vodu je prázdna",
+    "Ganzes Haus": "Celý dom",
+    "Gas erkannt": "Zistený plyn",
+    "Geladen (12 Monate)": "Nabité (12 mesiacov)",
+    "Gerade angekommen": "Práve prišiel",
+    "Gerade gegangen": "Práve odišiel",
+    "Heute gefahren": "Jazdené dnes",
+    "Gestern gefahren": "Jazdené včera",
+    "Heute gegossen": "Poliate dnes",
+    "Gestern gegossen": "Poliate včera",
+    "Gewitter mit Regen": "Búrka s dažďom",
+    "Heizkreise stromlos": "Vykurovacie okruhy bez prúdu",
+    "Heute dosiert": "Dávkované dnes",
+    "Hohe Feuchtigkeit": "Vysoká vlhkosť",
+    "Ich habe nichts verstanden.": "Nerozumel som.",
+    "Idee holen": "Daj mi nápad",
+    "Im Anruf": "Telefonuje",
+    "Immer erlaubt": "Vždy povolené",
+    "Intensiv 70°": "Intenzívne 70°",
+    "Jetzt aktualisieren": "Aktualizovať teraz",
+    "Jetzt auswerten": "Analyzovať teraz",
+    "Jetzt dosieren": "Dávkovať teraz",
+    "Jetzt neu starten": "Reštartovať teraz",
+    "Jetzt starten": "Spustiť teraz",
+    "Zeitversetzt starten": "Spustiť s oneskorením",
+    "Kindersicherung aktiv": "Detská poistka aktívna",
+    "Klare Nacht": "Jasná noc",
+    "Kohlenmonoxid erkannt": "Zistený oxid uhoľnatý",
+    "Kritische Temperaturabweichung!": "Kritická odchýlka teploty!",
+    "Lädt und Bypass": "Nabíjanie a obchádzka",
+    "Lade Vorhersage …": "Načítava sa predpoveď…",
+    "Laden bis": "Nabíjať do",
+    "Nicht entladen unter": "Nevybíjať pod",
+    "Laufzeit insgesamt": "Celková doba chodu",
+    "Lecksensor offline": "Senzor úniku vody offline",
+    "Letzter Durchgang": "Posledný cyklus",
+    "Letzter Versuch fehlgeschlagen": "Posledný pokus zlyhal",
+    "Lidar blockiert": "Lidar zablokovaný",
+    "Manueller Modus": "Manuálny režim",
+    "Mopp fehlt": "Chýba mop",
+    "Mopp trocknen": "Sušiť mop",
+    "Mopp waschen": "Umyť mop",
+    "Mopp wird angebracht": "Nasadzuje sa mop",
+    "Mopp wird entfernt": "Odoberá sa mop",
+    "Motor wird kalibriert": "Kalibruje sa motor",
+    "Nach Zeitplan": "Naplánované",
+    "Neue Post im Briefkasten": "Nová pošta v schránke",
+    "Neues Gespräch": "Nová konverzácia",
+    "Neustart ausstehend": "Čaká na reštart",
+    "Neustart erforderlich": "Vyžaduje sa reštart",
+    "Nicht angepasst": "Nenastavené",
+    "Nicht erkannt": "Nezistené",
+    "Nicht gemeldet": "Nenahlásené",
+    "Nicht verbunden": "Nepripojené",
+    "Nicht verriegelt": "Nezamknuté",
+    "Niedriger Wasserdruck": "Nízky tlak vody",
+    "Noch nie": "Nikdy",
+    "Nur Anzeige": "Iba zobrazenie",
+    "Pflanze ist gesund": "Rastlina je zdravá",
+    "Push am Vorabend": "Push večer predtým",
+    "Rauch erkannt": "Zistený dym",
+    "Reichweite je Modus": "Dojazd podľa režimu",
+    "Reinigung gestartet": "Čistenie spustené",
+    "Reinigungen insgesamt": "Celkový počet čistení",
+    "Reispfanne mit Hähnchen und Pilzen": "Ryžová panvica s kuracím mäsom a hubami",
+    "Roboter gekippt": "Robot naklonený",
+    "Roboter steckt fest": "Robot uviazol",
+    "Saugen & wischen": "Vysávať a mopovať",
+    "Saugt & wischt": "Vysáva a mopuje",
+    "Saugt & wischt Zone": "Vysáva a mopuje zónu",
+    "Wischt Zone": "Mopuje zónu",
+    "Scharf schalten?": "Zapnúť strážanie?",
+    "Unscharf schalten?": "Vypnúť strážanie?",
+    "Sirene stoppen?": "Zastaviť sirénu?",
+    "Schmutzwasser leeren": "Vylej špinavú vodu",
+    "Schmutzwassertank voll": "Nádrž na špinavú vodu je plná",
+    "Schnell 45°": "Rýchly 45°",
+    "Schnell 65°": "Rýchly 65°",
+    "Schnell 30": "Rýchly 30",
+    "Baumwolle 40": "Bavlna 40",
+    "Pflegeleicht": "Ľahká údržba",
+    "Schneller fertig": "Dokončiť rýchlejšie",
+    "Schwere Warnung": "Vážne varovanie",
+    "Sehr kalt": "Veľmi chladno",
+    "Zu kalt": "Príliš chladno",
+    "Sehr trocken": "Veľmi suché",
+    "sehr trocken": "veľmi suché",
+    "Sensoren reinigen": "Vyčisti senzory",
+    "Service & Sicherheit": "Servis a bezpečnosť",
+    "Service nach Strecke": "Servis podľa vzdialenosti",
+    "Sonstige Wartung": "Ďalšia údržba",
+    "Speedtest starten": "Spustiť test rýchlosti",
+    "Spracheingabe fehlgeschlagen.": "Hlasový vstup zlyhal.",
+    "Sprechen": "Hovoriť",
+    "Starte den Saugroboter": "Spustiť robotický vysávač",
+    "Starts insgesamt": "Celkový počet štartov",
+    "Stoppt …": "Zastavuje sa…",
+    "Sucht ein Rezept …": "Hľadá sa recept…",
+    "Temperaturwarnung aktiv": "Varovanie pred teplotou aktívne",
+    "Trocknet Mopp": "Suší sa mop",
+    "Trocknung endet": "Sušenie končí",
+    "Verbindung stabil": "Pripojenie stabilné",
+    "Verschobene Termine": "Presunuté termíny",
+    "Voll geladen": "Úplne nabité",
+    "Voll, Bypass": "Plné, obchádzka",
+    "Vollschutz aktiv": "Plná ochrana aktívna",
+    "Von dir pausiert": "Pozastavené tebou",
+    "WLAN & Sperren": "Wi-Fi a blokovania",
+    "Warte auf Pflanzendaten": "Čaká sa na údaje rastliny",
+    "Warte auf Start": "Čaká na spustenie",
+    "Wartet auf Druckbett": "Čaká na podložku",
+    "Wartet auf Neustart": "Čaká na reštart",
+    "Was steht auf der Einkaufsliste?": "Čo je na nákupnom zozname?",
+    "Wasserheizung verkalkt": "Ohrievač vody zanesený vodným kameňom",
+    "Wasserkasten fehlt": "Chýba nádrž na vodu",
+    "Wetterwarnung aufgehoben": "Varovanie pred počasím zrušené",
+    "Wie kann ich helfen?": "Ako ti môžem pomôcť?",
+    "Wieder anzeigen": "Znova zobraziť",
+    "Zum Freigeben oben in der Update-Zeile auf „Freigeben“ tippen und bestätigen.": "Na schválenie klepni na „Schváliť“ v riadku aktualizácie vyššie a potvrď.",
+    "KI: alle unkritisch": "AI: všetko nekritické",
+    "KI: unkritisch": "AI: nekritické",
+    "Installieren empfohlen": "Inštalácia odporúčaná",
+    "auf der Arbeit": "v práci",
+    "dauert länger als üblich": "trvá dlhšie ako zvyčajne",
+    "gibt es noch keine eigene Auswertung. „Neu auswerten“ erstellt sie für alle Räume.": "zatiaľ nemá vlastné hodnotenie. „Znova analyzovať“ vytvorí jedno pre každú miestnosť.",
+    "sehr schlecht": "veľmi zlé",
+    "Stufe 1": "Stupeň 1",
+    "Stufe 2": "Stupeň 2",
+    "Stufe 3": "Stupeň 3",
+    "Durchgänge seit dem letzten Mal": "cyklov od minulého razu",
+    "Ø Dauer": "Ø trvanie",
+    "Ø pro Durchgang": "Ø na cyklus",
+    "Wertstoffabfall": "Recyklácia",
+    "Aktuelle Wiedergabe": "Práve hrá",
+    "Beispiel-Titel": "Ukážkový názov",
+    "Daten: Deutscher Wetterdienst (DWD)": "Údaje: Deutscher Wetterdienst (DWD)",
+    "Internetsperre": "Internetové blokovanie",
+    "Latenz": "Latencia",
+    "Startzeit": "Čas spustenia",
+    "Wetter": "Počasie",
+    "Zieltemperatur": "Cieľová teplota",
+    "braucht Wasser": "potrebuje vodu",
+    "braucht Dünger": "potrebuje hnojivo",
+    "braucht mehr Licht": "potrebuje viac svetla",
+    "steht in zu trockener Luft": "vzduch je príliš suchý",
+    "steht in zu feuchter Luft": "vzduch je príliš vlhký",
+    "ausgezeichnet": "výborné",
+    "gut": "dobré",
+    "schlecht": "zlé",
+    "Lädt aus dem Netz": "Nabíja sa zo siete",
+    "Übernahme fehlgeschlagen": "Prevzatie zlyhalo",
+    "Backup läuft": "Zálohovanie beží",
+    "An/Aus": "Zap./Vyp.",
+    "12-V-Batterie": "12 V batéria",
+    "Luftfeuchtigkeit außen": "Vonkajšia vlhkosť",
+    "Nächstes Backup überfällig": "Ďalšia záloha po termíne",
+    "Kein Bild – Kamera ist offline oder ihr Dienst läuft nicht.": "Žiadny obraz – kamera je offline alebo jej služba nebeží.",
+    "Kamera offline": "Kamera offline",
+    "Schloss offline": "Zámok offline",
+    "Fenster gekippt": "Okno naklopené",
+    "Tor offen": "Brána otvorená",
+    "Luft ausgezeichnet": "Vzduch je výborný",
+    "Luft mäßig": "Vzduch je priemerný",
+    "Luft schlecht": "Vzduch je zlý",
+    "Luft sehr schlecht": "Vzduch je veľmi zlý",
+    "Klemmt": "Zaseknuté",
+    "Wird geöffnet …": "Otvára sa…",
+    "Gerät fehlt": "Chýba zariadenie",
+    "Aktionen": "Akcie",
+    "Gerät nicht erreichbar": "Zariadenie nedostupné",
+    "Aus (Bürste angehoben)": "Vyp. (kefa zdvihnutá)",
+    "Eigene Wassermenge": "Vlastný prietok vody",
+    "Nur wischen": "Iba mopovanie",
+    "Pflanze": "Rastlina",
+    "Rezept": "Recept",
+    "Tür gekippt": "Dvere naklopené",
+    "Ton": "Zvuk",
+    "Beschreiben": "Popísať",
+    "Prüfe Strom und WLAN der Kamera.": "Skontroluj napájanie a Wi-Fi kamery.",
+    "Erneut versuchen": "Skúsiť znova",
+    "Schloss": "Zámok",
+    "Sirene": "Siréna",
+    "Alarm": "Alarm",
+    "Tor": "Brána",
+    "Lichtfarbe": "Farba svetla",
+    "Lampen im Raum": "Lampy v tejto miestnosti",
+    "Gedimmt": "Stlmené",
+    "Volle Helligkeit": "Plný jas",
+    "Neutral": "Neutrálna",
+    "zuletzt": "naposledy",
+    "Kanäle": "Kanály",
+    "Becken": "Nádrže",
+    "Aquarien · Temperaturen": "Akváriá · Teploty",
+    "Mehr": "Viac",
+    "Weniger": "Menej",
+    "WLAN": "Wi-Fi",
+    "Verbraucher": "Spotrebiče",
+    "Energiefluss": "Tok energie",
+    "Woher": "Z",
+    "Wohin Solar": "Kam ide solárna energia",
+    "Verbrauch im Haus": "Spotreba domu",
+    "Akku lädt": "Batéria sa nabíja",
+    "Akku entlädt": "Batéria sa vybíja",
+    "Akku bereit": "Batéria nečinná",
+    "Solar liefert gerade nichts": "Momentálne žiadna solárna energia",
+    "Kein Verbrauch": "Žiadna spotreba",
+    "Noch keine Werte": "Zatiaľ žiadne hodnoty",
+    "Noch keine Aufteilung": "Zatiaľ žiadny rozpis",
+    "Sperren": "Blokovania",
+    "Internet": "Internet",
+    "Durchsatz": "Priepustnosť",
+    "Gerätedetails": "Podrobnosti zariadenia",
+    "Update verfügbar": "Dostupná aktualizácia",
+    "Problem": "Problém",
+    "Speedtest läuft …": "Beží test rýchlosti…",
+    "Kapazität": "Kapacita",
+    "Tipps": "Tipy",
+    "Noch keine Auswertung": "Zatiaľ žiadna analýza",
+    "Solarbank": "Solarbank",
+    "Betriebszustand": "Prevádzkový stav",
+    "Lastvorgabe": "Nastavená záťaž",
+    "Öffentliche IP": "Verejná IP",
+    "LAN-Upload": "Odosielanie cez LAN",
+    "WLAN-Upload": "Odosielanie cez Wi-Fi",
+    "pro Woche sparbar": "možno ušetriť za týždeň",
+    "Kein Strom ins Netz": "Žiadna dodávka do siete",
+    "Abgabelimit": "Limit výstupu",
+    "Claude wertet die letzte Woche aus …": "Claude analyzuje posledný týždeň…",
+    "Niedriger Akkustand": "Slabá batéria",
+    "Alle Geräte": "Všetky zariadenia",
+    "Keine Warnungen": "Žiadne varovania",
+    "Alles in Ordnung": "Všetko v poriadku",
+    "Alle Schlösser": "Všetky zámky",
+    "Alle Kameras": "Všetky kamery",
+    "Nicht geprüft": "Neskontrolované",
+    "KI-Fehler": "Chyba AI",
+    "KI prüft …": "AI kontroluje…",
+    "1 Batterie schwach": "1 slabá batéria",
+    "Tippen zum Verriegeln": "Klepni na zamknutie",
+    "Tippen zum Entriegeln": "Klepni na odomknutie",
+    "Tippen, um alle zu verriegeln": "Klepni na zamknutie všetkých",
+    "Tippen, um alle zu entriegeln": "Klepni na odomknutie všetkých",
+    "Wird verriegelt …": "Zamyká sa…",
+    "Wird entriegelt …": "Odomyká sa…",
+    "● Unkritisch": "● Nekritické",
+    "● Breaking": "● Zásadné",
+    "● Handeln": "● Treba konať",
+    "KI-Blick: Druck prüfen": "Pohľad AI: skontroluj tlač",
+    "Fertig gegen": "Hotovo okolo",
+    "Station": "Stanica",
+    "Alles aufgefüllt": "Všetko doplnené",
+    "Salz, Klarspüler und Pflege sind in Ordnung": "Soľ, leštidlo a starostlivosť sú v poriadku",
+    "Fühler": "Senzory",
+    "Verlauf": "História",
+    "Verlauf der letzten 24 Stunden": "História za posledných 24 hodín",
+    "Rad-Check im Detail": "Kontrola bicykla podrobne",
+    "Motor": "Motor",
+    "Alles zu und verriegelt": "Všetko zatvorené a zamknuté",
+    "Alles zu": "Všetko zatvorené",
+    "Feststellbremse angezogen": "Parkovacia brzda zatiahnutá",
+    "Tank fast leer": "Nádrž takmer prázdna",
+    "Speiseplan der nächsten 7 Tage ist leer": "Jedálniček na ďalších 7 dní je prázdny",
+    "Zutaten der Idee": "Ingrediencie nápadu",
+    "Raumluft gut": "Vnútorný vzduch dobrý",
+    "Heute keine Termine": "Dnes žiadne udalosti",
+    "1 Termin heute": "Dnes 1 udalosť",
+    "Keine Szenen gefunden. Casora zeigt alle Szenen, die in den Entitäten weder ausgeblendet noch deaktiviert sind.": "Nenašli sa žiadne scény. Casora zobrazuje každú scénu, ktorá nie je v entitách skrytá ani vypnutá.",
+    "Aquarium": "Akvárium",
+    "Jalousie": "Žalúzia",
+    "E-Bike": "E-bike",
+    "Ventilator": "Ventilátor",
+    "Spiel": "Zápas",
+    "Luftbefeuchter": "Zvlhčovač",
+    "Anwesenheit": "Prítomnosť",
+    "Schalter": "Vypínač",
+    "Updates": "Aktualizácie",
+    "Wetterwarnungen": "Varovania pred počasím",
+    "Noch keine Geräte – im Studio hinzufügen": "Zatiaľ žiadne zariadenia – pridaj ich v Studiu",
+    "Noch kein Gerät zugeordnet": "Zatiaľ nie je priradené žiadne zariadenie",
+    "Im Casora Studio dieser Kachel ein Gerät zuweisen": "Priraď zariadenie k tejto dlaždici v Casora Studiu",
+    "Im Casora Studio neu zuordnen": "Priraď ho znova v Casora Studiu",
+    "Noch nicht eingerichtet": "Zatiaľ nenastavené",
+    "Im Casora Studio der Kachel den Solar-Tipp zuordnen.": "Priraď solárny tip k tejto dlaždici v Casora Studiu.",
+    "Noch keine Tageswerte": "Zatiaľ žiadne denné hodnoty",
+    "Welche Geräte hier zählen, legst du im Studio fest.": "V Studiu si vyberieš, ktoré zariadenia sa tu počítajú.",
+    "waschen": "oprať bielizeň",
+    "spülen": "zapnúť umývačku riadu",
+    "trocknen": "zapnúť sušičku",
+    "Fühlt sich wohl": "Darí sa jej dobre",
+    "Braucht Wasser": "Potrebuje vodu",
+    "Steht zu nass": "Príliš mokrá",
+    "Steht zu kalt": "Príliš chladno",
+    "Steht zu warm": "Príliš teplo",
+    "Zu viel Sonne": "Priveľa slnka",
+    "Überdüngt": "Prehnojená",
+    "Bitte nachsehen": "Pozri sa",
+    "Keine Messwerte": "Žiadne merania",
+    "Wartet auf Daten": "Čaká sa na údaje",
+    "steht zu nass": "je príliš mokrá",
+    "ist überdüngt": "je prehnojená",
+    "bekommt zu viel Sonne": "dostáva priveľa slnka",
+    "steht zu kalt": "má príliš chladno",
+    "steht zu warm": "má príliš teplo",
+    "Ausgeräumt": "Vyložené",
+    "Wäsche ist noch drin": "Bielizeň je ešte vnútri",
+    "Wäsche ist noch im Trockner": "Bielizeň je ešte v sušičke",
+    "Fertig · Wäsche drin": "Hotovo · bielizeň vnútri",
+    "Wird beim Öffnen der Tür erkannt": "Rozpozná sa pri otvorení dvierok",
+    "Welches Programm läuft?": "Ktorý program beží?",
+    "Nächstes Programm": "Ďalší program",
+    "Erkennung anhalten": "Pauza detekcie",
+    "Wenn die Maschine kurz unterbrochen wird": "Ak sa stroj na chvíľu preruší",
+    "Die Erkennung ist angehalten": "Detekcia je pozastavená",
+    "Erkennung verbessern": "Zlepšiť detekciu",
+    "1 Einstellung empfohlen, in WashData übernehmen": "Odporúča sa 1 nastavenie, použi ho vo WashData",
+    "Durchgänge insgesamt": "Cyklov celkovo",
+    "Programme": "Programy",
+    "Programm gewählt": "Program vybraný",
+    "An der Maschine gewählt": "Vybraný na stroji",
+    "Prüfung": "Kontrola",
+    "Spülstopp": "Zastavenie s vodou",
+    "Stromausfall": "Výpadok prúdu",
+    "Störung": "Porucha",
+    "Wartung nötig": "Potrebný servis",
+    "Abfallkalender gerade nicht erreichbar": "Kalendár odvozu odpadu je momentálne nedostupný",
+    "Nicht erreichbar": "Nedostupné",
+    "Die Abholtermine kommen wieder, sobald der Entsorger antwortet.": "Termíny odvozu sa vrátia, hneď ako služba odvozu odpovie.",
+    "Lautsprecher und TVs": "Reproduktory a TV",
+    "Sonstiges": "Ostatné",
+    "Schlaf": "Spánok",
+    "Eco": "Eco",
+    "Smart": "Smart",
+    "Turbo": "Turbo",
+    "Boost": "Boost",
+    "Natur": "Príroda",
+    "Hier gibt es noch keine Geräte": "Zatiaľ tu nie sú žiadne zariadenia",
+    "Im Casora Studio einem Raum zuordnen": "Priraď ich k miestnosti v Casora Studiu",
+    "weitere": "ďalšie",
+    "Zum Anfang": "Späť na začiatok",
+    "Fast leer": "Takmer prázdne",
+    "Alle Batterien OK": "Všetky batérie v poriadku",
+    "1 Akku schwach": "1 slabá batéria",
+    "Akku fast leer": "Batéria takmer vybitá",
+    "Läuft gerade": "Práve hrá",
+    "Scharf": "Stráži",
+    "Alarm unscharf": "Strážanie vypnuté",
+    "Welche Türen sind offen?": "Ktoré dvere sú otvorené?",
+    "Ist alles abgeschlossen?": "Je všetko zamknuté?",
+    "Alarm scharf schalten": "Zapni strážanie",
+    "Wie wird das Wetter heute?": "Aké je dnes počasie?",
+    "Muss heute eine Tonne raus?": "Treba dnes vyložiť nejakú nádobu?",
+    "Öffne die Jalousien": "Vytiahni žalúzie",
+    "Schließe die Jalousien": "Stiahni žalúzie",
+    "Wie viel Strom brauchen wir gerade?": "Koľko elektriny práve spotrebúvame?",
+    "Läuft die Waschmaschine noch?": "Beží ešte práčka?",
+    "Was läuft gerade?": "Čo práve hrá?",
+    "Vorschläge für den Morgen": "Návrhy na ráno",
+    "Vorschläge für heute": "Návrhy na dnes",
+    "Vorschläge für den Abend": "Návrhy na večer",
+    "Vorschläge für die Nacht": "Návrhy na noc",
+    "lädt": "nabíja sa",
+    "Zum Dock": "Stanica",
+    "Smart wählt Saugstärke und Wischen je Raum selbst.": "Smart si sám vyberie sanie a mopovanie pre každú miestnosť.",
+    "Kein Bild": "Žiadny obraz",
+    "Zeichnet auf": "Nahráva",
+    "Zu": "Zatvoriť",
+    "Auf": "Otvoriť",
+    "Position": "Poloha",
+    "Spielt": "Hrá",
+    "Geräte im Casora Studio einem Raum zuordnen": "Priraď zariadenia k miestnosti v Casora Studiu",
+    "Das Mikrofon funktioniert nur über HTTPS – bitte Home Assistant über eine https-Adresse öffnen.": "Mikrofón funguje iba cez HTTPS – otvor Home Assistant cez adresu https.",
+    "In der Summe": "Započítané",
+    "Nicht in der Summe": "Nezapočítané",
+    "Keine Leistung": "Nie elektrina",
+    "Steckt hinter": "Zaostáva",
+    "1 Gerät ohne Wert": "1 zariadenie bez hodnoty",
+    "Schloss offen": "Zámok otvorený",
+    "Alles sicher": "Všetko zabezpečené",
+    "Auswertung der letzten 7 Tage": "Analýza posledných 7 dní",
+    "Idee der Woche": "Nápad týždňa",
+    "Heute geplant": "Naplánované na dnes",
+    "Vorschlag von Claude": "Návrh od Clauda",
+    "Karte": "Mapa",
+    "Vom Hersteller, kommt verzögert": "Od výrobcu, prichádza s oneskorením",
+    "der Entsorger": "služba odvozu odpadu",
+    "Mbit/s Download": "Mbit/s sťahovanie",
+    "Mbit/s Upload": "Mbit/s odosielanie",
+    "Download & Upload": "Sťahovanie a odosielanie",
+    "Download": "Sťahovanie",
+    "Upload": "Odosielanie",
+    "Sensor": "Senzor",
+    "Speedtest": "Speedtest",
+    "Standby": "Pohotovosť",
+    "Firmware": "Firmvér",
+    "Marketplace": "Marketplace",
+    "Casora": "Casora",
+    "Cookidoo": "Cookidoo",
+    "Thermomix": "Thermomix",
+    "PowerTube": "PowerTube",
+    "PlayStation": "PlayStation",
+    "PlayStation Network": "PlayStation Network",
+    "1 Termin": "1 udalosť",
+    "1 Kamera offline": "1 kamera offline",
+    "1 Schloss offline": "1 zámok offline",
+    "1 Tür gekippt": "1 dvere naklopené",
+    "1 Tag": "1 deň",
+    "Wirklich ausschalten?": "Naozaj vypnúť?",
+    "Wirklich einschalten?": "Naozaj zapnúť?",
+    "Wirklich schließen?": "Naozaj zatvoriť?",
+    "Wirklich aufschließen?": "Naozaj odomknúť?",
+    "Wirklich abschließen?": "Naozaj zamknúť?",
+    "Aufschließen": "Odomknúť",
+    "Abschließen": "Zamknúť",
+    "Achtung": "Pozor",
+    "Trotzdem scharf schalten?": "Napriek tomu strážiť?",
+    "Trotzdem scharf schalten": "Napriek tomu strážiť",
+    "1 Tür offen": "1 dvere otvorené",
+    "1 Tor offen": "1 brána otvorená",
+    "1 Fenster offen": "1 okno otvorené",
+    "1 Fenster gekippt": "1 okno naklopené",
+    "Licht aus": "Svetlá vyp.",
+    "Kein Team-Tracker-Sensor": "Nie je senzor Team Tracker",
+    "Endstand": "Koniec zápasu",
+    "Live": "Naživo",
+    "Halbzeit": "Polčas",
+    "Morgen": "Zajtra",
+    "Heim": "Doma",
+    "Gast": "Vonku",
+    "Tabelle": "Tabuľka",
+    "Form": "Forma",
+    "Letzte Duelle": "Vzájomné zápasy",
+    "Licht an": "Svetlo zap.",
+    "Feucht": "Vlhko",
+    "Ergebnis": "Skóre",
+    "Nächstes Spiel": "Ďalší zápas",
+    "Letztes Spiel": "Posledný zápas",
+    "Testspiel": "Prípravný zápas",
+    "Gegner": "súper",
+    "nächster Gegner": "ďalší súper",
+    "Ganze Tabelle": "Celá tabuľka",
+    "Weniger zeigen": "Zobraziť menej",
+    "Keine Spiele gefunden": "Nenašli sa žiadne zápasy",
+    "Tabelle nicht erreichbar": "Tabuľka nie je k dispozícii",
+    "Keine Tabelle für diesen Wettbewerb": "Pre túto súťaž nie je tabuľka",
+    "Fußball": "Futbal",
+    "gegen": "vs",
+    "bei": "u",
+    "Kein Spiel angesetzt": "Žiadny naplánovaný zápas",
+    "Nächstes Spiel noch nicht angesetzt": "Ďalší zápas zatiaľ nie je naplánovaný",
+    "Verschoben": "Odložené",
+    "Abgesagt": "Zrušené",
+    "Uhrzeit offen": "Čas sa upresní",
+    "Verlängerung": "Predĺženie",
+    "Elfmeterschießen": "Penalty",
+    "Gleich": "Čoskoro",
+    "n. V.": "po predĺžení",
+    "i. E.": "pen.",
+    "Sieg": "Výhra",
+    "Niederlage": "Prehra",
+    "1 Raum": "1 miestnosť",
+    "1 Licht an": "1 svetlo svieti",
+    "Weitere Räume": "Ostatné miestnosti",
+    "Keine Räume": "Žiadne miestnosti",
+    "Lampen-Modi": "Režimy svetla",
+    "Lampen-Profil": "Svetelný profil",
+    "Farbkanäle": "Farebné kanály",
+    "Ohne Effekt": "Bez efektu",
+    "Home Assistant": "Home Assistant",
+    "Programm der Lampe": "Vlastný program svetla",
+    "Eigener Tagesablauf der Lampe": "Vlastný denný cyklus svetla",
+    "Temperatur zu hoch": "Príliš vysoká teplota",
+    "Temperatur zu niedrig": "Príliš nízka teplota",
+    "Aktinisch": "Aktinické",
+    "UV": "UV",
+    "Kaltweiß": "Studená biela",
+    "Warmweiß": "Teplá biela",
+    "Mondlicht": "Mesačné svetlo",
+    "Rot": "Červená",
+    "Grün": "Zelená",
+    "Blau": "Modrá",
+    "Weiß": "Biela",
+    "Tanken": "Palivo",
+    "Abruf gestört": "Požiadavka zlyháva",
+    "Preise werden geladen": "Načítavajú sa ceny",
+    "Empfehlung": "Odporúčanie",
+    "Am günstigsten": "Najlacnejšie",
+    "In der Nähe": "V okolí",
+    "Günstigste": "Najlacnejšia",
+    "Nächste": "Najbližšia",
+    "Typischer Tag": "Typický deň",
+    "Ø 14 Tage": "Ø 14 dní",
+    "Lernphase": "Učí sa",
+    "Empfehlung kommt bald": "Odporúčanie čoskoro",
+    "Die Empfehlung kommt, sobald genug Preise gesammelt sind, in etwa einem Tag.": "Odporúčanie príde, keď sa nazbiera dosť cien, asi o deň.",
+    "Gerade": "Práve teraz",
+    "Keine offene Tankstelle": "Žiadna otvorená stanica",
+    "Im Umkreis hat gerade keine Tankstelle geöffnet.": "V okolí momentálne nemá otvorené žiadna stanica.",
+    "Tank knapp": "Málo paliva",
+    "Jetzt tanken": "Natankuj teraz",
+    "Warte bis heute Abend": "Počkaj do dnešného večera",
+    "Warte bis morgen Abend": "Počkaj do zajtrajšieho večera",
+    "Warte bis heute Vormittag": "Počkaj do dnešného rána",
+    "Warte bis morgen früh": "Počkaj do zajtrajšieho rána",
+    "Guter Zeitpunkt": "Dobrý čas",
+    "Kein großer Unterschied": "Malý rozdiel",
+    "In den nächsten Stunden ändert sich der Preis meist um weniger als 2 ct.": "V najbližších hodinách sa cena zvyčajne zmení o menej ako 2 centy.",
+    "Noch keine Preise": "Zatiaľ žiadne ceny",
+    "Tankpreise gerade nicht abrufbar": "Ceny palív momentálne nedostupné",
+    "Casora fragt alle 10 Minuten, die ersten Preise kommen gleich.": "Casora sa pýta každých 10 minút, prvé ceny sú na ceste.",
+    "Gerade keine offen": "Momentálne žiadna otvorená",
+    "Daten: Tankerkönig, CC BY 4.0": "Údaje: Tankerkönig, CC BY 4.0",
+    "Daten: Fuel Prices": "Údaje: Fuel Prices",
+    "Umkreis": "Okruh",
+    "bis": "do",
+    "Ø pro Tag": "Ø za deň",
+    "Stand": "stav k",
+    "Heute bis": "Dnes do",
+    "letzte 2 Stunden": "posledné 2 hodiny",
+    "letzte 4 Stunden": "posledné 4 hodiny",
+    "letzte 6 Stunden": "posledných 6 hodín",
+    "letzte 24 Stunden": "posledných 24 hodín",
+    "letzte 48 Stunden": "posledných 48 hodín",
+    "letzte 7 Tage": "posledných 7 dní",
+    "letzte 30 Tage": "posledných 30 dní",
+    "noch nie": "nikdy",
+    "Salz nachfüllen": "Doplň soľ",
+    "Klarspüler nachfüllen": "Doplň leštidlo",
+    "Flusensieb reinigen": "Vyčisti sitko na vlákna",
+    "Kondensator reinigen": "Vyčisti kondenzátor",
+    "Angehalten": "Zaseknuté",
+    "steht still, evtl. Unwucht": "zastavené, možno nevyvážená náplň",
+    "Eigene Aufgabe": "Vlastná úloha",
+    "Am Schloss": "Pri zámku",
+    "Bedienen": "Ovládanie",
+    "Entriegeln": "Odomknúť",
+    "Verriegeln": "Zamknúť",
+    "Ganzer Verlauf": "Celá história",
+    "Skript": "Skript",
+    "Tür öffnen": "Otvoriť dvere",
+    "Türkontakt": "Dverový kontakt",
+    "Wirklich die Tür öffnen?": "Naozaj otvoriť dvere?",
+    "Mit Rückfrage, wie im Studio eingestellt": "Najprv sa opýta, ako je nastavené v Studiu",
+    "Schloss nicht erreichbar": "Zámok nedostupný",
+    "Verlauf nicht abrufbar": "História nedostupná",
+    "Heute keine Änderung": "Dnes žiadne zmeny",
+    "per App": "cez aplikáciu",
+    "Über": "Cez",
+    "Alles ok": "Všetko v poriadku",
+    "Wirklich entriegeln?": "Naozaj odomknúť?",
+    "Wirklich verriegeln?": "Naozaj zamknúť?",
+    "Nichts fällig": "Nič nie je na rade",
+    "Daten": "Údaje",
+    "Jetzt nach Updates suchen": "Skontrolovať aktualizácie teraz",
+    "Suche …": "Kontroluje sa…",
+    "Keine neuen Updates": "Žiadne nové aktualizácie",
+    "1 neues Update gefunden": "Našla sa 1 nová aktualizácia",
+    "Suche fehlgeschlagen": "Kontrola zlyhala",
+    "Vorheriger Titel": "Predchádzajúca skladba",
+    "Nächster Titel": "Ďalšia skladba",
+    "Klappen": "Kapoty",
+    "Kraftstoff": "Palivo",
+    "jetzt günstig": "teraz dobrá cena",
+    "keine offen": "žiadna otvorená",
+    "KI:": "AI:",
+    "1 heizt": "1 kúri",
+    "Handy": "Telefón",
+    "Lädt nicht": "Nenabíja sa",
+    "Mobilfunk": "Mobilné dáta",
+    "kein WLAN": "bez Wi-Fi",
+    "Entfernung": "Vzdialenosť",
+    "Richtung": "Smer",
+    "Nach Hause": "Cesta domov",
+    "Luftlinie zur Zone Zuhause": "Vzdušná čiara k zóne domov",
+    "Standort jetzt holen": "Zistiť polohu teraz",
+    "fragt die Companion-App": "opýta sa aplikácie Companion",
+    "Nachricht schicken": "Poslať správu",
+    "Klingeln lassen": "Nechať zazvoniť",
+    "auch wenn es leise ist": "aj keď je stlmený",
+    "Standort per GPS": "Poloha cez GPS",
+    "über das WLAN": "cez Wi-Fi",
+    "über Bluetooth": "cez Bluetooth",
+    "Verlauf wird geladen …": "Načítava sa história …",
+    "Kein Verlauf der letzten drei Tage": "Žiadna história za posledné tri dni",
+    "Entfernt sich": "Vzďaľuje sa",
+    "Kommt näher": "Približuje sa",
+    "Bleibt stehen": "Nehýbe sa",
+    "Angekommen": "Dorazil",
+    "Standort angefragt": "Poloha vyžiadaná",
+    "Konnte das Handy nicht erreichen": "Telefón sa nepodarilo zastihnúť",
+    "Nachricht gesendet": "Správa odoslaná",
+    "Handy klingelt": "Telefón zvoní",
+    "Senden": "Odoslať",
+    "Nachricht": "Správa",
+    "Nachricht an": "Správa pre",
+    "von zuhause": "z domu",
+    "Handy klingeln lassen?": "Nechať telefón zazvoniť?",
+    "Es klingelt auch, wenn es leise gestellt ist.": "Zazvoní, aj keď je nastavený na tichý režim.",
+    "Klingeln": "Zazvoniť",
+    "Hier bin ich!": "Som tu!",
+    "Person": "Osoba",
+    "jetzt hier": "teraz tu",
+    "Keine Änderung in den letzten drei Tagen": "Žiadna zmena za posledné tri dni",
+    "Mähroboter": "Robotická kosačka",
+    "Mäht": "Kosí",
+    "In der Station": "V stanici",
+    "Fährt zur Station": "Vracia sa do stanice",
+    "Mäht außerhalb des Zeitplans": "Kosí mimo rozvrhu",
+    "Verlässt die Station": "Opúšťa stanicu",
+    "Parkt bis zum nächsten Zeitplan": "Zaparkovaná do ďalšieho rozvrhu",
+    "Parkt bis auf Weiteres": "Zaparkovaná až do odvolania",
+    "Parkt, Rasen wächst langsam": "Zaparkovaná, tráva rastie pomaly",
+    "Parkt wegen Frost": "Zaparkovaná pre mráz",
+    "Parkt, Tagesziel erreicht": "Zaparkovaná, denný cieľ splnený",
+    "Außerhalb des Mähbereichs": "Mimo pracovnej plochy",
+    "Kein Signal vom Begrenzungsdraht": "Žiadny signál z hraničného drôtu",
+    "Falsches Signal vom Begrenzungsdraht": "Nesprávny signál z hraničného drôtu",
+    "Steckt fest": "Uviazla",
+    "Umgekippt": "Prevrátená",
+    "Akku leer": "Batéria vybitá",
+    "Kann nicht fahren": "Nemôže ísť",
+    "Angehoben": "Zdvihnutá",
+    "Kurz angehoben": "Krátko zdvihnutá",
+    "Steht schief": "Naklonená",
+    "Rutscht": "Šmýka sa",
+    "Hängt in der Station fest": "Uviazla v stanici",
+    "Station blockiert": "Stanica zablokovaná",
+    "Ladestrom zu hoch": "Nabíjací prúd príliš vysoký",
+    "Rad links blockiert": "Ľavé koleso zablokované",
+    "Rad rechts blockiert": "Pravé koleso zablokované",
+    "Rad links überlastet": "Ľavé koleso preťažené",
+    "Rad rechts überlastet": "Pravé koleso preťažené",
+    "Radantrieb links gestört": "Porucha pohonu ľavého kolesa",
+    "Radantrieb rechts gestört": "Porucha pohonu pravého kolesa",
+    "Mähwerk blockiert": "Systém kosenia zablokovaný",
+    "Mähmotor gestört": "Porucha motora kosenia",
+    "Mähmotor defekt": "Motor kosenia je chybný",
+    "Schnitthöhe blockiert": "Výška kosenia zablokovaná",
+    "Schnitthöhe gestört": "Porucha výšky kosenia",
+    "Stoßsensor vorne gestört": "Porucha predného nárazového senzora",
+    "Stoßsensor hinten gestört": "Porucha zadného nárazového senzora",
+    "Neigungssensor gestört": "Porucha senzora náklonu",
+    "Stopp-Taste gestört": "Porucha tlačidla stop",
+    "Elektronik gestört": "Porucha elektroniky",
+    "Falsche PIN": "Nesprávny PIN",
+    "Klappe offen": "Kryt otvorený",
+    "Ausgeschaltet, Klappe zu": "Vypnutá, kryt zatvorený",
+    "Alarm: ausgeschaltet": "Alarm: vypnutá",
+    "Alarm: angehalten": "Alarm: zastavená",
+    "Alarm: angehoben": "Alarm: zdvihnutá",
+    "Alarm: gekippt": "Alarm: naklonená",
+    "Alarm: bewegt": "Alarm: pohnutá",
+    "Alarm: außerhalb des Bereichs": "Alarm: mimo plochy",
+    "Zur Station": "Do stanice",
+    "Mähen": "Kosiť",
+    "Parken": "Zaparkovať",
+    "Pause": "Pauza",
+    "Betriebsstunden": "Prevádzkové hodiny",
+    "In den letzten 7 Tagen nicht gemäht": "Za posledných 7 dní nekosila",
+    "Mäht gerade": "Práve kosí",
+    "Gemäht": "Pokosené",
+    "besteht noch": "stále aktívne",
+    "1 Fahrt": "1 jazda",
+    "Bestätigt": "Potvrdené",
+    "Messer": "Nože",
+    "Schnitthöhe": "Výška kosenia",
+    "Nächster Start": "Ďalší štart",
+    "Gesperrt": "Zamknuté",
+    "Demo": "Demo",
+    "Hauptbereich": "Hlavná plocha",
+    "Nebenbereich": "Vedľajšia plocha",
+    "Zielpunkt": "Bod záujmu",
+    "Restlebensdauer": "Zostávajúca životnosť",
+    "Einsatzzeit": "Doba používania",
+    "Regenpause": "Odklad pre dážď",
+    "Regen erkannt": "Zistený dážď",
+    "Parkt (extern)": "Zaparkovaná (externe)",
+    "Mäht die Kante": "Kosí okraj",
+    "Fährt zur Zone": "Ide do zóny",
+    "Sucht die Zone": "Hľadá zónu",
+    "Parkt wegen Regen": "Zaparkovaná pre dážď",
+    "Parkt, zu dunkel": "Zaparkovaná, príliš tma",
+    "Parkt, alles gemäht": "Zaparkovaná, všetko pokosené",
+    "Sucht Satelliten": "Hľadá satelity",
+    "Begrenzungsdraht verpolt": "Hraničný drôt prepólovaný",
+    "Zu steil": "Príliš strmé",
+    "Findet die Station nicht": "Nevie nájsť stanicu",
+    "Rad blockiert": "Koleso zablokované",
+    "Klappe schließen": "Zatvor kryt",
+    "Zone nicht erreichbar": "Zóna nedostupná",
+    "Kartenfehler": "Chyba mapy",
+    "Kamera gestört": "Porucha kamery",
+    "Fehler beim Start": "Chyba pri zapnutí",
+    "Schwerer Fehler": "Fatálna chyba",
+    "Aus, Klappe zu": "Vyp., kryt zatvorený",
+    "KI-Check": "Kontrola AI",
+    "Vorher sichern": "Najprv zálohovať",
+    "Installieren": "Inštalovať",
+    "Überspringen": "Preskočiť",
+    "Was ist neu": "Čo je nové",
+    "Alle Hinweise": "Všetky poznámky",
+    "Keine Versionshinweise": "Žiadne poznámky k vydaniu",
+    "KI-Einschätzung": "Hodnotenie AI",
+    "Breaking Change": "Zásadná zmena",
+    "seit": "od",
+    "24 Std.": "24 h",
+    "Letzte 24 Std.": "Posledných 24 h",
+    "Letzte 7 Tage": "Posledných 7 dní",
+    "Höchster Wert": "Najvyššie",
+    "Tiefster Wert": "Najnižšie",
+    "Durchschnitt": "Priemer",
+    "Letzte 12 Monate": "Posledných 12 mesiacov",
+    "Linie": "Čiara",
+    "Balken": "Stĺpce",
+    "Heatmap": "Teplotná mapa",
+    "Ø pro Monat": "Ø za mesiac",
+    "Ø pro Stunde": "Ø za hodinu",
+    "letzte 12 Monate": "posledných 12 mesiacov",
+    "Am längsten": "Najdlhšie",
+    "Änderungen": "Zmeny",
+    "Steigt": "Stúpa",
+    "Fällt": "Klesá",
+    "für": "počas",
+    "seitdem": "odvtedy",
+    "Keine Änderung im Zeitraum": "V tomto období žiadna zmena",
+    "Hersteller": "Výrobca",
+    "Modell": "Model",
+    "Hardware": "Hardvér",
+    "Verbunden über": "Pripojené cez",
+    "Bereich": "Oblasť",
+    "Integration": "Integrácia",
+    "In Home Assistant öffnen": "Otvoriť v Home Assistante",
+    "Einstellungen, Umbenennen, Symbol": "Nastavenia, premenovanie, ikona",
+    "Gehört dazu": "Patrí k nemu",
+    "Diagnose": "Diagnostika",
+    "Belegt": "Obsadené",
+    "Anwesend": "Prítomný",
+    "Nass": "Mokro",
+    "Rauch": "Dym",
+    "Eingesteckt": "Pripojené",
+    "Ausgesteckt": "Odpojené",
+    "Insgesamt geöffnet": "Otvorené celkovo",
+    "Insgesamt Bewegung": "Pohyb celkovo",
+    "Insgesamt belegt": "Obsadené celkovo",
+    "Insgesamt anwesend": "Prítomný celkovo",
+    "Insgesamt nass": "Mokro celkovo",
+    "Insgesamt verbunden": "Pripojené celkovo",
+    "Insgesamt schwach": "Nízke celkovo",
+    "Insgesamt Rauch": "Dym celkovo",
+    "Insgesamt Problem": "Problém celkovo",
+    "Insgesamt entriegelt": "Odomknuté celkovo",
+    "Insgesamt eingesteckt": "Pripojené celkovo",
+    "Insgesamt gelaufen": "Beží celkovo",
+    "Insgesamt an": "Zap. celkovo",
+    "Befeuchtet": "Zvlhčuje",
+    "Entfeuchtet": "Odvlhčuje",
+    "Betrieb": "Výkon",
+    "Zielfeuchte": "Cieľová vlhkosť",
+    "Wassertank": "Nádrž na vodu",
+    "Komfort": "Komfort",
+    "Warnungen": "Varovania",
+    "Aktuell keine Warnungen": "Momentálne žiadne varovania",
+    "Liefert gerade nichts": "Momentálne nevyrába",
+    "Liefert": "Vyrába",
+    "Kein Austausch": "Žiadna výmena",
+    "Module": "Moduly",
+    "Ertrag": "Výnos",
+    "Entladen": "Vybíjanie",
+    "Laden": "Nabíjanie",
+    "Eingespeist gesamt": "Dodané celkovo",
+    "Einspeisung und Eigenversorgung": "Dodávka do siete a vlastné zásobovanie",
+    "Solarleistung": "Solárny výkon",
+    "Ladestand": "Stav nabitia",
+    "Akkuleistung": "Výkon batérie",
+    "Netzleistung": "Výkon siete",
+    "Woher kommt der Strom": "Odkiaľ prichádza elektrina",
+    "Wohin geht der Solarstrom": "Kam ide solárna energia",
+    "Bypass": "Obchádzka",
+    "Popup öffnen": "Otvoriť popup",
+    "Kachel bearbeiten": "Upraviť dlaždicu",
+    "Aus in": "Vyp. o",
+    "An für": "Zap. na",
+    "Aus um": "Vyp. o",
+    "An um": "Zap. o",
+    "Stopp": "Stop",
+    "Lauter": "Hlasnejšie",
+    "Kälter": "Chladnejšie",
+    "Wärmer": "Teplejšie",
+    "15 Min.": "15 min",
+    "30 Min.": "30 min",
+    "1 Std.": "1 h",
+    "2 Std.": "2 h",
+    "Details": "Podrobnosti",
+    "Ausschalten in": "Vypnúť o",
+    "Einschalten für": "Zapnúť na",
+    "Kamera live": "Živá kamera",
+    "Live ansehen": "Sledovať naživo",
+    "Auto": "Auto",
+    "Hat nicht geklappt": "Nefungovalo to",
+    "Alarm scharf schalten?": "Zapnúť strážanie?",
+    "Alarm unscharf schalten?": "Vypnúť strážanie?",
+    "Code": "Kód",
+    "Energie-Dashboard": "Energetický dashboard",
+    "Alle Updates": "Všetky aktualizácie",
+    "Nach Updates suchen": "Skontrolovať aktualizácie",
+    "Suche nach Updates …": "Hľadajú sa aktualizácie …",
+    "Handy klingeln lassen": "Prezvoniť telefón",
+    "Auf der Einkaufsliste": "Pridané do nákupného zoznamu",
+    "Rezept öffnen": "Otvoriť recept",
+    "Batterie gewechselt?": "Batéria vymenená?",
+    "Gäste-WLAN an": "Wi-Fi pre hostí zap.",
+    "Gäste-WLAN aus": "Wi-Fi pre hostí vyp.",
+    "Gäste-WLAN ausschalten?": "Vypnúť Wi-Fi pre hostí?",
+    "Daten aktualisieren": "Obnoviť údaje",
+    "Auto aufwecken und Daten holen?": "Prebudiť auto a načítať údaje?",
+    "Fertig um": "Hotovo o",
+    "Fertig seit": "Hotovo od",
+    "noch": "zostáva",
+    "An in": "Zap. o",
+    "Std.": "h",
+    "Min.": "min",
+    "Tipp: Kachel gedrückt halten oder rechts klicken – Schnellbedienung": "Tip: podrž dlaždicu alebo na ňu klikni pravým tlačidlom pre rýchle ovládanie",
+    "Tipp: Kachel gedrückt halten – Schnellbedienung": "Tip: podrž dlaždicu pre rýchle ovládanie",
+    "Zeitschalter aus": "Zastaviť časovač",
+    "Ändern auf": "Zmeniť na",
+    "Update gestartet": "Aktualizácia spustená",
+    "Aufnahme an": "Nahrávanie zap.",
+    "Aufnahme aus": "Nahrávanie vyp.",
+    "Aufnahme ausschalten?": "Vypnúť nahrávanie?",
+    "Aufnahmen": "Nahrávky",
+    "Automatisch folgen": "Automatické sledovanie",
+    "Bewegungserkennung": "Detekcia pohybu",
+    "Erkennung an": "Detekcia zap.",
+    "Erkennung aus": "Detekcia vyp.",
+    "Erkennung ausschalten?": "Vypnúť detekciu?",
+    "Frigate meldet Fehler": "Frigate hlási chybu",
+    "Frigate startet": "Frigate sa spúšťa",
+    "Frigate antwortet nicht": "Frigate nereaguje",
+    "Gerade im Bild": "Teraz v zábere",
+    "Geräuscherkennung": "Detekcia zvuku",
+    "In Frigate öffnen": "Otvoriť vo Frigate",
+    "In den Medien von Home Assistant": "V médiách Home Assistantu",
+    "Kamera aus": "Kamera vyp.",
+    "Keine Erkennung": "Žiadna detekcia",
+    "Keine Erkennungen in den letzten 7 Tagen": "Žiadne detekcie za posledných 7 dní",
+    "Letzte Erkennung": "Posledná detekcia",
+    "Letzte Erkennungen": "Najnovšie detekcie",
+    "Liste über die Frigate-Integration nicht abrufbar": "Zoznam z integrácie Frigate sa nepodarilo načítať",
+    "Noch nicht erkannt": "Zatiaľ nezistené",
+    "Objekte": "Objekty",
+    "Objekt": "Objekt",
+    "Schnappschuss": "Snímka",
+    "Schnappschüsse": "Snímky",
+    "Zonen": "Zóny",
+    "läuft noch": "stále beží",
+    "System": "Systém",
+    "Frigate": "Frigate",
+    "Bär": "Medveď",
+    "Eichhörnchen": "Veverička",
+    "Fahrrad": "Bicykel",
+    "FedEx": "FedEx",
+    "Fuchs": "Líška",
+    "Gesicht": "Tvár",
+    "Hund": "Pes",
+    "Kaninchen": "Zajac",
+    "Katze": "Mačka",
+    "Kennzeichen": "ŠPZ",
+    "Motorrad": "Motorka",
+    "Mülltonne": "Smetná nádoba",
+    "Paket": "Balík",
+    "Pferd": "Kôň",
+    "Schaf": "Ovca",
+    "Schirm": "Dáždnik",
+    "USPS": "USPS",
+    "Vogel": "Vták",
+    "Waschbär": "Medvedík čistotný",
+    "Reh": "Srnec",
+    "Kuh": "Krava",
+    "Boot": "Loď",
+    "Lkw": "Nákladné auto",
+    "Bus": "Autobus",
+    "Aufnahme & Erkennung": "Nahrávanie a detekcia",
+    "Löst die Objekterkennung aus": "Spúšťa detekciu objektov",
+    "Neuere Erkennung": "Novšia detekcia",
+    "Ältere Erkennung": "Staršia detekcia",
+    "Mehr anzeigen": "Zobraziť viac",
+    "Weniger anzeigen": "Zobraziť menej",
+    "Alle Objekte zeigen": "Zobraziť všetky objekty",
+    "Läuft noch": "Stále beží",
+    "Privatsphäre an": "Súkromie zap.",
+    "Hat geklingelt": "Niekto zazvonil",
+    "Tier": "Zviera",
+    "Schnellantworten": "Rýchle odpovede",
+    "Schnellantwort": "Rýchla odpoveď",
+    "Spielt ab": "Hrá",
+    "Antippen zum Stoppen": "Klepni na zastavenie",
+    "Laut an der Tür, 10 Sekunden": "Nahlas pri dverách, 10 sekúnd",
+    "Auslösen": "Spustiť sirénu",
+    "Sirene läuft": "Siréna znie",
+    "An der Tür": "Pri dverách",
+    "Niemand hat geklingelt": "Nikto nezazvonil",
+    "Klingelton": "Gong",
+    "Lautsprecher": "Reproduktor",
+    "Klingelton an der Tür": "Gong pri dverách",
+    "Ton aufnehmen": "Nahrávať zvuk",
+    "Ohne Ton hörst du die Tür nicht": "Bez toho nepočuješ, čo sa deje pri dverách",
+    "Infrarot-LEDs nachts": "Infračervené LED v noci",
+    "Tag/Nacht-Modus": "Režim deň/noc",
+    "Bild gerade": "Obrázok teraz",
+    "Status-LED": "Stavová LED",
+    "Privatsphäre": "Súkromie",
+    "Kamera und Ton aus": "Kamera a zvuk vyp.",
+    "Licht am Klingelknopf": "Podsvietenie tlačidla",
+    "Nachts an": "Zap. v noci",
+    "Immer an": "Vždy zap.",
+    "Automatische Antwort": "Automatická odpoveď",
+    "Schwarz-Weiß": "Čiernobielo",
+    "Farbe mit Licht": "Farebne so svetlom",
+    "Kamera und Ton der Klingel sind aus.": "Kamera a zvuk zvončeka sú vypnuté.",
+    "Klingel nicht erreichbar": "Zvonček nedostupný",
+    "Prüfe Strom und WLAN der Klingel.": "Skontroluj napájanie a Wi-Fi zvončeka.",
+    "Ton aus": "Zvuk vyp.",
+    "Verbindet …": "Pripája sa…",
+    "Ton ist an der Klingel aus": "Zvuk na zvončeku je vypnutý",
+    "Sprechen klappt mit dieser Klingel nicht – Ton hören geht weiter": "S týmto zvončekom hovoriť nejde – počúvať stále môžeš",
+    "Kein Zugriff aufs Mikrofon – im Browser erlauben": "Žiadny prístup k mikrofónu – povoľ ho v prehliadači",
+    "Sprechen nach 90 Sekunden beendet": "Hovor skončil po 90 sekundách",
+    "Verbindung zur Klingel beendet": "Spojenie so zvončekom skončilo",
+    "Ton hören": "Počúvať",
+    "An der Tür abspielen?": "Prehrať pri dverách?",
+    "Geklingelt": "Niekto zazvonil",
+    "In den letzten 3 Tagen": "Za posledné 3 dni",
+    "Kaffeevollautomat": "Kávovar",
+    "Kaffeemaschine": "Kávovar",
+    "Kaffee": "Káva",
+    "Kaffeekanne": "Kanvica kávy",
+    "XL-Kaffee": "XL káva",
+    "Milchkaffee": "Café au lait",
+    "Kaffee verkehrt": "Káva s mliekom",
+    "Kaffee mit Milch": "Káva s mliekom",
+    "Warme Milch": "Teplé mlieko",
+    "Milchschaum": "Mliečna pena",
+    "Heißwasser": "Horúca voda",
+    "Tee": "Čaj",
+    "Eiskaffee": "Ľadová káva",
+    "Pulverkaffee": "Mletá káva",
+    "Milchgetränke": "Mliečne nápoje",
+    "Mein Kaffee": "Moja káva",
+    "Entkalken & Reinigen": "Odvápnenie a čistenie",
+    "Entkalkt": "Odvápňuje sa",
+    "Spült": "Preplachuje sa",
+    "Pflege läuft": "Beží program starostlivosti",
+    "Heizt auf": "Zahrieva sa",
+    "Wasser nachfüllen": "Doplň vodu",
+    "Wassertank ist leer": "Nádrž na vodu je prázdna",
+    "Bohnen nachfüllen": "Doplň zrnká",
+    "Bohnenbehälter ist leer": "Zásobník na zrnká je prázdny",
+    "Schale leeren": "Vyprázdni odkvapkávaciu misku",
+    "Tropfschale ist voll": "Odkvapkávacia miska je plná",
+    "Satzbehälter leeren": "Vyprázdni nádobu na usadeniny",
+    "Kaffeesatz ist voll": "Nádoba na usadeniny je plná",
+    "Milch kühlen": "Mlieko udržuj v chlade",
+    "Milch in den Kühlschrank stellen": "Daj mlieko do chladničky",
+    "Entkalkungsprogramm starten": "Spusti program odvápnenia",
+    "Pflegeprogramm starten": "Spusti program starostlivosti",
+    "Reinigungsprogramm starten": "Spusti program čistenia",
+    "Filter wechseln": "Vymeň filter",
+    "Wasserfilter ist verbraucht": "Vodný filter je opotrebovaný",
+    "Wassertank einsetzen": "Vlož nádrž na vodu",
+    "Wassertank fehlt": "Chýba nádrž na vodu",
+    "Wasser bald leer": "Voda takmer došla",
+    "Wassertank ist fast leer": "Nádrž na vodu je takmer prázdna",
+    "Schale einsetzen": "Vlož odkvapkávaciu misku",
+    "Tropfschale fehlt": "Chýba odkvapkávacia miska",
+    "Brühgruppe einsetzen": "Vlož spárovaciu jednotku",
+    "Brühgruppe fehlt": "Chýba spárovacia jednotka",
+    "Entkalken überfällig": "Odvápnenie po termíne",
+    "Reinigen überfällig": "Čistenie po termíne",
+    "Entkalken & Reinigen überfällig": "Odvápnenie a čistenie po termíne",
+    "Entkalken blockiert": "Odvápnenie zablokované",
+    "Entkalken an der Maschine fortsetzen": "Pokračuj v odvápňovaní na stroji",
+    "Milchsystem reinigen": "Vyčisti mliečny systém",
+    "Milchsystem spülen und reinigen": "Prepláchni a vyčisti mliečny systém",
+    "Mahlt": "Melie",
+    "Brüht vor": "Predspárovanie",
+    "Brüht": "Pripravuje",
+    "Läuft ein": "Vydáva",
+    "Milch": "Mlieko",
+    "Bereitet vor": "Pripravuje sa",
+    "Getränke": "Nápoje",
+    "Fernstart an der Maschine erlauben": "Povoľ diaľkový štart na stroji",
+    "Erst dann startet Casora Getränke aus der Ferne": "Až potom môže Casora spúšťať nápoje na diaľku",
+    "Stärke": "Sila",
+    "Menge": "Množstvo",
+    "Sehr mild": "Veľmi jemná",
+    "Mild": "Jemná",
+    "Stark": "Silná",
+    "Sehr stark": "Veľmi silná",
+    "Extra stark": "Extra silná",
+    "Max": "Max",
+    "Getränk": "Nápoj",
+    "Getränk antippen, dann starten.": "Klepni na nápoj a potom ho spusti.",
+    "Maschine": "Stroj",
+    "Steckdose an": "Zásuvka zap.",
+    "Steckdose aus": "Zásuvka vyp.",
+    "Maschine meldet einen Fehler": "Stroj hlási chybu",
+    "Hinweis im Display der Maschine ansehen": "Skontroluj hlásenie na displeji stroja",
+    "Wasserfilter": "Vodný filter",
+    "Filterwechsel": "Výmena filtra",
+    "Warnungen in Home Assistant aktivieren": "Zapni varovania v Home Assistante",
+    "Home Connect legt Wassertank, Bohnen, Schale und Entkalken ausgeschaltet an. Am Gerät unter Entitäten einschalten, dann meldet die Kachel sie.": "Home Connect vytvára nádrž na vodu, zrnká, odkvapkávaciu misku a odvápnenie vypnuté. Zapni ich v časti Entity na zariadení, potom ich dlaždica bude hlásiť.",
+    "Getränke gesamt": "Nápojov celkovo",
+    "Lernt": "Učí sa",
+    "Tank herausnehmen, füllen, einsetzen": "Vyber nádrž, naplň ju a vráť späť",
+    "Bohnen in den Behälter füllen": "Naplň zásobník na zrnká",
+    "Tropfschale herausnehmen und leeren": "Vyber a vyprázdni odkvapkávaciu misku",
+    "Behälter herausnehmen und leeren": "Vyber a vyprázdni nádobu",
+    "Entkalken fällig": "Odvápnenie na rade",
+    "Entkalkungsprogramm an der Maschine starten": "Spusti program odvápnenia na stroji",
+    "Entkalken & Reinigen fällig": "Odvápnenie a čistenie na rade",
+    "Pflegeprogramm an der Maschine starten": "Spusti program starostlivosti na stroji",
+    "Reinigen fällig": "Čistenie na rade",
+    "Reinigungsprogramm an der Maschine starten": "Spusti program čistenia na stroji",
+    "Wasserfilter an der Maschine tauschen": "Vymeň vodný filter na stroji",
+    "Wasser leer": "Voda došla",
+    "Bohnen leer": "Zrnká došli",
+    "Schale voll": "Miska plná",
+    "Satz voll": "Usadeniny plné",
+    "Tank fehlt": "Chýba nádrž",
+    "Schale fehlt": "Chýba miska",
+    "Behälter fehlt": "Chýba nádoba",
+    "Tank einsetzen, bis er einrastet": "Vlož nádrž, kým necvakne",
+    "Tank bei Gelegenheit füllen": "Čoskoro naplň nádrž",
+    "Tropfschale einsetzen": "Vlož odkvapkávaciu misku",
+    "Brühgruppe einsetzen, bis sie einrastet": "Vlož spárovaciu jednotku, kým necvakne",
+    "Filterwechsel überfällig": "Výmena filtra po termíne",
+    "Milchsystem an der Maschine spülen": "Prepláchni mliečny systém na stroji",
+    "Service nötig": "Potrebný servis",
+    "Maschine vom Kundendienst prüfen lassen": "Nechaj stroj skontrolovať v servise",
+    "Bohnenbehälter einsetzen": "Vlož zásobník na zrnká",
+    "Bohnenbehälter einsetzen, bis er einrastet": "Vlož zásobník na zrnká, kým necvakne",
+    "Satzbehälter einsetzen": "Vlož nádobu na usadeniny",
+    "Satzbehälter einsetzen, bis er einrastet": "Vlož nádobu na usadeniny, kým necvakne",
+    "Getränke wählst du an der Maschine.": "Nápoje vyber na stroji.",
+    "Verbindung zur Maschine prüfen": "Skontroluj pripojenie k stroju",
+    "Eingeschaltet, aber noch nicht bereit – Getränk an der Maschine starten": "Zapnutý, ale ešte nie je pripravený – spusti nápoj na stroji",
+    "Ausgewählt – Getränk an der Maschine starten": "Vybrané – spusti nápoj na stroji",
+    "Start abbrechen": "Zrušiť štart",
+    "Abbrechen geht nur an der Maschine": "Zrušiť sa dá iba na stroji",
+    "Start hat nicht geklappt": "Štart zlyhal",
+    "Abbrechen hat nicht geklappt": "Zrušenie zlyhalo",
+    "Wasser ist leer": "Voda došla",
+    "Bohnen sind leer": "Zrnká došli",
+    "Schale ist voll": "Odkvapkávacia miska je plná",
+    "Satzbehälter ist voll": "Nádoba na usadeniny je plná",
+    "trotzdem starten?": "napriek tomu spustiť?",
+    "Trotzdem starten": "Napriek tomu spustiť",
+    "Abgebrochen": "Zrušené",
+    "Startet, sobald bereit": "Spustí sa, keď bude pripravený",
+    "Startet …": "Spúšťa sa…",
+    "Hinweise⁠": "Upozornenia",
+    "Rückspülen": "Spätný preplach",
+    "Getränk starten": "Spustiť nápoj",
+    "Getränk starten?": "Spustiť nápoj?",
+    "Doppio+": "Doppio+",
+    "Ristretto doppio": "Ristretto doppio",
+    "Caffè Crema doppio": "Caffè crema doppio",
+    "Americano extra": "Americano extra",
+    "Long Black": "Long black",
+    "Kaffee to go": "Káva so sebou",
+    "Cappuccino Italiano": "Cappuccino italiano",
+    "Cappuccino doppio": "Cappuccino doppio",
+    "Macchiato": "Macchiato",
+    "Latte Macchiato extra": "Latte macchiato extra",
+    "Latte Macchiato triple": "Latte macchiato triple",
+    "Kalte Milch": "Studené mlieko",
+    "Dampf": "Para",
+    "Sehr heißes Wasser": "Veľmi horúca voda",
+    "Schwarzer Tee": "Čierny čaj",
+    "Kräutertee": "Bylinkový čaj",
+    "Früchtetee": "Ovocný čaj",
+    "Grüner Tee": "Zelený čaj",
+    "Weißer Tee": "Biely čaj",
+    "Japanischer Tee": "Japonský čaj",
+    "Chai Latte": "Chai latte",
+    "Kakao": "Horúca čokoláda",
+    "Kaffee auf Eis": "Káva s ľadom",
+    "Ristretto & Espresso": "Ristretto a espresso",
+    "Galão": "Galão",
+    "Café con leche": "Café con leche",
+    "Red Eye": "Red eye",
+    "Black Eye": "Black eye",
+    "Dead Eye": "Dead eye",
+    "Café cortado": "Café cortado",
+    "Cold Brew": "Cold brew",
+    "Espresso doppio": "Espresso doppio",
+    "Caffè Crema": "Caffè crema",
+    "Caffè Grande": "Caffè grande",
+    "Kaffee starten": "Spustiť kávu",
+    "Kaffee starten?": "Spustiť kávu?",
+    "Einschalten und Kaffee starten": "Zapnúť a spustiť kávu",
+    "Heißwasser starten": "Spustiť horúcu vodu",
+    "Heißwasser starten?": "Spustiť horúcu vodu?",
+    "Einschalten und Heißwasser starten": "Zapnúť a spustiť horúcu vodu",
+    "Warme Milch starten": "Spustiť teplé mlieko",
+    "Warme Milch starten?": "Spustiť teplé mlieko?",
+    "Einschalten und Warme Milch starten": "Zapnúť a spustiť teplé mlieko",
+    "Milchschaum starten": "Spustiť mliečnu penu",
+    "Milchschaum starten?": "Spustiť mliečnu penu?",
+    "Einschalten und Milchschaum starten": "Zapnúť a spustiť mliečnu penu",
+    "Tee starten": "Spustiť čaj",
+    "Tee starten?": "Spustiť čaj?",
+    "Einschalten und Tee starten": "Zapnúť a spustiť čaj",
+    "Kakao starten": "Spustiť horúcu čokoládu",
+    "Kakao starten?": "Spustiť horúcu čokoládu?",
+    "Einschalten und Kakao starten": "Zapnúť a spustiť horúcu čokoládu",
+    "Kalte Milch starten": "Spustiť studené mlieko",
+    "Kalte Milch starten?": "Spustiť studené mlieko?",
+    "Einschalten und Kalte Milch starten": "Zapnúť a spustiť studené mlieko",
+    "Dampf starten": "Spustiť paru",
+    "Dampf starten?": "Spustiť paru?",
+    "Einschalten und Dampf starten": "Zapnúť a spustiť paru",
+    "Milchkaffee starten": "Spustiť café au lait",
+    "Milchkaffee starten?": "Spustiť café au lait?",
+    "Einschalten und Milchkaffee starten": "Zapnúť a spustiť café au lait",
+    "Kaffeekanne starten": "Spustiť kanvicu kávy",
+    "Kaffeekanne starten?": "Spustiť kanvicu kávy?",
+    "Einschalten und Kaffeekanne starten": "Zapnúť a spustiť kanvicu kávy",
+    "Sehr heißes Wasser starten": "Spustiť veľmi horúcu vodu",
+    "Sehr heißes Wasser starten?": "Spustiť veľmi horúcu vodu?",
+    "Einschalten und Sehr heißes Wasser starten": "Zapnúť a spustiť veľmi horúcu vodu",
+    "Eiskaffee starten": "Spustiť ľadovú kávu",
+    "Eiskaffee starten?": "Spustiť ľadovú kávu?",
+    "Einschalten und Eiskaffee starten": "Zapnúť a spustiť ľadovú kávu",
+    "Kaffee mit Milch starten": "Spustiť kávu s mliekom",
+    "Kaffee mit Milch starten?": "Spustiť kávu s mliekom?",
+    "Einschalten und Kaffee mit Milch starten": "Zapnúť a spustiť kávu s mliekom",
+    "XL-Kaffee starten": "Spustiť XL kávu",
+    "XL-Kaffee starten?": "Spustiť XL kávu?",
+    "Einschalten und XL-Kaffee starten": "Zapnúť a spustiť XL kávu",
+    "Kaffee auf Eis starten": "Spustiť kávu s ľadom",
+    "Kaffee auf Eis starten?": "Spustiť kávu s ľadom?",
+    "Einschalten und Kaffee auf Eis starten": "Zapnúť a spustiť kávu s ľadom",
+    "Schwarzer Tee starten": "Spustiť čierny čaj",
+    "Schwarzer Tee starten?": "Spustiť čierny čaj?",
+    "Einschalten und Schwarzer Tee starten": "Zapnúť a spustiť čierny čaj",
+    "Kräutertee starten": "Spustiť bylinkový čaj",
+    "Kräutertee starten?": "Spustiť bylinkový čaj?",
+    "Einschalten und Kräutertee starten": "Zapnúť a spustiť bylinkový čaj",
+    "Früchtetee starten": "Spustiť ovocný čaj",
+    "Früchtetee starten?": "Spustiť ovocný čaj?",
+    "Einschalten und Früchtetee starten": "Zapnúť a spustiť ovocný čaj",
+    "Grüner Tee starten": "Spustiť zelený čaj",
+    "Grüner Tee starten?": "Spustiť zelený čaj?",
+    "Einschalten und Grüner Tee starten": "Zapnúť a spustiť zelený čaj",
+    "Weißer Tee starten": "Spustiť biely čaj",
+    "Weißer Tee starten?": "Spustiť biely čaj?",
+    "Einschalten und Weißer Tee starten": "Zapnúť a spustiť biely čaj",
+    "Japanischer Tee starten": "Spustiť japonský čaj",
+    "Japanischer Tee starten?": "Spustiť japonský čaj?",
+    "Einschalten und Japanischer Tee starten": "Zapnúť a spustiť japonský čaj",
+    "Kaffee verkehrt starten": "Spustiť kávu s mliekom",
+    "Kaffee verkehrt starten?": "Spustiť kávu s mliekom?",
+    "Einschalten und Kaffee verkehrt starten": "Zapnúť a spustiť kávu s mliekom",
+    "Pulverkaffee starten": "Spustiť mletú kávu",
+    "Pulverkaffee starten?": "Spustiť mletú kávu?",
+    "Einschalten und Pulverkaffee starten": "Zapnúť a spustiť mletú kávu",
+    "Kaffee to go starten": "Spustiť kávu so sebou",
+    "Kaffee to go starten?": "Spustiť kávu so sebou?",
+    "Einschalten und Kaffee to go starten": "Zapnúť a spustiť kávu so sebou",
+    "Mithören": "Počúvať",
+    "Bei Privatsphäre aus": "Vyp., kým je zapnuté súkromie",
+    "Sprechen beendet – Privatsphäre an": "Hovor skončil – súkromie zap.",
+    "Sprechen beendet – Klingel nicht erreichbar": "Hovor skončil – zvonček nedostupný",
+    "Sprechen geht in diesem Browser nicht": "Hovoriť sa v tomto prehliadači nedá",
+    "Sprechen braucht HTTPS": "Hovorenie vyžaduje HTTPS",
+    "Sprechen klappt mit dieser Klingel nicht – Mithören geht weiter": "S týmto zvončekom hovoriť nejde – počúvať stále môžeš",
+    "Sprechen klappt mit dieser Klingel nicht": "S týmto zvončekom hovoriť nejde",
+    "Sprechen geht nur über die Klingel": "Hovoriť ide iba so zvončekom",
+    "Groß anzeigen": "Zobraziť veľké",
+    "Live-Bild": "Živý obraz",
+    "Objekterkennung": "Detekcia objektov",
+    "Objekterkennung ausschalten?": "Vypnúť detekciu objektov?",
+    "Erkennung einschalten": "Zapnúť detekciu",
+    "Erkennung ausschalten": "Vypnúť detekciu",
+    "Aufnahme einschalten": "Zapnúť nahrávanie",
+    "Aufnahme ausschalten": "Vypnúť nahrávanie",
+    "Kein Clip vorhanden": "Nie je dostupný žiadny klip",
+    "Zone": "Zóna",
+    "Alarme": "Upozornenia",
+    "Erkennungen": "Detekcie",
+    "Herunterladen": "Stiahnuť",
+    "Zeitleiste": "Časová os",
+    "Nichts gefunden": "Nič sa nenašlo",
+    "Filter ändern oder zurücksetzen": "Zmeň alebo resetuj filtre",
+    "Filter zurücksetzen": "Resetovať filtre",
+    "Alle Aufnahmen": "Všetky nahrávky",
+    "Keine Aufnahmen": "Žiadne nahrávky",
+    "Aufnahme unter „Einstellungen“ einschalten": "Zapni nahrávanie v časti „Nastavenia“",
+    "Frigate hat keine Aufnahmen dieser Kamera": "Frigate nemá žiadne nahrávky tejto kamery",
+    "Aufnahme in den Einstellungen einschalten": "Zapni nahrávanie v nastaveniach",
+    "Tag": "Deň",
+    "Uhrzeit": "Čas",
+    "Aufnahme nicht abrufbar": "Nahrávku sa nepodarilo načítať",
+    "Frigate liefert dieses Video nicht": "Frigate toto video nedodáva",
+    "Keine Aufnahme in dieser Stunde": "V tejto hodine žiadna nahrávka",
+    "1 neuer Alarm": "1 nové upozornenie",
+    "1 Erkennung": "1 detekcia",
+    "1 Alarm": "1 upozornenie",
+    "Objekterkennung aus": "Detekcia objektov vyp.",
+    "Objekterkennung einschalten": "Zapnúť detekciu objektov",
+    "Objekterkennung ausschalten": "Vypnúť detekciu objektov",
+    "Favorit ✓": "Medzi obľúbenými",
+    "Nur Favoriten": "Iba obľúbené",
+    "Wird nicht automatisch gelöscht": "Nebude automaticky vymazané",
+    "Teilen": "Zdieľať",
+    "Jetzt teilen": "Zdieľať teraz",
+    "Bild herunterladen": "Stiahnuť obrázok",
+    "Gespeichert": "Uložené",
+    "Nicht geladen": "Nepodarilo sa načítať",
+    "Sicher erkannt": "Jasne rozpoznané",
+    "Als neu markieren": "Označiť ako nové",
+    "Alle als gesehen markieren": "Označiť všetko ako skontrolované",
+    "Alle als gesehen markieren?": "Označiť všetko ako skontrolované?",
+    "Danach steht nichts mehr als „Neu“ da.": "Potom sa nič nezobrazí ako „Nové“.",
+    "Markieren": "Označiť",
+    "Zeitraum": "Časový rozsah",
+    "Gesichter": "Tváre",
+    "1 Filter aktiv": "1 aktívny filter",
+    "Alarme: wichtige Erkennungen, z. B. eine Person in einer Zone": "Upozornenia: dôležité detekcie, napr. osoba v zóne",
+    "Keine Favoriten": "Žiadne obľúbené",
+    "Im Detail einer Erkennung „Favorit“ antippen": "Klepni na „Obľúbené“ pri detekcii",
+    "Springen nicht möglich": "V tomto videu sa nedá preskakovať",
+    "Ab hier:": "Odtiaľto:",
+    "Anhalten": "Pauza",
+    "Kein Live-Video · Standbild alle 2 s": "Žiadne živé video · statický obrázok každé 2 s",
+    "Americano": "Americano",
+    "Cappuccino": "Cappuccino",
+    "Cortado": "Cortado",
+    "Doppio": "Doppio",
+    "Espresso": "Espresso",
+    "Espresso Macchiato": "Espresso macchiato",
+    "Latte Macchiato": "Latte macchiato",
+    "Lungo": "Lungo",
+    "Ristretto": "Ristretto",
+    "Casora Glas": "Casora Glas",
+    "Hemma": "Hemma",
+    "Hemma 1": "Hemma 1",
+    "Hemma 2": "Hemma 2",
+    "Tassen": "Šálky",
+    "Türklingel": "Zvonček",
+    "überfällig": "po termíne",
+    "Einschalten und": "Zapnúť a",
+    "HLS-Fehler": "Chyba HLS",
+    "kein HLS": "žiadne HLS",
+    "kein Video": "žiadne video",
+    "keine Quelle": "žiadny zdroj",
+    "keine Reviews": "žiadne kontroly",
+    "lädt nicht": "nenačíta sa",
+    "Videofehler": "Chyba videa",
+    "Unter-Liste nicht signiert": "podzoznam nie je podpísaný",
+    "nicht signiert": "nie je podpísané",
+    "s ohne Antwort": "s bez odozvy",
+    "HTTP": "HTTP",
+    "YYYY-MM-DD": "RRRR-MM-DD",
+    "TEXTAREA": "TEXTAREA",
+    "Bohnen bald leer": "Dochádzajú zrnká",
+    "Bohnen bei Gelegenheit nachfüllen": "Doplň zrnká, keď sa ti to bude hodiť",
+    "Brühgruppe": "Spárovacia jednotka",
+    "Brühgruppe herausnehmen und unter Wasser ausspülen": "Vyber spárovaciu jednotku a opláchni ju pod vodou",
+    "Brühgruppe spülen": "Opláchni spárovaciu jednotku",
+    "Brühgruppe spülen überfällig": "Oplach spárovacej jednotky po termíne",
+    "Getränk an der Maschine wählen – Casora erkennt es am Stromverlauf.": "Vyber nápoj na stroji – Casora ho rozpozná podľa priebehu výkonu.",
+    "Kaffee doppio": "Dvojitá káva",
+    "Funkt, schickt aber keine Werte": "Je v éteri, ale neposiela hodnoty",
+    "Batteriewert fehlt": "Chýba stav batérie",
+    "Cloud antwortet nicht": "Cloud nereaguje",
+    "Seit dem Neustart noch keine Meldung": "Od reštartu žiadne hlásenie",
+    "Erreichbar, gerade nichts zu melden": "Dostupné, momentálne nemá čo hlásiť",
+    "funkt, schickt aber keine Werte": "je v éteri, ale neposiela hodnoty",
+    "meldet keinen Batteriewert": "nehlási stav batérie",
+    "Haustier": "Domáce zviera",
+    "Bis 80 %": "Do 80 %",
+    "Bis 100 %": "Do 100 %",
+    "Lichtreserve": "Ľahká rezerva",
+    "Wasserkocher": "Rýchlovarná kanvica",
+    "Warmhalten": "Udržiavať teplé",
+    "Wasserkocher nicht gefunden": "Kanvica sa nenašla",
+    "Wirklich ausführen?": "Naozaj spustiť?",
+    "Wirklich aktivieren?": "Naozaj aktivovať?",
+    "Zur Einkaufsliste": "Pridať do nákupného zoznamu",
+    "Hinzufügen": "Pridať",
+    "z. B. Milch, 1 l": "napr. mlieko, 1 l",
+    "Einkaufen": "Kúpiť",
+    "Die Liste ist leer": "Zoznam je prázdny",
+    "1 erledigt": "1 hotové",
+    "Erledigte löschen": "Vymazať hotové položky",
+    "Erledigte löschen?": "Vymazať hotové položky?",
+    "Liste nicht gefunden": "Zoznam sa nenašiel",
+    "Wird geladen": "Načítava sa",
+    "eingekauft": "kúpené",
+    "Alles": "Všetko",
+    "Kacheln": "Dlaždice",
+    "1 Kachel": "1 dlaždica",
+    "Ausführen": "Spustiť",
+    "Velair-Modus": "Režim Velair",
+    "1 Sensor nicht erreichbar": "1 senzor nedostupný",
+    "Diagramm": "Graf",
+    "Linien": "Čiary",
+    "Kein Zahlenwert": "Žiadna číselná hodnota",
+    "Dieser Sensor liefert keine Zahl.": "Tento senzor nehlási číslo.",
+    "Noch keine Statistik": "Zatiaľ žiadna štatistika",
+    "Statistik nicht abrufbar": "Štatistika nedostupná",
+    "Home Assistant sammelt sie stündlich.": "Home Assistant ju zbiera každú hodinu.",
+    "Dieser Sensor hat keine Statistik.": "Tento senzor nemá štatistiku.",
+    "Meldet sich nicht": "Nehlási sa",
+    "Ungenaue Position": "Nepresná poloha",
+    "Live-Tracking": "Živé sledovanie",
+    "Ziel": "Cieľ",
+    "Min. aktiv": "min aktivity",
+    "Ruhe": "Odpočinok",
+    "Schlaf Tag": "Denný spánok",
+    "Schlaf Nacht": "Nočný spánok",
+    "Tracker": "Lokátor",
+    "Energiesparen": "Úspora energie",
+    "Favorites": "Obľúbené",
+    "Scenes": "Scény",
+    "Ein": "Zap.",
+    "Home": "Domov",
+    "1 An": "1 zap.",
+    "1 an": "1 zap.",
+    "1 Aus": "1 vyp.",
+    "1 entriegelt": "1 odomknuté",
+    "1 aktiv": "1 aktívne",
+    "1 Aktiv": "1 aktívne",
+    "1 offen": "1 otvorené",
+    "1 Offen": "1 otvorené",
+    "1 geöffnet": "1 otvorené",
+    "1 gekippt": "1 naklopené",
+    "1 Schwach": "1 slabá",
+    "1 Verfügbar": "1 dostupná",
+    "1 ausgefallen": "1 zlyhalo",
+    "1 übersprungen": "1 preskočené",
+    "Energiesparen ist an: der Tracker reagiert erst wieder, wenn er unterwegs ist.": "Úspora energie je zapnutá: lokátor znova odpovie, keď bude v pohybe.",
+    "Der Tracker ist gerade nicht erreichbar.": "Lokátor je momentálne nedostupný.",
+    "Leicht feucht": "Mierne vlhké",
+    "Häufig": "Často",
+    "Selten": "Zriedka",
+    "Intelligent": "Inteligentne",
+    "Sehr hoch": "Veľmi vysoké",
+    "Mopp-Pad": "Mopovacia podložka",
+    "Kantenreinigung": "Čistenie okrajov",
+    "Frischwassertank fehlt": "Chýba nádrž na čistú vodu",
+    "Schmutzwassertank voll oder nicht eingesetzt": "Nádrž na špinavú vodu je plná alebo nie je vložená",
+    "Staubbeutel fehlt": "Chýba vrecko na prach",
+    "Staubbeutel prüfen": "Skontroluj vrecko na prach",
+    "Reinigungsmittel nachfüllen": "Doplň čistiaci prostriedok",
+    "Räder reinigen": "Vyčisti kolesá",
+    "Wasserauslassfilter": "Filter výpustu vody",
+    "Schmutzwassertank (Roboter)": "Nádrž na špinavú vodu (robot)",
+    "noch 1 Tag": "Zostáva 1 deň",
+    "Kein Ton von der Klingel – neuer Versuch …": "Zo zvončeka nejde zvuk, skúšam znova …",
+    "Werte": "Hodnoty",
+    "Bedienung": "Ovládanie",
+    "Wähle im Studio ein Gerät oder ergänze Werte, Verlauf und eigene Karten.": "Vyber zariadenie v Studiu alebo pridaj hodnoty, históriu a vlastné karty.",
+    "Kein Verlauf: {name} ist kein Zahlenwert.": "Žiadna história: {name} nie je číslo.",
+    "Universal-Kachel": "Univerzálna dlaždica",
+    "Kein Gerät gewählt": "Nie je vybrané zariadenie",
+    "Im Studio kannst du Werte, Verlauf, Bedienung und eigene Karten ergänzen.": "V Studiu môžeš pridať hodnoty, históriu, ovládanie a vlastné karty.",
+    "Akkukapazität": "Kapacita batérie",
+    "Distanz gesamt": "Celková vzdialenosť",
+    "Geladen gesamt": "Nabité celkovo",
+    "Unterstützungsmodi": "Režimy podpory",
+    "eMTB+": "eMTB+",
+    "Zuletzt gesehen": "Naposledy videný",
+    "Software-Update": "Aktualizácia softvéru",
+    "Verfügbar": "Dostupné",
+    "Obere Zone": "Horná zóna",
+    "Mittlere Zone": "Stredná zóna",
+    "Untere Zone": "Spodná zóna",
+    "Kühlteil": "Chladnička",
+    "Gefrierteil": "Mraznička",
+    "Frischezone": "Zóna čerstvosti",
+    "Frischezone links": "Zóna čerstvosti vľavo",
+    "Frischezone rechts": "Zóna čerstvosti vpravo",
+    "Flexfach": "Flexibilná priehradka",
+    "Flaschenkühler": "Chladič fliaš",
+    "Weinfach": "Priehradka na víno",
+    "Weinfach 2": "Priehradka na víno 2",
+    "Weinfach 3": "Priehradka na víno 3",
+    "Partymodus": "Párty režim",
+    "Urlaubsmodus": "Dovolenkový režim",
+    "Eco-Modus": "Eco režim",
+    "Sabbat-Modus": "Sabatový režim",
+    "Frische-Modus": "Režim čerstvosti",
+    "Wasserspender": "Výdajník vody",
+    "Türassistent Kühlteil": "Asistent dverí chladničky",
+    "Türassistent Gefrierteil": "Asistent dverí mrazničky",
+    "Superkühlen": "Super chladenie",
+    "Supergefrieren": "Super mrazenie",
+    "Kühlschrank": "Chladnička",
+    "Gefrierschrank": "Mraznička",
+    "Kühl-Gefrier-Kombination": "Kombinovaná chladnička",
+    "Türalarm": "Alarm dverí",
+    "Temperaturalarm": "Teplotný alarm",
+    "Modi": "Režimy",
+    "Kein Kühlschrank gefunden": "Nenašla sa žiadna chladnička",
+    "Wähle im Studio einen Temperatursensor oder Sollwert des Kühlschranks.": "Vyber v Studiu teplotný senzor alebo nastavenú hodnotu chladničky.",
+    "SuperCool": "SuperCool",
+    "SuperFrost": "SuperFrost",
+    "Super": "Super",
+    "Vom Vortag": "Z predchádzajúceho dňa",
+    "Mo": "Po",
+    "Di": "Ut",
+    "Mi": "St",
+    "Do": "Št",
+    "Fr": "Pi",
+    "Sa": "So",
+    "So": "Ne",
+    "Heizen/Kühlen": "Kúrenie/chladenie",
+    "Horizontal": "Vodorovne",
+    "Vertikal": "Zvisle",
+    "Beide": "Oboje",
+    "Verteilt": "Rozptýlené",
+    "Fokus": "Sústredené",
+    "Lamellen": "Kývanie",
+    "Voreinstellung": "Predvoľba",
+    "Schlafen": "Spánok",
+    "Löschen": "Vymazať",
+    "Speichern": "Uložiť",
+    "Speichert …": "Ukladá sa…",
+    "Speichern hat nicht geklappt": "Uloženie nefungovalo",
+    "Uhrzeit ungültig": "Neplatný čas",
+    "Zu dieser Uhrzeit gibt es schon ein Zeitfenster": "V tomto čase už existuje časový úsek",
+    "Beginn": "Začiatok",
+    "Oben": "Horná",
+    "Unten": "Dolná",
+    "Nur Modus": "Iba režim",
+    "Neues Zeitfenster": "Nový časový úsek",
+    "Zeitfenster bearbeiten": "Upraviť časový úsek",
+    "Zeitfenster hinzufügen": "Pridať časový úsek",
+    "Zeitfenster löschen?": "Vymazať časový úsek?",
+    "Noch kein Zeitplan": "Zatiaľ žiadny rozvrh",
+    "Lege das erste Zeitfenster an": "Pridaj prvý časový úsek",
+    "Zeitplan aus": "Rozvrh vyp.",
+    "Zeitplan pausiert": "Rozvrh pozastavený",
+    "Manuell eingestellt": "Nastavené ručne",
+    "Der Zeitplan wartet, bis du fortsetzt": "Rozvrh čaká, kým ho obnovíš",
+    "Extern gesteuert": "Riadené externe",
+    "Alle Zeitpläne warten": "Všetky rozvrhy čakajú",
+    "Velair": "Velair",
+    "Velair pausiert": "Velair pozastavený",
+    "Velair lädt …": "Velair sa načítava…",
+    "Velair plant dieses Gerät nicht": "Velair toto zariadenie neplánuje",
+    "Velair wartet auf dich": "Velair na teba čaká",
+    "Velair braucht eine Bestätigung im Velair-Panel.": "Velair potrebuje potvrdenie v paneli Velair.",
+    "Im Velair-Panel öffnen": "Otvoriť v paneli Velair",
+    "Profile, Modi und Vorlagen": "Profily, režimy a šablóny",
+    "Ein Profil ist aktiv – bearbeiten im Velair-Panel.": "Je aktívny profil – uprav ho v paneli Velair.",
+    "Ein Profil pausiert diesen Zeitplan.": "Tento rozvrh pozastavuje profil.",
+    "Gefühlt": "Pocitová teplota",
+    "Taupunkt": "Rosný bod",
+    "Windböen": "Nárazy vetra",
+    "Bewölkung": "Oblačnosť",
+    "Regenwahrscheinlichkeit": "Pravdepodobnosť dažďa",
+    "Regen heute": "Dážď dnes",
+    "Niederschlag": "Zrážky",
+    "Sonneneinstrahlung": "Slnečné žiarenie",
+    "UV-Index": "UV index",
+    "Unterstream": "Vedľajší stream",
+    "Hauptstream": "Hlavný stream",
+    "Standard": "Štandard",
+    "Stream": "Stream",
+    "Stream nicht erreichbar · Standard": "Stream nedostupný · Štandard",
+    "Wind": "Vietor",
+    "Benachrichtigung": "Upozornenie",
+    "Jalousie offen": "Žalúzia otvorená",
+    "Alle schließen": "Zatvoriť všetko",
+    "Bis Sonnenaufgang": "Do východu slnka",
+    "Ab Sonnenuntergang": "Od západu slnka",
+    "Keine Jalousien ausgewählt": "Nie sú vybrané žiadne žalúzie",
+    "Jalousien wählst du im Studio unter Einstellungen › Haus & Geräte › Sicherheit.": "Vyber žalúzie v Studiu v časti Nastavenia › Domov a zariadenia › Zabezpečenie.",
+    "Liste": "Zoznam",
+    "Keine Einträge": "Žiadne položky",
+    "1 Einstellung": "1 nastavenie",
+    "Nichts gewählt": "Nič nevybraté",
+    "1 Liste": "1 zoznam",
+    "1 Diagramm": "1 graf",
+    "Diagramme": "Grafy",
+    "Die Gruppe gibt es nicht mehr. Wähle im Studio eine andere.": "Skupina už neexistuje. Vyber v Studiu inú.",
+    "Wähle im Studio eine Gruppe, Geräte oder ein Label.": "Vyber v Studiu skupinu, zariadenia alebo štítok.",
+    "Wähle im Studio Gruppen und Sensoren für diese Kachel.": "Vyber v Studiu skupiny a senzory pre túto dlaždicu.",
+    "Start": "Spustiť",
+    "Hygiene+": "Hygiena+",
+    "Intensivzone": "Intenzívna zóna",
+    "Ausreichend": "Dostatočné",
+    "Später nicht möglich": "Neskôr to nejde",
+    "Früher nicht möglich": "Skôr to nejde",
+    "Programm wählen": "Vybrať program",
+    "CO₂-neutral": "Nízkouhlíkové",
+    "Alle Batterien": "Všetky batérie",
+    "Alle Schlösser entriegeln?": "Odomknúť všetky zámky?",
+    "Alle entriegeln": "Odomknúť všetko",
+    "Alle verriegeln": "Zamknúť všetko",
+    "Alles ruhig": "Všetko pokojné",
+    "Amtliche Warnungen erscheinen hier": "Tu sa zobrazia úradné varovania",
+    "Im Casora Studio der Kachel den Solar-Tipp wählen": "Vyber solárny tip pre túto dlaždicu v Casora Studiu",
+    "Im Studio unter Einstellungen › Haus & Geräte › Sicherheit": "V Studiu v časti Nastavenia › Domov a zariadenia › Zabezpečenie",
+    "Keine offenen Updates": "Žiadne čakajúce aktualizácie",
+    "Neue Versionen erscheinen hier": "Tu sa zobrazia nové verzie",
+    "Noch keine Jalousien gewählt": "Zatiaľ nie sú vybrané žiadne žalúzie",
+    "Pulse einrichten": "Nastaviť Pulse",
+    "Im Pulse-Panel": "V paneli Pulse",
+    "Salz, Klarspüler voll": "Soľ a leštidlo sú plné",
+    "Solar-Tipp zuordnen": "Priradiť solárny tip",
+    "Verläufe, Ersatz, Einstellungen": "História, výmeny, nastavenia",
+    "KI-Blick": "Pohľad AI",
+    "Tag/Nacht": "Deň/noc",
+    "vor 1 Woche": "Pred 1 týždňom",
+    "Antwortet": "Reaguje",
+    "Startet um": "Začína o",
+    "Startet morgen um": "Začína zajtra o",
+    "Übersicht": "Prehľad",
+    "Im Studio Kacheln zu Räumen hinzufügen": "Pridaj dlaždice do miestností v Studiu",
+    "Etwas trocken": "Mierne suché",
+    "etwas trocken": "mierne suché",
+    "Etwas feucht": "Mierne vlhké",
+    "etwas feucht": "mierne vlhké",
+    "Sehr feucht": "Veľmi vlhké",
+    "sehr feucht": "veľmi vlhké",
+    "Beschatten": "Tieniť",
+    "Heben": "Vytiahnuť",
+    "Senken": "Stiahnuť",
+    "Ausfahren": "Vysunúť",
+    "Einfahren": "Zasunúť",
+    "Fährt zurück": "Vracia sa",
+    "Geparkt": "Zaparkované",
+    "Kein Akkustand": "Žiadny stav batérie",
+    "Tank": "Nádrž",
+    "Seit": "Od",
+    "Pulse: Gut": "Pulse: Dobré",
+    "Pulse: Lernt": "Pulse: Učí sa",
+    "Pulse: Beobachten": "Pulse: Sledovať",
+    "Pulse: Prüfen": "Pulse: Skontrolovať",
+    "Pulse: Ausgefallen": "Pulse: Zlyhalo",
+    "Zählt": "Počty",
+    "In Ordnung": "OK",
+    "Von zuhause": "Z domu",
+    "Alarm beenden?": "Zastaviť poplach?",
+    "Alarmanlage unscharf schalten?": "Vypnúť strážanie alarmu?",
+    "Sensor offen": "Senzor otvorený",
+    "Sensoren offen": "Senzory otvorené",
+    "Wirklich?": "Si si istý?",
+    "Schloss entriegeln?": "Odomknúť zámok?",
+    "Bis": "Do",
+    "Gebiet": "Oblasť",
+    "KI-Warnung": "Varovanie AI",
+    "Backup": "Záloha",
+    "Am niedrigsten": "Najnižšie",
+    "Ping": "Ping",
+    "Liste wird geladen …": "Načítava sa zoznam …",
+    "Neue Einträge erscheinen hier": "Tu sa zobrazia nové položky",
+    "Saugen und Wischen": "Vysávať a mopovať",
+    "Suchen": "Hľadať",
+    "Tankstand": "Stav paliva",
+    "Gerade kein Spiel": "Momentálne žiadny zápas",
+    "Kein Spiel": "Žiadny zápas",
+    "Gruppen": "Skupiny",
+    "Heute an": "Dnes zap.",
+    "Heute aus": "Dnes vyp.",
+    "1 klemmt": "1 zaseknutý",
+    "Schloss klemmt": "Zámok zaseknutý",
+    "Einschalten auf": "Zapnúť o",
+    "Höchste Stunde": "Najvyššia hodina",
+    "Niedrigste Stunde": "Najnižšia hodina",
+    "Höchster Tag": "Najvyšší deň",
+    "Niedrigster Tag": "Najnižší deň",
+    "Höchster Monat": "Najvyšší mesiac",
+    "Niedrigster Monat": "Najnižší mesiac",
+    "Lange offen": "Dlho otvorené",
+    "Fenster schließen?": "Zatvoriť okno?",
+    "Schließen?": "Zatvoriť?",
+    "Stube": "Obývačka",
+    "Speisekammer": "Špajza",
+    "Gästezimmer": "Hosťovská izba",
+    "Kinderzimmer": "Detská izba",
+    "Babyzimmer": "Izba pre bábätko",
+    "Spielzimmer": "Herňa",
+    "Bad": "Kúpeľňa",
+    "Gäste-WC": "WC pre hostí",
+    "Esszimmer": "Jedáleň",
+    "Arbeitszimmer": "Pracovňa",
+    "Kino": "Kino",
+    "Heimkino": "Domáce kino",
+    "Diele": "Chodba",
+    "Eingang": "Vstup",
+    "Garten": "Záhrada",
+    "Balkon": "Balkón",
+    "Draußen": "Vonku",
+    "Briefkasten": "Poštová schránka",
+    "Keller": "Pivnica",
+    "Dachboden": "Podkrovie",
+    "Garage": "Garáž",
+    "Wintergarten": "Zimná záhrada",
+    "Werkstatt": "Dielňa",
+    "Casora hat aufgeräumt": "Casora upratala",
+    "Alte Einträge entfernt – antippen für Details": "Staré položky odstránené – klepni pre podrobnosti",
+    "Casora hat nach dem Update alte Einträge entfernt. Die Einzelheiten stehen unten in der Sprache von Home Assistant.": "Po aktualizácii Casora odstránila staré položky. Podrobnosti nižšie sú v jazyku Home Assistantu.",
+    "Casora: Helfer fehlen": "Casora: chýbajú pomocníci",
+    "Einige Helfer konnten nicht angelegt werden": "Niektorých pomocníkov sa nepodarilo vytvoriť",
+    "Für mich ausblenden": "Skryť pre mňa",
+    "Hemma 2 gibt es nicht mehr – du siehst jetzt Casora Glas.": "Hemma 2 už nie je – teraz vidíš Casora Glas.",
+    "Hemma 1 gibt es nicht mehr – du siehst jetzt Casora Glas.": "Hemma 1 už nie je – teraz vidíš Casora Glas.",
+    "Das Hemma-Design gibt es nicht mehr – du siehst jetzt Casora Glas.": "Dizajn Hemma už nie je – teraz vidíš Casora Glas.",
+    "Ändern: Studio › Einstellungen › Design.": "Zmeníš to v: Studio › Nastavenia › Dizajn.",
+    "Noch nicht verfügbar": "Zatiaľ nedostupné",
+    "Hemma 2 gibt es in Casora nicht mehr – du nutzt jetzt Casora Glas, den Glas-Look im Casora-Aufbau. Andere Designs: Studio › Einstellungen › Design.": "Hemma 2 už nie je súčasťou Casory – teraz používaš Casora Glas, sklenený vzhľad v rozložení Casory. Ďalšie dizajny: Studio › Nastavenia › Dizajn.",
+    "Hemma 1 gibt es in Casora nicht mehr – du nutzt jetzt Casora Glas, den Glas-Look im Casora-Aufbau. Andere Designs: Studio › Einstellungen › Design.": "Hemma 1 už nie je súčasťou Casory – teraz používaš Casora Glas, sklenený vzhľad v rozložení Casory. Ďalšie dizajny: Studio › Nastavenia › Dizajn.",
+    "Das Hemma-Design gibt es nicht mehr – du nutzt jetzt Casora Glas, den Glas-Look im Casora-Aufbau. Andere Designs: Studio › Einstellungen › Design.": "Dizajn Hemma už nie je – teraz používaš Casora Glas, sklenený vzhľad v rozložení Casory. Ďalšie dizajny: Studio › Nastavenia › Dizajn.",
+    "1 Gerät": "1 zariadenie",
+    "Gerade kein Sonnenstrom übrig": "Momentálne nie je solárna energia navyše",
+    "sehr hoch": "veľmi vysoké",
+    "niedrig": "nízke",
+    "hoch": "vysoké",
+    "extrem": "extrémne",
+    "gekippt": "naklopené",
+    "zuhause": "doma",
+    "unterwegs": "preč",
+    "Im Studio wählen": "Vyber v Studiu",
+    "Regen jetzt": "Teraz prší",
+    "Sollwert": "Nastavená hodnota",
+    "Soll-Bereich": "Cieľový rozsah",
+    "Netz offline": "Sieť offline",
+    "Bezug aus dem Netz": "Odoberá zo siete",
+    "Einspeisung ins Netz": "Dodáva do siete",
+    "Verbraucht Strom": "Spotrebúva elektrinu",
+    "Lampen": "Lampy",
+    "Insgesamt": "Celkovo",
+    "Gerät in Home Assistant": "Zariadenie v Home Assistante",
+    "Lichter im Haus ausschalten?": "Vypnúť svetlá v dome?",
+    "Updates jetzt installieren?": "Nainštalovať aktualizácie teraz?",
+    "Keine Werte": "Žiadne hodnoty",
+    "Solaranteil am Verbrauch": "Podiel solárnej energie na spotrebe",
+    "Preise werden gesammelt": "Zbierajú sa ceny",
+    "Keine Empfehlung möglich": "Odporúčanie nie je možné",
+    "Die Preise hier ändern sich zu selten für eine Empfehlung zur Tageszeit.": "Ceny sa tu menia príliš zriedka na odporúčanie podľa dennej doby.",
+    "Preise zu selten": "Ceny sa menia príliš zriedka",
+    "Warten lohnt sich nicht.": "Čakať sa neoplatí.",
+    "Claude sucht ein Rezept …": "Claude hľadá recept …",
+    "kaum Unterschied": "takmer žiadny rozdiel",
+    "abends günstiger": "večer lacnejšie",
+    "WLAN aus": "Wi-Fi vyp.",
+    "1 WLAN an": "1 Wi-Fi zap.",
+    "Ziel aller": "Všetky miestnosti",
+    "Ø Ziel": "Ø cieľ",
+    "Lampe": "Svetlo",
+    "Vorhanden": "K dispozícii",
+    "Fehlt": "Chýba",
+    "Ja": "Áno",
+    "unbekannt": "neznáme",
+    "Luftfeuchte · 24 Std.": "Vlhkosť · 24 h",
+    "Räume, Geräte, Szenen": "Miestnosti, zariadenia, scény",
+    "Räume, Geräte, Szenen suchen": "Hľadať miestnosti, zariadenia, scény",
+    "Räume, Geräte und Szenen suchen": "Hľadať miestnosti, zariadenia a scény",
+    "Suche": "Hľadať",
+    "Eingabe löschen": "Vymazať",
+    "Ergebnisse": "Výsledky",
+    "Keine Treffer": "Žiadne výsledky",
+    "1 Treffer": "1 výsledok",
+    "{n} Treffer": "Výsledky: {n}",
+    "Raum öffnen": "Otvoriť miestnosť",
+    "Szene starten": "Spustiť scénu",
+    "Effekte": "Efekty",
+    "Casora {v} ist da": "Casora {v} je tu",
+    "Später": "Neskôr",
+    "Diese Version überspringen": "Preskočiť túto verziu",
+    "Im Marketplace öffnen": "Otvoriť v Marketplace",
+    "Release-Seite öffnen": "Otvoriť stránku vydania",
+    "Wird über den Marketplace installiert. Danach braucht Home Assistant einen Neustart.": "Inštaluje sa cez Marketplace. Home Assistant potom potrebuje reštart.",
+    "Neue Versionen installierst du über den Marketplace.": "Nové verzie inštaluješ cez Marketplace.",
+    "Casora {v} installieren?": "Nainštalovať Casora {v}?",
+    "Der Marketplace lädt die neue Version. Danach muss Home Assistant neu starten.": "Marketplace stiahne novú verziu. Home Assistant potom potrebuje reštart.",
+    "Der Update-Eintrag vom Marketplace für Casora ist gerade nicht verfügbar. Versuche es gleich noch einmal oder aktualisiere im Marketplace.": "Položka aktualizácie Casory v Marketplace momentálne nie je dostupná. Skús to o chvíľu znova alebo aktualizuj v Marketplace.",
+    "Jetzt neu starten?": "Reštartovať teraz?",
+    "Casora {v} ist installiert. Home Assistant ist beim Neustart kurz nicht erreichbar.": "Casora {v} je nainštalovaná. Home Assistant bude počas reštartu na chvíľu nedostupný.",
+    "Der Neustart hat nicht geklappt.": "Reštart nefungoval.",
+    "Installieren hat nicht geklappt.": "Inštalácia nefungovala.",
+    "Alarmanlage: Schalten hat nicht geklappt.": "Alarm: prepnutie nefungovalo.",
+    "Wird installiert …": "Inštaluje sa…",
+    "Der Marketplace hat die neue Version nicht als installiert gemeldet. Sieh im Marketplace nach.": "Marketplace nenahlásil novú verziu ako nainštalovanú. Skontroluj Marketplace.",
+    "Vergrößern": "Zväčšiť",
+    "Verkleinern": "Zmenšiť",
+    "Dosierung": "Dávkovanie",
+    "Behälter": "Zásobník",
+    "Reicht noch": "Vydrží",
+    "Dosiermenge": "Objem dávky",
+    "alles in Ordnung": "všetko v poriadku",
+    "Programm nicht erkannt": "Program nerozpoznaný",
+    "Waschmittel nachfüllen": "Doplň prací prostriedok",
+    "Bald nachfüllen": "Čoskoro doplniť",
+    "1 Durchgang": "1 cyklus",
+    "Alles erledigt": "Všetko hotové",
+    "Weitere Pflege": "Viac starostlivosti",
+    "Programme beibringen": "Naučiť programy",
+    "Durchgänge in WashData zuordnen": "Priraď cykly vo WashData",
+    "Verbrauch insgesamt": "Celková spotreba",
+    "Voraussichtlich": "Očakávané",
+    "TwinDos 1": "TwinDos 1",
+    "TwinDos 2": "TwinDos 2",
+    "1 Einstellung empfohlen": "Odporúča sa 1 nastavenie",
+    "Kochen": "Variť",
+    "Elektrisch": "Elektrina",
+    "Garraum": "Rúra",
+    "Garraumlicht": "Osvetlenie rúry",
+    "Innenbeleuchtung": "Vnútorné osvetlenie",
+    "Schnelles Vorheizen": "Rýchle predhriatie",
+    "Bratenthermometer": "Teplotná sonda",
+    "Erlaubt": "Povolené",
+    "Angelehnt": "Pootvorené",
+    "Fernstart am Gerät aktivieren": "Povoľ diaľkový štart na spotrebiči",
+    "Ober-/Unterhitze": "Horný/spodný ohrev",
+    "Ober-/Unterhitze Eco": "Horný/spodný ohrev eco",
+    "Heißluft": "Horúci vzduch",
+    "Heißluft Eco": "Horúci vzduch eco",
+    "Heißluftgrillen": "Grilovanie s horúcim vzduchom",
+    "Grill, große Fläche": "Gril, veľká plocha",
+    "Grill, kleine Fläche": "Gril, malá plocha",
+    "Unterhitze": "Spodný ohrev",
+    "Intensivhitze": "Intenzívny ohrev",
+    "Pizzastufe": "Pizza",
+    "Niedertemperaturgaren": "Pomalé varenie",
+    "Vorheizen": "Predhriatie",
+    "Geschirr vorwärmen": "Predhriatie riadu",
+    "Tiefkühlgerichte": "Mrazené jedlá",
+    "Dörren": "Sušenie",
+    "Auftauen": "Rozmrazovanie",
+    "Gären": "Kysnutie",
+    "Backofen": "Rúra",
+    "Ofen": "Rúra",
+    "Anzeige-Diagnose": "Zobraziť diagnostiku",
+    "Kopieren": "Kopírovať",
+    "Kopiert": "Skopírované",
+    "Text markiert – jetzt kopieren": "Text označený – teraz ho skopíruj",
+    "Nur Anzeigedaten dieses Geräts, keine Namen oder Geräte. Kopieren und im GitHub-Issue einfügen.": "Iba údaje zobrazenia tohto zariadenia, žiadne mená ani zariadenia. Skopíruj ich a vlož do issue na GitHube.",
+    "Druckraum": "Komora",
+    "Externe Spule": "Externá cievka",
+    "Luft im AMS": "Vzduch AMS",
+    "Trockenmittel tauschen": "Vymeň vysúšadlo",
+    "Kühlt ab": "Chladne",
+    "Wird genutzt": "Používa sa",
+    "Material": "Materiál",
+    "Messing": "Mosadz",
+    "SuperTack": "SuperTack",
+    "Leicht erhöht": "Mierne zvýšené",
+    "Gefahr": "Nebezpečenstvo",
+    "unter 30 ppm": "pod 30 ppm",
+    "30 bis 49 ppm": "30 až 49 ppm",
+    "50 bis 99 ppm": "50 až 99 ppm",
+    "ab 100 ppm": "od 100 ppm",
+    "CO-Alarm": "Alarm CO",
+    "Kohlenmonoxid": "Oxid uhoľnatý",
+    "Was tun": "Čo robiť",
+    "Stufen": "Úrovne",
+    "Melder": "Hlásič",
+    "CO-Melder": "Hlásič CO",
+    "Bei erhöhtem Wert lüften, ab 50 ppm den Raum verlassen, ab 100 ppm Notruf 112.": "Ak stúpa, vyvetraj; od 50 ppm opusti miestnosť, od 100 ppm volaj 112.",
+    "Fenster öffnen und Gasgeräte, Kamin und Heizung prüfen.": "Otvor okná a skontroluj plynové spotrebiče, krb a kúrenie.",
+    "Lüften und Raum verlassen": "Vyvetraj a opusti miestnosť",
+    "Gasgeräte und offenes Feuer ausschalten, Fenster öffnen, den Raum verlassen.": "Vypni plynové spotrebiče a otvorený oheň, otvor okná, opusti miestnosť.",
+    "Haus verlassen, Notruf 112": "Opusti dom, volaj 112",
+    "Alle nach draußen bringen, Türen offen lassen und erst wieder hinein, wenn die Feuerwehr es erlaubt.": "Dostaň všetkých von, nechaj dvere otvorené a vráť sa dnu, až keď to hasiči dovolia.",
+    "Kein Alarm": "Žiadny poplach",
+    "Rauchalarm": "Požiarny poplach",
+    "Lebensdauer abgelaufen": "Koniec životnosti",
+    "Gerätefehler": "Porucha zariadenia",
+    "Melder tauschen": "Vymeň hlásič",
+    "Selbsttest": "Autotest",
+    "Selbsttest gestartet": "Autotest spustený",
+    "Selbsttest starten? Der Melder piept laut.": "Spustiť autotest? Hlásič hlasno pípa.",
+    "Zuletzt erhöht": "Naposledy spustený",
+    "Nicht in 7 Tagen": "Nie za 7 dní",
+    "Wartet auf deinen Assistenten …": "Čaká sa na tvojho asistenta…",
+    "Dein Assistent hat nicht rechtzeitig geantwortet": "Tvoj asistent neodpovedal načas",
+    "Zu viele offene Aufträge für deinen Assistenten": "Priveľa otvorených úloh pre tvojho asistenta",
+    "Der Auftrag für deinen Assistenten wurde abgebrochen": "Úloha pre tvojho asistenta bola zrušená",
+    "Neustart: der Auftrag für deinen Assistenten ist verfallen": "Reštart: úloha pre tvojho asistenta sa stratila",
+    "Claude prüft das Rad …": "Claude kontroluje bicykel…",
+    "Claude wertet die Heizwoche aus …": "Claude analyzuje týždeň kúrenia…",
+    "Claude wertet die letzten 7 Tage aus …": "Claude analyzuje posledných 7 dní…",
+    "Frühstück": "Raňajky",
+    "Mittagessen": "Obed",
+    "Abendessen": "Večera",
+    "Beilage": "Príloha",
+    "Dessert": "Dezert",
+    "Snack": "Desiata",
+    "Notiz": "Poznámka",
+    "Ohne Namen": "Bez názvu",
+    "Mealie nicht erreichbar": "Mealie nedostupné",
+    "In Mealie für die nächsten 7 Tage planen": "Naplánuj ďalších 7 dní v Mealie",
+    "Nächstes Gericht": "Ďalšie jedlo",
+    "Zutaten": "Ingrediencie",
+    "Zubereitung": "Príprava",
+    "1 Portion": "1 porcia",
+    "Zählt nur bei Abwesenheit": "Počíta sa iba v neprítomnosti",
+    "Teilweise geschlossen": "Čiastočne zatvorené",
+    "Termin hinzufügen": "Pridať udalosť",
+    "Neuer Termin": "Nová udalosť",
+    "Titel": "Názov",
+    "Ort (optional)": "Miesto (voliteľné)",
+    "Beschreibung (optional)": "Popis (voliteľný)",
+    "Ganztägig": "Celý deň",
+    "Ende": "Koniec",
+    "Bitte gib einen Titel ein.": "Zadaj názov.",
+    "Bitte gib Beginn und Ende an.": "Zadaj začiatok a koniec.",
+    "Das Ende muss nach dem Beginn liegen.": "Koniec musí byť po začiatku.",
+    "Der Termin konnte nicht gespeichert werden.": "Udalosť sa nepodarilo uložiť.",
+    "Neue Aufgabe": "Nová úloha",
+    "Aufgaben": "Úlohy",
+    "Notiz (optional)": "Poznámka (voliteľná)",
+    "Fällig (optional)": "Termín (voliteľný)",
+    "Keine Listen": "Žiadne zoznamy",
+    "Keine To-do-Listen gefunden": "Nenašli sa žiadne zoznamy úloh",
+    "Bitte gib eine Aufgabe ein.": "Zadaj úlohu.",
+    "Die Aufgabe konnte nicht gespeichert werden.": "Úlohu sa nepodarilo uložiť.",
+    "Abhaken": "Odškrtnúť",
+    "Wieder öffnen": "Znova otvoriť",
+    "Eintrag löschen?": "Vymazať túto položku?",
+    "Wärmepumpe": "Tepelné čerpadlo",
+    "Warmwasser": "Teplá voda",
+    "Vorlauf": "Prívod",
+    "Rücklauf": "Spiatočka",
+    "Außen": "Vonku",
+    "Leistungszahl": "COP",
+    "Verdichterleistung": "Výkon kompresora",
+    "Verdichter": "Kompresor",
+    "Verdichter läuft": "Kompresor beží",
+    "Verdichter aus": "Kompresor vyp.",
+    "Einmal aufheizen": "Jednorazovo ohriať",
+    "Aufheizen gestartet": "Ohrev spustený",
+    "Taut ab": "Odmrazuje sa",
+    "Landkarte": "Mapa",
+    "Nichts auf der Karte": "Na mape nič nie je",
+    "Soll": "Cieľ",
+    "Ist": "Skutočné",
+    "Solltemperatur": "Cieľová teplota",
+    "Heizkreispumpe": "Čerpadlo vykurovacieho okruhu",
+    "Zirkulationspumpe": "Cirkulačné čerpadlo",
+    "Frostschutz": "Ochrana proti mrazu",
+    "Vorlauftemperatur · 24 Std.": "Teplota prívodu · 24 h",
+    "Außentemperatur · 24 Std.": "Vonkajšia teplota · 24 h",
+    "1 Ladepunkt": "1 nabíjací bod",
+    "Ladepunkte": "nabíjacie body",
+    "Daten: Open Charge Map, CC BY 4.0": "Údaje: Open Charge Map, CC BY 4.0",
+    "Gleich noch einmal versuchen": "Skús to o chvíľu znova",
+    "Keine Ladesäule in diesem Umkreis": "V tomto okruhu nie je žiadna nabíjačka",
+    "Keine Ladesäule passt zum Filter": "Filtru nezodpovedá žiadna nabíjačka",
+    "Kostenlos": "Voľné",
+    "kostenlos": "voľné",
+    "Ladesäule": "Nabíjačka",
+    "Ladesäulen": "Nabíjačky",
+    "Ladesäulen werden geladen": "Načítavajú sa nabíjačky",
+    "Open Charge Map antwortet gerade nicht": "Open Charge Map momentálne neodpovedá",
+    "Open Charge Map nimmt den Schlüssel nicht an": "Open Charge Map neprijíma kľúč",
+    "Zu viele Abfragen, später noch einmal": "Priveľa požiadaviek, skús to neskôr",
+    "Rund um Zuhause": "Okolo domu",
+    "Rund um das Auto": "Okolo auta",
+    "Schnellste": "Najrýchlejšie",
+    "Leistung unbekannt": "Výkon neznámy",
+    "1 Ladesäule": "1 nabíjačka",
+    "Beste Wahl": "Najlepšia voľba",
+    "Jetzt laden": "Nabiť teraz",
+    "Bald laden": "Nabiť čoskoro",
+    "Laden nicht nötig": "Netreba nabíjať",
+    "Keine Ladesäule": "Žiadna nabíjačka",
+    "Keine kostenlose Ladesäule": "Žiadna voľná nabíjačka",
+    "Ladeleistung": "Nabíjací výkon",
+    "Ladesäulen gerade nicht abrufbar": "Nabíjačky momentálne nedostupné",
+    "Ladesäulen in der Nähe": "Nabíjačky v okolí",
+    "im Umkreis": "v okruhu",
+    "leer": "prázdne",
+    "voll": "plné",
+    "Der Akku ist gut gefüllt.": "Batéria je dobre nabitá.",
+    "Abend am Meer": "Večer pri mori",
+    "Alpenglühen": "Alpské žiarenie",
+    "Aufgang": "Východ slnka",
+    "Bergsee": "Horské jazero",
+    "Dünen": "Duny",
+    "Fjord am Morgen": "Fjord ráno",
+    "Landschaften": "Krajiny",
+    "Nebelwald": "Hmlistý les",
+    "Polarlicht": "Polárna žiara",
+    "Sanfte Hügel": "Zvlnené kopce",
+    "Untergang": "Západ slnka",
+    "Winternacht": "Zimná noc",
+    "Canyon": "Kaňon",
+    "1 Abholung": "1 odvoz",
+    "Eigener Strom": "Vlastná energia",
+    "Eine Sache braucht dich": "Jedna vec ťa potrebuje",
+    "Erzeugung jetzt": "Výroba teraz",
+    "Fast alles ruhig": "Takmer všetko pokojné",
+    "Haus verbraucht": "Dom spotrebúva",
+    "Heute nichts mehr": "Dnes už nič",
+    "Nichts braucht dich": "Nič ťa nepotrebuje",
+    "Sonne": "Slnko",
+    "Verbrauch jetzt": "Použiť teraz",
+    "Zur Kenntnis": "Pre tvoju informáciu",
+    "aus dem Netz": "zo siete",
+    "ins Netz": "do siete",
+    "Akku gibt ab": "Batéria sa vybíja",
+    "Arzttermin": "Doktor",
+    "Lamellenstellung": "Lamely",
+    "Breaking": "Zásadná zmena",
+    "● KI-Fehler": "● Chyba AI",
+    "Dashboard": "Dashboard",
+    "Bildschirmschoner starten": "Spustiť šetrič obrazovky",
+    "Zusammen abspielen": "Hrať spolu",
+    "Person erkannt": "Zistená osoba",
+    "Heute keine Bewegung": "Dnes žiadny pohyb",
+    "Heute · 1 Ereignis": "Dnes · 1 udalosť",
+    "Ereignisse": "udalosti",
+    "Verbrauch je Gerät": "Spotreba podľa zariadenia",
+    "Sonstige": "Ostatné",
+    "pro Stunde": "za hodinu",
+    "pro Tag": "za deň",
+    "Nicht erfasst": "Nesledované",
+    "Wohlfühlbereich": "Komfortný rozsah",
+    "feucht": "vlhko",
+    "Lüften nicht nötig": "Netreba vetrať",
+    "Optimal": "Optimálne",
+    "Melder offline": "Hlásič offline",
+    "Gas": "Plyn",
+    "Rauchmelder": "Hlásiče dymu",
+    "Wassermelder": "Hlásiče vody",
+    "Keine Bewegungsmelder gefunden": "Nenašli sa žiadne senzory pohybu",
+    "Keine Melder gefunden": "Nenašli sa žiadne hlásiče",
+    "Wenn niemand zuhause ist": "Keď nikto nie je doma",
+    "Bewegungsmelder": "Senzory pohybu",
+    "Meldet": "Hlási",
+    "Alles trocken": "Všetko suché",
+    "Alles normal": "Všetko normálne",
+    "Rauchmelder offline": "Hlásič dymu offline",
+    "Wassermelder offline": "Hlásič vody offline",
+    "Gasmelder": "Hlásiče plynu",
+    "Solarerzeugung": "Solárna výroba",
+    "Stromzähler": "Elektromer",
+    "Gaszähler": "Plynomer",
+    "Kosten": "Náklady",
+    "Grundgebühr": "Stály poplatok",
+    "Gesamtkosten": "Celkové náklady",
+    "Strom und Gas": "Elektrina a plyn",
+    "Rausgestellt": "Vyložené",
+    "Müll ist rausgestellt": "Odpad je vyložený",
+    "Kachel bis zur nächsten Abholung ausgeblendet": "Dlaždica skrytá do ďalšieho odvozu",
+    "Update gesperrt": "Aktualizácia zablokovaná",
+    "Zu tun": "Na vybavenie",
+    "Release-Notes": "Poznámky k vydaniu",
+    "Software-Updates": "Aktualizácie softvéru",
+    "✓ Freigegeben": "✓ Schválené",
+    "erst lesen": "najprv si prečítaj",
+    "automatisch": "automaticky",
+    "automatische Updates": "automatické aktualizácie",
+    "Zurückholen": "Vrátiť späť",
+    "Höchsttemperatur": "Maximálna teplota",
+    "Sommer": "Leto",
+    "Außerhalb der Heizzeit": "Mimo vykurovacej sezóny",
+    "Ventilbewegung": "Precvičenie ventilov",
+    "Alle weit weg": "Všetci ďaleko",
+    "Unterwegs in der Nähe": "Vonku neďaleko",
+    "Raum leer": "Miestnosť prázdna",
+    "Sensor ausgefallen": "Senzor zlyhal",
+    "Früher Start": "Skorý štart",
+    "Früher Stopp": "Skoré zastavenie",
+    "Draußen warm": "Vonku teplo",
+    "Alle Tage": "Všetky dni",
+    "Werktage": "Pracovné dni",
+    "Wochenende": "Víkend",
+    "Tagesprofile": "Denné profily",
+    "Gilt für jeden Tag mit diesem Profil": "Platí pre každý deň s týmto profilom",
+    "Kein aktives Profil an diesem Tag: der Raum hält den Frostschutz.": "V tento deň nie je aktívny žiadny profil: miestnosť si ponechá ochranu proti mrazu.",
+    "Der Zeitplan kommt aus einem Zeitplan-Helfer und wird dort bearbeitet.": "Rozvrh pochádza z pomocníka rozvrhu a upravuje sa tam.",
+    "Der Zeitplan hat einen Fehler, bitte in Smart Heating Control prüfen.": "Rozvrh obsahuje chybu, skontroluj ho v Smart Heating Control.",
+    "Entscheidung": "Rozhodnutie",
+    "Am Gerät eingestellt": "Nastavené na zariadení",
+    "Bis zum nächsten Wechsel": "Do ďalšej zmeny",
+    "Wartet": "Čaká",
+    "Ein Profil braucht mindestens ein Zeitfenster": "Profil potrebuje aspoň jeden časový úsek",
+    "Der Zeitplan wurde inzwischen geändert, bitte noch einmal bearbeiten": "Rozvrh sa medzitým zmenil, uprav ho znova",
+    "Neuerungen auf Englisch": "Čo je nové, po anglicky",
+    "Werktag": "Pracovný deň",
+    "Homeoffice": "Home office",
+    "Noch keine Geräte": "Zatiaľ žiadne zariadenia",
+    "Für alle ausblenden": "Skryť pre všetkých",
+    "Kein Kraftstoff gewählt": "Nie je vybrané palivo",
+    "Keine Preisquelle": "Žiadny zdroj cien palív",
+    "Einstellen im Studio → Tanken": "Nastav v Studio → Ceny palív",
+    "Tankpreise": "Ceny palív",
+    "Akkus": "Batérie",
+    "Solaranlagen": "Solárne systémy",
+    "Fernbedienung": "Ovládač",
+    "Fernbedienung fehlt": "Chýba ovládač",
+    "Firemote": "Firemote",
+    "Firemote braucht ADB": "Firemote potrebuje ADB",
+    "Für die volle Fernbedienung die Integration Android Debug Bridge für dieses Gerät einrichten.": "Pre plný ovládač nastav pre toto zariadenie integráciu Android Debug Bridge.",
+    "Volle Fernbedienung mit Firemote": "Plný ovládač s Firemote",
+    "Die Karte Firemote aus HACS installieren, dann steht sie hier.": "Nainštaluj kartu Firemote z HACS a zobrazí sa tu.",
+    "Nach oben": "Hore",
+    "Nach unten": "Dole",
+    "Nach links": "Vľavo",
+    "Nach rechts": "Vpravo",
+    "Startseite": "Domov",
+    "Wiedergabe/Pause": "Prehrať/Pauza",
+    "Stummschalten": "Stlmiť",
+    "Apps": "Aplikácie",
+    "Zurück zu den Kameras": "Späť na kamery",
+    "Kamera antippen für das Livebild, woanders für das Dashboard": "Klepni na kameru pre živý obraz, kamkoľvek inam pre dashboard",
+    "Küchen-Timer": "Kuchynský časovač",
+    "Kein Timer": "Žiadny časovač",
+    "Nochmal": "Znova",
+    "OK": "OK",
+    "Dauer": "Trvanie",
+    "Timer": "Časovač",
+    "Zypresse": "Cyprus",
+    "Sturm": "Búrka",
+    "Eiche": "Dub",
+    "Götterbaum": "Pajaseň",
+    "Weide": "Vŕba",
+    "Pilzsporen": "Spóry plesní",
+    "Ulme": "Brest",
+    "Edelkastanie": "Gaštan jedlý",
+    "Olive": "Oliva",
+    "Beifuß": "Palina",
+    "Erle": "Jelša",
+    "Glatteis": "Poľadovica",
+    "keine": "žiadne",
+    "stark": "vysoké",
+    "Linde": "Lipa",
+    "mittel": "mierne",
+    "Ampfer": "Štiav",
+    "Hasel": "Lieska",
+    "Buche": "Buk",
+    "Ambrosia": "Ambrózia",
+    "Platane": "Platan",
+    "Esche": "Jaseň",
+    "Brennnessel": "Žihľava",
+    "Roggen": "Raž",
+    "Pollenflug": "Peľ",
+    "Kälte": "Mráz",
+    "Hitze": "Horúčava",
+    "Birke": "Breza",
+    "gering": "nízke",
+    "Gräser": "Trávy",
+    "Wegerich": "Skorocel",
+    "Reparaturen": "Opravy",
+    "1 Reparatur": "1 oprava",
+    "1 Reparatur offen": "1 otvorená oprava",
+    "Reparatur": "Oprava",
+    "Textgröße": "Veľkosť textu",
+    "Größer": "Väčší",
+    "Am größten": "Najväčší"
+  },
+  "patterns": [
+    [
+      "^(\\d+) Reparaturen offen$",
+      "Otvorené opravy: {1}"
+    ],
+    [
+      "^(\\d+) Reparaturen$",
+      "Opravy: {1}"
+    ],
+    [
+      "^(\\d+) Räume saugen$",
+      "Vysávať miestnosti: {1}"
+    ],
+    [
+      "^(.+) saugen$",
+      "Vysávať {=1}"
+    ],
+    [
+      "^(.+) und (.+) gesaugt$",
+      "{=1} a {=2} povysávané"
+    ],
+    [
+      "^(.+) gesaugt$",
+      "{=1} povysávané"
+    ],
+    [
+      "^(\\d+) Rauchmelder offline$",
+      "Hlásiče dymu offline: {1}"
+    ],
+    [
+      "^(\\d+) Wassermelder offline$",
+      "Hlásiče vody offline: {1}"
+    ],
+    [
+      "^(\\d+) Melder offline$",
+      "Hlásiče offline: {1}"
+    ],
+    [
+      "^(\\d+) Melder$",
+      "Hlásiče: {1}"
+    ],
+    [
+      "^Teilweise geschlossen · Ø (\\d+) %$",
+      "Čiastočne zatvorené · Ø {1} %"
+    ],
+    [
+      "^(\\d+) % geschlossen$",
+      "Zatvorené na {1} %"
+    ],
+    [
+      "^Beschatten (\\d+) %$",
+      "Tieň {1} %"
+    ],
+    [
+      "^Gilt für alle (\\d+)$",
+      "Platí pre všetky {1}"
+    ],
+    [
+      "^Bauteil (\\d+) %$",
+      "Diel {1} %"
+    ],
+    [
+      "^Zusatz (\\d+) %$",
+      "Pomocný {1} %"
+    ],
+    [
+      "^Druckraum (\\d+) %$",
+      "Komora {1} %"
+    ],
+    [
+      "^(.+) reicht noch (\\d+) T\\.$",
+      "{1}: zostáva {2} d"
+    ],
+    [
+      "^(.+) fast leer$",
+      "{1} takmer prázdne"
+    ],
+    [
+      "^(\\d+) Kanäle$",
+      "Kanály: {1}"
+    ],
+    [
+      "^(\\d+) Kanal$",
+      "{1} kanál"
+    ],
+    [
+      "^noch (\\d+) T\\.$",
+      "Zostáva {1} d"
+    ],
+    [
+      "^noch ([\\d.,]+) von ([\\d.,]+) ml$",
+      "Zostáva {1} z {2} ml"
+    ],
+    [
+      "^([\\d.,]+ ml) dosieren$",
+      "Dávka {1}"
+    ],
+    [
+      "^Solar deckt (\\d+) ?%$",
+      "Solár pokrýva {1} %"
+    ],
+    [
+      "^Akku deckt (\\d+) ?%$",
+      "Batéria pokrýva {1} %"
+    ],
+    [
+      "^Solar und Akku decken (\\d+) ?%$",
+      "Solár a batéria pokrývajú {1} %"
+    ],
+    [
+      "^(\\d+) von (\\d+) offen$",
+      "Otvorené {1} z {2}"
+    ],
+    [
+      "^Nächster Start (.+)$",
+      "Ďalší štart {1}"
+    ],
+    [
+      "^heute (\\d{1,2}:\\d\\d)$",
+      "dnes {1}"
+    ],
+    [
+      "^morgen (\\d{1,2}:\\d\\d)$",
+      "zajtra {1}"
+    ],
+    [
+      "^Pause noch (.+)$",
+      "Pozastavené ešte {1}"
+    ],
+    [
+      "^Verzögerung (.+)$",
+      "Oneskorenie {1}"
+    ],
+    [
+      "^Zone (\\d+)$",
+      "Zóna {1}"
+    ],
+    [
+      "^Schnitthöhe \\((.+)\\)$",
+      "Výška kosenia ({1})"
+    ],
+    [
+      "^Spielt ab: (.+)$",
+      "Hrá: {1}"
+    ],
+    [
+      "^„(.+)“ an der Tür abspielen\\?$",
+      "Prehrať „{1}“ pri dverách?"
+    ],
+    [
+      "^Geklingelt · (.+)$",
+      "Niekto zazvonil · {1}"
+    ],
+    [
+      "^Geklingelt (\\d{1,2}:\\d{2}.*)$",
+      "Zazvonil o {1}"
+    ],
+    [
+      "^Treffer (\\d+) %$",
+      "Zhoda {1} %"
+    ],
+    [
+      "^Gestern (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "Včera {1}"
+    ],
+    [
+      "^Top (\\d+) Verbraucher$",
+      "Top {1} spotrebičov"
+    ],
+    [
+      "^(\\d+) Probleme$",
+      "Problémy: {1}"
+    ],
+    [
+      "^(\\d+) bald$",
+      "Čoskoro: {1}"
+    ],
+    [
+      "^(\\d+) beobachten$",
+      "Sledovať: {1}"
+    ],
+    [
+      "^(\\d+) bald fällig$",
+      "Čoskoro na rade: {1}"
+    ],
+    [
+      "^(\\d+) Batterien bald fällig$",
+      "Batérie čoskoro na výmenu: {1}"
+    ],
+    [
+      "^(\\d+) ausgefallen$",
+      "Zlyhalo: {1}"
+    ],
+    [
+      "^(\\d+) prüfen$",
+      "Skontrolovať: {1}"
+    ],
+    [
+      "^(\\d+) ok$",
+      "V poriadku: {1}"
+    ],
+    [
+      "^sonst alle (\\d+) Min\\.$",
+      "zvyčajne každých {1} min"
+    ],
+    [
+      "^sonst alle (\\d+) Std\\.$",
+      "zvyčajne každých {1} h"
+    ],
+    [
+      "^sonst alle (\\d+) Tage$",
+      "zvyčajne každých {1} dní"
+    ],
+    [
+      "^alle (\\d+) Min\\.$",
+      "každých {1} min"
+    ],
+    [
+      "^alle (\\d+) Std\\.$",
+      "každých {1} h"
+    ],
+    [
+      "^alle (\\d+) Tage$",
+      "každých {1} dní"
+    ],
+    [
+      "^seit (\\d+) Min\\.$",
+      "už {1} min"
+    ],
+    [
+      "^seit (\\d+) Std\\.$",
+      "už {1} h"
+    ],
+    [
+      "^seit (\\d+) T\\.$",
+      "už {1} d"
+    ],
+    [
+      "^seit (\\d+) Tagen$",
+      "už {1} dní"
+    ],
+    [
+      "^seit (\\d+) Tag$",
+      "už {1} deň"
+    ],
+    [
+      "^Antwortet (seit .+) nicht$",
+      "Nereaguje {1}"
+    ],
+    [
+      "^Still (seit .+)$",
+      "Ticho {1}"
+    ],
+    [
+      "^zuletzt gemeldet gestern (.+)$",
+      "naposledy sa ozvalo včera {1}"
+    ],
+    [
+      "^zuletzt gemeldet (.+)$",
+      "naposledy sa ozvalo {1}"
+    ],
+    [
+      "^seit gestern (.+)$",
+      "od včera {1}"
+    ],
+    [
+      "^Alle (\\d+) Lichter im Haus ausschalten\\?$",
+      "Vypnúť všetky svetlá v dome ({1})?"
+    ],
+    [
+      "^(\\d+) Geräte$",
+      "Zariadenia: {1}"
+    ],
+    [
+      "^(.+) unscharf$",
+      "{=1} – strážanie vypnuté"
+    ],
+    [
+      "^(.+) scharf · (.+)$",
+      "{=1} stráži · {2}"
+    ],
+    [
+      "^Wartet seit (.+)$",
+      "Čaká sa na {1}"
+    ],
+    [
+      "^Üblich sind (.+)$",
+      "Zvyčajne {1}"
+    ],
+    [
+      "^(\\d+) Einstellungen empfohlen, in WashData übernehmen$",
+      "Odporúčané nastavenia: {1}, použi ich vo WashData"
+    ],
+    [
+      "^Ø (.+)$",
+      "Ø {1}"
+    ],
+    [
+      "^Abholung in (\\d+) Tagen$",
+      "Odvoz o {1} dní"
+    ],
+    [
+      "^(\\d+) von (\\d+) An$",
+      "{1} z {2} zap."
+    ],
+    [
+      "^KI: 1 Update braucht Aufmerksamkeit$",
+      "AI: 1 aktualizácia vyžaduje pozornosť"
+    ],
+    [
+      "^KI: (\\d+) Updates brauchen Aufmerksamkeit$",
+      "AI: aktualizácie vyžadujúce pozornosť: {1}"
+    ],
+    [
+      "^Schließt (\\d+) Updates ab$",
+      "Dokončuje sa aktualizácií: {1}"
+    ],
+    [
+      "^Backup (vor .+|gerade eben)$",
+      "Záloha {1}"
+    ],
+    [
+      "^Absenkung um (.+)$",
+      "Útlm o {1}"
+    ],
+    [
+      "^Letzte Fahrt vor (.+) T\\.$",
+      "Posledná jazda pred {1} dňami"
+    ],
+    [
+      "^Diesen Monat bist du dran, danach wieder im (.+)\\.$",
+      "Tento mesiac si na rade ty, nabudúce o {1}."
+    ],
+    [
+      "^Diesen Monat bist du dran\\.?$",
+      "Tento mesiac si na rade ty."
+    ],
+    [
+      "^startet in (.+)$",
+      "začína o {1}"
+    ],
+    [
+      "^trocken in etwa (\\d+) Tagen?$",
+      "suché asi o {1} dní"
+    ],
+    [
+      "^trocken in etwa 1 Tag$",
+      "suché asi o 1 deň"
+    ],
+    [
+      "^Vor (\\d+) Tagen gegossen$",
+      "Poliate pred {1} dňami"
+    ],
+    [
+      "^davon (.+) Std\\. mit Unterstützung$",
+      "{1} h s podporou"
+    ],
+    [
+      "^in (\\d[\\d.,]*) km$",
+      "o {1} km"
+    ],
+    [
+      "^(\\d+) ?% des aktuellen Verbrauchs$",
+      "{1} % aktuálnej spotreby"
+    ],
+    [
+      "^(\\d+) werden installiert$",
+      "Inštaluje sa: {1}"
+    ],
+    [
+      "^(\\d+) Updates brauchen Aufmerksamkeit$",
+      "Aktualizácie vyžadujúce pozornosť: {1}"
+    ],
+    [
+      "^(\\d+) Breaking Changes betreffen dich$",
+      "Zásadné zmeny, ktoré sa ťa týkajú: {1}"
+    ],
+    [
+      "^1 Breaking Change betrifft dich$",
+      "1 zásadná zmena sa ťa týka"
+    ],
+    [
+      "^(.+) g/m³ absolut$",
+      "{1} g/m³ absolútne"
+    ],
+    [
+      "^drinnen Ø (.+)$",
+      "vnútri Ø {1}"
+    ],
+    [
+      "^(\\d+) Verfügbar$",
+      "Dostupné: {1}"
+    ],
+    [
+      "^(\\d+) verfügbar$",
+      "Dostupné: {1}"
+    ],
+    [
+      "^Heute (.+) kWh$",
+      "Dnes {1} kWh"
+    ],
+    [
+      "^Heute (.+) kWh Bezug$",
+      "Dnes {1} kWh zo siete"
+    ],
+    [
+      "^Heute (.+) kWh entladen$",
+      "Dnes vybité {1} kWh"
+    ],
+    [
+      "^(.+) km aufgezeichnet$",
+      "Zaznamenané km: {1}"
+    ],
+    [
+      "^(.+) ohne Strom$",
+      "Bez prúdu: {1}"
+    ],
+    [
+      "^(.+) von (.+) aus Solar und Akku$",
+      "{1} z {2} zo solárov a batérie"
+    ],
+    [
+      "^Reinigt (.+)$",
+      "Čistí {1}"
+    ],
+    [
+      "^Schließt das (.+)-Update ab$",
+      "Dokončuje sa aktualizácia {1}"
+    ],
+    [
+      "^(.+) Update verfügbar$",
+      "Dostupná aktualizácia {=1}"
+    ],
+    [
+      "^(.+) hat das Haus verlassen$",
+      "{=1} odišiel z domu"
+    ],
+    [
+      "^(.+) ist angekommen$",
+      "{=1} prišiel domov"
+    ],
+    [
+      "^(.+) ist gekippt$",
+      "{=1} je naklonený"
+    ],
+    [
+      "^(.+) ist gleich fertig$",
+      "{=1} je takmer hotový"
+    ],
+    [
+      "^(.+) läuft$",
+      "{=1} beží"
+    ],
+    [
+      "^(.+) hat geklingelt$",
+      "{=1} zazvonil"
+    ],
+    [
+      "^(.+) hat fertig gereinigt$",
+      "{=1} dokončil čistenie"
+    ],
+    [
+      "^(.+) reinigt$",
+      "{=1} čistí"
+    ],
+    [
+      "^(.+) ist auf der Arbeit$",
+      "{=1} je v práci"
+    ],
+    [
+      "^(.+) ist im (.+)$",
+      "{=1} je v {=2}"
+    ],
+    [
+      "^(.+) ist in der (.+)$",
+      "{=1} je v {=2}"
+    ],
+    [
+      "^(.+) ist am (.+)$",
+      "{=1} je v {=2}"
+    ],
+    [
+      "^(.+) ist bei (.+)$",
+      "{=1} je v {=2}"
+    ],
+    [
+      "^(.+) umgeschaltet auf (.+)$",
+      "{=1} prepnuté na {2}"
+    ],
+    [
+      "^(.+) aktiv · (Zuhause|Abwesend|Nacht|Urlaub|Bypass)$",
+      "{=1} aktívne · {2}"
+    ],
+    [
+      "^Alarm scharf – (.+)$",
+      "Alarm stráži – {1}"
+    ],
+    [
+      "^(.+) braucht Wasser$",
+      "{=1} potrebuje vodu"
+    ],
+    [
+      "^(.+) steht zu nass$",
+      "{=1} je príliš mokrá"
+    ],
+    [
+      "^(.+) braucht Dünger$",
+      "{=1} potrebuje hnojivo"
+    ],
+    [
+      "^(.+) ist überdüngt$",
+      "{=1} je prehnojená"
+    ],
+    [
+      "^(.+) braucht mehr Licht$",
+      "{=1} potrebuje viac svetla"
+    ],
+    [
+      "^(.+) bekommt zu viel Sonne$",
+      "{=1} dostáva priveľa slnka"
+    ],
+    [
+      "^(.+) steht zu kalt$",
+      "{=1} má príliš chladno"
+    ],
+    [
+      "^(.+) steht zu warm$",
+      "{=1} má príliš teplo"
+    ],
+    [
+      "^(.+) steht in zu trockener Luft$",
+      "{=1}: vzduch príliš suchý"
+    ],
+    [
+      "^(.+) steht in zu feuchter Luft$",
+      "{=1}: vzduch príliš vlhký"
+    ],
+    [
+      "^(\\d+) Reinigungen$",
+      "Čistenia: {1}"
+    ],
+    [
+      "^(\\d+) entriegelt$",
+      "Odomknuté: {1}"
+    ],
+    [
+      "^(\\d+) Schlösser entriegelt$",
+      "Odomknuté zámky: {1}"
+    ],
+    [
+      "^1 Tür entriegelt$",
+      "1 dvere odomknuté"
+    ],
+    [
+      "^(\\d+) Türen entriegelt$",
+      "Odomknuté dvere: {1}"
+    ],
+    [
+      "^(.+) entriegelt$",
+      "{=1} odomknuté"
+    ],
+    [
+      "^Gestern, (.+)$",
+      "Včera, {1}"
+    ],
+    [
+      "^Heute, (.+)$",
+      "Dnes, {1}"
+    ],
+    [
+      "^alle (\\d+) Wochen$",
+      "každých {1} týždňov"
+    ],
+    [
+      "^jede Woche$",
+      "každý týždeň"
+    ],
+    [
+      "^Luft ([^·]+)$",
+      "Vzduch {1}"
+    ],
+    [
+      "^PM2,5 (.+)$",
+      "PM2.5 {1}"
+    ],
+    [
+      "^(\\d+) Tage?$",
+      "{1} dní"
+    ],
+    [
+      "^(\\d+) Stunden$",
+      "{1} hodín"
+    ],
+    [
+      "^ca\\. (.+)$",
+      "asi {1}"
+    ],
+    [
+      "^(\\d{1,2}) Uhr$",
+      "{1}:00"
+    ],
+    [
+      "^(.+) · Gehärteter Stahl$",
+      "{1} · kalená oceľ"
+    ],
+    [
+      "^(.+) · Edelstahl$",
+      "{1} · nerezová oceľ"
+    ],
+    [
+      "^Ziel (.+)$",
+      "Cieľ {1}"
+    ],
+    [
+      "^Stufe (\\d+) von (\\d+)$",
+      "Stupeň {1} z {2}"
+    ],
+    [
+      "^(\\d+) von (\\d+) geöffnet$",
+      "Otvorené {1} z {2}"
+    ],
+    [
+      "^(\\d+) von (\\d+)$",
+      "{1} z {2}"
+    ],
+    [
+      "^Temperatur · (\\d+) Stunden$",
+      "Teplota · {1} hodín"
+    ],
+    [
+      "^Leistung · (\\d+) Stunden$",
+      "Výkon · {1} hodín"
+    ],
+    [
+      "^Online seit (\\d+) Stunden$",
+      "Online {1} hodín"
+    ],
+    [
+      "^Online seit (\\d+) Tagen$",
+      "Online {1} dní"
+    ],
+    [
+      "^vor 1 Stunde$",
+      "pred 1 hodinou"
+    ],
+    [
+      "^vor (\\d+) Stunden$",
+      "pred {1} hodinami"
+    ],
+    [
+      "^vor 1 Minute$",
+      "pred 1 minútou"
+    ],
+    [
+      "^vor (\\d+) Minuten$",
+      "pred {1} minútami"
+    ],
+    [
+      "^(\\d+) An$",
+      "Zap.: {1}"
+    ],
+    [
+      "^(\\d+) an$",
+      "zap.: {1}"
+    ],
+    [
+      "^(\\d+) aktiv$",
+      "Aktívne: {1}"
+    ],
+    [
+      "^(\\d+) Aktiv$",
+      "aktívne: {1}"
+    ],
+    [
+      "^(\\d+) Aus$",
+      "Vyp.: {1}"
+    ],
+    [
+      "^(\\d+) läuft$",
+      "Beží: {1}"
+    ],
+    [
+      "^(\\d+) laufen$",
+      "beží: {1}"
+    ],
+    [
+      "^(\\d+) pausiert$",
+      "Pozastavené: {1}"
+    ],
+    [
+      "^(\\d+) offen$",
+      "Otvorené: {1}"
+    ],
+    [
+      "^(\\d+) Offen$",
+      "otvorené: {1}"
+    ],
+    [
+      "^1 Schloss$",
+      "1 zámok"
+    ],
+    [
+      "^(\\d+) Schlösser$",
+      "Zámky: {1}"
+    ],
+    [
+      "^1 Raum heizt gerade$",
+      "1 miestnosť kúri"
+    ],
+    [
+      "^(\\d+) Räume heizen gerade$",
+      "Kúriace miestnosti: {1}"
+    ],
+    [
+      "^(\\d+) heizen$",
+      "Kúri: {1}"
+    ],
+    [
+      "^(\\d+) von (\\d+) Lampen an$",
+      "Svieti {1} z {2} lámp"
+    ],
+    [
+      "^(\\d+) von (\\d+) an$",
+      "{1} z {2} zap."
+    ],
+    [
+      "^1 Raum reinigen$",
+      "Vyčistiť 1 miestnosť"
+    ],
+    [
+      "^(\\d+) Räume reinigen$",
+      "Vyčistiť miestnosti: {1}"
+    ],
+    [
+      "^(\\d+) Räume$",
+      "Miestnosti: {1}"
+    ],
+    [
+      "^1 Sensor offen$",
+      "1 senzor otvorený"
+    ],
+    [
+      "^(\\d+) Sensoren offen$",
+      "Otvorené senzory: {1}"
+    ],
+    [
+      "^(\\d+) Öffnungen offen$",
+      "Otvorené otvory: {1}"
+    ],
+    [
+      "^(\\d+) Updates verfügbar$",
+      "Dostupné aktualizácie: {1}"
+    ],
+    [
+      "^(\\d+) Geräte mit schwachem Akku$",
+      "Zariadenia so slabou batériou: {1}"
+    ],
+    [
+      "^(\\d+) Szenen$",
+      "Scény: {1}"
+    ],
+    [
+      "^1 Szene$",
+      "1 scéna"
+    ],
+    [
+      "^(\\d+) Durchgänge$",
+      "Cykly: {1}"
+    ],
+    [
+      "^In (\\d+) Durchgängen oder (\\d+) Tagen fällig$",
+      "Na rade o {1} cyklov alebo {2} dní"
+    ],
+    [
+      "^In (\\d+) Durchgängen fällig$",
+      "Na rade o {1} cyklov"
+    ],
+    [
+      "^In (\\d+) Tagen fällig$",
+      "Na rade o {1} dní"
+    ],
+    [
+      "^In (\\d+) Durchgängen$",
+      "O {1} cyklov"
+    ],
+    [
+      "^Pflege in (\\d+) Durchgängen$",
+      "Starostlivosť o {1} cyklov"
+    ],
+    [
+      "^in (\\d+) Durchgängen$",
+      "o {1} cyklov"
+    ],
+    [
+      "^(\\d+) Durchgänge seit dem letzten Mal$",
+      "Cyklov od minulého razu: {1}"
+    ],
+    [
+      "^(\\d+) Tage seit dem letzten Mal$",
+      "Dní od minulého razu: {1}"
+    ],
+    [
+      "^(\\d+) Durchgänge, (\\d+) Tage seit dem letzten Mal$",
+      "Od minulého razu: {1} cyklov, {2} dní"
+    ],
+    [
+      "^In (\\d+) Durchgängen oder (\\d+) Tagen$",
+      "O {1} cyklov alebo {2} dní"
+    ],
+    [
+      "^(\\d+) Unterwegs$",
+      "Preč: {1}"
+    ],
+    [
+      "^(\\d+) unterwegs$",
+      "preč: {1}"
+    ],
+    [
+      "^(\\d+) Räumen an$",
+      "zap. v {1} miestnostiach"
+    ],
+    [
+      "^(\\d+) Min\\. übrig$",
+      "Zostáva {1} min"
+    ],
+    [
+      "^(\\d+) Std\\. übrig$",
+      "Zostáva {1} h"
+    ],
+    [
+      "^(\\d+) Std\\. (\\d+) Min\\.$",
+      "{1} h {2} min"
+    ],
+    [
+      "^(\\d+) Min\\.$",
+      "{1} min"
+    ],
+    [
+      "^(\\d+) Std\\.$",
+      "{1} h"
+    ],
+    [
+      "^vor (\\d+) s$",
+      "pred {1} s"
+    ],
+    [
+      "^vor (\\d+) Min\\.$",
+      "pred {1} min"
+    ],
+    [
+      "^vor (\\d+) Std\\.$",
+      "pred {1} h"
+    ],
+    [
+      "^vor (\\d+) T\\.$",
+      "pred {1} d"
+    ],
+    [
+      "^vor (\\d+) Tagen$",
+      "pred {1} dňami"
+    ],
+    [
+      "^vor (\\d+) Tag$",
+      "pred {1} dňom"
+    ],
+    [
+      "^vor (\\d+) Wochen$",
+      "pred {1} týždňami"
+    ],
+    [
+      "^vor (\\d+) Std\\. (\\d+) Min\\.$",
+      "pred {1} h {2} min"
+    ],
+    [
+      "^seit (\\d+) Tagen fällig$",
+      "po termíne {1} dní"
+    ],
+    [
+      "^in (\\d+) Tagen$",
+      "o {1} dní"
+    ],
+    [
+      "^In (\\d+) Tagen$",
+      "O {1} dní"
+    ],
+    [
+      "^um (\\d+) Uhr$",
+      "o {1}:00"
+    ],
+    [
+      "^gestern (\\d{1,2}:\\d{2})$",
+      "včera {1}"
+    ],
+    [
+      "^Fertig um (.+)$",
+      "Hotovo o {1}"
+    ],
+    [
+      "^Fertig gegen (.+)$",
+      "Hotovo okolo {1}"
+    ],
+    [
+      "^Läuft seit (.+)$",
+      "Beží od {1}"
+    ],
+    [
+      "^läuft seit (.+)$",
+      "beží od {1}"
+    ],
+    [
+      "^noch (\\d+)[  ]s$",
+      "Zostáva {1} s"
+    ],
+    [
+      "^noch (\\d+)[  ]Std\\.$",
+      "Zostáva {1} h"
+    ],
+    [
+      "^noch (\\d+)[  ]Std\\. (\\d+)[  ]Min\\.$",
+      "Zostáva {1} h {2} min"
+    ],
+    [
+      "^endet in (\\d+)[  ]Min\\.$",
+      "končí o {1} min"
+    ],
+    [
+      "^um (\\d{1,2}:\\d{2}.*)$",
+      "o {1}"
+    ],
+    [
+      "^noch (\\d+)[  ]Min\\.$",
+      "Zostáva {1} min"
+    ],
+    [
+      "^noch (\\d+) Tage$",
+      "Zostáva {1} dní"
+    ],
+    [
+      "^noch (.+)$",
+      "Zostáva {1}"
+    ],
+    [
+      "^Zuletzt bekannt · vor (\\d+) Tagen$",
+      "Naposledy známe · pred {1} dňami"
+    ],
+    [
+      "^(\\d+) neue Updates gefunden$",
+      "Nájdené nové aktualizácie: {1}"
+    ],
+    [
+      "^Zuletzt gesucht: (.+)$",
+      "Naposledy skontrolované: {1}"
+    ],
+    [
+      "^Zuletzt: (.+)$",
+      "Naposledy: {1}"
+    ],
+    [
+      "^Zuletzt (vor .+|gestern|gerade eben)$",
+      "Naposledy videný {1}"
+    ],
+    [
+      "^Zuletzt (.+) (vor \\d+ (?:Min\\.|Std\\.|T\\.|Tagen)|gestern|gerade eben)$",
+      "Naposledy {1} {2}"
+    ],
+    [
+      "^Zuletzt (.+)$",
+      "Naposledy {1}"
+    ],
+    [
+      "^KI-Einschätzung · vor (\\d+) Min\\.$",
+      "Hodnotenie AI · pred {1} min"
+    ],
+    [
+      "^KI-Einschätzung · vor (\\d+) Std\\.$",
+      "Hodnotenie AI · pred {1} h"
+    ],
+    [
+      "^KI-Einschätzung · vor (\\d+) T\\.$",
+      "Hodnotenie AI · pred {1} d"
+    ],
+    [
+      "^KI-Einschätzung · gerade eben$",
+      "Hodnotenie AI · práve teraz"
+    ],
+    [
+      "^Letzte Fahrt vor (\\d+) Tagen$",
+      "Posledná jazda pred {1} dňami"
+    ],
+    [
+      "^Letzte Fahrt vor (\\d+) Tagen; Akkustand nach Lagerung unbekannt$",
+      "Posledná jazda pred {1} dňami; stav batérie po uskladnení neznámy"
+    ],
+    [
+      "^Service fällig seit (\\S+) \\((\\d+) Tage überfällig\\)$",
+      "Servis na rade od {1} ({2} dní po termíne)"
+    ],
+    [
+      "^davon (\\d+) Std\\. mit Unterstützung$",
+      "z toho {1} h s podporou"
+    ],
+    [
+      "^Nächster Dienst im (.+)\\.$",
+      "Nabudúce na rade o {1}."
+    ],
+    [
+      "^Verriegelt · Stand vor (\\d+) Std\\.$",
+      "Zamknuté · stav spred {1} h"
+    ],
+    [
+      "^Entriegelt · Stand vor (\\d+) Std\\.$",
+      "Odomknuté · stav spred {1} h"
+    ],
+    [
+      "^Kühlt auf (.+)$",
+      "Chladí na {1}"
+    ],
+    [
+      "^Heizt auf (.+)$",
+      "Kúri na {1}"
+    ],
+    [
+      "^Kühl · (.+)$",
+      "Chladenie · {1}"
+    ],
+    [
+      "^Heizt · (.+)$",
+      "Kúrenie · {1}"
+    ],
+    [
+      "^Bereit · (.+)$",
+      "Pripravené · {1}"
+    ],
+    [
+      "^Automatik · (.+)$",
+      "Auto · {1}"
+    ],
+    [
+      "^Lädt · (.+)$",
+      "Nabíja sa · {1}"
+    ],
+    [
+      "^Entlädt · (.+)$",
+      "Vybíja sa · {1}"
+    ],
+    [
+      "^Fällig · (.+)$",
+      "Na rade · {1}"
+    ],
+    [
+      "^Prüfen · (.+)$",
+      "Kontrola · {1}"
+    ],
+    [
+      "^Pausiert: (.+)$",
+      "Pozastavené: {1}"
+    ],
+    [
+      "^Akku (\\d+) ?%$",
+      "Batéria {1} %"
+    ],
+    [
+      "^Akku (.+)$",
+      "Batéria {1}"
+    ],
+    [
+      "^(\\d+) ?% Luftfeuchte$",
+      "Vlhkosť {1} %"
+    ],
+    [
+      "^(\\d+) ?% Feuchtigkeit$",
+      "Vlhkosť {1} %"
+    ],
+    [
+      "^(\\d+) ?% geöffnet$",
+      "Otvorené na {1} %"
+    ],
+    [
+      "^(\\d+) ?% Geöffnet$",
+      "otvorené na {1} %"
+    ],
+    [
+      "^(\\d+) ?% Geschlossen$",
+      "Zatvorené na {1} %"
+    ],
+    [
+      "^Boden bei (\\d+) ?%$",
+      "Pôda na {1} %"
+    ],
+    [
+      "^(\\d+) geöffnet$",
+      "Otvorené: {1}"
+    ],
+    [
+      "^(\\d+) gekippt$",
+      "Naklopené: {1}"
+    ],
+    [
+      "^(\\d+) ?% Akku$",
+      "Batéria {1} %"
+    ],
+    [
+      "^Tank (\\d+) ?%$",
+      "Nádrž {1} %"
+    ],
+    [
+      "^CO₂ (\\d+) ppm$",
+      "CO₂ {1} ppm"
+    ],
+    [
+      "^Feuchte (\\d+) %$",
+      "Vlhkosť {1} %"
+    ],
+    [
+      "^VOC (\\d+) ppb$",
+      "VOC {1} ppb"
+    ],
+    [
+      "^Fenster offen · noch (\\d+) Min\\.$",
+      "Okno otvorené · ešte {1} min"
+    ],
+    [
+      "^Fenster offen seit (\\d+) Tagen$",
+      "Okno otvorené {1} dní"
+    ],
+    [
+      "^Fenster seit (\\d+) Tagen offen$",
+      "Okno otvorené {1} dní"
+    ],
+    [
+      "^Fenster offen seit (.+)$",
+      "Okno otvorené {1}"
+    ],
+    [
+      "^Fenster seit (.+) offen$",
+      "Okno otvorené {1}"
+    ],
+    [
+      "^Außenluft belastet \\(PM2\\.5 (\\d+)\\)$",
+      "Vonkajší vzduch znečistený (PM2.5 {1})"
+    ],
+    [
+      "^Feuchte (\\d+) % · draußen feuchter$",
+      "Vlhkosť {1} % · vonku je vlhšie"
+    ],
+    [
+      "^Feuchte (\\d+) % · Außenwerte fehlen$",
+      "Vlhkosť {1} % · žiadne vonkajšie hodnoty"
+    ],
+    [
+      "^≈ (.+) frei · jetzt (.+)$",
+      "≈ {1} navyše · teraz {2}"
+    ],
+    [
+      "^jetzt (.+)$",
+      "teraz {1}"
+    ],
+    [
+      "^(.+) oder (.+)$",
+      "{1} alebo {2}"
+    ],
+    [
+      "^(.+) fällig$",
+      "Na rade: {1}"
+    ],
+    [
+      "^(.+) ist offen$",
+      "{=1} je otvorené"
+    ],
+    [
+      "^(.+) nachfüllen$",
+      "Doplň {1}"
+    ],
+    [
+      "^Alle (\\d+) Updates jetzt installieren\\?$",
+      "Nainštalovať teraz všetky aktualizácie ({1})?"
+    ],
+    [
+      "^(\\d+) Tage$",
+      "{1} dní"
+    ],
+    [
+      "^(\\d+) Tag$",
+      "{1} deň"
+    ],
+    [
+      "^(\\d+) Woche$",
+      "{1} týždeň"
+    ],
+    [
+      "^(\\d+) Wochen$",
+      "{1} týždne"
+    ],
+    [
+      "^Nächstes (.+)$",
+      "Ďalej {1}"
+    ],
+    [
+      "^Als Nächstes: (.+)$",
+      "Na rade: {1}"
+    ],
+    [
+      "^Räume unterschiedlich · Ø (.+)$",
+      "Miestnosti sa líšia · priem. {1}"
+    ],
+    [
+      "^(.+) · heute Abend raus$",
+      "{1} · vylož dnes večer"
+    ],
+    [
+      "^(.+) · keine Leistung$",
+      "{1} · bez prúdu"
+    ],
+    [
+      "^(.+) · lädt$",
+      "{1} · nabíja sa"
+    ],
+    [
+      "^Aus · (.+)$",
+      "Vyp. · {1}"
+    ],
+    [
+      "^An · (.+)$",
+      "Zap. · {1}"
+    ],
+    [
+      "^Über (.+)$",
+      "Nad {1}"
+    ],
+    [
+      "^bis (.+)$",
+      "do {1}"
+    ],
+    [
+      "^seit (.+)$",
+      "od {1}"
+    ],
+    [
+      "^(\\d+) übersprungen$",
+      "Preskočené: {1}"
+    ],
+    [
+      "^Online seit (.+)$",
+      "Online {1}"
+    ],
+    [
+      "^(.+) · (\\d+) Stunden$",
+      "{1} · {2} hodín"
+    ],
+    [
+      "^(.+) · (\\d+) Tage$",
+      "{1} · {2} dní"
+    ],
+    [
+      "^(\\d+) ?% Luftfeuchtigkeit$",
+      "vlhkosť {1} %"
+    ],
+    [
+      "^Einspeisung · (\\d+) % aus Solar und Akku · heute (.+)$",
+      "Dodávka do siete · {1} % zo solárov a batérie · dnes {2}"
+    ],
+    [
+      "^Einspeisung · heute (.+)$",
+      "Dodávka do siete · dnes {1}"
+    ],
+    [
+      "^Einspeisung (.+)$",
+      "Dodávka do siete {1}"
+    ],
+    [
+      "^(\\d+) Kameras offline$",
+      "Kamery offline: {1}"
+    ],
+    [
+      "^(\\d+) Schlösser offline$",
+      "Zámky offline: {1}"
+    ],
+    [
+      "^(\\d+) Tore offen$",
+      "Otvorené brány: {1}"
+    ],
+    [
+      "^(.+) ausgeschaltet$",
+      "{=1} vypnuté"
+    ],
+    [
+      "^(.+) ausgelöst$",
+      "{=1} spustené"
+    ],
+    [
+      "^Vor (\\d+) Min\\.$",
+      "pred {1} min"
+    ],
+    [
+      "^Vor (\\d+) Std\\.$",
+      "pred {1} h"
+    ],
+    [
+      "^Vor (\\d+) T\\.$",
+      "pred {1} d"
+    ],
+    [
+      "^Vor (\\d+) Tagen$",
+      "pred {1} dňami"
+    ],
+    [
+      "^Vor 1 Tag$",
+      "pred 1 dňom"
+    ],
+    [
+      "^Vor (\\d+) Minuten$",
+      "pred {1} minútami"
+    ],
+    [
+      "^Vor (\\d+) Stunden$",
+      "pred {1} hodinami"
+    ],
+    [
+      "^Seit (\\d+) Min\\.$",
+      "Už {1} min"
+    ],
+    [
+      "^Seit (\\d+) Std\\.$",
+      "Už {1} h"
+    ],
+    [
+      "^Seit (\\d+) T\\.$",
+      "Už {1} d"
+    ],
+    [
+      "^Seit (.+)$",
+      "Od {1}"
+    ],
+    [
+      "^(\\d+) Türen offen$",
+      "Otvorené dvere: {1}"
+    ],
+    [
+      "^(\\d+) Fenster offen$",
+      "Otvorené okná: {1}"
+    ],
+    [
+      "^(\\d+) Fenster gekippt$",
+      "Naklopené okná: {1}"
+    ],
+    [
+      "^(\\d+) Türen gekippt$",
+      "Naklopené dvere: {1}"
+    ],
+    [
+      "^(\\d+) % aus Solar und Akku · heute (.+)$",
+      "{1} % zo solárov a batérie · dnes {2}"
+    ],
+    [
+      "^(\\d+) % aus Solar und Akku$",
+      "{1} % zo solárov a batérie"
+    ],
+    [
+      "^heute (.+)$",
+      "dnes {1}"
+    ],
+    [
+      "^Solarbank-Fehler (.+)$",
+      "Chyba Solarbank {1}"
+    ],
+    [
+      "^(.+) gespeichert$",
+      "{1} uložené"
+    ],
+    [
+      "^Modul (\\d+)$",
+      "Modul {1}"
+    ],
+    [
+      "^(\\d+) Clients$",
+      "Klienti: {1}"
+    ],
+    [
+      "^Gesamt (.+) kWh$",
+      "Spolu {1} kWh"
+    ],
+    [
+      "^(\\d+) Batterien schwach$",
+      "Slabé batérie: {1}"
+    ],
+    [
+      "^Am niedrigsten: (.+) (\\d+) %$",
+      "Najnižšia: {1} {2} %"
+    ],
+    [
+      "^(\\d+) von (\\d+) online$",
+      "Online {1} z {2}"
+    ],
+    [
+      "^Bewegung vor (\\d+) Min\\.$",
+      "Pohyb pred {1} min"
+    ],
+    [
+      "^Bewegung vor (\\d+) Std\\.$",
+      "Pohyb pred {1} h"
+    ],
+    [
+      "^Bewegung vor (\\d+) T\\.$",
+      "Pohyb pred {1} d"
+    ],
+    [
+      "^Bewegung gerade eben$",
+      "Pohyb práve teraz"
+    ],
+    [
+      "^Neu: (.+) · KI: Nicht geprüft$",
+      "Nové: {1} · AI: neskontrolované"
+    ],
+    [
+      "^Neu: (.+) · KI: Unkritisch$",
+      "Nové: {1} · AI: nekritické"
+    ],
+    [
+      "^Neu: (.+) · KI: Handeln$",
+      "Nové: {1} · AI: treba konať"
+    ],
+    [
+      "^Neu: (.+) · KI: Breaking$",
+      "Nové: {1} · AI: zásadná zmena"
+    ],
+    [
+      "^Neu: (.+) · KI: Breaking Change$",
+      "Nové: {1} · AI: zásadná zmena"
+    ],
+    [
+      "^Neu: (.+) · KI: Braucht Aufmerksamkeit$",
+      "Nové: {1} · AI: vyžaduje pozornosť"
+    ],
+    [
+      "^Neu: (.+) · KI: KI-Fehler$",
+      "Nové: {1} · AI: chyba"
+    ],
+    [
+      "^Neu: (.+) · KI: (.+)$",
+      "Nové: {1} · AI: {2}"
+    ],
+    [
+      "^Neu: (.+) · KI: Unklar$",
+      "Nové: {1} · AI: nejasné"
+    ],
+    [
+      "^Neu: (.+) · KI: KI prüft …$",
+      "Nové: {1} · AI: kontroluje…"
+    ],
+    [
+      "^Neu: (.+) · $",
+      "Nové: {1} · "
+    ],
+    [
+      "^Neu: (.+)$",
+      "Nové: {1}"
+    ],
+    [
+      "^(\\d+) Termine heute$",
+      "Dnešné udalosti: {1}"
+    ],
+    [
+      "^Reichweite (\\d[\\d.,]*)$",
+      "Dojazd {1}"
+    ],
+    [
+      "^Nächste Inspektion in (.+) km$",
+      "Ďalšia prehliadka o {1} km"
+    ],
+    [
+      "^Nächste Inspektion (\\d{2}\\.\\d{2}\\.\\d{4})$",
+      "Ďalšia prehliadka {1}"
+    ],
+    [
+      "^(\\d+) % in (\\d+) Min\\.$",
+      "{1} % za {2} min"
+    ],
+    [
+      "^(Heute|Morgen|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag): (.+)$",
+      "{1}: {2}"
+    ],
+    [
+      "^(\\d+) Schlösser offen$",
+      "Otvorené zámky: {1}"
+    ],
+    [
+      "^(Super E5|Super E10|Diesel) · keine offen$",
+      "{1} · žiadna otvorená"
+    ],
+    [
+      "^(.+) offen$",
+      "Otvorené: {1}"
+    ],
+    [
+      "^(.+) gekippt$",
+      "Naklopené: {1}"
+    ],
+    [
+      "^Die Abholtermine kommen wieder, sobald (.+) antwortet\\.$",
+      "Termíny odvozu sa vrátia, hneď ako {1} odpovie."
+    ],
+    [
+      "^(\\d+) Akkus schwach$",
+      "Slabé batérie: {1}"
+    ],
+    [
+      "^(\\d+) Schwach$",
+      "Slabé: {1}"
+    ],
+    [
+      "^(\\d+) schwach$",
+      "slabé: {1}"
+    ],
+    [
+      "^(.+) Akku fast leer$",
+      "{=1}: batéria takmer vybitá"
+    ],
+    [
+      "^(.+) Akku schwach$",
+      "{=1}: slabá batéria"
+    ],
+    [
+      "^(\\d+) Wiedergaben$",
+      "Hrá: {1}"
+    ],
+    [
+      "^H (-?\\d+)°$",
+      "Max. {1}°"
+    ],
+    [
+      "^T (-?\\d+)°$",
+      "Min. {1}°"
+    ],
+    [
+      "^(\\d+) % Regen$",
+      "{1} % dážď"
+    ],
+    [
+      "^Wie warm ist es (?:im|in der) (.+)\\?$",
+      "Aké teplo je v miestnosti {1}?"
+    ],
+    [
+      "^Dimme das Licht (?:im|in der) (.+)$",
+      "Stlm svetlá v miestnosti {1}"
+    ],
+    [
+      "^In der Summe · (\\d+) von (\\d+)$",
+      "Započítané · {1} z {2}"
+    ],
+    [
+      "^(\\d+) % der Summe$",
+      "{1} % z celku"
+    ],
+    [
+      "^(\\d+) % vom Haus$",
+      "{1} % domu"
+    ],
+    [
+      "^Spitze\\s24\\sStd\\.:\\s(.+)$",
+      "Špička za 24 h: {1}"
+    ],
+    [
+      "^Üblich\\sbis\\s(.+)$",
+      "Zvyčajne do {1}"
+    ],
+    [
+      "^(\\d+) Geräte ohne Wert$",
+      "Zariadenia bez hodnoty: {1}"
+    ],
+    [
+      "^Nicht in der Summe · Steckt hinter (.+)$",
+      "Nezapočítané · zaostáva o {1}"
+    ],
+    [
+      "^Stand (.+) \\(verzögert\\)$",
+      "Aktualizované {1} (s oneskorením)"
+    ],
+    [
+      "^Stand (.+)$",
+      "Aktualizované {1}"
+    ],
+    [
+      "^Nächste Inspektion (.+)$",
+      "Ďalšia prehliadka {1}"
+    ],
+    [
+      "^(\\d+) Termine$",
+      "Udalosti: {1}"
+    ],
+    [
+      "^in (\\d+) Wochen$",
+      "o {1} týždňov"
+    ],
+    [
+      "^in (\\d+) Monaten$",
+      "o {1} mesiacov"
+    ],
+    [
+      "^Platz (1|21|31)$",
+      "{1}."
+    ],
+    [
+      "^Platz (2|22)$",
+      "{1}."
+    ],
+    [
+      "^Platz (3|23)$",
+      "{1}."
+    ],
+    [
+      "^Platz (\\d+)$",
+      "{1}."
+    ],
+    [
+      "^(\\d+) Punkte$",
+      "{1} bodov"
+    ],
+    [
+      "^(\\S+ : \\S+) bei (.+)$",
+      "{1} u {2}"
+    ],
+    [
+      "^(\\S+ : \\S+) gegen (.+)$",
+      "{1} vs {2}"
+    ],
+    [
+      "^bei (.+)$",
+      "u {1}"
+    ],
+    [
+      "^gegen (.+)$",
+      "vs {1}"
+    ],
+    [
+      "^Heute (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "Dnes {1}"
+    ],
+    [
+      "^Morgen (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "Zajtra {1}"
+    ],
+    [
+      "^Mo (\\d.*)$",
+      "Po {1}"
+    ],
+    [
+      "^Di (\\d.*)$",
+      "Ut {1}"
+    ],
+    [
+      "^Mi (\\d.*)$",
+      "St {1}"
+    ],
+    [
+      "^Do (\\d.*)$",
+      "Št {1}"
+    ],
+    [
+      "^Fr (\\d.*)$",
+      "Pi {1}"
+    ],
+    [
+      "^Sa (\\d.*)$",
+      "So {1}"
+    ],
+    [
+      "^So (\\d.*)$",
+      "Ne {1}"
+    ],
+    [
+      "^(\\d+) Monaten$",
+      "{1} mesiacov"
+    ],
+    [
+      "^in (\\d+) Std\\.$",
+      "o {1} h"
+    ],
+    [
+      "^in (\\d+) Min\\.$",
+      "o {1} min"
+    ],
+    [
+      "^führt (\\d+:\\d+) (bei|gegen) (.+)$",
+      "vedie {1} {2} {3}"
+    ],
+    [
+      "^liegt (\\d+:\\d+) zurück (bei|gegen) (.+)$",
+      "prehráva {1} {2} {3}"
+    ],
+    [
+      "^(\\d+:\\d+)-Sieg n\\. V\\. (bei|gegen) (.+)$",
+      "{1} výhra po predĺžení {2} {3}"
+    ],
+    [
+      "^(\\d+:\\d+)-Niederlage n\\. V\\. (bei|gegen) (.+)$",
+      "{1} prehra po predĺžení {2} {3}"
+    ],
+    [
+      "^(\\d+:\\d+)-Sieg (bei|gegen) (.+)$",
+      "{1} výhra {2} {3}"
+    ],
+    [
+      "^(\\d+:\\d+)-Niederlage (bei|gegen) (.+)$",
+      "{1} prehra {2} {3}"
+    ],
+    [
+      "^Sieg i\\. E\\. (bei|gegen) (.+)$",
+      "Výhra po penaltách {1} {2}"
+    ],
+    [
+      "^Niederlage i\\. E\\. (bei|gegen) (.+)$",
+      "Prehra po penaltách {1} {2}"
+    ],
+    [
+      "^(\\d+:\\d+) (bei|gegen) (.+)$",
+      "{1} {2} {3}"
+    ],
+    [
+      "^i\\. E\\. (\\d+:\\d+)$",
+      "pen. {1}"
+    ],
+    [
+      "^(\\d+) Lichter an$",
+      "Svieti svetiel: {1}"
+    ],
+    [
+      "^Soll-Bereich (.+)$",
+      "Cieľový rozsah {1}"
+    ],
+    [
+      "^ab (\\d[\\d.,]*) €$",
+      "od {1} €"
+    ],
+    [
+      "^Heute ab (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "Dnes od {1}"
+    ],
+    [
+      "^Morgen ab (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "Zajtra od {1}"
+    ],
+    [
+      "^Warte bis (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "Počkaj do {1}"
+    ],
+    [
+      "^Warte bis morgen (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "Počkaj do zajtra {1}"
+    ],
+    [
+      "^Tank reicht noch (\\d+) km\\. Ab (\\d{1,2}:\\d{2}(?: [AP]M)?) lag (.+) in den letzten 14 Tagen im Schnitt (\\d+) ct niedriger\\.$",
+      "Paliva máš na {1} km. Od {2} bolo {3} za posledných 14 dní v priemere o {4} centov lacnejšie."
+    ],
+    [
+      "^Ab (\\d{1,2}:\\d{2}(?: [AP]M)?) lag (.+) in den letzten 14 Tagen im Schnitt (\\d+) ct niedriger\\.$",
+      "Od {1} bolo {2} za posledných 14 dní v priemere o {3} centov lacnejšie."
+    ],
+    [
+      "^(Super E5|Super E10|Diesel) · ab (\\d{1,2}:\\d{2}(?: [AP]M)?) günstiger$",
+      "{1} · lacnejšie od {2}"
+    ],
+    [
+      "^(Super E5|Super E10|Diesel) · abends günstiger$",
+      "{1} · večer lacnejšie"
+    ],
+    [
+      "^(Super E5|Super E10|Diesel) · ab (\\d+) Uhr günstiger$",
+      "{1} · lacnejšie od {2}:00"
+    ],
+    [
+      "^(Super E5|Super E10|Diesel) · jetzt günstig$",
+      "{1} · teraz dobrá cena"
+    ],
+    [
+      "^(Super E5|Super E10|Diesel) · kaum Unterschied$",
+      "{1} · malý rozdiel"
+    ],
+    [
+      "^(Super E5|Super E10|Diesel) · Tank knapp$",
+      "{1} · málo paliva"
+    ],
+    [
+      "^(Super E5|Super E10|Diesel) · Preise werden gesammelt$",
+      "{1} · zbierajú sa ceny"
+    ],
+    [
+      "^(Super E5|Super E10|Diesel) · Preise zu selten$",
+      "{1} · ceny sa menia príliš zriedka"
+    ],
+    [
+      "^Die Empfehlung kommt, sobald genug Preise gesammelt sind, in etwa (\\d+) Tagen\\.$",
+      "Odporúčanie príde, keď sa nazbiera dosť cien, asi o {1} dní."
+    ],
+    [
+      "^Heute ab (\\d+) Uhr$",
+      "Dnes od {1}:00"
+    ],
+    [
+      "^Morgen ab (\\d+) Uhr$",
+      "Zajtra od {1}:00"
+    ],
+    [
+      "^Warte bis (\\d+) Uhr$",
+      "Počkaj do {1}:00"
+    ],
+    [
+      "^Warte bis morgen (\\d+) Uhr$",
+      "Počkaj do zajtra {1}:00"
+    ],
+    [
+      "^Tank reicht noch (\\d+) km\\. Ab (\\d+) Uhr lag (.+) in den letzten 14 Tagen im Schnitt (\\d+) ct niedriger\\.$",
+      "Paliva máš na {1} km. Od {2}:00 bolo {3} za posledných 14 dní v priemere o {4} centov lacnejšie."
+    ],
+    [
+      "^Ab (\\d+) Uhr lag (.+) in den letzten 14 Tagen im Schnitt (\\d+) ct niedriger\\.$",
+      "Od {1}:00 bolo {2} za posledných 14 dní v priemere o {3} centov lacnejšie."
+    ],
+    [
+      "^(.+) liegt gerade im unteren Bereich der letzten 14 Tage\\.$",
+      "{1} je momentálne na spodnej hranici posledných 14 dní."
+    ],
+    [
+      "^Tank bei (\\d+) %, noch etwa (\\d+) km\\. Warten lohnt sich nicht\\.$",
+      "Nádrž na {1} %, zostáva asi {2} km. Čakať sa neoplatí."
+    ],
+    [
+      "^Tank bei (\\d+) %\\. Warten lohnt sich nicht\\.$",
+      "Nádrž na {1} %. Čakať sa neoplatí."
+    ],
+    [
+      "^Noch etwa (\\d+) km\\. Warten lohnt sich nicht\\.$",
+      "Zostáva asi {1} km. Čakať sa neoplatí."
+    ],
+    [
+      "^(\\d[\\d.,]*) € Tief$",
+      "{1} € min."
+    ],
+    [
+      "^jetzt (\\d[\\d.,]*) €$",
+      "teraz {1} €"
+    ],
+    [
+      "^(\\d[\\d.,]*) € Hoch$",
+      "{1} € max."
+    ],
+    [
+      "^(\\d+) Tankstellen in (\\d+) km$",
+      "Stanice v okruhu {2} km: {1}"
+    ],
+    [
+      "^1 Tankstelle in (\\d+) km$",
+      "1 stanica v okruhu {1} km"
+    ],
+    [
+      "^(\\d[\\d.,]*) km · offen$",
+      "{1} km · otvorené"
+    ],
+    [
+      "^(\\d[\\d.,]*) km · zu$",
+      "{1} km · zatvorené"
+    ],
+    [
+      "^(\\d+) weitere$",
+      "+{1} ďalšie"
+    ],
+    [
+      "^und (\\d+) weitere$",
+      "a ďalšie: {1}"
+    ],
+    [
+      "^Umkreis (\\d+) km um Zuhause$",
+      "{1} km okolo domu"
+    ],
+    [
+      "^Umkreis (\\d+) km um das Auto$",
+      "{1} km okolo auta"
+    ],
+    [
+      "^Tankerkönig antwortet gerade nicht: (.+)$",
+      "Tankerkönig momentálne neodpovedá: {1}"
+    ],
+    [
+      "^(.+) Uhr$",
+      "{1}"
+    ],
+    [
+      "^Reichweite (\\S+)$",
+      "Dojazd {1}"
+    ],
+    [
+      "^Reichweite (\\d[\\d.,]*) (\\S+)$",
+      "Dojazd {1} {2}"
+    ],
+    [
+      "^(\\d+) Geräte brauchen Aufmerksamkeit$",
+      "Zariadenia vyžadujúce pozornosť: {1}"
+    ],
+    [
+      "^(.+) antwortet nicht$",
+      "{1} nereaguje"
+    ],
+    [
+      "^(.+) ist still$",
+      "{1} stíchlo"
+    ],
+    [
+      "^(.+) hat sich noch nicht gemeldet$",
+      "{1} sa ešte neozvalo"
+    ],
+    [
+      "^(\\d+) Sensoren nicht erreichbar$",
+      "Nedostupné senzory: {1}"
+    ],
+    [
+      "^(\\d+) erledigt$",
+      "Hotovo: {1}"
+    ],
+    [
+      "^(.+) ist nicht erreichbar$",
+      "{1} je nedostupné"
+    ],
+    [
+      "^(.+) braucht bald eine neue Batterie$",
+      "{1} bude čoskoro potrebovať novú batériu"
+    ],
+    [
+      "^(.+) braucht eine neue Batterie$",
+      "{1} potrebuje novú batériu"
+    ],
+    [
+      "^(.+) meldet schwache Batterie$",
+      "{1} hlási slabú batériu"
+    ],
+    [
+      "^(.+) wartet auf die erste Meldung$",
+      "{1} čaká na prvé hlásenie"
+    ],
+    [
+      "^(.+) ist ausgefallen$",
+      "{1} zlyhalo"
+    ],
+    [
+      "^(.+) sollte geprüft werden$",
+      "{1} treba skontrolovať"
+    ],
+    [
+      "^(\\d+) offline$",
+      "{1} offline"
+    ],
+    [
+      "^seit (\\d{1,2}:\\d{2})$",
+      "od {1}"
+    ],
+    [
+      "^seit gestern (\\d{1,2}:\\d{2})$",
+      "od včera {1}"
+    ],
+    [
+      "^(.+) von zuhause$",
+      "{1} od domu"
+    ],
+    [
+      "^GPS · auf (\\d+) m genau$",
+      "GPS · presnosť {1} m"
+    ],
+    [
+      "^Nachricht an (.+)$",
+      "Správa pre {1}"
+    ],
+    [
+      "^gestern (\\d{1,2}:\\d{2}) – (\\d{1,2}:\\d{2})$",
+      "včera {1} – {2}"
+    ],
+    [
+      "^bis (\\d{1,2}:\\d\\d)$",
+      "do {1}"
+    ],
+    [
+      "^Fehler: (.+)$",
+      "Chyba: {1}"
+    ],
+    [
+      "^(\\d+) Fahrten$",
+      "Jazdy: {1}"
+    ],
+    [
+      "^Neue Version (.+)$",
+      "Nová verzia {1}"
+    ],
+    [
+      "^Wird installiert · (\\d+) %$",
+      "Inštaluje sa · {1} %"
+    ],
+    [
+      "^(\\d+:\\d\\d) Std\\. übrig$",
+      "Zostáva {1} h"
+    ],
+    [
+      "^Schicht (\\d+)/(\\d+)$",
+      "Vrstva {1}/{2}"
+    ],
+    [
+      "^Aktuell keine Warnungen für (.+)$",
+      "Momentálne žiadne varovania pre {1}"
+    ],
+    [
+      "^Warnungen · (.+)$",
+      "Varovania · {1}"
+    ],
+    [
+      "^(\\d+) Module liefern$",
+      "Vyrábajúce moduly: {1}"
+    ],
+    [
+      "^Solaranteil am Verbrauch (\\d+|< 1) %$",
+      "Podiel solárov na spotrebe {1} %"
+    ],
+    [
+      "^Solar ([\\d.,]+) kWh$",
+      "Solár {1} kWh"
+    ],
+    [
+      "^Netz ([\\d.,]+) kWh$",
+      "Sieť {1} kWh"
+    ],
+    [
+      "^(\\d+) im Bild$",
+      "V zábere: {1}"
+    ],
+    [
+      "^(\\d+) Objekte erkannt$",
+      "Zistené objekty: {1}"
+    ],
+    [
+      "^(.+) und (.+) erkannt$",
+      "Zistené: {1} a {2}"
+    ],
+    [
+      "^(.+) erkannt$",
+      "Zistené: {1}"
+    ],
+    [
+      "^([^,]+), (vor .+|gerade eben|gestern|Gestern|jetzt|\\d+ Min\\.|\\d+ Std\\.|\\d+ Tagen)$",
+      "{1}, {2}"
+    ],
+    [
+      "^(\\d{1,2}:\\d{2}) \\((.+)\\)$",
+      "{1} ({2})"
+    ],
+    [
+      "^(\\d+) neue Alarme$",
+      "Nové upozornenia: {1}"
+    ],
+    [
+      "^(\\d+) Erkennungen$",
+      "Detekcie: {1}"
+    ],
+    [
+      "^(\\d+) Std\\. aufgenommen$",
+      "Nahrané {1} h"
+    ],
+    [
+      "^(\\d+) Min\\. aufgenommen$",
+      "Nahrané {1} min"
+    ],
+    [
+      "^Heute nichts erkannt: (.+)$",
+      "Dnes nezistené: {1}"
+    ],
+    [
+      "^In 7 Tagen nichts erkannt: (.+)$",
+      "Za 7 dní nezistené: {1}"
+    ],
+    [
+      "^Keine (.+) heute$",
+      "Dnes žiadne: {1}"
+    ],
+    [
+      "^(\\d+) Alarme$",
+      "Upozornenia: {1}"
+    ],
+    [
+      "^Keine (.+) in den letzten 7 Tagen$",
+      "Za posledných 7 dní žiadne: {1}"
+    ],
+    [
+      "^(\\d+) Tagen$",
+      "{1} dní"
+    ],
+    [
+      "^Geklingelt (vor .+|gestern|gerade eben)$",
+      "Posledné zazvonenie {1}"
+    ],
+    [
+      "^In den letzten (\\d+) Tagen$",
+      "Za posledných {1} dní"
+    ],
+    [
+      "^Nach (\\d+) s ohne Antwort$",
+      "Po {1} s bez odpovede"
+    ],
+    [
+      "^Mein Kaffee (\\d+)$",
+      "Moja káva {1}"
+    ],
+    [
+      "^(Entkalken|Reinigen|Filterwechsel|Pflege) in 1[  ]Tasse$",
+      "{1} do 1 šálky"
+    ],
+    [
+      "^(Entkalken|Reinigen|Filterwechsel|Pflege) in (\\d+)[  ]Tassen$",
+      "{1} do {2} šálok"
+    ],
+    [
+      "^In 1[  ]Tasse$",
+      "Do 1 šálky"
+    ],
+    [
+      "^In (\\d+)[  ]Tassen$",
+      "Do {1} šálok"
+    ],
+    [
+      "^Alle Getränke \\((\\d+)\\)$",
+      "Všetky nápoje ({1})"
+    ],
+    [
+      "^Einschalten und (.+) starten$",
+      "Zapnúť a spustiť {1}"
+    ],
+    [
+      "^(.+) starten\\?$",
+      "Spustiť {1}?"
+    ],
+    [
+      "^(.+) starten$",
+      "Spustiť {1}"
+    ],
+    [
+      "^Leistung (.+) W$",
+      "Výkon {1} W"
+    ],
+    [
+      "^Heute (\\d+)$",
+      "Dnes {1}"
+    ],
+    [
+      "^(\\d+) Filter aktiv$",
+      "Aktívne filtre: {1}"
+    ],
+    [
+      "^Filter · (\\d+)$",
+      "Filter · {1}"
+    ],
+    [
+      "^(\\d+) heute$",
+      "dnes {1}"
+    ],
+    [
+      "^(\\d+) % ([A-Za-zÄÖÜäöüß].*)$",
+      "{1} % {2}"
+    ],
+    [
+      "^In 1[  ]Tag$",
+      "O 1 deň"
+    ],
+    [
+      "^In ([\\d.,]+)[  ]l$",
+      "O {1} l"
+    ],
+    [
+      "^([\\d.,]+) Mbit/s Download$",
+      "{1} Mbit/s sťahovanie"
+    ],
+    [
+      "^([\\d.,]+) Mbit/s Upload$",
+      "{1} Mbit/s odosielanie"
+    ],
+    [
+      "^Sollwert (.+)$",
+      "Nastavená hodnota {1}"
+    ],
+    [
+      "^Zeitplan pausiert bis (\\d{1,2}:\\d\\d)$",
+      "Rozvrh pozastavený do {1}"
+    ],
+    [
+      "^Boost bis (\\d{1,2}:\\d\\d)$",
+      "Boost do {1}"
+    ],
+    [
+      "^Pausiert durch (.+)$",
+      "Pozastavil {1}"
+    ],
+    [
+      "^Lüfter (.+)$",
+      "Ventilátor {1}"
+    ],
+    [
+      "^(.+) morgen ab (\\d{1,2}:\\d\\d)$",
+      "{1} zajtra od {2}"
+    ],
+    [
+      "^(.+) am (Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag) ab (\\d{1,2}:\\d\\d)$",
+      "{1} v {2} od {3}"
+    ],
+    [
+      "^(.+) ab (\\d{1,2}:\\d\\d)$",
+      "{1} od {2}"
+    ],
+    [
+      "^(\\d+) Einstellungen$",
+      "Nastavenia: {1}"
+    ],
+    [
+      "^(\\d+) Listen$",
+      "Zoznamy: {1}"
+    ],
+    [
+      "^(\\d+) Diagramme$",
+      "Grafy: {1}"
+    ],
+    [
+      "^Startet um (\\d{1,2}:\\d{2}(?: [AP]M)?) Uhr$",
+      "Začína o {1}"
+    ],
+    [
+      "^Startet morgen um (\\d{1,2}:\\d{2}(?: [AP]M)?) Uhr$",
+      "Začína zajtra o {1}"
+    ],
+    [
+      "^Um (\\d{1,2}:\\d{2}(?: [AP]M)?) starten$",
+      "Spustiť o {1}"
+    ],
+    [
+      "^Morgen um (\\d{1,2}:\\d{2}(?: [AP]M)?) starten$",
+      "Spustiť zajtra o {1}"
+    ],
+    [
+      "^(\\d+) Programme$",
+      "Programy: {1}"
+    ],
+    [
+      "^(\\d+) Jalousien offen$",
+      "Otvorené žalúzie: {1}"
+    ],
+    [
+      "^Alle (\\d+) anzeigen$",
+      "Zobraziť všetky ({1})"
+    ],
+    [
+      "^Alle \\((\\d+)\\)$",
+      "Všetko ({1})"
+    ],
+    [
+      "^Mehr \\((\\d+)\\)$",
+      "Viac ({1})"
+    ],
+    [
+      "^Jetzt (-?\\d.*)$",
+      "Teraz {1}"
+    ],
+    [
+      "^(\\d+) Schlösser entriegeln\\?$",
+      "Odomknúť zámky ({1})?"
+    ],
+    [
+      "^Ø von (\\d+) Lampen$",
+      "Ø z {1} lámp"
+    ],
+    [
+      "^(\\d+) Schlösser klemmen$",
+      "Zaseknuté zámky: {1}"
+    ],
+    [
+      "^(\\d+) klemmen$",
+      "Zaseknuté: {1}"
+    ],
+    [
+      "^In (\\d+) T\\. · (.+)$",
+      "O {1} d · {2}"
+    ],
+    [
+      "^Jetzt Ø (.+)$",
+      "Teraz priem. {1}"
+    ],
+    [
+      "^gefühlt (.+)$",
+      "pocitovo {1}"
+    ],
+    [
+      "^Regen (\\d+) ?%$",
+      "Dážď {1} %"
+    ],
+    [
+      "^UV (\\d+)$",
+      "UV {1}"
+    ],
+    [
+      "^Wind (\\d.*)$",
+      "Vietor {1}"
+    ],
+    [
+      "^Regen ab (\\d+) Uhr$",
+      "Dážď od {1}:00"
+    ],
+    [
+      "^(.+) frei$",
+      "{1} navyše"
+    ],
+    [
+      "^Nächstes Spiel (.+)$",
+      "Ďalší zápas {1}"
+    ],
+    [
+      "^(\\d+) WLANs an$",
+      "Zapnuté siete Wi-Fi: {1}"
+    ],
+    [
+      "^Schwächste: (.+)$",
+      "Najslabšia: {1}"
+    ],
+    [
+      "^Zuerst wechseln: (.+)$",
+      "Najprv vymeň: {1}"
+    ],
+    [
+      "^Jetzt: (.+)$",
+      "Teraz: {1}"
+    ],
+    [
+      "^Zuletzt geöffnet (.+)$",
+      "Naposledy otvorené {1}"
+    ],
+    [
+      "^Profil „(.+)“$",
+      "Profil „{1}“"
+    ],
+    [
+      "^(\\d+) unbekannt$",
+      "Neznáme: {1}"
+    ],
+    [
+      "^Heute ([A-ZÄÖÜ][^\\d·:]*)$",
+      "{1} dnes"
+    ],
+    [
+      "^Morgen ([A-ZÄÖÜ][^\\d·:]*)$",
+      "{1} zajtra"
+    ],
+    [
+      "^(\\d+) Einstellungen empfohlen$",
+      "Odporúčané nastavenia: {1}"
+    ],
+    [
+      "^Letzter Test (.+)$",
+      "Posledný test {1}"
+    ],
+    [
+      "^(\\d+(?:,\\d+)?) Portionen$",
+      "Porcie: {1}"
+    ],
+    [
+      "^(\\d+) von (\\d+) zu Hause$",
+      "Doma {1} z {2}"
+    ],
+    [
+      "^(\\d+) Ladepunkte$",
+      "Nabíjacie body: {1}"
+    ],
+    [
+      "^ab (\\d[\\d.,]*) km$",
+      "od {1} km"
+    ],
+    [
+      "^(\\d+) Ladesäulen$",
+      "Nabíjačky: {1}"
+    ],
+    [
+      "^Nächste (\\d[\\d.,]*) km$",
+      "Najbližšia {1} km"
+    ],
+    [
+      "^Nächster Schnelllader: (.+), (.+)\\.$",
+      "Najbližšia rýchlonabíjačka: {1}, {2}."
+    ],
+    [
+      "^Nächste Ladesäule: (.+), (.+)\\.$",
+      "Najbližšia nabíjačka: {1}, {2}."
+    ],
+    [
+      "^Der Akku reicht noch etwa (\\S+) (\\S+)\\.$",
+      "Batéria vydrží ešte asi {1} {2}."
+    ],
+    [
+      "^Schnellste, (.+)$",
+      "Najrýchlejšia, {1}"
+    ],
+    [
+      "^Noch (\\d+) Std\\. (\\d+) Min\\. Tageslicht$",
+      "Zostáva {1} h {2} min denného svetla"
+    ],
+    [
+      "^Noch (\\d+) Min\\. Tageslicht$",
+      "Zostáva {1} min denného svetla"
+    ],
+    [
+      "^(\\d+) Abholungen$",
+      "Odvozy: {1}"
+    ],
+    [
+      "^in (\\d+) Std\\. (\\d+) Min\\.$",
+      "o {1} h {2} min"
+    ],
+    [
+      "^(\\d+) Dinge brauchen dich$",
+      "Veci, ktoré ťa potrebujú: {1}"
+    ],
+    [
+      "^(.+) aus$",
+      "Vyp.: {1}"
+    ],
+    [
+      "^(.+) aktiv$",
+      "Aktívne: {1}"
+    ],
+    [
+      "^(.+) braucht Aufmerksamkeit$",
+      "{=1} vyžaduje pozornosť"
+    ],
+    [
+      "^KI: 1 Breaking Change$",
+      "AI: 1 zásadná zmena"
+    ],
+    [
+      "^KI: (\\d+) Breaking Changes$",
+      "AI: zásadné zmeny: {1}"
+    ],
+    [
+      "^KI: (\\d+) von (\\d+) geprüft$",
+      "AI: skontrolované {1} z {2}"
+    ],
+    [
+      "^Heute · (\\d+) Ereignisse$",
+      "Dnes · udalosti: {1}"
+    ],
+    [
+      "^Zusammen abspielen · (\\d+) Lautsprecher$",
+      "Hrať spolu · reproduktory: {1}"
+    ],
+    [
+      "^Geräte · (\\d+)$",
+      "Zariadenia · {1}"
+    ],
+    [
+      "^Wohlfühlbereich (\\d+)–(\\d+) %$",
+      "Komfortný rozsah {1}–{2} %"
+    ],
+    [
+      "^Strom (.+) · Gas (.+)$",
+      "Elektrina {1} · Plyn {2}"
+    ],
+    [
+      "^Strom (\\S*\\d\\S*(?: \\S+)?)$",
+      "Elektrina {1}"
+    ],
+    [
+      "^Gas (\\S*\\d\\S*(?: \\S+)?)$",
+      "Plyn {1}"
+    ],
+    [
+      "^geprüft (vor .+|gestern|gerade eben)$",
+      "skontrolované {1}"
+    ],
+    [
+      "^✓ Freigegeben (vor .+|gestern|gerade eben)$",
+      "✓ Schválené {1}"
+    ],
+    [
+      "^Update auf (.+)$",
+      "Aktualizovať na {1}"
+    ],
+    [
+      "^Version (.+) übersprungen$",
+      "Verzia {1} preskočená"
+    ],
+    [
+      "^Noch (\\d+) Std\\. (\\d+) Min\\. bis Sonnenaufgang$",
+      "{1} h {2} min do východu slnka"
+    ],
+    [
+      "^Noch (\\d+) Min\\. bis Sonnenaufgang$",
+      "{1} min do východu slnka"
+    ],
+    [
+      "^(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag) (\\d{1,2}:\\d\\d)$",
+      "{1} {2}"
+    ],
+    [
+      "^Wetterwarnung: (.+)$",
+      "Varovanie pred počasím: {1}"
+    ],
+    [
+      "^(\\d+) Timer$",
+      "Časovače: {1}"
+    ],
+    [
+      "^(.+) ist fertig$",
+      "{=1} je hotové"
+    ],
+    [
+      "^\\+(\\d+) Min\\.$",
+      "+{1} min"
+    ],
+    [
+      "^(.+), (\\d{1,2}:\\d{2}(?: [AP]M)?) bis (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "{1}, {=2} až {=3}"
+    ]
+  ]
+}

@@ -42,6 +42,7 @@ TEXT = {
     "pl": ("Casora {v} już jest", "Dostępna nowa wersja"),
     "pt": ("Já chegou o Casora {v}", "Nova versão disponível"),
     "nb": ("Casora {v} er her", "Ny versjon tilgjengelig"),
+    "sk": ("Casora {v} je tu", "Dostupná nová verzia"),
 }
 
 
