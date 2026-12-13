@@ -4,6 +4,13 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.28 – 13.12.2026
+
+### Behoben
+- **Nur die ausgewählten Küchen-Timer (#381):** Sind in der Kachel Küchen-Timer bestimmte Timer ausgewählt, beachten auch Bildschirmschoner, Glocke und Fertig-Popup nur noch diese. Bisher zeigte der Bildschirmschoner jeden sichtbaren Timer, auch die von Automationen; lief so einer ab, beendete er den Bildschirmschoner, öffnete das Popup und meldete sich in der Glocke. Ohne Auswahl bleibt es wie bisher.
+- **Seitenleiste im Handy-Browser (#382):** In Safari und anderen Browsern wechselt das Wischen vom Rand die App oder die Seite, die Seitenleiste von Home Assistant war so nicht erreichbar. Das Menü „⋯“ hat dort wieder den Eintrag „Home Assistant“, der sie öffnet. In der Home-Assistant-App, im Kioskmodus und wenn die Seitenleiste schon zu sehen ist, erscheint er nicht.
+- **Kalender-Popup in der richtigen Zeitzone (#388):** Das Popup fragt Termine jetzt nach den Tagen der in Home Assistant eingestellten Zeitzone ab. War der Browser in einer anderen Zeitzone, konnten am Rand des Zeitraums Termine fehlen. Danke an @ejetzass.
+
 ## 26.12.27 – 12.12.2026
 
 ### Behoben

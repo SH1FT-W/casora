@@ -4,6 +4,13 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.28 – 13.12.2026
+
+### Fixed
+- **Only the kitchen timers you picked (#381):** if the Kitchen timer tile lists certain timers, the screensaver, the bell and the finished popup now follow that choice too. Until now the screensaver showed every visible timer, including those used by automations, and when one ran out it ended the screensaver, opened the popup and rang the bell. Without a choice everything stays as it was.
+- **Sidebar in phone browsers (#382):** in Safari and other browsers a swipe from the edge switches apps or pages, so Home Assistant's sidebar was out of reach. The "⋯" menu has the "Home Assistant" entry again there, and it opens the sidebar. It does not show in the Home Assistant app, in kiosk mode or while the sidebar is on screen.
+- **Calendar popup in the right time zone (#388):** the popup now requests events by the days of the time zone set in Home Assistant. With a browser in another time zone, events at the edge of the range could be missing. Thanks to @ejetzass.
+
 ## 26.12.27 – 12.12.2026
 
 ### Fixed
