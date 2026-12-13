@@ -314,7 +314,7 @@ window.CASORA_TILE_TYPES = [
     ] },
   { id: "casora_alarm", label: "Alarm", template: "casora_alarm", domains: ["alarm_control_panel"], icon: "shield_check",
     color: "var(--casora-color-red, #FF453A)", fields: [
-      // casora_popup_alarm reads alarm_entity before the tile entity; template default: Alarmo.
+      // casora_popup_alarm reads alarm_entity, then the tile entity, then Alarmo.
       { key: "alarm_entity", label: "Popup alarm panel", domains: ["alarm_control_panel"], advanced: true, group: "Popup",
         placeholder: "alarm_control_panel.alarmo", hint: "The alarm the popup arms and disarms." },
       { ...TITLE, placeholder: "Automatic" },

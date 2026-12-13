@@ -12,9 +12,12 @@ Lüften (sensor.casora_lueften + binary_sensor.casora_lueften_hinweis)
 Solar-Tipp (binary_sensor.casora_solar_tipp)
   An, wenn genug Sonnenstrom übrig ist, um ein großes Gerät praktisch gratis
   laufen zu lassen: Akku ≥ 90 % und ≥ 500 W übrig oder ≥ 1200 W übrig, je
-  10 Min. Verzögerung gegen Wolken-Flackern. Quellen: Leistungssensoren aus den
-  Energie-Einstellungen (Solar, Netz, Akku), sonst Solarleistung/Hausbedarf
-  eines Solarspeichers (z. B. Anker Solix).
+  10 Min. Verzögerung gegen Wolken-Flackern. Quellen stehen allein in den
+  Energie-Einstellungen, nie in Sensorzuständen: Solarleistung/Hausbedarf eines
+  Solarspeichers (z. B. Anker Solix), wenn dort kein Solar-Leistungssensor steht,
+  sonst übrig = -(Netz + Akku). Das gilt nur mit einer Solar-Quelle (Leistungssensor
+  oder nur Zähler) und einem Leistungssensor an jeder Netz- und Akku-Quelle; ist
+  einer nicht lesbar, gibt es gerade keinen Tipp.
 
 Gibt es die früheren Template-Sensoren aus eigenen Paketen noch, legt Casora die
 jeweilige Funktion nicht an – das Dashboard nimmt dann die alten.
@@ -80,7 +83,7 @@ def _watt(hass: HomeAssistant, entity_id: str | None) -> float | None:
     if v is None:
         return None
     unit = (hass.states.get(entity_id).attributes.get("unit_of_measurement") or "").strip()
-    return v * 1000 if unit == UnitOfPower.KILO_WATT else v / 1000 if unit == "mW" else v
+    return {UnitOfPower.MEGA_WATT: v * 1e6, UnitOfPower.KILO_WATT: v * 1e3, "mW": v / 1e3}.get(unit, v)
 
 
 def _abs_humidity(rh: float | None, t: float | None) -> float | None:
@@ -241,20 +244,37 @@ async def _energy_prefs(hass: HomeAssistant) -> dict:
         return {}
 
 
-def find_solar(hass: HomeAssistant, prefs: dict) -> dict | None:
-    """Quellen für „übriger Sonnenstrom“: {pv, home} oder {grid, battery} (+ soc)."""
-    srcs = prefs.get("energy_sources") or []
-    pv = [s["stat_rate"] for s in srcs if s.get("type") == "solar" and s.get("stat_rate")]
-    grid = [s["stat_rate"] for s in srcs if s.get("type") == "grid" and s.get("stat_rate")]
-    for s in srcs:
-        if s.get("type") == "grid":
-            grid += [p["stat_rate"] for p in (s.get("power") or []) if p.get("stat_rate")]
-    bat = [s["stat_rate"] for s in srcs if s.get("type") == "battery" and s.get("stat_rate")]
-    soc = next((s["stat_soc"] for s in srcs if s.get("type") == "battery" and s.get("stat_soc")), None)
-    if pv and grid:
-        return {"mode": "energy", "pv": pv, "grid": grid, "battery": bat, "soc": soc}
+def _rates(src: dict) -> list[str]:
+    """Power sensors one Energy source names: stat_rate, power_config.stat_rate, old grid format power[].stat_rate."""
+    found = [src.get("stat_rate"), (src.get("power_config") or {}).get("stat_rate"),
+             *(p.get("stat_rate") for p in src.get("power") or [])]
+    return [r for r in found if r]
 
-    # Kein Leistungssensor in den Energie-Einstellungen: Solarspeicher suchen.
+
+def _all_rates(sources: list[dict]) -> list[str]:
+    """Power sensors of several Energy sources, each once, in order."""
+    return [*dict.fromkeys(r for s in sources for r in _rates(s))]
+
+
+def find_solar(hass: HomeAssistant, prefs: dict) -> dict | None:
+    """Sources for free power. Read from the Energy settings alone, never from sensor states: a sensor that has not
+    loaded yet (HA start) or is gone for a moment (reload) must not change what is found.
+
+    Energy mode needs a solar source (a power sensor or only a kWh counter), a power sensor on every grid source and
+    on every battery source: free power = -(grid + battery) is then exact, also at night. Without a solar power
+    sensor a solar storage device (solar minus house) comes first; it needs no grid sensor."""
+    srcs = prefs.get("energy_sources") or []
+    by_type = {k: [s for s in srcs if s.get("type") == k] for k in ("solar", "grid", "battery")}
+    grid, bat, pv = (_all_rates(by_type[k]) for k in ("grid", "battery", "solar"))
+    soc = [(s["stat_soc"], s.get("capacity")) for s in by_type["battery"] if s.get("stat_soc")]
+    energy_mode = None
+    if by_type["solar"] and grid and all(_rates(s) for k in ("grid", "battery") for s in by_type[k]):
+        energy_mode = {"mode": "energy", "grid": grid, "battery": bat, "soc": soc}
+    if energy_mode and pv:
+        return energy_mode
+
+    # No solar power sensor in the Energy settings: a solar storage device (pv minus home) is more exact than grid
+    # power alone, which sees a battery that is not in the Energy settings as sun.
     reg = er.async_get(hass)
     by_key: dict[str, list] = {}
     for e in reg.entities.values():
@@ -272,26 +292,34 @@ def find_solar(hass: HomeAssistant, prefs: dict) -> dict | None:
 
     pv_e = first(PV_KEYS)
     if not pv_e:
-        return None
+        return energy_mode
     home_e = first(HOME_KEYS, pv_e.platform, pv_e.device_id)
     if not home_e:
-        return None
+        return energy_mode
     soc_e = first(SOC_KEYS, pv_e.platform)
-    if soc is None and soc_e:
-        soc = soc_e.entity_id
-    return {"mode": "device", "pv": [pv_e.entity_id], "home": home_e.entity_id, "soc": soc}
+    return {"mode": "device", "pv": [pv_e.entity_id], "home": home_e.entity_id,
+            "soc": soc or ([(soc_e.entity_id, None)] if soc_e else [])}
+
+
+def _soc_mix(hass: HomeAssistant, batteries: list[tuple[str, float | None]]) -> float | None:
+    """One charge level (%) for several batteries: weighted by capacity when every battery with a level has one,
+    else the mean (same rule as casoraEnergySocMix in 00-finder.js)."""
+    have = [(v, cap) for i, cap in batteries if (v := _num(hass, i)) is not None]
+    if not have:
+        return None
+    w = [cap for _, cap in have] if all((cap or 0) > 0 for _, cap in have) else [1] * len(have)
+    return sum(v * x for (v, _), x in zip(have, w)) / sum(w)
 
 
 def solar_free(hass: HomeAssistant, src: dict) -> tuple[float | None, float | None]:
     """Übrige Leistung in W (Solar minus Hausbedarf) und Akkustand in %."""
-    soc = _num(hass, src.get("soc"))
+    soc = _soc_mix(hass, src["soc"])
     if src["mode"] == "energy":
-        grid = [_watt(hass, g) for g in src["grid"]]
-        if any(g is None for g in grid):
+        powers = [_watt(hass, e) for e in (*src["grid"], *src["battery"])]
+        if any(w is None for w in powers):
             return None, soc
-        bat = [w for w in (_watt(hass, b) for b in src.get("battery") or []) if w is not None]
         # Netz positiv = Bezug, Akku positiv = Entladen → übrig = Einspeisung + Laden.
-        return -(sum(grid) + sum(bat)), soc
+        return -sum(powers), soc
     pv = [_watt(hass, p) for p in src["pv"]]
     home = _watt(hass, src["home"])
     if any(p is None for p in pv) or home is None:
@@ -338,8 +366,9 @@ class Raumklima:
             aussen, rooms, alerts = evaluate_rooms(self.hass, self.rooms, *self._out)
             self.vent = {"count": sum(1 for r in rooms if r["status"] in ("jetzt", "schliessen")),
                          "aussen": aussen, "rooms": rooms, "alerts": alerts}
-        if self.solar_enabled and self.solar:
-            free, soc = solar_free(self.hass, self.solar)
+        if self.solar_enabled:
+            # No source found (Energy settings empty or unreadable at a re-check): the tip goes off, never stays on.
+            free, soc = solar_free(self.hass, self.solar) if self.solar else (None, None)
             raw = free is not None and ((soc is not None and soc >= 90 and free >= 500) or free >= 1200)
             self.solar_state = {"raw": raw, "frei_w": max(int(round((free or 0) / 10) * 10), 0),
                                 "akku": int(soc) if soc is not None else None}
