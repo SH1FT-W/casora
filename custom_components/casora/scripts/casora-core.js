@@ -15807,10 +15807,10 @@ window.casoraMenuGlass = {
     if (a.device_class === 'tv') return true;
     return /^media_player\.[^.]*(apple_?tv|appletv|_tv$|_tv_|fernseh|fire_?tv|chromecast|shield|roku)/i.test(String(id || ''));
   }
-  // Cinema stage (owner 13.12.2026): what plays shows its cover large behind the head – films, series and music – instead
-  // of small in the volume wheel; volume is a bar under the keys. Consoles and players without a cover keep the wheel.
-  function cinemaOn(a, id, pic, hass) {
-    return !!pic && soft() && !mediaConsole(a, id, hass);
+  // Cinema stage (owner 13.12.2026): what plays shows its cover large behind the head – films, series, music and games – instead
+  // of small in the volume wheel; volume is a bar under the keys. A player without a cover keeps the wheel.
+  function cinemaOn(a, id, pic) {
+    return !!pic && soft();
   }
   function cinema(o) {
     var src = o.image && window.casoraCoverTrim ? window.casoraCoverTrim.src(o.image) : o.image || '';
@@ -15824,7 +15824,7 @@ window.casoraMenuGlass = {
       + '.hui-cine-in .hm-vol .hm-b > div{transform:scale(1.9);}'
       + '.hui-cine-src{display:flex;flex-wrap:wrap;gap:7px;}.hui-cine-src .hui-sg{cursor:pointer;border-radius:999px;white-space:nowrap;}'
       + '.hui-cine-in .hm-t,.hui-cine-in .hm-s{text-align:left;align-self:stretch;}</style>'
-      + '<div class="hui-cine" data-src="' + (window.casoraSafeUrl ? window.casoraSafeUrl(src) : esc(src)) + '" aria-hidden="true"><ha-icon icon="' + (o.video ? 'mdi:television' : 'mdi:music-note') + '"></ha-icon></div><div class="hui-cine-in">' + (o.html || '') + '</div>'
+      + '<div class="hui-cine" data-src="' + (window.casoraSafeUrl ? window.casoraSafeUrl(src) : esc(src)) + '" aria-hidden="true"><ha-icon icon="' + esc(o.console || (o.video ? 'mdi:television' : 'mdi:music-note')) + '"></ha-icon></div><div class="hui-cine-in">' + (o.html || '') + '</div>'
       // Up to four sources are moons on the wheel; here they are the same pills as the longer list „Apps“.
       + (o.sources && o.sources.length ? '<div class="hm-src-l" style="text-align:left">Quelle</div><div class="hm-src hui-cine-src">' + o.sources.map(function (x) {
         return '<div class="hui-sg' + (x.active ? ' on' : '') + '" role="button" aria-pressed="' + (x.active ? 'true' : 'false') + '" data-casora-svc="' + esc(JSON.stringify(x.svc)) + '">' + esc(x.text) + '</div>';

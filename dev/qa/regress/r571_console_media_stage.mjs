@@ -5,6 +5,7 @@
 // note inside the volume wheel and „Lautstärke 0 %“. A game console is no record player. Expected (phone 393, desktop
 // 1440, casora_media): a console (found by its integration, else its name) shows its game's picture as the whole disc
 // when there is one, else a quiet disc with the console's symbol; off or without a volume of its own, no volume line.
+// Since 13.12.2026 a console opened in a game with a picture shows the cinema stage (checked here too, without volume).
 // A music player keeps its record and „Lautstärke … %“. The test house's console and speaker are found by name/class
 // (no ids here); states are faked in the browser only.
 //   R571_SHOTS=<dir> R571_TAG=<name>: picture of the console's popup on the phone.
@@ -58,7 +59,9 @@ for (const [w, h, dev] of [[393, 852, 'phone'], [1440, 900, 'desktop']]) {
   const pic = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 48; const x = c.getContext('2d'); x.fillStyle = '#2a6'; x.fillRect(0, 0, 48, 48); return c.toDataURL('image/png'); });
   await fakeStates(page, { [ids.console]: { state: 'playing', attributes: { supported_features: 0, entity_picture: pic, media_title: 'Spiel' } } }, { sticky: true });
   const game = await openMedia(page, ids.console);
-  await check(dev + ': console in a game → its picture fills the disc (no record, no turning)', game && /\bvideo\b/.test(game.cls) && game.img && !/spin/.test(game.cls) && !game.vol, game);
+  const cine = await page.evaluate(() => { const p = window.casoraPopup.element, one = (q) => window.__pierce(q, p.surface).find((n) => n.getBoundingClientRect().width > 0);
+    const t = one('.hm-t'), c = p._cinema.getBoundingClientRect(); return { on: p.hasAttribute('cinema'), img: p._cinema.querySelector('.fg').naturalWidth, title: t ? t.textContent.trim() : null, gap: t ? Math.round(t.getBoundingClientRect().top - c.bottom) : null, vol: !!one('.hm-vol'), keys: !!one('.hm-b') }; });
+  await check(dev + ': console in a game → its picture as the cinema stage, no wheel, title below, no volume or keys it does not have', !game && cine.on && cine.img > 0 && cine.title === 'Spiel' && cine.gap >= -4 && cine.gap < 30 && !cine.vol && !cine.keys, { game, cine });
   // 3. A music player keeps its record and the volume line.
   await fakeStates(page, { [ids.music]: { state: 'playing', attributes: { volume_level: 0.4, entity_picture: null, entity_picture_local: null, media_title: 'Titel' } } }, { sticky: true });
   const mu = await openMedia(page, ids.music);

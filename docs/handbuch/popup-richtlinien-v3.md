@@ -168,15 +168,14 @@ neben der alten.
 | **S7** | Zustand | Sicherheit, Kontakte, Schloss, Alarm, Updates, Netzwerk, Person, Batterie-Übersicht, Wetterwarnung | Symbol 64 in Ampelfarbe, daneben ein Satz („Alles zu“, „2 Fenster offen“), darunter höchstens 3 Kennzahlen; eine Hauptaktion („Alle verriegeln“) als Pille in der Bühne, Gefährliches nie gefüllt |
 | **S8** | Inhalt | Kalender, Abfall, Fußball, Szenen, Einkaufsliste, Liste von Entitäten, „Mehr“-Popup, Updates-Liste | keine eigene Bühne: der eigene Hauptbereich (Monatsraster, Tabelle, Szenenraster) steht an ihrer Stelle, in derselben Platte |
 
-**Kino (Entscheidung 13.12.2026):** Läuft auf einem Player etwas mit Cover (Film, Serie, Sender, Musik, Podcast), steht das
+**Kino (Entscheidung 13.12.2026):** Läuft auf einem Player etwas mit Cover (Film, Serie, Sender, Musik, Podcast, Spiel), steht das
 Cover groß hinter dem Kopf bis an den Popup-Rand und läuft per Maske in die Fläche aus (`UI.cinema`, `UI.cinemaOn`; der
 Rahmen malt es, `_syncCinema`). Kopf weiß auf dunklem Verlauf, Titel links darunter, Lautstärke als Balken unter den Tasten,
 bis zu vier Quellen als Pillen, Lautsprecher zum Gruppieren darunter. Höhe höchstens 46 % des Fensters; ein Hochformat-Cover
 im breiten Popup steht ganz vor seiner unscharfen Kopie. Beim Scrollen geht das Bild mit, der Kopf bekommt wieder die Farben
 des Popups. Ob Kino oder
 Rad, entscheidet der Moment des Öffnens und bleibt, solange das Popup offen ist (§1.6); ein Titel ohne Cover lässt den Platz
-mit einem ruhigen Symbol stehen. Beim Rad (§4.8, Schallplatte bzw. ruhige Scheibe) bleiben: Player ohne Cover, Spielekonsolen und der
-Medien-Badge. Tests `media_cinema.mjs`, `r9740_media_cinema.mjs`.
+mit einem ruhigen Symbol stehen. Beim Rad (§4.8, Schallplatte bzw. ruhige Scheibe) bleiben: Player ohne Cover und der Medien-Badge. Tests `media_cinema.mjs`, `r9740_media_cinema.mjs`.
 
 ### 4.2 Wert-Schrift
 

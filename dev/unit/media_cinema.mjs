@@ -1,5 +1,5 @@
 // Cinema stage (owner 13.12.2026): what plays shows its cover large behind the head of the media popup (films,
-// series, music); consoles and players without a cover keep the volume wheel. Wheel body evaluated with stand-ins.
+// series, music, games); players without a cover keep the volume wheel. Wheel body evaluated with stand-ins.
 //   node dev/unit/media_cinema.mjs
 // @deckt: custom_components/casora/scripts/casora-core.js#cinema,cinemaOn, dashboards/casora/button_card_templates.json#casora_media
 import fs from 'node:fs';
@@ -18,7 +18,8 @@ const film = { media_content_type: 'video', app_name: 'Prime Video' };
 assert.equal(M.cinemaOn(film, 'media_player.box', '/c.jpg', {}), true, 'film with a cover');
 assert.equal(M.cinemaOn(film, 'media_player.box', null, {}), false, 'film without a cover: the wheel');
 assert.equal(M.cinemaOn({ media_content_type: 'music' }, 'media_player.box', '/c.jpg', {}), true, 'music with a cover');
-assert.equal(M.cinemaOn({ media_content_type: 'video', friendly_name: 'PlayStation 5' }, 'media_player.ps5', '/c.jpg', {}), false, 'console: its disc');
+assert.equal(M.cinemaOn({ media_content_type: 'video', friendly_name: 'PlayStation 5' }, 'media_player.ps5', '/c.jpg', {}), true, 'console in a game: cinema too (owner 13.12.2026)');
+assert.ok(/mdi:sony-playstation/.test(M.cinema({ image: '/c.jpg', console: 'mdi:sony-playstation', html: '' })), 'console: its own sign');
 assert.equal(load(false).cinemaOn(film, 'media_player.box', '/c.jpg', {}), false, 'only in the soft layout');
 
 // 2. Markup: the cover is escaped, sources are pills that carry their service.
