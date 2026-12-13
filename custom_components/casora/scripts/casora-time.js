@@ -90,7 +90,8 @@
     var f = hass && hass.locale && hass.locale.time_format;
     if (f === '12') return true;
     if (f === '24') return false;
-    var lang = window.casoraLocale ? window.casoraLocale() : '';
+    // casoraLocale is the HA user's language; without it (casora-i18n.js not loaded) ask hass, not the device.
+    var lang = window.casoraLocale ? window.casoraLocale() : (hass && ((hass.locale && hass.locale.language) || hass.language)) || '';
     if (h12[lang] == null) {
       try { h12[lang] = !!new Intl.DateTimeFormat(lang || undefined, { hour: 'numeric' }).resolvedOptions().hour12; } catch (e) { h12[lang] = false; }   // display-zone: fallback, asks the language for 12 or 24 hours only; the time goes through casoraClockText
     }
