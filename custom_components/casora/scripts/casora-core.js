@@ -8323,7 +8323,7 @@ window.casoraMenuGlass = {
       -webkit-backdrop-filter: var(--casora-soft-backdrop, none);
     }
     :host([soft]) .glass::before, :host([soft]) .glass::after { content: none; }
-    /* Cinema: the cover of a film or series behind the head (_syncCinema). It fades out by a mask, so it runs into any
+    /* Cinema: the cover behind the head (_syncCinema). It fades out by a mask, so it runs into any
        theme's surface; the shade at the top keeps the white head readable on a light cover. */
     .cinema {
       position: absolute; left: 0; right: 0; top: 0; overflow: hidden; pointer-events: none;
@@ -8341,15 +8341,15 @@ window.casoraMenuGlass = {
       mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
     .cinema::after { content: ""; position: absolute; inset: 0 0 auto; height: 170px;
       background: linear-gradient(rgba(0, 0, 0, .68), rgba(0, 0, 0, .56) 55%, transparent); }
-    :host([cinema-past]) .cinema { opacity: 0; }
-    :host([cinema]:not([cinema-past])) .header-title,
-    :host([cinema]:not([cinema-past])) .header-eyebrow,
-    :host([cinema]:not([cinema-past])) .header-status,
-    :host([cinema]:not([cinema-past])) .header-status b { color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .45); }
-    :host([cinema]:not([cinema-past])) .grab span { background: rgba(255, 255, 255, .7); }
-    :host([cinema]:not([cinema-past])) .header-close,
-    :host([cinema]:not([cinema-past])) .header-gear,
-    :host([cinema]:not([cinema-past])) .header-back { background: rgba(250, 246, 240, .88); color: #3A322B; }
+    :host([cinema-past]) .cinema, :host([cinema-blank]) .cinema { opacity: 0; }
+    :host([cinema]:not([cinema-past]):not([cinema-blank])) .header-title,
+    :host([cinema]:not([cinema-past]):not([cinema-blank])) .header-eyebrow,
+    :host([cinema]:not([cinema-past]):not([cinema-blank])) .header-status,
+    :host([cinema]:not([cinema-past]):not([cinema-blank])) .header-status b { color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .45); }
+    :host([cinema]:not([cinema-past]):not([cinema-blank])) .grab span { background: rgba(255, 255, 255, .7); }
+    :host([cinema]:not([cinema-past]):not([cinema-blank])) .header-close,
+    :host([cinema]:not([cinema-past]):not([cinema-blank])) .header-gear,
+    :host([cinema]:not([cinema-past]):not([cinema-blank])) .header-back { background: rgba(250, 246, 240, .88); color: #3A322B; }
     /* ── 1.3 Kopfzeile A: Kopf in EINER Zeile statt Ring-Bühne.
        Links die Symbol-Kachel (abgerundetes Quadrat in Gerätefarbe), daneben klein der Raum,
        der Titel und die Statuszeile (aus dem Inhalt gespiegelt, _syncHeadLine), rechts der
@@ -9394,7 +9394,7 @@ window.casoraMenuGlass = {
       if (pop && pop._syncHeadSwitch && pop.hasAttribute('open')) {
         pop._syncHeadSwitch(h);
         if (!pop._headLine || !pop._headLine.isConnected) setTimeout(function () { if (pop.hasAttribute('open')) pop._syncHeadLine(); }, 120);
-        else if (pop._syncCinema) setTimeout(function () { if (pop.hasAttribute('open')) pop._syncCinema(); }, 120);
+        else if (pop._syncCinema && !pop._cineT) pop._cineT = setTimeout(function () { pop._cineT = 0; if (pop.hasAttribute('open')) pop._syncCinema(); }, 120);
         // The stage may now read like the head (§3, _dedupeHead): compare again once the cards have redrawn.
         if (pop._dedupeHead) { clearTimeout(pop._ddT); pop._ddT = setTimeout(function () { if (pop.hasAttribute('open')) { pop._headHtml = null; if (pop._headLine) pop._mirrorHead(); else pop._headFallback(true); } }, 350); }
       }
@@ -9480,7 +9480,7 @@ window.casoraMenuGlass = {
         '<div class="layer">' +
           '<div class="surface" part="surface" role="dialog" aria-modal="true" aria-labelledby="casora-popup-title">' +
             '<div class="glass" part="glass"></div>' +
-            // Cinema (films and series, _syncCinema): the cover behind the head, up to the popup's edge.
+            // Cinema (_syncCinema): the cover behind the head, up to the popup's edge.
             '<div class="cinema" aria-hidden="true" hidden><img class="bg" alt=""><img class="fg" alt=""></div>' +
             '<div class="grab"><span></span></div>' +
             '<div class="header" hidden>' +
@@ -9837,6 +9837,7 @@ window.casoraMenuGlass = {
 
       var nav = navDir === 'forward' || navDir === 'back' ? this._navBegin(navDir) : null;
       this.container.textContent = '';
+      this._syncCinema();   // the last popup's cover is not this one's
       // Every opening starts at the top (the content scroller is shared: a popup reopened showed its stage cut off).
       // The content arrives after this line and the browser's scroll anchoring moved it down again: anchoring off,
       // and the top once more when the cards have drawn – unless the user scrolled meanwhile.
@@ -10307,8 +10308,8 @@ window.casoraMenuGlass = {
     _syncCinema() {
       var box = this._cinema;
       if (!box) return;
-      var mark = null;
-      if (this.hasAttribute('open') && this.hasAttribute('soft') && this.getAttribute('data-casora-pv') === 'v3') {
+      var mark = this._cineMark && this._cineMark.isConnected ? this._cineMark : null;
+      if (!mark && this.hasAttribute('open') && this.hasAttribute('soft') && this.getAttribute('data-casora-pv') === 'v3') {
         (function walk(root, d) {
           if (mark || !root || d > 12) return;
           mark = root.querySelector('.hui-cine');
@@ -10317,8 +10318,20 @@ window.casoraMenuGlass = {
       }
       var url = mark ? mark.getAttribute('data-src') : '';
       this._cineMark = mark;
+      // A title without a cover (or the gap between two): the cover stays a moment, then a quiet sign takes its place.
+      if (mark && !url && this.hasAttribute('cinema')) {
+        if (this._cineUrl !== '-') {
+          this._cineUrl = '-';
+          setTimeout(() => { if (this._cineUrl === '-') { this.setAttribute('cinema-blank', ''); this.style.setProperty('--casora-cine-sign', '.5'); } }, 1500);
+        }
+        this._placeCinema();
+        return;
+      }
       if (!url) {
+        this.removeAttribute('cinema-blank');
+        this.style.removeProperty('--casora-cine-sign');
         this._cineUrl = '';
+        this._cineWait = false;
         this.removeAttribute('cinema');
         this.removeAttribute('cinema-past');
         this.style.removeProperty('--casora-cine-h');
@@ -10328,17 +10341,21 @@ window.casoraMenuGlass = {
       if (url !== this._cineUrl) {
         // The old cover stays until the next one has loaded; one that does not load leaves the plain popup.
         this._cineUrl = url;
+        this._cineWait = true;
         var im = new Image();
         im.onload = () => {
           if (this._cineUrl !== url) return;
+          this._cineWait = false;
           this._cineRatio = im.naturalWidth / (im.naturalHeight || 1);
           this._cineW = im.naturalWidth;
           box.querySelectorAll('img').forEach(function (n) { n.src = url; });
           box.hidden = false;
+          this.removeAttribute('cinema-blank');
+          this.style.removeProperty('--casora-cine-sign');
           this.setAttribute('cinema', '');
           this._placeCinema();
         };
-        im.onerror = () => { if (this._cineUrl === url) { box.hidden = true; this.removeAttribute('cinema'); this._placeCinema(); } };
+        im.onerror = () => { if (this._cineUrl === url) { this._cineWait = false; box.hidden = true; this.removeAttribute('cinema'); this._placeCinema(); } };
         im.src = url;
       }
       this._placeCinema();
@@ -10477,7 +10494,9 @@ window.casoraMenuGlass = {
         // least (the hero with the line can come one card after the first, phone blinds popup).
         var laid = !!this._findHeadLine() || (quiet >= 4 && Date.now() - t0 >= 150);
         // Forecast slots still waiting (weather, .hw-wait) are filled a moment later and changed the height.
-        if (laid && chartsDrawn() && !this._deepHas('.hw-wait')) return show();
+        // A cinema cover still loading would push the content down after the reveal.
+        this._syncCinema();
+        if (laid && !this._cineWait && chartsDrawn() && !this._deepHas('.hw-wait')) return show();
         requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
@@ -15787,22 +15806,25 @@ window.casoraMenuGlass = {
     if (a.device_class === 'tv') return true;
     return /^media_player\.[^.]*(apple_?tv|appletv|_tv$|_tv_|fernseh|fire_?tv|chromecast|shield|roku)/i.test(String(id || ''));
   }
-  // Cinema stage (owner 13.12.2026): a film or series with a cover shows it large behind the head instead of as a small
-  // disc in the volume wheel; volume is a bar under the keys. Music, consoles, players without a cover keep the wheel.
+  // Cinema stage (owner 13.12.2026): what plays shows its cover large behind the head – films, series and music – instead
+  // of small in the volume wheel; volume is a bar under the keys. Consoles and players without a cover keep the wheel.
   function cinemaOn(a, id, pic, hass) {
-    return !!pic && soft() && mediaVideo(a, id) && !mediaConsole(a, id, hass);
+    return !!pic && soft() && !mediaConsole(a, id, hass);
   }
   function cinema(o) {
-    var src = window.casoraCoverTrim ? window.casoraCoverTrim.src(o.image) : o.image;
-    src = window.casoraSafeUrl ? window.casoraSafeUrl(src) : esc(src);
+    var src = o.image && window.casoraCoverTrim ? window.casoraCoverTrim.src(o.image) : o.image || '';
+    if (src) src = window.casoraSafeUrl ? window.casoraSafeUrl(src) : esc(src);
     // The height is a variable of the popup's host: a redraw (every position update) must not close the gap for a frame.
-    return '<style>.hui-cine{height:var(--casora-cine-h,0px);}.hui-cine-in .hm-t{font-size:22px;letter-spacing:-.02em;line-height:1.2;margin-top:0;}'
+    return '<style>.hui-cine{height:var(--casora-cine-h,0px);display:grid;place-items:center;overflow:hidden;}'
+      // Shown by the frame when the next title has no cover (_syncCinema): the place stays, with a quiet sign.
+      + '.hui-cine ha-icon{--mdc-icon-size:72px;width:72px;height:72px;color:var(--casora-soft-sub, currentColor);opacity:var(--casora-cine-sign,0);}'
+      + '.hui-cine-in .hm-t{font-size:22px;letter-spacing:-.02em;line-height:1.2;margin-top:0;}'
       + '.hui-cine-in .hm-wrap{align-items:stretch;}'
       // The speaker glyph fills a third of its file: at the size of the other keys' signs.
       + '.hui-cine-in .hm-vol .hm-b > div{transform:scale(1.9);}'
       + '.hui-cine-src{display:flex;flex-wrap:wrap;gap:7px;}.hui-cine-src .hui-sg{cursor:pointer;border-radius:999px;white-space:nowrap;}'
       + '.hui-cine-in .hm-t,.hui-cine-in .hm-s{text-align:left;align-self:stretch;}</style>'
-      + '<div class="hui-cine" data-src="' + src + '" aria-hidden="true"></div><div class="hui-cine-in">' + (o.html || '') + '</div>'
+      + '<div class="hui-cine" data-src="' + src + '" aria-hidden="true"><ha-icon icon="' + (o.video ? 'mdi:television' : 'mdi:music-note') + '"></ha-icon></div><div class="hui-cine-in">' + (o.html || '') + '</div>'
       // Up to four sources are moons on the wheel; here they are the same pills as the longer list „Apps“.
       + (o.sources && o.sources.length ? '<div class="hm-src-l" style="text-align:left">Quelle</div><div class="hm-src hui-cine-src">' + o.sources.map(function (x) {
         return '<div class="hui-sg' + (x.active ? ' on' : '') + '" role="button" aria-pressed="' + (x.active ? 'true' : 'false') + '" data-casora-svc="' + esc(JSON.stringify(x.svc)) + '">' + esc(x.text) + '</div>';

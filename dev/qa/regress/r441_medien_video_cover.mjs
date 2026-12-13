@@ -33,11 +33,14 @@ for (const dark of [false, true]) {
     media_position_updated_at: new Date().toISOString() };
   const video = { ...base, media_content_type: 'tvshow', app_name: 'Prime Video', media_title: 'Beispiel-Serie', media_series_title: 'Beispiel' };
   const music = { ...base, media_content_type: 'music', app_name: 'Music', device_class: 'speaker', media_title: 'Beispiel-Titel', media_artist: 'Beispiel' };
-  await fakeStates(page, { [ent]: { state: 'playing', attributes: video } }, { sticky: true });
+  // Since 13.12.2026 a popup opened with a cover shows the cinema stage (r9740); opened idle it keeps the wheel.
+  await fakeStates(page, { [ent]: { state: 'idle', attributes: { ...video, entity_picture: null } } }, { sticky: true });
   const pos = await page.evaluate((id) => { const b = window.__pierce('button-card').find((x) => x._config && x._config.entity === id && x.getBoundingClientRect().width > 50);
     b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, ent);
   await page.waitForTimeout(800);
   await page.touchscreen.tap(pos.x, pos.y);
+  await page.waitForTimeout(1500);
+  await fakeStates(page, { [ent]: { state: 'playing', attributes: video } }, { sticky: true });
   const disc = () => page.evaluate(() => { const s = window.casoraPopup && window.casoraPopup.surface; if (!s) return null;
     const c = window.__pierce('.hui-dl-cover', s).find((x) => x.getBoundingClientRect().width > 0); if (!c) return null;
     const r = c.getBoundingClientRect(), img = c.querySelector('img'), ir = img && img.getBoundingClientRect();
