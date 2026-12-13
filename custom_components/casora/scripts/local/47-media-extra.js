@@ -191,20 +191,9 @@
   C.dayStart = function (now) { var d = new Date(now || Date.now()); d.setHours(0, 0, 0, 0); return d.getTime(); };
   var WORD = { motion: 'Bewegung', person: 'Person erkannt', ring: 'Hat geklingelt' };
   C.word = function (kind) { return WORD[kind] || WORD.motion; };
-  // 12 or 24 hours as the HA user has it (profile, else the HA user's language), like the dashboard clock (#191).
-  var h12 = {};
-  var use12 = function (hass) {
-    var f = hass && hass.locale && hass.locale.time_format;
-    if (f === '12') return true;
-    if (f === '24') return false;
-    var lang = (hass && hass.locale && hass.locale.language) || (hass && hass.language) || (window.casoraLocale ? window.casoraLocale() : undefined);
-    // One probe per language: the timeline redraws every minute, and a new format object each time is freed late.
-    if (!(lang in h12)) { try { h12[lang] = !!new Intl.DateTimeFormat(lang, { hour: 'numeric' }).resolvedOptions().hour12; } catch (e) { h12[lang] = false; } }
-    return h12[lang];
-  };
   var clock = function (ms, hass) {
     var d = new Date(ms), h = d.getHours(), mm = String(d.getMinutes()).padStart(2, '0');
-    if (use12(hass)) return ((h % 12) || 12) + ':' + mm + ' ' + (h >= 12 ? 'PM' : 'AM');
+    if (window.casoraUse12(hass)) return ((h % 12) || 12) + ':' + mm + ' ' + (h >= 12 ? 'PM' : 'AM');
     return String(h).padStart(2, '0') + ':' + mm;
   };
   C.ago = function (ms, now) {

@@ -1,9 +1,10 @@
 // Hemma round #11: the bell stacks repeats of one source (a count instead of three rows and a cut), pins a
 // triggered alarm, can leave out the reader's own comings and goings, and can share removed messages with all users.
 //   node dev/unit/glocke_stapel.mjs
-// @deckt: custom_components/casora/scripts/casora-core.js#_casoraNotify,stackUp,rebuild,unfold,loadHidden,saveHidden,hideRows,ownPerson,standing
+// @deckt: custom_components/casora/scripts/casora-core.js#_casoraNotify,stackUp,rebuild,unfold,loadHidden,saveHidden,hideRows,ownPerson,standing custom_components/casora/scripts/casora-time.js#casoraUse12
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const core = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');
 const start = core.indexOf('(function () {\n  if (window._casoraNotify) return;');
@@ -31,6 +32,7 @@ globalThis.Event = class { constructor(t) { this.type = t; } };
 globalThis.setInterval = () => 0;
 window.casoraSecurityIcon = () => 'door-open';
 window.casoraWatchRestarts = () => {};
+loadSaverClock(window);   // the real casoraUse12
 window.casoraNeedsRestart = () => false;
 window.casoraClockText = (h, use12, d) => use12 ? ((d.getHours() % 12) || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + (d.getHours() >= 12 ? 'PM' : 'AM') : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 window.CASORA_NOTIFY_EXTENSIONS = [];

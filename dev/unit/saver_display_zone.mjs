@@ -1,4 +1,4 @@
-// @deckt: custom_components/casora/scripts/local/46-screensaver.js#zoneHass,zoneHM,timeText,dateText,hm,shownDayName,sameShownDay,isShownTomorrow,DRAW.wort,DRAW.linie,nightHtml,html custom_components/casora/scripts/casora-core.js#_sinceText
+// @deckt: custom_components/casora/scripts/local/46-screensaver.js#zoneHass,zoneHM,timeText,dateText,hm,shownDayName,sameShownDay,isShownTomorrow,DRAW.wort,DRAW.linie,nightHtml,html custom_components/casora/scripts/casora-core.js#_sinceText custom_components/casora/scripts/casora-time.js#casoraUse12
 // The screensaver's times and the tile's "Seit 14:42" follow the Display zone (Home Assistant's zone when the profile
 // says "server", else the device's). The browser is in New York, Home Assistant in Amsterdam: at 01:30 on 5 December
 // in Amsterdam it is 19:30 on 4 December in New York, so the hour AND the date differ between the two.
@@ -77,4 +77,10 @@ assert.equal(pick(badHtml, 'cs-date'), 'Freitag, 4. Dezember', 'unknown zone: th
 assert.match(S.html('linie', ctx(bad, { events: [{ title: 'Nachtschicht', start: Date.parse('2026-12-04T23:30:00Z'), end: Date.parse('2026-12-05T03:15:00Z'), allDay: false }] })).replace(/<[^>]+>/g, '|'), /bis 22:15/, 'unknown zone: event times in the device zone');
 { const h = hass('server'); h.config.time_zone = 'Nowhere/Land'; root.h = h; globalThis.Date = FakeDate;
   try { assert.equal(since({ last_changed: '2026-12-04T23:20:00Z' }), 'Seit 18:20', 'unknown zone: "Seit" in the device zone'); } finally { globalThis.Date = RealDate; } }
+// casoraUse12: the profile's 12 or 24 wins, with none the language's own choice.
+{ let lang = 'en-US'; const w = loadSaverClock({ casoraLocale: () => lang });
+  assert.equal(w.casoraUse12({ locale: { time_format: '12' } }), true, 'profile 12');
+  assert.equal(w.casoraUse12({ locale: { time_format: '24' } }), false, 'profile 24');
+  assert.equal(w.casoraUse12({ locale: { time_format: 'language' } }), true, 'en-US by language');
+  lang = 'de-DE'; assert.equal(w.casoraUse12(), false, 'de-DE by language, no hass'); }
 console.log('saver_display_zone: ok');

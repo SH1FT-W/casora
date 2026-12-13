@@ -655,10 +655,7 @@
     var v = vars && vars.use_12h;
     if (v === true || v === 'true') return true;
     if (v === false || v === 'false') return false;
-    var f = hass && hass.locale && hass.locale.time_format;
-    if (f === '12') return true;
-    if (f === '24') return false;
-    try { return !!fmt((hass && hass.locale && hass.locale.language) || (hass && hass.language) || loc(), { hour: 'numeric' }).resolvedOptions().hour12; } catch (e) { return false; }
+    return window.casoraUse12(hass);
   };
   // Set by S.html for the screensaver being drawn: whether its times read in 12 hours.
   var h12 = false;

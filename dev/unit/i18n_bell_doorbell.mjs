@@ -2,9 +2,10 @@
 // come from the existing dashboard phrases in all nine languages (no new phrases).
 // The expected words are read from the real phrase files (translations/dashboard/phrases/<lang>.json).
 //   node dev/unit/i18n_bell_doorbell.mjs
-// @deckt: custom_components/casora/scripts/casora-core.js#_casoraNotify,tlEntries,tlTexts,tlHtml,ago
+// @deckt: custom_components/casora/scripts/casora-core.js#_casoraNotify,tlEntries,tlTexts,tlHtml,ago custom_components/casora/scripts/casora-time.js#casoraUse12
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 import { phrases } from './lib/i18n_phrases.mjs';
 
 const core = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');
@@ -34,6 +35,7 @@ globalThis.setInterval = () => 0;
 window.__casoraI18nPhrases = phrases();
 window.casoraSecurityIcon = () => 'shield';
 window.casoraWatchRestarts = () => {};
+loadSaverClock(window);   // the real casoraUse12
 window.casoraNeedsRestart = () => false;
 window.casoraClockText = (h, use12, d) => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 window.CASORA_NOTIFY_EXTENSIONS = [];

@@ -2243,12 +2243,7 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
     var t = Date.parse(iso || '');
     if (!isFinite(t)) return '';
     var d = new Date(t);
-    var f = hass && hass.locale && hass.locale.time_format;
-    var use12 = f === '12' ? true : f === '24' ? false : (function () {
-      var lang = (hass && hass.locale && hass.locale.language) || (hass && hass.language) || (window.casoraLocale ? window.casoraLocale() : undefined);
-      try { return !!new Intl.DateTimeFormat(lang, { hour: 'numeric' }).resolvedOptions().hour12; } catch (e) { return false; }
-    })();
-    return typeof window.casoraClockText === 'function' ? window.casoraClockText(hass, use12, d) : '';   // no second copy of the clock rule
+    return typeof window.casoraClockText === 'function' ? window.casoraClockText(hass, window.casoraUse12(hass), d) : '';   // no second copy of the clock rule
   }
   // The warnings banner (55-alerts.js) names the end the same way.
   window.casoraHHMM = hhmm;

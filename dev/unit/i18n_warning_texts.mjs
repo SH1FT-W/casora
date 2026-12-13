@@ -3,10 +3,11 @@
 //  u09-03 the warning popup's time span „<date> bis <date>“ kept the German „bis“.
 // The warning's own name (from the weather service) stays as it comes.
 //   node dev/unit/i18n_warning_texts.mjs
-// @deckt: custom_components/casora/scripts/local/01-basis.js#hhmm, dashboards/casora/button_card_templates.json#casora_popup_weather_warning
+// @deckt: custom_components/casora/scripts/local/01-basis.js#hhmm, dashboards/casora/button_card_templates.json#casora_popup_weather_warning custom_components/casora/scripts/casora-time.js#casoraUse12
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { phrases } from './lib/i18n_phrases.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const src = read('custom_components/casora/scripts/casora-i18n.js');
@@ -44,13 +45,16 @@ const a = BASIS.indexOf('  function hhmm(');
 assert.ok(a > 0, 'hhmm found');
 const hhmmSrc = BASIS.slice(a, BASIS.indexOf('\n  }\n', a) + 4);
 assert.match(BASIS, /var until = hhmm\(w\.end, hass\);/, 'the bell passes hass');
-const clockWin = { casoraLocale: () => 'en-US' };
+let lang = 'en';
+const clockWin = loadSaverClock({ casoraLocale: () => lang });   // the real casoraUse12; the language it asks for is `lang`
 clockWin.casoraClockText = (h, use12, d) => (use12 ? ((d.getHours() % 12) || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + (d.getHours() >= 12 ? 'PM' : 'AM')
   : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'));
 const hhmm = new Function('window', hhmmSrc + '\nreturn hhmm;')(clockWin);
 const end = new Date(2026, 10, 26, 14, 3).toISOString();
+lang = 'en-US';
 assert.equal(hhmm(end, { locale: { language: 'en', time_format: 'language' } }), '2:03 PM', 'en by language: 12 hours');
 assert.equal(hhmm(end, { locale: { language: 'en', time_format: '24' } }), '14:03', 'profile says 24');
+lang = 'de-DE';
 assert.equal(hhmm(end, { locale: { language: 'de', time_format: '12' } }), '2:03 PM', 'profile says 12');
 assert.equal(hhmm(end, { locale: { language: 'de', time_format: 'language' } }), '14:03', 'de by language: 24 hours');
 assert.equal(hhmm('', {}), '', 'no end, no time');

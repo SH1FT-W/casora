@@ -83,6 +83,19 @@
     if (!use12) return String(h).padStart(2, '0') + ':' + mm;
     return ((h % 12) || 12) + ':' + mm + ' ' + (h >= 12 ? 'PM' : 'AM');
   };
+  // 12 or 24 hours like the dashboard clock: the profile's choice (hass.locale.time_format), else what the language uses.
+  // The language is asked once, not on every call.
+  var h12 = {};
+  window.casoraUse12 = function (hass) {
+    var f = hass && hass.locale && hass.locale.time_format;
+    if (f === '12') return true;
+    if (f === '24') return false;
+    var lang = window.casoraLocale ? window.casoraLocale() : '';
+    if (h12[lang] == null) {
+      try { h12[lang] = !!new Intl.DateTimeFormat(lang || undefined, { hour: 'numeric' }).resolvedOptions().hour12; } catch (e) { h12[lang] = false; }   // display-zone: fallback, asks the language for 12 or 24 hours only; the time goes through casoraClockText
+    }
+    return h12[lang];
+  };
   // #179: weekday and date under the time ("Donnerstag, 12. November"), in the dashboard's language (casoraLocale from
   // casora-i18n.js, "de-DE" until it is there) and, like the time, in Home Assistant's zone when the profile says "server".
   window.casoraClockDate = function (hass, now) {

@@ -2,9 +2,10 @@
 // outside UI.group, which translates the rows; it showed „Aus“, „Aktiv · Zuhause“, „Gestern“, „vor 2 Std.“.
 // Every text the bell shows in English has to be translated already: tr(text) === text.
 //   node dev/unit/i18n_bell_timeline.mjs
-// @deckt: custom_components/casora/scripts/casora-core.js#_casoraNotify,tlEntries,tlTexts,tlHtml,ago
+// @deckt: custom_components/casora/scripts/casora-core.js#_casoraNotify,tlEntries,tlTexts,tlHtml,ago custom_components/casora/scripts/casora-time.js#casoraUse12
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 import { phrases } from './lib/i18n_phrases.mjs';
 
 const core = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');
@@ -44,6 +45,7 @@ assert.ok(tr && tr('Aus') === 'Off', 'English phrase table loaded');
 
 window.casoraSecurityIcon = () => 'shield';
 window.casoraWatchRestarts = () => {};
+loadSaverClock(window);   // the real casoraUse12
 window.casoraNeedsRestart = () => false;
 window.casoraClockText = (h, use12, d) => ((d.getHours() % 12) || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + (d.getHours() >= 12 ? 'PM' : 'AM');
 window.CASORA_NOTIFY_EXTENSIONS = [];

@@ -14,6 +14,7 @@ vm.createContext(box);
 loadCalendars(win);
 // The Display zone helpers (casora-time.js): the dashboard core loads them before any local module.
 const TIME = new URL('../../custom_components/casora/scripts/casora-time.js', import.meta.url);
+win.casoraLocale = () => 'de-DE';   // the dashboard language (casora-i18n.js gives de-DE until it is there)
 if (fs.existsSync(TIME)) new Function('window', 'document', fs.readFileSync(TIME, 'utf8'))(win, { querySelector: () => null });
 vm.runInContext(read('custom_components/casora/scripts/local/46-screensaver.js'), box);
 const S = win._casoraSaver;
