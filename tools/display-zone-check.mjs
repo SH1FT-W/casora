@@ -15,12 +15,17 @@ export const SCRIPT_DIRS = ['custom_components/casora/scripts', 'custom_componen
 export const TEMPLATES = 'dashboards/casora/button_card_templates.json';
 // Built files: nothing to edit by hand there.
 const BUILT = new Set(['custom_components/casora/scripts/casora-i18n.js']);
+// The 12/24 language probe lives in casoraUse12 (casora-time.js) only; the Studio panel is a separate module and keeps its own.
+const PROBE = /resolvedOptions\(\)\s*\.\s*hour12/;
+const PROBE_FILES = new Set(['custom_components/casora/scripts/casora-time.js', 'custom_components/casora/panel/casora-panel.js']);
 export const KINDS = ['duration', 'device', 'fallback'];
 
 export const RULES = `Display zone ratchet: Casora shows times in the Display zone (casora-time.js: casoraWall, casoraDayStart, casoraDayKey,
 casoraTimeZone), never in the browser's. Date and clock code that ignores it is listed in tools/display-zone-allow.txt,
 one line "file | trimmed line text" per place. The list can only get shorter:
   - a new place (also next to a fixed one) fails: use the Display zone helpers;
+  - the 12/24-hour language probe (resolvedOptions().hour12) is casoraUse12's alone, in casora-time.js; it is a place anywhere
+    else, a marker does not hide it; the Studio panel keeps its own by name;
   - a listed place that is gone fails: delete its line from the allow file (a fix removes its entry);
   - moving code keeps it green; the same text twice is two entries;
   - rewording a listed line shows as one new place plus one stale entry: if it is still the same place and adds no date
@@ -117,7 +122,7 @@ function isLocalDate(masked, raw, open) {
 }
 
 // Every place in one source text: { line (1-based, informational), text (trimmed line), marker }.
-export function scan(src) {
+export function scan(src, probes = false) {
   const comments = [], m = mask(src, comments), lines = src.split('\n'), found = new Map();
   METHOD.lastIndex = 0;
   for (let r; (r = METHOD.exec(m));) {
@@ -152,6 +157,8 @@ export function scan(src) {
     const mm = /^\s*([a-z-]+)\s*,\s*(\S.*?)\s*$/.exec(mk[1]);
     if (!mm || !KINDS.includes(mm[1])) bad.push({ line: f.line, text: f.text, why: 'marker needs "// display-zone: <kind>, <why>", kind one of ' + KINDS.join(', ') });
   }
+  // A probe copy is a place whatever its marker says, unless the line is one already.
+  if (probes) m.split('\n').forEach((l, k) => { if (PROBE.test(l) && !out.some((f) => f.line === k + 1)) out.push({ line: k + 1, text: lines[k].trim() }); });
   marks.forEach((mk, k) => { if (mk && !found.has(k + 1)) bad.push({ line: k + 1, text: lines[k].trim(), why: 'marker on a line without browser-zone date code' }); });
   return { places: out, bad };
 }
@@ -180,7 +187,7 @@ export function listSources() {
 
 export function scanFile(file) {
   const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
-  if (!file.endsWith('.json')) return scan(text);
+  if (!file.endsWith('.json')) return scan(text, !PROBE_FILES.has(file));
   const r = { places: [], bad: [] };
   // In a template the line of the body says little: the place names its key path instead.
   const paths = [], bodies = templateBodies(text, paths);

@@ -38,6 +38,7 @@ custom_components/casora/scripts/casora-chart.js | var show = per === 'hour' ? n
 custom_components/casora/scripts/casora-chart.js | var d = new Date(t), show = per === 'hour' ? d.getHours() % every === 0 : n > 7 ? d.getDate() === 1 || d.getDate() % every === 0 : true;
 custom_components/casora/scripts/casora-chart.js | if (n > 7 && per === 'day' && every === 5 && d.getDate() === 30) show = false;
 custom_components/casora/scripts/casora-chart.js | per === 'hour' ? C.hm(t, me._h12()) : n > 7 ? String(d.getDate()) : i === cur ? C.tr('Heute') : C.wd(t)));
+custom_components/casora/scripts/casora-chart.js | try { if (F('d', o).resolvedOptions().hour12) o.hour = 'numeric'; } catch (e) {} // 12 h: "7:00 PM"
 custom_components/casora/scripts/casora-core.js | var clock = new Date(at).toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' });
 custom_components/casora/scripts/casora-core.js | var h = (now || new Date()).getHours();
 custom_components/casora/scripts/casora-core.js | var d0 = new Date(); d0.setHours(0, 0, 0, 0);
