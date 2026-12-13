@@ -9,15 +9,16 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 // Arrays from the vm context are of another realm: compare as JSON.
 const J = (x) => JSON.parse(JSON.stringify(x));
 const deq = (a, b, m) => assert.deepEqual(J(a), J(b), m);
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
-const win = {};
+let lang = 'de-DE';
+const win = loadSaverClock({ casoraLocale: () => lang });   // the real casoraUse12
 const box = { window: win, console, Date, Math, JSON, String, Number, Array, Object, isFinite, encodeURIComponent };
 vm.createContext(box);
-win.casoraUse12 = (h) => { const l = (h && h.locale) || {}; return l.time_format === '12' || (l.time_format !== '24' && /^en/.test(l.language || '')); };
 vm.runInContext(read('custom_components/casora/scripts/local/47-media-extra.js'), box);
 const G = win._casoraMediaGroup, C = win._casoraCamTimeline, X = win._casoraMediaExtra;
 assert.ok(G && C && X, 'module loads without a document');
@@ -224,6 +225,7 @@ const r12 = C.render({ list: ev }, 'camera.garten', { ...ch, locale: { time_form
 assert.ok(r12.includes('>6:00 AM<') && r12.includes('>12:00 AM<') && !r12.includes('>06:00<'), '12 h axis: ' + (r12.match(/<span style="left:[^>]*>[^<]*/g) || []).join(' | '));
 assert.ok(/class="ctl-t">\d{1,2}:\d\d [AP]M · /.test(r12), '12 h readout');
 assert.ok(C.render({ list: ev }, 'camera.garten', { ...ch, locale: { time_format: 'language', language: 'de' } }, now).includes('>06:00<'), 'German HA user: 24 h');
+lang = 'en-US';
 assert.ok(C.render({ list: ev }, 'camera.garten', { ...ch, locale: { time_format: 'language', language: 'en' } }, now).includes('>6:00 AM<'), 'English HA user: 12 h');
 
 // ── Test house: the media popup and the camera popup have something to show ────────────────────────────

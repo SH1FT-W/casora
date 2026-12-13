@@ -119,6 +119,10 @@ const A = 'var a = d.getHours();', B = 'var b = d.getDate();', N = 'var n = d.ge
   assert.equal(DZ.scan(probe, true).places.length, 1, 'a planted probe copy is a place, the marker does not hide it');
   assert.equal(DZ.scan("var u = f(o).resolvedOptions().hour12;", true).places.length, 1, 'a probe through a cached formatter too');
   assert.equal(DZ.scan("var u = '.resolvedOptions().hour12'; // .resolvedOptions().hour12", true).places.length, 0, 'text in a string or comment is no probe');
+  // Through the file-level path: only the allow-listed file names may carry the probe.
+  assert.equal(DZ.scanFile('custom_components/casora/scripts/local/99-planted.js', probe).places.length, 1, 'a probe in another file is a place');
+  assert.equal(DZ.scanFile('custom_components/casora/scripts/casora-time.js', probe).places.length, 0, 'the same text in casora-time.js passes');
+  assert.equal(DZ.scanFile('custom_components/casora/panel/casora-panel.js', probe).places.length, 0, 'and in casora-panel.js');
 }
 
 // ── 3b. The allow file and the message ────────────────────────────────────────────────────────────────────────────

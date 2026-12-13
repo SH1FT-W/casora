@@ -185,8 +185,7 @@ export function listSources() {
   return files.concat([TEMPLATES]);
 }
 
-export function scanFile(file) {
-  const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+export function scanFile(file, text = fs.readFileSync(path.join(ROOT, file), 'utf8')) {   // text: a test plants its own
   if (!file.endsWith('.json')) return scan(text, !PROBE_FILES.has(file));
   const r = { places: [], bad: [] };
   // In a template the line of the body says little: the place names its key path instead.

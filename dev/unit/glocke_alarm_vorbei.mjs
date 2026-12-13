@@ -6,6 +6,7 @@
 //   node dev/unit/glocke_alarm_vorbei.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const core = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');
 const start = core.indexOf('(function () {\n  if (window._casoraNotify) return;');
@@ -38,8 +39,8 @@ globalThis.addEventListener = () => {};
 globalThis.dispatchEvent = () => true;
 globalThis.setInterval = () => 0;
 window.casoraSecurityIcon = () => 'shield_alarm';
+loadSaverClock(window);
 const hm = (d) => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-window.casoraUse12 = (h) => { const l = (h && h.locale) || {}; return l.time_format === '12' || (l.time_format !== '24' && /^en/.test(l.language || '')); };
 window.casoraClockText = (h, use12, d) => hm(d);
 const realTimeout = globalThis.setTimeout;
 // A page load: a fresh module on the same localStorage.
