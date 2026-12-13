@@ -15813,7 +15813,6 @@ window.casoraMenuGlass = {
   }
   function cinema(o) {
     var src = o.image && window.casoraCoverTrim ? window.casoraCoverTrim.src(o.image) : o.image || '';
-    if (src) src = window.casoraSafeUrl ? window.casoraSafeUrl(src) : esc(src);
     // The height is a variable of the popup's host: a redraw (every position update) must not close the gap for a frame.
     return '<style>.hui-cine{height:var(--casora-cine-h,0px);display:grid;place-items:center;overflow:hidden;}'
       // Shown by the frame when the next title has no cover (_syncCinema): the place stays, with a quiet sign.
@@ -15824,7 +15823,7 @@ window.casoraMenuGlass = {
       + '.hui-cine-in .hm-vol .hm-b > div{transform:scale(1.9);}'
       + '.hui-cine-src{display:flex;flex-wrap:wrap;gap:7px;}.hui-cine-src .hui-sg{cursor:pointer;border-radius:999px;white-space:nowrap;}'
       + '.hui-cine-in .hm-t,.hui-cine-in .hm-s{text-align:left;align-self:stretch;}</style>'
-      + '<div class="hui-cine" data-src="' + src + '" aria-hidden="true"><ha-icon icon="' + (o.video ? 'mdi:television' : 'mdi:music-note') + '"></ha-icon></div><div class="hui-cine-in">' + (o.html || '') + '</div>'
+      + '<div class="hui-cine" data-src="' + (window.casoraSafeUrl ? window.casoraSafeUrl(src) : esc(src)) + '" aria-hidden="true"><ha-icon icon="' + (o.video ? 'mdi:television' : 'mdi:music-note') + '"></ha-icon></div><div class="hui-cine-in">' + (o.html || '') + '</div>'
       // Up to four sources are moons on the wheel; here they are the same pills as the longer list „Apps“.
       + (o.sources && o.sources.length ? '<div class="hm-src-l" style="text-align:left">Quelle</div><div class="hm-src hui-cine-src">' + o.sources.map(function (x) {
         return '<div class="hui-sg' + (x.active ? ' on' : '') + '" role="button" aria-pressed="' + (x.active ? 'true' : 'false') + '" data-casora-svc="' + esc(JSON.stringify(x.svc)) + '">' + esc(x.text) + '</div>';
