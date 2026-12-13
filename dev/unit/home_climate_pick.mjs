@@ -11,6 +11,7 @@ globalThis.customElements = { whenDefined: () => new Promise(() => {}), get: () 
 const src = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 window.__casoraPanelInternals = { TILE_TYPES: [], clone: (x) => JSON.parse(JSON.stringify(x)) };
 new Function(src('custom_components/casora/panel/casora-panel-basis.js'))();
+new Function(src('custom_components/casora/scripts/local/00-finder.js').split('// ── Is this entity a plant?')[0])(); // energy sources and statistics (casoraEnergySource, casoraPowerStat)
 const B = window.casoraBasis;
 // The assistant's suggestions (casora-panel-assist.js) reduced to what this test needs: thermostats and their room.
 window.casoraAssist = { suggest: (hass) => Object.keys(hass.states).filter((id) => id.startsWith('climate.'))

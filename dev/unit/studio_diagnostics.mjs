@@ -137,6 +137,7 @@ const PREFS = {
     { stat_consumption: 'sensor.gristlewood_kwh' },
   ],
 };
+new Function(read('custom_components/casora/scripts/local/00-finder.js').split('// ── Is this entity a plant?')[0])(); // energy sources and statistics (casoraEnergySource, casoraPowerStat)
 window.casoraEnergyPrefs = Object.assign(() => PREFS, { load: async () => PREFS, tried: true });
 window.casoraEnergyHouse = (h, pr) => (pr === PREFS ? { ids: ['sensor.fluffyquill_grid_power'], power: 'sensor.fluffyquill_grid_power' } : null);
 new Function(read('custom_components/casora/panel/casora-panel-basis.js'))();

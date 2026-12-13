@@ -19,6 +19,7 @@ globalThis.addEventListener = () => {};
 
 const isHomeRoom = (room, rooms) => !!room && (room.path === 'home' || (Array.isArray(rooms) && rooms[0] === room && !rooms.some((r) => r && r.path === 'home')));
 window.__casoraPanelInternals = { TILE_TYPES: [{ id: 'light', template: 'casora_light' }], clone: (x) => JSON.parse(JSON.stringify(x)), isHomeRoom };
+new Function(read('custom_components/casora/scripts/local/00-finder.js').split('// ── Is this entity a plant?')[0])(); // energy sources and statistics
 const basisSrc = read('custom_components/casora/panel/casora-panel-basis.js');
 const EXACT = 'const exact = g ? groupFor(hass, lightsAll, "light", true) : null;', SUPER = 'else if (g && lightsAll.length <= 10) {';
 assert.ok(basisSrc.includes(EXACT) && basisSrc.includes(SUPER), 'the group lines in badgesOf');

@@ -14,6 +14,7 @@ const b = core.indexOf('// ── Performance mode', a);
 assert.ok(a > 0 && b > a, 'Baustein fehlt');
 globalThis.window = globalThis;
 new Function(core.slice(a, b))();
+new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/00-finder.js', import.meta.url), 'utf8').split('// ── Is this entity a plant?')[0])();
 const pick = window._casoraAutoConsumers;
 
 const hass = { entities: {}, devices: {} };

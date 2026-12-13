@@ -22,6 +22,7 @@ globalThis.addEventListener = () => {};
 const isHomeRoom = (room, rooms) => !!room && (room.path === 'home' || (Array.isArray(rooms) && rooms[0] === room && !rooms.some((r) => r && r.path === 'home')));
 window.__casoraPanelInternals = { TILE_TYPES: [{ id: 'light', template: 'casora_light' }], clone: (x) => JSON.parse(JSON.stringify(x)), isHomeRoom };
 new Function(read('custom_components/casora/panel/casora-panel-basis.js'))();
+new Function(read('custom_components/casora/scripts/local/00-finder.js').split('// ── Is this entity a plant?')[0])(); // energy sources and statistics (casoraEnergySource, casoraPowerStat)
 const B = window.casoraBasis;
 const basis = read('custom_components/casora/scripts/local/01-basis.js');
 const b0 = basis.indexOf('window._casoraRoomNames = function');

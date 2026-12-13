@@ -2920,26 +2920,12 @@ window.casoraMenuGlass = {
   var NOT_POWER = /solar|pv\d?\b|photovolt|akku|batter|einspeis|netz|grid|smart.?meter|stromz(ä|ae)hler|z(ä|ae)hler|meter|phase|wechselrichter|inverter/i;
   var NOT_ELECTRIC = /rider|fahrer|trett?leistung|cadence|trittfrequenz|drive.?unit|watt.?bike|ergometer/i;
   var HOUSE = /gesamt|total|summe|(^|_)sum(_|$)|haus.?(leistung|verbrauch|last|bedarf)|(^|_)(bedarf|demand)(_|$)|house.?(power|load|consumption)|home.?(power|load|consumption)|wohnung.?(leistung|verbrauch)|raum.?(leistung|verbrauch)|room.?(power|consumption)|zimmer.?(leistung|verbrauch)|(^|_)(bezug|import|export)(_|$)/i;
-  var POWER_STAT = /mittel|durchschnitt|average|\bavg|_avg|mean|maxim|minim|(^|[_\s.])(max|min)([_\s]|$)|peak|spitze/i;
   var DEVICE_TOTAL = /device.?power|total.?power|power.?total|ger(ä|ae)t.?(leistung|gesamt)|gesamt.?leistung/i;
   window._casoraAutoConsumers = function (hass, states, o) {
     o = o || {}; states = states || {};
     var R = (hass && hass.entities) || {}, D = (hass && hass.devices) || {};
     var ex = (o.exclude || []).filter(Boolean);
-    var srcIds = {}, srcDevs = {};
-    var source = function (id, device) {
-      if (typeof id !== 'string' || !id) return;
-      srcIds[id] = 1;
-      if (device && R[id] && R[id].device_id) srcDevs[R[id].device_id] = 1;
-    };
-    (o.sources || []).forEach(function (id) { source(id, true); });
-    var prefs = window.casoraEnergyPrefs ? window.casoraEnergyPrefs(hass) : null;
-    ((prefs && prefs.energy_sources) || []).forEach(function (x) {
-      if (!x || ['grid', 'solar', 'battery'].indexOf(x.type) < 0) return;
-      var device = x.type !== 'grid';
-      [x.stat_rate, x.power_config && x.power_config.stat_rate].concat((Array.isArray(x.power) ? x.power : []).map(function (y) { return y && y.stat_rate; }),
-        device ? [x.stat_energy_from, x.stat_energy_to] : []).forEach(function (id) { source(id, device); });
-    });
+    var isSource = window.casoraEnergySource(hass, o.sources);
     var areaOf = function (e, a) {
       var own = e.area_id || (e.device_id && D[e.device_id] && D[e.device_id].area_id) || null;
       if (own || e.platform !== 'powercalc' || !a || !a.source_entity || !R[a.source_entity]) return own;
@@ -2963,7 +2949,7 @@ window.casoraMenuGlass = {
       if (a.device_class && a.device_class !== 'power') return;
       var e = R[id];
       if (!e || e.hidden || e.entity_category) return;
-      if (srcIds[id] || (e.device_id && srcDevs[e.device_id])) return;
+      if (isSource(id)) return;
       if (Array.isArray(a.entity_id) || e.platform === 'group' || e.platform === 'min_max') return;
       var dv = (e.device_id && D[e.device_id]) || {};
       var own = id + ' ' + (a.friendly_name || '');
@@ -2980,7 +2966,7 @@ window.casoraMenuGlass = {
     var picks = order.map(function (k) {
       var list = groups[k];
       ids = ids.concat(list);
-      var base = list.filter(function (id) { return !POWER_STAT.test(id + ' ' + ((states[id].attributes || {}).friendly_name || '')); });
+      var base = list.filter(function (id) { return !window.casoraPowerStat(hass, id); });
       if (!base.length) return null;
       var load = base.filter(function (id) { return (R[id] || {}).platform !== 'powercalc'; });
       var c = load.length ? load : base;

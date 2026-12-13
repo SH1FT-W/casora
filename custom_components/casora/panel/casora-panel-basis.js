@@ -389,7 +389,7 @@
       const dev = D[e.device_id] || {};
       const label = [id, (S[id].attributes || {}).friendly_name].join(" ");
       // A house meter in the room (houseMeter: grid, house, a meter's total) measures the house, not the room.
-      if (NOT_ROOM.test(label) || NOT_ROOM_POWER.test(label) || houseMeter(hass, id)) return false;
+      if (NOT_ROOM.test(label) || NOT_ROOM_POWER.test(label) || houseMeter(hass, id) || isSource(id)) return false;
       return !e.device_id || norm(dev.name_by_user || dev.name) === norm(room.name) || ROOM_POWER.test(label);
     }) || null;
     // 03.10.2026: energy badge in every room where power is measured, also through a plug or a
@@ -417,17 +417,16 @@
       if (!e || e.hidden || e.entity_category || e.disabled_by || norm(powerArea(id)) !== norm(room.name)) return false;
       const dev = D[e.device_id] || {};
       const label = [id, (S[id].attributes || {}).friendly_name, dev.name_by_user, dev.name].join(" ");
-      return !NOT_ROOM_POWER.test(label) && !NOT_ELECTRIC.test(label) && !houseMeter(hass, id);
+      return !NOT_ROOM_POWER.test(label) && !NOT_ELECTRIC.test(label) && !houseMeter(hass, id) && !isSource(id);
     });
-    const POWER_STAT = /mittel|durchschnitt|average|\bavg|_avg|mean|maxim|minim|(^|[_\s.])(max|min)([_\s]|$)|peak|spitze/i;
+    const isSource = window.casoraEnergySource(hass);
     const DEVICE_TOTAL = /device.?power|total.?power|power.?total|ger(ä|ae)t.?(leistung|gesamt)|gesamt.?leistung/i;
     const CHANNEL = /(?:^|[_\s.])(?:switch|channel|kanal|relay|relais|outlet|socket|output|ausgang|ch|plug|steckdose|l)[ _-]?(\d+)(?=_|$)/gi;
     const chanOf = (id) => { const m = [...id.replace(/^sensor\./, "").matchAll(CHANNEL)]; return m.length ? m[m.length - 1][1] : null; };
     const labelOf = (id) => id + " " + ((S[id] || {}).attributes || {}).friendly_name;
     const perDevice = (ids) => {
-      if (ids.length < 2) return ids;
-      const base = ids.filter((id) => !POWER_STAT.test(labelOf(id)));
-      const c = base.length ? base : ids;
+      const c = ids.filter((id) => !window.casoraPowerStat(hass, id));
+      if (c.length < 2) return c;
       const total = c.find((id) => DEVICE_TOTAL.test(labelOf(id)));
       if (total) return [total];
       const chans = c.filter((id) => chanOf(id) != null);
