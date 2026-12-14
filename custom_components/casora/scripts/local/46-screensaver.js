@@ -705,9 +705,11 @@
   LINE.minW = (16 + 2 * 3) / (820 - 2 * M) * 100;
   // Bands (all-day and long appointments) stand in rows above the body: a row's height and gap, the room below them, the
   // most rows, and the room at the end of the first row that holds the count "+N" (units; the numbers mirror the CSS).
-  LINE.band = { row: 30, gap: 6, below: 16, max: 3, more: 54, head: 40 };
-  // The room of the count in % of the narrowest body. A Band has no least width: a very short one is drawn at its true width.
+  LINE.band = { row: 30, gap: 6, below: 16, max: 3, more: 54, head: 40, air: 2 };
+  // The room of the count and the air after a Band in % of the narrowest body. A Band has no least width: a very short one is drawn
+  // at its true width, and one that the air leaves nothing of is counted.
   LINE.band.moreP = LINE.band.more / (820 - 2 * M) * 100;
+  LINE.band.airP = LINE.band.air / (820 - 2 * M) * 100;
   S.LINE = LINE;
   var CSS = '.cs-sv{position:absolute;inset:0;overflow:hidden;container-type:size;text-align:left;'
     + '--ink:#F7F1E8;--ink2:rgba(247,241,232,.72);--ink3:rgba(247,241,232,.42);--plate:rgba(255,255,255,.09);--line:rgba(255,255,255,.17);--acc:#E08A5C;color:var(--ink);'
@@ -1267,12 +1269,12 @@
       (rows[k] = rows[k] || []).push([s.a, s.b]);
       s.row = k; s.x = pos(s.a); s.x2 = pos(s.b);
     });
-    // A Band that the count in row 0 leaves no room at all is counted too. Counting one can start the count that stops row 0,
+    // A Band that the air after it or the count in row 0 leaves no room at all is counted too. Counting one can start the count that stops row 0,
     // so look again until no Band drops out.
     var shown = list.filter(function (s) { return s.row < B.max; });
     for (;;) {
       var more = list.length - shown.length;
-      var keep = shown.filter(function (s) { return Math.min(s.x2, s.row || !more ? 100 : 100 - B.moreP) - s.x > 0; });
+      var keep = shown.filter(function (s) { return Math.min(s.x2 - (s.x2 < 100 ? B.airP : 0), s.row || !more ? 100 : 100 - B.moreP) - s.x > 0; });
       if (keep.length === shown.length) break;
       shown = keep;
     }
@@ -1427,7 +1429,7 @@
       // An all-day Band says its last day (not when it ends today or is one day long), a timed one its end.
       var et = !past ? '' : e.allDay ? (sameShownDay(last, e.start) || sameShownDay(last, now) ? '' : untilOf(last, now, Number(shownYmd(last, zoneHass)[2]))) : untilOf(s.end, now, clockOf(s.end));
       // 2 units of air after each Band that ends inside the window (Bands that meet at midnight do not touch).
-      var right = 'calc(' + pct(100 - s.x2) + '% + ' + (s.x2 < 100 ? u(2) : '0cqmin') + ')';
+      var right = 'calc(' + pct(100 - s.x2) + '% + ' + (s.x2 < 100 ? u(B.air) : '0cqmin') + ')';
       bandHtml += '<div class="cs-band' + (s.a >= window.casoraDayStart(now, zoneHass, 1) ? ' cs-tm' : '') + '" style="left:' + pct(s.x) + '%;right:' + esc(s.row || !bands.more ? right : 'max(' + right + ', ' + u(B.more) + ')')
         + ';top:' + esc(u(s.row * (B.row + B.gap))) + esc(barTone(e)) + '"><b data-no-i18n>' + esc(e.title) + '</b>' + (et ? '<small>' + esc(et) + '</small>' : '') + '</div>';
     });

@@ -129,6 +129,10 @@ const endsIn = (lang, events) => {
   m.list.forEach((b) => assert.ok(Math.abs(b.x2 - b.x - 5 / 1080 * 100) < 1e-6, b.e.title + ' keeps its true width'));
   const html = draw(sliver, NOW);
   assert.deepEqual([bandsOf(html).length, moreOf(html)], [2, 0], 'the markup draws both and counts none');
+  // A Band that ends about 1 unit into the window has nothing left once the 2 units of air after it are taken off: counted.
+  const air = S.dayLine([ev('Ends in the air', 19, 15, 1, 25 * 60)], NOW).bands;
+  assert.deepEqual([air.list.length, air.more], [0, 1], 'no room left after the air: counted in "+N", not lost');
+  assert.equal(moreOf(draw([ev('Ends in the air', 19, 15, 1, 25 * 60)], NOW)), 1, 'the markup shows the count');
   const wide = S.dayLine([ev('Ends soon', 19, 16, 0, 26 * 60)], NOW).bands;
   assert.deepEqual([wide.list.length, wide.more], [1, 0], 'two hours of the window are drawn');
   // A Band in row 0 that the count "+N" leaves no room: the other Bands fill 3 rows and one more is counted, so row 0 stops
