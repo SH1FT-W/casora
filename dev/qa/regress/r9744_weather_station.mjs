@@ -111,6 +111,8 @@ const TILE = () => {
   const pic = [...b.shadowRoot.querySelectorAll('*')].map((e) => [e.getAttribute('src'), e.getAttribute('style'), getComputedStyle(e).backgroundImage, getComputedStyle(e).webkitMaskImage].join(' ')).find((x) => /data:image\/svg/.test(x)) || '';
   let deco = ''; try { deco = decodeURIComponent(pic); } catch (e) { deco = pic; }
   return { x: r.x + r.width / 2, y: r.y + r.height / 2, box: [r.x, r.y, r.width, r.height], name: q('#name'), face: full ? full.textContent.trim() : q('#state'), all: b.shadowRoot.textContent,
+    cut: (() => { const f = st && st.querySelector('casora-statefit'); if (!f) return null; const s = [...f.children].find((x) => x.getClientRects().length); const g = document.createRange(); g.selectNodeContents(s); return Math.round((g.getBoundingClientRect().width - f.getBoundingClientRect().width) * 100) / 100; })(),
+    shown: (() => { const f = st && st.querySelector('casora-statefit'), s = f && [...f.children].find((x) => x.getClientRects().length); return s ? s.textContent : ''; })(),
     inside: !!st && st.getBoundingClientRect().right <= r.right + 1, color: card ? getComputedStyle(card).getPropertyValue('--casora-icon-color-current') : '', needle: (deco.match(/rotate\((\d+)/) || [])[1] || null, cloud: /M7(%20| )15\.5/.test(deco) };
 };
 const POPUP = () => {
@@ -126,7 +128,7 @@ const POPUP = () => {
   const sr = window.casoraPopup.surface.getBoundingClientRect();
   return { title: t(R.querySelector('.header-title')), status: t(hs) || t(els.find((e) => /Brise|Windstille|Wind ·/.test(e.textContent) && !e.children.length)), stage: t(stage), compass: !!svg, letters: svg ? [...svg.querySelectorAll('.cl')].map(t) : [], knob: svg ? svg.querySelectorAll('.cn').length : 0,
     text: els.filter((e) => !e.children.length).map(t).join(' '), rain: t(plate), bars: rain ? window.__pierce('rect', rain).length : 0, rows: rows.map(t), chart: verl && verl.shadowRoot ? [...verl.shadowRoot.querySelectorAll('.sw button')].map((b) => t(b) + (b.querySelector('b') && b.querySelector('b').scrollWidth > b.querySelector('b').clientWidth ? ' CUT' : '')) : [], hours: verl && verl.shadowRoot ? [...verl.shadowRoot.querySelectorAll('svg text')].map(t).filter((x) => /^\d\d:00$/.test(x)).length : 0,
-    order: { stage: y(stage), rain: y(rain), chart: y(charts.find((x) => !rain || !rain.contains(x))), rows: y(rows[0]) }, wide: els.filter((e) => e.getBoundingClientRect().right > sr.right + 1 && e.getBoundingClientRect().width > 1 && !e.closest('svg')).map((e) => e.nodeName + '.' + e.className + ' ' + Math.round(e.getBoundingClientRect().right - sr.right)) };
+    order: { stage: y(stage), rain: y(rain), chart: y(charts.find((x) => !rain || !rain.contains(x))), rows: y(rows[0]) }, wide: els.filter((e) => e.getBoundingClientRect().right > sr.right + 1 && e.getBoundingClientRect().width > 1 && !e.closest('svg') && !e.matches('.scrim, .layer')).map((e) => e.nodeName + '.' + e.className + ' ' + Math.round(e.getBoundingClientRect().right - sr.right)) };
 };
 const until = async (pg, fn, ok, max = 20000) => {
   let v;
@@ -185,6 +187,9 @@ for (const [tag, o, url, view, mobile] of [
   await set({ rate: 1.1, gust: 74, wind: 48, dir: 290, temp: 9.4 });
   m = await until(page, TILE, (t) => /Böen/.test(t.face));
   await check(tag + ': tile: storm gusts first, orange', m.face === 'Böen 74 km/h · 9,4°' && /orange|DE8A4E/i.test(m.color) && m.needle === '110' && m.inside, { ...m, all: undefined });
+  await page.waitForTimeout(600);
+  m = await page.evaluate(TILE);
+  await check(tag + ': tile: the line is whole, on the phone its short form', m.cut <= 0.1 && m.shown === (mobile ? 'Böen 74 km/h' : 'Böen 74 km/h · 9,4°'), [m.shown, m.cut]);
   await shotTile('storm');
 
   // ── Popup with everything ──

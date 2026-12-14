@@ -21301,7 +21301,7 @@
       "action": "none"
     },
     "entity_picture": "[[[\n  /* The compass with its needle turned by the wind, the rain cloud while it rains; without the module (Studio preview) the plain symbol. */\n  const W = window._casoraWeatherStation;\n  return W ? W.tile(entity, hass, states, variables).icon : window.casoraIconUrl(variables.icon || 'weather-station');\n]]]\n",
-    "state_display": "[[[\n  const fit = (t, a) => window.casoraStateFit?.(t, undefined, a) ?? (window.casoraEsc || String)(t);\n  /* \"14,2° · Wind 14 km/h SW\", rain or storm gusts first (window._casoraWeatherStation in 56-weather-station.js), shorter on a\n     narrow tile; without the module the raw reading. */\n  const W = window._casoraWeatherStation;\n  return W ? fit(W.tileState(entity, hass, states, variables), W.tileShort(entity, hass, states, variables, (this.offsetWidth || 999) < 240)) : fit(entity?.state ?? '');\n]]]\n",
+    "state_display": "[[[\n  const fit = (t, a) => window.casoraStateFit?.(t, undefined, a) ?? (window.casoraEsc || String)(t);\n  /* \"14,2° · Wind 14 km/h SW\", rain or storm gusts first (window._casoraWeatherStation in 56-weather-station.js), shorter on a\n     narrow tile; without the module the raw reading. */\n  const W = window._casoraWeatherStation;\n  return W ? fit(W.tileState(entity, hass, states, variables), W.tileShort(entity, hass, states, variables, (this.offsetWidth || 999) < 170)) : fit(entity?.state ?? '');\n]]]\n",
     "state": [
       {
         "operator": "template",
