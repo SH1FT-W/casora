@@ -15819,6 +15819,8 @@ window.casoraMenuGlass = {
       // Shown by the frame when the next title has no cover (_syncCinema): the place stays, with a quiet sign.
       + '.hui-cine ha-icon{--mdc-icon-size:72px;width:72px;height:72px;color:var(--casora-soft-sub, currentColor);opacity:var(--casora-cine-sign,0);}'
       + '.hui-cine-in .hm-t{font-size:22px;letter-spacing:-.02em;line-height:1.2;margin-top:0;}'
+      /* The card's field clips at the bar's ends: the progress knob was cut in half at 0:00 and at the end (14.12.2026). */
+      + '#body:has(> .hui-cine-in){overflow:visible !important;}'
       + '.hui-cine-in .hm-wrap{align-items:stretch;}'
       // The speaker glyph fills a third of its file: at the size of the other keys' signs.
       + '.hui-cine-in .hm-vol .hm-b > div{transform:scale(1.9);}'
