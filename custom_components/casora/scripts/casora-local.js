@@ -272,6 +272,7 @@ const MODULES = [
   '53-tablet-battery',
   '54-kuechen-timer',
   '55-alerts',
+  '56-weather-station',
 ];
 
 const START_MODULES = MODULES.slice(0, 5);

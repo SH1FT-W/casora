@@ -10,3 +10,4 @@ custom_components/casora/scripts/local/35-phone-hub.js | covers: item.blinds | l
 custom_components/casora/scripts/local/29-eigene-badges.js | out.title: (entity.attributes && (window.casoraEntityName ? window.casoraEntityName.of(hass, entity.entity_id, entity.attributes.friendly_name) : entity.attributes.friendly_name)) || entity.entity_id | view model returned to the badge's templates (shown escaped), no card config | 2
 custom_components/casora/scripts/filter-overlay.js | room: roomMode | the overlay card's own room key from the dashboard config (admin) | 2
 custom_components/casora/scripts/local/44-landkarte.js | M.ids(states, vars).map(function (id) { return { entity: id }; }) | entity ids that exist in hass.states (keys of the state table), no text | 1
+custom_components/casora/scripts/local/56-weather-station.js | series: ser | entity ids and fixed series names, the unit through casoraNoEval; the chart sits in a field with do_not_eval | 1

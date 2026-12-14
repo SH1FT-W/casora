@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Casora: weather station (card request 383), a compass whose needle the tile turns with the wind -->
+  <circle cx="12" cy="12" r="8.8"/>
+  <g transform="rotate(45 12 12)"><path d="M12 6.6l3 8.6-3-1.8-3 1.8z" fill="white" stroke-width="1.2"/></g>
+</svg>
