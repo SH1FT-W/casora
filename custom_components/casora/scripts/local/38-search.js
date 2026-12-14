@@ -306,7 +306,7 @@
         if (x.cards) find(x.cards, d + 1);
       })(views.map(function (v) { return v && v.cards; }), 0);
       var hiddenRooms = {};
-      var navRooms = (nav && Array.isArray(nav.rooms) ? nav.rooms : []).filter(function (r) { return r && r.key && (r.name || r.label); });
+      var navRooms = (window.casoraNavRooms ? window.casoraNavRooms(nav && nav.rooms) : (nav && nav.rooms) || []).filter(function (r) { return r && r.key && (r.name || r.label); });
       navRooms.forEach(function (r) {
         if (!allowed(r.users, user0)) { hiddenRooms[String(r.name || '').trim()] = true; return; }
         idx.rooms.push({ kind: 'room', id: r.key, key: r.key, name: String(r.label || r.name), icon: r.icon || null });
@@ -344,7 +344,7 @@
           if (Array.isArray(x)) { x.forEach(function (y) { hdr(y, d + 1); }); return; }
           if (x.type === 'custom:casora-filter-overlay' && plain(x.room) && !/^(scenes|szenen)$/i.test(plain(x.room))) {
             var nm = plain(x.room);
-            var key = x.filter_category || 'room_' + nm.toLowerCase().replace(/[^a-z0-9]+/g, '');
+            var key = x.filter_category || window.casoraRoomKey(nm);
             if (!idx.rooms.some(function (r) { return r.key === key; })) idx.rooms.push({ kind: 'room', id: key, key: key, name: nm, icon: null });
           }
           if (x.cards) hdr(x.cards, d + 1);

@@ -48,8 +48,9 @@ def _js_lower(s: Any) -> str:
 
 
 def room_key_of(name: Any) -> str:
-    """roomKeyOf im Studio: "room_" + Name klein, nur a-z0-9."""
-    return "room_" + re.sub(r"[^a-z0-9]+", "", _js_lower(name))
+    """roomKeyOf im Studio: "room_" + Name klein, nur a-z0-9; letters of other scripts as character codes (#396)."""
+    v = re.sub(r"[\u0370-\u1dff\u3040-\ud7ff]", lambda m: format(ord(m.group()), "x"), _js_lower(name))
+    return "room_" + re.sub(r"[^a-z0-9]+", "", v)
 
 
 # Cyrillic to Latin like the Studio's translit (#51).

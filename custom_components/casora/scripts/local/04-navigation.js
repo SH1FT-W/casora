@@ -66,6 +66,7 @@
   var fold = function (x) {
     return String(x == null ? '' : x).toLowerCase().trim()
       .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+      .replace(/[\u0370-\u1dff\u3040-\ud7ff]/g, function (c) { return c.charCodeAt(0).toString(16); })   // other scripts, as in casoraRoomKey (#396)
       .replace(/[^a-z0-9]+/g, '');
   };
   // Folded name → area id, names before ids (an area named "Büro" wins over another area whose id is "buero").
@@ -320,7 +321,7 @@
 
   var PRELOADED = {};
   class CasoraMobileNav extends HTMLElement {
-    setConfig(cfg) { this._cfg = cfg || {}; this._rooms = cfg.rooms || []; this._homeText(); this._preload(); }
+    setConfig(cfg) { this._cfg = cfg || {}; this._rooms = window.casoraNavRooms ? window.casoraNavRooms(cfg.rooms) : cfg.rooms || []; this._homeText(); this._preload(); }
     /* Raum-Symbole vorab laden (Nutzertest 06.10.2026): beim ersten Öffnen des Räume-Menüs standen sonst
        kurz leere Kreise da, bis die SVGs (mask-image) aus dem Netz kamen. */
     _preload() {
