@@ -1406,12 +1406,20 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
       if (!msg || msg.type !== 'call_service' || msg.domain !== 'alarm_control_panel' || !ARM_SVC.test(String(msg.service || ''))) {
         return orig.apply(self, args);
       }
-      // Halten-Menü (22-halten.js) hat die Warnung schon in seiner einen Rückfrage gezeigt: nicht noch einmal fragen.
-      if (window._casoraArmAsked && Date.now() - window._casoraArmAsked < 1500) { window._casoraArmAsked = 0; return orig.apply(self, args); }
       var cfg = window._casoraLovelaceCfg ? window._casoraLovelaceCfg() : null;
       var ha = document.querySelector('home-assistant');
       // Nur auf einem Casora-Dashboard (Räume mit Sicherheits-Geräten); sonst wie bisher.
       if (!cfg || !ha || !ha.hass) return orig.apply(self, args);
+      // Panel needs a code to arm and the command has none: send nothing, open its popup (code field), no HA error.
+      var eid = [].concat((msg.target && msg.target.entity_id) || (msg.service_data && msg.service_data.entity_id))[0];
+      var at = ha.hass.states[eid] && ha.hass.states[eid].attributes;
+      if (at && at.code_format && at.code_arm_required !== false && !(msg.service_data && msg.service_data.code)) {
+        window._casoraArmAsked = 0; // the hold menu's mark: the popup's own arm must still show the Arm warning
+        window.casoraPopup.moreInfo(eid);
+        return Promise.resolve({ context: null, casora_cancelled: true });
+      }
+      // Halten-Menü (22-halten.js) hat die Warnung schon in seiner einen Rückfrage gezeigt: nicht noch einmal fragen.
+      if (window._casoraArmAsked && Date.now() - window._casoraArmAsked < 1500) { window._casoraArmAsked = 0; return orig.apply(self, args); }
       return window.casoraConfirmArm(ha.hass, cfg, msg.service).then(function (ok) {
         // Abbrechen: kein Fehler (sonst zeigte HA „Aktion fehlgeschlagen“ bzw. das Code-Feld „Code falsch“).
         return ok ? orig.apply(self, args) : { context: null, casora_cancelled: true };
