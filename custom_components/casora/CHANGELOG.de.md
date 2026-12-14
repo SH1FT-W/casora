@@ -4,6 +4,23 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.31 – 14.12.2026
+
+### Neu
+- **Ladesäulen auch ohne Auto (#375):** Die Liste der Ladesäulen hat jetzt eine eigene Kachel, zum Beispiel für Besuch. Du fügst sie im Studio als „Ladesäulen in der Nähe“ hinzu. Die Kachel zeigt, wie viele es rund um dein Zuhause gibt, ein Tipp öffnet dieselbe Liste wie im Auto-Popup. Wie bisher braucht sie deinen eigenen Schlüssel für Open Charge Map. Ob eine Säule gerade frei ist, steht nicht in diesen Daten.
+- **Badge öffnet das Popup einer Kachel (#376):** Eigene Badges haben unter „Beim Antippen“ die neue Wahl „Popup einer Kachel“. Du suchst die Kachel aus, und das Badge öffnet ihr Popup, auch mit eigenem Inhalt. Verschieben oder Bearbeiten der Kachel ändert daran nichts.
+- **Slowakisch (#395):** Casora spricht eine zehnte Sprache. Danke an @Hardo12.
+
+### Verbessert
+- **Verständlichere Wörter (#389):** Das Licht-Popup nennt den Weißton („Warm“) statt 3000 K, und Datumsangaben hinter „seit“ stehen mit kurzem Monatsnamen. Danke an @ejetzass.
+
+### Behoben
+- **Räume mit kyrillischen oder griechischen Namen auf dem Handy (#396):** Nur der erste Raum ging auf, und es erschienen Fehlerkarten. Jetzt öffnet sich wieder jeder Raum, Dashboards müssen nicht neu gespeichert werden.
+- **Punkt im Fortschrittsbalken des Medien-Popups:** In der großen Ansicht war der Punkt ganz am Anfang und am Ende des Balkens abgeschnitten.
+- **Scharf schalten ohne Code (#390):** Verlangt die Alarmanlage einen Code, öffnet sich jetzt das Popup mit dem Tastenfeld, statt dass nichts passiert. Anlagen mit Standard-Code in Home Assistant schalten weiter direkt scharf. Danke an @ejetzass.
+- **Raumtemperatur fürs Klima-Badge (#393):** Der Vorschlag richtet sich jetzt danach, was Home Assistant über einen Sensor weiß, nicht nach Wörtern im Namen. Danke an @ejetzass.
+- **Ladesäulen auf dem Handy:** Lange Texte in der Empfehlung brechen um, und die Uhrzeit der Daten folgt der Zeitzone, die du fürs Dashboard gewählt hast.
+
 ## 26.12.30 – 13.12.2026
 
 ### Neu

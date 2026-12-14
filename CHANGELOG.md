@@ -4,6 +4,23 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.31 – 14.12.2026
+
+### New
+- **Chargers nearby without a car (#375):** the list of charging stations has its own tile now, for example for visitors. Add "Chargers nearby" in the Studio. The tile says how many there are around your home, a tap opens the same list as in the car popup. As before it needs your own key for Open Charge Map. Whether a charger is free right now is not part of that data.
+- **A badge opens a tile's popup (#376):** your own badges have a new choice under "On tap": "Popup of a tile". Pick the tile, and the badge opens its popup, with its own content too. Moving or editing the tile changes nothing about that.
+- **Slovak (#395):** Casora speaks a tenth language. Thanks to @Hardo12.
+
+### Improved
+- **Plainer words (#389):** the light popup names the white tone ("Warm") instead of 3000 K, and dates behind "since" are written with a short month name. Thanks to @ejetzass.
+
+### Fixed
+- **Rooms with Cyrillic or Greek names on the phone (#396):** only the first room opened and error cards appeared. Every room opens again, dashboards do not have to be saved again.
+- **Progress dot in the media popup:** in the large view the dot was cut off at the very start and end of the bar.
+- **Arming without a code (#390):** if the alarm panel asks for a code, the popup with the keypad opens instead of nothing happening. Panels with a default code in Home Assistant still arm directly. Thanks to @ejetzass.
+- **Room temperature for the climate badge (#393):** the suggestion now goes by what Home Assistant says about a sensor, not by words in its name. Thanks to @ejetzass.
+- **Charging stations on the phone:** long text in the recommendation wraps, and the time of the data follows the time zone you chose for the dashboard.
+
 ## 26.12.30 – 13.12.2026
 
 ### New
