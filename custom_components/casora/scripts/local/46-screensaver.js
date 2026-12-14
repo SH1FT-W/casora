@@ -705,10 +705,8 @@
   LINE.minW = (16 + 2 * 3) / (820 - 2 * M) * 100;
   // Bands (all-day and long appointments) stand in rows above the body: a row's height and gap, the room below them, the
   // most rows, and the room at the end of the first row that holds the count "+N" (units; the numbers mirror the CSS).
-  LINE.band = { row: 30, gap: 6, below: 16, max: 3, more: 54, min: 24, head: 40 };
-  // A Band narrower than `min` is counted instead of drawn. Like LINE.minW, in % of the narrowest body (the 2 units of air after a
-  // Band that ends inside the window are drawn off its width, so they count in); the room of the count the same way.
-  LINE.band.minP = (LINE.band.min + 2) / (820 - 2 * M) * 100;
+  LINE.band = { row: 30, gap: 6, below: 16, max: 3, more: 54, head: 40 };
+  // The room of the count in % of the narrowest body. A Band has no least width: a very short one is drawn at its true width.
   LINE.band.moreP = LINE.band.more / (820 - 2 * M) * 100;
   S.LINE = LINE;
   var CSS = '.cs-sv{position:absolute;inset:0;overflow:hidden;container-type:size;text-align:left;'
@@ -1269,12 +1267,12 @@
       (rows[k] = rows[k] || []).push([s.a, s.b]);
       s.row = k; s.x = pos(s.a); s.x2 = pos(s.b);
     });
-    // A Band drawn narrower than B.min (a sliver at the window's edge, or what the count in row 0 leaves) is counted too. Counting
-    // one can start the count that stops row 0, so look again until no Band drops out.
+    // A Band that the count in row 0 leaves no room at all is counted too. Counting one can start the count that stops row 0,
+    // so look again until no Band drops out.
     var shown = list.filter(function (s) { return s.row < B.max; });
     for (;;) {
       var more = list.length - shown.length;
-      var keep = shown.filter(function (s) { return Math.min(s.x2, s.row || !more ? 100 : 100 - B.moreP) - s.x >= B.minP; });
+      var keep = shown.filter(function (s) { return Math.min(s.x2, s.row || !more ? 100 : 100 - B.moreP) - s.x > 0; });
       if (keep.length === shown.length) break;
       shown = keep;
     }

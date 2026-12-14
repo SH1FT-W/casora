@@ -119,15 +119,16 @@ const endsIn = (lang, events) => {
     if (exact[lang]) assert.deepEqual([['School holiday', ends['School holiday']], ['Hotel', ends.Hotel]], exact[lang], lang);
   }
 }
-// ---- 5. A sliver of a Band is counted in "+N", not drawn as a stripe nobody can see ----
+// ---- 5. A very short Band is drawn at its true width, not widened or counted away ----
 {
   // The window runs from 16:00 to Saturday 10:00. A 25 h appointment that ends at 16:05 and one that starts at 09:55 Saturday
-  // leave 5 minutes of the window each; a 2 h one is wide enough.
+  // leave 5 minutes of the window each: both are drawn, each 5 of 1080 minutes wide.
   const sliver = [ev('Ends now', 19, 15, 5, 25 * 60), ev('Starts late', 21, 9, 55, 26 * 60)];
   const m = S.dayLine(sliver, NOW).bands;
-  assert.deepEqual([m.list.length, m.rows, m.more, m.h], [0, 0, 2, 0], 'both are counted, no row is made for them');
+  assert.deepEqual([m.list.length, m.rows, m.more], [2, 1, 0], 'both are drawn in one row, none is counted');
+  m.list.forEach((b) => assert.ok(Math.abs(b.x2 - b.x - 5 / 1080 * 100) < 1e-6, b.e.title + ' keeps its true width'));
   const html = draw(sliver, NOW);
-  assert.deepEqual([bandsOf(html).length, moreOf(html)], [0, 2], 'the markup draws none and counts two');
+  assert.deepEqual([bandsOf(html).length, moreOf(html)], [2, 0], 'the markup draws both and counts none');
   const wide = S.dayLine([ev('Ends soon', 19, 16, 0, 26 * 60)], NOW).bands;
   assert.deepEqual([wide.list.length, wide.more], [1, 0], 'two hours of the window are drawn');
   // A Band in row 0 that the count "+N" leaves no room: the other Bands fill 3 rows and one more is counted, so row 0 stops
