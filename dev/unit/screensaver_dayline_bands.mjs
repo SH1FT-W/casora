@@ -2,7 +2,7 @@
 // Day line: all-day appointments and appointments ending past the same wall time the next day are Bands (strips above the
 // line), never Bars, never the lead. At most 3 rows, the Band that ends soonest gets a row first, the rest is counted
 // in "+N" at the top right. A Band that runs past the window says until when, in every language.
-// (The layout test with Bands on screen is dev/unit/screensaver_dayline_plates.mjs.)
+// (The layout test with Bands on screen is dev/unit/screensaver_dayline_layout.mjs.)
 //   node dev/unit/screensaver_dayline_bands.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
