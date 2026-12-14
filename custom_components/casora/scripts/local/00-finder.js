@@ -4792,3 +4792,216 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     return (!!reg && reg.platform === 'teamtracker') || (a.sport_path != null && 'team_abbr' in a && 'opponent_abbr' in a);
   };
 })();
+
+// ── Weather station (tile casora_weather_station, card request 383) ─────────────────────────────────────────────────
+// A station in the garden, of any make: a device (or a base with its modules) with single sensors for wind, rain, air
+// and sun. Each sensor's role comes from its device class, its unit and its own words in the common languages
+// (translation_key and friendly name without the device's name – never the entity id, never a brand).
+// Rain sensors differ the most: an intensity (mm/h), counters that start over every day, week, month or year, a counter
+// that never does, and rolling sums (last hour, last 24 hours). Only a real counter may be subtracted from itself, so the
+// role says which one it is; a rolling sum stays what it is, and an amount per transmission has no role at all.
+//   casoraWeatherStationFind.find(hass, id)       → { temp, humidity, dew, feels, wind, gust, bearing, pressure, rate,
+//                                                    rain, rain_kind, rain24, day, week, month, uv, solar, batteries }
+//   casoraWeatherStationFind.field(hass, id, key) → entity_id | null
+//   casoraWeatherStationFind.rainKind(hass, id)   → rate|total|year|month|week|day|24h|null – what a rain sensor counts
+//   casoraWeatherStationFind.isStation(hass, id)  → the device measures wind or rain together with the outdoor air
+//   casoraWeatherStationFind.all(hass)            → [{ anchor, device, devices }] one entry per station (Studio)
+(function () {
+  if (window.casoraWeatherStationFind) return;
+  var fold = function (s) {
+    s = String(s == null ? '' : s).toLowerCase().replace(/ß/g, 'ss').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/æ/g, 'ae');
+    if (s.normalize) s = s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    return s.replace(/[_.\-–:/]+/g, ' ').replace(/\s+/g, ' ').trim();
+  };
+  // Word lists: German, English, Italian, French, Spanish, Dutch, Polish, Norwegian/Danish/Swedish, Portuguese, Czech/Slovak.
+  var INDOOR = /indoor|inside|innen|interior|interieur|intern[oae]?( |$)|binnen|wewnetrz|innendors|inomhus|vnitrni|vnutor|console|konsole|\bco2\b/;
+  var OUT = /outdoor|outside|aussen|draussen|extern|esterna?|esterno|exterior|exterieur|buiten|zewnetrz|utendors|utomhus|udendors|venkov|vonkaj/;
+  var NOT_AIR = /boden|\bsoil\b|suolo|terreno|\bsol\b|suelo|bodem|gleba|jord|solo|\bpuda|poda|blatt|\bleaf|foglia|wasser|water|pool|aquari|teich|pond|akku|batter|wet ?bulb|\bglobe|feuchtkugel|bulbo|\bbgt\b|chip|prozessor|processor|\bcpu\b/;
+  var DEW = /\bdew|taupunkt|rosee|rocio|rugiada|dauwpunt|du[gk]+punkt|daggpunkt|punkt rosy|orvalho|rosn[eyi]/;
+  var FEELS = /feels|gefu(e)?hlt|apparent|ressenti|percepit|sensacion|gevoels|odczuw|foles|kanns|sensacao|pocitov/;
+  var FEELS2 = /heat ?index|hitze ?index|wind ?chill|windkuhle|windfrost|humidex|indice di calore/;
+  var EXTREME = /\bmin(\b|imum|ima|imo)|\bmax|hochst|tiefst|highest|lowest|yesterday|gestern|\bieri\b|\bayer\b|\bhier\b|gisteren|wczoraj|\bi gar\b|\bontem\b|vcera/;
+  var TREND = /trend|tendenz|tendenc|tendency|change|anderung|variazione|vapou?r|dampf|deficit|defizit/;
+  var AVG = /\bavg\b|average|mittel|durchschnitt|media\b|moyenne|promedio|gemiddeld|sredni|\bmean\b|gjennomsnitt|prumer|priemer|\d+ ?min/;
+  var GUST = /gust|(^| |wind|spitzen)boe|(^| |wind|spitzen)bo(en|e)?( |$|n|g)|windstoss|rafale|raffic|rafag|racha|windstoot|vindkast|poryw|rajada|naraz/;
+  var WINDY = /wind|vento|\bvent\b|viento|wiatr|\bvind|vitr|vietor/;
+  var DIRECTION = /direction|richtung|direzione|direccion|richting|kierun|retning|riktning|direcao|smer|bearing|angle/;
+  var RAINY = /rain|regen(?!er)|pioggia|pluie|lluvia|neerslag|deszcz|opad|regn|nedbor|chuva|dest|srazk|zrazk|dazd|precip|niederschlag/;
+  var RELATIVE = /relativ|sea|meeres|\bmare\b|\bmer\b|\bmar\b|zee/, ABSOLUTE = /absolut|station/;
+  // What a rain counter counts. Order matters: „last 24 h“ is no day counter, and yesterday's sum is nothing to show.
+  var PERIODS = [
+    ['skip', /yesterday|gestern|\bieri\b|\bayer\b|\bhier\b|gisteren|wczoraj|\bontem\b|vcera|minut|duration|dauer|durata|duree|probab|wahrschein|chance|forecast|prognos|vorhersage|previs|last rain|letzter regen|event|ereignis|evento|storm|type|status|state/],
+    ['24h', /\b24 ?(h|hr|hrs|hour|hours|std|stunden|ore|heures|horas|uur|godz|timer|timmar|hod)\b/],
+    ['year', /year|\bjahr|annual|annuel|annee|\banno\b|\bano\b|jaar|\baar\b|\bar\b|arlig|\brok|rocn|roczn/],
+    ['month', /month|monat|mensil|\bmese\b|\bmois\b|mensuel|\bmes\b|mensual|maand|maned|manad|miesi|mesic|mesac/],
+    ['week', /week|woche|settiman|semaine|hebdo|semana|\buke|\bvecka|tydz|tygod|tyden|tyzd/],
+    ['day', /\bday|daily|today|heute|\btag|taglich|giorn|\boggi\b|\bjour|aujourd|\bhoy\b|\bdia|\bdag|idag|dzis|dzien|dnes|denni/],
+    ['1h', /hour|stund|\boraria?\b|\bora\b|heure|\bhora\b|horaire|\buur|godz|\btime\b|\btimme|hodin|\b(1|60) ?(h|hr|min)\b/],
+    ['total', /total|gesamt|kumul|cumul|accum|\bsuma|celk|lifetime|insgesamt/],
+  ];
+  var KEYS = { sum_rain_24: 'day', sum_rain_1: '1h' };   // Netatmo's 24 is the local day, not the last 24 hours
+  // Integrations of a weather station: a service device or a weather entity beside the sensors is fine there.
+  var STATION_PLATFORM = /^(ecowitt|weatherflow|weatherflow_cloud|ambient_station|davis_vantage|weatherlink|meteobridge|smartweatherudp|wh2600|froggit|bresser|netatmo)$/;
+  // A hub is no station: the parent of a Zigbee or Hue sensor has the whole house hanging on it.
+  var HUB = /^(zha|zwave_js|matter|deconz|hue|bluetooth|homekit_controller|homematic|homematicip_cloud|homematicip_local|unifi|unifiprotect|shelly|tuya|smartthings|overkiz|knx)$/;
+  var OTHER_DEVICE = /^(climate|vacuum|lawn_mower|media_player|water_heater|fan|cover|lock|camera|device_tracker|light|humidifier)$/;
+
+  var reg = function (h) { return (h && h.entities) || {}; };
+  var devs = function (h) { return (h && h.devices) || {}; };
+  var st = function (h, id) { return ((h && h.states) || {})[id]; };
+  var at = function (h, id) { return (st(h, id) || {}).attributes || {}; };
+  // The entity's own words: translation_key and the friendly name without the device's name.
+  var wordsOf = function (h, id) {
+    var e = reg(h)[id] || {}, d = devs(h)[e.device_id] || {}, fn = String(at(h, id).friendly_name || '');
+    var dn = String(d.name_by_user || d.name || '');
+    if (dn && fn.toLowerCase().indexOf(dn.toLowerCase()) === 0) fn = fn.slice(dn.length);
+    return fold((e.translation_key || '') + ' ' + fn);
+  };
+  var isRate = function (dc, unit) { return dc === 'precipitation_intensity' || /\/ ?(h|d|hr)$/.test(unit); };
+  var rainKind = function (h, id) {
+    var a = at(h, id), dc = String(a.device_class || ''), unit = fold(a.unit_of_measurement).replace(' ', '/'), w = wordsOf(h, id);
+    var depth = /^(mm|cm|in|l\/m²|l\/m2|″|")$/.test(unit);
+    if (dc !== 'precipitation' && dc !== 'precipitation_intensity' && !(RAINY.test(w) && (depth || isRate('', unit)))) return null;
+    if (isRate(dc, unit)) return PERIODS[0][1].test(w) && !/\bstate/.test(w) ? null : 'rate';
+    var key = KEYS[(reg(h)[id] || {}).translation_key];
+    if (key) return key === '1h' ? null : key;
+    for (var i = 0; i < PERIODS.length; i++) {
+      if (PERIODS[i][1].test(w)) return PERIODS[i][0] === 'skip' || PERIODS[i][0] === '1h' ? null : PERIODS[i][0];
+    }
+    // Without a word only the state class tells a counter from an amount per transmission (Netatmo's plain „rain“).
+    return /^total/.test(String(a.state_class || '')) ? 'total' : null;
+  };
+
+  // { role, score } of one sensor, null when it says nothing about the weather outside.
+  function role(h, id) {
+    if (id.indexOf('sensor.') !== 0) return null;
+    var e = reg(h)[id] || {}, a = at(h, id), dc = String(a.device_class || ''), unit = String(a.unit_of_measurement || '');
+    if (e.hidden || e.entity_category === 'config') return null;
+    var w = wordsOf(h, id), s = 10;
+    if (e.entity_category) s -= 3;
+    if (OUT.test(w)) s += 3;
+    if (/(^| )(ch|kanal|channel)? ?\d$/.test(w)) s -= 4;       // an extra sensor on channel 1 to 8
+    if (dc === 'temperature') {
+      if (INDOOR.test(w) || NOT_AIR.test(w) || EXTREME.test(w) || TREND.test(w)) return null;
+      if (DEW.test(w)) return { role: 'dew', score: s };
+      if (FEELS.test(w)) return { role: 'feels', score: s };
+      if (FEELS2.test(w)) return { role: 'feels', score: s - 3 };
+      return { role: 'temp', score: s - (AVG.test(w) ? 3 : 0) };
+    }
+    if (dc === 'humidity') return INDOOR.test(w) || NOT_AIR.test(w) || EXTREME.test(w) ? null : { role: 'humidity', score: s };
+    if (dc === 'atmospheric_pressure' || (dc === 'pressure' && /^(hpa|mbar|inhg|mmhg|kpa)$/i.test(unit))) {
+      if (TREND.test(w) || EXTREME.test(w) || (dc === 'pressure' && /wasser|water|reifen|tire|tyre|pump/.test(w))) return null;
+      return { role: 'pressure', score: s + (RELATIVE.test(w) ? 3 : 0) - (ABSOLUTE.test(w) ? 2 : 0) };
+    }
+    if (dc === 'wind_direction' || (!dc && WINDY.test(w) && DIRECTION.test(w) && unit === '°')) {
+      return { role: 'bearing', score: s - (GUST.test(w) ? 5 : 0) - (AVG.test(w) ? 2 : 0) };
+    }
+    if (dc === 'wind_speed' || ((dc === 'speed' || !dc) && WINDY.test(w) && /^(km\/h|m\/s|mph|kn|kt|ft\/s|beaufort|bft)$/i.test(unit))) {
+      if (EXTREME.test(w) || /\blull\b|flaute/.test(w)) return null;
+      if (GUST.test(w)) return { role: 'gust', score: s };
+      return { role: 'wind', score: s - (AVG.test(w) ? 2 : 0) - (/beaufort|bft/i.test(unit) ? 3 : 0) };
+    }
+    var rk = rainKind(h, id);
+    if (rk) return { role: rk === 'rate' ? 'rate' : 'rain_' + rk, score: s };
+    if (dc === 'irradiance') return INDOOR.test(w) || EXTREME.test(w) ? null : { role: 'solar', score: s + 2 };
+    if (dc === 'illuminance') return INDOOR.test(w) || EXTREME.test(w) ? null : { role: 'solar', score: s - 2 };
+    if (!dc && (/^uv[ -]?index$/i.test(unit) || /(^| )uv( |$|i)/.test(w)) && !/dose|risk|risiko/.test(w) && !EXTREME.test(w)) return { role: 'uv', score: s };
+    return null;
+  }
+
+  // The station's devices: the device itself, what hangs on it, and the base it hangs on with the base's other modules
+  // (same integration and maker, never a hub).
+  function devices(h, dev) {
+    var D = devs(h), me = D[dev];
+    if (!me) return [];
+    var plat = function (d) {
+      var ids = window.casoraDeviceEntities ? window.casoraDeviceEntities(reg(h), d) : [];
+      return ids.length ? String(reg(h)[ids[0]].platform || '') : '';
+    };
+    var root = dev, up = D[me.via_device_id], p = plat(dev);
+    if (up && me.manufacturer && up.manufacturer === me.manufacturer && !HUB.test(p) && (!plat(me.via_device_id) || plat(me.via_device_id) === p)) root = me.via_device_id;
+    var out = [dev];
+    if (root !== dev) out.push(root);
+    Object.keys(D).forEach(function (id) {
+      if (D[id] && (D[id].via_device_id === root) && out.indexOf(id) < 0 && !HUB.test(p)) out.push(id);
+    });
+    return out;
+  }
+  var sensorsOf = function (h, list) {
+    var R = reg(h), out = [];
+    list.forEach(function (d) {
+      var ids = window.casoraDeviceEntities ? window.casoraDeviceEntities(R, d)
+        : Object.keys(R).filter(function (x) { return R[x] && R[x].device_id === d; }).sort();
+      out = out.concat(ids.filter(function (id) { return st(h, id) && !R[id].hidden; }));
+    });
+    return out;
+  };
+  var WET = /^(wind_speed|wind_direction|precipitation|precipitation_intensity)$/;
+  function find(h, id) {
+    var out = { temp: null, humidity: null, dew: null, feels: null, wind: null, gust: null, bearing: null, pressure: null, rate: null,
+      rain: null, rain_kind: null, rain24: null, day: null, week: null, month: null, uv: null, solar: null, batteries: [] };
+    var dev = devs(h)[id] ? id : (reg(h)[id] || {}).device_id, R = reg(h), best = {};
+    var ids = dev ? sensorsOf(h, devices(h, dev)) : st(h, id) ? [id] : [];
+    // A module with a CO2 sensor and no wind or rain of its own stands in a room: its air is not the air outside.
+    var room = {}, wet = {};
+    ids.forEach(function (x) {
+      var dc = String(at(h, x).device_class || ''), d = (R[x] || {}).device_id;
+      if (dc === 'carbon_dioxide') room[d] = true;
+      if (WET.test(dc)) wet[d] = true;
+    });
+    ids.forEach(function (x) {
+      var d = (R[x] || {}).device_id, r = role(h, x);
+      if (String(at(h, x).device_class || '') === 'battery') {
+        if (!NOT_AIR.test(wordsOf(h, x).replace(/batter\S*|akku\S*/g, ''))) out.batteries.push(x);
+        return;
+      }
+      if (!r || (room[d] && !wet[d] && /^(temp|humidity|dew|feels)$/.test(r.role))) return;
+      var score = r.score + (d === dev ? 1 : 0);
+      if (!best[r.role] || score > best[r.role].score) best[r.role] = { id: x, score: score };
+    });
+    Object.keys(best).forEach(function (k) {
+      if (k.indexOf('rain_') !== 0) out[k] = best[k].id;
+    });
+    var of = function (k) { return best['rain_' + k] ? best['rain_' + k].id : null; };
+    out.rain24 = of('24h'); out.day = of('day'); out.week = of('week'); out.month = of('month');
+    // The counter that starts over the least is the safest one to subtract from itself.
+    ['total', 'year', 'month', 'week', 'day'].some(function (k) {
+      if (!of(k)) return false;
+      out.rain = of(k); out.rain_kind = k;
+      return true;
+    });
+    return out;
+  }
+  function stationOf(h, dev) {
+    var D = devs(h), R = reg(h), d = D[dev];
+    if (!d) return null;
+    var list = devices(h, dev), ids = sensorsOf(h, list);
+    var known = ids.some(function (x) { return STATION_PLATFORM.test(String(R[x].platform || '')); });
+    if (!known && (d.entry_type === 'service' || ids.some(function (x) { return x.indexOf('weather.') === 0; }))) return null;
+    if (/public/i.test(String(d.model || ''))) return null;      // an area average of other people's stations
+    if (ids.some(function (x) { return R[x].platform === 'casora' || OTHER_DEVICE.test(x.split('.')[0]); })) return null;
+    var f = find(h, dev), anchor = f.wind || f.gust || f.rate || f.rain || f.rain24;
+    if (!anchor || !(f.temp || f.humidity || f.pressure)) return null;
+    return { anchor: anchor, device: R[anchor].device_id, devices: list };
+  }
+  function isStation(h, id) {
+    var dev = devs(h)[id] ? id : (reg(h)[id] || {}).device_id;
+    return !!(dev && stationOf(h, dev));
+  }
+  function all(h) {
+    var R = reg(h), S = (h && h.states) || {}, seen = {}, out = [];
+    Object.keys(S).sort().forEach(function (id) {
+      if (id.indexOf('sensor.') !== 0) return;
+      var dev = (R[id] || {}).device_id;
+      if (!dev || seen[dev] || !WET.test(String(at(h, id).device_class || ''))) return;
+      var s = stationOf(h, dev);
+      seen[dev] = true;
+      if (!s) return;
+      s.devices.forEach(function (d) { seen[d] = true; });
+      out.push(s);
+    });
+    return out;
+  }
+  window.casoraWeatherStationFind = { find: find, field: function (h, id, k) { var v = find(h, id)[k]; return v && v.length ? v : null; },
+    rainKind: rainKind, role: role, isStation: isStation, all: all };
+})();
