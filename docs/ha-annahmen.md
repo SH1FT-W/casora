@@ -550,6 +550,22 @@ Home Connect aus HACS (Wäsche/Spüler: `00-finder.js` `casoraLaundryFind.SOURCE
   als `binary_sensor` mit `on`/`off`), sonst über den eigenen Namen der Entität (mehrsprachig, nie Entity-ID). Code: `44-waermepumpe.js`,
   `00-finder.js` `casoraHeatPumpFind`, `casora-panel-types.js` `casora_heat_pump`; Tests `dev/unit/waermepumpe.mjs`,
   `dev/qa/regress/r614_waermepumpe.mjs`.
+- Wetterstation (`casora_weather_station`, #383; Kern `sensor`, Vorbilder Ecowitt, Netatmo, Tempest/WeatherFlow, Ambient;
+  Stand Quellcode Dezember 2026): Rollen kommen aus `device_class` (`wind_speed`, `wind_direction`, `precipitation`,
+  `precipitation_intensity`, `temperature`, `humidity`, `atmospheric_pressure`, `irradiance`, `illuminance`), Einheit,
+  `translation_key` und dem eigenen Namen, nie aus der Entity-ID. `wind_direction` ist die Richtung, AUS der der Wind kommt,
+  in Grad. Ecowitt meldet alles an einem Gerät, Netatmo je Modul ein Gerät mit `via_device_id` = Basis (eine Station, wenn
+  Hersteller und Integration gleich sind), Netatmos öffentliche Gebiete haben das Modell „Public Weather station“ (keine
+  Station). `weatherflow_cloud` legt seine Geräte als `entry_type: service` an und zählt trotzdem.
+- Regenmengen (#383) sind je Integration verschieden: Zähler mit `state_class` `total_increasing` (Tag, Woche, Monat, Jahr,
+  ohne Ende), gleitende Summen („24h Rain“, „Hourly Rain“; bei Ambient `24_hour_rain` trotz `total_increasing`), Netatmos
+  `rain` = Menge je Übertragung (`measurement`, keine Rolle) und `sum_rain_24` = Tageszähler. Casora summiert nur die
+  Zuwächse EINES Zählers aus `history/history_during_period` (`start_time`, `end_time`, `entity_ids`, `minimal_response`,
+  `no_attributes`, `significant_changes_only: false`; Antwort je Entität `[{ s, lu, lc? }]`, der erste Eintrag der Zustand
+  am Anfang); ein Rückgang um mehr als 10 % gilt wie in HAs Recorder (`reset_detected`) als Neustart des Zählers. HAs
+  Stundenstatistik nimmt Casora nicht: ihre Stunden sind UTC-Stunden und fehlen ohne `state_class`. Code: `00-finder.js`
+  `casoraWeatherStationFind`, `56-weather-station.js`; Tests `dev/unit/weather_station.mjs`,
+  `dev/qa/regress/r9744_weather_station.mjs`.
 - Karte `map` (Frontend, Community-Karte „Landkarte“, #159): HAs Karten-Karte `hui-map-card` nimmt `entities`, `geo_location_sources` (`all` oder Quellnamen), `hours_to_show`, `default_zoom`, `theme_mode` (`auto`/`light`/`dark`) und `aspect_ratio` (`B:H`); ohne `entities` und ohne `geo_location_sources` wirft `setConfig`. Sie zeichnet ihre runden Entitäts-Marker (`ha-entity-marker`) mit `--card-background-color`; das Popup setzt diese Variable transparent, Casora setzt sie darum am Bühnen-Platz der Karte zurück. Zuordnung `geo_location`: Attribut `source` der Entität. Code: `44-landkarte.js`, `casora-panel-types.js` `casora_map`; Tests `dev/unit/landkarte.mjs`, `dev/qa/regress/r616_landkarte.mjs`.
 - `ha-map` (Frontend, Karte auf der Community-Kachel „Landkarte“, #159): Element `ha-map` mit `hass`, `entities` (Entity-IDs), `themeMode` (`auto`/`light`/`dark`), `zoom`, `autoFit`, `interactiveZones`, Methode `fitMap()`; `m._engine._map` ist die MapLibre-Karte (Gesten aus über `dragPan` u. a., Kacheln an `data`/`loaded()` erkannt, Attribution `.maplibregl-ctrl-attrib`). Ohne WebGL2 fällt HA (seit 2026.10) im selben Engine auf Leaflet zurück: `m._engine.leafletMap` (vor 2026.10 `m.leafletMap`); `12-tanken.js` `leafOf` sucht an beiden Stellen (#253, Test `dev/qa/regress/r624_fuel_map_without_webgl2.mjs`). Laden über die Kartenkarte wie `12-tanken.js` (`window._casoraHaMap`, braucht die Integration `map_tiles`), Marker folgen beim Setzen von `hass` ohne Neuladen. Code: `44-landkarte.js`. Fehlt etwas davon, bleibt die Kachel schlicht (Rückfall, keine Fehlerkarte).
 - `todo` (Kern, Community-Karte „Bring! Einkaufsliste“, #82): Zustand einer To-do-Entität = Zahl der offenen Einträge;
