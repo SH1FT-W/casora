@@ -116,6 +116,28 @@ async def test_search_around_the_car_when_it_is_away(hass: HomeAssistant, aiocli
     assert not re.search(r"(?<![\d:])51\.0", repr({k: v for k, v in res.items() if k != "stations"}))
 
 
+async def test_no_home_location_asks_nobody(hass: HomeAssistant, aioclient_mock) -> None:
+    """#375: the tile works without a car, so Home is the only centre; HA's default 0/0 is none."""
+    from custom_components.casora.charging import API_URL  # noqa: PLC0415
+    from homeassistant.core_config import Config  # noqa: PLC0415
+
+    fresh = Config(hass, hass.config.config_dir)
+    assert (fresh.latitude, fresh.longitude) == (0, 0)
+    aioclient_mock.get(API_URL, json=_answer(51.0, 9.0))
+    ch = await _charging(hass)
+    await ch.async_set({"key": KEY})
+    hass.config.latitude, hass.config.longitude = 0, 0
+    res = await ch.async_list(None)
+    assert res["error"] == "location" and res["stations"] == []
+    assert (await ch.async_test(KEY))["code"] == "location"
+    assert aioclient_mock.call_count == 0
+    # A car away from home has a place of its own.
+    dev, tracker = _car(hass)
+    hass.states.async_set(tracker, "not_home", {"latitude": 51.0, "longitude": 9.0})
+    res = await ch.async_list(dev)
+    assert res["origin"] == "car" and res["error"] is None and len(res["stations"]) == 3
+
+
 async def test_a_failed_request_keeps_the_last_list(hass: HomeAssistant, aioclient_mock) -> None:
     from custom_components.casora.charging import API_URL, CACHE  # noqa: PLC0415
 
