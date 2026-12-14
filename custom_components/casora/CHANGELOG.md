@@ -4,6 +4,15 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.32 – 14.12.2026
+
+### New
+- **Weather station (#383):** your own weather station gets a tile and a popup, whatever the brand. The tile shows temperature and wind with a needle that follows the wind, when it rains the rain comes first, in strong gusts the gusts. The popup has a compass, the rain of the last 24 hours hour by hour, the week and the month, the readings and their history. Add it in the Studio as "Weather station", its sensors are found on their own. Values your station does not measure are left out.
+
+### Fixed
+- **History of an unavailable sensor:** the number above the curve said "Now" although it was the last known value. It says "Last" there.
+- **Status line on tiles:** a line that was a tiny bit too wide ended in "…" instead of using its short form.
+
 ## 26.12.31 – 14.12.2026
 
 ### New

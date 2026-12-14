@@ -4,6 +4,15 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.32 – 14.12.2026
+
+### Neu
+- **Wetterstation (#383):** Deine eigene Wetterstation bekommt eine Kachel und ein Popup, egal von welcher Marke. Die Kachel zeigt Temperatur und Wind mit einem Pfeil, der sich mit dem Wind dreht. Bei Regen steht der Regen vorn, bei starken Böen die Böen. Im Popup findest du einen Kompass, den Regen der letzten 24 Stunden Stunde für Stunde, Woche und Monat, die Messwerte und ihren Verlauf. Du fügst sie im Studio als „Wetterstation“ hinzu, die Sensoren findet Casora selbst. Was deine Station nicht misst, fehlt einfach.
+
+### Behoben
+- **Verlauf eines nicht verfügbaren Sensors:** Die Zahl über der Kurve hieß „Jetzt“, obwohl sie der letzte bekannte Wert war. Dort steht jetzt „Zuletzt“.
+- **Statuszeile auf Kacheln:** War eine Zeile nur ein kleines bisschen zu breit, endete sie mit „…“, statt ihre Kurzform zu nehmen.
+
 ## 26.12.31 – 14.12.2026
 
 ### Neu
