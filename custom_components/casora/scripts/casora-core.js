@@ -4014,7 +4014,9 @@ window.casoraMenuGlass = {
           const f = this.querySelector('.sf-f'), s = this.querySelector('.sf-s');
           if (!f || !s) return;
           f.style.display = ''; s.style.display = 'none';
-          if (this.scrollWidth > this.clientWidth + 0.5) { f.style.display = 'none'; s.style.display = 'inline-flex'; }
+          // scrollWidth and clientWidth are whole pixels: a text a quarter pixel too wide would keep its "…" (phone, #383).
+          const part = f.getBoundingClientRect ? f.getBoundingClientRect().width - this.getBoundingClientRect().width : 0;
+          if (this.scrollWidth > this.clientWidth + 0.5 || part > 0.1) { f.style.display = 'none'; s.style.display = 'inline-flex'; }
         }
       });
     }
