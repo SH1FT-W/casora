@@ -697,7 +697,9 @@
   var M = 72;
   // The day line's window and its plates (#233): hours before and after now, the gap between two plates, and per
   // layout a plate's width (both in % of the line) and how many rows a plate holds.
-  var LINE = { back: 3, ahead: 15, gap: 1.2, wide: { w: 24, rows: 5, room: 385, row: 73.5 }, tall: { w: 34, rows: 8, room: 612, row: 64 }, laneGap: 1, maxLanes: 11 };
+  // Under Bands a plate holds fewer rows: `room` is what the body (units) may take up for a plate with the line, `row` what each
+  // row of it takes (measured, a wide box and a 5:8 narrow one); `head` is the room the heading's second line needs above the Bands.
+  var LINE = { back: 3, ahead: 15, gap: 1.2, wide: { w: 24, rows: 5, room: 385, row: 73.5 }, tall: { w: 34, rows: 8, room: 612, row: 64 }, alert: 46, laneGap: 1, maxLanes: 11 };
   // A bar's least drawn width in % of the line: its min-width (16) plus the ring (3) on each side, over the body's
   // width in the worst case, a square box (820 units wide, minus the body's side margins M).
   LINE.minW = (16 + 2 * 3) / (820 - 2 * M) * 100;
@@ -708,8 +710,6 @@
   // Band that ends inside the window are drawn off its width, so they count in); the room of the count the same way.
   LINE.band.minP = (LINE.band.min + 2) / (820 - 2 * M) * 100;
   LINE.band.moreP = LINE.band.more / (820 - 2 * M) * 100;
-  // Under Bands a plate holds fewer rows: `room` is what the body (units) may take up for a plate with the line, `row` what each
-  // row of it takes (measured, a wide box and a 5:8 narrow one); `head` is the room the heading's second line needs above the Bands.
   S.LINE = LINE;
   var CSS = '.cs-sv{position:absolute;inset:0;overflow:hidden;container-type:size;text-align:left;'
     + '--ink:#F7F1E8;--ink2:rgba(247,241,232,.72);--ink3:rgba(247,241,232,.42);--plate:rgba(255,255,255,.09);--line:rgba(255,255,255,.17);--acc:#E08A5C;color:var(--ink);'
@@ -727,7 +727,7 @@
     + '.cs-sv .cs-alert span{min-width:0;overflow:hidden;text-overflow:ellipsis;}'
     + '.cs-sv.cs-light .cs-alert{background:rgba(42,37,32,.08);color:var(--ink);}'
     // Kinds with the clock or a heading at the top give the line its own band: the content starts below it.
-    + '.cs-sv.cs-alerted .cs-in{top:' + u(46) + ';}'
+    + '.cs-sv.cs-alerted .cs-in{top:' + u(LINE.alert) + ';}'
     + '.cs-sv .cs-time{font-weight:600;letter-spacing:-.055em;line-height:.92;font-variant-numeric:tabular-nums;}'
     + '.cs-sv .cs-date{font-weight:600;letter-spacing:-.012em;color:var(--ink2);}'
     + '.cs-sv img{filter:brightness(0) invert(1);}.cs-sv.cs-light img{filter:brightness(0);opacity:.8;}'
@@ -839,7 +839,6 @@
     // What leads: the accent. Alone on its plate the whole plate, among others its row.
     + '.cs-sv .cs-ev.cs-lead{background:var(--acc);border-color:transparent;}.cs-sv .cs-r.cs-lead{background:var(--acc);color:#10201F;}.cs-sv.cs-light .cs-r.cs-lead{color:#fff;}'
     + '.cs-sv .cs-r.cs-lead span{color:inherit;}.cs-sv .cs-r.cs-lead span i{background:currentColor;opacity:.75;}'
-    // More appointments than a plate holds: how many have no row.
     // The Bands take their room off the top of the body.
     + '.cs-sv.cs-linie .cs-body{margin-top:var(--cs-bh, 0cqmin);}.cs-sv .cs-bands{position:absolute;left:0;right:0;top:calc(' + u(LINE.band.head) + ' - var(--cs-bh));}'
     + '.cs-sv .cs-band{--cs-b:var(--cs-n, var(--ink));position:absolute;display:flex;align-items:center;gap:' + u(8) + ';box-sizing:border-box;height:' + u(LINE.band.row) + ';padding:0 ' + u(12) + ';border-radius:' + u(8) + ';'
@@ -847,6 +846,7 @@
     + '.cs-sv.cs-light .cs-band{--cs-b:var(--cs-d, var(--ink))}.cs-sv .cs-band.cs-tm{opacity:.75;}'
     + '.cs-sv .cs-band b{min-width:0;overflow:hidden;text-overflow:ellipsis;}.cs-sv .cs-band small{font-size:1em;font-weight:600;color:var(--ink2);}'
     + '.cs-sv .cs-bmore{position:absolute;right:0;top:0;width:' + u(LINE.band.more - 8) + ';height:' + u(LINE.band.row) + ';line-height:' + u(LINE.band.row) + ';text-align:center;font-style:normal;font-size:' + u(19) + ';font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;}'
+    // More appointments than a plate holds: how many have no row.
     + '.cs-sv .cs-more{font-style:normal;padding:' + u(5) + ' ' + u(14) + ' ' + u(6) + ';font-size:' + u(21) + ';font-weight:700;line-height:1.2;color:var(--ink2);font-variant-numeric:tabular-nums;}'
     // Two layouts of the plates, one for wide boxes and one for narrow ones (a plate takes another share of the line there).
     + '.cs-sv .cs-lay.cs-tall{display:none;}'
@@ -1409,7 +1409,7 @@
     var lay = function (name) {
       var cfg = LINE[name], html = '';
       used[name] = 1;
-      S.plates(m.items, cfg.w, m.bands.h ? Math.floor((cfg.room - m.bands.h) / cfg.row) : cfg.rows).forEach(function (p) {
+      S.plates(m.items, cfg.w, m.bands.h ? Math.floor((cfg.room - (ctx.alert && ctx.alert.text ? LINE.alert : 0) - m.bands.h) / cfg.row) : cfg.rows).forEach(function (p) {
         var one = p.rows.length === 1 && !p.more, cls = (p.rows.every(function (it) { return it.past; }) ? ' cs-past' : '') + (one && p.rows[0].lead ? ' cs-lead' : '');
         used[name] = Math.max(used[name], p.rows.length + (p.more ? 1 : 0));
         html += '<i class="cs-stem" style="left:' + pct(p.x) + '%"></i><div class="cs-ev' + cls + '" style="left:' + pct(p.left) + '%">' + p.rows.map(function (it) {

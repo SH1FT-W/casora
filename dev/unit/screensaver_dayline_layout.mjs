@@ -39,15 +39,15 @@ const pg = await br.newPage();
 const fails = [];
 for (const [w, h] of [[1280, 800], [1920, 1080], [800, 1280]]) {
   await pg.setViewportSize({ width: w, height: h });
-  for (const nb of [1, 3, 7]) for (const nbars of [3, 9]) {
-    const html = S.html('linie', S.context({ hass, now: new Date(at(20, 19, 5)), vars: {}, sun: null, wx: null, rooms: [], cals: ['a'], dark: true, events: [...BANDS.slice(0, nb), ...BARS.slice(0, nbars)] }));
+  for (const alerted of [false, true]) for (const nb of [1, 3, 7]) for (const nbars of [3, 9]) {
+    const html = S.html('linie', S.context({ hass, now: new Date(at(20, 19, 5)), vars: {}, sun: null, wx: null, rooms: [], cals: ['a'], dark: true, alert: alerted ? { text: 'Storm warning', hue: '#E08A5C' } : null, events: [...BANDS.slice(0, nb), ...BARS.slice(0, nbars)] }));
     await pg.setContent('<style>html,body{margin:0}</style><style>' + S.CSS + '</style><div style="position:relative;width:' + w + 'px;height:' + h + 'px">' + html + '</div>');
     const r = await pg.evaluate(() => {
       const box = (e) => { const b = e.getBoundingClientRect(); return { t: b.top, b: b.bottom }; };
       return { sub: box(document.querySelector('.cs-sum')), bands: [...document.querySelectorAll('.cs-band, .cs-bmore')].map(box),
         plates: [...document.querySelectorAll('.cs-ev')].filter((e) => getComputedStyle(e.closest('.cs-lay')).display !== 'none').map(box) };
     });
-    const name = w + 'x' + h + ', ' + nb + ' Bands, ' + nbars + ' Bars';
+    const name = w + 'x' + h + ', ' + nb + ' Bands, ' + nbars + ' Bars' + (alerted ? ', warnings band' : '');
     const top = Math.min(...r.bands.map((b) => b.t)), bottom = Math.max(...r.bands.map((b) => b.b));
     if (r.sub.b > top + 0.5) fails.push(name + ': the heading ends at ' + r.sub.b.toFixed(0) + ' px, the first Band row starts at ' + top.toFixed(0));
     for (const p of r.plates) if (p.t < bottom - 0.5) fails.push(name + ': a Plate starts at ' + p.t.toFixed(0) + ' px, the Bands end at ' + bottom.toFixed(0));
