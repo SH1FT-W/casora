@@ -12,12 +12,16 @@
     }
     return known[zone];
   }
+  // The hass to read: left out (undefined) gives the root hass, null means no hass.
+  function hassOf(hass) {
+    if (hass !== undefined) return hass;
+    try { return document.querySelector('home-assistant').hass; } catch (e) { return null; }
+  }
   // The IANA zone to hand to Intl / toLocale* ({ ...options, timeZone: casoraTimeZone(hass) }), or undefined for
   // the device's zone (also for a zone name the browser does not know). hass is optional: left out (undefined)
   // the root hass is read; null means no hass.
   window.casoraTimeZone = function (hass) {
-    var h = hass;
-    if (h === undefined) { try { h = document.querySelector('home-assistant').hass; } catch (e) { h = null; } }
+    var h = hassOf(hass);
     var zone = h && h.locale && h.locale.time_zone === 'server' && h.config && h.config.time_zone;
     return zone && isKnown(zone) ? zone : undefined;
   };
@@ -39,8 +43,7 @@
   // The wall clock of an instant in the Home zone (hass.config.time_zone, whatever the profile says), same shape as
   // casoraWall. The device's zone when there is no hass or the browser does not know the zone.
   window.casoraHomeWall = function (t, hass) {
-    var h = hass;
-    if (h === undefined) { try { h = document.querySelector('home-assistant').hass; } catch (e) { h = null; } }
+    var h = hassOf(hass);
     var zone = h && h.config && h.config.time_zone;
     return parts(t, zone && isKnown(zone) ? zone : undefined);
   };
