@@ -138,6 +138,8 @@ const MIGRIERT = [
   // Built for v3 (card request 208): S6 with the range's cost or usage over stacked bars, Tag · Woche · Monat in the stage.
   // Tanken for one Home fuel type: the empty stage (no Home fuel type, no price source) here; the Tanken view is drawn into the popup.
   { popup: 'Tanken (Zuhause-Kraftstoff)', vorlagen: ['casora_popup_fuel_prices'], file: '12-tanken-zuhause.js', from: '  F.body = function', to: '  window._casoraFuelPrices = F;', stages: 1 },
+  // Chargers nearby (#375): the car popup's page around home; a stage only without a key, else the page built like the fuel view.
+  { popup: 'Ladesäulen', vorlagen: ['casora_popup_charging'], file: '45-charging.js', from: '  X.body = function', to: '  X.inner = function', stages: 1 },
   { popup: 'Smart Meter', vorlagen: ['casora_popup_smart_meter'], file: '50-smart-meter.js', from: '  SM.sec = function', to: '  // ── Popup ──', stages: 1 },
 ];
 

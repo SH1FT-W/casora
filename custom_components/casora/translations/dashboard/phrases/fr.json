@@ -2938,6 +2938,11 @@
     "Ladeleistung": "Puissance de charge",
     "Ladesäulen gerade nicht abrufbar": "Bornes indisponibles pour le moment",
     "Ladesäulen in der Nähe": "Bornes à proximité",
+    "Nicht eingerichtet": "Non configuré",
+    "Kein Standort": "Pas d'emplacement",
+    "Keine in der Nähe": "Aucune à proximité",
+    "In Home Assistant ist kein Standort für Zuhause eingestellt": "Aucun emplacement de la maison n'est défini dans Home Assistant",
+    "Einstellen im Studio → Ladesäulen in der Nähe": "Régler dans Studio → Bornes de recharge proches",
     "im Umkreis": "dans le rayon",
     "leer": "vide",
     "voll": "pleine",
@@ -5492,6 +5497,10 @@
     [
       "^ab (\\d[\\d.,]*) km$",
       "à partir de {1} km"
+    ],
+    [
+      "^(\\d+) in der Nähe$",
+      "{1} à proximité"
     ],
     [
       "^(\\d+) Ladesäulen$",

@@ -2930,6 +2930,11 @@
     "Ladeleistung": "Ladeeffekt",
     "Ladesäulen gerade nicht abrufbar": "Ladestasjoner er ikke tilgjengelige akkurat nå",
     "Ladesäulen in der Nähe": "Ladestasjoner i nærheten",
+    "Nicht eingerichtet": "Ikke satt opp",
+    "Kein Standort": "Ingen plassering",
+    "Keine in der Nähe": "Ingen i nærheten",
+    "In Home Assistant ist kein Standort für Zuhause eingestellt": "Ingen plassering for hjemmet er angitt i Home Assistant",
+    "Einstellen im Studio → Ladesäulen in der Nähe": "Sett opp i Studio → Ladestasjoner i nærheten",
     "im Umkreis": "innenfor radiusen",
     "leer": "tomt",
     "voll": "fullt",
@@ -5485,6 +5490,10 @@
     [
       "^ab (\\d[\\d.,]*) km$",
       "fra {1} km"
+    ],
+    [
+      "^(\\d+) in der Nähe$",
+      "{1} i nærheten"
     ],
     [
       "^(\\d+) Ladesäulen$",

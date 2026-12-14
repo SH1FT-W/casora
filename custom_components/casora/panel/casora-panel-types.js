@@ -494,6 +494,10 @@ window.CASORA_TILE_TYPES = [
     onlyIf: (hass) => !!(hass && hass.states && Object.keys(hass.states).some((id) => id.startsWith("sensor.casora_tanken_zuhause_")
       && !(hass.states[id].attributes || {}).car_device_id)),
     fields: [TITLE_NAME] },
+  // Chargers nearby (issue 375): the car popup's list around home as a whole-house tile, no car, no entity
+  // (scripts/local/45-charging.js). Without an Open Charge Map key the tile and its popup say where to set it.
+  { id: "casora_charging", label: "Chargers nearby", addDesc: "Public chargers around your home", template: "casora_charging", domains: [], noEntity: true,
+    icon: "ev-charger", color: "var(--casora-color-teal, #00C3D0)", fields: [ICON, TITLE_NAME] },
   // CO detector (community card, card request 124): a sensor with device_class carbon_monoxide (Matter's CO concentration
   // in ppm). Tile: the reading, the symbol in the color of its level (green, from 30 ppm yellow, from 50 orange, from 100
   // red); popup: the reading on a dial with the levels, Verlauf 24 h / 7 days, what to do, battery, self-test and alarm of
@@ -810,7 +814,7 @@ window.CASORA_EXTRA_ICONS = Object.fromEntries([
   "window-closed", "heating_coil", "wind", "rooms", "soccer", "pulse", "lawn-mower", "coffee-maker", "paw",
   "coffee-espresso", "coffee-doppio", "coffee-cup", "coffee-cappuccino", "coffee-latte", "coffee-tall", "coffee-water",
   "coffee-milk", "coffee-tea", "chart", "velair", "list", "tasks", "grid", "cart", "universal", "kettle", "co", "heat_pump",
-  "coffee-milk", "coffee-tea", "chart", "velair", "list", "tasks", "grid", "cart", "universal", "kettle", "co", "map", "smart_heating", "kitchen-timer", "tv_remote",
+  "coffee-milk", "coffee-tea", "chart", "velair", "list", "tasks", "grid", "cart", "universal", "kettle", "co", "map", "smart_heating", "kitchen-timer", "ev-charger", "tv_remote",
 ].map((n) => [n, "/casora_assets/icons/" + n + ".svg"]));
 
 // Preview: show conditional cards (type: conditional) as the dashboard does –

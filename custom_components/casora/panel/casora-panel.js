@@ -4307,7 +4307,7 @@ const autoRoomGlyph = (name) => {
 // kitchen) is no reason to offer them as "Fits <room>".
 const HOUSE_WIDE_TILES = new Set(["energy_tile", "network", "battery", "updates", "casora_alarm",
   "casora_weather_warning", "casora_solar_tip", "casora_trash", "casora_recipe", "casora_pulse", "casora_calendar", "casora_tasks", "casora_kitchen_timer",
-  "casora_entity_list", "casora_more", "casora_map", "casora_fuel_prices"]);
+  "casora_entity_list", "casora_more", "casora_map", "casora_fuel_prices", "casora_charging"]);
 
 // The automatic icon follows the name. A new name it doesn't know ("Küche" →
 // "Kochecke") would fall back to the house - keep the icon the room had instead.
@@ -6920,6 +6920,11 @@ const tileStateWord = (kind, tile, ent, states, hass, settings) => {
   if (kind === "casora_fuel_prices") {
     const F = typeof window !== "undefined" && window._casoraFuelPrices;
     if (F && F.sensors(states).length) return F.tileShort(states) || F.tile(states);
+  }
+  // Chargers nearby: the tile's text (45-charging.js, loaded with the modules).
+  if (kind === "casora_charging") {
+    const C = typeof window !== "undefined" && window._casoraCharge;
+    return C && C.tile ? C.tile() : "Chargers nearby";
   }
   if (!ent) return tile && tile.entity ? "—" : "Not set";
   const cap = (x) => (x ? x.charAt(0).toUpperCase() + x.slice(1).replace(/_/g, " ") : "");

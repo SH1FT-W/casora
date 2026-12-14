@@ -7,6 +7,8 @@
 // opens the place in the map app (Apple Maps on iOS, else Google Maps). Source line „Daten: Open Charge Map, CC BY 4.0“.
 // Data: websocket casora/charging/list, asked when the page opens (Casora keeps the answer for half an hour). Without
 // a key (casora/charging/ready) there is no row. No live availability: Open Charge Map has none.
+// The tile „Ladesäulen“ (#375, template casora_charging, whole house, no entity, no car) opens the same page around home as
+// its own popup: same list, same data under the key HOME, without the battery advice.
 //   window._casoraCharge.item(p, states)  → the row for the car popup, or null
 //   window._casoraCharge.cls(s)           → the speed class of one charger (k, label, color, icon)
 //   window._casoraCharge.sorted(list, s)  → the list for one switch position (near, fast, free)
@@ -14,9 +16,12 @@
 //   window._casoraCharge.advice(o)        → what to do, from battery level, range and what is near
 //   window._casoraCharge.mark(s, size)    → the operator's logo over the bolt in the class colour
 //   window._casoraCharge.body(key)        → the page's content from what is loaded
+//   window._casoraCharge.tile()           → the tile's text, asks for the list when it is due
+//   window._casoraCharge.popup()          → the tile's popup: asks for the list, returns the card
 (function () {
   if (window._casoraCharge) return;
   var X = window._casoraCharge = { ready: null, data: {}, filter: {} };
+  var HOME = '~home';   // the tile's key in X.data: no car (a car's key is its name prefix or entity)
   // Speed classes, slow to fast: a cool colour for slow, a warm one for fast (never red: that is an error).
   var CLASSES = [
     { k: 'slow', label: '≤11 kW', color: 'var(--casora-color-blue, #5B8FC9)', icon: 'mdi:ev-plug-type2' },
@@ -62,8 +67,11 @@
     if (X._asking || (X._askedAt && now - X._askedAt < 60000) || !h || !h.callWS) return;
     X._asking = true;
     X._askedAt = now;
-    h.callWS({ type: 'casora/charging/ready' }).then(function (r) { X.ready = !!(r && r.ready); X._asking = false; },
-      function () { X.ready = false; X._asking = false; });
+    h.callWS({ type: 'casora/charging/ready' }).then(function (r) {
+      var was = X.ready;
+      X.ready = !!(r && r.ready); X._asking = false; X._down = false;
+      if (X.ready !== was) X.redraw();
+    }, function () { X._asking = false; if (!X.ready) { X.ready = null; X._down = true; X.redraw(); } });
   };
 
   // „Testladenetz · 6 Ladepunkte · kostenlos“: what is known, nothing made up (the power stands in the pill).
@@ -96,9 +104,43 @@
       value: first ? 'ab ' + km(first.d) : null, page: 'charging|' + (p || '') };
   };
 
+  // ── Tile and its popup (#375): around home, no car ───────────────────────
+  // The tile asks once, then again after six hours (chargers do not come and go); after an error later, a wrong key or
+  // a limit much later. Casora answers from its cache, so many displays make one request.
+  var FRESH = 6 * 3600000, RETRY = { wait: 12000, key: 3600000, limit: 3600000, location: 3600000 };
+  var due = function () {
+    var d = X.data[HOME];
+    if (!d || d.ready === false) return true;
+    return !d.loading && Date.now() - (d._at || 0) >= (d.error ? RETRY[d.error] || 300000 : FRESH);
+  };
+  X.tileText = function () {
+    var d = X.data[HOME], n = d && d.stations ? d.stations.length : 0;
+    if (X.ready === false) return 'Nicht eingerichtet';
+    if (n) return n + ' in der Nähe';
+    if (d && d.error && d.error !== 'wait') return d.error === 'location' ? 'Kein Standort' : 'Nicht verfügbar';
+    if (X._down) return 'Nicht verfügbar';
+    return !d || d.loading || d.error ? 'Wird geladen' : 'Keine in der Nähe';
+  };
+  X.tile = function () {
+    if (!X.ready) X.check();
+    if (X.ready && due()) X.load(HOME);
+    return X.tileText();
+  };
+  // The tiles have no entity: an answer redraws them.
+  X.redraw = function () {
+    if (window.casoraKickAll) window.casoraKickAll('charging', function (el) { return String((el._config || {}).state_display || '').indexOf('_casoraCharge') > -1; });
+  };
+  X.popup = function () {
+    var H = window._casoraHH;
+    if (!H || !H.pageCard) return { type: 'vertical-stack', cards: [] };
+    X.load(HOME);
+    return H.pageCard([], 'return window._casoraCharge ? window._casoraCharge.inner(' + JSON.stringify(HOME) + ') : "";', null);
+  };
+
   // ── Page (built like the fuel view, 12-tanken.js: recommendation, chart and three tiles left; map, switch and
   //    list right; one column on the phone) ────────────────────────────────
   var ERR = { wait: 'Gleich noch einmal versuchen', key: 'Open Charge Map nimmt den Schlüssel nicht an',
+    location: 'In Home Assistant ist kein Standort für Zuhause eingestellt',
     limit: 'Zu viele Abfragen, später noch einmal', timeout: 'Open Charge Map antwortet gerade nicht' };
   var SORTS = [['near', 'Nächste'], ['fast', 'Schnellste'], ['free', 'Kostenlos']];
   var BOLT = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M11 15H6l7-14v8h5l-7 14z'/%3E%3C/svg%3E";
@@ -135,7 +177,7 @@
     var near = o.nearest, fast = o.fast;
     // Whole sentences with placeholders: the translation works on the finished text.
     var one = fast || near;
-    var where = one ? (fast ? 'Nächster Schnelllader: {n}, {d}.' : 'Nächste Ladesäule: {n}, {d}.').replace('{n}', one.n || one.a).replace('{d}', km(one.d))
+    var where = one ? (fast ? 'Nächster Schnelllader: {n}, {d}.' : 'Nächste Ladesäule: {n}, {d}.').replace('{n}', one.n || one.a).replace('{d}', km(one.d).replace(' ', '\u00a0'))
       : 'Keine Ladesäule in diesem Umkreis';
     var eyebrow = o.soc != null ? 'Akku ' + fmt(o.soc, 0) + ' %' : 'In der Nähe';
     if (o.soc == null) return { tone: 'neutral', eyebrow: eyebrow, title: near ? 'Ladesäulen in der Nähe' : 'Keine Ladesäule', text: where };
@@ -146,7 +188,7 @@
   };
   var verdict = function (A, soc, k) {
     var c = A.tone === 'warn' ? k.WARN : A.tone === 'good' ? k.GOOD : k.SUB;
-    var out = '<div class="ch-verdict" style="background:' + (A.tone === 'neutral' ? k.ROW : k.TINT(c)) + ';border-radius:' + k.RAD + ';padding:18px 20px 16px;">'
+    var out = '<div class="ch-verdict" style="background:' + (A.tone === 'neutral' ? k.ROW : k.TINT(c)) + ';border-radius:' + k.RAD + ';padding:18px 20px 16px;white-space:normal;overflow-wrap:anywhere;">'
       + '<div style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:' + c + '">' + esc(A.eyebrow) + '</div>'
       + '<div style="font-size:21px;font-weight:800;letter-spacing:-.015em;color:' + k.T.ink + ';margin:4px 0;line-height:1.2">' + esc(A.title) + '</div>'
       + '<div class="ch-why" style="font-size:14px;font-weight:500;line-height:1.4;color:' + k.SUB + '">' + esc(A.text) + '</div>';
@@ -266,14 +308,13 @@
     });
     return out + '</div>';
   };
+  // The clock time in the Display zone (casora-time.js).
   var stamp = function (iso) {
-    var t = Date.parse(iso || '');
-    if (isNaN(t)) return null;
-    var o = { hour: '2-digit', minute: '2-digit' };
-    try { if (new Intl.DateTimeFormat(loc(), o).resolvedOptions().hour12) o.hour = 'numeric'; } catch (e) { /* old browser */ }
-    return new Date(t).toLocaleTimeString(loc(), o);
+    var t = Date.parse(iso || ''), h = hassOf();
+    return isNaN(t) || !window.casoraClockText ? null : window.casoraClockText(h, window.casoraUse12(h), new Date(t));
   };
   var carOf = function (key) {
+    if (key === HOME) return {};
     var C = window._casoraCar, h = hassOf();
     try { var r = C && C.read && h ? C.read(key || null, h.states) : {}; return { soc: r.ev ? r.tank : null, range: r.range, unit: r.rangeU }; } catch (e) { return {}; }
   };
@@ -287,13 +328,16 @@
     };
     var SRC = 'Daten: Open Charge Map, CC BY 4.0';
     var card = function (title, why) {
-      return '<div class="ch-empty" style="max-width:520px;margin:0 auto;background:' + k.ROW + ';border-radius:' + k.RAD + ';padding:24px;text-align:center">'
+      return '<div class="ch-empty" style="max-width:520px;margin:0 auto;background:' + k.ROW + ';border-radius:' + k.RAD + ';padding:24px;text-align:center;white-space:normal">'
         + '<div style="font-size:16px;font-weight:700;color:' + k.T.ink + '">' + esc(title) + '</div>'
         + (why ? '<div style="font-size:13px;font-weight:500;color:' + k.SUB + ';line-height:1.45;margin-top:6px">' + esc(why) + '</div>' : '') + '</div>';
     };
     // The first line is the popup's status line (the frame shows it in the head, popup-richtlinien-v3.md §3). A line
     // alone would be taken for the whole content and hidden with it, so every state has a card under it.
     var wrap = function (inner) { return '<div style="font-family:' + k.T.font + ';text-align:left">' + inner + '</div>'; };
+    // No key: the way to the settings, as the Fuel prices popup does.
+    if (d && d.ready === false) return wrap(UI.line('Nicht eingerichtet', []) + sp(20)
+      + UI.stage('status', { dial: false, empty: { icon: 'mdi:ev-station', text: 'Einstellen im Studio → Ladesäulen in der Nähe' } }));
     if (!d || (d.loading && !d.stations)) return wrap(UI.line('Ladesäulen werden geladen', []) + sp(20) + card('Ladesäulen werden geladen', null) + sp(18) + foot([SRC]));
     var all = d.stations || [];
     if (d.error && !all.length) return wrap(UI.line('Abruf gestört', [], { tone: 'warn' }) + sp(20) + card('Ladesäulen gerade nicht abrufbar', ERR[d.error] || null) + sp(18) + foot([SRC]));
@@ -347,12 +391,21 @@
     X.data[key] = Object.assign({}, old || {}, { loading: true });
     var msg = { type: 'casora/charging/list' };
     if (dev) msg.device_id = dev;
+    var done = function (d) {
+      var wait = d.error === 'wait';
+      // A tap right after the tile's failed request: the reason stays, not „try again in a moment“.
+      if (wait && key === HOME && old && old.error) d = Object.assign({}, d, { error: old.error });
+      X.data[key] = Object.assign({}, d, { _at: Date.now() });
+      if (d.ready === false) X.ready = false;   // the key was removed meanwhile
+      X.paint(key);
+      if (key !== HOME) return;
+      X.redraw();
+      if (wait) setTimeout(X.redraw, RETRY.wait + 500);
+    };
     h.callWS(msg).then(function (r) {
-      X.data[key] = r || { stations: [], error: 'net' };
-      X.paint(key);
+      done(r || { stations: [], error: 'net' });
     }, function () {
-      X.data[key] = Object.assign({}, old || { stations: [] }, { loading: false, error: old && old.stations && old.stations.length ? null : 'net' });
-      X.paint(key);
+      done(Object.assign({}, old || { stations: [] }, { loading: false, error: old && old.stations && old.stations.length ? null : 'net' }));
     });
   };
   X.tap = function (ev) {

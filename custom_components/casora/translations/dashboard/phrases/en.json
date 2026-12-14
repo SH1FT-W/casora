@@ -2920,6 +2920,11 @@
     "Ladeleistung": "Charging power",
     "Ladesäulen gerade nicht abrufbar": "Chargers not available right now",
     "Ladesäulen in der Nähe": "Chargers nearby",
+    "Nicht eingerichtet": "Not set up",
+    "Kein Standort": "No location",
+    "Keine in der Nähe": "None nearby",
+    "In Home Assistant ist kein Standort für Zuhause eingestellt": "No home location is set in Home Assistant",
+    "Einstellen im Studio → Ladesäulen in der Nähe": "Set up in Studio → Chargers nearby",
     "im Umkreis": "within the radius",
     "leer": "empty",
     "voll": "full",
@@ -5474,6 +5479,10 @@
     [
       "^ab (\\d[\\d.,]*) km$",
       "from {1} km"
+    ],
+    [
+      "^(\\d+) in der Nähe$",
+      "{1} nearby"
     ],
     [
       "^(\\d+) Ladesäulen$",

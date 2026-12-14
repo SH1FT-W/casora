@@ -2938,6 +2938,11 @@
     "Ladeleistung": "Moc ładowania",
     "Ladesäulen gerade nicht abrufbar": "Ładowarki chwilowo niedostępne",
     "Ladesäulen in der Nähe": "Ładowarki w pobliżu",
+    "Nicht eingerichtet": "Nie skonfigurowano",
+    "Kein Standort": "Brak lokalizacji",
+    "Keine in der Nähe": "Brak w pobliżu",
+    "In Home Assistant ist kein Standort für Zuhause eingestellt": "W Home Assistant nie ustawiono lokalizacji domu",
+    "Einstellen im Studio → Ladesäulen in der Nähe": "Ustaw w Studio → Ładowarki w pobliżu",
     "im Umkreis": "w promieniu",
     "leer": "pusty",
     "voll": "pełny",
@@ -5492,6 +5497,10 @@
     [
       "^ab (\\d[\\d.,]*) km$",
       "od {1} km"
+    ],
+    [
+      "^(\\d+) in der Nähe$",
+      "{1} w pobliżu"
     ],
     [
       "^(\\d+) Ladesäulen$",

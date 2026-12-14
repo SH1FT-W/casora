@@ -1471,14 +1471,18 @@
     + ' .hui-more.open > .hui-mbd { display: block !important; column-count: 2; column-gap: var(--casora-popup-col-gap, 26px) !important; }'
     + ' .hui-more.open > .hui-mbd > * { break-inside: avoid; -webkit-column-break-inside: avoid; display: block; margin: 0; padding-bottom: 18px; }'
     + ' .hui-more.open > .hui-mbd > style { display: none; margin: 0; } }';
+  /* The card of such a page, also the content of a popup of its own (tile „Ladesäulen“, 45-charging.js). */
+  H.pageCard = function (watch, code, entity) {
+    var col = H.col(['p'], { p: '[[[\n' + code + '\n]]]' }, watch, entity);
+    col.card_mod = { style: WRAP_CSS };
+    col.styles.card = [{ background: 'transparent' }, { border: 'none' }, { 'box-shadow': 'none' }, { padding: '0 26px 24px 26px' }];
+    return col;
+  };
   /* Blueprint v2 (rule 7): sub page in the same popup (‹ back, label = page before) with one live section;
      code = body (… return html); extra: further popup settings (gear: the settings section of its gear). */
   H.page = function (title, watch, code, entity, extra) {
     if (!window.casoraPopup || !window.casoraPopup.sub) return;
-    var col = H.col(['p'], { p: '[[[\n' + code + '\n]]]' }, watch, entity);
-    col.card_mod = { style: WRAP_CSS };
-    col.styles.card = [{ background: 'transparent' }, { border: 'none' }, { 'box-shadow': 'none' }, { padding: '0 26px 24px 26px' }];
-    window.casoraPopup.sub(Object.assign({ title: title, content: col }, extra || {}));
+    window.casoraPopup.sub(Object.assign({ title: title, content: H.pageCard(watch, code, entity) }, extra || {}));
   };
   /* More section as its own button-card with triggers_update; code = body (… return html). */
   H.moreCard = function (watch, code, entity) {

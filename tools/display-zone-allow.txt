@@ -216,8 +216,6 @@ custom_components/casora/scripts/local/41-display-diag.js | function today() { v
 custom_components/casora/scripts/local/43-aufgaben.js | var day0 = function (d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
 custom_components/casora/scripts/local/43-aufgaben.js | var clock = dateOnly ? '' : ' ' + two(d.getHours()) + ':' + two(d.getMinutes());
 custom_components/casora/scripts/local/43-aufgaben.js | var d = dateOnly ? new Date(+p[0], +p[1] - 1, +p[2]) : new Date(str);
-custom_components/casora/scripts/local/45-charging.js | try { if (new Intl.DateTimeFormat(loc(), o).resolvedOptions().hour12) o.hour = 'numeric'; } catch (e) { /* old browser */ }
-custom_components/casora/scripts/local/45-charging.js | return new Date(t).toLocaleTimeString(loc(), o);
 custom_components/casora/scripts/local/46-screensaver.js | return fmts[key] || (fmts[key] = new Intl.DateTimeFormat(lang, opts));
 custom_components/casora/scripts/local/47-media-extra.js | C.dayStart = function (now) { var d = new Date(now || Date.now()); d.setHours(0, 0, 0, 0); return d.getTime(); };
 custom_components/casora/scripts/local/47-media-extra.js | var d = new Date(ms), h = d.getHours(), mm = String(d.getMinutes()).padStart(2, '0');

@@ -2938,6 +2938,11 @@
     "Ladeleistung": "Potenza di ricarica",
     "Ladesäulen gerade nicht abrufbar": "Colonnine non disponibili al momento",
     "Ladesäulen in der Nähe": "Colonnine vicine",
+    "Nicht eingerichtet": "Non configurato",
+    "Kein Standort": "Nessuna posizione",
+    "Keine in der Nähe": "Nessuna nelle vicinanze",
+    "In Home Assistant ist kein Standort für Zuhause eingestellt": "In Home Assistant non è impostata la posizione di casa",
+    "Einstellen im Studio → Ladesäulen in der Nähe": "Impostare in Studio → Colonnine vicine",
     "im Umkreis": "nel raggio",
     "leer": "scarica",
     "voll": "carica",
@@ -5492,6 +5497,10 @@
     [
       "^ab (\\d[\\d.,]*) km$",
       "da {1} km"
+    ],
+    [
+      "^(\\d+) in der Nähe$",
+      "{1} nelle vicinanze"
     ],
     [
       "^(\\d+) Ladesäulen$",
