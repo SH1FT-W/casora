@@ -5386,8 +5386,8 @@
       "{1} sloten ontgrendelen?"
     ],
     [
-      "^Ø von (\\d+) Lampen$",
-      "Ø van {1} lichten"
+      "^Mittel aus (\\d+) Lampen$",
+      "Gemiddeld, {1} lampen"
     ],
     [
       "^(\\d+) Schlösser klemmen$",

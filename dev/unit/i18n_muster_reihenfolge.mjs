@@ -18,7 +18,7 @@ function translator(lang) {
 
 const en = translator('en');
 const EXPECT = [
-  ['Ø von 8 Lampen', 'Ø of 8 lamps'],
+  ['Mittel aus 8 Lampen', 'Average of 8 lamps'],
   ['Regen ab 12 Uhr', 'Rain from 12:00'],
   // Not a shadowing case: the car popup's stage sentence had no pattern with a unit.
   ['Reichweite 140 km', 'Range 140 km'],

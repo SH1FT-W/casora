@@ -132,6 +132,7 @@
     }
     if (!window.casoraDayStart) window.casoraDayStart = (t, hass, n) => { const d = new Date(typeof t === 'string' ? t + 'T00:00:00' : t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (n || 0)).getTime(); };   // display-zone: fallback, degraded block when casora-time.js failed to load: device zone by design
     if (!window.casoraWall) window.casoraWall = (t) => { const d = new Date(t); return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour: d.getHours(), minute: d.getMinutes(), second: d.getSeconds() }; };   // display-zone: fallback, degraded block when casora-time.js failed to load: device zone by design
+    if (!window.casoraShortDate) window.casoraShortDate = (t) => new Intl.DateTimeFormat(window.casoraLocale ? window.casoraLocale() : 'de-DE', { day: 'numeric', month: 'short' }).format(new Date(t));   // display-zone: fallback, degraded block when casora-time.js failed to load: device zone by design
   }
 }
 // casora-time:end
@@ -10167,7 +10168,7 @@ window.casoraMenuGlass = {
       if (mins >= 0 && mins < 60) { var ago0 = mins < 1 ? 'Gerade eben' : 'Vor ' + mins + ' Min.'; return window.casoraTr ? window.casoraTr(ago0) : ago0; }
       var tz = window.casoraTimeZone();
       var since = 'Seit ' + (window.casoraDayKey(lc) === window.casoraDayKey(now) ? lc.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', timeZone: tz })
-        : lc.toLocaleDateString(loc, { day: '2-digit', month: '2-digit', timeZone: tz }));
+        : window.casoraShortDate(lc));
       return window.casoraTr ? window.casoraTr(since) : since;
     }
     // §3 (owner, 01.11.2026): the status line never repeats the stage's value or sentence („Aus“ in the head and in the

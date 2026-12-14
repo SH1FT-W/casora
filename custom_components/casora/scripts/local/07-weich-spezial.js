@@ -265,14 +265,14 @@
     }));
   };
   // Status line (richtlinien §3, owner 01.11.2026): never the stage's sentence again („Aktiviert · Zuhause“ stood in the
-  // head and in the wheel) – the head says since when: „Seit 14:42“ today, else „Seit 28.10.“.
+  // head and in the wheel) – the head says since when: „Seit 14:42“ today, else „Seit 28. Okt.“.
   AL.since = function (iso, now) {
     var t = iso ? new Date(iso) : null;
     if (!t || isNaN(t.getTime())) return '';
     var n = now || new Date(), loc = window.casoraLocale ? window.casoraLocale() : 'de-DE', timeZone = window.casoraTimeZone();
     var same = window.casoraDayKey(t) === window.casoraDayKey(n);
     return 'Seit ' + (same ? t.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', timeZone: timeZone })
-      : t.toLocaleDateString(loc, { day: '2-digit', month: '2-digit', timeZone: timeZone }));
+      : window.casoraShortDate(t));
   };
   AL.line = function (ent, states) {
     var UI = window._casoraUI, s = states && states[ent];

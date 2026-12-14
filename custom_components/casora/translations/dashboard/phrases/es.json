@@ -5386,8 +5386,8 @@
       "¿Abrir {1} cerraduras?"
     ],
     [
-      "^Ø von (\\d+) Lampen$",
-      "Ø de {1} lámparas"
+      "^Mittel aus (\\d+) Lampen$",
+      "Media de {1} lámparas"
     ],
     [
       "^(\\d+) Schlösser klemmen$",

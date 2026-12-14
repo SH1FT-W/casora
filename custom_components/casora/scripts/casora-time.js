@@ -3,7 +3,7 @@
 // This is the one place for that rule, and for the clock text and date drawn in it. casora-core.js loads this file and
 // waits for it; the Studio loads it before its first draw.
 (function () {
-  if (window.casoraClockText) return;   // the newest helper: a window with the zone helpers but no clock text (older file, core's fallback) loads this file
+  if (window.casoraClockText && window.casoraShortDate) return;   // this file was loaded before: core's fallback has the short date but never the clock text, an older file has the clock text but no short date
   // A zone name the browser knows, checked once per name (Intl throws a RangeError for an unknown one).
   var known = {};
   function isKnown(zone) {
@@ -66,6 +66,12 @@
   // One formatter per locale, zone and options: a new one per call (the clock ticks, popups redraw) holds native memory.
   var clockFmts = {};
   function clockFmt(loc, o) { var k = loc + JSON.stringify(o); return clockFmts[k] || (clockFmts[k] = new Intl.DateTimeFormat(loc, o)); }   // display-zone: device, o carries the zone the caller chose; without one the device zone is meant
+  // "21. Nov." / "Nov 21" / "21 nov.": day and short month name of an instant (Date or ms), in the dashboard's language and the
+  // Display zone. Every "since" text uses it, so no caller builds day + month as digits ("21-11" reads like a time).
+  window.casoraShortDate = function (t, hass) {
+    var loc = window.casoraLocale ? window.casoraLocale() : 'de-DE';
+    return clockFmt(loc, { day: 'numeric', month: 'short', timeZone: window.casoraTimeZone(hass) }).format(new Date(t));
+  };
   // The top bar clock without sensor.time (#172): Home Assistant no longer adds the Time & Date integration, and
   // the clock stayed empty. The device's own time stands in, in Home Assistant's time zone when the user's
   // profile says "server" (hass.locale.time_zone). Dashboard and Studio preview both draw this text.

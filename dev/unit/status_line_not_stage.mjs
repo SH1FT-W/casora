@@ -19,7 +19,7 @@ assert.ok(AL && AL.since && AL.line, 'alarm helpers loaded');
 
 const now = new Date(2026, 10, 1, 18, 0);
 assert.equal(AL.since(new Date(2026, 10, 1, 14, 42).toISOString(), now), 'Seit 14:42', 'today: the clock');
-assert.equal(AL.since(new Date(2026, 9, 28, 9, 5).toISOString(), now), 'Seit 28.10.', 'earlier: the date');
+assert.equal(AL.since(new Date(2026, 9, 28, 9, 5).toISOString(), now), 'Seit 28. Okt.', 'earlier: the date');
 assert.equal(AL.since(null, now), '', 'no time, no line');
 
 const S = { 'alarm_control_panel.house': { state: 'armed_home', last_changed: new Date().toISOString(), attributes: {} } };

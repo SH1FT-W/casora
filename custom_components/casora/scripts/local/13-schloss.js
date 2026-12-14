@@ -84,7 +84,7 @@
     if (t.getTime() >= window.casoraDayStart(now)) return hm(t, timeZone);
     // Yesterday's midnight by the calendar (the day after a clock change yesterday had 23 or 25 hours).
     if (t.getTime() >= window.casoraDayStart(now, undefined, -1)) return 'gestern ' + hm(t, timeZone);
-    return t.toLocaleDateString(loc(), { day: '2-digit', month: '2-digit', timeZone: timeZone }) + '.';
+    return window.casoraShortDate(t);
   };
 
   // ── Auslöser aus dem Logbuch ──────────────────────────────────────────────

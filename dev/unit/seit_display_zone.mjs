@@ -22,18 +22,18 @@ const E = Date.UTC(2026, 11, 6, 10, 0);    // tomorrow 11:00 in Amsterdam, the d
 
 // [builder, instant, text in the Display zone (profile "server"), text in the device zone (profile "local")]
 const TABLE = [
-  ['alarm', A, 'Seit 00:20', 'Seit 18:20'], ['alarm', B, 'Seit 04.12.', 'Seit 17:10'], ['alarm', C, 'Seit 03.12.', 'Seit 03.12.'],
+  ['alarm', A, 'Seit 00:20', 'Seit 18:20'], ['alarm', B, 'Seit 4. Dez.', 'Seit 17:10'], ['alarm', C, 'Seit 3. Dez.', 'Seit 3. Dez.'],
   ['person', A, '00:20', '18:20'], ['person', B, 'gestern 23:10', '17:10'], ['person', C, 'Do 13:00', 'gestern 07:00'], ['person', F, 'Di 13:00', 'Di 07:00'],
   ['person_hero', B, 'seit gestern 23:10', 'seit 17:10'],
   ['pet', A, 'Seit 00:20', 'Seit 18:20'], ['pet', B, 'Seit gestern 23:10', 'Seit 17:10'], ['pet', C, 'Seit Do 13:00', 'Seit gestern 07:00'],
-  ['lock', A, '00:20', '18:20'], ['lock', B, 'gestern 23:10', '17:10'], ['lock', C, /^03\.12\./, 'gestern 07:00'], ['lock', F, /^01\.12\./, /^01\.12\./],
+  ['lock', A, '00:20', '18:20'], ['lock', B, 'gestern 23:10', '17:10'], ['lock', C, /^3\. Dez\./, 'gestern 07:00'], ['lock', F, /^1\. Dez\./, /^1\. Dez\./],
   ['meter', A, 'seit 00:20', 'seit 18:20'], ['meter', B, 'seit 23:10', 'seit 17:10'],
   ['goals', A, 'seit 00:20', 'seit 18:20'], ['goals', B, 'seit Gestern 23:10', 'seit 17:10'], ['goals', C, 'seit Do 13:00', 'seit Gestern 07:00'], ['goals', F, 'seit Di 13:00', 'seit Di 07:00'],
   ['heatWhen', D, 'ab 06:00', 'morgen ab 00:00'], ['heatWhen', E, 'morgen ab 11:00', 'am Sonntag ab 05:00'],
   ['heatUntil', D, 'bis 06:00', 'bis morgen 00:00'], ['heatUntil', E, 'bis morgen 11:00', 'bis Sonntag 05:00'],
   ['media', A, 'seit 00:20', 'seit 18:20'], ['media', B, null, 'seit 17:10'],   // the game line says "seit" for today only
-  ['switchRow', A, 'seit 00:20', 'seit 18:20'], ['switchRow', B, 'seit 4.12. 23:10', 'seit 17:10'],
-  ['contacts', A, 'seit 00:20', 'seit 18:20'], ['contacts', B, 'seit 04.12.', 'seit 17:10'],
+  ['switchRow', A, 'seit 00:20', 'seit 18:20'], ['switchRow', B, 'seit 4. Dez. 23:10', 'seit 17:10'],
+  ['contacts', A, 'seit 00:20', 'seit 18:20'], ['contacts', B, 'seit 4. Dez.', 'seit 17:10'],
 ];
 const same = (got, want, msg) => (want instanceof RegExp ? assert.match(got, want, msg) : assert.equal(got, want, msg));
 for (const [name, ms, server, local] of TABLE) {

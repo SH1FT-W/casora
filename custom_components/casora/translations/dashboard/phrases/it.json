@@ -5386,8 +5386,8 @@
       "Sbloccare {1} serrature?"
     ],
     [
-      "^Ø von (\\d+) Lampen$",
-      "Ø di {1} lampade"
+      "^Mittel aus (\\d+) Lampen$",
+      "Media di {1} lampade"
     ],
     [
       "^(\\d+) Schlösser klemmen$",

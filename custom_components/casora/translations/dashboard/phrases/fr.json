@@ -5386,8 +5386,8 @@
       "Déverrouiller {1} serrures ?"
     ],
     [
-      "^Ø von (\\d+) Lampen$",
-      "Ø de {1} lampes"
+      "^Mittel aus (\\d+) Lampen$",
+      "Moyenne, {1} lampes"
     ],
     [
       "^(\\d+) Schlösser klemmen$",
