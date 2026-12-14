@@ -8,7 +8,7 @@ const src = fs.readFileSync(new URL('../../custom_components/casora/panel/casora
 
 // 1. Tile menu: Duplicate inserts a clone at i + 1.
 assert.ok(src.includes('{ id: "duplicate", label: "Duplicate" }'), 'Duplicate in the tile menu');
-assert.ok(/if \(id === "duplicate"\) \{\s*room\.tiles\.splice\(i \+ 1, 0, clone\(shell\)\);/.test(src), 'clone right behind');
+assert.ok(/if \(id === "duplicate"\) \{\s*room\.tiles\.splice\(i \+ 1, 0, dropTileRefs\(clone\(shell\)\)\);/.test(src), 'clone right behind');
 
 // 2. _copyDashboard with a fake Home Assistant.
 const start = src.indexOf('\n  async _copyDashboard(d) {');

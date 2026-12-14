@@ -1198,7 +1198,8 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
     return hit || badge;
   }
 
-  function openViaCard(entityId, done, explicitCfg, noTile, checked) {
+  // popupOnly: never run the card's tap when it opens no popup (a tile that switches must not switch from here).
+  function openViaCard(entityId, done, explicitCfg, noTile, checked, popupOnly) {
     var ha = document.querySelector('home-assistant');
     var h = ha && ha.hass;
     if (!h || !h.callWS || !window.casoraPopup) return done(false);
@@ -1251,7 +1252,14 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
         var take = function (ev) {
           var c = ev.detail && ev.detail.config;
           var act = c && c.tap_action;
-          if (act && act.casora_popup) { ev.stopPropagation(); window.casoraPopup.open(Object.assign({}, act.casora_popup, { src: el })); return fin(true); }
+          if (popupOnly) ev.stopPropagation();
+          if (act && act.casora_popup && (!popupOnly || act.casora_popup.content)) {
+            ev.stopPropagation();
+            // As from the tile itself: the popup's gear leads to this tile.
+            if (popupOnly && found.entity) act = { casora_popup: Object.assign({}, act.casora_popup, { _entity: found.entity }) };
+            window.casoraPopup.open(Object.assign({}, act.casora_popup, { src: el }));
+            return fin(true);
+          }
           fin(false);
         };
         el.addEventListener('hass-action', take, true);

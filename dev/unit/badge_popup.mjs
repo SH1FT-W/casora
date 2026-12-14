@@ -171,7 +171,7 @@ const render = () => {
 };
 let r = render();
 const tapCombo = p.combos.find((c) => c.opts && c.opts.labels && c.opts.labels.own_popup);
-assert.deepEqual(tapCombo.options, ['none', 'popup', 'own_popup', 'navigate']);
+assert.deepEqual(tapCombo.options, ['none', 'popup', 'own_popup', 'tile_popup', 'navigate']);
 assert.equal(tapCombo.opts.labels.own_popup, 'Own popup');
 assert.equal(tapCombo.value, 'own_popup');
 for (const l of ['Own popup', 'Values', 'History (24 h)', 'Controls', 'Own cards in popup']) assert.ok(r.labels.includes(l), 'row ' + l + ': ' + r.labels.join(','));
@@ -209,7 +209,7 @@ assert.equal(room.variables.custom_badges[0].popup.free_value_labels, undefined,
 // Template badge: own popup offered, no controls; another tap keeps the settings but shows no popup fields.
 room.variables.custom_badges = [{ name: 'Sonne', template: 'x', tap: 'own_popup' }];
 r = render();
-assert.deepEqual(p.combos.find((c) => c.opts && c.opts.labels && c.opts.labels.own_popup).options, ['none', 'own_popup', 'navigate']);
+assert.deepEqual(p.combos.find((c) => c.opts && c.opts.labels && c.opts.labels.own_popup).options, ['none', 'own_popup', 'tile_popup', 'navigate']);
 assert.ok(r.labels.includes('Values') && !r.labels.includes('Controls'), 'template badge: no controls');
 room.variables.custom_badges = [{ name: 'Pumpe', entity: 'switch.qa_pumpe', tap: 'popup', popup: { free_values: ['sensor.qa_temp'] } }];
 r = render();
