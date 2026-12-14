@@ -5379,8 +5379,8 @@
       "Låse opp {1} låser?"
     ],
     [
-      "^Mittel aus (\\d+) Lampen$",
-      "Snitt av {1} lamper"
+      "^Ø von (\\d+) Lampen$",
+      "Ø av {1} lamper"
     ],
     [
       "^(\\d+) Schlösser klemmen$",

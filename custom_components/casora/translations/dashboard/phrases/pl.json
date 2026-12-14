@@ -5386,8 +5386,8 @@
       "Odblokować zamki ({1})?"
     ],
     [
-      "^Mittel aus (\\d+) Lampen$",
-      "Średnia z {1} lamp"
+      "^Ø von (\\d+) Lampen$",
+      "Ø z {1} lamp"
     ],
     [
       "^(\\d+) Schlösser klemmen$",

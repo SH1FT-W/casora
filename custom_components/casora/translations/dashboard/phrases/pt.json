@@ -5386,8 +5386,8 @@
       "Destrancar {1} fechaduras?"
     ],
     [
-      "^Mittel aus (\\d+) Lampen$",
-      "Média de {1} lâmpadas"
+      "^Ø von (\\d+) Lampen$",
+      "Ø de {1} lâmpadas"
     ],
     [
       "^(\\d+) Schlösser klemmen$",

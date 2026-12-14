@@ -5368,8 +5368,8 @@
       "Unlock {1} locks?"
     ],
     [
-      "^Mittel aus (\\d+) Lampen$",
-      "Average of {1} lamps"
+      "^Ø von (\\d+) Lampen$",
+      "Ø of {1} lamps"
     ],
     [
       "^(\\d+) Schlösser klemmen$",
