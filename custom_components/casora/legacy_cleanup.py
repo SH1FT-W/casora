@@ -261,6 +261,24 @@ TEXT: dict[str, dict[str, str]] = {
         "dashboard": "dashbord «{name}»",
         "and": "og",
     },
+    "sk": {
+        "title": "Casora upratala",
+        "intro": "Casora odstránila staré položky:",
+        "scripts": "skripty zo starších verzií: {n}",
+        "script": "1 skript zo staršej verzie",
+        "file": "súbor {path}",
+        "end": "Casora ich už nepotrebuje.",
+        "end_one": "Casora to už nepotrebuje.",
+        "kept": "Casora ponechala:",
+        "file_failed": "Súbor {path} sa nepodarilo vymazať. Casora ho už nepotrebuje, môžeš ho vymazať sám.",
+        "in_use": "sa stále používa",
+        "edited": "si ho zmenil",
+        "not_in_scripts_yaml": "nie je v scripts.yaml",
+        "failed": "nepodarilo sa ho vymazať",
+        "by": "používa",
+        "dashboard": "dashboard „{name}“",
+        "and": "a",
+    },
 }
 
 

@@ -191,7 +191,7 @@ _LANG_NAMES = {
     "de": "Deutsch", "en": "Englisch (English)", "fr": "Französisch (français)", "nl": "Niederländisch (Nederlands)",
     "it": "Italienisch (italiano)", "es": "Spanisch (español)", "pt": "Portugiesisch (português)",
     "da": "Dänisch (dansk)", "sv": "Schwedisch (svenska)", "nb": "Norwegisch (norsk)", "no": "Norwegisch (norsk)",
-    "fi": "Finnisch (suomi)", "pl": "Polnisch (polski)", "cs": "Tschechisch (čeština)", "hu": "Ungarisch (magyar)",
+    "fi": "Finnisch (suomi)", "pl": "Polnisch (polski)", "cs": "Tschechisch (čeština)", "sk": "Slowakisch (slovenčina)", "hu": "Ungarisch (magyar)",
     "tr": "Türkisch (Türkçe)", "el": "Griechisch (ελληνικά)", "ru": "Russisch (русский)", "uk": "Ukrainisch (українська)",
     "ja": "Japanisch (日本語)", "zh": "Chinesisch (中文)", "ko": "Koreanisch (한국어)",
 }

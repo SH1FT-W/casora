@@ -318,7 +318,7 @@ check("Deutsch: keine englischen Texte in Meldungen/Probe/Phasen/Schritten", not
 # or English leftovers in fr/it/nl/pl/pt), 24 h clock and "42 %" for everyone but English.
 tables = {"T": la.T, "PHASE": la.PHASE, "PROGRAM": la.PROGRAM, "VAC_TEXT": la.VAC_TEXT, "PRINT_STEP": la.PRINT_STEP,
           "TITLE": la.TITLE, "PROBE": la.PROBE}
-check("Sprachen: de, en, es, fr, it, nl, pl, pt, nb", la.LANGS == ("de", "en", "es", "fr", "it", "nl", "pl", "pt", "nb"), la.LANGS)
+check("Sprachen: de, en, es, fr, it, nl, pl, pt, nb, sk", la.LANGS == ("de", "en", "es", "fr", "it", "nl", "pl", "pt", "nb", "sk"), la.LANGS)
 short = [f"{n}.{k}" for n, t in tables.items() for k, v in t.items() if len(v) != len(la.LANGS)]
 check("jede Tabelle hat alle Sprachen", not short, short)
 lang_of = lambda code: la._lang(SimpleNamespace(config=SimpleNamespace(language=code)))  # noqa: E731
@@ -329,7 +329,7 @@ SAME_OK = {"Attention", "Auto 45–65°", "Eco 50°", "Homing", "Manual", "Mix",
            "Reinigt", "Sensitive", "Test", "Hygiene", "Intensiv 70°", "Sensitiv", "{a} m²", "{a} m² in {m} min", ""}
 DE_WORDS = {v[0] for t in tables.values() for v in t.values() if v[0] and v[0] not in SAME_OK}
 EN_WORDS = {v[1] for t in tables.values() for v in t.values() if v[1] and v[1] not in SAME_OK and len(v[1]) > 3}
-for code in ("fr", "it", "nl", "pl", "pt", "nb"):
+for code in ("fr", "it", "nl", "pl", "pt", "nb", "sk"):
     i = la.LANGS.index(code)
     left = sorted(f"{n}.{k}={v[i]!r}" for n, t in tables.items() for k, v in t.items()
                   if (v[i] == v[0] or v[i] == v[1]) and v[i] not in SAME_OK)

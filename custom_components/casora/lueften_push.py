@@ -77,6 +77,11 @@ TEXT = {
         "schliessen": ("Lukk vinduet: {n}", "{grund} – du kan lukke igjen."),
         "co2krit": ("CO₂ kritisk: {n}", "{co2} ppm – luft ut med en gang."),
     },
+    "sk": {
+        "jetzt": ("Vyvetraj: {n}", "{grund} – otvor na pár minút okno."),
+        "schliessen": ("Zatvor okno: {n}", "{grund} – už ho môžeš zatvoriť."),
+        "co2krit": ("Kritické CO₂: {n}", "{co2} ppm – vyvetraj hneď."),
+    },
 }
 # Gründe kommen deutsch aus raumklima.py; für Englisch die festen Teile tauschen.
 GRUND_EN = (("Feuchte", "Humidity"), ("Fenster seit", "Window open for"), (" offen", ""), ("Std.", "h"), ("Min.", "min"))
@@ -87,7 +92,8 @@ GRUND = {"en": GRUND_EN, "es": (("Feuchte", "Humedad"), ("Fenster seit", "Ventan
          "nl": (("Feuchte", "Vochtigheid"), ("Fenster seit", "Raam open sinds"), (" offen", ""), ("Std.", "u"), ("Min.", "min")),
          "pl": (("Feuchte", "Wilgotność"), ("Fenster seit", "Okno otwarte od"), (" offen", ""), ("Std.", "godz."), ("Min.", "min")),
          "pt": (("Feuchte", "Humidade"), ("Fenster seit", "Janela aberta há"), (" offen", ""), ("Std.", "h"), ("Min.", "min")),
-         "nb": (("Feuchte", "Fuktighet"), ("Fenster seit", "Vindu åpent i"), (" offen", ""), ("Std.", "t"), ("Min.", "min"))}
+         "nb": (("Feuchte", "Fuktighet"), ("Fenster seit", "Vindu åpent i"), (" offen", ""), ("Std.", "t"), ("Min.", "min")),
+         "sk": (("Feuchte", "Vlhkosť"), ("Fenster seit", "Okno otvorené"), (" offen", ""), ("Std.", "h"), ("Min.", "min"))}
 
 
 def notify_services(hass: HomeAssistant) -> list[str]:

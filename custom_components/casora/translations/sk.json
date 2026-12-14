@@ -1,0 +1,428 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Casora",
+        "description": "Pridá konfiguračný panel Casora do bočného panela."
+      }
+    },
+    "create_entry": {
+      "default": "Teraz otvor **Casora Studio** v bočnom paneli: tam si nastavíš dashboard."
+    },
+    "abort": {
+      "already_configured": "Casora je už nastavená."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Casora – Nastavenia",
+        "description": "Nechaj polia prázdne a Casora vyberie sama: predvolenú AI z Nastavenia → Úlohy AI a vonkajšie senzory podľa názvu.",
+        "data": {
+          "ai_task_entity": "AI pre koučov, kamery a rastliny",
+          "ai_task_web_entity": "AI s vyhľadávaním na webe (kontrola aktualizácií, recept)",
+          "outdoor_temperature": "Vonkajšia teplota",
+          "outdoor_humidity": "Vonkajšia vlhkosť",
+          "price_kwh": "Cena elektriny",
+          "ki_hinweise": "Poznámky pre AI",
+          "rezept_liste": "Nákupný zoznam na ingrediencie (recept týždňa)",
+          "ki_plan_energie": "Kouč energie automaticky",
+          "ki_plan_heizung": "Kouč kúrenia automaticky",
+          "ki_plan_lueftung": "Kouč vetrania automaticky",
+          "ki_plan_rezept": "Recept týždňa automaticky",
+          "ki_plan_update": "Kontrola aktualizácií",
+          "lueften_push": "Posielať push o vetraní na",
+          "lueften_personen": "Upozorňovať iba keď je niekto doma",
+          "update_push": "Upozorňovať na nové verzie Casory",
+          "gefahr_push": "Alarm pri dyme, plyne, CO a vode na",
+          "beta_updates": "Beta verzie"
+        },
+        "data_description": {
+          "ki_hinweise": "Pridá sa ku každému hodnoteniu, napr. „Okno v spálni je naklopené zámerne.“",
+          "ki_plan_energie": "Automaticky: v nedeľu o 18:00. Vlastný čas napr. „sun 18:00“ (mon až sun).",
+          "ki_plan_heizung": "Automaticky: v pondelok o 07:00, iba vo vykurovacej sezóne.",
+          "ki_plan_lueftung": "Automaticky: v sobotu o 10:00.",
+          "ki_plan_rezept": "Automaticky: v pondelok o 06:00.",
+          "ki_plan_update": "Denne: raz za deň. Vyp.: žiadne hodnotenie AI v popupe aktualizácií.",
+          "lueften_push": "„Vyvetraj teraz“ (7–22 h) a „Zatvor okno“ (7–23 h) po 10 min, CO₂ nad 2500 ppm hneď. Prázdne = žiadne push upozornenia.",
+          "lueften_personen": "„Vyvetraj teraz“ iba keď je doma jedna z týchto osôb. Prázdne = ktokoľvek.",
+          "update_push": "Jeden push na novú verziu na vybraté telefóny. Klepnutím sa otvoria aktualizácie Casory. Prázdne = vyp.",
+          "gefahr_push": "Hneď ako kritické upozornenie, aj v režime Nerušiť, keď sa spustí hlásič dymu, plynu, CO alebo vody alebo sa spustí alarmový panel. Potom odvolanie. Prázdne = vyp.",
+          "beta_updates": "Vyskúšaj nové funkcie skôr. Bety môžu mať chyby. S Marketplace namiesto toho zapni bety v Marketplace."
+        }
+      }
+    },
+    "error": {
+      "invalid_plan": "Neplatný čas. Povolené: Vyp., Automaticky alebo napr. „sun 18:00“.",
+      "invalid": "Neplatný vstup."
+    }
+  },
+  "selector": {
+    "ki_plan": {
+      "options": {
+        "off": "Vyp.",
+        "auto": "Automaticky"
+      }
+    },
+    "ki_plan_update": {
+      "options": {
+        "off": "Vyp.",
+        "daily": "Denne",
+        "manual": "Iba po stlačení tlačidla"
+      }
+    },
+    "ai_choice": {
+      "options": {
+        "mcp": "Tvoj vlastný asistent (MCP)"
+      }
+    }
+  },
+  "services": {
+    "energie_coach": {
+      "name": "Kouč energie",
+      "description": "Vyhodnotí údaje energetického dashboardu za minulý týždeň pomocou AI.",
+      "fields": {}
+    },
+    "heizungs_coach": {
+      "name": "Kouč kúrenia",
+      "description": "Vyhodnotí čas kúrenia a teploty za minulý týždeň pomocou AI.",
+      "fields": {
+        "nur_heizsaison": {
+          "name": "Iba vo vykurovacej sezóne",
+          "description": "Iba vo vykurovacej sezóne"
+        }
+      }
+    },
+    "lueftungs_coach": {
+      "name": "Kouč vetrania",
+      "description": "Vyhodnotí vlhkosť, CO₂ a otvorenia okien za minulý týždeň pomocou AI.",
+      "fields": {}
+    },
+    "kamera_beschreiben": {
+      "name": "Popísať obrázok z kamery",
+      "description": "Nechá AI popísať aktuálny obrázok z kamery.",
+      "fields": {
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita"
+        }
+      }
+    },
+    "pflanzen_doktor": {
+      "name": "Doktor rastlín",
+      "description": "Tip na starostlivosť o rastlinu zo 7 dní meraní.",
+      "fields": {
+        "plant": {
+          "name": "Rastlina",
+          "description": "Rastlina"
+        }
+      }
+    },
+    "aquarium_doktor": {
+      "name": "Akváriový doktor",
+      "description": "Hodnotenie akvária pomocou AI zo 7 dní teploty, vybavenia, svetla a senzora úniku vody.",
+      "fields": {
+        "temp": {
+          "name": "Teplotný senzor",
+          "description": "Teplota vody v nádrži"
+        },
+        "name": {
+          "name": "Názov",
+          "description": "Názov nádrže"
+        },
+        "devices": {
+          "name": "Vybavenie",
+          "description": "Zoznam zariadení: označenie, entita, výkon"
+        },
+        "light": {
+          "name": "Svetlo",
+          "description": "Svetlo nádrže"
+        },
+        "leak": {
+          "name": "Senzor úniku vody",
+          "description": "Senzor úniku vody pri nádrži"
+        }
+      }
+    },
+    "ebike_check": {
+      "name": "Kontrola bicykla",
+      "description": "Hodnotenie e-bike pomocou AI: servis, opotrebenie podľa najazdených km a starostlivosť o batériu.",
+      "fields": {
+        "entities": {
+          "name": "Entity",
+          "description": "Entity bicykla"
+        },
+        "name": {
+          "name": "Názov",
+          "description": "Názov bicykla"
+        }
+      }
+    },
+    "update_pruefen": {
+      "name": "Skontrolovať aktualizáciu pomocou AI",
+      "description": "Porovná poznámky k vydaniu čakajúcich aktualizácií s týmto systémom.",
+      "fields": {
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita"
+        }
+      }
+    },
+    "update_bestaetigen": {
+      "name": "Potvrdiť kontrolu AI",
+      "description": "Odomkne „Aktualizovať“ po prečítaní varovania.",
+      "fields": {
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita"
+        }
+      }
+    },
+    "rezept_neu": {
+      "name": "Nový nápad na recept",
+      "description": "Nechá AI navrhnúť recept týždňa.",
+      "fields": {}
+    },
+    "rezept_auf_liste": {
+      "name": "Ingrediencie do nákupného zoznamu",
+      "description": "Pridá ingrediencie receptu do nákupného zoznamu.",
+      "fields": {}
+    },
+    "umstellen": {
+      "name": "Prepnúť na názvy Casora",
+      "description": "Prevedie staršie dashboardy na názvy Casora (so zálohou).",
+      "fields": {
+        "probelauf": {
+          "name": "Iba spočítať, nič nemeniť",
+          "description": "Iba spočítať, nič nemeniť"
+        }
+      }
+    },
+    "einrichten": {
+      "name": "Nastaviť",
+      "description": "Vytvorí chýbajúcich pomocníkov a skripty Casora (beží automaticky pri štarte) a nahlási, čo sa nepodarilo vytvoriť."
+    },
+    "setup_overview": {
+      "name": "Prehľad nastavenia",
+      "description": "Iba na čítanie: miestnosti, zariadenia bez oblasti a zariadenia, ktoré ešte nie sú na žiadnej dlaždici Casora, každé s navrhnutým typom dlaždice. Pre tvojho vlastného asistenta, napríklad cez server MCP."
+    },
+    "setup_plan": {
+      "name": "Navrhnúť rozloženie",
+      "description": "Skontroluje navrhnuté rozloženie (ktoré zariadenie ide na dlaždicu v ktorej oblasti, s názvom a typom dlaždice) a odpovie náhľadom. Nemení žiadny dashboard: Casora Studio zobrazí návrh, ty ho skontroluješ, pridáš dlaždice a uložíš. Pre tvojho vlastného asistenta, napríklad cez server MCP.",
+      "fields": {
+        "dashboard": {
+          "name": "Dashboard",
+          "description": "Adresa (url_path) dashboardu Casora. Prázdne: jediný, inak prvý."
+        },
+        "rooms": {
+          "name": "Miestnosti",
+          "description": "Zoznam (area_id, devices: [(device_id, name?, tile?)]): name je názov dlaždice, tile typ dlaždice (prázdne: návrh Casory)."
+        }
+      }
+    },
+    "set_timer": {
+      "name": "Nastaviť časovač",
+      "description": "Vypne alebo zapne entitu po zadanom počte minút. Nahradí existujúci časovač pre tú istú entitu. Keď časovač skončí, Casora vyvolá udalosť casora_timer_finished (entity_id, action, reason: expired, manual alebo cancelled). Môže odpovedať s entity_id, at a start.",
+      "fields": {
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita na prepnutie"
+        },
+        "minutes": {
+          "name": "Minúty",
+          "description": "Po koľkých minútach (celé číslo, 1–1440)"
+        },
+        "action": {
+          "name": "Akcia",
+          "description": "turn_off (predvolené) alebo turn_on"
+        }
+      }
+    },
+    "cancel_timer": {
+      "name": "Zrušiť časovač",
+      "description": "Odstráni časovač entity (udalosť casora_timer_finished s reason cancelled).",
+      "fields": {
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita"
+        }
+      }
+    },
+    "ai_generate": {
+      "name": "Generovať pomocou AI",
+      "description": "Ako úloha AI: generovať údaje, ale bez zvolenej AI použije prvú úlohu AI. Používajú ho postupy AI v Casore.",
+      "fields": {
+        "task_name": {
+          "name": "Názov úlohy",
+          "description": "Názov úlohy."
+        },
+        "instructions": {
+          "name": "Pokyny",
+          "description": "Čo má AI urobiť."
+        },
+        "entity_id": {
+          "name": "Úloha AI",
+          "description": "Prázdne: preferovaná úloha AI z Nastavení, inak prvá."
+        },
+        "structure": {
+          "name": "Štruktúra",
+          "description": "Polia odpovede."
+        },
+        "attachments": {
+          "name": "Prílohy",
+          "description": "Obrázky a iné médiá."
+        }
+      }
+    },
+    "light_smart_toggle": {
+      "name": "Inteligentné prepnutie svetla",
+      "description": "Prepne svetlo alebo skupinu svetiel. Pri vypínaní si Casora zapamätá, ktoré lampy svietili, a zapne presne tie.",
+      "fields": {
+        "light_entity": {
+          "name": "Svetlo",
+          "description": "Svetlo alebo skupina svetiel"
+        }
+      }
+    },
+    "thermostat_overlay_toggle": {
+      "name": "Prepnúť ovládanie termostatu",
+      "description": "Otvorí ovládanie teploty dlaždice termostatu, druhým klepnutím ho zavrie alebo prepne na inú dlaždicu.",
+      "fields": {
+        "thermostat_entity_id": {
+          "name": "Dlaždica",
+          "description": "Kľúč klepnutej dlaždice termostatu"
+        }
+      }
+    },
+    "actions_overlay_toggle": {
+      "name": "Prepnúť akcie",
+      "description": "Otvorí akcie dlaždice, druhým klepnutím ich zavrie alebo prepne na inú dlaždicu.",
+      "fields": {
+        "actions_entity_id": {
+          "name": "Dlaždica",
+          "description": "Kľúč klepnutej dlaždice"
+        }
+      }
+    },
+    "restart_toggle": {
+      "name": "Reštart s potvrdením",
+      "description": "Prvé klepnutie žiada potvrdenie, druhé reštartuje zariadenie a zobrazí „Hotovo“, klepnutie naň to zruší.",
+      "fields": {
+        "button_entity": {
+          "name": "Tlačidlo reštartu",
+          "description": "Tlačidlo, ktoré reštartuje zariadenie"
+        },
+        "helper_entity": {
+          "name": "Pomocník potvrdenia",
+          "description": "Vypínač, ktorý zobrazuje potvrdenie"
+        },
+        "done_entity": {
+          "name": "Pomocník Hotovo",
+          "description": "Vypínač, ktorý zobrazuje „Hotovo“"
+        }
+      }
+    },
+    "ai_jobs": {
+      "name": "Otvorené úlohy AI",
+      "description": "Iba na čítanie: úlohy AI, ktoré čakajú na tvojho vlastného asistenta (možnosť AI „Tvoj vlastný asistent (MCP)“), s pokynmi, poľami odpovede a prílohami."
+    },
+    "ai_answer": {
+      "name": "Odpovedať na úlohu AI",
+      "description": "Tvoj vlastný asistent odpovie na otvorenú úlohu AI. Skontroluje odpoveď voči poliam úlohy a vráti ok alebo chyby.",
+      "fields": {
+        "job_id": {
+          "name": "Úloha",
+          "description": "job_id z casora.ai_jobs."
+        },
+        "data": {
+          "name": "Odpoveď",
+          "description": "Objekt s kľúčmi polí úlohy."
+        }
+      }
+    },
+    "ai_cancel": {
+      "name": "Zrušiť úlohu AI",
+      "description": "Zahodí otvorenú úlohu AI; funkcia, ktorá na ňu čaká, nahlási chybu.",
+      "fields": {
+        "job_id": {
+          "name": "Úloha",
+          "description": "job_id z casora.ai_jobs."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "media_paused": {
+        "name": "Casora Médiá pozastavené"
+      },
+      "vacuum_rooms": {
+        "name": "Casora Čistenie miestnosti"
+      },
+      "lueften": {
+        "name": "Casora Vetranie"
+      },
+      "energie": {
+        "name": "Casora Kouč energie"
+      },
+      "heizung": {
+        "name": "Casora Kouč kúrenia"
+      },
+      "lueftung": {
+        "name": "Casora Kouč vetrania"
+      },
+      "rezept": {
+        "name": "Casora Recept týždňa"
+      },
+      "kamera": {
+        "name": "Casora AI kamery"
+      },
+      "pflanzen": {
+        "name": "Casora AI rastlín"
+      },
+      "update": {
+        "name": "Casora Analýza aktualizácií AI"
+      },
+      "aquarium": {
+        "name": "Casora AI akvária"
+      },
+      "ebike": {
+        "name": "Casora AI e-bike"
+      },
+      "timers": {
+        "name": "Casora Časovače"
+      }
+    },
+    "binary_sensor": {
+      "lueften_hinweis": {
+        "name": "Casora Tip na vetranie"
+      },
+      "solar_tipp": {
+        "name": "Casora Solárny tip"
+      }
+    }
+  },
+  "exceptions": {
+    "timer_domain_blocked": {
+      "message": "Časovače nie sú povolené pre {domain}: {entity_id}"
+    },
+    "timer_entity_not_found": {
+      "message": "Entita sa nenašla: {entity_id}"
+    },
+    "timer_invalid_minutes": {
+      "message": "Neplatné minúty: {minutes}. Použi celé číslo od 1 do {max}."
+    },
+    "setup_plan_no_dashboard": {
+      "message": "Zatiaľ neexistuje žiadny dashboard Casora. Najprv ho vytvor v Casora Studiu."
+    },
+    "setup_plan_not_casora": {
+      "message": "{dashboard} nie je dashboard Casora. Dashboardy Casora: {dashboards}"
+    }
+  },
+  "issues": {
+    "kept_scripts": {
+      "title": "Casora ponechala niekoľko starých skriptov",
+      "description": "Staršie verzie Casory pridávali skripty do scripts.yaml. Casora ich odstránila, ale tieto ponechala, pretože sa stále používajú, zmenil si ich alebo nie sú v scripts.yaml: {scripts}. Karty Casory ich už nepotrebujú (používajú vlastné akcie integrácie, napríklad casora.light_smart_toggle). Ak ich už nepotrebuješ ani ty, môžeš ich vymazať v Nastavenia › Automatizácie a scény › Skripty."
+    }
+  }
+}

@@ -104,6 +104,12 @@ TEXT = {
            "water": ("Vann oppdaget: {n}", "Tørt igjen: {n}"),
            "alarm": ("Alarm utløst: {n}", "Alarm over: {n}"),
            "span": "{d}, {a} til {b}"},
+    "sk": {"smoke": ("Zistený dym: {n}", "Dym už nie je: {n}"),
+           "gas": ("Zistený plyn: {n}", "Plyn už nie je: {n}"),
+           "co": ("Zistený oxid uhoľnatý: {n}", "Oxid uhoľnatý už nie je: {n}"),
+           "water": ("Zistená voda: {n}", "Znova sucho: {n}"),
+           "alarm": ("Spustil sa alarm: {n}", "Alarm skončil: {n}"),
+           "span": "{d}, od {a} do {b}"},
 }
 
 

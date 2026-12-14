@@ -55,9 +55,11 @@ def call_sites():
 TR = os.path.dirname(SRC)
 # Placeholders and markup a translation has to keep: {name}, {1}, %s and HTML tags.
 MARKS = re.compile(r"\{=?\w+\}|%s|<[^>]+>")
-WORD = re.compile(r"[A-Za-zÄÖÜäöüßÁÉÍÓÚáéíóúÑñ]+")
+WORD = re.compile(r"[A-Za-zÄÖÜäöüßÁÉÍÓÚáéíóúÑñČčĎďĽľĹĺŇňÔôŔŕŠšŤťÝýŽž]+")
 # German letters that no other Casora language uses (Spanish has ü: desagüe, antigüedad).
 GERMAN_ONLY = re.compile(r"[äöÄÖßẞ]")
+# Slovak writes ä too (päť, späť), so there only ö and ß give German away.
+GERMAN_ONLY_LANG = {"sk": re.compile(r"[öÖßẞ]")}
 # Words German shares with a translation; not a German leftover there.
 SHARED = {
     "es": {"Portal", "Foto", "Fotos", "Sensor", "Sensores", "number", "Radar", "Hotel", "Taxi", "Bar", "Normal",
@@ -68,6 +70,10 @@ SHARED = {
     "pl": {"Alarm", "Balkon", "Bar", "Casora", "Doktor", "Hemma", "Hotel", "Kakao", "Kamera", "Komfort", "Kontakt", "Konto", "Mikrofon", "Normal", "Offline", "Online", "Papier", "Ping", "Portal", "Problem", "Profil", "Program", "Pulse", "Radar", "Sensor", "Solar", "Standard", "Status", "Studio", "Tablet", "Taxi", "Total", "number", "offline"},
     "pt": {"Auto", "Bar", "Casora", "Design", "Download", "Foto", "Fotos", "Hemma", "Hotel", "Layout", "Normal", "Portal", "Pulse", "Radar", "Sensor", "Sirene", "Speedtest", "Studio", "Taxi", "Total", "Upload", "number", "offline"},
     # Norwegian shares many words with German (alle, aktiv, Kamera, Temperatur, i morgen …).
+    # Slovak shares loan words with German (Dashboard, Popup, Kamera, Profil …).
+    "sk": {"Alarm", "Auto", "Casora", "Dashboard", "Doktor", "Kamera", "Kino", "Komfort", "Kontakt", "Modul", "Objekt", "Papier",
+           "Ping", "Popup", "Profil", "Pulse", "Push", "Sensor", "Skript", "Stream", "Studio", "Text", "Ventil", "number",
+           "offline"},
     "nb": {"Ambrosia", "Himmel", "Beste", "Aktiv", "Aktive", "Alle", "Apples", "Bilder", "Casora", "Casoras", "Cookidoos", "Design", "Fokus", "Glatt", "Gruppe", "Hemma", "Hemmas", "Hund", "Inaktiv", "Intensiv", "Kakao", "Kalender", "Kamera", "Kanal", "Kilometerstand", "Kino", "Klar", "Klare", "Klima", "Komfort", "Kontakt", "Kopiert", "Lampe", "Liste", "Luft", "Manuell", "Messing", "Mikrofon", "Modell", "Modul", "Modus", "Mopp", "Natur", "Negativ", "Objekt", "Popup", "Profil", "Prognose", "Pulse", "Pumpe", "Sensor", "Sirene", "Skript", "Standard", "Status", "Stopp", "Struktur", "Studio", "Temperatur", "Temperaturalarm", "Temperatursensor", "Terrasse", "Ventil", "Vertikal", "aktiv", "aktive", "alle", "defekt", "inaktiv", "kopier", "mobil", "morgen", "number"},
 }
 # Second person singular everywhere (wortliste: du / tú).
@@ -76,7 +82,8 @@ FORMAL = {"es": re.compile(r"\b(usted|Usted|ustedes|Ustedes)\b"),
           "pl": re.compile(r"\b(Pan|Pani|Pana|Pani\u0105|Panu|Panem|Pa\u0144stwo|Pa\u0144stwa|Pa\u0144stwu|prosz\u0119)\b"),
           "nl": re.compile(r"\b[Uu]w\b|(?<![\d}] )\b[Uu]\b(?!$)(?! (over|geleden)\b)"),
           "it": re.compile(r"\b(Lei|Suo|Sua|Suoi|Sue)\b"),
-          "fr": re.compile(r"\b(vous|Vous|votre|Votre|vos|Vos|veuillez|Veuillez)\b")}
+          "fr": re.compile(r"\b(vous|Vous|votre|Votre|vos|Vos|veuillez|Veuillez)\b"),
+          "sk": re.compile(r"\b(Vy|Vás|Vám|Vami|Váš|Vaša|Vaše|Vášho|Vašej|Vašu|Vašim|Vašich)\b")}
 
 
 # Same text in several languages: names, data-source credits, drink names, formats. Not a copied sentence.
@@ -124,7 +131,7 @@ def _leftovers(lang, value, german, reference):
     for w in WORD.findall(value):
         if w in keep:
             continue
-        if GERMAN_ONLY.search(w) or (len(w) >= 4 and w in src):
+        if GERMAN_ONLY_LANG.get(lang, GERMAN_ONLY).search(w) or (len(w) >= 4 and w in src):
             bad.append(w)
     return sorted(set(bad))
 
