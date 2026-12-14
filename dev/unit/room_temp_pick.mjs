@@ -38,10 +38,17 @@ add('sensor.testkessel_vorlauf', '55', 'temperature', 'Keller', 'dev_test_tor');
 add('sensor.testkessel_ruecklauf', '45', 'temperature', 'Keller', 'dev_test_tor');
 add('climate.testkessel_tor', 'heat', null, 'Keller', 'dev_test_tor');
 add('sensor.testkessel_feuchte', '40', 'humidity', 'Keller', null);
-// Garage: a template on its own device without humidity.
-add('sensor.testwerk_differenz', '10', 'temperature', 'Garage', 'dev_test_vorlage');
-// Waschküche: an appliance's boiler temperature.
+// Garage: a motion sensor that also measures light and temperature (its LED switch is a config entity).
+add('sensor.testmelder_temperatur', '10', 'temperature', 'Garage', 'dev_test_melder');
+add('binary_sensor.testmelder_bewegung', 'off', 'motion', 'Garage', 'dev_test_melder');
+add('sensor.testmelder_helligkeit', '30', 'illuminance', 'Garage', 'dev_test_melder');
+add('switch.testmelder_led', 'on', null, 'Garage', 'dev_test_melder');
+h.entities['switch.testmelder_led'].entity_category = 'config';
+// Waschküche: an appliance's boiler temperature (it can be switched), and a plug's own temperature.
 add('sensor.testkaffee_boiler', '92', 'temperature', 'Waschküche', 'dev_test_kaffee');
+add('switch.testkaffee', 'on', null, 'Waschküche', 'dev_test_kaffee');
+add('sensor.teststecker_temperatur', '38', 'temperature', 'Waschküche', 'dev_test_stecker');
+add('sensor.teststecker_leistung', '12', 'power', 'Waschküche', 'dev_test_stecker');
 // Dachboden: a radiator valve's only temperature sensor.
 add('sensor.testdach_ventil', '19.5', 'temperature', 'Dachboden', 'dev_test_ventil');
 add('climate.testdach_ventil', 'heat', null, 'Dachboden', 'dev_test_ventil');
@@ -52,7 +59,7 @@ const tabs = rooms.map((name) => ({ name, vars: {} }));
 B.fillBadges(h, [{ name: 'Home', home: true, vars: {} }, ...tabs]);
 const v = (name) => tabs.find((t) => t.name === name).vars;
 const want = {
-  Mischraum: 'sensor.testmisch_thermometer', Keller: undefined, Garage: undefined, Waschküche: undefined,
+  Mischraum: 'sensor.testmisch_thermometer', Keller: undefined, Garage: 'sensor.testmelder_temperatur', Waschküche: undefined,
   Dachboden: 'sensor.testdach_ventil', Garten: 'sensor.testgarten_mittel',
 };
 for (const [room, id] of Object.entries(want)) {
@@ -66,6 +73,14 @@ const tabs2 = [{ name: 'Keller', vars: {} }];
 B.fillBadges(h, [{ name: 'Home', home: true, vars: {} }, ...tabs2]);
 assert.equal(tabs2[0].vars.temp_sensor_1, 'sensor.testkeller_vorlage', 'Keller template helper temperature suggestion');
 console.log('ok Keller template helper sensor.testkeller_vorlage');
+// A plain thermometer (temperature and battery, no humidity) is suggested.
+h = house(['Keller']);
+add('sensor.testfuehler_temperatur', '17', 'temperature', 'Keller', 'dev_test_fuehler');
+add('sensor.testfuehler_batterie', '80', 'battery', 'Keller', 'dev_test_fuehler');
+const tabs3 = [{ name: 'Keller', vars: {} }];
+B.fillBadges(h, [{ name: 'Home', home: true, vars: {} }, ...tabs3]);
+assert.equal(tabs3[0].vars.temp_sensor_1, 'sensor.testfuehler_temperatur', 'plain thermometer');
+console.log('ok plain thermometer');
 // Humidity suggestion unchanged.
 assert.equal(v('Mischraum').humidity_sensor, 'sensor.testwetter_feuchte', 'Mischraum humidity');
 assert.equal(v('Keller').humidity_sensor, 'sensor.testkessel_feuchte', 'Keller humidity');

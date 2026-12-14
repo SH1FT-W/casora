@@ -353,7 +353,8 @@
     const NOT_ROOM = /boden|soil|wasser|water|aquarium|pool|nozzle|d(ü|ue)se|bett|bed|cpu|chip|akku|batter|k(ü|ue)hl|fridge|gefrier|freezer|ofen|oven|au(ß|ss)en|outdoor|drucker|printer|ger(ä|ae)t|festplatte|disk|hdd|ssd|nvme|volume|\bnas\b|synology|raid|system|router|server/i;
     const numeric = (id) => Number.isFinite(parseFloat((S[id] || {}).state));
     // A room thermometer by HA's own fields: no odd translation_key, and no device (helper), a device with a
-    // humidity sensor, or a thermostat's only temperature sensor.
+    // humidity sensor, or the only temperature sensor of a thermostat or of a device that just measures (plain
+    // thermometer, motion or door sensor with one). Something to switch or a power reading: an appliance or a plug.
     const listed = (e) => !(e.hidden || e.entity_category || e.disabled_by);
     const roomThermometer = (e) => {
       if (e.translation_key && e.translation_key !== "temperature") return false;
@@ -361,8 +362,10 @@
       const on = Object.keys(S).filter((i) => (R[i] || {}).device_id === e.device_id);
       const dcOf = (i) => (S[i].attributes || {}).device_class;
       const hasHumidity = on.some((i) => dcOf(i) === "humidity");
-      const onlyOnThermostat = on.some((i) => i.startsWith("climate.")) && on.filter((i) => i.startsWith("sensor.") && dcOf(i) === "temperature" && listed(R[i])).length === 1;
-      return hasHumidity || onlyOnThermostat;
+      const shown = on.filter((i) => listed(R[i]));
+      const only = shown.filter((i) => i.startsWith("sensor.") && dcOf(i) === "temperature").length === 1;
+      const measures = shown.every((i) => /^(sensor|binary_sensor|event)\./.test(i) && !/^(power|energy|current)$/.test(dcOf(i) || ""));
+      return hasHumidity || (only && (measures || on.some((i) => i.startsWith("climate."))));
     };
     const pickSensor = (dc, room) => Object.keys(S).find((id) => {
       if (!id.startsWith("sensor.") || ((S[id].attributes || {}).device_class) !== dc || !numeric(id)) return false;
