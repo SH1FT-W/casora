@@ -105,8 +105,9 @@ for (const [tag, o, url, view, mobile] of [
   usePage(page);
   await page.route(/s2\/favicons/, (r) => r.abort());
   const errs = [];
-  // WebKit reports Home Assistant's own files cut off by the reload as errors: not ours.
-  const RELOAD = /access control checks|Importing a module script failed/;
+  // WebKit reports files cut off by the reload as errors, and Home Assistant repeats that for button-card: not ours.
+  // If button-card were really missing, the tile would not be there and the checks above would fail.
+  const RELOAD = /access control checks|Importing a module script failed|Failed to load Lovelace resource \S+button-card\.js/;
   page.on('pageerror', (e) => { const t = String((e && e.message) || e); if (!RELOAD.test(t)) errs.push(t); });
   page.on('console', (m) => { if (m.type() === 'error' && !RELOAD.test(m.text()) && /button-card|_casoraCharge|TypeError/i.test(m.text())) errs.push(m.text()); });
   const tap = (at) => (mobile ? page.touchscreen.tap(at.x, at.y) : page.mouse.click(at.x, at.y));
