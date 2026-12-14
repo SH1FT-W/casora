@@ -1,4 +1,4 @@
-// @deckt: custom_components/casora/scripts/local/01-basis.js#casoraLightTileCall,_casoraLampsCall,casoraLightBadgeCall dashboards/casora/button_card_templates.json#casora_light,casora_entity
+// @deckt: custom_components/casora/scripts/local/01-basis.js#casoraLightTileCall,_casoraLampsCall,casoraLightBadgeCall custom_components/casora/scripts/local/03-popups.js#headFor dashboards/casora/button_card_templates.json#casora_light,casora_entity
 // Owner decision (07.12.2026, after #361): a light tile with its own list of two or more lamps (variables.lights)
 // switches the whole list on icon tap and on its switch, like the light badge: one lamp on -> all off, else all on.
 // It switched only its entity (the first lamp) with casora.light_smart_toggle, so a tile whose first lamp was
@@ -86,5 +86,45 @@ const five = ['light.demo_a', 'light.demo_b', 'light.demo_c', 'light.demo_d', 'l
   const sel = { entity_id: 'input_select.casora_expanded_row', state: 'none' };
   assert.deepEqual(window.casoraLightBadgeCall(sel, S, { states: S }, { entity_1: 'light.demo_a', entity_2: 'light.demo_b' }),
     { service: 'light.turn_off', data: { entity_id: ['light.demo_a', 'light.demo_b'] } });
+}
+// The popup's main switch ON (headFor): a tile entity that is one of the room's lamps switches the lamps as one list; any
+// other tile entity (a group, a separate room entity) keeps casora.light_smart_toggle. It used to switch only that lamp.
+{
+  const pop = read('custom_components/casora/scripts/local/03-popups.js');
+  const pa = pop.lastIndexOf('(function () {', pop.indexOf('if (window._casoraLightSoft) return;'));
+  const calls = [];
+  const S = {};
+  const hass = { states: S, services: { casora: { light_smart_toggle: {} } }, callService: (d, s, data, target) => calls.push([d, s, data, target]) };
+  globalThis.document = { querySelector: () => ({ hass }), documentElement: {} };
+  globalThis.getComputedStyle = () => ({ getPropertyValue: () => 'soft' });
+  window.addEventListener = () => {};
+  new Function('window', 'document', pop.slice(pa, pop.indexOf('\n})();', pa) + 6))(window, document);
+  const ids = ['light.demo_a', 'light.demo_b', 'light.demo_c'];
+  const head = (rid, flat) => window._casoraLightSoft.headFor({ gid: 'light.demo_all', init: -1, flat: { rid, lights: ids, ...flat } }, hass);
+  const reset = () => { for (const id of ids) S[id] = st('off'); S['light.demo_grp'] = st('off', { entity_id: ids }); S['light.demo_empty'] = st('off', { entity_id: [] }); S['light.demo_room'] = st('off'); calls.length = 0; };
+  // The call the tile makes for the same room, as the head's [domain, service, data, target] row.
+  const tileRow = (rid) => {
+    const c = window.casoraLightTileCall({ entity_id: rid }, S, hass, { lights: ids });
+    const [d, s] = c.service.split('.');
+    return c.service === 'casora.light_smart_toggle' ? [d, s, c.data, undefined] : [d, s, {}, c.data];
+  };
+  for (const [rid, why] of [['light.demo_a', 'no group'], ['light.demo_grp', 'group'], ['light.demo_empty', 'empty group']]) {
+    reset();
+    head(rid).toggle(false);
+    assert.deepEqual(calls, [tileRow(rid)], why + ': the head makes the call the tile makes');
+  }
+  reset();
+  head('light.demo_a').toggle(false);
+  assert.deepEqual(calls, [['light', 'turn_on', {}, { entity_id: ids }]], 'no group: one turn_on for all lamps');
+  reset();
+  S['light.demo_a'] = st('unavailable');
+  head('light.demo_a').toggle(false);
+  assert.deepEqual(calls, [['light', 'turn_on', {}, { entity_id: ids }]], 'first lamp unavailable: the list still goes out');
+  reset();
+  head('light.demo_room').toggle(false);
+  assert.deepEqual(calls, [['casora', 'light_smart_toggle', { light_entity: 'light.demo_room' }, undefined]], 'separate room entity, not a lamp, no entity_id list: old road');
+  reset();
+  head('light.demo_grp').toggle(false);
+  assert.deepEqual(calls, [['casora', 'light_smart_toggle', { light_entity: 'light.demo_grp' }, undefined]], 'group: smart toggle on the group');
 }
 console.log('light_tile_list_toggle: ok');

@@ -5380,6 +5380,10 @@
           if (offIds.length) hh.callService('light', 'turn_off', {}, { entity_id: offIds });
         } else if (sc.room) {
           hh.callService('light', 'turn_on', {}, { entity_id: lights(sc.lights) });
+        } else if (sc.rid && ids.indexOf(sc.rid) >= 0) {
+          // The tile entity is one of the room's lamps: switch the lamps as one list.
+          var lc = window._casoraLampsCall(ids, hh.states);
+          if (lc) hh.callService('light', 'turn_on', {}, lc.data);
         } else if (ids.length > 1 && sc.rid && hh.states[sc.rid] && hh.services && hh.services.casora && hh.services.casora.light_smart_toggle) {
           hh.callService('casora', 'light_smart_toggle', { light_entity: sc.rid });
         } else hh.callService('light', 'turn_on', {}, { entity_id: ids.length > 1 && sc.rid && hh.states[sc.rid] ? sc.rid : ids });
