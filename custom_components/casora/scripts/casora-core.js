@@ -4200,6 +4200,7 @@ window.casoraMenuGlass = {
       casora_pet:           'unfiltered',
       casora_shopping:      'unfiltered',
       casora_kettle:        'unfiltered',
+      casora_weather_station: 'unfiltered',
       casora_co:            'security',
       casora_smart_meter:   'energy',
       casora_map:           'unfiltered',
@@ -15080,8 +15081,8 @@ window.casoraMenuGlass = {
     // box ends at 88 % of its width and the square drawing hangs below it, clipped there – a negative margin let the
     // square (role slider) lie over the segment under it and swallow its taps (review 2, DD-06/DH-06).
     // Width: the moons reach 8.7 % beyond the square on each side (§4.8 positions), so the wheel is the column / 1.18.
-    + '.hui-stage.dial:not(.mb) > .hui-dl{aspect-ratio:1 / .88;}'
-    + '.hui-stage.dial:not(.mb) > .hui-dl > svg{clip-path:inset(-20% -20% 12% -20%);}'
+    + '.hui-stage.dial:not(.mb):not(.cmp) > .hui-dl{aspect-ratio:1 / .88;}'
+    + '.hui-stage.dial:not(.mb):not(.cmp) > .hui-dl > svg{clip-path:inset(-20% -20% 12% -20%);}'
     // Media (record + „Lautstärke“, title, progress and the playback keys under the wheel): on a short wide screen
     // (iPad landscape 1024×768) the keys fell below the edge (r64) – the wheel gives up height there, never below 240.
     + '@media (min-width:761px) and (max-height:900px){.hui-stage.dial:has(> .hui-dl-vol) > .hui-dl{width:min(400px, calc(100% / 1.18), max(240px, calc(100vh - 480px)));}}'
@@ -15096,6 +15097,9 @@ window.casoraMenuGlass = {
     + '.hui-dl[data-casora-slider]{cursor:grab;}.hui-dl.drag{cursor:grabbing;}'
     + '.hui-dl .tk{stroke:' + S.sub + ';opacity:.4;stroke-linecap:round;}'
     + '.hui-dl .tr{stroke:' + S.ctl + ';}'
+    // Compass (o.ring.compass): a closed ring, so the wheel keeps its full square (.cmp above).
+    + '.hui-dl .cl{fill:' + S.sub + ';font-size:18px;font-weight:700;text-anchor:middle;}.hui-dl .cl.n{fill:' + T.ink + ';font-weight:800;}'
+    + '.hui-dl .cn{fill:#3A322B;}'
     + '.hui-dl .fl{transition:d .18s cubic-bezier(.36,0,.16,1);}'
     + '.hui-dl.drag .fl,.hui-dl.drag .hui-dl-knob{transition:none;}'
     + '.hui-dl-knob{fill:var(--casora-lps-knob, #fff);stroke:rgba(0,0,0,.08);filter:drop-shadow(0 2px 5px rgba(0,0,0,.22));'
@@ -15494,7 +15498,37 @@ window.casoraMenuGlass = {
   }
   // The rings. ring = { kind: 'value'|'level'|'segs', pct, col, heat, marker, knob, segs: [{ ok, label, tone }] }
   // ring.moons: the moons' angles – the ticks under a side moon are left out (review 2, DH-23).
+  // Compass (weather station, card request 383): the closed ring with N at the top. ring.compass = { from, arc, letters }:
+  // from is the direction the wind comes from (null: no knob), the knob sits there and its arrow points inwards, the way
+  // the wind blows; arc = [from°, to°] clockwise, how far the direction moved; letters = the words for N, E, S, W.
+  function compassSvg(ring) {
+    var c = ring.compass, id = 'hui-dlg' + (++dialSeq), DEG0 = -90;
+    var svgHtml = '<defs><filter id="' + esc(id) + '" filterUnits="userSpaceOnUse" x="-60" y="-60" width="540" height="540"><feGaussianBlur stdDeviation="9"/></filter></defs>';
+    for (var i = 0; i < 72; i++) {
+      if (i % 18 === 0) continue;
+      var big = i % 9 === 0, p0 = dPt(DEG0 + i * 5, 174), p1 = dPt(DEG0 + i * 5, big ? 188 : 181);
+      svgHtml += '<line class="tk" x1="' + esc(p0[0]) + '" y1="' + esc(p0[1]) + '" x2="' + esc(p1[0]) + '" y2="' + esc(p1[1]) + '" stroke-width="' + (big ? 2.5 : 1.5) + '"/>';
+    }
+    (c.letters || []).slice(0, 4).forEach(function (w, k) {
+      var q = dPt(DEG0 + k * 90, 184);
+      svgHtml += '<text class="cl' + (k ? '' : ' n') + '" data-no-i18n="" x="' + esc(q[0]) + '" y="' + esc(dRound(q[1] + 6.5)) + '">' + esc(w) + '</text>';
+    });
+    svgHtml += '<circle class="tr" cx="210" cy="210" r="' + DIAL.r + '" fill="none" stroke-width="26"/>';
+    var a = Array.isArray(c.arc) && c.arc.length === 2 ? c.arc.map(Number) : null;
+    if (a && isFinite(a[0]) && isFinite(a[1]) && a[1] > a[0]) {
+      var d = dArc(DEG0 + a[0], DEG0 + Math.min(a[1], a[0] + 359), DIAL.r);
+      svgHtml += '<path class="gl" d="' + esc(d) + '" fill="none" stroke-width="26" stroke-linecap="round" opacity=".5" filter="url(#' + esc(id) + ')" style="stroke:' + esc(ring.col) + '"/>'
+        + '<path class="ln" d="' + esc(d) + '" fill="none" stroke-width="26" stroke-linecap="round" style="stroke:' + esc(ring.col) + '"/>';
+    }
+    if (c.from != null && isFinite(Number(c.from))) {
+      var f = Number(c.from), k = dPt(DEG0 + f, DIAL.r);
+      svgHtml += '<g data-from="' + esc(Math.round(f)) + '" transform="translate(' + esc(k[0]) + ' ' + esc(k[1]) + ') rotate(' + esc(dRound(f + 180)) + ')">'
+        + '<circle class="hui-dl-knob" r="21"/><path class="cn" d="M0 -10.5L7.6 8.2L0 4.2L-7.6 8.2Z"/></g>';
+    }
+    return '<svg viewBox="0 0 420 420" aria-hidden="true" focusable="false">' + svgHtml + '</svg>';
+  }
   function dialSvg(ring) {
+    if (ring.compass) return compassSvg(ring);
     // The glow's filter region is the whole drawing (user space), not the path's box: a short segment at the top has a
     // box only a few units high, and its glow was cut off straight along it (Updates popup, 01.11.2026).
     var id = 'hui-dlg' + (++dialSeq), svgHtml = '<defs><filter id="' + esc(id) + '" filterUnits="userSpaceOnUse" x="-60" y="-60" width="540" height="540"><feGaussianBlur stdDeviation="9"/></filter>';
@@ -15708,6 +15742,7 @@ window.casoraMenuGlass = {
       if (Array.isArray(r6.marks)) ring.marks = r6.marks.map(function (v) { return dialPct(v, mn6, mx6); });
       ring.heat = !!r6.heat;
       if (r6.color) ring.col = r6.color;
+      if (r6.compass) { ring.kind = 'compass'; ring.compass = r6.compass; cls += ' cmp'; }
       // r6.dot: a white dot at the end of the level (weather: where „now“ sits between the day's low and high).
       if (r6.dot) ring.knob = true;
       // r6.temp ('C'|'F'): a fixed temperature scale (min … max) coloured by the absolute temperature; r6.band: the day's
