@@ -814,6 +814,7 @@ const FILTER_CATEGORIES = {
   casora_tasks: "unfiltered",
   casora_kitchen_timer: "unfiltered",
   casora_kettle: "unfiltered",
+  casora_weather_station: "unfiltered",
   casora_co: "security",
   casora_smart_meter: "energy",
   casora_map: "unfiltered",
@@ -5926,6 +5927,9 @@ const TILE_MAIN_FIND = {
   // zone sensors) – a climate Velair does not plan has no schedule to show.
   // anchors: the finder's whole list, asked once per search (not per entity – per entity the fridge finder walked every
   // device for each of thousands of entities and the Studio hung).
+  // Weather station (card request 383): the wind (else rain) sensor of every station – a device that measures wind or rain
+  // together with the outdoor air (casoraWeatherStationFind.all); an ordinary thermometer is none.
+  casora_weather_station: { domain: "sensor", anchors: (h) => (window.casoraWeatherStationFind ? window.casoraWeatherStationFind.all(h).map((s) => s.anchor) : []) },
   casora_heat_pump: { domain: "climate", anchors: (h) => (window.casoraHeatPumpFind ? Object.keys(h.states || {}).filter((id) => id.startsWith("climate.") && window.casoraHeatPumpFind.isPump(h, id)) : []) },
   casora_velair: { domain: "climate", anchors: (h) => (window.casoraVelairFind ? window.casoraVelairFind.climates(h) : []) },
   // Smart Heating Control (community card #240): the Decision sensor of every room (casoraShcFind – platform
@@ -6939,6 +6943,10 @@ const tileStateWord = (kind, tile, ent, states, hass, settings) => {
   if (kind === "casora_charging") {
     const C = typeof window !== "undefined" && window._casoraCharge;
     return C && C.tile ? C.tile() : "Chargers nearby";
+  }
+  // Weather station: the tile's text (56-weather-station.js, loaded with the modules).
+  if (kind === "casora_weather_station" && ent && typeof window !== "undefined" && window._casoraWeatherStation) {
+    return window._casoraWeatherStation.tileState(ent, hass, states, V);
   }
   if (!ent) return tile && tile.entity ? "—" : "Not set";
   const cap = (x) => (x ? x.charAt(0).toUpperCase() + x.slice(1).replace(/_/g, " ") : "");

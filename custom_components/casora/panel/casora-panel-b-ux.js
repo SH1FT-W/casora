@@ -91,6 +91,7 @@
     casora_tv_remote: "fernbedienung fernseher tv firemote android tv google tv chromecast shield remote television",
     casora_shopping: "einkaufsliste einkauf bring liste todo shopping list grocery",
     casora_heat_pump: "wärmepumpe waermepumpe heizung warmwasser verdichter kompressor vicare nibe daikin heat pump hot water compressor",
+    casora_weather_station: "wetterstation wetter station wind regen regenmesser windmesser anemometer netatmo ecowitt davis bresser tempest froggit weather rain meteo pioggia vento stazione",
     casora_kettle: "wasserkocher kocher tee wasser xiaomi kettle",
     casora_map: "karte landkarte map personen zonen standort geo location",
     casora_smart_meter: "smart meter stromzähler gaszähler zähler strom gas kosten verbrauch hildebrand glow octopus electricity gas meter cost usage",
@@ -775,6 +776,11 @@
       // Heat pump (issue 132): climates that look like one (name, or water_heater and compressor on the same device).
       if (typeIds.has("casora_heat_pump") && W.casoraHeatPumpFind) Object.keys(S).forEach((id) => {
         if (id.startsWith("climate.") && W.casoraHeatPumpFind.isPump(h, id)) push(id, "", "casora_heat_pump");
+      });
+      // Weather station (card request 383): one entry per station on its wind (else rain) sensor, named after its device.
+      if (typeIds.has("casora_weather_station") && W.casoraWeatherStationFind) W.casoraWeatherStationFind.all(h).forEach((s) => {
+        const dv = D[s.device];
+        push(s.anchor, dv ? String(dv.name_by_user || dv.name || "") : "", "casora_weather_station");
       });
       // Smart meter (card request 208, when added): one tile per meter on its anchor (casoraSmartMeterFind).
       if (typeIds.has("casora_smart_meter") && W.casoraSmartMeterFind) W.casoraSmartMeterFind.all(h).forEach((m) => push(m.anchor, "", "casora_smart_meter"));

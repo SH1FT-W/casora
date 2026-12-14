@@ -548,6 +548,29 @@ window.CASORA_TILE_TYPES = [
       { key: "power_entity", label: "Compressor power", domains: ["sensor"], classes: ["power"], placeholder: "None", group: "Values" },
       TITLE_NAME,
     ] },
+  // Weather station (card request 383): a personal station of any make, one tile over its single sensors. The tile's entity is
+  // one of them (the wind, else the rain); the rest is found on the station's devices by what they measure
+  // (casoraWeatherStationFind in 00-finder.js) and can be chosen per reading, also when the station is spread over several
+  // devices. Tile and popup: scripts/local/56-weather-station.js.
+  { id: "casora_weather_station", label: "Weather station", addDesc: "Wind, rain and outdoor readings of your own station", template: "casora_weather_station",
+    domains: ["sensor"], classes: ["wind_speed", "wind_direction", "precipitation", "precipitation_intensity", "temperature", "humidity", "atmospheric_pressure"],
+    icon: "weather-station", color: "var(--casora-color-teal, #4E9E95)", entityLabel: "A sensor of the station", entityPlaceholder: "Best the wind speed",
+    fields: [ICON,
+      { key: "wind_entity", label: "Wind speed", domains: ["sensor"], classes: ["wind_speed", "speed"], find: { weatherstation: "wind" }, group: "Wind" },
+      { key: "gust_entity", label: "Wind gusts", domains: ["sensor"], classes: ["wind_speed", "speed"], find: { weatherstation: "gust" }, group: "Wind" },
+      { key: "bearing_entity", label: "Wind direction", domains: ["sensor"], find: { weatherstation: "bearing" }, group: "Wind",
+        hint: "The direction the wind comes from, in degrees or as letters." },
+      { key: "rain_rate_entity", label: "Rain intensity", domains: ["sensor"], classes: ["precipitation_intensity"], find: { weatherstation: "rate" }, group: "Rain" },
+      { key: "rain_entity", label: "Rain total", domains: ["sensor"], classes: ["precipitation"], find: { weatherstation: "rain" }, group: "Rain",
+        hint: "A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it." },
+      { key: "rain_week_entity", label: "Rain this week", domains: ["sensor"], classes: ["precipitation"], find: { weatherstation: "week" }, group: "Rain" },
+      { key: "rain_month_entity", label: "Rain this month", domains: ["sensor"], classes: ["precipitation"], find: { weatherstation: "month" }, group: "Rain" },
+      { key: "temp_entity", label: "Outdoor temperature", domains: ["sensor"], classes: ["temperature"], find: { weatherstation: "temp" }, group: "Values" },
+      { key: "humidity_entity", label: "Outdoor humidity", domains: ["sensor"], classes: ["humidity"], find: { weatherstation: "humidity" }, group: "Values" },
+      { key: "pressure_entity", label: "Air pressure", domains: ["sensor"], classes: ["atmospheric_pressure", "pressure"], find: { weatherstation: "pressure" }, group: "Values" },
+      { key: "uv_entity", label: "UV index", domains: ["sensor"], find: { weatherstation: "uv" }, group: "Values" },
+      { key: "solar_entity", label: "Sunlight", domains: ["sensor"], classes: ["irradiance", "illuminance"], find: { weatherstation: "solar" }, group: "Values" },
+      TITLE_NAME] },
   // Velair (community card, issue #32): a climate Velair (HACS, domain velair) plans. Tile = the thermostat tile;
   // the popup adds Velair's schedule (today, week, on/off, editing a day) from Velair's WebSocket API and services
   // (scripts/local/31-velair.js, casoraVelairFind in 00-finder.js). Only offered when an entity has the platform velair.
@@ -814,7 +837,7 @@ window.CASORA_EXTRA_ICONS = Object.fromEntries([
   "window-closed", "heating_coil", "wind", "rooms", "soccer", "pulse", "lawn-mower", "coffee-maker", "paw",
   "coffee-espresso", "coffee-doppio", "coffee-cup", "coffee-cappuccino", "coffee-latte", "coffee-tall", "coffee-water",
   "coffee-milk", "coffee-tea", "chart", "velair", "list", "tasks", "grid", "cart", "universal", "kettle", "co", "heat_pump",
-  "coffee-milk", "coffee-tea", "chart", "velair", "list", "tasks", "grid", "cart", "universal", "kettle", "co", "map", "smart_heating", "kitchen-timer", "ev-charger", "tv_remote",
+  "coffee-milk", "coffee-tea", "chart", "velair", "list", "tasks", "grid", "cart", "universal", "kettle", "co", "map", "smart_heating", "kitchen-timer", "ev-charger", "tv_remote", "weather-station",
 ].map((n) => [n, "/casora_assets/icons/" + n + ".svg"]));
 
 // Preview: show conditional cards (type: conditional) as the dashboard does –
@@ -1322,6 +1345,11 @@ window.CASORA_EXTRA_ICONS = Object.fromEntries([
       if (f.find.heatpump) {
         const HF = window.casoraHeatPumpFind;
         return (HF && HF.field(hass, tile.entity, f.find.heatpump)) || null;
+      }
+      // Weather station (card request 383): the reading's role on the station's devices, as the card reads it.
+      if (f.find.weatherstation) {
+        const WF = window.casoraWeatherStationFind;
+        return (WF && WF.field(hass, tile.entity, f.find.weatherstation)) || null;
       }
       // Smart meter (card request 208): the same meter the card uses, on the tile's integration.
       if (f.find.smartmeter) {

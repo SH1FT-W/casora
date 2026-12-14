@@ -211,6 +211,17 @@
       if (dup >= 0) out.splice(dup, 1);
       out.push({ id, device: id, name, room: room ? room.name : null, area: (A[areaOf(entity)] || {}).name || null, type, entity, reason, rank });
     });
+    // Weather stations: sensors only, often modules behind a base – found by what they measure (wind or rain together
+    // with the outdoor air, casoraWeatherStationFind), one tile per station while none of its tiles is there.
+    const WF = window.casoraWeatherStationFind;
+    if (WF && typeIds.has("casora_weather_station")) WF.all(hass).forEach((s) => {
+      const d = D[s.device] || {}, e = (hass.entities || {})[s.anchor] || {}, aid = e.area_id || d.area_id, r = roomOfArea(aid);
+      // Already there, also when the tile stands on another sensor of the same station.
+      const R = hass.entities || {}, there = /casora_weather_station/.test(JSON.stringify(rooms)) && [...used].some((x) => R[x] && s.devices.indexOf(R[x].device_id) >= 0);
+      if (d.disabled_by || there || used.has(s.anchor)) return;
+      out.push({ id: s.device, device: s.device, name: devName(d), room: r ? r.name : null, area: (A[aid] || {}).name || null,
+        type: "casora_weather_station", entity: s.anchor, reason: "key", rank: 9 });
+    });
     // Fußball: Team-Tracker-Sensoren haben kein Gerät – je Team eine Fußball-Kachel, vorgeschlagen für die
     // Startseite („Zuhause“). Erkannt an der Integration, sonst an den Attributen des Sensors.
     if (typeIds.has("casora_football")) {
@@ -260,6 +271,7 @@
     media: ["fernseher", "tv", "lautsprecher", "homepod", "sonos", "speaker", "musik"],
     casora_camera: ["kamera", "camera", "klingel", "doorbell"],
     fan: ["ventilator", "fan"],
+    casora_weather_station: ["wetterstation", "wetter", "windmesser", "regenmesser", "weather", "station"],
   };
   const PURIFIER = ["luftreiniger", "purifier", "luft"];
   // Füllwörter zählen nicht („den“ steckt sonst in „Fussbodenheizung“).
