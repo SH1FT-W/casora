@@ -186,7 +186,7 @@
   // zone's clock, so a wall tablet in another zone shows the times of the rest of its popup.
   C.zoneTicks = function (t0, t1, w, hass) {
     var out = [], st = [H, 2 * H, 3 * H, 6 * H, 12 * H], step = 12 * H, i;
-    for (i = 0; i < st.length; i++) if (w / ((t1 - t0) / st[i]) >= Math.max(72, w / 6)) { step = st[i]; break; }
+    for (i = 0; i < st.length; i++) if (w / ((t1 - t0) / st[i]) >= Math.max(60, w / 6)) { step = st[i]; break; }
     var p = window.casoraWall(t0, hass), t = t0 - (p.minute * 60 + p.second) * 1000 - t0 % 1000;
     for (; t < t1 - step * 0.3; t += H) if (t >= t0 && window.casoraWall(t, hass).hour % (step / H) === 0) out.push({ t: t });
     return out;
@@ -280,6 +280,8 @@
     + '.sw{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin:2px var(--casora-chart-inset,6px) 10px}'
     // Four curves (room air quality): two rows of two – in one row the names were cut to „C…“ on the phone.
     + '.sw.g2{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}'
+    // tabs: 'fit' – every switch as wide as its name, so long names fit next to short ones on the phone.
+    + '.sw.fit{display:flex;gap:6px}.sw.fit button{flex:1 1 auto;padding:0 10px}'
     + '.sw button{all:unset;box-sizing:border-box;min-width:0;min-height:46px;border-radius:var(--casora-soft-seg-radius,18px);padding:0 12px;display:flex;align-items:center;justify-content:center;gap:6px;'
     + 'background:var(--casora-soft-control-fill,rgba(140,115,90,.10));font-size:13px;font-weight:600;color:var(--casora-soft-sub,var(--cink2));cursor:pointer;white-space:nowrap;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:background-color .16s ease}'
     // Name centred if it fits, else "…" at the end (#58)
@@ -474,7 +476,7 @@
       if (c.title) box.appendChild(Object.assign(document.createElement('div'), { className: 'tt', textContent: C.tr(c.title) }));
       // The heatmap colours one sensor: several always get the switch.
       if (c.kind !== 'spark' && !c.mini && c.series.length > 1 && (c.switch !== false || c.kind === 'heat')) {
-        var sw = document.createElement('div'); sw.className = c.series.length > 3 ? 'sw g2' : 'sw'; sw.setAttribute('role', 'tablist');
+        var sw = document.createElement('div'); sw.className = c.series.length > 3 ? 'sw g2' : c.tabs === 'fit' ? 'sw fit' : 'sw'; sw.setAttribute('role', 'tablist');
         c.series.forEach(function (s, i) {
           var b = document.createElement('button');
           b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(i === me._sel));

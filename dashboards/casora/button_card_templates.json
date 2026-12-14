@@ -21292,6 +21292,7 @@
       "solar_entity": null,
       "offline_members": "[[[\n  /* Offline only when no sensor of the station answers any more (casora_entity, state casora_offline), not when one does. */\n  const W = window._casoraWeatherStation;\n  return W ? W.member(entity, hass, states, variables) : null;\n]]]\n"
     },
+    "name": "[[[\n  /* Without a name of its own the tile is the station, not the one sensor it stands on (\"… Wind speed\"). */\n  return (window.casoraEsc || String)(window.casoraTr ? window.casoraTr('Wetterstation') : 'Wetterstation');\n]]]\n",
     "hold_action": {
       "action": "[[[\n  /* Halten (1.6): Casoras Halten-Menü bzw. dasselbe Popup wie Tippen (22-halten.js); ohne Casora-Popups nichts. */\n  return window.casoraPopup && window.casoraPopup.enabled && window.CASORA_HOLD_MENU !== false ? 'more-info' : 'none';\n]]]\n",
       "haptic": "medium"

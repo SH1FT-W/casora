@@ -514,9 +514,11 @@
     return { hue: ha && ha.hass ? W.tile(src._stateObj, ha.hass, null, src._config && src._config.variables).color : COLOR.wind, off: false };
   });
   // The Verlauf: up to three readings with their own scale and a switch, the three the weather is read from first.
+  // The short word for the switch („Druck“ alone is the phrase for printing).
+  var pressTab = function () { var t = T('Verlauf Druck'); return t === 'Verlauf Druck' ? 'Druck' : t; };
   W.series = function (m) {
     return [[m.temp, 'Temperatur', 'var(--casora-color-orange, #DE8A4E)'], [m.wind, 'Wind', 'var(--casora-color-teal, #4E9E95)'],
-      [m.pressure, 'Luftdruck', 'var(--casora-color-blue, #5B8FC9)'], [m.humidity, 'Luftfeuchte', 'var(--casora-color-teal, #4E9E95)'],
+      [m.pressure, pressTab(), 'var(--casora-color-blue, #5B8FC9)'], [m.humidity, 'Luftfeuchte', 'var(--casora-color-teal, #4E9E95)'],
       [m.solar, 'Sonne', 'var(--casora-color-yellow, #E8B04A)']].filter(function (x) { return x[0].id && x[0].st; }).slice(0, 3)
       .map(function (x) { return { entity: x[0].id, name: x[1], unit: window.casoraNoEval ? window.casoraNoEval(x[0].unit) : x[0].unit, color: x[2] }; });
   };
@@ -537,7 +539,7 @@
     if ((m.wind.id && m.temp.id) || of('humidity', 'pressure', 'uv', 'solar').length) f.readings = sec('readings', of('temp', 'feels', 'dew', 'humidity', 'pressure', 'uv', 'solar').concat(m.roles.batteries || []));
     var ser = W.series(m);
     if (ser.length) f.chart = { card: { type: 'custom:casora-chart', kind: 'line', span: '24h', source: 'history', title: 'Verlauf · 24 Std.', series: ser, height: 120,
-      readout: 'own', plate: true, display_zone: true }, do_not_eval: true };
+      readout: 'own', plate: true, tabs: 'fit', display_zone: true }, do_not_eval: true };
     // On a phone the rain stands between the compass and the Verlauf (charts before lists); KIT.layout would put the
     // Verlauf right under the stage, so there it is an ordinary section in the given order.
     var narrow = window.innerWidth <= 760;

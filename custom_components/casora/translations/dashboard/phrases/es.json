@@ -3168,7 +3168,8 @@
     "Höchstwert heute": "Máximo de hoy",
     "Es regnet": "Está lloviendo",
     "Diese Stunde": "Esta hora",
-    "Verlauf · 24 Std.": "Historial · 24 h"
+    "Verlauf · 24 Std.": "Historial · 24 h",
+    "Verlauf Druck": "Presión"
   },
   "patterns": [
     [

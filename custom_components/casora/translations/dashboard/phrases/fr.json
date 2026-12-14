@@ -3168,7 +3168,8 @@
     "Höchstwert heute": "Maximum du jour",
     "Es regnet": "Il pleut",
     "Diese Stunde": "Cette heure",
-    "Verlauf · 24 Std.": "Historique · 24 h"
+    "Verlauf · 24 Std.": "Historique · 24 h",
+    "Verlauf Druck": "Pression"
   },
   "patterns": [
     [

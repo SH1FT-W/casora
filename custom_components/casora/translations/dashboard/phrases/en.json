@@ -3150,7 +3150,8 @@
     "Höchstwert heute": "Highest today",
     "Es regnet": "It's raining",
     "Diese Stunde": "This hour",
-    "Verlauf · 24 Std.": "History · 24 h"
+    "Verlauf · 24 Std.": "History · 24 h",
+    "Verlauf Druck": "Pressure"
   },
   "patterns": [
     [

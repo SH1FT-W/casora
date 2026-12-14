@@ -273,7 +273,7 @@ const tile = (h, id, vars) => { const t = W.tile(h.states[windOf(h, id)], h, h.s
   assert.ok(html.includes('11,4') && html.includes('38,6') && html.includes('Woche') && html.includes('Monat'));
   const p = W.popup({ entity_id: id }, h, {});
   assert.deepEqual([p.stage, [...p.right]], ['stage', ['chart', 'rain', 'readings']]);
-  eq(p.fields.chart.card.series.map((x) => x.name), ['Temperatur', 'Wind', 'Luftdruck']);
+  eq(p.fields.chart.card.series.map((x) => x.name), ['Temperatur', 'Wind', 'Druck']);
   win.innerWidth = 390;
   eq(W.popup({ entity_id: id }, h, {}).narrowOrder, ['stage', 'rain', 'chart', 'readings']);
   win.innerWidth = 1440;
