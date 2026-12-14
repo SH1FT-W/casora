@@ -124,7 +124,7 @@ atFinish(async () => {
 const stateOf = async (id) => (await c.cmd({ type: 'get_states' })).find((s) => s.entity_id === id).state;
 
 const TILES = () => window.__pierce('button-card').filter((b) => [].concat((b._config || {}).template || []).includes('casora_fridge')
-  && b.getBoundingClientRect().width > 20).map((b) => {
+  && b.getBoundingClientRect().width > 20).slice(0, 1).map((b) => {   // only the first: scrolling to a second fridge would move it
   b.scrollIntoView({ block: 'center', inline: 'center' });
   const sr = b.shadowRoot, r = b.getBoundingClientRect(), stt = sr && sr.querySelector('#state');
   return { x: r.x + r.width / 2, y: r.y + r.height / 2, box: { l: r.left, t: r.top, w: r.width, h: r.height }, state: stt ? stt.textContent.trim() : '' };

@@ -71,7 +71,7 @@ atFinish(async () => {
 });
 
 const TILES = () => window.__pierce('button-card').filter((b) => [].concat((b._config || {}).template || []).includes('casora_fridge')
-  && b.getBoundingClientRect().width > 20).map((b) => {
+  && b.getBoundingClientRect().width > 20).slice(0, 1).map((b) => {   // only the first: scrolling to a second fridge would move it
   b.scrollIntoView({ block: 'center', inline: 'center' });
   const r = b.getBoundingClientRect();
   return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
