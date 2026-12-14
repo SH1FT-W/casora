@@ -207,7 +207,21 @@ const designsOnOffer = () => {
 const clone = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
 
 const TILE_OWN_KEYS = new Set(["enabled", "surfaces", "size", "casora_derived",
-  "casora_from_room", "casora_ui_managed", "casora_tile", "mobile_filter_category", "casora_name"]);
+  "casora_from_room", "casora_ui_managed", "casora_tile", "casora_tile_ref", "mobile_filter_category", "casora_name"]);
+
+// #376: the mark an own badge finds its tile by (tap "Popup of a tile"). It sits on the tile itself, so moving, renaming
+// or another device keep it. A copy of the tile is another tile and goes without.
+const tileRef = (t) => String((t && t.variables && t.variables.casora_tile_ref) || "");
+const dropTileRefs = (t) => {
+  if (!t || typeof t !== "object") return t;
+  if (tileRef(t)) {
+    delete t.variables.casora_tile_ref;
+    if (!Object.keys(t.variables).length) delete t.variables;
+  }
+  if (t.type === "conditional") dropTileRefs(t.card);
+  if (Array.isArray(t.cards)) t.cards.forEach(dropTileRefs);
+  return t;
+};
 
 const CUSTOM_TEMPLATE = "casora_custom";
 const CUSTOM_DEFAULT_NAME = "Custom card";
@@ -1939,9 +1953,9 @@ function syncPairTiles(pair) {
         return;
       }
       // One of several with this key: Casora's copy is the room tile again, whole (a single tile is kept in step
-      // as it always was).
+      // as it always was). A tile whose popup a badge opens (#376) too: its tap, where the popup may sit, comes along.
       const plain = innerTile(twin);
-      if (several.has(mt) && isRoomCopy(mt) && plain && !isContainerCard(plain) && !carouselId(carouselOf(twin))) {
+      if ((several.has(mt) || tileRef(plain)) && isRoomCopy(mt) && plain && !isContainerCard(plain) && !carouselId(carouselOf(twin))) {
         const next = rebuildTwinCopy(twin, mt);
         sec.tiles[si] = next;
         at.set(next, ti);
@@ -12207,6 +12221,12 @@ class CasoraPanel extends HTMLElement {
         .ownbadge textarea.ownbadge-tpl { flex:1 1 auto; min-width:0; width:100%; box-sizing:border-box; resize:vertical;
           min-height:48px; font:var(--t-foot)/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; white-space:pre-wrap; }
         .ownbadge .scpick { max-width:240px; }
+        /* A field like the choices around it (a menu with search, so a button). */
+        .ownbadge .badgetile { flex:1 1 auto; min-width:0; max-width:none; width:100%; min-height:var(--k-h, 40px); margin:0; padding:0 12px;
+          justify-content:space-between; border-radius:var(--r-m); background:var(--field); font-size:var(--t-callout); }
+        .ownbadge .badgetile svg { width:16px; height:16px; flex:none; opacity:.6; }
+        .ownbadge .badgetile .scval { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .ownbadge .badgetile .scval.gone { color:var(--casora-color-orange, #FF9F0A); }
         /* #369: the entry a click on its badge in the preview opened. */
         .ownbadge.jumped { animation:ownbadge-jump 1.6s ease-out; border-radius:var(--r-s, 10px); }
         @keyframes ownbadge-jump { 0%, 35% { background:color-mix(in srgb, var(--accent, #B67A50) 18%, transparent); } 100% { background:transparent; } }
@@ -20492,9 +20512,8 @@ class CasoraPanel extends HTMLElement {
     });
   }
 
-  // Raumansicht → „Popups“: jedes Popup, das eine Kachel oder Badge dieses Raums öffnet.
-  // Antippen führt zu den Einstellungen der Kachel/Badge (Popup-Bereich gleich offen).
-  _stackPopups(pane, room) {
+  // The popup a tap on this tile opens: its casora_popup_* template, "tap" (the popup sits in the tap itself) or null.
+  _tilePopup(tile) {
     const templates = (this._state && this._state.templates) || {};
     const popupOf = (tpl) => {
       const seen = new Set();
@@ -20535,13 +20554,78 @@ class CasoraPanel extends HTMLElement {
       const act = String(a.action || "");
       return act === "fire-dom-event" && !!(a.browser_mod || a.casora_popup);
     };
-    const tilePopup = (tile) => {
-      const named = popupOf(tile.template);
-      if (named) return named;
-      const tap = tile.tap_action && typeof tile.tap_action === "object"
-        ? { ...(tapOf(tile.template) || {}), ...tile.tap_action } : tapOf(tile.template);
-      return opensPopup(tap) ? "tap" : null;
+    const named = popupOf(tile.template);
+    if (named) return named;
+    const tap = tile.tap_action && typeof tile.tap_action === "object"
+      ? { ...(tapOf(tile.template) || {}), ...tile.tap_action } : tapOf(tile.template);
+    return opensPopup(tap) ? "tap" : null;
+  }
+
+  // Every tile of the dashboard with a popup, in the rooms' order – also inside a condition, on a carousel's pages and
+  // the card a Casora tile hosts. [{room, tile}], tile = the one that carries the mark.
+  _popupTiles() {
+    const out = [];
+    const walk = (room, t) => {
+      const c = innerTile(t);
+      if (!c || typeof c !== "object") return;
+      if (Array.isArray(c.cards)) { c.cards.forEach((x) => walk(room, x)); return; }
+      if (c.type !== "custom:button-card") return;
+      const card = c.template === CUSTOM_TEMPLATE ? (c.custom_fields || {}).card : c;
+      if (card && card.type === "custom:button-card" && this._tilePopup(card)) out.push({ room, tile: c });
     };
+    ((this._state && this._state.compact.rooms) || []).forEach((r) => (r.tiles || []).forEach((t) => walk(r, t)));
+    return out;
+  }
+
+  // Own badge, tap "Popup of a tile" (#376): the row with the chosen tile; the menu lists the tiles by room.
+  _badgeTileRow(b, commit, rowOf) {
+    const nameOf = (t) => {
+      const type = tileTypeAny(t);
+      const kind = type ? trLabel(type.label) : "";
+      const own = t.template === CUSTOM_TEMPLATE ? (customTileName(t, (this._hass || {}).states) || {}).name
+        : String(t.name || "").trim();
+      const name = (/\[\[\[/.test(own || "") ? "" : own) || (t.entity ? this._prettyEntity(t.entity) : "") || kind || trLabel("Tile");
+      return { name, kind: kind === name ? "" : kind };
+    };
+    const ref = String(b.tile || "");
+    const now = ref ? this._popupTiles().find((x) => tileRef(x.tile) === ref) : null;
+    const pick = document.createElement("button");
+    pick.type = "button";
+    pick.className = "scpick badgetile";
+    const val = document.createElement("span");
+    val.className = "scval" + (now ? "" : " dim") + (ref && !now ? " gone" : "");
+    if (now) {
+      val.setAttribute("data-no-i18n", "");
+      val.textContent = nameOf(now.tile).name + " \u00b7 " + this._roomLabel(now.room);
+    } else val.textContent = ref ? "Tile missing" : "Choose a tile";
+    pick.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"'
+      + ' stroke-linejoin="round" aria-hidden="true"><path d="m8 10 4-4 4 4M8 14l4 4 4-4"/></svg>';
+    pick.prepend(val);
+    pick.onclick = () => {
+      const all = this._popupTiles();
+      this._menuAt(pick, all.map((x, n) => {
+        const l = nameOf(x.tile);
+        return { id: String(n), label: l.name, desc: l.kind, group: this._roomLabel(x.room), checked: !!ref && tileRef(x.tile) === ref };
+      }), (id) => {
+        const t = (all[Number(id)] || {}).tile;
+        if (!t) return;
+        if (!t.variables) t.variables = {};
+        if (!tileRef(t)) t.variables.casora_tile_ref = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        commit(tileRef(t));
+      }, { search: trLabel("Search tiles") });
+    };
+    const out = [rowOf("Tile", pick)];
+    const h = document.createElement("div");
+    h.className = "hint";
+    h.textContent = ref && !now ? "This tile is no longer on the dashboard. Until you choose another one, tapping the badge does nothing."
+      : "The badge opens this tile's popup, always as it is set on the tile.";
+    out.push(h);
+    return out;
+  }
+
+  // Raumansicht → „Popups“: jedes Popup, das eine Kachel oder Badge dieses Raums öffnet.
+  // Antippen führt zu den Einstellungen der Kachel/Badge (Popup-Bereich gleich offen).
+  _stackPopups(pane, room) {
     const items = [];
     let model = [];
     try { model = this._miniModel(room) || []; } catch (e) { model = []; }
@@ -20556,7 +20640,7 @@ class CasoraPanel extends HTMLElement {
         } });
     });
     (room.tiles || []).forEach((tile) => {
-      const pop = tilePopup(tile);
+      const pop = this._tilePopup(tile);
       if (!pop) return;
       const type = tileTypeOf(tile);
       const key = this._tileKey(tile);
@@ -21053,7 +21137,7 @@ class CasoraPanel extends HTMLElement {
       const to = rooms.find((r) => r.path === path);
       if (!to) return;
       to.tiles = to.tiles || [];
-      to.tiles.push(clone(tile));
+      to.tiles.push(dropTileRefs(clone(tile)));
       this._markDirty();
       this._renderForm();
       this._status("Copied to " + this._roomLabel(to), "ok");
@@ -29231,13 +29315,13 @@ class CasoraPanel extends HTMLElement {
         box.appendChild(h);
       }
 
-      // Tap: nothing, the device's popup, an own popup (#60) or a room's page.
+      // Tap: nothing, the device's popup, an own popup (#60), a tile's popup (#376) or a room's page.
       // #90: "Run it" for a script, scene or button – optionally after a question (variables.confirm_toggle, casora-core.js).
       const runs = src === "entity" && RUN_DOMAINS.includes(String(b.entity || "").split(".")[0]);
-      const tap = b.tap === "navigate" || b.tap === "own_popup" || (b.tap === "popup" && src === "entity") || (b.tap === "run" && runs) ? b.tap : "none";
-      const tapOpts = src === "entity" ? ["none", "popup", "own_popup", "navigate"].concat(runs ? ["run"] : []) : ["none", "own_popup", "navigate"];
+      const tap = b.tap === "navigate" || b.tap === "own_popup" || b.tap === "tile_popup" || (b.tap === "popup" && src === "entity") || (b.tap === "run" && runs) ? b.tap : "none";
+      const tapOpts = src === "entity" ? ["none", "popup", "own_popup", "tile_popup", "navigate"].concat(runs ? ["run"] : []) : ["none", "own_popup", "tile_popup", "navigate"];
       const tapPick = this._combo(tap, tapOpts, "", (v) => patch(i, { tap: v === "none" ? "" : v }, true),
-        { fixed: true, labels: { none: "Do nothing", popup: "Popup", own_popup: "Own popup", navigate: "Go to room", run: "Run it" } });
+        { fixed: true, labels: { none: "Do nothing", popup: "Popup", own_popup: "Own popup", tile_popup: "Popup of a tile", navigate: "Go to room", run: "Run it" } });
       box.appendChild(rowOf("On tap", tapPick.wrap));
       if (tap === "run") {
         box.appendChild(rowOf("Ask before switching", this._boolSwitch(b.ask === true, false, (v) => patch(i, { ask: v ? true : "" }, false), "Ask before switching")));
@@ -29247,6 +29331,7 @@ class CasoraPanel extends HTMLElement {
         box.appendChild(h);
       }
       if (tap === "own_popup") this._badgePopupFields(room, box, b, src === "entity", (popup, redraw) => patch(i, { popup }, redraw), rowOf);
+      if (tap === "tile_popup") box.append(...this._badgeTileRow(b, (tile) => patch(i, { tile }, true), rowOf));
       if (tap === "navigate") {
         const paths = rooms.map((r) => r.path);
         const labels = {};
@@ -30011,7 +30096,7 @@ class CasoraPanel extends HTMLElement {
       if (id === "move") return this._moveTileMenu(dots, room, shell);
       if (id === "copy") return this._copyTileMenu(dots, room, shell);
       if (id === "duplicate") {
-        room.tiles.splice(i + 1, 0, clone(shell));
+        room.tiles.splice(i + 1, 0, dropTileRefs(clone(shell)));
         this._markDirty();
         this._renderForm();
         return this._status("Tile duplicated", "ok");

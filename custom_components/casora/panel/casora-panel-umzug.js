@@ -239,7 +239,7 @@
   const isBase = (n) => /_base$|^[a-z0-9]+_(entity|room|shared|default|custom|time|weather|menu_icon|scene_core)$/.test(n);
   const isPopup = (n) => /(^|_)popup(_|$)/.test(n);
   // Variablen, die das Studio selbst an Kacheln schreibt (casora-panel.js TILE_OWN_KEYS).
-  const STUDIO_VARS = new Set(["enabled", "surfaces", "size", "casora_derived", "casora_from_room", "casora_ui_managed", "casora_tile", "mobile_filter_category"]);
+  const STUDIO_VARS = new Set(["enabled", "surfaces", "size", "casora_derived", "casora_from_room", "casora_ui_managed", "casora_tile", "casora_tile_ref", "mobile_filter_category"]);
   const esc = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const mentions = (text, v) => new RegExp("(?<![A-Za-z0-9_$])" + esc(v) + "(?![A-Za-z0-9_$])").test(text);
 

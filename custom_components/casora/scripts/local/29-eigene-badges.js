@@ -14,12 +14,17 @@
 //   window._casoraCustomBadge.popupVars(badge) → the badge's own popup as the Universal tile's variables (#60)
 //   window._casoraCustomBadge.sees(badge, user) → false when the badge's "Who sees this?" leaves this user out
 //   window._casoraCustomBadge.shows(badge, hass) → false while the badge's "Show when" conditions are not met
+//   window._casoraCustomBadge.openTile(ref) – opens the popup of the tile marked with this ref (#376)
 //   <casora-custom-badges>  setConfig({badges, enabled, place}), .hass – the row card
 //
 // Tap "Own popup" (tap: 'own_popup', #60): the badge carries popup: {free_values, free_value_labels, free_chart,
 // free_chart_entity, free_controls, popup_extra_cards, popup_extra_title} – the Universal tile's settings, composed in
 // the Studio with the same fields. The badge card then also gets the template casora_popup_own_badge (built on
 // casora_popup_free), so the popup is the Universal tile's (window._casoraFree.popup in 28-free-tile.js).
+//
+// Tap "Popup of a tile" (tap: 'tile_popup', #376): tile holds the mark the Studio also wrote into that tile
+// (variables.casora_tile_ref). Nothing of the popup is copied: the tap looks the tile up in the dashboard's config
+// and taps it unseen. A tile that is gone leaves the badge as without a tap.
 (function () {
   if (window._casoraTemplates) return;
 
@@ -231,6 +236,7 @@
         return { action: 'navigate', navigation_path: '/' + dash + '/' + String(b.navigate).replace(/^\/+/, ''), haptic: 'light' };
       }
       if (t === 'own_popup') return null;
+      if (t === 'tile_popup' && b.tile) return { action: 'fire-dom-event', casora_tile_popup: String(b.tile), haptic: 'light' };
       if (t === 'popup' && b.entity) return { action: 'more-info', entity: String(b.entity), haptic: 'light' };
       // run (#90): a script, scene or button runs; casora_run lets the confirmation (casora-core.js) see past the
       // template's popup config, which button-card merges into this tap_action.
@@ -239,6 +245,30 @@
       return { action: 'none' };
     },
   };
+
+  // The tile is looked up on this dashboard first, then on its counterpart (a tile the phone does not carry). Its own
+  // "Who sees this?" holds here too: hidden for this user = the bell's short note instead of the popup.
+  window._casoraCustomBadge.openTile = function (ref) {
+    var h = hassOf(), open = window._casoraNotifyOpenViaCard;
+    if (!h || !h.callWS || !open || !window._casoraCfgOnce || !window.casoraTileByRef) return Promise.resolve(false);
+    var here = String(location.pathname || '').split('/').filter(Boolean)[0] || 'lovelace';
+    var find = function (url) {
+      return window._casoraCfgOnce(h, url).then(function (cfg) { return window.casoraTileByRef(cfg, ref, h.user && h.user.id); }, function () { return null; });
+    };
+    return find(here).then(function (t) {
+      return t || find(/[-_]mobile$/i.test(here) ? here.replace(/[-_]mobile$/i, '') : here + '-mobile');
+    }).then(function (t) {
+      if (!t) return false;
+      if (t.hidden) { if (window.casoraHiddenNote) window.casoraHiddenNote(); return false; }
+      return new Promise(function (done) { open(t.card.entity || null, done, t.card, true, true, true); });
+    });
+  };
+  if (window.addEventListener) window.addEventListener('ll-custom', function (ev) {
+    var ref = ev.detail && ev.detail.casora_tile_popup;
+    if (!ref) return;
+    ev.stopPropagation();
+    window._casoraCustomBadge.openTile(String(ref));
+  }, true);
 
   // ── Row card: one button-card per badge ───────────────────────────────────────
   var keyOf = function (b, i) { try { return i + ':' + JSON.stringify(b); } catch (e) { return i + ':' + String(b); } };

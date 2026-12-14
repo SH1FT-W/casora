@@ -19098,6 +19098,33 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   window.casoraUserGuard = userGuard;
   // The rule itself, for callers that must know before they move anything (doorbell moment, 52-klingel-moment.js).
   window.casoraHiddenForUser = hiddenForUser;
+  window.casoraHiddenNote = hiddenNote;
+  // One certain tile (#376): the Studio marks it with variables.casora_tile_ref, so it is found wherever it was moved to and
+  // whatever was changed on it. → {card, hidden} or null; hidden = this tile (not just its device) is withheld from this user.
+  window.casoraTileByRef = function (cfg, ref, uid) {
+    var hit = null;
+    var out = function (list) {
+      return Array.isArray(list) && list.some(function (v) {
+        return v && v.condition === 'user' && Array.isArray(v.users) && v.users.length > 0 && !(uid && v.users.indexOf(uid) !== -1);
+      });
+    };
+    ((ref && cfg && cfg.views) || []).forEach(function (view) {
+      (function walk(v, hid) {
+        if (hit || !v || typeof v !== 'object') return;
+        if (Array.isArray(v)) { v.forEach(function (x) { walk(x, hid); }); return; }
+        hid = hid || out(v.visibility) || (v.type === 'conditional' && out(v.conditions));
+        if (v.type && v.variables && v.variables.casora_tile_ref === ref) {
+          // A card hosted by Casora's tile brings its own popup.
+          var own = v.template === 'casora_custom' && v.custom_fields && v.custom_fields.card;
+          hit = { card: own && own.type === 'custom:button-card' ? own : v, hidden: !!hid };
+          return;
+        }
+        Object.keys(v).forEach(function (k) { if (k !== 'visibility' && k !== 'variables') walk(v[k], hid); });
+      })(view, !!view && Array.isArray(view.visible) && view.visible.length > 0
+        && !view.visible.some(function (u) { return u && uid && u.user === uid; }));
+    });
+    return hit;
+  };
 
   // 07.10.2026: „Wer sieht das?“ für Listen, die Casora selbst zusammenstellt („Alles aus“ im
   // Licht-Popup, Verbraucher im Energie-Popup). Die Dashboard-Konfiguration wird je Dashboard
