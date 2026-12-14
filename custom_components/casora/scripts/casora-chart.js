@@ -638,17 +638,19 @@
       var X = function (t) { return padL + (t - t0) / span * (W - padL - padR); };
       var Y = function (v) { return padT + (1 - (v - sc.lo) / (sc.hi - sc.lo || 1)) * (Hh - padT - padB); };
       var cv = live(s0);
+      // An unavailable sensor has no value now: the number is the last recorded one (#383).
+      var gone = !!(me._h && s0.entity && !s0.map && !s0.attribute && /^(unavailable|unknown)$/.test((me._h.states[s0.entity] || {}).state));
       var lastV = isFinite(cv) ? cv : vals.length ? B[0][B[0].length - 1][1] : null;
       var spanTxt = C.tr(({ '2h': 'letzte 2 Stunden', '4h': 'letzte 4 Stunden', '6h': 'letzte 6 Stunden', '24h': 'letzte 24 Stunden', '48h': 'letzte 48 Stunden', '7d': 'letzte 7 Tage', '30d': 'letzte 30 Tage', '1y': 'letzte 12 Monate' })[c.span] || c.span);
       var svg = this._svg(box, W, Hh, vals.length ? name + ', ' + spanTxt + ', ' + C.nf(lo, dec) + ' ' + C.tr('bis') + ' ' + C.nf(hi, dec) + ' ' + unit
-        + ', ' + C.tr('jetzt') + ' ' + C.nf(lastV, dec) + ' ' + unit : name + ', ' + C.tr('Keine Daten'));
+        + ', ' + C.tr(gone ? 'zuletzt' : 'jetzt') + ' ' + C.nf(lastV, dec) + ' ' + unit : name + ', ' + C.tr('Keine Daten'));
       if (c.legend !== false && !multi && list.length > 1) {
         var lg = document.createElement('div'); lg.className = 'lg';
         // While pointing, each legend entry shows its curve's value there (#67).
         lg.innerHTML = list.map(function (s) { return '<span><i style="background:' + window.casoraEsc(C.color(s.color)) + '"></i>' + window.casoraEsc(C.tr(s.name || s.entity)) + '<b class="lv"></b></span>'; }).join('');
         box.insertBefore(lg, svg);
       }
-      this._def = C.tr('Jetzt');
+      this._def = C.tr(gone ? 'Zuletzt' : 'Jetzt');
       if (!vals.length) { if (!spark) this._empty(svg, W, Hh); this._say(ro, '–', unit, this._data ? C.tr('Keine Daten') : '', null); return; }
       if (!spark) {
         this._grid(svg, sc, Y, W, padR, fmt);

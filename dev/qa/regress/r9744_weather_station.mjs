@@ -242,6 +242,8 @@ for (const [tag, o, url, view, mobile] of [
   if (SHOTS) await shotTile('offline');
   p = await openPopup((v) => /Nicht verfügbar/.test(v.text));
   await check(tag + ': offline: the popup says so, without raw states', p && /Nicht verfügbar/.test(p.text) && !BAD.test(p.text), p && [p.status, p.stage, (p.text.match(BAD) || [])[0]]);
+  p = await until(page, POPUP, (v) => /°C Zuletzt/.test(v.text));
+  await check(tag + ': offline: the Verlauf calls its number the last one, not „Jetzt“', p && /°C Zuletzt/.test(p.text) && !/°C Jetzt/.test(p.text), p && (p.text.match(/\S+ °C \S+/) || [])[0]);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/popup_offline_${tag.toLowerCase()}.png` });
   await closePopup();
 
