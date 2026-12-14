@@ -70,20 +70,18 @@
     if (s === 'unlocking' || s === 'opening') return 'lock-unlocking-fill';
     return (s === 'unlocked' || s === 'open' || s === 'jammed') ? 'lock-open-fill' : 'lock-fill';
   };
-  // 12-Stunden-Uhr (Englisch) ohne führende Null („2:19 AM“), 24 Stunden zweistellig.
-  var hm = function (d, timeZone) {
-    var o = { hour: '2-digit', minute: '2-digit', timeZone: timeZone };
-    try { if (new Intl.DateTimeFormat(loc(), o).resolvedOptions().hour12) o.hour = 'numeric'; } catch (e) { /* alter Browser */ }
-    return d.toLocaleTimeString(loc(), o);
+  // The clock time in the Display zone, 12 or 24 hours as the profile says (casora-time.js).
+  var hm = function (d) {
+    return window.casoraClockText(undefined, window.casoraUse12(), d);
   };
   // „22:14“ heute, „gestern 22:14“, sonst Datum, in the Display zone (casora-time.js), like the event list.
   L.when = function (iso) {
     var t = typeof iso === 'number' ? new Date(iso) : new Date(Date.parse(iso || ''));
     if (isNaN(t)) return null;
-    var now = Date.now(), timeZone = window.casoraTimeZone();
-    if (t.getTime() >= window.casoraDayStart(now)) return hm(t, timeZone);
+    var now = Date.now();
+    if (t.getTime() >= window.casoraDayStart(now)) return hm(t);
     // Yesterday's midnight by the calendar (the day after a clock change yesterday had 23 or 25 hours).
-    if (t.getTime() >= window.casoraDayStart(now, undefined, -1)) return 'gestern ' + hm(t, timeZone);
+    if (t.getTime() >= window.casoraDayStart(now, undefined, -1)) return 'gestern ' + hm(t);
     return window.casoraShortDate(t);
   };
 
@@ -213,7 +211,7 @@
     var lv = level(id, s);
     // issue 106: the same time as the popup head (casoraSinceMs: nothing after HA's start).
     var since = L.when(window.casoraSinceMs ? window.casoraSinceMs(e) : e.last_changed);
-    var today = window.casoraDayStart(Date.now()), zone = window.casoraTimeZone();
+    var today = window.casoraDayStart(Date.now());
     // Statuszeile: Zustand · seit … · wer (nur wenn der letzte Eintrag den jetzigen Zustand belegt).
     var lastEv = ev && ev.length ? ev[ev.length - 1] : null;
     var who = lastEv && lastEv.s === s ? L.trigText(lastEv.tr, false) : '';
@@ -267,7 +265,7 @@
         : td.map(function (x, i) {
           var tt = L.trigText(x.tr, true), last = i === td.length - 1;
           return '<div class="csl-ev" data-state="' + esc(x.s) + '" style="display:grid;grid-template-columns:minmax(46px,max-content) 22px minmax(0,1fr);align-items:start;column-gap:8px;position:relative;padding:9px 0;">'
-            + '<div style="font-size:13px;font-weight:600;color:' + k.sub + ';font-variant-numeric:tabular-nums;padding-top:2px;white-space:nowrap;">' + esc(hm(new Date(x.t), zone)) + '</div>'
+            + '<div style="font-size:13px;font-weight:600;color:' + k.sub + ';font-variant-numeric:tabular-nums;padding-top:2px;white-space:nowrap;">' + esc(hm(new Date(x.t))) + '</div>'
             + '<div style="position:relative;height:100%;display:flex;justify-content:center;">'
             + (last ? '' : '<div style="position:absolute;top:16px;bottom:-18px;width:2px;border-radius:2px;background:' + DIM + ';"></div>')
             + '<div style="position:relative;width:12px;height:12px;border-radius:50%;margin-top:4px;background:' + dotTone(x.s) + ';box-shadow:0 0 0 3px ' + k.row + ';"></div></div>'

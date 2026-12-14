@@ -6,6 +6,7 @@
 // großer Unterschied“; no day curve after the learning days: no tip (kind ohne); ohne Sensor keine Zeile.
 import assert from 'node:assert/strict';
 import { loadTanken } from './lib/tanken_env.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const K = loadTanken();
 assert.ok(K && typeof K.advice === 'function');
@@ -53,6 +54,7 @@ assert.equal(a.kind, 'warten');
 assert.equal(a.hour, 7);
 assert.equal(a.eyebrow, 'Morgen ab 7 Uhr');
 // 1.2.1 (E1): Uhrzeit im Format der Sprache – englisch 12 Stunden, deutsch bleibt „19 Uhr“.
+loadSaverClock(window);   // the tip time asks casoraUse12
 window.casoraLocale = () => 'en';
 const en = K.advice(base);
 assert.equal(en.eyebrow.replace(/\u202f/g, ' '), 'Heute ab 7:00 PM');

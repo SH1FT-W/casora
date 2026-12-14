@@ -101,9 +101,8 @@
       var later = bh > h;
       // Uhrzeit im Format der Sprache (1.2.1, E1): deutsch „19 Uhr“, englisch „7:00 PM“ (en-GB „19:00“).
       var at = /^de/i.test(loc()) ? bh + ' Uhr' : (function () {
-        var d = new Date(2000, 0, 1, bh, 0), o = { hour: '2-digit', minute: '2-digit' };
-        try { if (new Intl.DateTimeFormat(loc(), o).resolvedOptions().hour12) o.hour = 'numeric'; } catch (e) { /* alter Browser */ }
-        return d.toLocaleTimeString(loc(), o);
+        var u = window.casoraUse12();
+        return new Date(2000, 0, 1, bh, 0).toLocaleTimeString(loc(), { hour: u ? 'numeric' : '2-digit', minute: '2-digit', hourCycle: u ? 'h12' : 'h23' });   // display-zone: device, bh is an hour of the device clock (new Date().getHours())
       })();
       var title = bh >= 17 ? (later ? 'Warte bis heute Abend' : 'Warte bis morgen Abend')
         : bh <= 10 ? (later ? 'Warte bis heute Vormittag' : 'Warte bis morgen früh')
@@ -699,10 +698,7 @@
   var stamp = function (iso) {
     var t = Date.parse(iso || '');
     if (isNaN(t)) return null;
-    // 12-Stunden-Uhr (Englisch) ohne führende Null, 24 Stunden zweistellig.
-    var o = { hour: '2-digit', minute: '2-digit' };
-    try { if (new Intl.DateTimeFormat(loc(), o).resolvedOptions().hour12) o.hour = 'numeric'; } catch (e) { /* alter Browser */ }
-    return new Date(t).toLocaleTimeString(loc(), o);
+    return window.casoraClockText(undefined, window.casoraUse12(), new Date(t));   // the clock time in the Display zone, 12 or 24 hours as the profile says
   };
 
   // The view for one Tanken sensor id. car = { tank, range } or {}; it never looks up a car.

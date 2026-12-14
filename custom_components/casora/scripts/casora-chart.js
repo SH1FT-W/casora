@@ -198,8 +198,8 @@
   };
   // timeZone: a zone to show it in (the "since" texts); left out, the device's, as the chart's own hours and days are.
   C.hm = function (t, h12, timeZone) {
-    var o = { hour: '2-digit', minute: '2-digit' }; if (h12 != null) o.hour12 = h12; if (timeZone) o.timeZone = timeZone;
-    try { if (F('d', o).resolvedOptions().hour12) o.hour = 'numeric'; } catch (e) {} // 12 h: "7:00 PM"
+    if (h12 == null && window.casoraUse12) h12 = window.casoraUse12();   // no choice passed: the profile's, else the language's
+    var o = { hour: h12 ? 'numeric' : '2-digit', minute: '2-digit', hourCycle: h12 ? 'h12' : 'h23' }; if (timeZone) o.timeZone = timeZone;
     return D(t, o);
   };
   C.wd = function (t) { return D(t, { weekday: 'short' }).replace('.', ''); };

@@ -5,10 +5,12 @@
 // @deckt: custom_components/casora/scripts/casora-chart.js#C.nf,C.hm,C.wd,C.dm,C.dayLong,C.mon,C.monLong
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 process.env.TZ = process.env.TZ || 'Europe/Berlin';
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-chart.js', import.meta.url), 'utf8');
 let lang = 'de';
 const win = { casoraLocale: () => lang, casoraTr: (s) => s };
+loadSaverClock(win);   // C.hm without a 12/24 choice asks casoraUse12
 new Function('window', 'customElements', src)(win, undefined);
 const C = win.casoraChart;
 
