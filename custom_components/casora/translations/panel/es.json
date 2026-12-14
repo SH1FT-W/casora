@@ -3332,7 +3332,22 @@
     "Right away as a critical alert that sounds even in Do Not Disturb, once per alarm. When it is over, an all-clear replaces it. An alarm panel that triggers counts too. None selected: no push notifications.": "Al instante como aviso crítico que suena incluso en No molestar, una vez por alarma. Cuando termina, lo sustituye un aviso de fin. También cuenta una alarma que se dispara. Ninguno elegido: sin notificaciones.",
     "Send alarms to": "Enviar alarmas a",
     "The phones that get the alarm and the all-clear.": "Los móviles que reciben la alarma y el aviso de fin.",
-    "Text size control on the dashboard": "Selección del tamaño del texto en el panel"
+    "Text size control on the dashboard": "Selección del tamaño del texto en el panel",
+    "Weather station": "Estación meteorológica",
+    "Wind, rain and outdoor readings of your own station": "Viento, lluvia y valores exteriores de tu propia estación",
+    "A sensor of the station": "Un sensor de la estación",
+    "Best the wind speed": "Mejor la velocidad del viento",
+    "Rain": "Lluvia",
+    "Wind speed": "Velocidad del viento",
+    "Wind direction": "Dirección del viento",
+    "Rain intensity": "Intensidad de lluvia",
+    "Rain total": "Lluvia acumulada",
+    "Rain this week": "Lluvia esta semana",
+    "Rain this month": "Lluvia este mes",
+    "Air pressure": "Presión del aire",
+    "Sunlight": "Luz solar",
+    "The direction the wind comes from, in degrees or as letters.": "La dirección de la que viene el viento, en grados o con letras.",
+    "A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.": "Un sensor que va sumando, por día, mes, año o sin fin. Casora calcula con él las últimas 24 horas."
   },
   "patterns": [
     [

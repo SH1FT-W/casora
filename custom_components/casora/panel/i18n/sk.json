@@ -3331,7 +3331,22 @@
 "Right away as a critical alert that sounds even in Do Not Disturb, once per alarm. When it is over, an all-clear replaces it. An alarm panel that triggers counts too. None selected: no push notifications.":"Hneď ako kritické upozornenie, ktoré zaznie aj v režime Nerušiť, raz na alarm. Keď skončí, nahradí ho odvolanie. Počíta sa aj spustený alarmový panel. Nič nevybraté: žiadne push upozornenia.",
 "Send alarms to":"Posielať alarmy na",
 "The phones that get the alarm and the all-clear.":"Telefóny, ktoré dostanú alarm a odvolanie.",
-"Text size control on the dashboard":"Ovládanie veľkosti textu na dashboarde"
+"Text size control on the dashboard":"Ovládanie veľkosti textu na dashboarde",
+"Weather station":"Meteostanica",
+"Wind, rain and outdoor readings of your own station":"Vietor, dážď a vonkajšie hodnoty z vlastnej stanice",
+"A sensor of the station":"Senzor stanice",
+"Best the wind speed":"Najlepšie rýchlosť vetra",
+"Rain":"Dážď",
+"Wind speed":"Rýchlosť vetra",
+"Wind direction":"Smer vetra",
+"Rain intensity":"Intenzita dažďa",
+"Rain total":"Celkový úhrn dažďa",
+"Rain this week":"Dážď tento týždeň",
+"Rain this month":"Dážď tento mesiac",
+"Air pressure":"Tlak vzduchu",
+"Sunlight":"Slnečné svetlo",
+"The direction the wind comes from, in degrees or as letters.":"Smer, z ktorého fúka vietor, v stupňoch alebo písmenami.",
+"A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.":"Senzor, ktorý počíta nahor, za deň, mesiac, rok alebo bez konca. Casora z neho vypočíta posledných 24 hodín."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Telefón sa líši v nastaveniach: {1}"],

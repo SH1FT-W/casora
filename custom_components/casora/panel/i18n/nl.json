@@ -3331,7 +3331,22 @@
 "Right away as a critical alert that sounds even in Do Not Disturb, once per alarm. When it is over, an all-clear replaces it. An alarm panel that triggers counts too. None selected: no push notifications.":"Meteen als kritieke melding die ook bij Niet storen klinkt, één keer per alarm. Is het voorbij, dan vervangt een melding dat het voorbij is hem. Een alarmsysteem dat afgaat telt ook. Niets gekozen: geen pushmeldingen.",
 "Send alarms to":"Alarmen sturen naar",
 "The phones that get the alarm and the all-clear.":"De telefoons die het alarm en de melding dat het voorbij is krijgen.",
-"Text size control on the dashboard":"Tekstgrootte kiezen op het dashboard"
+"Text size control on the dashboard":"Tekstgrootte kiezen op het dashboard",
+"Weather station":"Weerstation",
+"Wind, rain and outdoor readings of your own station":"Wind, regen en buitenwaarden van je eigen station",
+"A sensor of the station":"Een sensor van het station",
+"Best the wind speed":"Liefst de windsnelheid",
+"Rain":"Regen",
+"Wind speed":"Windsnelheid",
+"Wind direction":"Windrichting",
+"Rain intensity":"Regenintensiteit",
+"Rain total":"Regentotaal",
+"Rain this week":"Regen deze week",
+"Rain this month":"Regen deze maand",
+"Air pressure":"Luchtdruk",
+"Sunlight":"Zonlicht",
+"The direction the wind comes from, in degrees or as letters.":"De richting waar de wind vandaan komt, in graden of als letters.",
+"A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.":"Een sensor die optelt, per dag, maand, jaar of zonder einde. Casora berekent daaruit de laatste 24 uur."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Telefoon wijkt af bij {1} instellingen"],

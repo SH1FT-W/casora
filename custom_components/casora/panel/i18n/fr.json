@@ -3331,7 +3331,22 @@
 "Right away as a critical alert that sounds even in Do Not Disturb, once per alarm. When it is over, an all-clear replaces it. An alarm panel that triggers counts too. None selected: no push notifications.":"Tout de suite en alerte critique qui sonne même en mode Ne pas déranger, une fois par alarme. Une fois terminée, un avis de fin la remplace. Une alarme qui se déclenche compte aussi. Aucun choisi : pas de notifications.",
 "Send alarms to":"Envoyer les alarmes à",
 "The phones that get the alarm and the all-clear.":"Les téléphones qui reçoivent l'alarme et l'avis de fin.",
-"Text size control on the dashboard":"Choix de la taille du texte sur le tableau de bord"
+"Text size control on the dashboard":"Choix de la taille du texte sur le tableau de bord",
+"Weather station":"Station météo",
+"Wind, rain and outdoor readings of your own station":"Vent, pluie et mesures extérieures de ta propre station",
+"A sensor of the station":"Un capteur de la station",
+"Best the wind speed":"De préférence la vitesse du vent",
+"Rain":"Pluie",
+"Wind speed":"Vitesse du vent",
+"Wind direction":"Direction du vent",
+"Rain intensity":"Intensité de la pluie",
+"Rain total":"Cumul de pluie",
+"Rain this week":"Pluie cette semaine",
+"Rain this month":"Pluie ce mois-ci",
+"Air pressure":"Pression atmosphérique",
+"Sunlight":"Ensoleillement",
+"The direction the wind comes from, in degrees or as letters.":"La direction d'où vient le vent, en degrés ou en lettres.",
+"A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.":"Un capteur qui cumule, par jour, mois, année ou sans fin. Casora en calcule les 24 dernières heures."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Le téléphone diffère sur {1} réglages"],

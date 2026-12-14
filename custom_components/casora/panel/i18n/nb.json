@@ -3331,7 +3331,22 @@
 "Right away as a critical alert that sounds even in Do Not Disturb, once per alarm. When it is over, an all-clear replaces it. An alarm panel that triggers counts too. None selected: no push notifications.":"Med en gang som kritisk varsel som ringer også i Ikke forstyrr, én gang per alarm. Når den er over, erstattes den av et varsel om at faren er over. Et alarmsystem som utløses teller også. Ingen valgt: ingen pushvarsler.",
 "Send alarms to":"Send alarmer til",
 "The phones that get the alarm and the all-clear.":"Mobilene som får alarmen og varselet om at faren er over.",
-"Text size control on the dashboard":"Valg av tekststørrelse på dashbordet"
+"Text size control on the dashboard":"Valg av tekststørrelse på dashbordet",
+"Weather station":"Værstasjon",
+"Wind, rain and outdoor readings of your own station":"Vind, regn og uteverdier fra din egen stasjon",
+"A sensor of the station":"En sensor på stasjonen",
+"Best the wind speed":"Helst vindhastigheten",
+"Rain":"Regn",
+"Wind speed":"Vindhastighet",
+"Wind direction":"Vindretning",
+"Rain intensity":"Regnintensitet",
+"Rain total":"Regn totalt",
+"Rain this week":"Regn denne uken",
+"Rain this month":"Regn denne måneden",
+"Air pressure":"Lufttrykk",
+"Sunlight":"Sollys",
+"The direction the wind comes from, in degrees or as letters.":"Retningen vinden kommer fra, i grader eller som bokstaver.",
+"A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.":"En sensor som teller oppover, per dag, måned, år eller for alltid. Casora regner ut de siste 24 timene fra den."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Mobil avviker i {1} innstillinger"],
