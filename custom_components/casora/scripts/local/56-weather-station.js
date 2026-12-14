@@ -57,14 +57,14 @@
   // Eight directions, clockwise from north: the phrase (translated) and its short form (phrase keys „Kompass …“, because
   // a bare „O“ or „S“ would translate single letters anywhere on the dashboard).
   var DIR = ['Nord', 'Nordost', 'Ost', 'Südost', 'Süd', 'Südwest', 'West', 'Nordwest'];
-  var ABBR = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
+  var ABBR = ['Kompass N', 'Kompass NO', 'Kompass O', 'Kompass SO', 'Kompass S', 'Kompass SW', 'Kompass W', 'Kompass NW'];
   W.dir8 = function (deg) { return deg == null || !isFinite(deg) ? null : Math.round(norm(deg) / 45) % 8; };
   W.dirWord = function (deg) { var i = W.dir8(deg); return i == null ? '' : T(DIR[i]); };
   W.dirAbbr = function (deg) {
     var i = W.dir8(deg);
     if (i == null) return '';
-    var key = 'Kompass ' + ABBR[i], t = T(key);
-    return t === key ? ABBR[i] : t;
+    var key = ABBR[i], t = T(key);
+    return t === key ? key.slice(8) : t;
   };
   // A direction sensor says degrees, some stations the letters („SW“, „NNE“, German „O“ for east).
   var TEXT16 = { N: 0, NNE: 22.5, NNO: 22.5, NE: 45, NO: 45, ENE: 67.5, ONO: 67.5, E: 90, O: 90, ESE: 112.5, OSO: 112.5, SE: 135, SO: 135, SSE: 157.5,
