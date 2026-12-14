@@ -1,48 +1,49 @@
-// Arm guard: an arm command without a code on a panel that needs one sends nothing, answers like a cancelled
-// Arm warning (no HA error) and opens that panel's alarm popup, where the code is typed. With a code, with
-// code_arm_required false, or without code_format the call goes out unchanged.
+// Arm guard: Home Assistant refuses an arm command without a code (code_arm_required) – the panel's popup opens, where the
+// code is typed, and the caller sees a cancelled command, no error. Every command goes out first: a panel with a default
+// code (entity option) says in its attributes that it needs one and arms without. Other errors reach the caller.
 //   node dev/unit/alarm_arm_code.mjs
 // @deckt: custom_components/casora/scripts/casora-core.js#guard
 import assert from 'node:assert/strict';
 import { armEnv } from './lib/arm_warning_env.mjs';
 
 const { w, set } = armEnv();
-set('alarm_control_panel.code', 'disarmed', { code_format: 'number', code_arm_required: true });
-set('alarm_control_panel.default_req', 'disarmed', { code_format: 'number' });
-set('alarm_control_panel.disarm_only', 'disarmed', { code_format: 'number', code_arm_required: false });
+const CODE = { code_format: 'number', code_arm_required: true };
+['code', 'default_code', 'broken'].forEach((n) => set('alarm_control_panel.' + n, 'disarmed', CODE));
 set('alarm_control_panel.nocode', 'disarmed', {});
 
 const sent = [], opened = [];
 w._casoraLovelaceCfg = () => ({ views: [] });
 w.casoraPopup = { moreInfo: (id) => opened.push(id) };
-const conn = { sendMessagePromise: (m) => { sent.push(m); return Promise.resolve({ sent: true }); } };
+// Home Assistant's answer: the error as the WebSocket sends it.
+const conn = { sendMessagePromise: (m) => {
+  sent.push(m);
+  const id = m.target.entity_id;
+  if (id === 'alarm_control_panel.code' && !m.service_data.code) return Promise.reject({ code: 'service_validation_error', translation_key: 'code_arm_required', translation_domain: 'alarm_control_panel', message: 'x' });
+  if (id === 'alarm_control_panel.broken') return Promise.reject({ code: 'home_assistant_error', message: 'offline' });
+  return Promise.resolve({ sent: true });
+} };
 w.__casoraArmGuard(conn);
 
 const arm = async (id, data = {}) => {
   sent.length = 0; opened.length = 0;
-  const r = await conn.sendMessagePromise({ type: 'call_service', domain: 'alarm_control_panel', service: 'alarm_arm_home',
-    service_data: data, target: { entity_id: id } });
-  return { r, sent: sent.length, opened: opened.slice() };
+  let r = null, err = null;
+  try { r = await conn.sendMessagePromise({ type: 'call_service', domain: 'alarm_control_panel', service: 'alarm_arm_home', service_data: data, target: { entity_id: id } }); } catch (e) { err = e; }
+  return { r, err, sent: sent.length, opened: opened.slice() };
 };
 
 let o = await arm('alarm_control_panel.code');
-assert.deepEqual([o.sent, o.opened], [0, ['alarm_control_panel.code']], 'no code: nothing sent, popup opened');
+assert.deepEqual([o.sent, o.opened, o.err], [1, ['alarm_control_panel.code'], null], 'refused for the missing code: popup, no error');
 assert.equal(o.r.casora_cancelled, true, 'answers like a cancelled Arm warning');
-o = await arm('alarm_control_panel.default_req');
-assert.deepEqual([o.sent, o.opened], [0, ['alarm_control_panel.default_req']], 'code_arm_required missing counts as required');
+o = await arm('alarm_control_panel.default_code');
+assert.deepEqual([o.sent, o.opened, o.r], [1, [], { sent: true }], 'default code: arms, no popup');
 o = await arm('alarm_control_panel.code', { code: '1234' });
-assert.deepEqual([o.sent, o.opened], [1, []], 'with a code: sent');
-o = await arm('alarm_control_panel.disarm_only');
-assert.deepEqual([o.sent, o.opened], [1, []], 'code_arm_required false: sent');
+assert.deepEqual([o.sent, o.opened, o.r], [1, [], { sent: true }], 'with a code: sent');
 o = await arm('alarm_control_panel.nocode');
-assert.deepEqual([o.sent, o.opened], [1, []], 'no code_format: sent');
-// Hold menu (22-halten.js) marks its own Arm warning: without a code the popup opens and the mark is cleared,
-// so an arm from the popup within 1.5 s still shows the Arm warning once.
+assert.deepEqual([o.sent, o.opened], [1, []], 'no code needed: sent');
+o = await arm('alarm_control_panel.broken');
+assert.deepEqual([o.opened, o.err && o.err.message], [[], 'offline'], 'another error reaches the caller');
+// After the hold menu's own question (22-halten.js) the same.
 w._casoraArmAsked = Date.now();
 o = await arm('alarm_control_panel.code');
-assert.deepEqual([o.sent, o.opened], [0, ['alarm_control_panel.code']], 'hold menu mark, no code: nothing sent, popup opened');
-assert.equal(w._casoraArmAsked, 0, 'hold menu mark, no code: mark cleared');
-w._casoraArmAsked = Date.now();
-o = await arm('alarm_control_panel.code', { code: '1234' });
-assert.deepEqual([o.sent, o.opened], [1, []], 'hold menu mark, with a code: sent without the Arm warning');
+assert.deepEqual([o.sent, o.opened, w._casoraArmAsked], [1, ['alarm_control_panel.code'], 0], 'hold menu: popup, mark cleared');
 console.log('alarm_arm_code: ok');
