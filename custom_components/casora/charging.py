@@ -1,7 +1,8 @@
-"""Charging (issue 168): public chargers near the car for the car popup, data from Open Charge Map.
+"""Charging (issue 168): public chargers near the car for the car popup, data from Open Charge Map. The tile
+„Ladesäulen“ (issue 375) shows the same list around Home, without a car.
 
-Casora asks Open Charge Map only with the user's own key (Studio › Settings) and only when a popup asks for the
-list: no polling. An answer is kept per place for CACHE seconds, real requests are at least MIN_GAP seconds apart.
+Casora asks Open Charge Map only with the user's own key (Studio › Settings) and only when a popup or the tile asks for
+the list: no polling. An answer is kept per place for CACHE seconds, real requests are at least MIN_GAP seconds apart.
 The key lives only in .storage/casora.charging, goes in a header (never in the address), never to the browser and
 never into the log. Search centre: the car's place when it is known and away from home, else Home.
 
@@ -208,6 +209,13 @@ class Charging:
     def ready(self) -> bool:
         return valid_key(self.cfg.get("key"))
 
+    def _has_home(self) -> bool:
+        """Home Assistant starts with 0/0 until a home location is set: nothing to search around.
+
+        The test house has no location either; its fake API answers for any place.
+        """
+        return bool(self.hass.config.latitude or self.hass.config.longitude or self.hass.data.get(DATA_API_OVERRIDE))
+
     def origin(self, device_id: str | None) -> tuple[str, float, float]:
         """The car's place when its tracker is away from home, else Home."""
         home = (float(self.hass.config.latitude), float(self.hass.config.longitude))
@@ -271,6 +279,8 @@ class Charging:
             return base
         kind, lat, lng = self.origin(device_id)
         base["origin"] = kind
+        if kind == "home" and not self._has_home():
+            return {**base, "error": "location"}
         async with self._lock:
             slot = self._slot_for(lat, lng, rad)
             now = self._now()
@@ -308,9 +318,11 @@ class Charging:
         if now - self._last_request < MIN_GAP:
             return {"ok": False, "code": "wait", "message": "Gerade erst abgefragt. Bitte gleich noch einmal.",
                     "wait": int(MIN_GAP - (now - self._last_request)) + 1}
-        self._last_request = now
         rad = self.cfg["radius"]
         home = (float(self.hass.config.latitude), float(self.hass.config.longitude))
+        if not self._has_home():
+            return {"ok": False, "code": "location", "message": "In Home Assistant ist kein Standort eingestellt."}
+        self._last_request = now
         try:
             raw = await self._fetch(key, home[0], home[1], rad)
         except ChargingError as err:
@@ -396,7 +408,7 @@ async def ws_test(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
 @websocket_api.websocket_command({vol.Required("type"): "casora/charging/ready"})
 @callback
 def ws_ready(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
-    """Whether a key is set, for the row in the car popup. Asks nobody."""
+    """Whether a key is set, for the row in the car popup and the tile. Asks nobody."""
     ch = _ch(hass)
     connection.send_result(msg["id"], {"ready": bool(ch and ch.ready)})
 

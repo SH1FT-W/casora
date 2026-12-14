@@ -2938,6 +2938,11 @@
     "Ladeleistung": "Nabíjací výkon",
     "Ladesäulen gerade nicht abrufbar": "Nabíjačky momentálne nedostupné",
     "Ladesäulen in der Nähe": "Nabíjačky v okolí",
+    "Nicht eingerichtet": "Nenastavené",
+    "Kein Standort": "Bez polohy",
+    "Keine in der Nähe": "Žiadna v okolí",
+    "In Home Assistant ist kein Standort für Zuhause eingestellt": "V Home Assistante nie je nastavená poloha domova",
+    "Einstellen im Studio → Ladesäulen in der Nähe": "Nastav v Studio → Nabíjačky v okolí",
     "im Umkreis": "v okruhu",
     "leer": "prázdne",
     "voll": "plné",
@@ -5492,6 +5497,10 @@
     [
       "^ab (\\d[\\d.,]*) km$",
       "od {1} km"
+    ],
+    [
+      "^(\\d+) in der Nähe$",
+      "{1} v okolí"
     ],
     [
       "^(\\d+) Ladesäulen$",

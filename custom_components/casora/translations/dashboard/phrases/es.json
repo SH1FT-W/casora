@@ -2938,6 +2938,11 @@
     "Ladeleistung": "Potencia de carga",
     "Ladesäulen gerade nicht abrufbar": "Cargadores no disponibles ahora",
     "Ladesäulen in der Nähe": "Cargadores cercanos",
+    "Nicht eingerichtet": "Sin configurar",
+    "Kein Standort": "Sin ubicación",
+    "Keine in der Nähe": "Ninguno cerca",
+    "In Home Assistant ist kein Standort für Zuhause eingestellt": "En Home Assistant no hay ubicación de la casa",
+    "Einstellen im Studio → Ladesäulen in der Nähe": "Configurar en Studio → Cargadores cercanos",
     "im Umkreis": "en el radio",
     "leer": "vacía",
     "voll": "llena",
@@ -5492,6 +5497,10 @@
     [
       "^ab (\\d[\\d.,]*) km$",
       "desde {1} km"
+    ],
+    [
+      "^(\\d+) in der Nähe$",
+      "{1} cerca"
     ],
     [
       "^(\\d+) Ladesäulen$",

@@ -181,7 +181,7 @@
           plain: "Gas stations nearby: price, distance, open or closed. In the car popup and on the Fuel prices tile.",
           kw: "tanken benzin diesel e5 e10 tankstelle tankerkönig umkreis auto" },
         { k: "charging", charging: true, title: "Chargers nearby",
-          plain: "Public chargers nearby in the car window: distance, power, AC or DC.",
+          plain: "Public chargers nearby: distance, power, AC or DC. In the car popup and on the Chargers nearby tile.",
           kw: "laden ladesäule ladestation ladepunkt elektroauto e-auto wallbox openchargemap open charge map ac dc hpc umkreis auto" },
       ] },
     { id: "ai", label: "AI", icon: "assist", tone: "set-ai",
@@ -683,7 +683,7 @@
           if (cs.C.key !== undefined) msg.key = cs.C.key;
           takeCharging(cs, await this._hass.callWS(msg));
           cs.chTest = null;
-          done.push(t("Saved. The car window shows chargers nearby now."));
+          done.push(t("Saved. The car popup and the Chargers nearby tile show chargers now."));
         }
         if (scopeDirty(cs)) {
           const CT = window.casoraTheme;
@@ -1073,7 +1073,7 @@
       }
       const codes = { format: "The key doesn't have the right format.", key: "Open Charge Map doesn't accept this key.",
         wait: "Asked just now. Please try again in a moment.", timeout: "Open Charge Map doesn't answer right now.",
-        net: "No connection to Open Charge Map.", limit: "Too many requests. Please try again later." };
+        net: "No connection to Open Charge Map.", location: "Home Assistant has no home location yet.", limit: "Too many requests. Please try again later." };
       return codes[r.code] ? t(codes[r.code]) : (t("Didn't work:") + " " + (r.message || r.code));
     };
     P._csFillCharging = function (host) {
@@ -1085,10 +1085,10 @@
         return;
       }
       const ch = cs.ch, C = cs.C;
-      if (!ch.key_set) host.appendChild(el("div", "cs-note", t("Not set up yet: the car popup shows no chargers. A free Open Charge Map key below turns them on.")));
+      if (!ch.key_set) host.appendChild(el("div", "cs-note", t("Not set up yet: the car popup and the Chargers nearby tile show no chargers. A free Open Charge Map key below turns them on.")));
       // 1 · Key
       const g = this._flowGroup(host, { header: t("1 · Key"),
-        footer: t("The key stays in Home Assistant and never goes to the browser. Casora asks Open Charge Map only when a car window asks for chargers, at most every 30 minutes per place.") });
+        footer: t("The key stays in Home Assistant and never goes to the browser. Casora asks Open Charge Map only when a car popup or the Chargers nearby tile asks for chargers, at most every 30 minutes per place.") });
       const r1 = this._flowRow(g, { title: t("Free Open Charge Map key"), sub: t("Sign in there, then My Profile, My Apps") });
       const a = el("a", "cs-tk-link", t("Get one") + " ↗");
       a.href = "https://openchargemap.org/site/profile/applications";

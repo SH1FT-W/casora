@@ -274,7 +274,9 @@ Kern-Integrationen (Schlüssel im Test geprüft):
   Einstellungen) auch mit Studio-Auswahl nicht als nächster Termin, solange der Abfall-Teil eine Abholung zeigt (#205,
   `casoraHomeNext`); Kalender-Kachel und -Popup listen ihn weiter.
 - Ladesäulen in der Nähe (#168, `charging.py`): Standort des Autos aus dem `device_tracker` seines Geräts (Zustand
-  nicht `home`, Attribute `latitude`/`longitude`), sonst `hass.config.latitude/longitude`. Daten von Open Charge Map
+  nicht `home`, Attribute `latitude`/`longitude`), sonst `hass.config.latitude/longitude` (Kachel „Ladesäulen“ ohne
+  Auto, #375: immer). Ohne eingestellten Standort stehen beide auf 0 (`core_config.py`); 0/0 gilt als „kein Standort“,
+  dann keine Abfrage. Daten von Open Charge Map
   (`/v3/poi`, Schlüssel im Kopf `X-API-Key`, `compact=false&verbose=false`): `AddressInfo.Title/AddressLine1/Town/
   Latitude/Longitude`, `StatusTypeID` (100, 150, 200, 210 = nicht in Betrieb), `UsageTypeID` (2, 3 = privat),
   `UsageCost` (Freitext), `OperatorInfo.Title`, `NumberOfPoints`, je `Connections`-Eintrag `PowerKW`, `CurrentTypeID`
