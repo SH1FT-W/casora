@@ -84,12 +84,11 @@
     var h = Math.floor(m / 60), mm = m % 60;
     return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;
   };
-  // The weekday (0 = Monday) and the minute of the day of a moment in the Display zone (casora-time.js), for the schedule screen's
-  // today tab, "now" mark and highlighted slot. Which slot Home Assistant applies is decided there. The "today" row is the
-  // Display-zone day's, so an edit on it saves into that day's profile (with profile "server" and different dates, that
-  // is not the device's day).
-  S.weekday = function (date) { var w = window.casoraWall(date || new Date()); return (new Date(Date.UTC(w.year, w.month - 1, w.day)).getUTCDay() + 6) % 7; };
-  S.minuteOf = function (date) { var w = window.casoraWall(date || new Date()); return w.hour * 60 + w.minute; };
+  // The weekday (0 = Monday) and the minute of the day of a moment in the Home zone (casora-time.js casoraHomeWall), for the
+  // schedule screen's today tab, "now" mark and highlighted slot: Home Assistant runs the schedule in that zone, whatever the
+  // profile says. So an edit on the "today" row saves into the profile of the day Home Assistant is in.
+  S.weekday = function (date) { var w = window.casoraHomeWall(date || new Date()); return (new Date(Date.UTC(w.year, w.month - 1, w.day)).getUTCDay() + 6) % 7; };
+  S.minuteOf = function (date) { var w = window.casoraHomeWall(date || new Date()); return w.hour * 60 + w.minute; };
 
   // ── The room from its Decision sensor ─────────────────────────────────────
   S.model = function (st) {
