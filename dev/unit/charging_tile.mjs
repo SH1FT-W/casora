@@ -88,7 +88,8 @@ for (const [code, text, wait] of [['net', 'Nicht verfügbar', 5 * 60000], ['time
   assert.match(html, /data-casora-charge-box="~home"/, 'the shared page with its switch and list');
   assert.match(html, /<line>ab 0,4 km\|2 Ladesäulen\|Rund um Zuhause\|10 km<\/line>/);
   assert.match(html, /<row>Rathaus\|/);
-  assert.ok(html.includes('Nächster Schnelllader: Autohof, 4,6\u00a0km.') && !/Akku|ch-scale/.test(html), 'advice without a battery');
+  assert.ok(/>Nächster Schnelllader<.*>Autohof<.*>4,6\u00a0km · 300\u00a0kW</s.test(html) && !/Akku|ch-scale/.test(html), 'without a battery the card names the nearest fast charger');
+  assert.deepEqual({ ...X.advice({ soc: null, nearest: LIST.stations[0] }) }, { tone: 'neutral', eyebrow: 'Nächste Ladesäule', title: 'Rathaus', text: '0,4\u00a0km · 22\u00a0kW' }, 'no fast charger: the nearest one');
   assert.match(html, /Stand 21:05/, 'the time in the Display zone (Tokyo), not the device zone');
 }
 {

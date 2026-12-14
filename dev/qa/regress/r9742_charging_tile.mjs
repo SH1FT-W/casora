@@ -175,7 +175,7 @@ for (const [tag, o, url, view, mobile] of [
   await need(tag + ': the tap opens the popup', p);
   await check(tag + ': the head says from how near, how many and around home', p.title === 'Ladesäulen' && /^ab 0,4 km/.test(p.status) && /10 Ladesäulen/.test(p.status), p.status);
   await check(tag + ': the list of ten, the nearest first, once', p.boxes === 1 && p.rows.length === 10 && /^Rathausplatz/.test(p.rows[0]) && !p.over, { boxes: p.boxes, rows: p.rows.length, first: p.rows[0], over: p.over });
-  await check(tag + ': the sentence about the nearest fast charger wraps inside its card', p.why === false && /Nächster Schnelllader: /.test(p.text), p.why);
+  await check(tag + ': the card names the nearest fast charger and stays inside its width', p.why === false && /Nächster Schnelllader/i.test(p.text), p.why);
   await check(tag + ': no battery, no car', !p.scale && !/Akku|Auto\b/.test(p.text), p.text.slice(0, 200));
   const clock = await page.evaluate(() => { const h = document.querySelector('home-assistant').hass, d = window._casoraCharge.data['~home'];
     return window.casoraClockText(h, window.casoraUse12(h), new Date(d.updated)); });

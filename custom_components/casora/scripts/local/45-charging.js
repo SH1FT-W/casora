@@ -179,8 +179,11 @@
     var one = fast || near;
     var where = one ? (fast ? 'Nächster Schnelllader: {n}, {d}.' : 'Nächste Ladesäule: {n}, {d}.').replace('{n}', one.n || one.a).replace('{d}', km(one.d).replace(' ', '\u00a0'))
       : 'Keine Ladesäule in diesem Umkreis';
-    var eyebrow = o.soc != null ? 'Akku ' + fmt(o.soc, 0) + ' %' : 'In der Nähe';
-    if (o.soc == null) return { tone: 'neutral', eyebrow: eyebrow, title: near ? 'Ladesäulen in der Nähe' : 'Keine Ladesäule', text: where };
+    // Without a battery level there is nothing to advise: name the charger itself, with distance and power.
+    if (o.soc == null) return one
+      ? { tone: 'neutral', eyebrow: fast ? 'Nächster Schnelllader' : 'Nächste Ladesäule', title: one.n || one.a, text: km(one.d).replace(' ', '\u00a0') + ' · ' + kwText(one).replace(' ', '\u00a0') }
+      : { tone: 'neutral', eyebrow: 'In der Nähe', title: 'Keine Ladesäule', text: where };
+    var eyebrow = 'Akku ' + fmt(o.soc, 0) + ' %';
     if (o.soc <= 20 || (o.range != null && o.range <= 50)) return { tone: 'warn', eyebrow: eyebrow, title: 'Jetzt laden', text: where };
     if (o.soc <= 40) return { tone: 'neutral', eyebrow: eyebrow, title: 'Bald laden', text: where };
     return { tone: 'good', eyebrow: eyebrow, title: 'Laden nicht nötig',
