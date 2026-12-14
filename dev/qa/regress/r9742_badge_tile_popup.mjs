@@ -139,7 +139,8 @@ const show = async (o, phone) => {
 };
 const at = (what) => {
   const tpl = (x) => [].concat((x._config || {}).template || []);
-  const b = window.__pierce('button-card').find((x) => x.getBoundingClientRect().width > 0 && (what === 'badge'
+  // Not the unseen copy at -9999 px that a badge tap builds (openViaCard); it stays a moment after the popup closed.
+  const b = window.__pierce('button-card').find((x) => x.getBoundingClientRect().width > 0 && x.getBoundingClientRect().x > -5000 && (what === 'badge'
     ? tpl(x).includes('casora_badge_custom') && /QA Faellig/.test(x.shadowRoot ? x.shadowRoot.textContent : '')
     : (x._config || {}).name === 'QA Aufgaben' && !tpl(x).some((n) => /badge/.test(n))));
   if (!b) return null;
