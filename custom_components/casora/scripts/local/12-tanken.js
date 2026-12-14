@@ -698,7 +698,8 @@
   var stamp = function (iso) {
     var t = Date.parse(iso || '');
     if (isNaN(t)) return null;
-    return window.casoraClockText(undefined, window.casoraUse12(), new Date(t));   // the clock time in the Display zone, 12 or 24 hours as the profile says
+    var u = window.casoraUse12();
+    return new Date(t).toLocaleTimeString(loc(), { hour: u ? 'numeric' : '2-digit', minute: '2-digit', hourCycle: u ? 'h12' : 'h23' });   // display-zone: device, the Stand time stays in the device zone; only 12/24 follows the profile
   };
 
   // The view for one Tanken sensor id. car = { tank, range } or {}; it never looks up a car.
