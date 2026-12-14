@@ -20631,6 +20631,23 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     if (!document.hidden && u && cache[u]) cache[u].at = 0;
   });
 
+  // Filter key of a phone room page from the room's name („room_…“). #396: letters of other scripts (Cyrillic, Greek,
+  // Hebrew, Chinese …) go in as their character code; without that every such room got the bare key "room_", the room
+  // page failed with a configuration error and no room opened. Names in Latin letters keep their key.
+  // The same rule: filter-overlay.js, roomKeyOf (Studio), room_key_of (phone_badges.py), casora_mobile_header.
+  var plainKey = function (name) { return 'room_' + String(name == null ? '' : name).trim().toLowerCase().replace(/[^a-z0-9]+/g, ''); };
+  window.casoraRoomKey = function (name) {
+    return plainKey(String(name == null ? '' : name).toLowerCase().replace(/[\u0370-\u1dff\u3040-\ud7ff]/g, function (c) { return c.charCodeAt(0).toString(16); }));
+  };
+  // Rooms of a saved bottom nav: a key written by the old rule becomes the new one, so nobody has to save again.
+  window.casoraNavRooms = function (rooms) {
+    return (Array.isArray(rooms) ? rooms : []).map(function (r) {
+      if (!r || !r.name || r.key !== plainKey(r.name)) return r;
+      var key = window.casoraRoomKey(r.name);
+      return key === r.key ? r : Object.assign({}, r, { key: key });
+    });
+  };
+
   window.casoraPhoneRoom = {
     OVERRIDE: OVERRIDE,
     legacy: legacy,

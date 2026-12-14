@@ -819,8 +819,10 @@ const tileCategory = (tile) => {
   return null;
 };
 
+// Same rule as window.casoraRoomKey (casora-core.js): other scripts as character codes (#396).
 const roomKeyOf = (name) =>
-  "room_" + String(name || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
+  "room_" + String(name || "").trim().toLowerCase()
+    .replace(/[\u0370-\u1dff\u3040-\ud7ff]/g, (c) => c.charCodeAt(0).toString(16)).replace(/[^a-z0-9]+/g, "");
 
 const dropPlaceholders = (val) => {
   if (typeof val === "string") return val.indexOf("YOUR_") === -1 ? val : undefined;

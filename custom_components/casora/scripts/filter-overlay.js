@@ -1265,7 +1265,9 @@
 
     setConfig(config) {
       if (!config.filter_category && config.room) {
-        const slug = String(config.room).trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
+        // #396: same key as window.casoraRoomKey (casora-core.js), which may not be there yet when the card is set up.
+        const slug = String(config.room).trim().toLowerCase()
+          .replace(/[\u0370-\u1dff\u3040-\ud7ff]/g, (c) => c.charCodeAt(0).toString(16)).replace(/[^a-z0-9]+/g, '');
         if (slug) config = { ...config, filter_category: 'room_' + slug };
       }
       if (!config.filter_category) throw new Error('casora-filter-overlay: filter_category or room required');
