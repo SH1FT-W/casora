@@ -10613,7 +10613,8 @@ window.casoraMenuGlass = {
       b.setAttribute('aria-checked', on ? 'true' : 'false');
       b.disabled = dead || (!!this._hsOff && !on);
       var tr = window.casoraTr || function (x) { return x; };
-      var t = this._hsLabel ? tr(this._hsLabel) : (this._headerTitle.textContent || '');
+      // The header may still hold the German title until the page translator reaches it (#404): translate it here too.
+      var t = tr(this._hsLabel || this._headerTitle.textContent || '');
       b.setAttribute('aria-label', tr(on ? 'Ausschalten' : 'Einschalten') + (t ? ' – ' + t : ''));
       if (this._hsLabel) b.title = t; else b.removeAttribute('title');
       if (this._hsColor) b.style.setProperty('--casora-popup-accent', this._hsColor); else b.style.removeProperty('--casora-popup-accent');
