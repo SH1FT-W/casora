@@ -2477,7 +2477,7 @@
 "Large picture when listening/talking":"Veľký obraz pri počúvaní/hovore",
 "Tapping Listen or Talk opens the live picture large over the popup. Close it with ×, Esc or by swiping down.":"Klepnutie na Počúvať alebo Hovoriť otvorí živý obraz naveľko nad popupom. Zavrieš ho cez ×, Esc alebo potiahnutím nadol.",
 "Adds a Talk button under the live picture: your microphone goes to the doorbell through Home Assistant's own WebRTC connection. Only works over HTTPS, with the doorbell connected in your network (RTSP), and only if the doorbell accepts it – many Reolink doorbells don't. If it doesn't, the popup says so and listening keeps working.":"Pridá tlačidlo Hovoriť pod živý obraz: tvoj mikrofón ide do zvončeka cez vlastné WebRTC spojenie Home Assistantu. Funguje iba cez HTTPS, so zvončekom pripojeným v tvojej sieti (RTSP) a iba ak to zvonček prijme – mnohé zvončeky Reolink to neprijmú. Ak nie, popup to povie a počúvanie funguje ďalej.",
-"How often the tile fetches a new still image while it is visible. The tile says \"Ready\" while the picture is fresh and shows its age in the warning color when the doorbell stops delivering. “Never” fetches one picture when the tile appears and then leaves the camera alone, for battery cameras.":"Ako často dlaždica načítava nový statický obrázok, kým je viditeľná. Kým je obraz čerstvý, dlaždica píše „Pripravené“, a keď zvonček prestane dodávať, zobrazí jeho vek vo varovnej farbe. „Nikdy“ načíta jeden obrázok, keď sa dlaždica zobrazí, a potom kameru nechá na pokoji – pre kamery na batériu.",
+"How often the tile fetches a new still image while it is visible. The tile says \"Ready\" while the picture is fresh and shows its age in the warning color when the doorbell stops delivering. “Never” fetches one picture when the tile appears and then leaves the camera alone, for battery cameras. “Only on detection” does the same and fetches one new picture when someone rings or the doorbell detects a person or motion.":"Ako často dlaždica načítava nový statický obrázok, kým je viditeľná. Kým je obraz čerstvý, dlaždica píše „Pripravené“, a keď zvonček prestane dodávať, zobrazí jeho vek vo varovnej farbe. „Nikdy“ načíta jeden obrázok, keď sa dlaždica zobrazí, a potom kameru nechá na pokoji – pre kamery na batériu. „Len pri detekcii“ robí to isté a načíta nový obrázok, keď niekto zazvoní alebo zvonček zaznamená osobu či pohyb.",
 "Coffee machine":"Kávovar",
 "State or power of the machine (e.g. Home Connect, Miele, De'Longhi or Jura)":"Stav alebo výkon stroja (napr. Home Connect, Miele, De'Longhi alebo Jura)",
 "Desktop and Phone Differ":"Počítač a telefón sa líšia",
@@ -3346,7 +3346,8 @@
 "Air pressure":"Tlak vzduchu",
 "Sunlight":"Slnečné svetlo",
 "The direction the wind comes from, in degrees or as letters.":"Smer, z ktorého fúka vietor, v stupňoch alebo písmenami.",
-"A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.":"Senzor, ktorý počíta nahor, za deň, mesiac, rok alebo bez konca. Casora z neho vypočíta posledných 24 hodín."
+"A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.":"Senzor, ktorý počíta nahor, za deň, mesiac, rok alebo bez konca. Casora z neho vypočíta posledných 24 hodín.",
+"Only on detection":"Len pri detekcii"
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Telefón sa líši v nastaveniach: {1}"],

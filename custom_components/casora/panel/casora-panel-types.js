@@ -698,9 +698,10 @@ window.CASORA_TILE_TYPES = [
         placeholder: "Automatic",
         hint: "Optional. Another camera or image entity whose picture the tile shows. Without it, Casora uses a snapshot entity of the same camera if there is one (e.g. Reolink snapshots), otherwise this camera. The popup always shows this camera live." },
       { key: "refresh_s", label: "Refresh image", type: "select", advanced: true, tileLevel: true,
-        options: ["5", "", "30", "60", "0"],
-        optionLabels: { "5": "Every 5 seconds", "": "Every 10 seconds", "30": "Every 30 seconds", "60": "Every 60 seconds", "0": "Never" },
-        hint: "How often the tile fetches a new still image while it is visible. The tile says \"Ready\" while the picture is fresh and shows its age in the warning color when the doorbell stops delivering. “Never” fetches one picture when the tile appears and then leaves the camera alone, for battery cameras." },
+        // "Only on detection" (#399): like "Never", plus one picture per ring or detection (casora-core.js casoraCamMode).
+        options: ["5", "", "30", "60", "0", "detect"],
+        optionLabels: { "5": "Every 5 seconds", "": "Every 10 seconds", "30": "Every 30 seconds", "60": "Every 60 seconds", "0": "Never", "detect": "Only on detection" },
+        hint: "How often the tile fetches a new still image while it is visible. The tile says \"Ready\" while the picture is fresh and shows its age in the warning color when the doorbell stops delivering. “Never” fetches one picture when the tile appears and then leaves the camera alone, for battery cameras. “Only on detection” does the same and fetches one new picture when someone rings or the doorbell detects a person or motion." },
       { key: "talk", label: "Talk (experiment)", type: "bool", advanced: true, group: "Popup",
         hint: "Adds a Talk button under the live picture: your microphone goes to the doorbell through Home Assistant's own WebRTC connection. Only works over HTTPS, with the doorbell connected in your network (RTSP), and only if the doorbell accepts it – many Reolink doorbells don't. If it doesn't, the popup says so and listening keeps working." },
       // Second camera (#23): switcher on the live image in the popup; large image while listening/talking (tablet request).

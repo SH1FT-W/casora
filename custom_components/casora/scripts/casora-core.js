@@ -1998,11 +1998,54 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     return best || id;
   };
   // 0 = never (#261): one still when the tile appears, then the camera is left alone (battery cameras).
+  // „detect“ (#399, „Nur bei Erkennung“): no interval either – the tile keeps its picture like „Never“.
   window.casoraCamRefresh = function (vars) {
     var v = vars && vars.refresh_s;
+    if (v === 'detect') return 0;
     var n = Number(v);
     if (n === 0 && v !== '' && v != null) return 0;
     return n === 5 || n === 30 || n === 60 ? n : 10;
+  };
+  // 'interval' | 'never' | 'detect' (#399): how the tile keeps its still image.
+  window.casoraCamMode = function (vars) {
+    var v = vars && vars.refresh_s;
+    return v === 'detect' ? 'detect' : window.casoraCamRefresh(vars) === 0 ? 'never' : 'interval';
+  };
+  // The detection entities of a camera's device (#399): a Reolink doorbell's ring (visitor), motion and AI
+  // detections (24-klingel.js), else the camera timeline's motion, person and doorbell sources (47-media-extra.js).
+  window.casoraCamDetectIds = function (hass, camId) {
+    var K = window._casoraKlingel, out = [];
+    try {
+      if (K && K.is && K.is(hass, camId)) {
+        var c = K.find(hass, camId) || {};
+        out = [c.visitor, c.motion].concat(Object.keys(c.det || {}).map(function (k) { return c.det[k]; }));
+      } else if (window._casoraCamTimeline && window._casoraCamTimeline.sources) {
+        out = window._casoraCamTimeline.sources(hass, camId).map(function (s) { return s.id; });
+      }
+    } catch (e) { out = []; }
+    return out.filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+  };
+  // The newest detection moment among ids (ms, 0 = none): a binary sensor while on (its last_changed), an event
+  // entity by its timestamp.
+  window.casoraCamDetectAt = function (states, ids) {
+    var S = states || {}, at = 0;
+    (ids || []).forEach(function (id) {
+      var x = S[id];
+      if (!x) return;
+      var t = id.indexOf('event.') === 0 ? Date.parse(x.state) : x.state === 'on' ? Date.parse(x.last_changed || '') : NaN;
+      if (isFinite(t) && t > at) at = t;
+    });
+    return at;
+  };
+  // Fetch a still now? o: { hasPic, urlChanged, tick (the interval's turn), detAt, seenAt }. Without a picture always;
+  // „Never“ only then; „detect“ also when a detection newer than the one seen came in; the interval on its turn
+  // and on a new picture address.
+  window.casoraCamShouldFetch = function (mode, o) {
+    o = o || {};
+    if (!o.hasPic) return true;
+    if (mode === 'never') return false;
+    if (mode === 'detect') return !!(o.detAt && o.detAt > (o.seenAt || 0));
+    return !!(o.urlChanged || o.tick);
   };
   window.casoraCamFresh = function (ms, refreshS) {
     // Without refreshing the picture is as old as it is, never a warning (#261).
