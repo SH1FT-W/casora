@@ -84,5 +84,17 @@ for (const mins of [15, 60, 600]) {
     }
   }
 }
+// 3. A Band never leads, also when the calendar's pick is asked: a 52 h appointment that is running is left out, the next
+//    short one leads. (The list's Bands are no Bars: S.dayLine filters them before the pick.)
+{
+  const now = at(15, 0), hour = 3600000;
+  states['calendar.mock_a'] = { state: 'on', attributes: { message: 'Hotel', start_time: stamp(at(14)), end_time: stamp(at(14) + 52 * hour), all_day: false } };
+  states['calendar.mock_b'] = { state: 'off', attributes: { message: 'Dinner', start_time: stamp(at(18)), end_time: stamp(at(18) + hour), all_day: false } };
+  clock = now;
+  const events = [{ title: 'Hotel', start: at(14), end: at(14) + 52 * hour, allDay: false, cal: 'calendar.mock_a' }, { title: 'Dinner', start: at(18), end: at(18) + hour, allDay: false, cal: 'calendar.mock_b' }];
+  const m = S.dayLine(events, now, { hass, cals: ['calendar.mock_a', 'calendar.mock_b'] });
+  assert.equal(m.lead && m.lead.title, 'Dinner', 'the running 52 h appointment does not lead');
+  assert.equal(m.running, null);
+}
 assert.ok(seen.size > 60, 'the sweep met the headline texts (' + seen.size + ')');
 console.log('screensaver_dayline_running_pick: ok (' + draws + ' headlines, ' + seen.size + ' headline texts in ' + langs.length + ' languages)');
