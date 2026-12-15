@@ -1768,6 +1768,28 @@
   S.DRIFT_AT = 10000;
   S.driftStep = function (ms) { return Math.floor((+ms - S.DRIFT_AT) / S.DRIFT_EVERY); };
   S.driftAt = function (n) { return [(Math.sin(n / 3) * 10).toFixed(1) + 'px', (Math.cos(n / 4) * 8).toFixed(1) + 'px']; };
+  // A Plate under the Day line's Bands, measured as drawn: when the Bands went down after a heading drawn bigger (#1011),
+  // the Plate's last rows (never the one that leads) go into its "+N" until it ends `under` units below the Bands. Cheap
+  // when nothing overlaps; run after every update, so a repaint gets the rows back. Uses nothing outside itself.
+  S.clearBands = function (root, under) {
+    // Only a real page measures (a test's stand-in host has no layout).
+    if (!root || typeof root.querySelector !== 'function' || typeof root.getBoundingClientRect !== 'function') return;
+    var bands = root.querySelectorAll('.cs-band, .cs-bmore');
+    if (!bands.length) return;
+    var box = (root.querySelector('.cs-sv') || root).getBoundingClientRect(), air = (under || 0) * Math.min(box.width, box.height) / 820;
+    var bottom = Math.max.apply(null, [].map.call(bands, function (b) { return b.getBoundingClientRect().bottom; })) + air;
+    [].forEach.call(root.querySelectorAll('.cs-ev'), function (p) {
+      if (!p.offsetParent) return; // the other layout (wide or tall), not on show
+      while (p.getBoundingClientRect().top < bottom) {
+        var rows = p.querySelectorAll('.cs-r:not(.cs-lead)');
+        if (!rows.length || p.querySelectorAll('.cs-r').length < 2) return;
+        rows[rows.length - 1].remove();
+        var more = p.querySelector('.cs-more');
+        if (!more) { more = document.createElement('em'); more.className = 'cs-more'; more.textContent = '+0'; p.appendChild(more); }
+        more.textContent = '+' + (Number(more.textContent.slice(1)) + 1);
+      }
+    });
+  };
   // The switch in the Studio: on unless it was turned off (stored only as false).
   S.wanders = function (vars) { var v = vars && vars.casora_screensaver_wander; return !(v === false || v === 'false' || v === 0 || v === '0'); };
   S.mount = function (host, kind, o) {
@@ -1831,6 +1853,7 @@
         moved = false; step = null;
       }
       minute = min;
+      S.clearBands(host, LINE.band.under);
     };
     update();
     timer = setInterval(update, o.every || 20000);
