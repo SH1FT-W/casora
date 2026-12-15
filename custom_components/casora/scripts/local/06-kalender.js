@@ -49,7 +49,6 @@
   var evStart = function (e) { return wall(e.start); };
   var evEnd = function (e) { return wall(e.end); };
   var diffDays = function (d) { return Math.round((day0(d) - today0()) / 86400000); };
-  // The waste dates come from 00-finder.js as device-local midnights: their calendar date, as a wall date.
   var deviceDay = function (d) { return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); };   // display-zone: device, 00-finder.js hands over waste dates as device-local midnights
   var dayWord = function (d, long) {
     var n = diffDays(d);
