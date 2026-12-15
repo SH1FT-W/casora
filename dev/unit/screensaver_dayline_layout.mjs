@@ -1,4 +1,4 @@
-// @deckt: custom_components/casora/scripts/local/46-screensaver.js#DRAW.linie,CSS
+// @deckt: custom_components/casora/scripts/local/46-screensaver.js#DRAW.linie,CSS,S.clearBands,LINE
 // Day line with Bands in Chromium: nothing is drawn over a Band. Before, a two-line heading's sub line ran into the
 // first Band row (the Bands started at the body's top, 250 units down, and the sub line ends at 285), and a full Plate
 // reached up into the Bands. Renders the shipped markup and CSS in boxes of three shapes and measures.
@@ -49,7 +49,7 @@ for (const [w, h] of [[1280, 800], [1920, 1080], [800, 1280]]) {
     const count = () => pg.evaluate(() => [...document.querySelectorAll('.cs-ev')].filter((e) => getComputedStyle(e.closest('.cs-lay')).display !== 'none')
       .map((e) => e.querySelectorAll('.cs-r').length + Number((e.querySelector('.cs-more') || { textContent: '+0' }).textContent.slice(1))));
     const before = await count();
-    if (S.clearBands) await pg.evaluate(S.clearBands.toString().replace(/^function\b/, '(function') + ')(document.querySelector(".cs-sv"), ' + S.LINE.band.under + ')');
+    await pg.evaluate(S.clearBands.toString().replace(/^function\b/, '(function') + ')(document.querySelector(".cs-sv"), ' + S.LINE.band.under + ')');
     assert.deepEqual(await count(), before, 'every appointment is still on its Plate or in its +N');
     const r = await pg.evaluate(() => {
       const box = (e) => { const b = e.getBoundingClientRect(); return { t: b.top, b: b.bottom }; };

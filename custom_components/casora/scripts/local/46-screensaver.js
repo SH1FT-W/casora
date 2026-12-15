@@ -1769,14 +1769,16 @@
   S.driftStep = function (ms) { return Math.floor((+ms - S.DRIFT_AT) / S.DRIFT_EVERY); };
   S.driftAt = function (n) { return [(Math.sin(n / 3) * 10).toFixed(1) + 'px', (Math.cos(n / 4) * 8).toFixed(1) + 'px']; };
   // A Plate under the Day line's Bands, measured as drawn: when the Bands went down after a heading drawn bigger (#1011),
-  // the Plate's last rows (never the one that leads) go into its "+N" until it ends `under` units below the Bands. Cheap
-  // when nothing overlaps; run after every update, so a repaint gets the rows back. Uses nothing outside itself.
+  // the Plate's last rows (never the one that leads) go into its "+N" until it ends `under` units below the Bands; a Plate
+  // left with only the leading row stays as it is. Cheap when nothing overlaps; runs after every update (20 s), so the
+  // layout a changed box shape brings is cleared then. The rows come back with the next repaint (the clock changes the
+  // markup every minute). Uses nothing outside itself: the layout test runs it in the browser from its source.
   S.clearBands = function (root, under) {
     // Only a real page measures (a test's stand-in host has no layout).
     if (!root || typeof root.querySelector !== 'function' || typeof root.getBoundingClientRect !== 'function') return;
     var bands = root.querySelectorAll('.cs-band, .cs-bmore');
     if (!bands.length) return;
-    var box = (root.querySelector('.cs-sv') || root).getBoundingClientRect(), air = (under || 0) * Math.min(box.width, box.height) / 820;
+    var box = (root.querySelector('.cs-sv') || root).getBoundingClientRect(), air = (under || 0) * Math.min(box.width, box.height) / 820; // the short side is 820 units (u)
     var bottom = Math.max.apply(null, [].map.call(bands, function (b) { return b.getBoundingClientRect().bottom; })) + air;
     [].forEach.call(root.querySelectorAll('.cs-ev'), function (p) {
       if (!p.offsetParent) return; // the other layout (wide or tall), not on show
