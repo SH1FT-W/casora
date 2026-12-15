@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { phrases } from './lib/i18n_phrases.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const RealDate = Date, NOW = new RealDate(2026, 10, 19, 12).getTime();
 globalThis.Date = class extends RealDate {
@@ -22,6 +23,7 @@ globalThis.__casoraI18nPhrases = phrases();
 const read = (p) => fs.readFileSync(new URL('../../custom_components/casora/' + p, import.meta.url), 'utf8');
 try { new Function('window', 'document', 'customElements', 'MutationObserver', read('scripts/casora-i18n.js'))(globalThis, document, { whenDefined: () => new Promise(() => {}), get: () => null }, class { observe() {} }); } catch (e) { /* DOM watcher without a browser */ }
 assert.ok(window.casoraTr && window.casoraLocale, 'translator loaded');
+loadSaverClock(globalThis);
 new Function(read('scripts/local/00-finder.js'))();
 new Function(read('scripts/local/06-kalender.js'))();
 window._casoraUI = {
@@ -38,7 +40,7 @@ const text = (html) => window.casoraTr(html).replace(/<style[\s\S]*?<\/style>/g,
 const shown = (lang) => {
   state.lang = lang;
   K.wsec('wmonth', states, hass, vars);
-  K.w.month = new Date(2026, 11, 1); K.w.sel = '2026-12-04';
+  K.w.month = new Date(Date.UTC(2026, 11, 1)); K.w.sel = '2026-12-04';
   return { month: text(K.html('wmonth')), day: text(K.html('wday')) };
 };
 
@@ -64,7 +66,7 @@ for (const lang of ['en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'nb']) {
 }
 // The calendar popup shares the month and builds its day title the same way.
 state.lang = 'nl';
-K.ev = []; K.sel = '2026-12-04'; K.month = new Date(2026, 11, 1);
+K.ev = []; K.sel = '2026-12-04'; K.month = new Date(Date.UTC(2026, 11, 1));
 assert.match(text(K.html('day', { calendars: [] })), /^vrijdag 4 december /i);
 assert.match(text(K.html('month', { calendars: [] })), /^december 2026 /i);
 console.log('waste_popup_date_words_i18n: ok');

@@ -34,7 +34,7 @@ const TOKEN_NS = /^(?:T|T2|TK|K|S|[A-Z][A-Z0-9_]+)$/;
 // Translation of a fixed text of the code: _t('Kamera nicht erreichbar').
 const TR_CALL = /^(?:_t|t|tr|_tr|casoraTr|window\.casoraTr|T|TR)$/;
 const NUM_CALL = /^(?:Math\.\w+|Number|parseInt|parseFloat|isFinite|isNaN|Date\.now|String\(\s*Number)$/;
-const NUM_METHOD = /^(?:toFixed|toPrecision|length|indexOf|lastIndexOf|findIndex|getTime|valueOf|size|getHours|getMinutes|getDate|getMonth|getFullYear|charCodeAt)$/;
+const NUM_METHOD = /^(?:toFixed|toPrecision|length|indexOf|lastIndexOf|findIndex|getTime|valueOf|size|getHours|getMinutes|getDate|getMonth|getFullYear|getUTCHours|getUTCMinutes|getUTCDate|getUTCMonth|getUTCFullYear|charCodeAt)$/;
 
 // ── Lexer ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 const PUNCT = ['>>>=', '...', '===', '!==', '**=', '<<=', '>>=', '>>>', '&&=', '||=', '??=', '=>', '==', '!=', '<=', '>=',

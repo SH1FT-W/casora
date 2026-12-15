@@ -67,6 +67,7 @@ const window = { addEventListener() {}, casoraSettings: () => ({}) };
 const ctx = vm.createContext({window, document: {querySelector: () => null}, console, setTimeout});
 const filter = 'custom_components/casora/scripts/local/06a-kalender-filter.js';
 if (fs.existsSync(filter)) vm.runInContext(fs.readFileSync(filter, 'utf8'), ctx);
+vm.runInContext(fs.readFileSync('custom_components/casora/scripts/casora-time.js', 'utf8'), ctx);
 vm.runInContext(fs.readFileSync('custom_components/casora/scripts/local/06-kalender.js', 'utf8'), ctx);
 vm.runInContext(fs.readFileSync('custom_components/casora/scripts/local/00-finder.js', 'utf8'), ctx);
 const hass = {states: {'calendar.mock': state}};
