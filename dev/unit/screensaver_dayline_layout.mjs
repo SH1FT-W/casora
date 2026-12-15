@@ -1,7 +1,11 @@
-// @deckt: custom_components/casora/scripts/local/46-screensaver.js#DRAW.linie,CSS
+// @deckt: custom_components/casora/scripts/local/46-screensaver.js#DRAW.linie,CSS,S.clearBands,LINE
 // Day line with Bands in Chromium: nothing is drawn over a Band. Before, a two-line heading's sub line ran into the
 // first Band row (the Bands started at the body's top, 250 units down, and the sub line ends at 285), and a full Plate
 // reached up into the Bands. Renders the shipped markup and CSS in boxes of three shapes and measures.
+// The heading also gets drawn 10% bigger (the wall tablet showed the sub line under a Band, with a heading taller than the
+// test browser draws it): the Bands must follow the heading as drawn, not a fixed spot measured once. Drawn 30% bigger,
+// the Bands move into a full Plate's room: S.clearBands (run after each paint) drops Plate rows into "+N" until the Plate
+// is clear of the Bands, and nothing is lost from the count.
 //   node dev/unit/screensaver_dayline_layout.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -39,15 +43,20 @@ const pg = await br.newPage();
 const fails = [];
 for (const [w, h] of [[1280, 800], [1920, 1080], [800, 1280]]) {
   await pg.setViewportSize({ width: w, height: h });
-  for (const alerted of [false, true]) for (const nb of [1, 3, 7]) for (const nbars of [3, 9]) {
+  for (const grow of [1, 1.1, 1.3]) for (const alerted of [false, true]) for (const nb of [1, 3, 7]) for (const nbars of [3, 9]) {
     const html = S.html('linie', S.context({ hass, now: new Date(at(20, 19, 5)), vars: {}, sun: null, wx: null, rooms: [], cals: ['a'], dark: true, alert: alerted ? { text: 'Storm warning', hue: '#E08A5C' } : null, events: [...BANDS.slice(0, nb), ...BARS.slice(0, nbars)] }));
-    await pg.setContent('<style>html,body{margin:0}</style><style>' + S.CSS + '</style><div style="position:relative;width:' + w + 'px;height:' + h + 'px">' + html + '</div>');
+    await pg.setContent('<style>html,body{margin:0}</style><style>' + S.CSS + '.cs-sv .cs-sum{zoom:' + grow + '}</style><div style="position:relative;width:' + w + 'px;height:' + h + 'px">' + html + '</div>');
+    const count = () => pg.evaluate(() => [...document.querySelectorAll('.cs-ev')].filter((e) => getComputedStyle(e.closest('.cs-lay')).display !== 'none')
+      .map((e) => e.querySelectorAll('.cs-r').length + Number((e.querySelector('.cs-more') || { textContent: '+0' }).textContent.slice(1))));
+    const before = await count();
+    await pg.evaluate(S.clearBands.toString().replace(/^function\b/, '(function') + ')(document.querySelector(".cs-sv"), ' + S.LINE.band.under + ')');
+    assert.deepEqual(await count(), before, 'every appointment is still on its Plate or in its +N');
     const r = await pg.evaluate(() => {
       const box = (e) => { const b = e.getBoundingClientRect(); return { t: b.top, b: b.bottom }; };
       return { sub: box(document.querySelector('.cs-sum')), bands: [...document.querySelectorAll('.cs-band, .cs-bmore')].map(box),
         plates: [...document.querySelectorAll('.cs-ev')].filter((e) => getComputedStyle(e.closest('.cs-lay')).display !== 'none').map(box) };
     });
-    const name = w + 'x' + h + ', ' + nb + ' Bands, ' + nbars + ' Bars' + (alerted ? ', warnings band' : '');
+    const name = w + 'x' + h + ', ' + nb + ' Bands, ' + nbars + ' Bars' + (alerted ? ', warnings band' : '') + (grow > 1 ? ', heading ' + Math.round(grow * 100 - 100) + '% bigger' : '');
     const top = Math.min(...r.bands.map((b) => b.t)), bottom = Math.max(...r.bands.map((b) => b.b));
     if (r.sub.b > top + 0.5) fails.push(name + ': the heading ends at ' + r.sub.b.toFixed(0) + ' px, the first Band row starts at ' + top.toFixed(0));
     for (const p of r.plates) if (p.t < bottom - 0.5) fails.push(name + ': a Plate starts at ' + p.t.toFixed(0) + ' px, the Bands end at ' + bottom.toFixed(0));

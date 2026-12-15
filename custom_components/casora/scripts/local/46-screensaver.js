@@ -698,14 +698,15 @@
   // The day line's window and its plates (#233): hours before and after now, the gap between two plates, and per
   // layout a plate's width (both in % of the line) and how many rows a plate holds.
   // Under Bands a plate holds fewer rows: `room` is what the body (units) may take up for a plate with the line, `row` what each
-  // row of it takes (measured, a wide box and a 5:8 narrow one); `head` is the room the heading's second line needs above the Bands.
-  var LINE = { back: 3, ahead: 15, gap: 1.2, wide: { w: 24, rows: 5, room: 385, row: 73.5 }, tall: { w: 34, rows: 8, room: 612, row: 64 }, alert: 46, laneGap: 1, maxLanes: 11 };
+  // row of it takes (measured, a wide box and a 5:8 narrow one), `top` where the body starts; `head` is the room the heading's second line needs above the Bands.
+  var LINE = { back: 3, ahead: 15, gap: 1.2, wide: { w: 24, rows: 5, room: 385, row: 73.5, top: 250 }, tall: { w: 34, rows: 8, room: 612, row: 64, top: 420 }, alert: 46, laneGap: 1, maxLanes: 11 };
   // A bar's least drawn width in % of the line: its min-width (16) plus the ring (3) on each side, over the body's
   // width in the worst case, a square box (820 units wide, minus the body's side margins M).
   LINE.minW = (16 + 2 * 3) / (820 - 2 * M) * 100;
   // Bands (all-day and long appointments) stand in rows above the body: a row's height and gap, the room below them, the
-  // most rows, and the room at the end of the first row that holds the count "+N" (units; the numbers mirror the CSS).
-  LINE.band = { row: 30, gap: 6, below: 16, max: 3, more: 54, head: 40, air: 2 };
+  // most rows, and the room at the end of the first row that holds the count "+N"; `under`: the least air between the heading
+  // and the first row (units; the numbers mirror the CSS).
+  LINE.band = { row: 30, gap: 6, below: 16, max: 3, more: 54, head: 40, air: 2, under: 4 };
   // The room of the count and the air after a Band in % of the narrowest body. A Band has no least width: a very short one is drawn
   // at its true width, and one that the air leaves nothing of is counted.
   LINE.band.moreP = LINE.band.more / (820 - 2 * M) * 100;
@@ -810,7 +811,7 @@
     // whole stands in the middle), --cs-pw: a plate's width (S.LINE).
     + '.cs-sv.cs-linie{background:linear-gradient(160deg, #173335 0%, #0F2224 100%);--acc:#7FD0C4;--cs-pl:#21403F;--cs-pe:rgba(255,255,255,.17);--cs-gr:#132A2C;--cs-ln:#2C4547;--cs-sh:none;}'
     + '.cs-sv.cs-linie.cs-light{background:linear-gradient(160deg, #E4EEEA 0%, #D2E3DD 100%);--acc:#2F7F76;--cs-pl:#F7FBF9;--cs-pe:rgba(42,37,32,.24);--cs-gr:#DBE8E3;--cs-ln:#FFFFFF;--cs-sh:0 ' + u(3) + ' ' + u(14) + ' rgba(28,44,40,.1);}'
-    + '.cs-sv.cs-linie .cs-body{top:' + u(250) + ';bottom:' + u(50) + ';--cs-pw:' + LINE.wide.w + '%;--cs-ly:calc(' + u(84) + ' + (' + LINE.wide.rows + ' - var(--cs-nw, 1)) * ' + u(35.5) + ' - var(--cs-pu, 0cqmin));}'
+    + '.cs-sv.cs-linie .cs-in{--cs-bt:' + u(LINE.wide.top) + ';}.cs-sv.cs-linie .cs-body{top:' + u(LINE.wide.top) + ';bottom:' + u(50) + ';--cs-pw:' + LINE.wide.w + '%;--cs-ly:calc(' + u(84) + ' + (' + LINE.wide.rows + ' - var(--cs-nw, 1)) * ' + u(35.5) + ' - var(--cs-pu, 0cqmin));}'
     // One neutral line, faded out at the left, so every calendar tone reads against it.
     + '.cs-sv .cs-line{position:absolute;left:0;right:0;bottom:calc(var(--cs-ly) - ' + u(5) + ');height:' + u(10) + ';border-radius:99px;background:linear-gradient(90deg, transparent 0%, var(--cs-ln) 9%);}'
     + '.cs-sv .cs-tick{position:absolute;top:calc(100% - var(--cs-ly) + ' + u(26) + ' + var(--cs-td, 0cqmin));width:' + u(80) + ';margin-left:-' + u(40) + ';text-align:center;font-size:' + u(22) + ';font-weight:600;color:var(--ink3);font-variant-numeric:tabular-nums;}'
@@ -839,8 +840,12 @@
     // What leads: the accent. Alone on its plate the whole plate, among others its row.
     + '.cs-sv .cs-ev.cs-lead{background:var(--acc);border-color:transparent;}.cs-sv .cs-r.cs-lead{background:var(--acc);color:#10201F;}.cs-sv.cs-light .cs-r.cs-lead{color:#fff;}'
     + '.cs-sv .cs-r.cs-lead span{color:inherit;}.cs-sv .cs-r.cs-lead span i{background:currentColor;opacity:.75;}'
-    // The Bands take their room off the top of the body.
-    + '.cs-sv.cs-linie .cs-body{margin-top:var(--cs-bh, 0cqmin);}.cs-sv .cs-bands{position:absolute;left:0;right:0;top:calc(' + u(LINE.band.head) + ' - var(--cs-bh));}'
+    // The Bands take their room off the top of the body. They start LINE.band.head below the body's top, or under the heading
+    // as it is drawn when that ends lower (a heading drawn bigger than measured, #1011): an anchor, so the Bands stand in the
+    // box, not in the body, before it (drawn under the Plates as before). A browser without anchor positioning keeps the first top.
+    + '.cs-sv.cs-linie .cs-body{margin-top:var(--cs-bh, 0cqmin);}.cs-sv.cs-linie .cs-in{anchor-scope:--cs-head;}.cs-sv.cs-linie .cs-sum{anchor-name:--cs-head;}'
+    + '.cs-sv .cs-bands{position:absolute;left:' + u(M) + ';right:' + u(M) + ';top:calc(var(--cs-bt) + ' + u(LINE.band.head) + ');'
+    + 'top:max(calc(var(--cs-bt) + ' + u(LINE.band.head) + '), calc(anchor(--cs-head bottom, 0px) + ' + u(LINE.band.under) + '));}'
     + '.cs-sv .cs-band{--cs-b:var(--cs-n, var(--ink));position:absolute;display:flex;align-items:center;gap:' + u(8) + ';box-sizing:border-box;height:' + u(LINE.band.row) + ';padding:0 ' + u(12) + ';border-radius:' + u(8) + ';'
     + 'background:color-mix(in srgb, var(--cs-b) 22%, transparent);box-shadow:inset ' + u(4) + ' 0 0 var(--cs-b);font-size:' + u(19) + ';font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;}'
     + '.cs-sv.cs-light .cs-band{--cs-b:var(--cs-d, var(--ink))}.cs-sv .cs-band.cs-tm{opacity:.75;}'
@@ -992,7 +997,7 @@
     + '@container (aspect-ratio < 1){.cs-sv .cs-top{flex-direction:column;}.cs-sv .cs-wx{text-align:left;padding-top:0;}.cs-sv .cs-wx .cs-t{justify-content:flex-start;}'
     + '.cs-sv .cs-top .cs-time{font-size:' + u(190) + ';}.cs-sv .cs-words{font-size:' + u(118) + ';}.cs-sv .sv-bar{flex-direction:column;align-items:flex-start;}.cs-sv .cs-name{text-align:left;}'
     + '.cs-sv .sv-bar .cs-time{font-size:' + u(160) + ';}'
-    + '.cs-sv .sv-head{flex-direction:column-reverse;gap:' + u(34) + ';}.cs-sv .sv-head .cs-clock:last-child{text-align:left;}.cs-sv .cs-body{top:' + u(420) + ';}.cs-sv.cs-linie .cs-body{top:' + u(420) + ';bottom:' + u(60) + ';--cs-pw:' + LINE.tall.w + '%;--cs-ly:calc(' + u(168) + ' + (' + LINE.tall.rows + ' - var(--cs-nt, 1)) * ' + u(31) + ' - var(--cs-pu, 0cqmin));}.cs-sv.cs-woche .cs-body{top:' + u(400) + ';}'
+    + '.cs-sv .sv-head{flex-direction:column-reverse;gap:' + u(34) + ';}.cs-sv .sv-head .cs-clock:last-child{text-align:left;}.cs-sv .cs-body{top:' + u(420) + ';}.cs-sv.cs-linie .cs-in{--cs-bt:' + u(LINE.tall.top) + ';}.cs-sv.cs-linie .cs-body{top:' + u(LINE.tall.top) + ';bottom:' + u(60) + ';--cs-pw:' + LINE.tall.w + '%;--cs-ly:calc(' + u(168) + ' + (' + LINE.tall.rows + ' - var(--cs-nt, 1)) * ' + u(31) + ' - var(--cs-pu, 0cqmin));}.cs-sv.cs-woche .cs-body{top:' + u(400) + ';}'
     // Weather: the clock leaves, the days go under the current weather, the curve stays at the bottom.
     + '.cs-sv.cs-wetter .cs-corner{display:none;}.cs-sv .cs-wk{left:' + u(M) + ';right:' + u(M) + ';width:auto;top:' + u(400) + ';}.cs-sv .cs-wd{height:' + u(64) + ';}'
     // Week: seven rows instead of seven columns.
@@ -1435,9 +1440,10 @@
     });
     if (bands.more) bandHtml += '<em class="cs-bmore">+' + Number(bands.more) + '</em>';
     var wide = lay('wide'), tall = lay('tall');
-    return '<div class="cs-in">' + head(ctx, title, sub, true)
+    var bandBoxHtml = bandHtml ? '<div class="cs-bands" style="height:' + esc(u(bands.h - B.head - B.below)) + '">' + bandHtml + '</div>' : '';
+    return '<div class="cs-in">' + head(ctx, title, sub, true) + bandBoxHtml
       + '<div class="cs-body" style="--cs-bh:' + esc(u(bands.h)) + ';--cs-nw:' + Number(bands.h ? LINE.wide.rows : used.wide) + ';--cs-nt:' + Number(bands.h ? LINE.tall.rows : used.tall) + ';--cs-pu:' + esc(u(lp.plateUp)) + ';--cs-td:' + esc(u(lp.tickDown)) + '"><div class="cs-line"></div>'
-      + (bandHtml ? '<div class="cs-bands" style="height:' + esc(u(bands.h - B.head - B.below)) + '">' + bandHtml + '</div>' : '') + ticks + segs + wide + tall + '<div class="cs-now" style="left:' + pct(m.now) + '%"></div></div></div>';
+      + ticks + segs + wide + tall + '<div class="cs-now" style="left:' + pct(m.now) + '%"></div></div></div>';
   };
   // Seven days side by side: weather, appointments, waste. Today stands out.
   var TONES = ['#4E9E95', '#5B8FC9', '#6AAE78', '#DE8A4E', '#E8B04A'];
@@ -1762,6 +1768,30 @@
   S.DRIFT_AT = 10000;
   S.driftStep = function (ms) { return Math.floor((+ms - S.DRIFT_AT) / S.DRIFT_EVERY); };
   S.driftAt = function (n) { return [(Math.sin(n / 3) * 10).toFixed(1) + 'px', (Math.cos(n / 4) * 8).toFixed(1) + 'px']; };
+  // A Plate under the Day line's Bands, measured as drawn: when the Bands went down after a heading drawn bigger (#1011),
+  // the Plate's last rows (never the one that leads) go into its "+N" until it ends `under` units below the Bands; a Plate
+  // left with only the leading row stays as it is. Cheap when nothing overlaps; runs after every update (20 s), so the
+  // layout a changed box shape brings is cleared then. The rows come back with the next repaint (the clock changes the
+  // markup every minute). Uses nothing outside itself: the layout test runs it in the browser from its source.
+  S.clearBands = function (root, under) {
+    // Only a real page measures (a test's stand-in host has no layout).
+    if (!root || typeof root.querySelector !== 'function' || typeof root.getBoundingClientRect !== 'function') return;
+    var bands = root.querySelectorAll('.cs-band, .cs-bmore');
+    if (!bands.length) return;
+    var box = (root.querySelector('.cs-sv') || root).getBoundingClientRect(), air = (under || 0) * Math.min(box.width, box.height) / 820; // the short side is 820 units (u)
+    var bottom = Math.max.apply(null, [].map.call(bands, function (b) { return b.getBoundingClientRect().bottom; })) + air;
+    [].forEach.call(root.querySelectorAll('.cs-ev'), function (p) {
+      if (!p.offsetParent) return; // the other layout (wide or tall), not on show
+      while (p.getBoundingClientRect().top < bottom) {
+        var rows = p.querySelectorAll('.cs-r:not(.cs-lead)');
+        if (!rows.length || p.querySelectorAll('.cs-r').length < 2) return;
+        rows[rows.length - 1].remove();
+        var more = p.querySelector('.cs-more');
+        if (!more) { more = document.createElement('em'); more.className = 'cs-more'; more.textContent = '+0'; p.appendChild(more); }
+        more.textContent = '+' + (Number(more.textContent.slice(1)) + 1);
+      }
+    });
+  };
   // The switch in the Studio: on unless it was turned off (stored only as false).
   S.wanders = function (vars) { var v = vars && vars.casora_screensaver_wander; return !(v === false || v === 'false' || v === 0 || v === '0'); };
   S.mount = function (host, kind, o) {
@@ -1825,6 +1855,7 @@
         moved = false; step = null;
       }
       minute = min;
+      S.clearBands(host, LINE.band.under);
     };
     update();
     timer = setInterval(update, o.every || 20000);
