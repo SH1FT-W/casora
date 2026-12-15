@@ -58,6 +58,6 @@ async function warmTile(env) {
 // 2. No filter: the state's event is the first one and shows.
 {
   const text = await warmTile(tileFor(''));
-  assert.equal(text, 'Heute 11:00 · Mock Noise', 'without a filter the earlier event shows');
+  assert.equal(text, 'in 1 Std. · Mock Noise', 'without a filter the earlier event shows');
 }
 console.log('ok filtered state event does not blank the Agenda tile (2 cases)');

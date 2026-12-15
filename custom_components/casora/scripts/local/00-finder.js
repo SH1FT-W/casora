@@ -1879,6 +1879,12 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     if (o.weekday && ((n > 1 && n < 7) || (n < 0 && n > -back))) return o.weekday(d);
     return o.date ? o.date(d) : d.getDate() + '.' + (d.getMonth() + 1) + '.';
   };
+  // The countdown in words, one rule for the Day line and the Agenda tile: "noch 55 Min." (running, mins left) or
+  // "in 1 Std. 20 Min." (ahead, mins to the start) under 2 hours; from 2 hours on ''.
+  window.casoraCountdown = function (running, mins) {
+    if (mins >= 120) return '';
+    return (running ? 'noch ' : 'in ') + (mins < 60 ? mins + ' Min.' : Math.floor(mins / 60) + ' Std.' + (mins % 60 ? ' ' + (mins % 60) + ' Min.' : ''));
+  };
   // casora-day-word:end
   // casora-home-next:start
   // The line under the Home greeting (#157, variables.casora_greeting_next): next calendar event and next waste pickup.

@@ -6,6 +6,7 @@
 process.env.TZ = 'Europe/Berlin';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { loadDayWord } from './lib/day_word.mjs';
 import { loadSaverClock, loadCoreClock } from './lib/core_clock.mjs';
 import { loadSaver } from './lib/saver_box.mjs';
 
@@ -19,6 +20,7 @@ const CountingIntl = Object.create(Intl, { DateTimeFormat: { value: CountingDate
 let locale = 'de-DE';
 const win = { matchMedia: () => ({ matches: false }), casoraLocale: () => locale };
 loadSaverClock(win, { intl: CountingIntl });
+loadDayWord(win);
 const S = loadSaver(win, { intl: CountingIntl });
 let now = new Date(2026, 10, 26, 8, 13);
 const sun = { rise: +new Date(2026, 10, 26, 6, 44), set: +new Date(2026, 10, 26, 18, 50) };

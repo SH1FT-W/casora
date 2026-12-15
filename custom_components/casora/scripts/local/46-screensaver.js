@@ -1373,17 +1373,16 @@
     // The headline: what is running leads (until when), else the next one (in how long; tomorrow or a later day
     // with its time), else a calm line.
     var title, sub = '';
-    // A length of time: "25 Min.", "1 Std.", "1 Std. 20 Min.".
-    var span = function (mins) { return mins < 60 ? mins + ' Min.' : Math.floor(mins / 60) + ' Std.' + (mins % 60 ? ' ' + (mins % 60) + ' Min.' : ''); };
+    var countdown = window.casoraCountdown;
     if (m.running) {
       var end = endOf(m.running), left = Math.max(1, Math.round((end - now) / 60000));
       title = m.running.title;
       sub = (now - m.running.start) / 60000 < 1 ? T('beginnt jetzt') : left <= 10 ? T('endet in {m} Min.'.replace('{m}', left))
-        : left < 120 ? T('noch ' + span(left)) : untilOf(end, now, clockOf(end));
+        : countdown(true, left) ? T(countdown(true, left)) : untilOf(end, now, clockOf(end));
     } else if (m.next) {
       var mins = Math.max(1, Math.round((m.next.start - now) / 60000)), nd = shownDayName(m.next.start);
       title = m.next.title;
-      sub = sameShownDay(m.next.start, now) ? (mins < 120 ? T('in ' + span(mins)) : T('um ' + clockOf(m.next.start)))
+      sub = sameShownDay(m.next.start, now) ? (countdown(false, mins) ? T(countdown(false, mins)) : T('um ' + clockOf(m.next.start)))
         : isShownTomorrow(m.next.start, now) ? window.casoraDayWord(1, { tr: T }) + ' ' + T('um ' + clockOf(m.next.start))
         : nd.charAt(0).toLocaleUpperCase(loc()) + nd.slice(1) + ' ' + T('um ' + clockOf(m.next.start));
     } else {

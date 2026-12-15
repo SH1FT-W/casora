@@ -126,12 +126,17 @@
     // Startup gap: until the shared rule file has loaded, the tile shows no event rather than throwing.
     return window.casoraCalendarBest ? window.casoraCalendarBest(events, now, timedFirst) : null;
   };
-  K.tile = function (states, variables) {
+  K.tile = function (states, variables, short) {
     var n = K.next(states, variables, null, null, window.casoraCalendarTimedFirst ? window.casoraCalendarTimedFirst() : false);
-    if (!n) return 'Keine Termine';
-    if (n.on && !n.allDay) return 'Jetzt · ' + n.name;
+    if (!n) return short ? '' : 'Keine Termine';
+    // By the whole minute, like the Day line.
+    var min = Math.floor(Date.now() / 60000) * 60000;
+    var cd = n.allDay ? '' : window.casoraCountdown(n.on, Math.max(1, Math.round(((n.on ? n.end : n.start) - min) / 60000)));
+    // short: the countdown alone, for a tile too narrow for the title; '' when there is none.
+    if (short) return cd && (n.on ? 'Jetzt · ' + cd : cd);
+    if (n.on && !n.allDay) return 'Jetzt · ' + n.name + (cd ? ' · ' + cd : '');
     var st = evStart(n), w = n.on ? 'Heute' : dayWord(st, false);
-    return w + (n.allDay ? '' : ' ' + hm(st)) + ' · ' + n.name;
+    return (cd || w + (n.allDay ? '' : ' ' + hm(st))) + ' · ' + n.name;
   };
 
   /* Kachel-Symbol: Kalenderrahmen (calendar-day.svg) mit heutiger Tageszahl, als Maske. */
@@ -155,9 +160,9 @@
     if (/\bcasora_(popup_)?calendar\b/.test(key)) return K.iconUrl();
     return typeof ringPrev === 'function' ? ringPrev(src, key) : null;
   };
-  /* Um Mitternacht Kalender-Kacheln neu zeichnen (Tageszahl, „Heute“/„Morgen“). */
-  var midnight = function () {
-    var n = new Date(), m = window.casoraDayStart(n, undefined, 1) + 5000;
+  /* Jede Minute Kalender-Kacheln neu zeichnen (Countdown, Tageszahl, „Heute“/„Morgen“). */
+  var everyMinute = function () {
+    var n = new Date(), m = (Math.floor(+n / 60000) + 1) * 60000 + 1000;
     setTimeout(function () {
       var out = [];
       var ha = document.querySelector('home-assistant');
@@ -166,10 +171,10 @@
         var c = el._config;
         if (c && typeof c.state_display === 'string' && c.state_display.indexOf('_casoraCalendar') !== -1 && window.casoraKick) window.casoraKick(el);
       });
-      midnight();
+      everyMinute();
     }, m - n);
   };
-  setTimeout(midnight, 0);
+  setTimeout(everyMinute, 0);
 
   /* Termine laden: sichtbarer Monat (6 Wochen) plus 31 Tage ab heute. */
   var weekStart = function (d) { return addD(d, -((d.getUTCDay() + 6) % 7)); };
