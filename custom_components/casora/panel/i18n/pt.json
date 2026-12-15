@@ -2478,7 +2478,7 @@
 "Large picture when listening/talking":"Imagem grande ao ouvir/falar",
 "Tapping Listen or Talk opens the live picture large over the popup. Close it with ×, Esc or by swiping down.":"Ao tocar em Ouvir ou Falar, a imagem em direto abre-se em grande sobre a janela. Fecha com ×, Esc ou deslizando para baixo.",
 "Adds a Talk button under the live picture: your microphone goes to the doorbell through Home Assistant's own WebRTC connection. Only works over HTTPS, with the doorbell connected in your network (RTSP), and only if the doorbell accepts it – many Reolink doorbells don't. If it doesn't, the popup says so and listening keeps working.":"Acrescenta um botão Falar sob a imagem em direto: o teu microfone chega à campainha pela ligação WebRTC do próprio Home Assistant. Só funciona por HTTPS, com a campainha ligada na tua rede (RTSP), e só se a campainha o aceitar – muitas campainhas Reolink não aceitam. Nesse caso a janela indica-o e ouvir continua a funcionar.",
-"How often the tile fetches a new still image while it is visible. The tile says \"Ready\" while the picture is fresh and shows its age in the warning color when the doorbell stops delivering. “Never” fetches one picture when the tile appears and then leaves the camera alone, for battery cameras.":"Com que frequência o cartão obtém uma nova imagem fixa enquanto está visível. O cartão diz \"Pronto\" enquanto a imagem é recente e mostra a sua idade na cor de aviso quando a campainha deixa de enviar. \"Nunca\" obtém uma imagem quando o cartão aparece e depois deixa a câmara em paz, para câmaras a bateria.",
+"How often the tile fetches a new still image while it is visible. The tile says \"Ready\" while the picture is fresh and shows its age in the warning color when the doorbell stops delivering. “Never” fetches one picture when the tile appears and then leaves the camera alone, for battery cameras. “Only on detection” does the same and fetches one new picture when someone rings or the doorbell detects a person or motion.":"Com que frequência o cartão obtém uma nova imagem fixa enquanto está visível. O cartão diz \"Pronto\" enquanto a imagem é recente e mostra a sua idade na cor de aviso quando a campainha deixa de enviar. \"Nunca\" obtém uma imagem quando o cartão aparece e depois deixa a câmara em paz, para câmaras a bateria. \"Só ao detetar\" faz o mesmo e obtém uma imagem nova quando alguém toca ou a campainha deteta uma pessoa ou movimento.",
 "Coffee machine":"Máquina de café",
 "State or power of the machine (e.g. Home Connect, Miele, De'Longhi or Jura)":"Estado ou alimentação da máquina (p. ex. Home Connect, Miele, De'Longhi ou Jura)",
 "Desktop and Phone Differ":"Computador e telemóvel diferem",
@@ -3346,7 +3346,8 @@
 "Air pressure":"Pressão atmosférica",
 "Sunlight":"Luz solar",
 "The direction the wind comes from, in degrees or as letters.":"A direção de onde vem o vento, em graus ou em letras.",
-"A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.":"Um sensor que vai somando, por dia, mês, ano ou sem fim. A Casora calcula com ele as últimas 24 horas."
+"A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.":"Um sensor que vai somando, por dia, mês, ano ou sem fim. A Casora calcula com ele as últimas 24 horas.",
+"Only on detection":"Só ao detetar"
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","O telemóvel difere em {1} definições"],

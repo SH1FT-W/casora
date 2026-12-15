@@ -2478,7 +2478,7 @@
 "Large picture when listening/talking":"Stort bilde ved lytting/tale",
 "Tapping Listen or Talk opens the live picture large over the popup. Close it with ×, Esc or by swiping down.":"Trykker du på Lytt eller Snakk, åpnes direktebildet stort over popupen. Lukk det med ×, Esc eller ved å sveipe ned.",
 "Adds a Talk button under the live picture: your microphone goes to the doorbell through Home Assistant's own WebRTC connection. Only works over HTTPS, with the doorbell connected in your network (RTSP), and only if the doorbell accepts it – many Reolink doorbells don't. If it doesn't, the popup says so and listening keeps working.":"Legger til en Snakk-knapp under direktebildet: mikrofonen din går til ringeklokken via Home Assistants egen WebRTC-tilkobling. Virker bare over HTTPS, med ringeklokken tilkoblet i nettverket ditt (RTSP), og bare hvis ringeklokken godtar det – mange Reolink-ringeklokker gjør ikke det. Da sier popupen fra, og lytting virker fortsatt.",
-"How often the tile fetches a new still image while it is visible. The tile says \"Ready\" while the picture is fresh and shows its age in the warning color when the doorbell stops delivering. “Never” fetches one picture when the tile appears and then leaves the camera alone, for battery cameras.":"Hvor ofte flisen henter et nytt stillbilde mens den er synlig. Flisen sier «Klar» mens bildet er ferskt, og viser alderen i advarselsfargen når ringeklokken slutter å levere. «Aldri» henter ett bilde når flisen vises, og lar deretter kameraet være i fred, for batterikameraer.",
+"How often the tile fetches a new still image while it is visible. The tile says \"Ready\" while the picture is fresh and shows its age in the warning color when the doorbell stops delivering. “Never” fetches one picture when the tile appears and then leaves the camera alone, for battery cameras. “Only on detection” does the same and fetches one new picture when someone rings or the doorbell detects a person or motion.":"Hvor ofte flisen henter et nytt stillbilde mens den er synlig. Flisen sier «Klar» mens bildet er ferskt, og viser alderen i advarselsfargen når ringeklokken slutter å levere. «Aldri» henter ett bilde når flisen vises, og lar deretter kameraet være i fred, for batterikameraer. «Bare ved registrering» gjør det samme og henter et nytt bilde når noen ringer på eller ringeklokken registrerer en person eller bevegelse.",
 "Coffee machine":"Kaffemaskin",
 "State or power of the machine (e.g. Home Connect, Miele, De'Longhi or Jura)":"Tilstand eller effekt for maskinen (f.eks. Home Connect, Miele, De'Longhi eller Jura)",
 "Desktop and Phone Differ":"Skrivebord og mobil er ulike",
@@ -3346,7 +3346,8 @@
 "Air pressure":"Lufttrykk",
 "Sunlight":"Sollys",
 "The direction the wind comes from, in degrees or as letters.":"Retningen vinden kommer fra, i grader eller som bokstaver.",
-"A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.":"En sensor som teller oppover, per dag, måned, år eller for alltid. Casora regner ut de siste 24 timene fra den."
+"A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.":"En sensor som teller oppover, per dag, måned, år eller for alltid. Casora regner ut de siste 24 timene fra den.",
+"Only on detection":"Bare ved registrering"
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Mobil avviker i {1} innstillinger"],

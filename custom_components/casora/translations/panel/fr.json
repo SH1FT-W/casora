@@ -2478,7 +2478,7 @@
     "Large picture when listening/talking": "Grande image en écoutant/parlant",
     "Tapping Listen or Talk opens the live picture large over the popup. Close it with ×, Esc or by swiping down.": "Toucher Écouter ou Parler ouvre l'image en direct en grand par-dessus la fenêtre. Ferme-la avec ×, Échap ou en glissant vers le bas.",
     "Adds a Talk button under the live picture: your microphone goes to the doorbell through Home Assistant's own WebRTC connection. Only works over HTTPS, with the doorbell connected in your network (RTSP), and only if the doorbell accepts it – many Reolink doorbells don't. If it doesn't, the popup says so and listening keeps working.": "Ajoute un bouton Parler sous l'image en direct : ton micro va à la sonnette via la connexion WebRTC propre de Home Assistant. Ne fonctionne qu'en HTTPS, avec la sonnette connectée dans ton réseau (RTSP), et seulement si la sonnette l'accepte – beaucoup de sonnettes Reolink ne le font pas. Sinon, la fenêtre le dit et écouter continue de marcher.",
-    "How often the tile fetches a new still image while it is visible. The tile says \"Ready\" while the picture is fresh and shows its age in the warning color when the doorbell stops delivering. “Never” fetches one picture when the tile appears and then leaves the camera alone, for battery cameras.": "À quelle fréquence la tuile récupère une nouvelle image fixe tant qu'elle est visible. La tuile indique « Prêt » tant que l'image est récente et affiche son âge dans la couleur d'alerte quand la sonnette ne livre plus rien. « Jamais » récupère une image quand la tuile apparaît, puis laisse la caméra tranquille, pour les caméras sur batterie.",
+    "How often the tile fetches a new still image while it is visible. The tile says \"Ready\" while the picture is fresh and shows its age in the warning color when the doorbell stops delivering. “Never” fetches one picture when the tile appears and then leaves the camera alone, for battery cameras. “Only on detection” does the same and fetches one new picture when someone rings or the doorbell detects a person or motion.": "À quelle fréquence la tuile récupère une nouvelle image fixe tant qu'elle est visible. La tuile indique « Prêt » tant que l'image est récente et affiche son âge dans la couleur d'alerte quand la sonnette ne livre plus rien. « Jamais » récupère une image quand la tuile apparaît, puis laisse la caméra tranquille, pour les caméras sur batterie. « Seulement à la détection » fait de même et récupère une nouvelle image quand quelqu’un sonne ou que la sonnette détecte une personne ou un mouvement.",
     "Coffee machine": "Machine à café",
     "State or power of the machine (e.g. Home Connect, Miele, De'Longhi or Jura)": "État ou alimentation de la machine (p. ex. Home Connect, Miele, De'Longhi ou Jura)",
     "Desktop and Phone Differ": "Ordinateur et téléphone diffèrent",
@@ -3347,7 +3347,8 @@
     "Air pressure": "Pression atmosphérique",
     "Sunlight": "Ensoleillement",
     "The direction the wind comes from, in degrees or as letters.": "La direction d'où vient le vent, en degrés ou en lettres.",
-    "A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.": "Un capteur qui cumule, par jour, mois, année ou sans fin. Casora en calcule les 24 dernières heures."
+    "A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.": "Un capteur qui cumule, par jour, mois, année ou sans fin. Casora en calcule les 24 dernières heures.",
+    "Only on detection": "Seulement à la détection"
   },
   "patterns": [
     [
