@@ -164,6 +164,14 @@ check("light.other_ceiling" in t and "light.example_ceiling" not in t, "whole va
 check("states['sensor.other_power']" in t, "entity inside custom card code mapped")
 check('"perform_action": "light.toggle"' in t, "services untouched")
 check(sh.apply_mapping(DESK, {"light.example_ceiling": "switch.x"}) == DESK, "other domain is not mapped")
+# Names per entity (#402: popup_extra_names beside popup_extra_entities) follow the mapped ID as dict keys.
+tile = {"variables": {"popup_extra_entities": ["switch.example_boost"], "popup_extra_names": {"switch.example_boost": "Boost"},
+                      "free_value_labels": {"switch.example_boost": "A", "switch.other_boost": "B"}}}
+mt = sh.apply_mapping(tile, {"switch.example_boost": "switch.other_boost"})["variables"]
+check(mt["popup_extra_entities"] == ["switch.other_boost"] and mt["popup_extra_names"] == {"switch.other_boost": "Boost"},
+      f"own popup names follow the mapping: {mt}")
+check(mt["free_value_labels"] == {"switch.example_boost": "A", "switch.other_boost": "B"}, "a key already there is not overwritten")
+check(tile["variables"]["popup_extra_names"] == {"switch.example_boost": "Boost"}, "mapping works on a copy")
 
 out = sh.prepare(staged, url_path="casora-copy", mobile_url="casora-copy-mobile",
                  mapping={"cover.example_blind": "cover.living_blind"}, renames={"kitchen-0123456789ab": "kitchen-ffffffffffff"},

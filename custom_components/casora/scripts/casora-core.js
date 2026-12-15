@@ -11060,6 +11060,17 @@ window.casoraMenuGlass = {
       this._extraCards = [];
       var cards = (extra && Array.isArray(extra.cards) ? extra.cards : [])
         .filter(function (c) { return c && typeof c === 'object' && !Array.isArray(c) && c.type; });
+      // Rows of an entities card with a name of their own (#402): the page a row opens carries that name too
+      // (the hass-more-info route below reads it).
+      var named = {};
+      cards.forEach(function (c) {
+        if ((c.type === 'entities' || c.type === 'custom:casora-popup-entities') && Array.isArray(c.entities)) {
+          c.entities.forEach(function (e) {
+            if (e && typeof e.entity === 'string' && typeof e.name === 'string' && e.name.trim()) named[e.entity] = e.name.trim();
+          });
+        }
+      });
+      this._extraNames = named;
       if (!cards.length) { this._syncTargets(); return; }
       var helpers = await cardHelpers();
       if (!helpers || tok !== this._extraTok || !this.hasAttribute('open')) return;
@@ -11250,6 +11261,13 @@ window.casoraMenuGlass = {
     // Entities picked in the Studio (#32): one card of Casora rows, before the pasted cards. Until the popup
     // system draws its own rows (<casora-popup-entities>, popup v3), HA's entities card stands in.
     var ents = v && Array.isArray(v.popup_extra_entities) ? v.popup_extra_entities.filter(function (x) { return typeof x === 'string' && x.indexOf('.') > 0; }) : [];
+    // Own names set in the Studio (#402): variables.popup_extra_names { "<entity id>": "<name>" } beside the id list
+    // (older versions read the list alone). A row with an own name is { entity, name }, one without stays the id.
+    var names = v && v.popup_extra_names && typeof v.popup_extra_names === 'object' && !Array.isArray(v.popup_extra_names) ? v.popup_extra_names : {};
+    ents = ents.map(function (x) {
+      var n = Object.prototype.hasOwnProperty.call(names, x) && typeof names[x] === 'string' ? names[x].trim() : '';
+      return n ? { entity: x, name: n } : x;
+    });
     if (ents.length) {
       var own = !!(window.customElements && window.customElements.get && window.customElements.get('casora-popup-entities'));
       cards.unshift(own ? { type: 'custom:casora-popup-entities', entities: ents } : { type: 'entities', entities: ents });
@@ -11409,8 +11427,20 @@ window.casoraMenuGlass = {
     if (!flagOn() || d.casoraNative || !d.entityId || typeof window.casoraRoute !== 'function') return;
     if (!fromCasora(ev) && Date.now() - lastAct > 1500) return;
     lastAct = 0;
+    // A row of the popup's own entities with an own name (#402): the page it opens is titled with that name.
+    var own = null;
+    var path = (ev.composedPath && ev.composedPath()) || [];
+    for (var i = 0; i < path.length; i++) {
+      var n = path[i];
+      if (n && n.classList && n.classList.contains('extra-card')) {
+        var host = n.getRootNode && n.getRootNode().host;
+        var nm = host && host._extraNames;
+        if (nm && Object.prototype.hasOwnProperty.call(nm, d.entityId)) own = nm[d.entityId];
+        break;
+      }
+    }
     var ok = false;
-    try { ok = window.casoraRoute(d.entityId); } catch (e) { ok = false; }
+    try { ok = window.casoraRoute(d.entityId, own ? { name: own } : undefined); } catch (e) { ok = false; }
     if (ok) { ev.stopPropagation(); ev.stopImmediatePropagation(); }
   }, true);
   var noteTile = function (ev) {
