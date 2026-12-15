@@ -178,6 +178,10 @@ for (const f of files) {
   else if (f === 'custom_components/casora/panel/casora-panel-welcome.js' && changedLines(f).every((l) => /^[+-]\s*(\w+: *"(?:[^"\\]|\\.)*",? *)+$|^[+-]\s*\[ *("(?:[^"\\]|\\.)*",? *)+\],?$|^[+-]\s*$|^[+-]\s*\/\//.test(l))) {
     hit = tests.filter((t) => /casora-panel-welcome|WHATS_NEW|Neu-Popup/.test(t.src)); grund = 'nur Texte im Neu-Popup';
   }
+  // A picture under a what's-new entry: only the what's-new popup shows files from assets/news.
+  else if (/^custom_components\/casora\/assets\/news\/[\w.-]+\.(jpg|png|webp)$/.test(f)) {
+    hit = tests.filter((t) => /casora-panel-welcome|WHATS_NEW|Neu-Popup/.test(t.src)); grund = 'Bild im Neu-Popup';
+  }
   else if (/^custom_components\/casora\/scripts\/i18n\/[a-z]{2}\.json$/.test(f) && files.some((x) => PHRASES.test(x))) grund = 'aus den Phrasen gebaut (dort zugeordnet)';
   else if (PHRASES.test(f)) {
     // Dashboard phrases: tests that show one of the changed texts, and tests that run in that language.
