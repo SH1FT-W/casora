@@ -10163,8 +10163,12 @@ window.casoraMenuGlass = {
       if (!cur) { var tw = this._tileWord(); if (tw) put(tw); return; }
       // u07-04: a camera says what its tile says („Kein Bild“, „Aktuell“, „Zeichnet auf“) – the tile knows whether a
       // picture comes, HA's state („Bereit“) does not. The popup's own „Kein Bild“ (no picture there) wins (_camWord).
+      // The tile's word speaks for the tile's entity: a page with its own head entity (a plug's energy sensor) never
+      // borrows the „Aus“ of the tile that opened the popup.
+      var so0 = this._ringSrc && this._ringSrc._stateObj;
+      var tileWord = (!this._cfgHeadEntity || (so0 && so0.entity_id) === this._cfgHeadEntity) ? this._tileWord.bind(this) : function () { return ''; };
       if (String(cur.entity_id || '').indexOf('camera.') === 0) {
-        var cw = this._camWord || this._tileWord();
+        var cw = this._camWord || tileWord();
         if (cw) { put(cw); return; }
       }
       // A lamp's popup: its dial already says „An“/„Aus“ and the brightness, and the lamp is marked in its room's list
@@ -10183,7 +10187,7 @@ window.casoraMenuGlass = {
       // The word as in the word list (window.casoraStateWord, also the search rows); null = says since when instead.
       var txt = window.casoraStateWord(h, cur);
       if (txt === '') return;
-      if (txt === null) { txt = this._sinceText(cur) || this._tileWord(); if (!txt) return; put(txt); return; }
+      if (txt === null) { txt = this._sinceText(cur) || tileWord(); if (!txt) return; put(txt); return; }
       this._headerStatus.innerHTML = '<b>' + window.casoraEsc(txt) + '</b>';
       this._headerStatus.hidden = false;
       if (again) this._dedupeHead();
