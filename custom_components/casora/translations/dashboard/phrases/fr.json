@@ -3169,7 +3169,10 @@
     "Es regnet": "Il pleut",
     "Diese Stunde": "Cette heure",
     "Verlauf · 24 Std.": "Historique · 24 h",
-    "Verlauf Druck": "Pression"
+    "Verlauf Druck": "Pression",
+    "Automatisch leeren": "Vider automatiquement",
+    "Überschuss geht ins Netz": "Le surplus va au réseau",
+    "1 Tankstelle": "1 station"
   },
   "patterns": [
     [
@@ -5023,6 +5026,22 @@
     [
       "^1 Tankstelle in (\\d+) km$",
       "1 station à {1} km"
+    ],
+    [
+      "^Angefordert (\\d{1,2}:\\d{2}(?: [AP]M)?)(?: …)?$",
+      "Demandé {1} …"
+    ],
+    [
+      "^Abgerufen (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "Récupéré {1}"
+    ],
+    [
+      "^([\\d.,]+) Std\\. geheizt \\(7 T\\.\\)$",
+      "{1} h de chauffage (7 j)"
+    ],
+    [
+      "^(\\d+) Tankstellen$",
+      "{1} stations"
     ],
     [
       "^(\\d[\\d.,]*) km · offen$",

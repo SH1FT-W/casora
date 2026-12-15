@@ -31,7 +31,7 @@ GERMAN = re.compile(r"[äöüÄÖÜß]|\b(und|oder|nicht|kein|keine|jetzt|heute|
                     r"Min\.|Std\.|Tippen|Öffnen|Schließen|Weiter|Zurück|Neu|Starten|Aktiv|Inaktiv|Sicher|Warm|Kalt|"
                     r"Heizen|Kühlen|Lüften|Laden|Entladen|Zuhause|Abwesend|Stunden|Minuten|Sekunden|Jahr|Monat|"
                     r"Schalter|Sensor|Steckdose|Drucker|Wäsche|Trockner|Spüler|Tür|Schloss|Verriegelt|Entriegelt)\b")
-LIT = re.compile(r"'((?:[^'\\\n]|\\.){2,200})'|\"((?:[^\"\\\n]|\\.){2,200})\"|`((?:[^`\\]|\\.){2,300})`")
+LIT = re.compile(r"'((?:[^'\\\n]|\\.){0,200})'|\"((?:[^\"\\\n]|\\.){0,200})\"|`((?:[^`\\]|\\.){0,300})`")
 # Zweiter Test: Wörter, die das englische Systemwörterbuch nicht kennt („Durchgang“).
 try:
     with open("/usr/share/dict/words", encoding="utf-8") as _fh:
@@ -39,7 +39,7 @@ try:
 except OSError:
     ENGLISH = set()
 ENGLISH |= {"ok", "wifi", "wlan", "app", "apps", "online", "offline", "status", "min", "kwh", "ppm", "pm", "co", "uv",
-            "hpa", "mbit", "rgb", "led", "usb", "tv", "ams", "pla", "petg", "pei", "eco", "auto", "bypass"}
+            "hpa", "mbit", "rgb", "led", "usb", "tv", "ams", "pla", "petg", "pei", "eco", "auto", "bypass", "nfkd"}
 ENGLISH |= {"casa"}  # Spanish name of the overview in casora-core.js (casoraRoomName), not German
 TEXTLIKE = re.compile(r"^[A-Za-zÄÖÜäöüß0-9 .,:;·–\-!?()/%°²³₂„“”'…+&]+$")
 
@@ -53,7 +53,7 @@ def german(part: str) -> bool:
     return bool(words) and any(w not in ENGLISH and w.rstrip("s") not in ENGLISH for w in words)
 
 
-CODEISH = re.compile(r"^[a-z_$][\w.\-/#:%]*$|^[\w.\-/#:%]*[_./#:%][\w.\-/#:%]*$|[{};=]|=>|\bfunction\b|\breturn\b|^mdi:|^\.|\$\{|^<|>$|\bvar\(--|[\w-]\(|^[+),:?|\-]|[(,]$| \+ |%[0-9A-F]{2}|\b(px|ms|deg|fr|vh|vw|dvh)\b|\d(cqmin|cqmax|cqw|cqh|cqi|cqb|em|rem)\b|^[a-z]+(-[a-z]+)+\b|^casora[ :-]|\b(the|is|was|has|not|got|with|and)\b")
+CODEISH = re.compile(r"^[a-z_$][\w.\-/#:%]*$|^[\w.\-/#:%]*[_./#:%][\w.\-/#:%]*$|[{};=]|=>|\bfunction\b|\breturn\b|^mdi:|^\.|\$\{|^<|^>|>$|<$|\bvar\(--|[\w-]\(|^[+),:?|\-]|[(,]$| \+ |%[0-9A-F]{2}|\b(px|ms|deg|fr|vh|vw|dvh)\b|\d(cqmin|cqmax|cqw|cqh|cqi|cqb|em|rem)\b|^[a-z]+(-[a-z]+)+\b|^casora[ :-]|\b(the|is|was|has|not|got|with|and)\b")
 
 
 # Strings first (so "//" in a URL stays), then comments: a quote in a comment is no text users see.
@@ -130,14 +130,17 @@ def translator():
     return ok
 
 
+def tries(s: str):
+    """Bruchstück ('Fertig gegen ' + t): mit Platzhaltern so testen, wie es angezeigt wird (' 5 T.': a number with its unit after the fragment)."""
+    return [s] + [a + s + b for a in ("", "5 ", "Alex ", "„Alex") for b in ("", " 5", " 14:30", " Alex", " 5 T.", " 5 %")]
+
+
 def main() -> int:
     ok = translator()
     gaps: dict[str, set] = {}
     for where, js in js_sources():
         for s in literals(js):
-            # Bruchstück ('Fertig gegen ' + t): mit Platzhaltern so testen, wie es angezeigt wird (' 5 T.': a number with its unit after the fragment).
-            tries = [s] + [a + s + b for a in ("", "5 ", "Alex ") for b in ("", " 5", " 14:30", " Alex", " 5 T.")]
-            if not any(ok(x) for x in tries):
+            if not any(ok(x) for x in tries(s)):
                 gaps.setdefault(s, set()).add(where)
     if "--json" in sys.argv:
         print(json.dumps({k: sorted(v) for k, v in sorted(gaps.items())}, ensure_ascii=False, indent=1))

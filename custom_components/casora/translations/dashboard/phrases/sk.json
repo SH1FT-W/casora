@@ -3169,7 +3169,10 @@
     "Es regnet": "Prší",
     "Diese Stunde": "Táto hodina",
     "Verlauf · 24 Std.": "Priebeh · 24 hod.",
-    "Verlauf Druck": "Tlak"
+    "Verlauf Druck": "Tlak",
+    "Automatisch leeren": "Automaticky vyprázdniť",
+    "Überschuss geht ins Netz": "Prebytok ide do siete",
+    "1 Tankstelle": "1 stanica"
   },
   "patterns": [
     [
@@ -5023,6 +5026,22 @@
     [
       "^1 Tankstelle in (\\d+) km$",
       "1 stanica v okruhu {1} km"
+    ],
+    [
+      "^Angefordert (\\d{1,2}:\\d{2}(?: [AP]M)?)(?: …)?$",
+      "Vyžiadané {1} …"
+    ],
+    [
+      "^Abgerufen (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "Načítané {1}"
+    ],
+    [
+      "^([\\d.,]+) Std\\. geheizt \\(7 T\\.\\)$",
+      "{1} h kúrenia (7 d)"
+    ],
+    [
+      "^(\\d+) Tankstellen$",
+      "Stanice: {1}"
     ],
     [
       "^(\\d[\\d.,]*) km · offen$",

@@ -3169,7 +3169,10 @@
     "Es regnet": "Está a chover",
     "Diese Stunde": "Esta hora",
     "Verlauf · 24 Std.": "Histórico · 24 h",
-    "Verlauf Druck": "Pressão"
+    "Verlauf Druck": "Pressão",
+    "Automatisch leeren": "Esvaziar automaticamente",
+    "Überschuss geht ins Netz": "O excedente vai para a rede",
+    "1 Tankstelle": "1 posto"
   },
   "patterns": [
     [
@@ -5023,6 +5026,22 @@
     [
       "^1 Tankstelle in (\\d+) km$",
       "1 posto em {1} km"
+    ],
+    [
+      "^Angefordert (\\d{1,2}:\\d{2}(?: [AP]M)?)(?: …)?$",
+      "Pedido {1} …"
+    ],
+    [
+      "^Abgerufen (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "Obtido {1}"
+    ],
+    [
+      "^([\\d.,]+) Std\\. geheizt \\(7 T\\.\\)$",
+      "{1} h de aquecimento (7 d)"
+    ],
+    [
+      "^(\\d+) Tankstellen$",
+      "{1} postos"
     ],
     [
       "^(\\d[\\d.,]*) km · offen$",

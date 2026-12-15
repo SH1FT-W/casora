@@ -3169,7 +3169,10 @@
     "Es regnet": "Está lloviendo",
     "Diese Stunde": "Esta hora",
     "Verlauf · 24 Std.": "Historial · 24 h",
-    "Verlauf Druck": "Presión"
+    "Verlauf Druck": "Presión",
+    "Automatisch leeren": "Vaciar automáticamente",
+    "Überschuss geht ins Netz": "El excedente va a la red",
+    "1 Tankstelle": "1 gasolinera"
   },
   "patterns": [
     [
@@ -5023,6 +5026,22 @@
     [
       "^1 Tankstelle in (\\d+) km$",
       "1 gasolinera en {1} km"
+    ],
+    [
+      "^Angefordert (\\d{1,2}:\\d{2}(?: [AP]M)?)(?: …)?$",
+      "Solicitado {1} …"
+    ],
+    [
+      "^Abgerufen (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "Obtenido {1}"
+    ],
+    [
+      "^([\\d.,]+) Std\\. geheizt \\(7 T\\.\\)$",
+      "{1} h de calefacción (7 d)"
+    ],
+    [
+      "^(\\d+) Tankstellen$",
+      "{1} gasolineras"
     ],
     [
       "^(\\d[\\d.,]*) km · offen$",

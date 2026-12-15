@@ -1612,7 +1612,7 @@
     };
     var empty = '<div class="hrw-b"><ha-icon icon="mdi:calendar-blank-outline" style="--mdc-icon-size:18px;width:18px;height:18px;display:flex;"></ha-icon></div>';
     if (!C.list) return CAL_CSS + lbl + '<div class="hrw">' + row('', empty, C.err ? 'Speiseplan nicht verfügbar' : 'Wird geladen …') + '</div>';
-    if (!C.list.length) return CAL_CSS + lbl + '<div class="hrw">' + row('', empty, 'Nichts geplant', 'In der Cookidoo-App auf „Meine Woche“ planen') + '</div>';
+    if (!C.list.length) return CAL_CSS + lbl + '<div class="hrw">' + row('', empty, 'Nichts geplant', 'In der Cookidoo-App auf "Meine Woche" planen') + '</div>';
     return CAL_CSS + lbl + '<div class="hrw">' + C.list.map(function (x) {
       var dn = dayName(x.when), rel = dn === 'Heute' || dn === 'Morgen';
       return row(dn === 'Heute' ? ' now' : '', '<div class="hrw-b"><b>' + esc(dayUp(x.when)) + '</b><span>' + x.when.getDate() + '</span></div>',

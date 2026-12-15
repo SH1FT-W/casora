@@ -3169,7 +3169,10 @@
     "Es regnet": "Piove",
     "Diese Stunde": "Quest'ora",
     "Verlauf · 24 Std.": "Cronologia · 24 ore",
-    "Verlauf Druck": "Pressione"
+    "Verlauf Druck": "Pressione",
+    "Automatisch leeren": "Svuota automaticamente",
+    "Überschuss geht ins Netz": "Il surplus va alla rete",
+    "1 Tankstelle": "1 distributore"
   },
   "patterns": [
     [
@@ -5023,6 +5026,22 @@
     [
       "^1 Tankstelle in (\\d+) km$",
       "1 distributore entro {1} km"
+    ],
+    [
+      "^Angefordert (\\d{1,2}:\\d{2}(?: [AP]M)?)(?: …)?$",
+      "Richiesto {1} …"
+    ],
+    [
+      "^Abgerufen (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "Recuperato {1}"
+    ],
+    [
+      "^([\\d.,]+) Std\\. geheizt \\(7 T\\.\\)$",
+      "{1} h di riscaldamento (7 g)"
+    ],
+    [
+      "^(\\d+) Tankstellen$",
+      "{1} distributori"
     ],
     [
       "^(\\d[\\d.,]*) km · offen$",
