@@ -344,6 +344,22 @@
     if (/^(voltage|current|frequency|signal_strength)$/.test(dc)) return 'var(--casora-color-neutral, var(--secondary-text-color))';
     return '';
   };
+  // Motion-class binary sensors (the ones m_stage shows as „Erkannt“ / „Zuletzt vor …“) on the device of id, id
+  // included; 0 when id is not one of them. Hidden or stateless entities do not count.
+  var MOTION_DC = /^(motion|occupancy|presence)$/;
+  var isMotion = function (h, eid) {
+    var s = h.states[eid];
+    return /^binary_sensor\./.test(eid) && !!s && MOTION_DC.test(String((s.attributes || {}).device_class || ''));
+  };
+  Z.motionSiblings = function (h, id) {
+    var e = reg(h, id);
+    if (!h || !isMotion(h, id) || !e.device_id) return 0;
+    var R = h.entities || {};
+    return Object.keys(R).filter(function (eid) {
+      var x = R[eid];
+      return x && x.device_id === e.device_id && !x.hidden_by && !x.hidden && isMotion(h, eid);
+    }).length;
+  };
   // Messwert-Seite (Baustein 1, Entwurf A; Zwei-Zustands-Sensoren als Entwurf D).
   Z.openMeasure = function (id, span, back) {
     var P = window.casoraPopup, K = window._casoraSoftKit, h = hassNow();
@@ -381,6 +397,13 @@
       Z._kind = Z._kind || {};
       delete Z._kind[id];
       var devT = dv ? stripRoomWord(devName(dv), roomV) : '';
+      // #399: the motion stage shows no kind (m_stage, owner 13.11.2026). On a device with more than one motion-class
+      // sensor (a doorbell's motion and person) the device's name alone said nothing: the title keeps the sensor's name.
+      // The name as the popup's list shows it („Doorbell Bewegung“), without the room.
+      if (devT && Z.motionSiblings(h, id) > 1) {
+        devT = '';
+        shortV = stripRoomWord(window.casoraCleanName ? window.casoraCleanName(fullV, true) : fullV, roomV) || shortV;
+      }
       if (devT && shortV && String(shortV).trim().toLowerCase() !== devT.toLowerCase() && String(fullV).trim() !== String(shortV).trim()) {
         Z._kind[id] = shortV;
         shortV = devT;
