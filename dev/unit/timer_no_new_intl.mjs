@@ -26,16 +26,6 @@ const NOT_DRIVEN = {
     'reload after an edit: started by a save in the popup',
     'second kick when the local scripts are loaded: only after another script set the flag',
   ],
-  '12-tanken.js': [
-    'map load timeout: only when the fuel popup loads the map',
-    'popup wait: starts when the fuel popup opens (popup DOM)',
-    'separator scan: starts in the fuel popup render',
-    'poll: starts when the fuel popup opens (popup DOM)',
-  ],
-  '13-schloss.js': [
-    'poll: starts in the lock popup view (popup DOM)',
-    'refetch after a move: starts inside the lock poll',
-  ],
   '23-frigate.js': [
     'download link removal: started by a download click',
     'download link removal, second: started by a download click',

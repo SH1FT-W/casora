@@ -93,6 +93,7 @@
   // The language is asked once, not on every call.
   var h12 = {};
   window.casoraUse12 = function (hass) {
+    if (hass === undefined) { try { hass = document.querySelector('home-assistant').hass; } catch (e) { hass = null; } }   // like casoraTimeZone: no argument reads the root hass
     var f = hass && hass.locale && hass.locale.time_format;
     if (f === '12') return true;
     if (f === '24') return false;
