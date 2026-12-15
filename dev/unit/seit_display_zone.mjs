@@ -58,13 +58,14 @@ const LISTS = [
   ['lock event A', () => lists.lockEvent(A), '00:20', '18:20'],
   ['lock event B', () => lists.lockEvent(B), null, '17:10'],
   ['lock logbook start', () => lists.lockFetchStart(), '2026-12-03T23:00:00.000Z', '2026-12-03T05:00:00.000Z'],
-  // heating schedule screen: the today tab, the "now" mark and the highlighted slot
-  ['heating today', () => lists.heatToday(), { weekday: 5, nowMinute: 90, active: '01:00–06:00' }, { weekday: 4, nowMinute: 1170, active: '06:00–22:00' }],
+  // heating schedule screen: the today tab, the "now" mark and the highlighted slot follow the Home zone, whatever the profile says
+  ['heating today', () => lists.heatToday(), { weekday: 5, nowMinute: 90, active: '01:00–06:00' }, { weekday: 5, nowMinute: 90, active: '01:00–06:00' }, { weekday: 4, nowMinute: 1170, active: '06:00–22:00' }],
 ];
-for (const [name, call, server, local] of LISTS) {
+// A row with a fifth value follows the Home zone: both profiles give [server, local]; no hass and an unknown zone give the fifth (device zone).
+for (const [name, call, server, local, device = local] of LISTS) {
   clock.hass = hass('server'); assert.deepEqual(call(), server, `${name}: server profile = Display zone`);
   clock.hass = hass('local'); assert.deepEqual(call(), local, `${name}: local profile = device zone`);
-  clock.hass = null; assert.deepEqual(call(), local, `${name}: no hass = device zone`);
-  clock.hass = hass('server', 'Nowhere/Land'); assert.deepEqual(call(), local, `${name}: unknown zone = device zone`);
+  clock.hass = null; assert.deepEqual(call(), device, `${name}: no hass = device zone`);
+  clock.hass = hass('server', 'Nowhere/Land'); assert.deepEqual(call(), device, `${name}: unknown zone = device zone`);
 }
 console.log('seit_display_zone: ok (' + TABLE.length + ' + ' + LISTS.length + ' cases x 4)');
