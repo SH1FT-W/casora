@@ -237,9 +237,12 @@
       + '.ctl-ax{position:relative;height:16px;margin-top:2px;font-size:12px;font-weight:600;color:var(--casora-soft-sub, rgba(58,50,43,.6));font-variant-numeric:tabular-nums;}'
       + '.ctl-ax span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;}'
       + '.ctl-ax span:first-child{transform:none;}.ctl-ax span:last-child{transform:translateX(-100%);}'
-      + '.ctl-r{display:flex;align-items:baseline;gap:8px;margin-top:12px;min-height:20px;}'
-      + '.ctl-w{font-size:15px;font-weight:700;}.ctl-t{font-size:13px;font-weight:500;color:var(--casora-soft-sub, rgba(58,50,43,.6));font-variant-numeric:tabular-nums;}'
-      + '.ctl-go{margin-left:auto;font-size:13px;font-weight:600;color:var(--casora-soft-sub, rgba(58,50,43,.6));}'
+      // One line that fits the plate (#399): the time gives way (ellipsis), the word only past 55 % of the row, the
+      // link stays whole. A word that shrank by a fraction of a pixel would already show „…“: it does not shrink.
+      + '.ctl-r{display:flex;align-items:baseline;gap:8px;margin-top:12px;min-height:20px;min-width:0;}'
+      + '.ctl-w,.ctl-t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}'
+      + '.ctl-w{flex:none;max-width:55%;font-size:15px;font-weight:700;}.ctl-t{flex:0 1 auto;font-size:13px;font-weight:500;color:var(--casora-soft-sub, rgba(58,50,43,.6));font-variant-numeric:tabular-nums;}'
+      + '.ctl-go{flex:none;white-space:nowrap;margin-left:auto;font-size:13px;font-weight:600;color:var(--casora-soft-sub, rgba(58,50,43,.6));}'
       + '</style>';
   };
   C.render = function (job, camId, hass, now) {
