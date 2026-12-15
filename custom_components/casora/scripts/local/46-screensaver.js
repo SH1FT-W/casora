@@ -698,8 +698,8 @@
   // The day line's window and its plates (#233): hours before and after now, the gap between two plates, and per
   // layout a plate's width (both in % of the line) and how many rows a plate holds.
   // Under Bands a plate holds fewer rows: `room` is what the body (units) may take up for a plate with the line, `row` what each
-  // row of it takes (measured, a wide box and a 5:8 narrow one); `head` is the room the heading's second line needs above the Bands.
-  var LINE = { back: 3, ahead: 15, gap: 1.2, wide: { w: 24, rows: 5, room: 385, row: 73.5 }, tall: { w: 34, rows: 8, room: 612, row: 64 }, alert: 46, laneGap: 1, maxLanes: 11 };
+  // row of it takes (measured, a wide box and a 5:8 narrow one), `top` where the body starts; `head` is the room the heading's second line needs above the Bands.
+  var LINE = { back: 3, ahead: 15, gap: 1.2, wide: { w: 24, rows: 5, room: 385, row: 73.5, top: 250 }, tall: { w: 34, rows: 8, room: 612, row: 64, top: 420 }, alert: 46, laneGap: 1, maxLanes: 11 };
   // A bar's least drawn width in % of the line: its min-width (16) plus the ring (3) on each side, over the body's
   // width in the worst case, a square box (820 units wide, minus the body's side margins M).
   LINE.minW = (16 + 2 * 3) / (820 - 2 * M) * 100;
@@ -811,7 +811,7 @@
     // whole stands in the middle), --cs-pw: a plate's width (S.LINE).
     + '.cs-sv.cs-linie{background:linear-gradient(160deg, #173335 0%, #0F2224 100%);--acc:#7FD0C4;--cs-pl:#21403F;--cs-pe:rgba(255,255,255,.17);--cs-gr:#132A2C;--cs-ln:#2C4547;--cs-sh:none;}'
     + '.cs-sv.cs-linie.cs-light{background:linear-gradient(160deg, #E4EEEA 0%, #D2E3DD 100%);--acc:#2F7F76;--cs-pl:#F7FBF9;--cs-pe:rgba(42,37,32,.24);--cs-gr:#DBE8E3;--cs-ln:#FFFFFF;--cs-sh:0 ' + u(3) + ' ' + u(14) + ' rgba(28,44,40,.1);}'
-    + '.cs-sv.cs-linie .cs-in{--cs-bt:' + u(250) + ';}.cs-sv.cs-linie .cs-body{top:' + u(250) + ';bottom:' + u(50) + ';--cs-pw:' + LINE.wide.w + '%;--cs-ly:calc(' + u(84) + ' + (' + LINE.wide.rows + ' - var(--cs-nw, 1)) * ' + u(35.5) + ' - var(--cs-pu, 0cqmin));}'
+    + '.cs-sv.cs-linie .cs-in{--cs-bt:' + u(LINE.wide.top) + ';}.cs-sv.cs-linie .cs-body{top:' + u(LINE.wide.top) + ';bottom:' + u(50) + ';--cs-pw:' + LINE.wide.w + '%;--cs-ly:calc(' + u(84) + ' + (' + LINE.wide.rows + ' - var(--cs-nw, 1)) * ' + u(35.5) + ' - var(--cs-pu, 0cqmin));}'
     // One neutral line, faded out at the left, so every calendar tone reads against it.
     + '.cs-sv .cs-line{position:absolute;left:0;right:0;bottom:calc(var(--cs-ly) - ' + u(5) + ');height:' + u(10) + ';border-radius:99px;background:linear-gradient(90deg, transparent 0%, var(--cs-ln) 9%);}'
     + '.cs-sv .cs-tick{position:absolute;top:calc(100% - var(--cs-ly) + ' + u(26) + ' + var(--cs-td, 0cqmin));width:' + u(80) + ';margin-left:-' + u(40) + ';text-align:center;font-size:' + u(22) + ';font-weight:600;color:var(--ink3);font-variant-numeric:tabular-nums;}'
@@ -842,10 +842,10 @@
     + '.cs-sv .cs-r.cs-lead span{color:inherit;}.cs-sv .cs-r.cs-lead span i{background:currentColor;opacity:.75;}'
     // The Bands take their room off the top of the body. They start LINE.band.head below the body's top, or under the heading
     // as it is drawn when that ends lower (a heading drawn bigger than measured, #1011): an anchor, so the Bands stand in the
-    // box, not in the body. A browser without anchor positioning keeps the first top.
+    // box, not in the body, before it (drawn under the Plates as before). A browser without anchor positioning keeps the first top.
     + '.cs-sv.cs-linie .cs-body{margin-top:var(--cs-bh, 0cqmin);}.cs-sv.cs-linie .cs-in{anchor-scope:--cs-head;}.cs-sv.cs-linie .cs-sum{anchor-name:--cs-head;}'
     + '.cs-sv .cs-bands{position:absolute;left:' + u(M) + ';right:' + u(M) + ';top:calc(var(--cs-bt) + ' + u(LINE.band.head) + ');'
-    + 'top:max(calc(var(--cs-bt) + ' + u(LINE.band.head) + '), calc(anchor(--cs-head bottom) + ' + u(LINE.band.under) + '));}'
+    + 'top:max(calc(var(--cs-bt) + ' + u(LINE.band.head) + '), calc(anchor(--cs-head bottom, 0px) + ' + u(LINE.band.under) + '));}'
     + '.cs-sv .cs-band{--cs-b:var(--cs-n, var(--ink));position:absolute;display:flex;align-items:center;gap:' + u(8) + ';box-sizing:border-box;height:' + u(LINE.band.row) + ';padding:0 ' + u(12) + ';border-radius:' + u(8) + ';'
     + 'background:color-mix(in srgb, var(--cs-b) 22%, transparent);box-shadow:inset ' + u(4) + ' 0 0 var(--cs-b);font-size:' + u(19) + ';font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;}'
     + '.cs-sv.cs-light .cs-band{--cs-b:var(--cs-d, var(--ink))}.cs-sv .cs-band.cs-tm{opacity:.75;}'
@@ -997,7 +997,7 @@
     + '@container (aspect-ratio < 1){.cs-sv .cs-top{flex-direction:column;}.cs-sv .cs-wx{text-align:left;padding-top:0;}.cs-sv .cs-wx .cs-t{justify-content:flex-start;}'
     + '.cs-sv .cs-top .cs-time{font-size:' + u(190) + ';}.cs-sv .cs-words{font-size:' + u(118) + ';}.cs-sv .sv-bar{flex-direction:column;align-items:flex-start;}.cs-sv .cs-name{text-align:left;}'
     + '.cs-sv .sv-bar .cs-time{font-size:' + u(160) + ';}'
-    + '.cs-sv .sv-head{flex-direction:column-reverse;gap:' + u(34) + ';}.cs-sv .sv-head .cs-clock:last-child{text-align:left;}.cs-sv .cs-body{top:' + u(420) + ';}.cs-sv.cs-linie .cs-in{--cs-bt:' + u(420) + ';}.cs-sv.cs-linie .cs-body{top:' + u(420) + ';bottom:' + u(60) + ';--cs-pw:' + LINE.tall.w + '%;--cs-ly:calc(' + u(168) + ' + (' + LINE.tall.rows + ' - var(--cs-nt, 1)) * ' + u(31) + ' - var(--cs-pu, 0cqmin));}.cs-sv.cs-woche .cs-body{top:' + u(400) + ';}'
+    + '.cs-sv .sv-head{flex-direction:column-reverse;gap:' + u(34) + ';}.cs-sv .sv-head .cs-clock:last-child{text-align:left;}.cs-sv .cs-body{top:' + u(420) + ';}.cs-sv.cs-linie .cs-in{--cs-bt:' + u(LINE.tall.top) + ';}.cs-sv.cs-linie .cs-body{top:' + u(LINE.tall.top) + ';bottom:' + u(60) + ';--cs-pw:' + LINE.tall.w + '%;--cs-ly:calc(' + u(168) + ' + (' + LINE.tall.rows + ' - var(--cs-nt, 1)) * ' + u(31) + ' - var(--cs-pu, 0cqmin));}.cs-sv.cs-woche .cs-body{top:' + u(400) + ';}'
     // Weather: the clock leaves, the days go under the current weather, the curve stays at the bottom.
     + '.cs-sv.cs-wetter .cs-corner{display:none;}.cs-sv .cs-wk{left:' + u(M) + ';right:' + u(M) + ';width:auto;top:' + u(400) + ';}.cs-sv .cs-wd{height:' + u(64) + ';}'
     // Week: seven rows instead of seven columns.
@@ -1439,10 +1439,11 @@
         + ';top:' + esc(u(s.row * (B.row + B.gap))) + esc(barTone(e)) + '"><b data-no-i18n>' + esc(e.title) + '</b>' + (et ? '<small>' + esc(et) + '</small>' : '') + '</div>';
     });
     if (bands.more) bandHtml += '<em class="cs-bmore">+' + Number(bands.more) + '</em>';
-    var wide = lay('wide'), tall = lay('tall'), bandBoxHtml = bandHtml ? '<div class="cs-bands" style="height:' + esc(u(bands.h - B.head - B.below)) + '">' + bandHtml + '</div>' : '';
-    return '<div class="cs-in">' + head(ctx, title, sub, true)
+    var wide = lay('wide'), tall = lay('tall');
+    var bandBoxHtml = bandHtml ? '<div class="cs-bands" style="height:' + esc(u(bands.h - B.head - B.below)) + '">' + bandHtml + '</div>' : '';
+    return '<div class="cs-in">' + head(ctx, title, sub, true) + bandBoxHtml
       + '<div class="cs-body" style="--cs-bh:' + esc(u(bands.h)) + ';--cs-nw:' + Number(bands.h ? LINE.wide.rows : used.wide) + ';--cs-nt:' + Number(bands.h ? LINE.tall.rows : used.tall) + ';--cs-pu:' + esc(u(lp.plateUp)) + ';--cs-td:' + esc(u(lp.tickDown)) + '"><div class="cs-line"></div>'
-      + ticks + segs + wide + tall + '<div class="cs-now" style="left:' + pct(m.now) + '%"></div></div>' + bandBoxHtml + '</div>';
+      + ticks + segs + wide + tall + '<div class="cs-now" style="left:' + pct(m.now) + '%"></div></div></div>';
   };
   // Seven days side by side: weather, appointments, waste. Today stands out.
   var TONES = ['#4E9E95', '#5B8FC9', '#6AAE78', '#DE8A4E', '#E8B04A'];
