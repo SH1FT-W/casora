@@ -4,6 +4,7 @@
 // shopping rows stay the same tappable rows (data-casora-svc ticks the item, data-hr-done folds, repaint by id).
 //   node dev/unit/rezept_eine_platte.mjs
 // @deckt: 03-popups.js#R.calSoft,R.todoHtml,CAL_CSS,PLATE_RULES
+// @deckt: custom_components/casora/translations/dashboard/phrases/*.json
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -68,11 +69,10 @@ R.todo.items = [];
 const empty = R.todoHtml();
 const sub = empty.match(/<div class="hrl-s">([^<]*)<\/div>/)[1];
 assert.equal(sub, 'Einkaufsliste ist leer', 'empty list sub line (German source)');
-const expectEmpty = { nl: 'Boodschappenlijst is leeg', en: 'Shopping list is empty' };
 for (const lang of ['en', 'es', 'fr', 'it', 'nb', 'nl', 'pl', 'pt', 'sk']) {
   const t = phraseTable(lang).exact[sub];
-  assert.ok(t, lang + ': phrase entry for the empty list sub line');
-  if (expectEmpty[lang]) assert.equal(t, expectEmpty[lang], lang + ': text');
-  else assert.notEqual(t, sub, lang + ': differs from the German');
+  assert.ok(t && t !== sub, lang + ': phrase entry for the empty list sub line, not the German');
 }
+assert.equal(phraseTable('nl').exact[sub], 'Boodschappenlijst is leeg');
+assert.equal(phraseTable('en').exact[sub], 'Shopping list is empty');
 console.log('rezept_eine_platte: ok');
