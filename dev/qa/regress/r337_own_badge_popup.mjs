@@ -1,5 +1,5 @@
 // @zustand: arbeit
-// @deckt: custom_components/casora/scripts/local/29-eigene-badges.js custom_components/casora/scripts/local/28-free-tile.js custom_components/casora/panel/casora-panel.js custom_components/casora/panel/casora-panel-popups.js
+// @deckt: custom_components/casora/scripts/local/29-eigene-badges.js custom_components/casora/scripts/local/28-free-tile.js custom_components/casora/panel/casora-panel.js custom_components/casora/panel/casora-panel-popups.js custom_components/casora/scripts/casora-core.js#casoraPopupExtras
 // Wish (issue #60): an own popup for own badges, so a tile is not needed for the information. New: the tap
 // "Own popup" composes the badge's popup in the Studio exactly like the Universal tile's (values, 24 h history,
 // controls, own cards). The test builds it in the Studio by hand – own badge from a switch of the house, tap
@@ -158,6 +158,18 @@ if (BILDER) {
   await pg.screenshot({ path: BILDER + '/studio-editor.png' });
   await pg.screenshot({ path: BILDER + '/studio-editor-badge.png', clip: { x: Math.max(0, bb.x - 12), y: Math.max(0, bb.y - 12), width: bb.w + 24, height: bb.h + 12 } });
 }
+// Entities in the badge's popup with an own name (#402): the badge passes them to casoraPopupExtras.
+const extra = await H((path) => {
+  const p = window.__panel();
+  const r = p._state.compact.rooms.find((x) => x.path === path);
+  const b = r && (r.variables.custom_badges || []).slice(-1)[0];
+  const id = Object.keys(p._hass.states).filter((x) => /^(input_boolean|switch)\./.test(x) && x !== b.entity).sort()[0];
+  if (!b || !id) return null;
+  b.popup.popup_extra_entities = [id];
+  b.popup.popup_extra_names = { [id]: 'QA Eigener Eintrag' };
+  return id;
+}, room.path);
+await need('Studio: an entity for the badge popup', extra);
 const saved = await H(() => window.__panel()._save());
 await need('Studio saved', saved !== false, saved);
 await s.browser.close();
@@ -175,6 +187,7 @@ const POPUP = () => {
     stage: ((window.__pierce('.hui-stage').find(vis) || {}).textContent || '').replace(/\s+/g, ' ').trim(),
     segs: txt('.hui-sg'), rowText: rows.map((r) => r.textContent.replace(/\s+/g, ' ').trim()),
     chart: window.__pierce('casora-chart').some(vis),
+    extra: window.__pierce('hui-generic-entity-row, .hui-extra, hui-toggle-entity-row').some((n) => vis(n) && /QA Eigener Eintrag/.test(n.textContent + (n.shadowRoot ? n.shadowRoot.textContent : ''))),
     card: window.__pierce('ha-markdown').some((m) => vis(m) && /QA Karte im Badge-Popup/.test(m.textContent || (m.shadowRoot && m.shadowRoot.textContent) || '')),
     vals: vals ? { x: vals.left, y: vals.top } : null, ctl: ctl ? { x: ctl.left, y: ctl.top } : null };
 };
@@ -210,6 +223,7 @@ const run = async (tag, page, mobile, file) => {
     && p.rowText.some((t) => t.startsWith(fname(hum)) || /%/.test(t)), p.rowText);
   await check(tag + ': own Markdown card below', p.card);
   await check(tag + ': values shown (one column without controls)', !!p.vals, { vals: p.vals });
+  await check(tag + ': popup entity with its own name (#402)', p.extra, p.rowText);
   if (BILDER) { await page.waitForTimeout(700); await page.screenshot({ path: BILDER + '/' + file }); }
 };
 

@@ -35,6 +35,9 @@ assert.deepEqual(CB.popupVars({ entity: 'switch.qa_pumpe', tap: 'own_popup', pop
   { free_values: [], free_controls: false }, 'only the popup keys, empty strings dropped, false kept');
 assert.deepEqual(CB.popupVars(tplBadge), { free_values: ['sensor.qa_temp'], free_template: "{{ states('sun.sun') }}" }, 'template badge: its text for the status line');
 assert.deepEqual(CB.popupVars({ tap: 'own_popup', popup: ['x'] }), {}, 'a list is no popup');
+// Entities the Studio offers for the badge's popup reach casoraPopupExtras, with their own names (#402).
+assert.deepEqual(CB.popupVars({ entity: 'switch.qa_pumpe', tap: 'own_popup', popup: { popup_extra_entities: ['sensor.qa_temp'], popup_extra_names: { 'sensor.qa_temp': 'Innen' } } }),
+  { popup_extra_entities: ['sensor.qa_temp'], popup_extra_names: { 'sensor.qa_temp': 'Innen' } }, 'popup entities and their names pass');
 assert.equal(CB.tap(devBadge, 'room'), null, 'own popup: the template supplies the action');
 assert.equal(CB.tap(devBadge, 'phone'), null, 'same on the phone');
 assert.equal(CB.popupTitle(devBadge, states['switch.qa_pumpe']), 'Pumpe');

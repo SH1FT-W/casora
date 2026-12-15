@@ -103,7 +103,7 @@
     'false', 'no', 'none', '0', '', 'unavailable', 'unknown', 'aus', 'nein', 'zu', 'geschlossen'];
   var DEAD = ['unavailable', 'unknown', 'none', ''];
   var TEAL = 'var(--casora-color-teal, #4E9E95)';
-  var POPUP_KEYS = ['free_values', 'free_value_labels', 'free_chart', 'free_chart_entity', 'free_controls', 'popup_extra_cards', 'popup_extra_title'];
+  var POPUP_KEYS = ['free_values', 'free_value_labels', 'free_chart', 'free_chart_entity', 'free_controls', 'popup_extra_cards', 'popup_extra_title', 'popup_extra_entities', 'popup_extra_names'];
 
   var stateText = function (e, hass) {
     var raw = String(e.state == null ? '' : e.state);
