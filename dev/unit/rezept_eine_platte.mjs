@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { loadDayWordIn } from './lib/day_word.mjs';
+import { phraseTable } from './lib/i18n_phrases.mjs';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const src = fs.readFileSync(ROOT + 'custom_components/casora/scripts/local/03-popups.js', 'utf8');
@@ -61,4 +62,17 @@ plate(todo, '.hrl', '.hrl-r');
 assert.equal((todo.match(/class="hrl-r" data-casora-svc="/g) || []).length, 2, 'open items tick (update_item)');
 assert.match(todo, /&quot;service&quot;:&quot;update_item&quot;|"service":"update_item"/, 'tick service');
 assert.match(todo, /data-hr-done=""/, 'done items fold');
+
+// Empty list: the sub line under "Alles eingekauft" needs a phrase entry in every language (it showed German).
+R.todo.items = [];
+const empty = R.todoHtml();
+const sub = empty.match(/<div class="hrl-s">([^<]*)<\/div>/)[1];
+assert.equal(sub, 'Einkaufsliste ist leer', 'empty list sub line (German source)');
+const expectEmpty = { nl: 'Boodschappenlijst is leeg', en: 'Shopping list is empty' };
+for (const lang of ['en', 'es', 'fr', 'it', 'nb', 'nl', 'pl', 'pt', 'sk']) {
+  const t = phraseTable(lang).exact[sub];
+  assert.ok(t, lang + ': phrase entry for the empty list sub line');
+  if (expectEmpty[lang]) assert.equal(t, expectEmpty[lang], lang + ': text');
+  else assert.notEqual(t, sub, lang + ': differs from the German');
+}
 console.log('rezept_eine_platte: ok');
