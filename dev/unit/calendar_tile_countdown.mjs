@@ -1,5 +1,5 @@
-// The Agenda tile counts down in words under 2 hours, with the Day line's rule and phrases (casoraCalendarCountdown).
-// @deckt: custom_components/casora/scripts/local/06-kalender.js#K.tile, custom_components/casora/scripts/local/00-finder.js#casoraCountdown, custom_components/casora/scripts/local/46-screensaver.js#DRAW.linie
+// The Agenda tile counts down in words under 2 hours, with the Day line's rule and phrases (casoraCountdown).
+// @deckt: custom_components/casora/scripts/local/06-kalender.js#K.tile,K.tileForms, custom_components/casora/scripts/local/00-finder.js#casoraCountdown, custom_components/casora/scripts/local/46-screensaver.js#DRAW.linie
 //   node dev/unit/calendar_tile_countdown.mjs
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -7,9 +7,10 @@ import assert from 'node:assert/strict';
 import { loadCalendars } from './lib/calendars_block.mjs';
 import { loadDayWordIn } from './lib/day_word.mjs';
 import { loadCalendarWindowIn } from './lib/calendar_window.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../../custom_components/casora/scripts/local/${p}`, import.meta.url), 'utf8');
-const now = new Date(2054, 10, 13, 10, 0, 30).getTime();
+let now = new Date(2054, 10, 13, 10, 0, 30).getTime();
 class ClockDate extends Date {
   constructor(...args) { super(...(args.length ? args : [now])); }
   static now() { return now; }
@@ -18,6 +19,9 @@ class ClockDate extends Date {
 // The tile's text for one calendar state; the delays of the module's timers go to `timers`.
 const timers = [];
 function tile(state, a, short) {
+  return forms(state, a)[short ? 'short' : 'full'];
+}
+function forms(state, a) {
   const states = { 'calendar.mock_a': { state, attributes: a } };
   const ha = { hass: { states, callApi: () => new Promise(() => {}) }, shadowRoot: { querySelectorAll: () => [] } };
   const win = { casoraSettings: () => ({}), addEventListener() {} };
@@ -27,7 +31,7 @@ function tile(state, a, short) {
   loadCalendarWindowIn(ctx);
   vm.runInContext(read('06a-kalender-filter.js'), ctx);
   vm.runInContext(read('06-kalender.js'), ctx);
-  return win._casoraCalendar.tile(states, { calendars: [{ entity: 'calendar.mock_a' }] }, short);
+  return win._casoraCalendar.tileForms(states, { calendars: [{ entity: 'calendar.mock_a' }] });
 }
 const ev = (start, end, allDay = false) => ({ message: 'Termin', start_time: start, end_time: end, all_day: allDay });
 
@@ -48,4 +52,30 @@ assert.equal(tile('off', ev('2054-11-13 12:00:00', '2054-11-13 13:00:00'), true)
 const before = timers.length;
 timers.find((t) => t[1] === 0)[0]();
 assert.equal(timers[before][1], 31000, 'redraw one second after the next minute starts');
+
+// The Day line's headline for the same clock: both callers take their words from casoraCountdown, so they agree.
+const saverWin = { matchMedia: () => ({ matches: false }) };
+loadSaverClock(saverWin);
+loadDayWordIn(vm.createContext({ window: saverWin }));
+const saver = vm.createContext({ window: saverWin, console, Intl, Date: ClockDate, Math, parseFloat, isFinite, isNaN, parseInt, String, Number, JSON, Object, Array, setInterval: () => 0, clearInterval() {}, location: { search: '', pathname: '/' } });
+vm.runInContext(read('46-screensaver.js'), saver);
+const S = saverWin._casoraSaver;
+const hass = { locale: { time_format: '24' }, themes: { darkMode: false }, states: {} };
+const stamp = (s) => +new Date(s.replace(' ', 'T'));
+function dayLine(start, end) {
+  const events = [{ title: 'Termin', start: stamp(start), end: stamp(end), allDay: false, cal: 'a' }];
+  const html = S.html('linie', S.context({ hass, now: new Date(now), vars: {}, sun: null, wx: null, rooms: [], cals: ['a'], events }));
+  return html.match(/class="cs-sum cs-accent"><b>(.*?)<\/b>(.*?)<\/div>/)[2];
+}
+const both = (clock, state, start, end) => {
+  now = stamp(clock);
+  const e = ev(start, end), words = dayLine(start, end), text = tile(state, e);
+  return [text, words];
+};
+// Second 45 of a minute, and the 2 h edge: the same words.
+assert.deepEqual(both('2054-11-13 10:00:45', 'off', '2054-11-13 11:20:00', '2054-11-13 12:00:00'), ['in 1 Std. 20 Min. · Termin', 'in 1 Std. 20 Min.'], 'second 45');
+assert.deepEqual(both('2054-11-13 10:00:45', 'off', '2054-11-13 12:00:00', '2054-11-13 13:00:00'), ['Heute 12:00 · Termin', 'um 12:00'], '2 h edge at second 45');
+assert.deepEqual(both('2054-11-13 10:00:45', 'off', '2054-11-13 11:59:00', '2054-11-13 13:00:00'), ['in 1 Std. 59 Min. · Termin', 'in 1 Std. 59 Min.'], 'just under 2 h at second 45');
+// Across midnight (23:00, event 00:30): the Day line says tomorrow's time, so the tile does too.
+assert.deepEqual(both('2054-11-13 23:00:00', 'off', '2054-11-14 00:30:00', '2054-11-14 01:30:00'), ['Morgen 00:30 · Termin', 'Morgen um 00:30'], 'next event on the next day');
 console.log('ok calendar_tile_countdown');

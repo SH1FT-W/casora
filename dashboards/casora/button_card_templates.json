@@ -3280,7 +3280,7 @@
   },
   "casora_calendar": {
     "show_icon": false,
-    "state_display": "[[[\n  const K = window._casoraCalendar;\n  // The short form keeps the countdown when the full line does not fit (casoraStateFit's third argument).\n  const fit = (t, a) => window.casoraStateFit?.(t, undefined, a) ?? (window.casoraEsc || String)(t);\n  return fit(K ? K.tile(states, variables) : (entity?.attributes?.message || ''), K ? K.tile(states, variables, true) : '');\n]]]\n",
+    "state_display": "[[[\n  const K = window._casoraCalendar;\n  // The short form keeps the countdown when the full line does not fit (casoraStateFit's third argument).\n  const fit = (t, a) => window.casoraStateFit?.(t, undefined, a) ?? (window.casoraEsc || String)(t);\n  const t = K ? K.tileForms(states, variables) : { full: entity?.attributes?.message || '', short: '' };\n  return fit(t.full, t.short);\n]]]\n",
     "styles": {
       "card": [
         {
