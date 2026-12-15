@@ -315,7 +315,7 @@
     return out;
   };
   // ── Data that has to be asked for (kept in the module, a repaint follows when it arrives) ────────────────
-  var DATA = S._data = { fc: {}, ev: {}, at: {} }, listeners = [];
+  var DATA = S._data = { fc: {}, ev: {}, at: {}, asks: {} }, listeners = [];
   var changed = function () { listeners.slice().forEach(function (fn) { try { fn(); } catch (e) { /* the listener's own */ } }); };
   // Forecast of the weather entity: type „hourly“ or „daily“ (weather/subscribe_forecast, one answer is enough).
   S.forecast = function (hass, entityId, type) {
@@ -356,13 +356,12 @@
     var base = from ? +from : +new Date(), a = window.casoraDayStart(base, hass, 0);
     var key = ids.join(',') + '|' + days + (from ? '|' + a : '');
     if (!hass || !ids.length || typeof hass.callApi !== 'function') return DATA.ev[key] || [];
-    if (!(DATA.at[key] && Date.now() - DATA.at[key] < 600000)) {
-      DATA.at[key] = Date.now();
-      // Calendar days, not 24-hour steps: across a clock change the window still ends at midnight.
-      var q = '?start=' + encodeURIComponent(new Date(a).toISOString()) + '&end=' + encodeURIComponent(new Date(window.casoraDayStart(base, hass, days)).toISOString());
-      Promise.all(ids.map(function (id) {
-        return hass.callApi('GET', 'calendars/' + id + q).then(function (rows) { return rows || []; }, function () { return []; });
-      })).then(function (lists) {
+    // Calendar days, not 24-hour steps: across a clock change the window still ends at midnight. The store hands out
+    // the same promise until it asks again: only a new answer rebuilds the rows.
+    var span = { s: new Date(a), e: new Date(window.casoraDayStart(base, hass, days)) }, asks = ids.map(function (id) { return window.casoraCalendarEvents(hass, id, span); });
+    if (!DATA.asks[key] || DATA.asks[key].some(function (p, i) { return p !== asks[i]; })) {
+      DATA.asks[key] = asks;
+      Promise.all(asks.map(function (p) { return p.then(null, function () { return []; }); })).then(function (lists) {
         var out = [];
         lists.forEach(function (rows, li) {
           rows.forEach(function (ev) {

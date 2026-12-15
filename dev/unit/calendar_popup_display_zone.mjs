@@ -84,14 +84,15 @@ const DEC_BOUNDS = ['2026-11-29T23:00:00.000Z', '2027-01-12T23:00:00.000Z'];
     [DEC, DEC_BOUNDS],
     [NOV, ['2026-10-25T23:00:00.000Z', '2027-01-12T23:00:00.000Z']],
     [JAN, ['2026-12-06T23:00:00.000Z', '2027-02-07T23:00:00.000Z']],
-    [DEC, DEC_BOUNDS],
   ];
   for (const [month, expected] of steps) {
     const [path] = await p.show(month);
     assert.ok(path, 'a step with new bounds issues a request: ' + month.toISOString());
     assert.deepEqual(bounds(path), expected, 'month ' + month.toISOString() + ' requests its own bounds');
   }
-  console.log('ok each month step requests its own bounds, back to December too');
+  // Back to December: the store still holds that window, so the step reads it instead of asking again.
+  assert.deepEqual(await p.show(DEC), [], 'back to December reads the stored answer');
+  console.log('ok each month step requests its own bounds, back to December reads the store');
 }
 
 // 3. Cached events are not reused for different instant bounds, but are for the same ones.

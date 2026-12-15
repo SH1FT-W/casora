@@ -643,6 +643,22 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     return { s: new Date(s), e: new Date(e) };
   };
   // casora-calendar-window:end
+  // casora-calendar-store:start
+  // The one calendar store: Home Assistant's raw answer per calendar and window, asked by REST once and kept 5 minutes
+  // (a state change of the calendar asks again). The views read it and keep their own rules. Same promise = same answer.
+  var calendarStore = {};
+  window.casoraCalendarStamp = function (hass, entity) {
+    var st = hass && hass.states && hass.states[entity];
+    return entity + ':' + (st ? JSON.stringify([st.state, st.last_updated, st.attributes]) : '');
+  };
+  window.casoraCalendarEvents = function (hass, entity, span, force) {
+    var t = Date.now(), stamp = window.casoraCalendarStamp(hass, entity), key = entity + '|' + +span.s + '|' + +span.e, hit = calendarStore[key];
+    if (hit && !force && hit.stamp === stamp && t - hit.ts < 300000) return hit.ask;
+    Object.keys(calendarStore).forEach(function (k) { if (t - calendarStore[k].ts >= 300000) delete calendarStore[k]; });
+    var path = 'calendars/' + entity + '?start=' + encodeURIComponent(span.s.toISOString()) + '&end=' + encodeURIComponent(span.e.toISOString());
+    return (calendarStore[key] = { stamp: stamp, ts: t, ask: hass.callApi('GET', path).then(function (r) { return r || []; }) }).ask;
+  };
+  // casora-calendar-store:end
   function wasteWindowKey(span) { return span.s.toISOString() + '|' + span.e.toISOString(); }
   // The verdict is kept with the window it was judged for, and only the normal Display-zone window counts.
   window.casoraWasteJudge = function (hass, id, events, span) {

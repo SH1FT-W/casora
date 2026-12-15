@@ -174,7 +174,7 @@
   /* Termine laden: sichtbarer Monat (6 Wochen) plus 31 Tage ab heute. */
   var weekStart = function (d) { return addD(d, -((d.getUTCDay() + 6) % 7)); };
   var gridStart = function (m) { return weekStart(monthOf(m)); };
-  // One slot per calendar configuration, with a five-minute TTL; expire inactive slots.
+  // One slot per calendar configuration (the rows made from the store's answers), with a five-minute TTL.
   // State changes replace a slot's data; an older completion cannot replace its newer request.
   var caches = new Map(), popupCache = null;
   var showCache = function (cache) {
@@ -182,30 +182,16 @@
     K.ev = cache.ev;
     K.key = cache.key; K.ts = cache.ts; K.err = cache.err; K.busy = cache.busy;
   };
-  // Cache key part: each calendar's entity id plus its current state, so a state change refetches.
-  var stamp = function (hass, cals) {
-    return cals.map(function (c) {
-      var state = hass && hass.states && hass.states[c.entity];
-      return c.entity + ':' + (state ? JSON.stringify([state.state, state.last_updated, state.attributes]) : '');
-    }).join(',');
-  };
   var loadCache = function (hass, variables, force, popup) {
     if (!K.month) K.month = monthOf(today0());
     var cals = K.cals(variables);
     if (!hass || !hass.callApi) return;
     // The request bounds are the Display zone's, from the one helper the Waste verdict uses too (00-finder.js).
     var span = window.casoraCalendarWindow(hass, null, K.month), s = span.s, e = span.e;
-    var key = s.toISOString() + '|' + e.toISOString() + '|' + stamp(hass, cals);
+    var key = s.toISOString() + '|' + e.toISOString() + '|' + cals.map(function (c) { return window.casoraCalendarStamp(hass, c.entity); }).join(',');
     var id = JSON.stringify(cals.map(function (c) { return c.entity; }));
     var cache = caches.get(id);
-    if (!cache) {
-      caches.forEach(function (c, k) {
-        if (!c.busy && c !== popupCache && Date.now() - c.used >= 300000) caches.delete(k);
-      });
-      cache = { ev: null, key: '', ts: 0, busy: false };
-      caches.set(id, cache);
-    }
-    cache.used = Date.now();
+    if (!cache) caches.set(id, cache = { ev: null, key: '', ts: 0, busy: false });
     cache.requestedKey = key;
     if (popup || !popupCache) popupCache = cache;
     if (popupCache === cache) showCache(cache);
@@ -218,10 +204,9 @@
     cache.loadingKey = key;
     if (popupCache === cache) showCache(cache);
     var failed = {};
-    var q = '?start=' + encodeURIComponent(s.toISOString()) + '&end=' + encodeURIComponent(e.toISOString());
     Promise.all(cals.map(function (c) {
-      return hass.callApi('GET', 'calendars/' + c.entity + q).then(function (r) {
-        return (r || []).map(function (ev) {
+      return window.casoraCalendarEvents(hass, c.entity, span, force).then(function (r) {
+        return r.map(function (ev) {
           var sd = ev.start && (ev.start.dateTime || ev.start.date), ed = ev.end && (ev.end.dateTime || ev.end.date);
           var all = !(ev.start && ev.start.dateTime);
           // An all-day event runs from midnight to midnight of the Display zone, like the screensavers read it.
@@ -245,9 +230,7 @@
       });
     return cache;
   };
-  K.load = function (hass, variables, force) {
-    loadCache(hass, variables, force, true);
-  };
+  K.load = function (hass, variables, force) { loadCache(hass, variables, force, true); };
   /* Termine eines Tages (mehrtägige ganztägige auf jedem Tag). */
   var onDay = function (d) {
     var a = day0(d), b = addD(a, 1);
