@@ -386,3 +386,13 @@ def test_merged_rename_version_removed_after_index(tmp_path) -> None:
     second = st.add("d", None, {"views": [{"path": "two"}]}, None, ren({"b": "c"}))
     assert seen == [True] and not os.path.exists(path)
     assert [v["id"] for v in st.index()] == [second]
+
+
+def test_popup_names_follow_rename() -> None:
+    """#402: the own name of a popup entity (popup_extra_names, keyed by entity ID) moves with a renamed ID."""
+    from custom_components.casora.entity_renames import replace_ids  # noqa: PLC0415
+
+    tile = {"variables": {"popup_extra_entities": [OLD, "switch.other"], "popup_extra_names": {OLD: "Lesen"}}}
+    out, n = replace_ids(tile, {OLD: NEW})
+    assert out["variables"] == {"popup_extra_entities": [NEW, "switch.other"], "popup_extra_names": {NEW: "Lesen"}}
+    assert n == 2

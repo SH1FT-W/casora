@@ -619,6 +619,24 @@
       return bad;
     };
 
+    // Own names of the popup's entities (#402): variables.popup_extra_names { "<entity id>": "<name>" } beside the id
+    // list, so older versions still read the list. Only names of listed entities, trimmed, none empty; no name, no key.
+    // id/name: the one name to set (empty: back to Home Assistant's); without id the list changed – names of removed
+    // entities go.
+    // popup-extra-names:begin
+    const putExtraNames = (v, ents, id, name) => {
+      const raw = v.popup_extra_names;
+      const old = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+      const next = {};
+      (Array.isArray(ents) ? ents : []).forEach((e) => {
+        const n = e === id ? name : old[e];
+        if (typeof n === "string" && n.trim()) next[e] = n.trim();
+      });
+      if (Object.keys(next).length) v.popup_extra_names = next;
+      else delete v.popup_extra_names;
+    };
+    // popup-extra-names:end
+
     const writeCards = (self, tile, list) => {
       const v = tile.variables || (tile.variables = {});
       if (list.length) v.popup_extra_cards = list;
@@ -653,15 +671,45 @@
       // Entities as rows in the popup's own design (#32): no YAML, the popup picks toggle, run or value by the domain
       // (casoraPopupExtras in casora-core.js). Stored as variables.popup_extra_entities.
       const ents = Array.isArray((tile.variables || {}).popup_extra_entities) ? tile.variables.popup_extra_entities : [];
+      // An own badge's popup (stand-in tile with _commit) does not show these entities: no name rows there.
+      const nameRows = typeof tile._commit !== "function";
       const pick = this._chipPicker(ents, EXTRA_DOMAINS, (next) => {
         const v = tile.variables || (tile.variables = {});
         if (next.length) v.popup_extra_entities = next;
-        else { delete v.popup_extra_entities; if (!Object.keys(v).length) delete tile.variables; }
+        else delete v.popup_extra_entities;
+        putExtraNames(v, next, null);
+        if (!Object.keys(v).length) delete tile.variables;
         if (typeof tile._commit === "function") tile._commit();
         if (this._markDirty) this._markDirty();
         this._syncPreview();
+        // One name row per entity: a new or removed entity redraws the form.
+        if (nameRows && (next.length !== ents.length || next.some((x) => !ents.includes(x)))) this._renderForm();
       }, "", { placeholder: "Add an entity" });
       advRow("Entities in popup", pick, "Shown as rows in the popup's own design: switches toggle, buttons and scripts run, sensors show their value.");
+      // A name of its own per entity (#402), like the Universal tile's value labels: empty = Home Assistant's name.
+      const names = (tile.variables || {}).popup_extra_names;
+      if (nameRows) ents.forEach((id) => {
+        const st = this._hass && this._hass.states && this._hass.states[id];
+        const who = String((st && st.attributes && st.attributes.friendly_name) || id);
+        const input = document.createElement("input");
+        input.value = names && typeof names === "object" && typeof names[id] === "string" ? names[id] : "";
+        input.placeholder = who;
+        input.setAttribute("data-no-i18n", "");
+        input.setAttribute("data-extra-name", id);
+        const put = () => {
+          const v = tile.variables || (tile.variables = {});
+          putExtraNames(v, ents, id, input.value);
+          if (!Object.keys(v).length) delete tile.variables;
+          this._syncPreview();
+        };
+        let wait = 0;
+        input.oninput = () => { clearTimeout(wait); wait = setTimeout(put, 300); };
+        input.onchange = () => { clearTimeout(wait); put(); };
+        advRow("Name", input, who);
+        // The entity's name under the label is data, not UI text.
+        const sub = input.parentNode && input.parentNode.querySelector(".lsub");
+        if (sub) sub.setAttribute("data-no-i18n", "");
+      });
       advRow("Own cards in popup", add);
       list.forEach((card, i) => {
         const acts = document.createElement("div");

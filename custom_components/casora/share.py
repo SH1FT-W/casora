@@ -536,7 +536,23 @@ def apply_mapping(obj: Any, mapping: dict[str, str]) -> Any:
         if s in pairs:
             return pairs[s]
         return pattern.sub(lambda m: pairs[m.group(1)], s) if "." in s else s
-    return _map_strings(obj, fn)
+    return _map_keys(_map_strings(obj, fn), pairs)
+
+
+def _map_keys(obj: Any, pairs: dict[str, str]) -> Any:
+    """Dict keys that are exactly an old entity ID become the new one (names per entity, e.g. popup_extra_names #402,
+    free_value_labels); a key the dict already holds stays as it is."""
+    if isinstance(obj, list):
+        return [_map_keys(v, pairs) for v in obj]
+    if not isinstance(obj, dict):
+        return obj
+    out: dict = {}
+    for k, v in obj.items():
+        new = pairs.get(k, k) if isinstance(k, str) else k
+        if new != k and (new in obj or new in out):
+            new = k
+        out[new] = _map_keys(v, pairs)
+    return out
 
 
 # ─── Links between dashboards ─────────────────────────────────────────────────
