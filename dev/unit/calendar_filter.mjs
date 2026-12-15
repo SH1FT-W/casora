@@ -179,6 +179,7 @@ console.log('ok calendar popup remains unfiltered');
 // The tile renders safely during the brief startup gap before its shared rule loads.
 {
   const isolatedWindow = { casoraSettings: () => settings, addEventListener() {} };
+  loadSaverClock(isolatedWindow);
   const isolatedContext = vm.createContext({ window: isolatedWindow, document: { querySelector: () => null }, setTimeout: () => 0, console, Date: ClockDate });
   vm.runInContext(read('06-kalender.js'), isolatedContext);
   loadDayWordIn(isolatedContext);

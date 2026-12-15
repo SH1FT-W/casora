@@ -4,6 +4,7 @@
 //   node dev/unit/glocke_standing_pflanzen.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/06-kalender.js', import.meta.url), 'utf8');
 const start = src.indexOf('(function () {\n  if (window._casoraRestartGuard) return;');
@@ -13,6 +14,7 @@ const mod = src.slice(start, src.indexOf('\n})();', start) + 6);
 globalThis.window = globalThis;
 globalThis.document = { querySelector: () => null };
 window.CASORA_NOTIFY_EXTENSIONS = [];
+loadSaverClock(globalThis);
 new Function(mod)();
 const guard = window.CASORA_NOTIFY_EXTENSIONS[0];
 assert.equal(typeof guard.standing, 'function');

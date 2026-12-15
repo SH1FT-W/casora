@@ -114,39 +114,6 @@ custom_components/casora/scripts/local/03-popups.js | var d = m ? new Date(+m[1]
 custom_components/casora/scripts/local/04-navigation.js | var day = function (x) { var o = new Date(x); return new Date(o.getFullYear(), o.getMonth(), o.getDate()); };
 custom_components/casora/scripts/local/05-weich-mehr.js | var dd = Math.round((new Date(new Date().setHours(0, 0, 0, 0)) - new Date(new Date(t).setHours(0, 0, 0, 0))) / 86400000);
 custom_components/casora/scripts/local/06-abfall-fetch.js | const s = new Date(); s.setHours(0, 0, 0, 0);
-custom_components/casora/scripts/local/06-kalender.js | if (l) { try { return d.toLocaleDateString(l, { month: 'long', year: 'numeric' }); } catch (e) { /* old browser */ } }
-custom_components/casora/scripts/local/06-kalender.js | return MON[d.getMonth()] + ' ' + d.getFullYear();
-custom_components/casora/scripts/local/06-kalender.js | if (l) { try { return d.toLocaleDateString(l, { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { /* old browser */ } }
-custom_components/casora/scripts/local/06-kalender.js | return DAYL[d.getDay()] + ', ' + d.getDate() + '. ' + MON[d.getMonth()];
-custom_components/casora/scripts/local/06-kalender.js | var day0 = function (d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
-custom_components/casora/scripts/local/06-kalender.js | var addD = function (d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; };
-custom_components/casora/scripts/local/06-kalender.js | var ymd = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-custom_components/casora/scripts/local/06-kalender.js | var hm = function (d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
-custom_components/casora/scripts/local/06-kalender.js | weekday: function (x) { return long ? DAYL[x.getDay()] : DAYS[x.getDay()]; },
-custom_components/casora/scripts/local/06-kalender.js | date: function (x) { return (long ? DAYL[x.getDay()] + ', ' : '') + x.getDate() + '. ' + (long ? MON[x.getMonth()] : MONS[x.getMonth()]); },
-custom_components/casora/scripts/local/06-kalender.js | var d = new Date().getDate();
-custom_components/casora/scripts/local/06-kalender.js | var n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 5);
-custom_components/casora/scripts/local/06-kalender.js | var weekStart = function (d) { var x = day0(d); return addD(x, -((x.getDay() + 6) % 7)); };
-custom_components/casora/scripts/local/06-kalender.js | var gridStart = function (m) { var f = new Date(m.getFullYear(), m.getMonth(), 1); return addD(f, -((f.getDay() + 6) % 7)); };
-custom_components/casora/scripts/local/06-kalender.js | if (!K.month) K.month = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-custom_components/casora/scripts/local/06-kalender.js | var isCur = m.getFullYear() === today.getFullYear() && m.getMonth() === today.getMonth();
-custom_components/casora/scripts/local/06-kalender.js | var cls = 'hcal-d' + (d.getMonth() !== m.getMonth() ? ' o' : '') + (d.getDay() % 6 === 0 ? ' we' : '')
-custom_components/casora/scripts/local/06-kalender.js | g += '<div class="' + cls + '" data-hcal="' + pre + 'day:' + ymd(d) + '"><div class="hcal-n">' + d.getDate() + '</div>'
-custom_components/casora/scripts/local/06-kalender.js | return monthHtml(K.w.month || new Date(sel.getFullYear(), sel.getMonth(), 1), sel, 'w',
-custom_components/casora/scripts/local/06-kalender.js | return monthHtml(K.month || new Date(today.getFullYear(), today.getMonth(), 1), sel, '', function (d) {
-custom_components/casora/scripts/local/06-kalender.js | + DAYS[wd.getDay()] + '</span><span class="hcal-wdt">' + wd.getDate() + '.</span></div><div class="hcal-wev">' + wev + '</div></div>';
-custom_components/casora/scripts/local/06-kalender.js | var q = time.split(':'), x = parseYmd(date); x.setHours(+q[0] + 1, +q[1]);
-custom_components/casora/scripts/local/06-kalender.js | return { date: ymd(x), time: two(x.getHours()) + ':' + two(x.getMinutes()) };
-custom_components/casora/scripts/local/06-kalender.js | var hour = Math.min(new Date().getHours() + 1, 23), startDate = day || ymd(new Date()), startTime = two(hour) + ':00', end = plusHour(startDate, startTime);
-custom_components/casora/scripts/local/06-kalender.js | K.sel = day0; K.month = new Date(d.getFullYear(), d.getMonth(), 1); K.hide[cal] = false; K.ts = 0;
-custom_components/casora/scripts/local/06-kalender.js | if (!K.month || d.getMonth() !== K.month.getMonth() || d.getFullYear() !== K.month.getFullYear()) K.month = new Date(d.getFullYear(), d.getMonth(), 1);
-custom_components/casora/scripts/local/06-kalender.js | if (v === '0') { K.month = new Date(t.getFullYear(), t.getMonth(), 1); K.sel = null; }
-custom_components/casora/scripts/local/06-kalender.js | else { var m = K.month || new Date(t.getFullYear(), t.getMonth(), 1); K.month = new Date(m.getFullYear(), m.getMonth() + Number(v), 1); }
-custom_components/casora/scripts/local/06-kalender.js | if (!wm || wd.getMonth() !== wm.getMonth() || wd.getFullYear() !== wm.getFullYear()) K.w.month = new Date(wd.getFullYear(), wd.getMonth(), 1);
-custom_components/casora/scripts/local/06-kalender.js | if (v === '0') { K.w.month = new Date(wt.getFullYear(), wt.getMonth(), 1); K.w.sel = null; }
-custom_components/casora/scripts/local/06-kalender.js | else { var wm0 = K.w.month || (K.w.sel ? parseYmd(K.w.sel) : wt); K.w.month = new Date(wm0.getFullYear(), wm0.getMonth() + Number(v), 1); }
-custom_components/casora/scripts/local/06-kalender.js | var mid = new Date(); mid.setHours(0, 0, 0, 0);
-custom_components/casora/scripts/local/06-kalender.js | var parseYmd = function (s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
 custom_components/casora/scripts/local/06a-kalender-filter.js | return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 custom_components/casora/scripts/local/11-fussball.js | var day0 = function (d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
 custom_components/casora/scripts/local/11-fussball.js | if (/^de/i.test(loc)) return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');

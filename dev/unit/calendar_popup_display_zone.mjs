@@ -54,8 +54,10 @@ function popup(profile, now = NOW) {
   return { show, hass };
 }
 
-const DEC = new Date(2026, 11, 1), NOV = new Date(2026, 10, 1), OCT = new Date(2026, 9, 1), JAN = new Date(2027, 0, 1);
-const FEB = new Date(2027, 1, 1), MAR = new Date(2027, 2, 1);
+// Month cursors are wall dates: the first of the month at 00:00 UTC, whatever zone the browser is in.
+const month = (y, m) => new Date(Date.UTC(y, m, 1));
+const DEC = month(2026, 11), NOV = month(2026, 10), OCT = month(2026, 9), JAN = month(2027, 0);
+const FEB = month(2027, 1), MAR = month(2027, 2);
 const DEC_BOUNDS = ['2026-11-29T23:00:00.000Z', '2027-01-12T23:00:00.000Z'];
 
 // 1. Request bounds: the Display zone's days, a month edge (grid from the month before), both DST changes
@@ -117,7 +119,7 @@ const DEC_BOUNDS = ['2026-11-29T23:00:00.000Z', '2027-01-12T23:00:00.000Z'];
 // 5. A window bound on each DST change day, with its exact instant. Midnight is CEST on 25 Oct 2026 (UTC+2) and CET on
 //    28 Mar 2027 (UTC+1); the clock changes later that morning. The lookahead ends on the change day.
 {
-  const SEP = new Date(2026, 8, 1), FEB = new Date(2027, 1, 1);
+  const SEP = month(2026, 8);
   const [autumn] = await popup('server', Date.UTC(2026, 8, 23, 12)).show(SEP);
   assert.deepEqual(bounds(autumn), ['2026-08-30T22:00:00.000Z', '2026-10-24T22:00:00.000Z'], 'bound on 25 Oct 2026 (CEST)');
   const [spring] = await popup('server', Date.UTC(2027, 1, 24, 12)).show(FEB);

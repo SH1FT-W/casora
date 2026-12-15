@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { loadCalendars } from './lib/calendars_block.mjs';
 import { loadDayWordIn } from './lib/day_word.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../../custom_components/casora/scripts/local/${p}`, import.meta.url), 'utf8');
 
@@ -29,6 +30,7 @@ const pickAlone = (title) => alone.casoraCalendarNext(states, cals, new ClockDat
 // With the module: the tile text the Agenda tile shows for the same states.
 const mod = { casoraSettings: () => settings, addEventListener() {} };
 loadCalendars(mod);
+loadSaverClock(mod);
 const ctx = vm.createContext({ window: mod, document: { querySelector: () => null }, setTimeout: () => 0, console, Date: ClockDate });
 vm.runInContext(read('06a-kalender-filter.js'), ctx);
 vm.runInContext(read('06-kalender.js'), ctx);
