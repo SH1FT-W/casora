@@ -398,17 +398,14 @@
       // „Jetzt nach Updates suchen“ is the action row at the end of the list (part 'chk', blueprint v2).
       var chk = '';
       return UI.line(head, [busy ? (busy === 1 ? 'Wird installiert' : busy + ' werden installiert') : null, ki, backup],
-        { tone: n ? null : restartOnly ? 'warn' : 'good' }) + chk + (rest ? '<div style="text-align:left;">' + rest + '</div>' : '')
-        // HA's repairs (#379) under the status line, above the updates.
-        + (function () { var rpHtml = X0 && X0.repairs ? X0.repairs(UI, hass, false) : '';
-          return rpHtml ? '<div style="text-align:left;padding-top:var(--casora-popup-sec-gap, 22px)">' + rpHtml + '</div>' : ''; })();
+        { tone: n ? null : restartOnly ? 'warn' : 'good' }) + chk + (rest ? '<div style="text-align:left;">' + rest + '</div>' : '');
     }
     if (part === 'stage') {
       var n7 = pend.length, X7 = window._casoraUpdX;
       var rest7 = !n7 && X7 && X7.restartIds ? X7.restartIds(states).length : 0;
-      // HA's repairs (#379): a fact on the stage; with nothing to install they are the status (red with an urgent one:
-      // critical, error).
-      var RP7 = window.casoraRepairs, rep7 = RP7 ? RP7.count(hass) : 0, urg7 = RP7 ? RP7.urgent(hass) : 0;
+      // HA's repairs (#379) are not updates: the stage neither counts them nor takes their colour (maintainer
+      // 15.12.2026); they only need the list column, where their group stands last.
+      var RP7 = window.casoraRepairs, rep7 = RP7 ? RP7.count(hass) : 0;
       if ((n7 || rest7 || rep7) && U._oneCol) U.relayout(states, hass);
       var busy7 = pend.filter(function (id) { return states[id].attributes.in_progress; }).length;
       var inst7 = pend.filter(function (id) {
@@ -418,7 +415,6 @@
       var lb7 = raw(states, C.backupLast), bs7 = raw(states, C.backupState);
       var warn7 = warnCount(states);
       var facts7 = [];
-      if (rep7) facts7.push({ label: rep7 === 1 ? 'Reparatur' : 'Reparaturen', value: String(rep7) });
       if (busy7) facts7.push({ label: 'Wird installiert', value: String(busy7) });
       if (warn7) facts7.push({ label: 'KI-Warnung', value: String(warn7) });
       if (bs7 && ok(bs7) && bs7 !== 'idle') facts7.push({ label: 'Backup', value: 'Läuft' });
@@ -436,9 +432,9 @@
       return UI.stage('status', {
         moons: srch7 && act7 ? [srch7] : null,
         extra: UC && UC.v3Status ? UC.v3Status() : '',
-        tone: n7 ? (warn7 ? 'bad' : 'warn') : rep7 ? (urg7 ? 'bad' : 'warn') : rest7 ? 'warn' : 'good',
-        icon: n7 ? 'updates' : rep7 ? 'mdi:wrench-outline' : rest7 ? 'updates-restart' : 'mdi:check-circle-outline',
-        text: n7 === 0 ? (rep7 ? (rep7 === 1 ? '1 Reparatur offen' : rep7 + ' Reparaturen offen') : rest7 ? 'Neustart ausstehend' : 'Alles aktuell')
+        tone: n7 ? (warn7 ? 'bad' : 'warn') : rest7 ? 'warn' : 'good',
+        icon: n7 ? 'updates' : rest7 ? 'updates-restart' : 'mdi:check-circle-outline',
+        text: n7 === 0 ? (rest7 ? 'Neustart ausstehend' : 'Alles aktuell')
           : n7 === 1 ? '1 Update verfügbar' : n7 + ' Updates verfügbar',
         facts: facts7, action: act7 || srch7,
         // Dial: one segment per pending update (red with an AI warning, orange otherwise), all green when up to date.
@@ -450,12 +446,12 @@
     }
     if (part === 'list') {
       var Xl = window._casoraUpdX;
-      // HA's repairs first, as their own group (#379): an alert such as "update Core, it has a security hole" is
-      // more urgent than any single update.
-      var repH = Xl && Xl.repairs ? Xl.repairs(UI, hass, true) : '';
+      // HA's repairs (#379) as their own group at the end, under every group of updates (maintainer 15.12.2026: a
+      // repair is no software update; it is listed here, not counted). gap: a spacer above it when something precedes.
+      var repH = function (gap) { return Xl && Xl.repairs ? Xl.repairs(UI, hass, gap) : ''; };
       if (!pend.length) {
         var rr = Xl && Xl.restartRows ? Xl.restartRows(states, { UI: UI, logoOf: function (id) { return logoOf(states, id); } }) : [];
-        return rr.length ? repH + UI.group(rr, 'Wartet auf Neustart') : (Xl && Xl.repairs ? Xl.repairs(UI, hass, false) : '');
+        return rr.length ? UI.group(rr, 'Wartet auf Neustart') + repH(true) : repH(false);
       }
       if (window._casoraUpdAiSweep) window._casoraUpdAiSweep();
       var ids = pend.slice().sort(function (a, b) { return nameOf(states, a).localeCompare(nameOf(states, b)); });
@@ -480,7 +476,7 @@
         return Xl && Xl.groupedHtml ? Xl.groupedHtml(UI, gs, mk, first, U.tint)
           : U.tint(UI.group(mk(gs[0].ids), first), mk(gs[0].ids));
       };
-      var out = repH + grouped(part(0, 12), lbl);
+      var out = grouped(part(0, 12), lbl);
       if (ids.length > 12) {
         out += '<div style="height:8px"></div>' + UI.more('upd-all', grouped(part(12, ids.length), null),
           { keep: true, label: 'Alle ' + ids.length + ' anzeigen', less: 'Weniger anzeigen' });
@@ -490,13 +486,16 @@
       // is "on", waiting for a restart is "off").
       var rw = Xl && Xl.restartRows ? Xl.restartRows(states, { UI: UI, logoOf: function (id) { return logoOf(states, id); } }) : [];
       if (rw.length) out += '<div style="height:var(--casora-popup-sec-gap, 22px)"></div>' + UI.group(rw, 'Wartet auf Neustart');
-      return out;
+      return out + repH(true);
     }
     if (part === 'chk') {
       var none = !pend.length && !(window._casoraUpdX && window._casoraUpdX.restartIds && window._casoraUpdX.restartIds(states).length);
+      var chkRow = window._casoraUpdCheck ? window._casoraUpdCheck.html('row') : '';
+      // HA's repairs (#379) last in the list column, under the updates and the search row; not counted in the head.
+      var Xc = window._casoraUpdX, repC = Xc && Xc.repairs ? Xc.repairs(UI, hass, !!(none || chkRow)) : '';
       return (none && UI.empty ? UI.empty({ icon: 'mdi:check-circle-outline', text: 'Keine offenen Updates', sub: 'Neue Versionen erscheinen hier' })
         + '<div style="height:8px"></div>' : '')
-        + (window._casoraUpdCheck ? window._casoraUpdCheck.html('row') : '');
+        + chkRow + (repC ? '<div style="text-align:left;">' + repC + '</div>' : '');
     }
     if (part === 'more') {
       var X = window._casoraUpdX, secs = [];

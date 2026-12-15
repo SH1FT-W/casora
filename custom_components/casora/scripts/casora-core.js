@@ -17409,7 +17409,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     });
   };
 
-  /* HA's open repair issues (#379) for the Updates badge, tile and popup: casora/updates/repairs (updates.py), live,
+  /* HA's open repair issues (#379) for the Updates popup and the bell: casora/updates/repairs (updates.py), live,
      admins only like HA's own repairs and the page a row leads to (/config/repairs). Ignored and inactive issues and
      restart issues already shown on an update's row are left out by the backend.
        casoraRepairs.watch(hass)   subscribe (cheap to call on every render; non-admins and older backends: nothing)
@@ -17417,8 +17417,9 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
                                    most urgent first; title as HA's repairs dashboard writes it
                                    (component.<domain>.issues.<translation_key>.title with the placeholders, loaded with
                                    hass.loadBackendTranslation('issues')), source = the integration that filed it
-       casoraRepairs.count(hass)   how many are open: they count on the badge and the tile
-       casoraRepairs.urgent(hass)  how many are critical or error: those turn the popup's status red
+       casoraRepairs.count(hass)   how many are open (the popup lays out its list column for them; they do not count
+                                   as updates on the badge, the tile or the popup's status, maintainer 15.12.2026)
+       casoraRepairs.urgent(hass)  how many are critical or error
      Data changes redraw the cards that read them (casoraKickAll, filter below), the open popup's live rows and the
      bell (event casora-repairs, one entry per repair). */
   (function () {
@@ -17431,7 +17432,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
       return (ha && ha.hass) || h || null;
     };
     var admin = function (h) { return !(h && h.user && h.user.is_admin === false); };
-    // Cards whose templates read the repairs: the Updates badge, tile and the popup's sections. Only the card's own
+    // Cards whose templates read the repairs: the Updates popup's sections. Only the card's own
     // templates count, not the cards nested in it: redrawing the popup's outer layout card would rebuild (and empty)
     // the open popup instead of its sections.
     var own = function (k, v) { return k && v && typeof v === 'object' && typeof v.type === 'string' ? undefined : v; };
@@ -18706,7 +18707,8 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     loadHidden(hass);
     watchPn(hass);
     window.casoraWatchRestarts(hass, restartsChanged);
-    // The Updates badge and tile count urgent repairs (#379): start the list with the bell, which every dashboard has.
+    // HA's repairs (#379), one entry each in the bell and a group in the Updates popup: start the list with the bell,
+    // which every dashboard has.
     if (window.casoraRepairs) window.casoraRepairs.watch(hass);
 
     var live = standing(hass);

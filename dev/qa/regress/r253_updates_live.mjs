@@ -40,10 +40,9 @@ const text = () => page.evaluate(() => { const p = window.__pierce('casora-popup
 const a = await text();
 await need('Popup offen', a);
 // Popup v3: the stage says „Alles aktuell“ (before: „Aktuell“); laid out in one column, without the list. HA's open
-// repairs of the test house (#379, e.g. Casora's kept-scripts notice) count since 26.12: then it says „N … offen“.
-const rep = await page.evaluate(() => (window.casoraRepairs ? window.casoraRepairs.count() : 0));
-const idle = rep ? (rep === 1 ? '1 Reparatur offen' : rep + ' Reparaturen offen') : 'Alles aktuell';
-await check(`beim Öffnen „${idle}“ (nichts zu installieren)`, a.includes(idle) && !/Update verfügbar/.test(a), a.slice(0, 300));
+// repairs of the test house (#379, e.g. Casora's kept-scripts notice) are listed but do not count (maintainer
+// 15.12.2026): it says „Alles aktuell“ with them too, never „N Reparaturen offen“.
+await check('beim Öffnen „Alles aktuell“ (nichts zu installieren)', a.includes('Alles aktuell') && !/Update verfügbar|Reparaturen? offen/.test(a), a.slice(0, 300));
 
 // „Nach Updates suchen“ findet etwas: ein Update wird verfügbar.
 const NEW = ids[0];
