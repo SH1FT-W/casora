@@ -4093,9 +4093,10 @@
   };
 
   // ── Repairs (#379) ──
-  // HA's open repair issues (window.casoraRepairs, casora-core.js) as their own group at the top of the popup, the
-  // urgent ones (critical, error) first and in red. A row leads to HA's repairs page, where the issue is fixed or
-  // ignored (ignored ones drop out here too). Empty for non-admins, like HA's own repairs.
+  // HA's open repair issues (window.casoraRepairs, casora-core.js) as their own group at the end of the popup's list,
+  // under every group of updates, the urgent ones (critical, error) first and in red. They are listed, not counted:
+  // the status, the tile and the badge speak of updates only (maintainer 15.12.2026). A row leads to HA's repairs
+  // page, where the issue is fixed or ignored (ignored ones drop out here too). Empty for non-admins, like HA's own.
   var REP_WORD = { critical: 'Kritisch', error: 'Fehler' };
   X.repairRows = function (hass) {
     var R = window.casoraRepairs;
@@ -4112,13 +4113,13 @@
       };
     });
   };
-  // The group's HTML ('' without repairs); gap: a spacer after it when something follows.
+  // The group's HTML ('' without repairs); gap: a spacer above it when something precedes.
   X.repairs = function (UI, hass, gap) {
     var rows = X.repairRows(hass);
     if (!rows.length) return '';
     var html = UI.group(rows, 'Reparaturen · ' + rows.length);
     if (window._casoraBrandSweep) [100, 800].forEach(function (t) { setTimeout(window._casoraBrandSweep, t); });
-    return html + (gap ? '<div style="height:var(--casora-popup-sec-gap, 22px)"></div>' : '');
+    return (gap ? '<div style="height:var(--casora-popup-sec-gap, 22px)"></div>' : '') + html;
   };
 
   // ── Übersprungen (auf-/zuklappbar, Standard zu) ──

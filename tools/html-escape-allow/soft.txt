@@ -48,3 +48,4 @@ custom_components/casora/scripts/local/07-weich-spezial.js | tintCss(pic) | retu
 custom_components/casora/scripts/local/35-phone-hub.js | out.join('') | sections built by _casoraUI.group (escapes its rows) | 1
 custom_components/casora/scripts/local/08-weich-szenen.js | head.map(tileHtml).join('') | scene tiles, popup v3: tileHtml() escapes name, symbol, colour and the service | 1
 custom_components/casora/scripts/local/08-weich-szenen.js | rest.map(tileHtml).join('') | scene tiles, popup v3: tileHtml() escapes name, symbol, colour and the service | 1
+custom_components/casora/scripts/local/08-weich-kompakt.js | repC | HA's repairs group: markup from _casoraUpdX.repairs (UI.group, escapes its rows) | 1
