@@ -4019,7 +4019,7 @@
         var lbl = a.empty ? 'Leer' : (a.name || st.state);
         return { icon: on ? 'mdi:printer-3d-nozzle' : 'mdi:circle-slice-8', iconTone: a.empty ? DIM : swatch(a.color),
           label: (id === c.ext ? 'Extern · ' : 'Slot ' + (a.slot || i + 1) + ' · ') + lbl,
-          sub: [a.type && a.type !== '?' ? a.type : null, on ? 'wird gerade genutzt' : null].filter(Boolean).join(' · ') || null,
+          sub: [a.type && a.type !== '?' ? a.type : null, on ? 'Wird genutzt' : null].filter(Boolean).join(' · ') || null,
           value: r != null ? r + ' %' : null, valueTone: r != null && r <= 15 ? 'warn' : null,
           bar: r != null ? r / 100 : null, barTone: r != null && r <= 15 ? 'warn' : 'good' };
       }).filter(Boolean);

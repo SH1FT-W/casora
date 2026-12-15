@@ -3163,7 +3163,10 @@
     "Es regnet": "Det regner",
     "Diese Stunde": "Denne timen",
     "Verlauf · 24 Std.": "Historikk · 24 t",
-    "Verlauf Druck": "Trykk"
+    "Verlauf Druck": "Trykk",
+    "Automatisch leeren": "Tøm automatisk",
+    "Überschuss geht ins Netz": "Overskuddet går til nettet",
+    "1 Tankstelle": "1 stasjon"
   },
   "patterns": [
     [
@@ -5017,6 +5020,22 @@
     [
       "^1 Tankstelle in (\\d+) km$",
       "1 stasjon innen {1} km"
+    ],
+    [
+      "^Angefordert (\\d{1,2}:\\d{2}(?: [AP]M)?)(?: …)?$",
+      "Forespurt {1} …"
+    ],
+    [
+      "^Abgerufen (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
+      "Hentet {1}"
+    ],
+    [
+      "^([\\d.,]+) Std\\. geheizt \\(7 T\\.\\)$",
+      "{1} t oppvarmet (7 d)"
+    ],
+    [
+      "^(\\d+) Tankstellen$",
+      "{1} stasjoner"
     ],
     [
       "^(\\d[\\d.,]*) km · offen$",
