@@ -4,6 +4,21 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.33 – 15.12.2026
+
+### Neu
+- **Eigene Namen für Entitäten in Popups (#402):** Jede Entität, die du unter „Entitäten im Popup“ hinzufügst, bekommt im Studio ein Feld „Name“. Die Zeile im Popup und die Seite, die sie öffnet, zeigen diesen Namen, leer bleibt der Name aus Home Assistant. Eigene Badges zeigen die Entitäten in ihrem Popup jetzt auch an.
+- **Türklingel-Bild „Nur bei Erkennung“ (#399):** eine neue Wahl unter „Bild auffrischen“ auf der Türklingel-Kachel. Wie „Nie“ holt sie keine Bilder nach Zeit, aber ein neues Bild, wenn jemand klingelt oder die Klingel eine Person oder Bewegung erkennt. Gut für Akku-Klingeln.
+- **Tageslinie: ganztägige und mehrtägige Termine (#401):** Der Bildschirmschoner „Tageslinie“ zeigt sie als Bänder über der Linie. Danke an @ejetzass.
+
+### Behoben
+- **Kamera-Popup am Handy (#399):** „Aufnahmen“ ragte über den Rand der Ereignis-Fläche, und die Seite ließ sich seitlich schieben. Die Uhrzeit wird jetzt gekürzt, der Link bleibt ganz.
+- **Türklingel Bewegung und Person (#399):** Die Seiten eines Geräts mit mehreren Bewegungs-Sensoren hießen alle wie das Gerät. Jetzt steht der Sensor im Titel, zum Beispiel „Doorbell Person“.
+- **Hauptschalter im Licht-Popup (#403):** In einem Raum ohne Lichtgruppe schaltete er nur die erste Lampe ein. Jetzt schaltet er alle Lampen des Raums ein. Danke an @ejetzass.
+- **Heizplan (#400):** „Heute“, „Jetzt“ und der aktive Abschnitt richten sich nach der Zeitzone von Home Assistant. Danke an @ejetzass.
+- **12- oder 24-Stunden-Uhr (#397):** Tanken, das Schloss-Popup und die Stunden in Diagrammen folgen der Einstellung im Profil. Danke an @ejetzass.
+- **Screenreader (#404):** Die Beschriftung des Schalters im Popup-Kopf wird übersetzt.
+
 ## 26.12.32 – 14.12.2026
 
 ### Neu

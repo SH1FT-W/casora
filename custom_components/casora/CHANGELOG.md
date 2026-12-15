@@ -4,6 +4,21 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.33 – 15.12.2026
+
+### New
+- **Own names for entities in popups (#402):** every entity you add under "Entities in popup" gets a name field in the Studio. The popup row and the page it opens show that name, empty keeps the name from Home Assistant. Own badges now show the entities added to their popup too.
+- **Doorbell picture "Only on detection" (#399):** a new choice under "Refresh image" on the doorbell tile. Like "Never" it does not fetch pictures on a timer, but it fetches one new picture when someone rings or the doorbell detects a person or motion. Good for battery doorbells.
+- **Day line: all-day and multi-day appointments (#401):** the Day line screensaver shows them as bands above the line. Thanks to @ejetzass.
+
+### Fixed
+- **Camera popup on the phone (#399):** "Recordings" ran past the edge of the events plate and the page could be pushed sideways. The time is shortened now, the link stays whole.
+- **Doorbell motion and person (#399):** the pages of a device with several motion sensors were all titled with the device name. They name the sensor now, e.g. "Doorbell person".
+- **Light popup main switch (#403):** in a room without a light group it turned on only the first lamp. It turns on all lamps of the room. Thanks to @ejetzass.
+- **Heating schedule (#400):** "today", "now" and the active slot follow Home Assistant's time zone. Thanks to @ejetzass.
+- **12/24-hour clock (#397):** Tanken, the lock popup and the hours in charts follow the profile's setting. Thanks to @ejetzass.
+- **Screen readers (#404):** the label of the popup's header switch is translated.
+
 ## 26.12.32 – 14.12.2026
 
 ### New
