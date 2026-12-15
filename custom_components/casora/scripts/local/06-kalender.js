@@ -8,7 +8,7 @@
 // „Demnächst“. Events via REST calendars/…, kept for 5 min.
 (function () {
   if (window._casoraCalendar) return;
-  var K = window._casoraCalendar = { ev: null, key: '', ts: 0, busy: false, hide: {}, sel: null, month: null };
+  var K = window._casoraCalendar = { ev: null, key: '', busy: false, hide: {}, sel: null, month: null };
   // Calendars: variables.calendars (the tile's own list), else the calendars picked in the Studio, else all that count
   // (window.casoraCalendars, 00-finder.js: one rule for the tile, the greeting and the screensaver, V26).
   var hassNow = function () { var ha = document.querySelector('home-assistant'); return ha && ha.hass; };
@@ -180,7 +180,7 @@
   var showCache = function (cache) {
     // The popup keeps the last events on screen while a new fetch runs; only the tile's pick checks the key.
     K.ev = cache.ev;
-    K.key = cache.key; K.ts = cache.ts; K.err = cache.err; K.busy = cache.busy;
+    K.key = cache.key; K.err = cache.err; K.busy = cache.busy;
   };
   var loadCache = function (hass, variables, force, popup) {
     if (!K.month) K.month = monthOf(today0());
@@ -663,7 +663,7 @@
     var eid = entity && entity.entity_id;
     if (!eid) eid = (K.cals(variables).filter(function (c) { return c && states[c.entity]; })[0] || {}).entity;
     if (!eid) return { type: 'vertical-stack', cards: [] };
-    K.sel = null; K.month = null; K.ts = 0; K.load(hass, variables, true);
+    K.sel = null; K.month = null; K.load(hass, variables, true);
     var watch = [eid].concat(K.cals(variables).map(function (c) { return c.entity; }))
       .filter(function (w, i, a) { return a.indexOf(w) === i && states[w]; });
     var fld = function (k) { return '[[[ return window._casoraCalendar ? window._casoraCalendar.sec(' + JSON.stringify(k) + ', states, hass, variables) : ""; ]]]'; };
@@ -828,7 +828,7 @@
         return Promise.resolve(hass.callService('calendar', 'create_event', r.data, { entity_id: cal })).then(function () {
           if (window.casoraHaptic) window.casoraHaptic('success');
           var d = parseYmd(day0);
-          K.sel = day0; K.month = monthOf(d); K.hide[cal] = false; K.ts = 0;
+          K.sel = day0; K.month = monthOf(d); K.hide[cal] = false;
           K.load(hass, K._vars, true);
           // Cloud calendars can answer a moment later, and a load already running ignores this one.
           setTimeout(function () { K.load(hass, K._vars, true); }, 1500);
