@@ -53,7 +53,7 @@ def german(part: str) -> bool:
     return bool(words) and any(w not in ENGLISH and w.rstrip("s") not in ENGLISH for w in words)
 
 
-CODEISH = re.compile(r"^[a-z_$][\w.\-/#:%]*$|^[\w.\-/#:%]*[_./#:%][\w.\-/#:%]*$|[{};=]|=>|\bfunction\b|\breturn\b|^mdi:|^\.|\$\{|^<|>$|\bvar\(--|[\w-]\(|^[+),:?|\-]|[(,]$| \+ |%[0-9A-F]{2}|\b(px|ms|deg|fr|vh|vw|dvh)\b|^[a-z]+(-[a-z]+)+\b|^casora[ :-]|\b(the|is|was|has|not|got|with|and)\b")
+CODEISH = re.compile(r"^[a-z_$][\w.\-/#:%]*$|^[\w.\-/#:%]*[_./#:%][\w.\-/#:%]*$|[{};=]|=>|\bfunction\b|\breturn\b|^mdi:|^\.|\$\{|^<|>$|\bvar\(--|[\w-]\(|^[+),:?|\-]|[(,]$| \+ |%[0-9A-F]{2}|\b(px|ms|deg|fr|vh|vw|dvh)\b|\d(cqmin|cqmax|cqw|cqh|cqi|cqb|em|rem)\b|^[a-z]+(-[a-z]+)+\b|^casora[ :-]|\b(the|is|was|has|not|got|with|and)\b")
 
 
 # Strings first (so "//" in a URL stays), then comments: a quote in a comment is no text users see.
