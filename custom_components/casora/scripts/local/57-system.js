@@ -297,7 +297,8 @@
         icon: s.hints ? 'attention2' : 'mdi:check-circle-outline',
         text: s.hints ? W.hints(s.hints) : S.OK,
         facts: facts, segs: segs,
-        moons: A ? A.moons : null, action: A ? A.action : null, extra: A ? A.extra : '',
+        // „Alle“ installs updates: orange as in the Updates popup, not the red of a problem.
+        moons: A ? A.moons : null, action: A && A.action ? Object.assign({}, A.action, A.action === A.act ? { tone: 'warn' } : {}) : null, extra: A ? A.extra : '',
       });
     }
     if (part === 'prob') {

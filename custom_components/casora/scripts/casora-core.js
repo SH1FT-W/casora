@@ -15348,7 +15348,7 @@ window.casoraMenuGlass = {
       + (cls ? '' : ' aria-pressed="' + (it.active ? 'true' : 'false') + '"')
       + (spec ? ' data-casora-svc="' + esc(JSON.stringify(spec)) + '"' : '')
       + (it.page ? ' data-casora-page="' + esc(it.page) + '"' : '') + (it.value != null ? ' data-v="' + esc(it.value) + '"' : '')
-      + stAttrs(it.attrs) + ' style="' + esc(moonAt(deg)) + '">'
+      + stAttrs(it.attrs) + ' style="' + esc(moonAt(deg) + (it.col ? '--dl-col:' + it.col + ';' : '')) + '">'
       + stGlyph(moonIcon(it.icon), 'ic') + '<span' + moonWordFit(shown) + '>' + esc(shown) + '</span></div>';
   }
   // „Mehr (n)“ with its menu: the rows are shown by moonMenuOpen; each row clicks its hidden proxy here (same attributes
@@ -15556,7 +15556,10 @@ window.casoraMenuGlass = {
       var aDeg = list.length === 1 || list.length === 3 ? 25 : 90;
       degs.push(aDeg);
       // act.short: a short word on the moon, the full text stays its name and tooltip („Alle“ for „Alle aktualisieren“).
-      out += moonHtml({ icon: act.icon || (act.danger ? 'mdi:alert-outline' : 'mdi:play'), text: act.text, short: act.short || null, svc: aSpec, confirm: act.danger ? null : act.confirm, attrs: act.attrs, busy: act.busy },
+      // act.tone: the action's own colour where it acts on one part of a stage of another tone (System: „Alle“ installs
+      // updates, orange, also when a problem makes the ring red).
+      out += moonHtml({ icon: act.icon || (act.danger ? 'mdi:alert-outline' : 'mdi:play'), text: act.text, short: act.short || null, svc: aSpec, confirm: act.danger ? null : act.confirm, attrs: act.attrs, busy: act.busy,
+        col: act.tone && TONE[act.tone] ? TONE[act.tone] : null },
         aDeg, act.danger ? 'dng' : act.primary === false ? '' : 'go');
     }
     var lv = o.live && o.live.entities && o.live.entities.length ? o.live : null;

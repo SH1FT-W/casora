@@ -212,4 +212,18 @@ const panel = read('custom_components/casora/panel/casora-panel.js');
 assert.ok(/const BADGE_ORDER_IDS = \[[^\]]*"updates", "system"\]/.test(panel), 'badge order knows system');
 assert.ok(/toggleFn === "systemBadge"/.test(panel) && /bid: "system"/.test(panel), 'Studio: System badge switch');
 assert.ok(/'57-system'/.test(read('custom_components/casora/scripts/casora-local.js')), 'module loaded with the others');
+// „Alle“ installs updates: its moon is orange (warn) also when a problem makes the ring red. The stage gives the action
+// its own tone and moonHtml writes it as --dl-col on that moon only.
+{
+  const core = read('custom_components/casora/scripts/casora-core.js');
+  const i = core.indexOf('function moonHtml(it, deg, cls) {');
+  const fn = core.slice(i, core.indexOf('\n  }\n', i) + 4);
+  const esc = (t) => String(t).replace(/"/g, '&quot;');
+  const html = new Function('esc', 'moonAt', 'moonWordCls', 'stAttrs', 'stGlyph', 'moonIcon', 'moonWordFit', 'moonFitWord', 'moonMenuHtml',
+    fn + '\nreturn moonHtml;')(esc, () => 'left:1%;', () => '', () => '', () => '', (x) => x, () => '', () => null, () => '');
+  assert.ok(/--dl-col:var\(--casora-color-orange/.test(html({ text: 'Alle', col: 'var(--casora-color-orange, #FF9F0A)' }, 25, 'go')), 'moon with its own colour');
+  assert.ok(!/--dl-col/.test(html({ text: 'Suchen' }, 25, '')), 'other moons keep the stage colour');
+  assert.ok(/col: act\.tone && TONE\[act\.tone\]/.test(core), 'the stage passes the action tone to its moon');
+  assert.ok(/A\.action === A\.act \? \{ tone: 'warn' \}/.test(read('custom_components/casora/scripts/local/57-system.js')), 'System: „Alle“ is warn');
+}
 console.log('system_card: ok');
