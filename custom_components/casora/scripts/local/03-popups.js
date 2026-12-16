@@ -3910,23 +3910,29 @@
         sub: pending ? 'Update auf ' + a.latest_version : (a.auto_update ? 'Aktuell · automatisch' : 'Aktuell'),
         valueTone: pending ? 'warn' : null });
     });
-    // Backup: letzter Erfolg, nächster Termin, Warnung bei Fehlschlag oder > 26 Std.
-    var ok = function (id) { var s = states[id]; return s && s.state && s.state !== 'unknown' && s.state !== 'unavailable' ? s.state : null; };
-    var last = ok(C.backupLast), tried = ok(window.casoraDevice && window.casoraDevice.keyAny(h, 'last_attempted_automatic_backup', 'sensor')), next = ok(C.backupNext);
-    var bs = ok(C.backupState);
-    if (last || next) {
-      var tl = Date.parse(last), tt = Date.parse(tried);
-      var failed = !isNaN(tt) && (isNaN(tl) || tt - tl > 120000);
-      var old = !isNaN(tl) && Date.now() - tl > 26 * 3600000;
-      var val = bs && bs !== 'idle' ? 'Läuft' : !isNaN(tl) ? agoMs(tl) : '—';
-      // Termin in der Vergangenheit: nicht als „Nächstes …“ zeigen, sondern als überfällig.
-      var tn = Date.parse(next), due = !isNaN(tn) && tn < Date.now() - 10 * 60000;
-      var nx = due ? null : fmtNext(next);
-      rows.push({ entity: C.backupLast, icon: 'mdi:backup-restore', iconTone: 'rgba(0,0,0,0)', label: 'Backup',
-        value: val, valueTone: failed ? 'bad' : old ? 'warn' : null,
-        sub: failed ? 'Letzter Versuch fehlgeschlagen' : due ? 'Nächstes Backup überfällig' : nx ? 'Nächstes ' + nx : (old ? 'Älter als ein Tag' : 'Automatisch') });
-    }
+    var b = X.backupRow(states, h);
+    if (b) rows.push(b);
     return h.headOut('System') + UI.group(rows, null, null, { labelInside: true });
+  };
+  // Backup: letzter Erfolg, nächster Termin, Warnung bei Fehlschlag oder > 26 Std. Also the System popup's backup row
+  // (57-system.js); row.tone: 'bad' failed, 'warn' older than a day or overdue, 'good' otherwise. null without backups.
+  X.backupRow = function (states, h) {
+    var C = (h && h.C) || {};
+    var ok = function (id) { var s = states[id]; return s && s.state && s.state !== 'unknown' && s.state !== 'unavailable' ? s.state : null; };
+    var last = ok(C.backupLast), tried = ok(window.casoraDevice && window.casoraDevice.keyAny(h && h.hass ? h.hass : h, 'last_attempted_automatic_backup', 'sensor')), next = ok(C.backupNext);
+    var bs = ok(C.backupState);
+    if (!last && !next) return null;
+    var tl = Date.parse(last), tt = Date.parse(tried);
+    var failed = !isNaN(tt) && (isNaN(tl) || tt - tl > 120000);
+    var old = !isNaN(tl) && Date.now() - tl > 26 * 3600000;
+    var val = bs && bs !== 'idle' ? 'Läuft' : !isNaN(tl) ? agoMs(tl) : '—';
+    // Termin in der Vergangenheit: nicht als „Nächstes …“ zeigen, sondern als überfällig.
+    var tn = Date.parse(next), due = !isNaN(tn) && tn < Date.now() - 10 * 60000;
+    var nx = due ? null : fmtNext(next);
+    return { entity: C.backupLast, icon: 'mdi:backup-restore', iconTone: 'rgba(0,0,0,0)', label: 'Backup',
+      value: val, valueTone: failed ? 'bad' : old ? 'warn' : null,
+      sub: failed ? 'Letzter Versuch fehlgeschlagen' : due ? 'Nächstes Backup überfällig' : nx ? 'Nächstes ' + nx : (old ? 'Älter als ein Tag' : 'Automatisch'),
+      tone: failed ? 'bad' : old || due ? 'warn' : 'good' };
   };
 
   // ── Zuletzt aktualisiert ──

@@ -1,8 +1,8 @@
-// #379 follow-up (maintainer 15.12.2026): HA's repairs are listed in the Updates popup, but they are no software
-// updates. They must not count in the popup's status ("N offen", the ring's colour, a "Reparatur" fact under it), on
-// the Updates tile or on the badge; their group "Reparaturen" stands last, under every group of updates (also under
-// "Geräte" and "Wartet auf Neustart"). Runs the real popup code and the real templates without a browser.
-//   node dev/unit/updates_repairs_not_counted.mjs
+// #379, maintainer 16.12.2026: HA's repairs are no software updates. They stand in the System popup (57-system.js) and
+// nowhere in the Updates popup: not in its status ("N offen", the ring's colour, a "Reparatur" fact under it), not in
+// its list (v3, older soft look) and not in the classic template; the Updates tile and badge do not count them either.
+// Runs the real popup code and the real templates without a browser.
+//   node dev/unit/updates_no_repairs.mjs
 // @deckt: custom_components/casora/scripts/local/03-popups.js#_casoraUpdX,custom_components/casora/scripts/local/08-weich-kompakt.js#_casoraSoftUpd,dashboards/casora/button_card_templates.json#casora_updates,casora_badge_updates,casora_popup_updates
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -64,32 +64,34 @@ assert.equal(stageOpts.text, '3 Updates verfügbar', 'three updates: the status 
 assert.equal(stageOpts.tone, 'warn', 'updates without an AI warning: orange');
 assert.ok(!(stageOpts.facts || []).some((f) => /Reparatur/.test(f.label)), 'no "Reparatur" fact with updates either');
 
-// ── v3 list: the repairs' group last ──
+// ── v3 list: updates only, no repairs' group anywhere ──
 const pos = (s, x) => { const i = s.indexOf(x); assert.ok(i >= 0, x + ' in ' + s); return i; };
+const noRep = (html, what) => assert.ok(!/Reparatur|QA critical repair|QA warning repair/.test(html), what + ' without repairs: ' + html);
 let list = U.sec('list', C, THREE, hass);
-const rep = pos(list, '[Reparaturen · 2]');
-assert.ok(pos(list, '[Geräte · 1]') < rep && pos(list, '<Lamp>') < rep, 'repairs under "Geräte": ' + list);
-assert.ok(pos(list, '<Core>') < rep && pos(list, '<Card>') < rep, 'repairs under every update: ' + list);
-assert.ok(pos(list, '<QA critical repair>') < pos(list, '<QA warning repair>'), 'urgent first inside the group');
+pos(list, '<Lamp>');
+noRep(list, 'list with updates');
 
-// With an update waiting for a restart too: the repairs under "Wartet auf Neustart".
+// With an update waiting for a restart too.
 const WITH_RESTART = { ...THREE, 'update.addon': upd('Addon', 'off', { installed_version: '2.0', release_summary: RESTART }) };
 w.casoraNeedsRestart = (st) => /Restart of Home Assistant required/.test(String((st && st.attributes && st.attributes.release_summary) || ''));
 list = U.sec('list', C, WITH_RESTART, hass);
-assert.ok(pos(list, '[Wartet auf Neustart]') < pos(list, '[Reparaturen · 2]'), 'repairs under the restart group: ' + list);
+pos(list, '[Wartet auf Neustart]');
+noRep(list, 'list with a restart owed');
 list = U.sec('list', C, { ...NONE, 'update.addon': WITH_RESTART['update.addon'] }, hass);
-assert.ok(pos(list, '[Wartet auf Neustart]') < pos(list, '[Reparaturen · 2]'), 'nothing pending: repairs under the restart group: ' + list);
+assert.equal(list, '[Wartet auf Neustart]<Addon>', 'nothing pending: only the restart group: ' + list);
 delete w.casoraNeedsRestart;
 
-// Nothing to install: the list column holds the repairs alone.
+// Nothing to install: the list is empty, the popup is the dial alone.
 list = U.sec('list', C, NONE, hass);
-assert.equal(list, '[Reparaturen · 2]<QA critical repair><QA warning repair>', 'nothing to install: only the repairs');
+assert.equal(list, '', 'nothing to install: an empty list although repairs are open');
 
-// ── Older soft look: the head line counts updates; the repairs close the list column (part chk) ──
+// ── Older soft look: neither the head line nor the list column (part chk) shows repairs ──
 const hero = U.sec('hero', C, NONE, hass);
-assert.ok(/\{Alles aktuell\}/.test(hero) && !/Reparatur/.test(hero), 'old soft head: "Alles aktuell", no repairs in it: ' + hero);
+assert.ok(/\{Alles aktuell\}/.test(hero), 'old soft head: "Alles aktuell": ' + hero);
+noRep(hero, 'old soft head');
 const chk = U.sec('chk', C, NONE, hass);
-assert.ok(pos(chk, '(Keine offenen Updates)') < pos(chk, '[Reparaturen · 2]'), 'old soft: repairs after the list: ' + chk);
+pos(chk, '(Keine offenen Updates)');
+noRep(chk, 'old soft list column');
 
 // ── Templates: tile and badge count updates only ──
 const body = (s) => s.replace(/^\s*\[\[\[/, '').replace(/\]\]\]\s*$/, '');
@@ -111,9 +113,8 @@ for (const [name, states, n] of [['none', NONE, 0], ['three', THREE, 3]]) {
   }
 }
 
-// ── Classic popup: the repairs' section is laid out last ──
-const content = T.casora_popup_updates.tap_action.casora_popup.content;
-const at = (x) => { const i = content.indexOf(x); assert.ok(i >= 0, x); return i; };
-assert.ok(at("add('rep'") > at("add('hist'"), 'classic popup: repairs added after every other section');
-assert.ok(/\['sys', 'hist', 'rep'\]/.test(content), 'classic popup, one column: repairs after System and history');
-console.log('updates_repairs_not_counted: ok');
+// ── Classic popup and its width: no repairs' section, no column kept for them ──
+const pop = T.casora_popup_updates.tap_action.casora_popup;
+assert.ok(!/casoraRepairs|repairs\(|'rep'/.test(pop.content), 'classic popup without a repairs section');
+assert.ok(!/casoraRepairs/.test(pop.style), 'popup width does not depend on repairs');
+console.log('updates_no_repairs: ok');
