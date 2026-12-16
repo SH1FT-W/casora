@@ -74,13 +74,24 @@ def extra(now: datetime) -> dict:
         _kwh("sensor.testenergie_akku_entladen_monat", "39.95", "Akku entladen Monat"),
         _kwh("sensor.testenergie_netzbezug_heute", "3.64", "Netzbezug heute"),
         _kwh("sensor.testenergie_netzbezug_monat", "167.79", "Netzbezug Monat"),
+        # Hybrid inverter with word-free names (a solar Energy source with its whole device) and a meter with
+        # translation_keys (active power, average and peak); each in its own room.
+        _w("sensor.testhybrid_a", "2400", "power", "testhybrid", "Panel Strings"),
+        _w("sensor.testhybrid_r", "2350", "power", "testhybrid", "R Power"),
+        _w("sensor.testhybrid_rate", "900", "power", "testhybrid", "Live Charge Rate"),
+        _w("sensor.testmeter_vermogen", "310", "active_power_w", "testmeter", "Vermogen"),
+        _w("sensor.testmeter_gem_piek", "880", "average_peak", "testmeter", "Gemiddelde piek"),
+        _w("sensor.testmeter_maandpiek", "950", "month_peak", "testmeter", "Maandpiek"),
         _e("sensor.testenergie_stromkosten_heute", "1.31", None, None, "Stromkosten heute",
            {"state_class": "total"}, dc="monetary", unit="€"),
         _e("sensor.testenergie_stromkosten_monat", "60.40", None, None, "Stromkosten Monat",
            {"state_class": "total"}, dc="monetary", unit="€"),
     ]
     return {
+        "areas": ["Testraum Hybrid", "Testraum Meter"],
         "devices": [
+            {"key": "testhybrid", "name": "Testhybrid", "manufacturer": "Beispiel", "model": "Hybridwechselrichter", "area": "Testraum Hybrid"},
+            {"key": "testmeter", "name": "Testmeter", "manufacturer": "Beispiel", "model": "Zaehler", "area": "Testraum Meter"},
             {"key": b, "name": "Testsolarbank", "manufacturer": "Beispiel", "model": "Balkonspeicher 2,7 kWh", "area": None},
             {"key": m, "name": "Teststromzähler", "manufacturer": "Beispiel", "model": "Zählerauslese", "area": None},
         ],

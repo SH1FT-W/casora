@@ -31,6 +31,8 @@ if (!only || only === 'energie') {
     const energy_sources = [
       { type: 'solar', stat_energy_from: 'sensor.testenergie_solarertrag_gesamt', config_entry_solar_forecast: null,
         stat_rate: B + 'solarleistung' },
+      { type: 'solar', stat_energy_from: 'sensor.testenergie_solarertrag_gesamt', config_entry_solar_forecast: null,
+        stat_rate: 'sensor.testhybrid_a' },
       { type: 'battery', stat_energy_from: 'sensor.testenergie_akku_entladen', stat_energy_to: 'sensor.testenergie_akku_aufgeladen',
         stat_rate: B + 'akkuleistung', stat_soc: B + 'ladestand' },
       { type: 'grid', stat_energy_from: M + 'gesamtbezug', stat_energy_to: M + 'gesamteinspeisung', stat_cost: null,

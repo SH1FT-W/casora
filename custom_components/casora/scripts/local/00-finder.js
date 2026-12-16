@@ -100,6 +100,33 @@ window.casoraPriceKwh = function (v) {
   };
   window.casoraEnergyPrefs = function (hass) { load(hass); return cache; };
   window.casoraEnergyPrefs.load = load;
+  // Energy sources of HA's energy settings (and `extra` ids, the popup's own fields) as a test for an entity id: a solar
+  // or battery source takes its whole device out, the grid source only its power sensor. Shared by the room badge and
+  // the top consumers.
+  window.casoraEnergySourceTest = function (hass, extra) {
+    var R = (hass && hass.entities) || {}, ids = {}, devs = {};
+    var add = function (id, device) {
+      if (typeof id !== 'string' || !id) return;
+      ids[id] = 1;
+      if (device && R[id] && R[id].device_id) devs[R[id].device_id] = 1;
+    };
+    (extra || []).forEach(function (id) { add(id, true); });
+    var prefs = window.casoraEnergyPrefs(hass);
+    ((prefs && prefs.energy_sources) || []).forEach(function (x) {
+      if (!x || ['grid', 'solar', 'battery'].indexOf(x.type) < 0) return;
+      var device = x.type !== 'grid';
+      [x.stat_rate, x.power_config && x.power_config.stat_rate].concat((Array.isArray(x.power) ? x.power : []).map(function (y) { return y && y.stat_rate; }),
+        device ? [x.stat_energy_from, x.stat_energy_to] : []).forEach(function (id) { add(id, device); });
+    });
+    return function (id) { return !!(ids[id] || (R[id] && R[id].device_id && devs[R[id].device_id])); };
+  };
+  // An average, peak, min or max value: the words test the translation_key (English in every language); only a sensor
+  // without one is tested by id and name.
+  window.casoraPowerStat = function (hass, id, states) {
+    var e = (hass && hass.entities && hass.entities[id]) || {}, s = (states || (hass && hass.states) || {})[id] || {};
+    return /mittel|durchschnitt|average|\bavg|_avg|mean|maxim|minim|(^|[_\s.])(max|min)([_\s]|$)|peak|spitze/i.test(
+      e.translation_key || id + ' ' + ((s.attributes || {}).friendly_name || ''));
+  };
   // Load once early, so the first energy popup already knows the settings (a list that is the house).
   (function kick(n) {
     var ha = typeof document !== 'undefined' && document.querySelector ? document.querySelector('home-assistant') : null;
