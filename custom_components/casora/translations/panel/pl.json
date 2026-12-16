@@ -3348,7 +3348,21 @@
     "Sunlight": "Nasłonecznienie",
     "The direction the wind comes from, in degrees or as letters.": "Kierunek, z którego wieje wiatr, w stopniach lub literami.",
     "A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.": "Czujnik, który liczy narastająco, na dzień, miesiąc, rok lub bez końca. Casora oblicza z niego ostatnie 24 godziny.",
-    "Only on detection": "Tylko przy wykryciu"
+    "Only on detection": "Tylko przy wykryciu",
+    "Problems, updates, batteries and backup": "Problemy, aktualizacje, baterie i kopia",
+    "Problems": "Problemy",
+    "Home Assistant's repairs (admins only, like in Home Assistant).": "Naprawy z Home Assistant (tylko administratorzy, jak w Home Assistant).",
+    "The list of the Updates popup, with install and All.": "Lista z okna aktualizacji, z instalacją i Wszystkie.",
+    "Batteries under the limit below.": "Baterie poniżej limitu niżej.",
+    "Battery limit (%)": "Limit baterii (%)",
+    "Batteries at or under this level are listed. Empty: 20 %.": "Wyświetlane są baterie na tym poziomie lub niżej. Puste: 20 %.",
+    "Devices unavailable for more than an hour. Hidden and disabled ones are left out.": "Urządzenia niedostępne dłużej niż godzinę. Ukryte i wyłączone są pomijane.",
+    "System values": "Wartości systemu",
+    "Backup, Home Assistant versions, and disk, processor and memory with System Monitor.": "Kopia, wersje Home Assistant oraz z System Monitor dysk, procesor i pamięć.",
+    "Popup sections": "Sekcje w oknie",
+    "System badge": "Plakietka systemu",
+    "Shows only while a problem or an update is waiting, the most important first. A tap opens the System popup.": "Pojawia się tylko, gdy czeka problem lub aktualizacja, najważniejsze najpierw. Dotknięcie otwiera okno System.",
+    "All good": "Wszystko w porządku"
   },
   "patterns": [
     [

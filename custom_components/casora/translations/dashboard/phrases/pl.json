@@ -3173,7 +3173,14 @@
     "Verlauf Druck": "Ciśnienie",
     "Automatisch leeren": "Opróżniaj automatycznie",
     "Überschuss geht ins Netz": "Nadwyżka trafia do sieci",
-    "1 Tankstelle": "1 stacja"
+    "1 Tankstelle": "1 stacja",
+    "Probleme": "Problemy",
+    "1 Update": "1 aktualizacja",
+    "1 Hinweis": "1 uwaga",
+    "1 Gerät offline": "1 urządzenie offline",
+    "Speicherplatz": "Miejsce na dysku",
+    "Prozessor": "Procesor",
+    "Update": "Aktualizacja"
   },
   "patterns": [
     [
@@ -5711,6 +5718,22 @@
     [
       "^(.+), (\\d{1,2}:\\d{2}(?: [AP]M)?) bis (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
       "{1}, od {=2} do {=3}"
+    ],
+    [
+      "^(\\d+) Updates$",
+      "Aktualizacje: {1}"
+    ],
+    [
+      "^(\\d+) Hinweise$",
+      "Uwagi: {1}"
+    ],
+    [
+      "^(\\d+) Geräte offline$",
+      "Urządzenia offline: {1}"
+    ],
+    [
+      "^Batterien unter (.+)$",
+      "Baterie poniżej {1}"
     ]
   ]
 }

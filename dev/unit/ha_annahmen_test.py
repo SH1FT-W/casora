@@ -380,6 +380,8 @@ KEYS = [
                             "minutes_night_sleep"], "scripts/local/26-haustier.js P.find (KEYS)"),
     ("tractive", "binary_sensor", ["tracker_power_saving"], "26-haustier.js P.find"),
     ("tractive", "switch", ["live_tracking", "tracker_buzzer", "tracker_led"], "26-haustier.js P.find"),
+    ("systemmonitor", "sensor", ["disk_use_percent", "disk_free", "processor_use", "memory_use_percent"],
+     "scripts/local/57-system.js S.monitor (System popup, section System)"),
     ("reolink", "camera", ["main", "sub", "snapshots_main", "snapshots_sub"],
      "scripts/casora-core.js casoraCamStill, 24-klingel.js liveCam, casora-panel-b-ux.js bellCam"),
     ("reolink", "binary_sensor", ["visitor", "person", "vehicle", "pet", "animal", "package", "face"],
@@ -663,12 +665,12 @@ class RepairIssues(unittest.TestCase):
         self.assertIn("self.issues", inspect.getsource(ir.IssueRegistry))
         self.assertIn("active", inspect.signature(ir.IssueEntry).parameters)
 
-    def test_issue_entry_fields_for_the_updates_popup(self):
+    def test_issue_entry_fields_for_the_system_popup(self):
         """An IssueEntry carries what HA's repairs dashboard shows and filters by: severity (critical, error, warning),
         translation_key + translation_placeholders (title = component.<domain>.issues.<key>.title), issue_domain (icon),
         created, learn_more_url; dismissed_version set = ignored (HA's own list hides it).
 
-        Casora: updates.py open_repairs() / casora/updates/repairs, the Updates popup's "Repairs" group (#379). Red:
+        Casora: updates.py open_repairs() / casora/updates/repairs, the System popup's "Probleme" (#379, 57-system.js). Red:
         adapt open_repairs() and the frontend (scripts/casora-core.js casoraRepairs)."""
         from homeassistant.helpers import issue_registry as ir
 
@@ -685,7 +687,7 @@ class RepairIssues(unittest.TestCase):
         """HA's alerts (the orjson notice of #379) are issues of homeassistant_alerts with severity warning, translation
         key "alert" whose title is just {title}, and issue_domain = the affected integration.
 
-        Casora: the Updates popup and the bell list them as warnings (not red; only critical and error are). Red:
+        Casora: the System popup and the bell list them as warnings (not red; only critical and error are). Red:
         check the severity rule in scripts/casora-core.js casoraRepairs.urgent."""
         # Read, not imported: the component needs the Supervisor client, which a plain venv does not have.
         import homeassistant.components as comps

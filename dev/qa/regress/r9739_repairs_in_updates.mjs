@@ -1,12 +1,11 @@
 // @zustand: arbeit
 // @parallel: allein
-// @deckt: custom_components/casora/updates.py custom_components/casora/scripts/casora-core.js#casoraRepairs,standing,bindOpens,configureFrom custom_components/casora/panel/casora-panel.js custom_components/casora/scripts/local/03-popups.js#_casoraUpdX custom_components/casora/scripts/local/08-weich-kompakt.js#_casoraSoftUpd dev/casora_mock/repairs.py
+// @deckt: custom_components/casora/updates.py custom_components/casora/scripts/casora-core.js#casoraRepairs,standing,bindOpens,configureFrom custom_components/casora/panel/casora-panel.js custom_components/casora/scripts/local/03-popups.js#_casoraUpdX custom_components/casora/scripts/local/08-weich-kompakt.js#_casoraSoftUpd custom_components/casora/scripts/local/57-system.js#S.sec dev/casora_mock/repairs.py
 // Reported (#379): HA showed the repair "Update Home Assistant Core to address orjson vulnerabilities" (Home Assistant
-// Alerts) under Settings; Casora's Updates popup said "Alles aktuell". Expected: the popup lists HA's open repairs as
-// their own group "Reparaturen", the urgent ones (critical, error) first; a row leads to HA's repairs page; an ignored
-// repair drops out. Maintainer 15.12.2026: a repair is no software update. It does not count on the Updates tile, the
-// badge or in the popup's status (nothing to install: "Alles aktuell", green), and its group stands last, under every
-// group of updates. The bell
+// Alerts) under Settings; Casora said nothing. Expected: HA's open repairs are listed, the urgent ones (critical, error)
+// first; a row leads to HA's repairs page; an ignored repair drops out. Maintainer 15.12.2026: a repair is no software
+// update; it does not count on the Updates tile or badge. Maintainer 16.12.2026: the repairs stand in the System popup
+// (section "Probleme", 57-system.js) and nowhere in the Updates popup, which says "Alles aktuell" in green. The bell
 // has one entry per repair (title, severity, source; critical and error red) that leads to HA's repairs page and goes
 // once the repair is ignored; the category "repairs" turns them off. Repairs are filed in the throwaway HA through the
 // test mock (casora_mock.repair_create) and removed at the end; update states only in the browser.
@@ -117,12 +116,12 @@ await check('Glocke: Tipp führt zu /config/repairs', await page.evaluate(() => 
 await dashboard(page, dash.url);
 await page.waitForFunction((n) => window.casoraRepairs && window.casoraRepairs.count() === n, N, { timeout: 15000 }).catch(() => {});
 
-// 3. The popup, opened like the bell does: own group, urgent first, rows lead to HA's repairs; the status speaks of
-// updates only.
-const openPopup = (pg) => pg.evaluate(async () => {
+// 3. The popups, opened like a tap on their tile: the System popup lists the repairs under "Probleme", urgent first,
+// rows lead to HA's repairs; the Updates popup speaks of updates only and lists no repairs.
+const openPopup = (pg, tpl) => pg.evaluate(async (t) => {
   const ha = document.querySelector('home-assistant');
   const el = document.createElement('button-card');
-  el.setConfig({ type: 'custom:button-card', template: ['casora_updates'], entity: Object.keys(ha.hass.states).find((id) => id.startsWith('update.')) });
+  el.setConfig({ type: 'custom:button-card', template: [t], entity: t === 'casora_updates' ? Object.keys(ha.hass.states).find((id) => id.startsWith('update.')) : undefined });
   el.hass = ha.hass;
   el.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;';
   document.body.appendChild(el);
@@ -135,7 +134,8 @@ const openPopup = (pg) => pg.evaluate(async () => {
     try { el._handleAction({ detail: { action: 'tap' } }, { isIcon: false }); } catch (e) { res(false); }
     setTimeout(() => res(false), 1500);
   });
-});
+}, tpl);
+const closePopup = async (pg) => { await pg.evaluate(() => window.casoraPopup && window.casoraPopup.close()); await pg.waitForTimeout(600); };
 const popupText = (pg) => pg.evaluate(() => {
   const s = window.casoraPopup && window.casoraPopup.surface; if (!s) return '';
   const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
@@ -147,30 +147,37 @@ const waitText = async (pg, ok) => {
   for (let i = 0; i < 40; i++) { t = await popupText(pg); if (ok(t)) break; await pg.waitForTimeout(250); }
   return t;
 };
-await need('Updates-Popup geöffnet', await openPopup(page));
+await need('System-Popup geöffnet', await openPopup(page, 'casora_system'));
 let t = await waitText(page, (x) => x.includes(TITLE) && /Kritisch/.test(x));
-await check('Popup: Gruppe „Reparaturen“', /Reparaturen · \d/i.test(t), t.slice(0, 900));
-await check('Popup: Titel der Reparatur aus HAs Übersetzung (Platzhalter eingesetzt)', t.includes(TITLE), t.slice(0, 900));
-await check('Popup: Quelle „Home Assistant Alerts“', /Home Assistant Alerts/.test(t), t.slice(0, 900));
-await check('Popup: kritische Reparatur oben, als „Kritisch“', /Kritisch/.test(t) && t.indexOf('Kritisch') < t.indexOf(TITLE), t.slice(0, 900));
-await check('Popup: Status „Alles aktuell“, keine Reparatur gezählt', /Alles aktuell/.test(t) && !/Reparaturen? offen/.test(t), t.slice(0, 400));
+await check('System-Popup: Bereich „Probleme“', /Probleme · \d/i.test(t), t.slice(0, 900));
+await check('System-Popup: Titel der Reparatur aus HAs Übersetzung (Platzhalter eingesetzt)', t.includes(TITLE), t.slice(0, 900));
+await check('System-Popup: Quelle „Home Assistant Alerts“', /Home Assistant Alerts/.test(t), t.slice(0, 900));
+await check('System-Popup: kritische Reparatur oben, als „Kritisch“', /Kritisch/.test(t) && t.indexOf('Kritisch') < t.indexOf(TITLE), t.slice(0, 900));
+const go = await page.evaluate(() => window.__pierce('[data-casora-go]', window.casoraPopup.surface).map((e) => e.getAttribute('data-casora-go')));
+await check('Zeilen führen zu HAs Reparaturen (/config/repairs)', go.filter((g) => g === '/config/repairs').length >= 2, go);
+await closePopup(page);
+
+await need('Updates-Popup geöffnet', await openPopup(page, 'casora_updates'));
+t = await waitText(page, (x) => /Alles aktuell/.test(x));
+await check('Updates-Popup: Status „Alles aktuell“, keine Reparaturen', /Alles aktuell/.test(t) && !/Reparatur|Kritisch/.test(t) && !t.includes(TITLE), t.slice(0, 600));
 // The stage (dial and symbol) takes the status tone's colour: green, even with a critical repair open.
 const tone = await page.evaluate(() => { const q = window.__pierce('[data-casora-stage]', window.casoraPopup.surface)[0];
   return q ? (q.outerHTML.match(/casora-color-[a-z]+/g) || []) : null; });
-await check('Popup: Status grün trotz kritischer Reparatur', !!tone && tone.includes('casora-color-green') && !tone.some((c) => /red|orange/.test(c)), tone);
-const go = await page.evaluate(() => window.__pierce('[data-casora-go]', window.casoraPopup.surface).map((e) => e.getAttribute('data-casora-go')));
-await check('Zeilen führen zu HAs Reparaturen (/config/repairs)', go.filter((g) => g === '/config/repairs').length >= 2, go);
+await check('Updates-Popup: Status grün trotz kritischer Reparatur', !!tone && tone.includes('casora-color-green') && !tone.some((c) => /red|orange/.test(c)), tone);
 
-// 3b. An update turns up while the popup is open: the status counts it alone, its row stands above the repairs.
+// 3b. An update turns up while the Updates popup is open: the status counts it, still no repairs.
 await offerUpdate(page);
-t = await waitText(page, (x) => x.includes(UPD_TITLE) && x.includes(TITLE) && /1 Update verfügbar/.test(x));
-await check('Popup: Status „1 Update verfügbar“ (Reparaturen nicht mitgezählt)', /1 Update verfügbar/.test(t) && !/\d+ Updates verfügbar|offen/.test(t.slice(0, 400)), t.slice(0, 400));
-await check('Popup: Gruppe „Reparaturen“ unter dem Update', t.indexOf(UPD_TITLE) > -1 && t.search(/Reparaturen · \d/i) > t.indexOf(UPD_TITLE), t.slice(0, 1200));
+t = await waitText(page, (x) => x.includes(UPD_TITLE) && /1 Update verfügbar/.test(x));
+await check('Updates-Popup: Status „1 Update verfügbar“, ohne Reparaturen', /1 Update verfügbar/.test(t) && !/\d+ Updates verfügbar|offen/.test(t.slice(0, 400))
+  && !/Reparatur/.test(t) && !t.includes(TITLE), t.slice(0, 1200));
 cards = await cardsOf();
 await check('Kachel: „1 verfügbar“, nicht „… offen“', /1 verfügbar/.test(cards.tile) && !/offen|Reparatur/.test(cards.tile), cards);
 await check('Badge: „1 verfügbar“, ohne Reparatur-Chip', cards.badgeShown && /1 verfügbar/.test(cards.badge) && !cards.fix, cards);
+await closePopup(page);
 
-// 4. Ignored in HA: gone from the popup while it is open.
+// 4. Ignored in HA: gone from the System popup while it is open.
+await need('System-Popup wieder geöffnet', await openPopup(page, 'casora_system'));
+await waitText(page, (x) => x.includes(TITLE));
 await call(tok, 'casora_mock', 'repair_ignore', { ...ALERT, ignore: true });
 t = await waitText(page, (x) => !x.includes(TITLE) && /Kritisch/.test(x));
 await check('ignorierte Reparatur verschwindet live', !t.includes(TITLE) && /Kritisch/.test(t), t.slice(0, 600));
@@ -185,15 +192,19 @@ br = await bellRows();
 await check('Schalter aus: keine Reparatur in der Glocke', !br.length, br);
 await page.context().close();
 
-// 5. Classic look (HA's default theme): the same group.
+// 5. Classic look (HA's default theme): the System popup has the repairs, the Updates popup none.
 const p2 = (await open({ width: 1440, height: 900, dark: true, theme: 'default' })).page;
 usePage(p2);
 await call(tok, 'casora_mock', 'repair_ignore', { ...ALERT, ignore: false });
 await dashboard(p2, dash.url);
 await p2.waitForFunction(() => window.casoraRepairs && window.casoraRepairs.count() > 1, null, { timeout: 15000 }).catch(() => {});
 await offerUpdate(p2);
-await need('Updates-Popup (Standard-Look) geöffnet', await openPopup(p2));
-const t2 = await waitText(p2, (x) => x.includes(TITLE) && x.includes(UPD_TITLE));
-await check('Standard-Look: Gruppe „Reparaturen“ mit der Reparatur', /Reparaturen · \d/.test(t2) && t2.includes(TITLE), t2.slice(0, 900));
-await check('Standard-Look: Reparaturen unter dem Update', t2.indexOf(UPD_TITLE) > -1 && t2.search(/Reparaturen · \d/i) > t2.indexOf(UPD_TITLE), t2.slice(0, 1200));
+await need('System-Popup (Standard-Look) geöffnet', await openPopup(p2, 'casora_system'));
+const t2 = await waitText(p2, (x) => x.includes(TITLE));
+await check('Standard-Look: System-Popup mit „Probleme“ und der Reparatur', /Probleme · \d/i.test(t2) && t2.includes(TITLE), t2.slice(0, 900));
+await closePopup(p2);
+await need('Updates-Popup (Standard-Look) geöffnet', await openPopup(p2, 'casora_updates'));
+const t3 = await waitText(p2, (x) => x.includes(UPD_TITLE));
+await check('Standard-Look: Updates-Popup mit dem Update, ohne Reparaturen', t3.includes(UPD_TITLE) && !/Reparatur/.test(t3) && !t3.includes(TITLE), t3.slice(0, 900));
+if (process.env.R9739_UPD_SHOT) await p2.screenshot({ path: process.env.R9739_UPD_SHOT });
 await finish();

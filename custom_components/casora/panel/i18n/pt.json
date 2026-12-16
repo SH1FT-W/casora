@@ -3347,7 +3347,21 @@
 "Sunlight":"Luz solar",
 "The direction the wind comes from, in degrees or as letters.":"A direção de onde vem o vento, em graus ou em letras.",
 "A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.":"Um sensor que vai somando, por dia, mês, ano ou sem fim. A Casora calcula com ele as últimas 24 horas.",
-"Only on detection":"Só ao detetar"
+"Only on detection":"Só ao detetar",
+"Problems, updates, batteries and backup":"Problemas, atualizações, baterias e backup",
+"Problems":"Problemas",
+"Home Assistant's repairs (admins only, like in Home Assistant).":"As reparações do Home Assistant (só administradores, como no Home Assistant).",
+"The list of the Updates popup, with install and All.":"A lista da janela de atualizações, com instalar e Todas.",
+"Batteries under the limit below.":"Baterias abaixo do limite em baixo.",
+"Battery limit (%)":"Limite de bateria (%)",
+"Batteries at or under this level are listed. Empty: 20 %.":"São listadas as baterias neste nível ou abaixo. Vazio: 20 %.",
+"Devices unavailable for more than an hour. Hidden and disabled ones are left out.":"Dispositivos indisponíveis há mais de uma hora. Os ocultos e desativados ficam de fora.",
+"System values":"Valores do sistema",
+"Backup, Home Assistant versions, and disk, processor and memory with System Monitor.":"Backup, versões do Home Assistant e, com o System Monitor, disco, processador e memória.",
+"Popup sections":"Secções da janela",
+"System badge":"Emblema do sistema",
+"Shows only while a problem or an update is waiting, the most important first. A tap opens the System popup.":"Só aparece enquanto espera um problema ou uma atualização, o mais importante primeiro. Um toque abre a janela Sistema.",
+"All good":"Tudo em ordem"
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","O telemóvel difere em {1} definições"],

@@ -3173,7 +3173,14 @@
     "Verlauf Druck": "Pressione",
     "Automatisch leeren": "Svuota automaticamente",
     "Überschuss geht ins Netz": "Il surplus va alla rete",
-    "1 Tankstelle": "1 distributore"
+    "1 Tankstelle": "1 distributore",
+    "Probleme": "Problemi",
+    "1 Update": "1 aggiornamento",
+    "1 Hinweis": "1 avviso",
+    "1 Gerät offline": "1 dispositivo offline",
+    "Speicherplatz": "Spazio su disco",
+    "Prozessor": "Processore",
+    "Update": "Aggiornamento"
   },
   "patterns": [
     [
@@ -5711,6 +5718,22 @@
     [
       "^(.+), (\\d{1,2}:\\d{2}(?: [AP]M)?) bis (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
       "{1}, dalle {=2} alle {=3}"
+    ],
+    [
+      "^(\\d+) Updates$",
+      "{1} aggiornamenti"
+    ],
+    [
+      "^(\\d+) Hinweise$",
+      "{1} avvisi"
+    ],
+    [
+      "^(\\d+) Geräte offline$",
+      "{1} dispositivi offline"
+    ],
+    [
+      "^Batterien unter (.+)$",
+      "Batterie sotto {1}"
     ]
   ]
 }

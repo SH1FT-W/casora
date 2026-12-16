@@ -3155,7 +3155,14 @@
     "Verlauf Druck": "Pressure",
     "Automatisch leeren": "Empty automatically",
     "Überschuss geht ins Netz": "Surplus goes to the grid",
-    "1 Tankstelle": "1 station"
+    "1 Tankstelle": "1 station",
+    "Probleme": "Problems",
+    "1 Update": "1 update",
+    "1 Hinweis": "1 notice",
+    "1 Gerät offline": "1 device offline",
+    "Speicherplatz": "Disk space",
+    "Prozessor": "Processor",
+    "Update": "Update"
   },
   "patterns": [
     [
@@ -5693,6 +5700,22 @@
     [
       "^(.+), (\\d{1,2}:\\d{2}(?: [AP]M)?) bis (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
       "{1}, {=2} to {=3}"
+    ],
+    [
+      "^(\\d+) Updates$",
+      "{1} updates"
+    ],
+    [
+      "^(\\d+) Hinweise$",
+      "{1} notices"
+    ],
+    [
+      "^(\\d+) Geräte offline$",
+      "{1} devices offline"
+    ],
+    [
+      "^Batterien unter (.+)$",
+      "Batteries under {1}"
     ]
   ]
 }

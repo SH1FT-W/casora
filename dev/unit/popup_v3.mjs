@@ -54,6 +54,8 @@ const MIGRIERT = [
   // S2 on the cooling zone, S7 when no zone has a setpoint (or the fridge is unavailable).
   { popup: 'Kühlschrank', vorlagen: ['casora_popup_fridge'], file: '30-fridge.js', from: '  F.popup = function', to: null, stages: 2 },
   { popup: 'Wetterstation', vorlagen: ['casora_popup_weather_station'], file: '56-weather-station.js', from: '  W.readings = function', to: '  // ── Popup ──', stages: 2 },
+  // System (maintainer 16.12.2026): one S7 ring over repairs, updates, batteries, offline devices and the backup.
+  { popup: 'System', vorlagen: ['casora_popup_system'], file: '57-system.js', from: '  S.sec = function', to: null, stages: 1 },
   { popup: 'Wärmepumpe', vorlagen: ['casora_popup_heat_pump'], file: '44-waermepumpe.js', from: '  H.sec = function', to: "  // The popup's cards", stages: 2 },
   { popup: 'Haustier', vorlagen: ['casora_popup_pet'], file: '26-haustier.js', from: '  P.popup = function', to: null, stages: 1 },
   { popup: 'Kaffeevollautomat', vorlagen: ['casora_popup_coffee'], file: '25-coffee.js', from: '  K.popup = function', to: null, stages: 2 },

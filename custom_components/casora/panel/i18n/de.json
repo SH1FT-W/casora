@@ -3347,7 +3347,21 @@
 "Sunlight":"Sonne",
 "The direction the wind comes from, in degrees or as letters.":"Die Richtung, aus der der Wind kommt, in Grad oder als Buchstaben.",
 "A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.":"Ein Sensor, der hochzählt, pro Tag, Monat, Jahr oder ohne Ende. Casora rechnet daraus die letzten 24 Stunden zusammen.",
-"Only on detection":"Nur bei Erkennung"
+"Only on detection":"Nur bei Erkennung",
+"Problems, updates, batteries and backup":"Probleme, Updates, Batterien und Backup",
+"Problems":"Probleme",
+"Home Assistant's repairs (admins only, like in Home Assistant).":"Die Reparaturen von Home Assistant (nur für Admins, wie in Home Assistant).",
+"The list of the Updates popup, with install and All.":"Die Liste aus dem Updates-Popup, mit Installieren und „Alle“.",
+"Batteries under the limit below.":"Batterien unter der Grenze darunter.",
+"Battery limit (%)":"Batterie-Grenze (%)",
+"Batteries at or under this level are listed. Empty: 20 %.":"Batterien auf oder unter diesem Stand werden aufgeführt. Leer: 20 %.",
+"Devices unavailable for more than an hour. Hidden and disabled ones are left out.":"Geräte, die länger als eine Stunde nicht erreichbar sind. Ausgeblendete und deaktivierte bleiben draußen.",
+"System values":"Systemwerte",
+"Backup, Home Assistant versions, and disk, processor and memory with System Monitor.":"Backup, Versionen von Home Assistant und mit System Monitor Speicherplatz, Prozessor und Arbeitsspeicher.",
+"Popup sections":"Bereiche im Popup",
+"System badge":"System-Badge",
+"Shows only while a problem or an update is waiting, the most important first. A tap opens the System popup.":"Erscheint nur, solange ein Problem oder ein Update wartet, das Wichtigste zuerst. Ein Tipp öffnet das System-Popup.",
+"All good":"Alles in Ordnung"
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Handy weicht bei {1} Einstellungen ab"],

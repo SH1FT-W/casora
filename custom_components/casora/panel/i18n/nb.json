@@ -3347,7 +3347,21 @@
 "Sunlight":"Sollys",
 "The direction the wind comes from, in degrees or as letters.":"Retningen vinden kommer fra, i grader eller som bokstaver.",
 "A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.":"En sensor som teller oppover, per dag, måned, år eller for alltid. Casora regner ut de siste 24 timene fra den.",
-"Only on detection":"Bare ved registrering"
+"Only on detection":"Bare ved registrering",
+"Problems, updates, batteries and backup":"Problemer, oppdateringer, batterier og sikkerhetskopi",
+"Problems":"Problemer",
+"Home Assistant's repairs (admins only, like in Home Assistant).":"Reparasjonene fra Home Assistant (kun administratorer, som i Home Assistant).",
+"The list of the Updates popup, with install and All.":"Listen fra oppdateringsvinduet, med installer og Alle.",
+"Batteries under the limit below.":"Batterier under grensen nedenfor.",
+"Battery limit (%)":"Batterigrense (%)",
+"Batteries at or under this level are listed. Empty: 20 %.":"Batterier på eller under dette nivået vises. Tom: 20 %.",
+"Devices unavailable for more than an hour. Hidden and disabled ones are left out.":"Enheter som har vært utilgjengelige i over en time. Skjulte og deaktiverte holdes utenfor.",
+"System values":"Systemverdier",
+"Backup, Home Assistant versions, and disk, processor and memory with System Monitor.":"Sikkerhetskopi, Home Assistant-versjoner og, med System Monitor, disk, prosessor og minne.",
+"Popup sections":"Deler i vinduet",
+"System badge":"Systemmerke",
+"Shows only while a problem or an update is waiting, the most important first. A tap opens the System popup.":"Vises bare mens et problem eller en oppdatering venter, det viktigste først. Et trykk åpner systemvinduet.",
+"All good":"Alt i orden"
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Mobil avviker i {1} innstillinger"],

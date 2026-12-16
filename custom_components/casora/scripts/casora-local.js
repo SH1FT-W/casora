@@ -273,6 +273,7 @@ const MODULES = [
   '54-kuechen-timer',
   '55-alerts',
   '56-weather-station',
+  '57-system',
 ];
 
 const START_MODULES = MODULES.slice(0, 5);

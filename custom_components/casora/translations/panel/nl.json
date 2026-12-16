@@ -3348,7 +3348,21 @@
     "Sunlight": "Zonlicht",
     "The direction the wind comes from, in degrees or as letters.": "De richting waar de wind vandaan komt, in graden of als letters.",
     "A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.": "Een sensor die optelt, per dag, maand, jaar of zonder einde. Casora berekent daaruit de laatste 24 uur.",
-    "Only on detection": "Alleen bij detectie"
+    "Only on detection": "Alleen bij detectie",
+    "Problems, updates, batteries and backup": "Problemen, updates, batterijen en back-up",
+    "Problems": "Problemen",
+    "Home Assistant's repairs (admins only, like in Home Assistant).": "De reparaties van Home Assistant (alleen beheerders, zoals in Home Assistant).",
+    "The list of the Updates popup, with install and All.": "De lijst uit het updatesvenster, met installeren en Alle.",
+    "Batteries under the limit below.": "Batterijen onder de grens hieronder.",
+    "Battery limit (%)": "Batterijgrens (%)",
+    "Batteries at or under this level are listed. Empty: 20 %.": "Batterijen op of onder dit niveau worden getoond. Leeg: 20 %.",
+    "Devices unavailable for more than an hour. Hidden and disabled ones are left out.": "Apparaten die langer dan een uur onbereikbaar zijn. Verborgen en uitgeschakelde blijven buiten.",
+    "System values": "Systeemwaarden",
+    "Backup, Home Assistant versions, and disk, processor and memory with System Monitor.": "Back-up, versies van Home Assistant en, met System Monitor, schijf, processor en geheugen.",
+    "Popup sections": "Onderdelen in het venster",
+    "System badge": "Systeembadge",
+    "Shows only while a problem or an update is waiting, the most important first. A tap opens the System popup.": "Verschijnt alleen zolang een probleem of update wacht, het belangrijkste eerst. Tikken opent het systeemvenster.",
+    "All good": "Alles in orde"
   },
   "patterns": [
     [

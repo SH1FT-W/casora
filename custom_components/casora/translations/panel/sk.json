@@ -3348,7 +3348,21 @@
     "Sunlight": "Slnečné svetlo",
     "The direction the wind comes from, in degrees or as letters.": "Smer, z ktorého fúka vietor, v stupňoch alebo písmenami.",
     "A sensor that counts up, per day, month, year or forever. Casora adds up the last 24 hours from it.": "Senzor, ktorý počíta nahor, za deň, mesiac, rok alebo bez konca. Casora z neho vypočíta posledných 24 hodín.",
-    "Only on detection": "Len pri detekcii"
+    "Only on detection": "Len pri detekcii",
+    "Problems, updates, batteries and backup": "Problémy, aktualizácie, batérie a záloha",
+    "Problems": "Problémy",
+    "Home Assistant's repairs (admins only, like in Home Assistant).": "Opravy z Home Assistant (len správcovia, ako v Home Assistant).",
+    "The list of the Updates popup, with install and All.": "Zoznam z okna aktualizácií, s inštaláciou a Všetky.",
+    "Batteries under the limit below.": "Batérie pod limitom nižšie.",
+    "Battery limit (%)": "Limit batérie (%)",
+    "Batteries at or under this level are listed. Empty: 20 %.": "Zobrazia sa batérie na tejto úrovni alebo nižšie. Prázdne: 20 %.",
+    "Devices unavailable for more than an hour. Hidden and disabled ones are left out.": "Zariadenia nedostupné dlhšie ako hodinu. Skryté a vypnuté sa vynechajú.",
+    "System values": "Systémové hodnoty",
+    "Backup, Home Assistant versions, and disk, processor and memory with System Monitor.": "Záloha, verzie Home Assistant a so System Monitor disk, procesor a pamäť.",
+    "Popup sections": "Časti v okne",
+    "System badge": "Odznak systému",
+    "Shows only while a problem or an update is waiting, the most important first. A tap opens the System popup.": "Zobrazí sa len, kým čaká problém alebo aktualizácia, najdôležitejšie najprv. Ťuknutie otvorí okno Systém.",
+    "All good": "Všetko v poriadku"
   },
   "patterns": [
     [

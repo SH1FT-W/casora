@@ -3173,7 +3173,14 @@
     "Verlauf Druck": "Tlak",
     "Automatisch leeren": "Automaticky vyprázdniť",
     "Überschuss geht ins Netz": "Prebytok ide do siete",
-    "1 Tankstelle": "1 stanica"
+    "1 Tankstelle": "1 stanica",
+    "Probleme": "Problémy",
+    "1 Update": "1 aktualizácia",
+    "1 Hinweis": "1 upozornenie",
+    "1 Gerät offline": "1 zariadenie offline",
+    "Speicherplatz": "Miesto na disku",
+    "Prozessor": "Procesor",
+    "Update": "Aktualizácia"
   },
   "patterns": [
     [
@@ -5711,6 +5718,22 @@
     [
       "^(.+), (\\d{1,2}:\\d{2}(?: [AP]M)?) bis (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
       "{1}, {=2} až {=3}"
+    ],
+    [
+      "^(\\d+) Updates$",
+      "Aktualizácie: {1}"
+    ],
+    [
+      "^(\\d+) Hinweise$",
+      "Upozornenia: {1}"
+    ],
+    [
+      "^(\\d+) Geräte offline$",
+      "Zariadenia offline: {1}"
+    ],
+    [
+      "^Batterien unter (.+)$",
+      "Batérie pod {1}"
     ]
   ]
 }

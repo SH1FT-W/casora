@@ -3166,7 +3166,14 @@
     "Verlauf Druck": "Trykk",
     "Automatisch leeren": "Tøm automatisk",
     "Überschuss geht ins Netz": "Overskuddet går til nettet",
-    "1 Tankstelle": "1 stasjon"
+    "1 Tankstelle": "1 stasjon",
+    "Probleme": "Problemer",
+    "1 Update": "1 oppdatering",
+    "1 Hinweis": "1 merknad",
+    "1 Gerät offline": "1 enhet frakoblet",
+    "Speicherplatz": "Lagringsplass",
+    "Prozessor": "Prosessor",
+    "Update": "Oppdatering"
   },
   "patterns": [
     [
@@ -5704,6 +5711,22 @@
     [
       "^(.+), (\\d{1,2}:\\d{2}(?: [AP]M)?) bis (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
       "{1}, {=2} til {=3}"
+    ],
+    [
+      "^(\\d+) Updates$",
+      "{1} oppdateringer"
+    ],
+    [
+      "^(\\d+) Hinweise$",
+      "{1} merknader"
+    ],
+    [
+      "^(\\d+) Geräte offline$",
+      "{1} enheter frakoblet"
+    ],
+    [
+      "^Batterien unter (.+)$",
+      "Batterier under {1}"
     ]
   ]
 }

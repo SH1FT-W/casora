@@ -36,7 +36,8 @@ WebSocket (admins only, like HA's repairs):
   casora/updates/repairs (subscription) → events {issues: [open repair issues (open_repairs): domain, issue_id,
     issue_domain, severity (critical|error|warning), translation_key, translation_placeholders, learn_more_url,
     is_fixable, breaks_in_ha_version, created]}, most urgent first, now and after every change of HA's issue
-    registry. The dashboard's Updates popup lists them under "Repairs" (#379, scripts/casora-core.js casoraRepairs).
+    registry. The dashboard's System popup lists them under "Problems" (#379, scripts/casora-core.js casoraRepairs,
+    scripts/local/57-system.js).
 """
 
 from __future__ import annotations

@@ -498,6 +498,25 @@ window.CASORA_TILE_TYPES = [
   // (scripts/local/45-charging.js). Without an Open Charge Map key the tile and its popup say where to set it.
   { id: "casora_charging", label: "Chargers nearby", addDesc: "Public chargers around your home", template: "casora_charging", domains: [], noEntity: true,
     icon: "ev-charger", color: "var(--casora-color-teal, #00C3D0)", fields: [ICON, TITLE_NAME] },
+  // System (maintainer 16.12.2026): the house's own health on one tile, no entity (scripts/local/57-system.js). Tile:
+  // „1 Problem · 4 Updates“ or „Alles in Ordnung“; popup: one ring over HA's repairs, the updates, weak batteries,
+  // devices offline for over an hour and the backup, versions and System Monitor. Each section can be switched off; all
+  // are on by default (stored only when off).
+  { id: "casora_system", label: "System", addDesc: "Problems, updates, batteries and backup", template: "casora_system", domains: [], noEntity: true,
+    icon: "attention2", color: "var(--casora-color-orange, #FF9F0A)",
+    fields: [ICON, TITLE_NAME,
+      { key: "system_problems", label: "Problems", type: "bool", boolDefault: true, section: "Popup sections",
+        hint: "Home Assistant's repairs (admins only, like in Home Assistant)." },
+      { key: "system_updates", label: "Updates", type: "bool", boolDefault: true, section: "Popup sections",
+        hint: "The list of the Updates popup, with install and All." },
+      { key: "system_batteries", label: "Batteries", type: "bool", boolDefault: true, section: "Popup sections",
+        hint: "Batteries under the limit below." },
+      { key: "battery_limit", label: "Battery limit (%)", type: "number", placeholder: "20", section: "Popup sections",
+        hint: "Batteries at or under this level are listed. Empty: 20 %." },
+      { key: "system_offline", label: "Offline", type: "bool", boolDefault: true, section: "Popup sections",
+        hint: "Devices unavailable for more than an hour. Hidden and disabled ones are left out." },
+      { key: "system_info", label: "System values", type: "bool", boolDefault: true, section: "Popup sections",
+        hint: "Backup, Home Assistant versions, and disk, processor and memory with System Monitor." }] },
   // CO detector (community card, card request 124): a sensor with device_class carbon_monoxide (Matter's CO concentration
   // in ppm). Tile: the reading, the symbol in the color of its level (green, from 30 ppm yellow, from 50 orange, from 100
   // red); popup: the reading on a dial with the levels, Verlauf 24 h / 7 days, what to do, battery, self-test and alarm of
