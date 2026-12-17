@@ -7520,6 +7520,19 @@ class CasoraPanel extends HTMLElement {
       this._tileRouteUsed = "";
     } catch (e) { /* Adresse bleibt */ }
   }
+  // The gear of a popup that belongs to a badge (?badge=<bid>, #399): opens that badge's editor in the room, once.
+  _badgeFromRoute() {
+    let want = "";
+    try {
+      const u = new URL(window.location.href);
+      want = u.searchParams.get("badge") || "";
+      if (!want) return;
+      u.searchParams.delete("badge");
+      window.history.replaceState(window.history.state, "", u.pathname + u.search + u.hash);
+    } catch (e) { if (!want) return; }
+    const sec = SECTIONS.find((x) => x.group === "badges" && x.bid === want);
+    if (sec) this._select({ group: "badges", key: sec.label, label: sec.label });
+  }
   // Nach „Kachel bearbeiten“: Vorschau zur Kachel blättern und sie kurz aufleuchten lassen – wie beim
   // Auswählen aus der Suche (_bFlash, auch waagerecht scrollende Reihen). Die Vorschau entsteht erst nach
   // dem Laden und hinter dem Vorhang (booting): bis ~4 s warten, bis eines der Elemente sichtbar ist.
@@ -17106,6 +17119,7 @@ class CasoraPanel extends HTMLElement {
       this._renderForm();
       requestAnimationFrame(() => this._playEntrance());
       this._tileFromRoute();
+      this._badgeFromRoute();
       if (this._settingsFromRoute) this._settingsFromRoute();
       if (!this._saveBlocked) setTimeout(() => this._offerDraft(), 400);
       if (this._sizeNote) {

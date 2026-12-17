@@ -11315,6 +11315,7 @@ window.casoraMenuGlass = {
 
   // The popup's gear (settings rework): a popup opened from a tile goes to that tile's Popup tab in the Studio, the way
   // the hold menu's "Edit tile" does (?tile=); one without a tile goes to its section of the settings, else their start.
+  // gear: 'badge:<id>' in the popup's config goes to that badge's editor (?badge=, #399: the cameras of the security badge).
   var GEAR_BLOCK = [[/casora_popup_(cover|security_covers)/, 'security'], [/casora_popup_contacts/, 'contacts'], [/casora_popup_battery/, 'battery'],
     [/casora_popup_scenes/, 'scenes'], [/casora_popup_media/, 'media'], [/casora_popup_calendar/, 'calendars'], [/casora_popup_trash/, 'waste']];
   window.casoraPopupGear = function (el) {
@@ -11328,7 +11329,7 @@ window.casoraMenuGlass = {
       GEAR_BLOCK.some(function (g) { if (g[0].test(text)) { kind = g[1]; return true; } return false; });
     }
     var url = '/casora-studio' + (seg[1] && !phone ? '/' + encodeURIComponent(seg[1]) : '') + '?dash=' + encodeURIComponent(dash)
-      + (id ? '&tile=' + encodeURIComponent(id) + '&tab=popup' : '&settings=' + kind);
+      + (id ? '&tile=' + encodeURIComponent(id) + '&tab=popup' : kind.indexOf('badge:') === 0 ? '&badge=' + encodeURIComponent(kind.slice(6)) : '&settings=' + kind);
     if (window.casoraPopup) window.casoraPopup.close();
     window.history.pushState(null, '', url);
     window.dispatchEvent(new CustomEvent('location-changed', { bubbles: true, composed: true }));
@@ -16752,6 +16753,29 @@ window.casoraMenuGlass = {
       });
     });
     if (listed) expiry = Math.min(expiry, listed.at + span + 1);
+    /* Without listed triggers the camera's own detection sensors count (#399): motion, person, pet … on its device, e.g.
+       Reolink, which has no event entities. Shown while on and for the window after; the newest one names the alert. */
+    let found = null;
+    if (!ringOnly && typeof window.casoraCamDetectIds === 'function') cams.forEach(function (cam) {
+      const own = cameras.some(function (c) { return c && (c.detection_triggers || []).length && (c.entity_id === cam || (c.device_id && reg[cam] && reg[cam].device_id === c.device_id)); });
+      if (own) return;
+      window.casoraCamDetectIds(hass, cam).forEach(function (id) {
+        if (id.indexOf('binary_sensor.') !== 0) return;
+        const st = states[id], value = st && st.state;
+        const item = cache[id] || (cache[id] = {});
+        const on = value === 'on' ? Date.parse(st.last_changed || '') : NaN;
+        if (isFinite(on)) item.at = Math.min(on, now);
+        item.previous = value;
+        if (!item.at || (value !== 'on' && now - item.at > span)) return;
+        const ring = typeof window.casoraIsDoorbell === 'function' && window.casoraIsDoorbell(hass, id);
+        if (value !== 'on') expiry = Math.min(expiry, item.at + span + 1);
+        if (ring) { ding = true; return; }
+        const K = window._casoraKlingel, kind = String((reg[id] || {}).translation_key || '');
+        const named = kind && K && K.kindOf ? K.kindOf(kind) : null;
+        /* The same moment: a named detection (person) says more than motion. */
+        if (!found || item.at > found.at + 5000 || (named && !found.named && item.at > found.at - 60000)) found = { at: item.at, named: !!named, name: named ? K.label(named) + ' erkannt' : 'Bewegung erkannt' };
+      });
+    });
     /* One scan of the registry. A press that is only a binary_sensor on the camera's device (Reolink style) counts
        when the shared doorbell rule says so (window.casoraIsDoorbell); the sensor going off is no new ring. */
     Object.keys(reg).forEach(function (id) {
@@ -16820,7 +16844,7 @@ window.casoraMenuGlass = {
         }, Math.max(1, Math.min(expiry - now, 60000)));
       }
     }
-    return ding ? 'Hat geklingelt' : listed ? listed.name : motion ? 'Bewegung erkannt' : '';
+    return ding ? 'Hat geklingelt' : listed ? listed.name : found ? found.name : motion ? 'Bewegung erkannt' : '';
   };
 })();
 /* Sicherheits-Symbole an einer Stelle (03.10.2026): Kontakt-/Schloss-/Alarm-Unter-Badges

@@ -62,7 +62,7 @@ assert.deepEqual(ids({}, 'camera.bell'), ['binary_sensor.v', 'binary_sensor.m', 
 assert.deepEqual(ids({}, 'camera.yard'), ['binary_sensor.y', 'event.y']);
 assert.deepEqual(ids({}, 'camera.none'), []);
 
-// Template and Studio use them; the doorbell field offers the choice after „Nie“, the camera field is unchanged.
+// Template and Studio use them; the doorbell field offers the choice after „Nie“, the camera field too.
 const tpl = JSON.parse(fs.readFileSync(new URL('dashboards/casora/button_card_templates.json', root), 'utf8'));
 const bg = tpl.casora_camera.styles.card.find((x) => x['background-image'])['background-image'];
 assert.ok(/casoraCamMode\(variables\)/.test(bg) && /casoraCamShouldFetch\(mode, \{ hasPic: !!host\._hcBlob, urlChanged: true \}\)/.test(bg), 'template: address change through the decision');
@@ -71,5 +71,5 @@ const types = fs.readFileSync(new URL('custom_components/casora/panel/casora-pan
 const bell = types.slice(types.indexOf('id: "casora_reolink_doorbell"'));
 assert.ok(/key: "refresh_s"[^}]*options: \["5", "", "30", "60", "0", "detect"\]/.test(bell), 'doorbell: „Only on detection“ after „Never“');
 assert.ok(/"detect": "Only on detection"/.test(bell));
-assert.ok(/key: "refresh_s"[^}]*options: \["5", "", "30", "60", "0"\]/.test(types), 'camera tile: unchanged');
+assert.equal(types.split("\"0\", \"detect\"]").length - 1, 3, "camera, Frigate and doorbell tile offer it");
 console.log('camera_refresh_detect: ok');
