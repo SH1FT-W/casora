@@ -2452,6 +2452,8 @@
 "In progress":"En curso",
 "This Community card is being retired. Your tiles keep working for now; a later update removes it.":"Esta tarjeta de la comunidad se va a retirar. Tus tarjetas siguen funcionando por ahora; una actualización posterior la quitará.",
 "This card is being retired. Your tiles keep working for now.":"Esta tarjeta se va a retirar. Tus tarjetas siguen funcionando por ahora.",
+"Timer lengths":"Duraciones del temporizador",
+"Up to four lengths for the timer in the quick menu, separated by commas. Minutes as a number, hours with h, for example 30, 1h, 4h, 8h.":"Hasta cuatro duraciones para el temporizador del menú rápido, separadas por comas. Minutos como número, horas con h, por ejemplo 30, 1h, 4h, 8h.",
 "Hold on tiles":"Mantener pulsado en tarjetas",
 "Quick menu":"Menú rápido",
 "Open popup":"Abrir ventana",

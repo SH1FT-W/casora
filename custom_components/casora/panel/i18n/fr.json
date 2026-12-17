@@ -2451,6 +2451,8 @@
 "In progress":"En cours",
 "This Community card is being retired. Your tiles keep working for now; a later update removes it.":"Cette carte de la communauté est en voie de retrait. Tes tuiles continuent de fonctionner pour l'instant ; une mise à jour ultérieure la retirera.",
 "This card is being retired. Your tiles keep working for now.":"Cette carte est en voie de retrait. Tes tuiles continuent de fonctionner pour l'instant.",
+"Timer lengths":"Durées du minuteur",
+"Up to four lengths for the timer in the quick menu, separated by commas. Minutes as a number, hours with h, for example 30, 1h, 4h, 8h.":"Jusqu'à quatre durées pour le minuteur du menu rapide, séparées par des virgules. Les minutes en chiffres, les heures avec h, par exemple 30, 1h, 4h, 8h.",
 "Hold on tiles":"Appui long sur les tuiles",
 "Quick menu":"Menu rapide",
 "Open popup":"Ouvrir la fenêtre",

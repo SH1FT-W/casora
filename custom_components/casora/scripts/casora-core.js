@@ -20291,6 +20291,8 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
 // And for "Tap on badges" (issue 119, variable badge_tap): window._casoraBadgeTap = 'popup' (default: a tap opens the
 // light popup, holding switches) | 'toggle' (a tap switches, holding opens the popup); the light badges ask
 // window.casoraBadgeTapToggle() when they are tapped or held.
+// And for "Timer lengths" (issue 411, variable hold_timers): window._casoraHoldTimers = up to four lengths in minutes, or
+// null for the default of the quick menu (22-halten.js).
 // And for "Swipe between rooms" (issue 114, variable swipe_rooms): window._casoraSwipeRooms = true | false for
 // scripts/local/40-swipe-rooms.js on tablets (the phone reads swipe_rooms from its bottom bar card).
 (function () {
@@ -20304,6 +20306,16 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   var norm = function (v) { return typeof v === 'string' && MODES.test(v) ? v : 'menu'; };
   var normSort = function (v) { return v === 'open' || v === 'calm' ? v : 'now'; };
   var normTap = function (v) { return v === 'toggle' ? 'toggle' : 'popup'; };
+  // "30, 60, 4h" → [30, 60, 240]: whole minutes, or hours with h / Std; 1 to 1440, each once, at most four, short to long.
+  var normTimers = function (v) {
+    var out = [];
+    String(v == null ? '' : v).split(/[,;\n]+/).forEach(function (x) {
+      var m = /^\s*(\d{1,4})\s*(h|std\.?|min\.?|m)?\s*$/i.exec(x);
+      var n = m ? +m[1] * (/^(h|std)/i.test(m[2] || '') ? 60 : 1) : 0;
+      if (n >= 1 && n <= 1440 && out.indexOf(n) === -1 && out.length < 4) out.push(n);
+    });
+    return out.length ? out.sort(function (a, b) { return a - b; }) : null;
+  };
   var isSet = function (v) { return v !== undefined && v !== null && v !== ''; };
   var isShell = function (c) { return [].concat((c && c.template) || []).indexOf('casora_mobile_bg') !== -1; };
 
@@ -20331,6 +20343,8 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   var sortOf = function (cfg) { return pick(cfg, 'tile_sort', normSort); };
   var tapOf = function (cfg) { return pick(cfg, 'badge_tap', normTap); };
   var swipeOf = function (cfg) { return pick(cfg, 'swipe_rooms', function (v) { return v === true || v === 'true'; }); };
+
+  var timersOf = function (cfg) { return pick(cfg, 'hold_timers', normTimers); };
 
   var deep = function (root, tag, depth) {
     if (!root || depth > 10 || !root.querySelector) return null;
@@ -20361,14 +20375,16 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     var cfg = root && root.lovelace && root.lovelace.config;
     if (!cfg) return window._casoraHoldMode;
     var m = memo && memo.get(cfg);
-    if (!m) { m = { hold: fromConfig(cfg), sort: sortOf(cfg), tap: tapOf(cfg), swipe: swipeOf(cfg) }; if (memo) memo.set(cfg, m); }
+    if (!m) { m = { hold: fromConfig(cfg), sort: sortOf(cfg), tap: tapOf(cfg), swipe: swipeOf(cfg), timers: timersOf(cfg) }; if (memo) memo.set(cfg, m); }
     window._casoraHoldMode = m.hold;
     window._casoraSortMode = m.sort;
     window._casoraBadgeTap = m.tap;
     window._casoraSwipeRooms = m.swipe;
+    window._casoraHoldTimers = m.timers;
     return m.hold;
   };
   window._casoraHoldModeOf = fromConfig;
+  window._casoraHoldTimersOf = timersOf;
   window._casoraHoldModeRefresh = refresh;
   window._casoraSortModeOf = sortOf;
   window._casoraSortModeRefresh = function () { refresh(); return window._casoraSortMode; };

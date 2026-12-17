@@ -2780,6 +2780,11 @@ const SECTIONS = [
         options: ["", "popup", "ha"],
         optionLabels: { "": "Quick menu", popup: "Open popup", ha: "Home Assistant dialog" },
         hint: "What holding a tile does. A single tile can do something else – set it on the tile under Visibility, ask first & hold." },
+      // Issue 411: the timer lengths in the quick menu (casora-core.js window._casoraHoldTimers); the phone gets them
+      // through casora_mobile_bg. Empty = 15, 30, 60 and 120 minutes.
+      { key: "hold_timers", sub: "hold", label: "Timer lengths", type: "text", auto: true, scope: "dashboard",
+        placeholder: "15, 30, 1h, 2h",
+        hint: "Up to four lengths for the timer in the quick menu, separated by commas. Minutes as a number, hours with h, for example 30, 1h, 4h, 8h." },
       // Issue 119: what a tap on the light badge and its lamps does (casora-core.js window._casoraBadgeTap, the phone
       // gets it through casora_mobile_bg). Empty = open the popup, holding switches (as before); toggle = the other way.
       { key: "badge_tap", sub: "hold", label: "Tap on badges", type: "select", auto: true, scope: "dashboard",

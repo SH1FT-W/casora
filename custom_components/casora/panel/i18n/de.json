@@ -2452,6 +2452,8 @@
 "In progress":"In Arbeit",
 "This Community card is being retired. Your tiles keep working for now; a later update removes it.":"Diese Community-Karte wird eingestellt. Deine Kacheln laufen vorerst weiter, ein späteres Update entfernt sie.",
 "This card is being retired. Your tiles keep working for now.":"Diese Karte wird eingestellt. Deine Kacheln laufen vorerst weiter.",
+"Timer lengths":"Timer-Längen",
+"Up to four lengths for the timer in the quick menu, separated by commas. Minutes as a number, hours with h, for example 30, 1h, 4h, 8h.":"Bis zu vier Längen für den Timer im Schnellmenü, mit Komma getrennt. Minuten als Zahl, Stunden mit h, zum Beispiel 30, 1h, 4h, 8h.",
 "Hold on tiles":"Halten auf Kacheln",
 "Quick menu":"Schnellmenü",
 "Open popup":"Popup öffnen",

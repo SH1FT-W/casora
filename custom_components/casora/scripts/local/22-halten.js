@@ -22,7 +22,12 @@
   var bad = function (s) { return s == null || s === 'unknown' || s === 'unavailable'; };
   var two = function (n) { return (n < 10 ? '0' : '') + n; };
   var TIMERS = 'sensor.casora_timers';
-  var MINUTES = [[15, '15 Min.'], [30, '30 Min.'], [60, '1 Std.'], [120, '2 Std.']];
+  // Timer lengths: the dashboard's own (Studio, hold_timers, casora-core.js window._casoraHoldTimers, #411), else these.
+  var MINUTES = [15, 30, 60, 120];
+  var timerItems = function () {
+    var own = window._casoraHoldTimers;
+    return (own && own.length ? own : MINUTES).map(function (n) { return { t: n % 60 ? n + ' Min.' : n / 60 + ' Std.', min: n }; });
+  };
   var TOGGLE = /^(light|switch|input_boolean|fan|humidifier)$/;
 
   // ── Modell: was das Menü für eine Entität zeigt (ohne DOM) ────────────────
@@ -233,10 +238,10 @@
           word: run.action === 'turn_on' ? 'An um' : 'Aus um',
           time: at.toLocaleTimeString(window.casoraLocale ? window.casoraLocale() : undefined, { hour: 'numeric', minute: '2-digit' }) };
       }
-      if (m.timer && m.timer.active) { m.timer.mode = 'off'; m.timer.items = MINUTES.map(function (x) { return { t: x[1], min: x[0] }; }); }
+      if (m.timer && m.timer.active) { m.timer.mode = 'off'; m.timer.items = timerItems(); }
       if (!m.timer && (on || dom !== 'media_player')) {
         m.timer = { active: false, mode: on ? 'off' : 'on', label: on ? 'Ausschalten in' : 'Einschalten für',
-          items: MINUTES.map(function (x) { return { t: x[1], min: x[0] }; }) };
+          items: timerItems() };
       }
     }
 
