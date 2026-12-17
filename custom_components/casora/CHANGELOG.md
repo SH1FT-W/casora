@@ -4,6 +4,11 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## Unreleased
+
+### New
+- **Own timer lengths in the quick menu (#411):** in the Studio under "Hold and sort tiles" you set up to four lengths, e.g. 1h, 2h, 4h, 8h. Empty keeps 15 and 30 minutes, 1 and 2 hours.
+
 ## 26.12.34 – 17.12.2026
 
 ### New
