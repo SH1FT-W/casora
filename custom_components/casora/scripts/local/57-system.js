@@ -118,6 +118,13 @@
     return out.sort(function (a, b) { return a.since - b.since || a.name.localeCompare(b.name); });
   };
   var memo = { key: null, val: null };
+  // The plain states of HA's root element for a hass of the same house (same registry), else the hass itself. Through
+  // button-card's state proxy every read subscribes the card: batteries and offline devices walk the whole house, so the
+  // tile and the badge redrew on every change anywhere. They are found here and subscribe to what they show (scan).
+  var plain = function (h) {
+    var ha = document.querySelector('home-assistant'), root = ha && ha.hass;
+    return root && root.states && h && root.entities === h.entities ? root : h;
+  };
   // Everything the tile, badge and popup need: { o, problems, updates, batteries, offline, count, hints, parts, tone }.
   // count: how many in each section that is switched on; hints: all of them; parts: the words, most important first.
   S.scan = function (hass, states, vars) {
@@ -127,12 +134,22 @@
     if (R && h) R.watch(h);
     var problems = o.problems && R ? R.list(h) : [];
     var key = [o.batteries, o.offline, o.limit].join('|');
-    // Batteries and offline devices walk the whole house: once per state of it (and of the registry).
-    var heavy;
-    if (memo.key === key && memo.states === st && memo.ents === (h && h.entities) && Date.now() - memo.at < 60000) heavy = memo.val;
+    // Batteries and offline devices walk the whole house: once per state of it (and of the registry), from its plain
+    // states. The badge asks for neither.
+    var heavy, ph = plain(h), ps = ph !== h ? ph.states : st;
+    if (!o.batteries && !o.offline) heavy = { batteries: [], offline: [], watch: [] };
+    else if (memo.key === key && memo.states === ps && memo.ents === (h && h.entities) && Date.now() - memo.at < 60000) heavy = memo.val;
     else {
-      heavy = { batteries: o.batteries ? S.batteries(st, h, o.limit) : [], offline: o.offline ? S.offline(h) : [] };
-      memo = { key: key, states: st, ents: h && h.entities, at: Date.now(), val: heavy };
+      heavy = { batteries: o.batteries ? S.batteries(ps, ph, o.limit) : [], offline: o.offline ? S.offline(ph) : [], watch: [] };
+      if (o.batteries) heavy.watch = Object.keys(ps).filter(function (id) { return ps[id] && (ps[id].attributes || {}).device_class === 'battery'; });
+      heavy.offline.forEach(function (d) { heavy.watch = heavy.watch.concat(d.ids); });
+      memo = { key: key, states: ps, ents: h && h.entities, at: Date.now(), val: heavy };
+    }
+    // Read through the caller's states: the card redraws when a battery changes or an offline device comes back. A device
+    // counts as offline after an hour, so the minute tick brings it in (without sensor.time the sun, every few minutes).
+    if (ph !== h) {
+      heavy.watch.forEach(function (id) { return st[id]; });
+      if (o.offline && (!st['sensor.time'] || bad(st['sensor.time'].state))) void st['sun.sun'];
     }
     var updates = o.updates ? S.updates(st) : [];
     var count = { problems: problems.length, updates: updates.length, batteries: heavy.batteries.length, offline: heavy.offline.length };
@@ -159,6 +176,8 @@
   S.color = function (s) { return COLOR[(s && s.tone) || 'good'] || COLOR.good; };
   // Casora's own glyphs (casoraIconUrl): a warning sign while something waits, the shield with a tick when all is well.
   S.icon = function (s) { return s && s.hints ? 'attention2' : 'shield_check'; };
+  // The badge's own scan: without batteries and offline devices, which it does not show.
+  S.badgeScan = function (hass, states) { return S.scan(hass, states, { system_batteries: false, system_offline: false }); };
   // Badge: problems and updates only (batteries and offline devices have badges and tiles of their own).
   S.badgeText = function (s) { return s ? s.parts.filter(function (p) { return /Problem|Update/.test(p); }).join(' · ') : ''; };
   S.badgeColor = function (s) { return s && s.count.problems ? COLOR.bad : COLOR.warn; };
