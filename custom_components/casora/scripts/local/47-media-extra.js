@@ -138,8 +138,10 @@
   C.sources = function (hass, camId) {
     if (!hass || !hass.states || !hass.entities) return [];
     var ce = reg(hass, camId), ents = hass.entities;
+    // The registry first: through button-card's state proxy every read subscribes the card, and reading the state of
+    // every entity made the camera badge watch the whole house (#399).
     var pick = function (match) {
-      return Object.keys(ents).filter(function (id) { return hass.states[id] && match(ents[id]) && kindOf(hass, id); })
+      return Object.keys(ents).filter(function (id) { return match(ents[id]) && hass.states[id] && kindOf(hass, id); })
         .map(function (id) { return { id: id, kind: kindOf(hass, id) }; });
     };
     // Only the camera's own device (maintainer, 13.11.2026): a room's motion sensor says nothing about this picture.
