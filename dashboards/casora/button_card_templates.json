@@ -1333,6 +1333,16 @@
       "icon_size": null,
       "label": null,
       "inline": false
+    },
+    "tap_action": {
+      "casora_popup": {
+        "gear": "badge:security"
+      }
+    },
+    "icon_tap_action": {
+      "casora_popup": {
+        "gear": "badge:security"
+      }
     }
   },
   "casora_badge_climate_group": {
@@ -3444,6 +3454,16 @@
       "casora_default_name": "Kameras",
       "show_offline": false,
       "offline_members": "[[[\n  /* Offline look when every camera is unreachable (casora_entity, state casora_offline). */\n  const c = window._casoraCams ? window._casoraCams(variables, entity, hass) : variables.cameras;\n  return Array.isArray(c) ? c.filter(Boolean) : [];\n]]]\n"
+    },
+    "tap_action": {
+      "casora_popup": {
+        "gear": "[[[\n  /* #399: the phone's tile made from the security badge has no editor of its own, its gear opens that badge. */\n  return variables.casora_derived === 'cameras' ? 'badge:security' : undefined;\n]]]\n"
+      }
+    },
+    "icon_tap_action": {
+      "casora_popup": {
+        "gear": "[[[\n  /* #399: the phone's tile made from the security badge has no editor of its own, its gear opens that badge. */\n  return variables.casora_derived === 'cameras' ? 'badge:security' : undefined;\n]]]\n"
+      }
     }
   },
   "casora_car": {

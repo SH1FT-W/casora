@@ -58,6 +58,8 @@
   var ICON = { person: 'mdi:walk', vehicle: 'mdi:car', pet: 'mdi:paw', package: 'mdi:package-variant-closed',
     face: 'mdi:face-recognition', bicycle: 'mdi:bicycle', ring: 'mdi:doorbell' };
   var ORDER = ['person', 'package', 'vehicle', 'bicycle', 'pet', 'face'];
+  // translation_key of a detection sensor → its object, null for others (the camera alert in casora-core.js, #399).
+  KL.kindOf = function (tk) { return Object.prototype.hasOwnProperty.call(DET, tk) ? DET[tk] : null; };
   KL.label = function (o) { return LABEL[o] || 'Bewegung'; };
   KL.icon = function (o) { return ICON[o] || 'mdi:motion-sensor'; };
   // Status-LED der Klingel (select doorbell_led): Optionen wie die Integration, Wörter wie die Wortliste.
@@ -336,7 +338,8 @@
     if (s.privacy) return 'Privatsphäre an';
     if (s.dead || s.off) return null;
     var t = now || Date.now();
-    if (s.ring) return t - s.ring < FRESH ? 'Hat geklingelt' : (short ? 'Geklingelt ' + clock(s.ring) : 'Geklingelt · ' + KL.ago(s.ring, t));
+    // #399: after the first 2 min. whoever is at the door now says more than the ring before.
+    if (s.ring && !(s.live.length && t - s.ring >= FRESH)) return t - s.ring < FRESH ? 'Hat geklingelt' : (short ? 'Geklingelt ' + clock(s.ring) : 'Geklingelt · ' + KL.ago(s.ring, t));
     if (s.live.length) return short && s.live.length > 1 ? KL.label(s.live[0]) + ' erkannt' : who(s.live);
     return null;
   };
