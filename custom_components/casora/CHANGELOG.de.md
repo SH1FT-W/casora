@@ -4,6 +4,25 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.34 – 17.12.2026
+
+### Neu
+- **System als Kachel, Popup und Badge:** eine Kachel für den Zustand deines Home Assistant: offene Updates, Reparaturen (nur für Admins), schwache Batterien, Geräte, die länger als eine Stunde offline sind, und das letzte Backup, mit System Monitor auch Speicherplatz, Prozessor und Arbeitsspeicher. Jeder Bereich lässt sich im Studio abschalten. Das Badge zählt Reparaturen und Updates und verschwindet, wenn nichts zu tun ist.
+- **„Nur bei Erkennung“ für jede Kamera (#399):** Die Wahl unter „Bild auffrischen“ gibt es jetzt auch bei Kamera- und Frigate-Kacheln, nicht nur bei der Türklingel.
+
+### Geändert
+- **Updates (#379):** Kachel, Badge und Popup „Updates“ zeigen nur noch Updates. Die Reparaturen von Home Assistant stehen in der neuen Kachel „System“.
+- **Türklingel-Kachel (#399):** Zwei Minuten nach dem Klingeln sagt die Kachel wieder, wer vor der Tür steht, statt zehn Minuten lang „Geklingelt“.
+
+### Behoben
+- **Kameras im Sicherheits-Badge (#399):** Die Zeile blieb bei „Ruhig“, obwohl die Kamera eine Person, ein Tier oder Bewegung erkannte. Jetzt zeigt sie, was die eigenen Sensoren der Kamera melden, zum Beispiel bei Reolink. Das gilt auch für die Kachel „Kameras“ am Handy.
+- **Zahnrad im Kameras-Popup (#399):** Aus dem Sicherheits-Badge geöffnet, führte es immer zur ersten Kamera. Jetzt öffnet es das Sicherheits-Badge im Studio.
+- **Kalender-Popup (#405):** Tage und ganztägige Termine richten sich nach der Zeitzone aus dem Profil. Danke an @ejetzass.
+- **Energie-Badge eines Raums (#408):** Solar-, Batterie- und Netzquellen und Statistikwerte wie Spitze oder Durchschnitt zählen nicht mehr als Verbraucher. Danke an @ejetzass.
+- **Tageslinie (#401):** Die Bänder ganztägiger Termine halten Abstand zur Überschrift und zu den Karten. Danke an @ejetzass.
+- **Übersetzungen (#406, #407):** Die leere Einkaufsliste im Rezept-Popup und sieben weitere Zeilen standen in jeder Sprache auf Deutsch da. Danke an @ejetzass.
+- **Popup-Kopf:** Im Energie-Popup konnte „Aus“ stehen, weil es das Wort der Kachel übernahm, die es geöffnet hat.
+
 ## 26.12.33 – 15.12.2026
 
 ### Neu

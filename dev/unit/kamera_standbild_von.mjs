@@ -126,5 +126,5 @@ assert.ok(/casoraCamFresh/.test(colTpl) && /--casora-color-orange/.test(colTpl),
 assert.deepEqual(tpl.casora_doorbell.template, ['casora_camera'], 'Klingel erbt die Kamera-Kachel');
 const types = fs.readFileSync(new URL('custom_components/casora/panel/casora-panel-types.js', root), 'utf8');
 assert.ok(/key: "still_entity"[^}]*domains: \["camera", "image"\]/.test(types), 'Studio-Feld still_entity');
-assert.ok(/key: "refresh_s"[^}]*tileLevel: true[^}]*options: \["5", "", "30", "60", "0"\]/.test(types), 'Studio-Feld refresh_s mit „Nie“ (#261)');
+assert.ok(/key: "refresh_s"[^}]*tileLevel: true[^}]*options: \["5", "", "30", "60", "0", "detect"\]/.test(types), 'Studio-Feld refresh_s mit „Nie“ (#261) und „Nur bei Erkennung“ (#399)');
 console.log('kamera_standbild_von: ok');

@@ -4,6 +4,25 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.34 – 17.12.2026
+
+### New
+- **System tile, popup and badge:** one tile for the health of your Home Assistant: open updates, repairs (admins only), low batteries, devices offline for more than an hour and the last backup, plus disk, processor and memory if you use System Monitor. Every section can be switched off in the Studio. The badge counts repairs and updates and hides when there is nothing to do.
+- **"Only on detection" for every camera (#399):** the choice under "Refresh image" is now there for camera and Frigate tiles too, not only for the doorbell.
+
+### Changed
+- **Updates (#379):** the Updates tile, badge and popup show updates only. Home Assistant's repairs are in the new System tile.
+- **Doorbell tile (#399):** two minutes after a ring the tile says again who is at the door, instead of the ring for ten minutes.
+
+### Fixed
+- **Cameras in the security badge (#399):** the line stayed "Quiet" although the camera detected a person, a pet or motion. It now shows what the camera's own sensors detect, e.g. for Reolink. The same goes for the "Cameras" tile on the phone.
+- **Gear in the cameras popup (#399):** opened from the security badge, it always led to the first camera. It now opens the security badge in the Studio.
+- **Calendar popup (#405):** days and all-day appointments follow the time zone set in the profile. Thanks to @ejetzass.
+- **Energy badge of a room (#408):** solar, battery and grid sources and statistic values such as peak or average no longer count as consumers. Thanks to @ejetzass.
+- **Day line (#401):** the bands of all-day appointments keep their distance from the heading and the plates. Thanks to @ejetzass.
+- **Translations (#406, #407):** the empty shopping list in the recipe popup and seven more lines appeared in German in every language. Thanks to @ejetzass.
+- **Popup head:** the energy popup could say "Off" because it took the word of the tile that opened it.
+
 ## 26.12.33 – 15.12.2026
 
 ### New
