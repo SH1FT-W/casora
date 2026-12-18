@@ -7,7 +7,7 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 ## Unreleased
 
 ### New
-- **Rooms instead of favourites on the phone (#410):** a switch in the Studio under Phone. Home then lists every room with up to four tiles, in the order of the room menu, like Apple Home. A tap on the name opens the room.
+- **Rooms instead of favorites on the phone (#410):** a switch in the Studio under Phone. Home then lists every room with up to four tiles, in the order of the room menu, like Apple Home. A tap on the name opens the room.
 - **Own timer lengths in the quick menu (#411):** in the Studio under "Hold and sort tiles" you set up to four lengths, e.g. 1h, 2h, 4h, 8h. Empty keeps 15 and 30 minutes, 1 and 2 hours.
 
 ## 26.12.34 – 17.12.2026

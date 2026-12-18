@@ -2837,7 +2837,7 @@ const SECTIONS = [
       // phone's header, casoraPhoneRoom.home() carries it before the next save. Empty = on.
       // #410: Home on the phone lists every room with its tiles, in the order of the room menu, instead of the
       // favourites (like Apple Home). Stored on Home, the bottom bar card gets it on save (markPhoneManaged).
-      { key: "phone_home_rooms", sub: "phone", label: "Rooms instead of favourites", type: "bool",
+      { key: "phone_home_rooms", sub: "phone", label: "Rooms instead of favorites", type: "bool",
         boolDefault: false, auto: true, scope: "dashboard",
         hint: "Home on the phone shows every room with its tiles, in the order of the room menu. Tap a room's name to open it." },
       { key: "show_search", sub: "phone", label: "Show search", type: "bool",
