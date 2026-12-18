@@ -2924,6 +2924,8 @@
 "The dashboard could not be imported.":"Nie udało się zaimportować dashboardu.",
 "Exporting…":"Eksportowanie…",
 "Importing…":"Importowanie…",
+"Rooms instead of favourites":"Pokoje zamiast ulubionych",
+"Home on the phone shows every room with its tiles, in the order of the room menu. Tap a room's name to open it.":"Na telefonie strona główna pokazuje wszystkie pokoje z ich kafelkami, w kolejności z menu pokoi. Dotknij nazwy pokoju, aby go otworzyć.",
 "Show search":"Pokaż wyszukiwanie",
 "Pull down at the top of the phone's Home to show a search field: rooms, devices and scenes. On a computer, Cmd+K or Ctrl+K opens the same search.":"Pociągnij w dół u góry strony głównej na telefonie, aby pokazać pole wyszukiwania: pokoje, urządzenia i sceny. Na komputerze Cmd+K lub Ctrl+K otwiera to samo wyszukiwanie.",
 "Update prompt on open":"Powiadomienie o aktualizacji przy otwarciu",

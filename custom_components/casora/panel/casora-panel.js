@@ -1034,6 +1034,9 @@ function markPhoneManaged(cfg, showBell, showAssist, rooms) {
         // Issue 114: swipe between rooms (scripts/local/40-swipe-rooms.js reads it from this card).
         if (home && home.variables && home.variables.swipe_rooms === true) c.swipe_rooms = true;
         else delete c.swipe_rooms;
+        // #410: the rooms instead of the favourites on the phone's Home (04-navigation.js _slimHome reads it here).
+        if (home && home.variables && home.variables.phone_home_rooms === true) c.home_rooms = true;
+        else delete c.home_rooms;
       }
       if (c.template === "casora_mobile_weather") {
         c.variables = { ...(c.variables || {}), casora_ui_managed: true };
@@ -2832,6 +2835,11 @@ const SECTIONS = [
         hint: "Tiles get large on the phone while something is going on and small again afterwards. You can still set single tiles to Small or Large." },
       // Search field on the phone's Home (38-search.js, casora_mobile_weather): markPhoneManaged writes it to the
       // phone's header, casoraPhoneRoom.home() carries it before the next save. Empty = on.
+      // #410: Home on the phone lists every room with its tiles, in the order of the room menu, instead of the
+      // favourites (like Apple Home). Stored on Home, the bottom bar card gets it on save (markPhoneManaged).
+      { key: "phone_home_rooms", sub: "phone", label: "Rooms instead of favourites", type: "bool",
+        boolDefault: false, auto: true, scope: "dashboard",
+        hint: "Home on the phone shows every room with its tiles, in the order of the room menu. Tap a room's name to open it." },
       { key: "show_search", sub: "phone", label: "Show search", type: "bool",
         boolDefault: true, auto: true, scope: "dashboard",
         hint: "Pull down at the top of the phone's Home to show a search field: rooms, devices and scenes. On a computer, Cmd+K or Ctrl+K opens the same search." },

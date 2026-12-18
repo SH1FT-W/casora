@@ -7,6 +7,7 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 ## Unreleased
 
 ### Neu
+- **Räume statt Favoriten am Handy (#410):** ein Schalter im Studio unter Handy. Zuhause zeigt dann alle Räume mit bis zu vier Kacheln, in der Reihenfolge des Raummenüs, wie in Apple Home. Ein Tipp auf den Namen öffnet den Raum.
 - **Eigene Timer-Längen im Schnellmenü (#411):** Im Studio unter „Kacheln halten und sortieren“ legst du bis zu vier Längen fest, z. B. 1h, 2h, 4h, 8h. Leer bleibt es bei 15 und 30 Minuten, 1 und 2 Stunden.
 
 ## 26.12.34 – 17.12.2026

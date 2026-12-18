@@ -103,7 +103,7 @@
       blocks: [
         { k: "phone", sec: "General", sub: "phone", title: "Dashboard on the phone",
           plain: "Search at the top, rooms by category, how soft the room photo is, tile size.",
-          kw: "handy suche raumfoto unschärfe kategorien kachelgröße automatisch phone search" },
+          kw: "handy suche raumfoto unschärfe kategorien kachelgröße automatisch phone search favoriten räume startseite favourites rooms home" },
         { k: "live", page: "live", title: "Lock screen (Live Activities)",
           plain: "Washing machine, dryer, dishwasher, robot vacuum and 3D printer show their progress on the lock screen.",
           kw: "live aktivitäten sperrbildschirm iphone waschmaschine trockner spülmaschine sauger drucker fortschritt" },

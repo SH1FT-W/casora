@@ -1026,7 +1026,8 @@
 
     }
   }
-  /* Home nur noch Kopf/Badges/Chips/Now Playing + Favoriten: Szenen- und Raum-Abschnitte werden
+  /* With home_rooms (#410, Studio › Phone) the rooms instead of the favourites.
+     Home nur noch Kopf/Badges/Chips/Now Playing + Favoriten: Szenen- und Raum-Abschnitte werden
      per Stylesheet im Shadow-Root der äußeren Reihe versteckt (nicht gelöscht) – die Raum- und
      Kategorie-Overlays lesen ihre Karten weiterhin aus genau diesen Abschnitten. !important im
      Stylesheet schlägt das Inline-display, das Overlay/Smart-Row beim Auf-/Zuklappen setzen. */
@@ -1049,13 +1050,30 @@
     }
     /* Über die Konfiguration statt über das DOM: dataset.idx → cards[idx]. */
     var cards = host._config.cards || [], hideNames = {}, hideIdx = {}, hiding = false;
-    (this._rooms || []).forEach(function (r) { hideNames[r.name] = 1; }); hideNames['Szenen'] = 1; hideNames['Scenes'] = 1; hideNames[T('Szenen')] = 1;
+    // #410 "Rooms on Home" (home_rooms): the rooms stay, the favourites go instead.
+    var roomsHome = this._cfg.home_rooms === true;
+    if (!roomsHome) (this._rooms || []).forEach(function (r) { hideNames[r.name] = 1; });
+    hideNames['Szenen'] = 1; hideNames['Scenes'] = 1; hideNames[T('Szenen')] = 1;
     var tpl = function (c, n) { var t = c && c.template; return t === n || (Array.isArray(t) && t.indexOf(n) >= 0); };
+    var fav = function (c) { var v = (c && c.variables) || {}; return v.favorites === true || (v.favorites !== false && /^(favorites|favoriten)$/i.test(String(c.name || '').trim())); };
+    // A room without tiles stays out of Home (its page still says how to add some).
+    var tiles = function (c) { var n = 0; (function walk(x, d) { if (!x || typeof x !== 'object' || d > 8) return; if (Array.isArray(x)) { x.forEach(function (y) { walk(y, d + 1); }); return; }
+      if (x.type === 'custom:casora-smart-row') n += (x.cards || []).length; else ['cards', 'card'].forEach(function (k) { walk(x[k], d + 1); }); })(c, 0); return n; };
+    var roomNames = {}; (this._rooms || []).forEach(function (r) { roomNames[r.name] = 1; });
     cards.forEach(function (c, i) {
-      if (tpl(c, 'casora_mobile_header')) hiding = !!hideNames[c.name];
+      if (tpl(c, 'casora_mobile_header')) {
+        var empty = false;
+        if (roomsHome && roomNames[c.name]) { empty = true; for (var j = i + 1; j < cards.length && !tpl(cards[j], 'casora_mobile_header'); j++) if (tiles(cards[j])) { empty = false; break; } }
+        hiding = !!hideNames[c.name] || (roomsHome && fav(c)) || empty;
+      }
       if (hiding || tpl(c, 'casora_scene_row')) hideIdx[i] = 1;
     });
     Array.prototype.forEach.call(sr.querySelectorAll('#container > .card-wrapper'), function (w) {
+      // #410: the rows of the rooms shown on Home keep to four tiles each.
+      Array.prototype.forEach.call(w.querySelectorAll('casora-smart-row'), function (row) {
+        var cap = roomsHome ? 4 : 0;
+        if ((row._homeCap || 0) !== cap) { row._homeCap = cap; if (row._applyCap) row._applyCap(); }
+      });
       if (hideIdx[w.dataset.idx]) { if (!w.hasAttribute('data-hmn-hide')) w.setAttribute('data-hmn-hide', ''); }
       else if (w.hasAttribute('data-hmn-hide')) w.removeAttribute('data-hmn-hide');
     });
