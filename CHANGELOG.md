@@ -4,7 +4,7 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
-## Unreleased
+## 26.12.35 – 18.12.2026
 
 ### New
 - **Rooms instead of favorites on the phone (#410):** a switch in the Studio under Phone. Home then lists every room with up to four tiles, in the order of the room menu, like Apple Home. A tap on the name opens the room.

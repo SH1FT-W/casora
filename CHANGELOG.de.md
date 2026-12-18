@@ -4,7 +4,7 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
-## Unreleased
+## 26.12.35 – 18.12.2026
 
 ### Neu
 - **Räume statt Favoriten am Handy (#410):** ein Schalter im Studio unter Handy. Zuhause zeigt dann alle Räume mit bis zu vier Kacheln, in der Reihenfolge des Raummenüs, wie in Apple Home. Ein Tipp auf den Namen öffnet den Raum.
