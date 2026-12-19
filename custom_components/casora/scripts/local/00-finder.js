@@ -703,11 +703,17 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     });
     return n.replace(/^waste collection schedule\s+(?=\S)/i, '') || eid.split('.')[1];
   }
-  // Days from today ('YYYY-MM-DD', the Home zone's date, see waste()) to a date or a timestamp (its first ten characters,
-  // plain UTC days, no zone in the math); null if it is neither.
-  function daysUntil(s, today) {
+  // Days from today ('YYYY-MM-DD', the Home zone's date, see waste()) to a date or a timestamp; null if it is neither.
+  // A date is read as it stands; a timestamp (longer than ten characters) first becomes its Home zone date. Plain UTC days.
+  function daysUntil(s, today, hass) {
     s = String(s == null ? '' : s);
     if (!/^\d{4}-\d{2}-\d{2}/.test(s)) return null;
+    if (s.length > 10) {
+      var t = new Date(s);
+      if (isNaN(t)) return null;
+      var w = window.casoraHomeWall(t, hass);
+      s = w.year + '-' + String(w.month).padStart(2, '0') + '-' + String(w.day).padStart(2, '0');
+    }
     var d = Date.parse(s.slice(0, 10) + 'T00:00:00Z');
     return isNaN(d) ? null : Math.round((d - Date.parse(today + 'T00:00:00Z')) / 86400000);
   }
@@ -742,7 +748,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     if (!named && !ids.filter(function (id) { return S[id]; }).length && calendar && TC && TC.id === calendar && Array.isArray(TC.ev)) {
       TC.ev.forEach(function (e) {
         var lab = String((e && e.summary) || '').trim(), st0 = e && e.start && (e.start.date || e.start.dateTime);
-        var n = st0 ? daysUntil(st0, today) : null;
+        var n = st0 ? daysUntil(st0, today, hass) : null;
         if (!lab || n == null || n < 0) return;
         var id = calendar + '#' + lab.toLowerCase();
         if (!fromCal[id] || n < fromCal[id].days) fromCal[id] = { label: lab, days: n };
@@ -758,7 +764,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       var color = kind && kind[1] ? kind[1] : word ? word[1] : '#FF9F0A';
       var st = S[id] || { state: String(fromCal[id].days), attributes: {} };
       // A date as state is a date, not a number of days (parseInt would give the year).
-      var stDays = daysUntil(st.state, today);
+      var stDays = daysUntil(st.state, today, hass);
       // The pickup date wins over the countdown (02.11.2026: tile and popup head said „Bio in 2 T.“ while the
       // bins list said „Restmüll · Heute“ – the countdown had already moved on on pickup day, or was stale).
       // Dates: an ISO date as state and the nearest date from today among the date attributes, as the popup
@@ -770,7 +776,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       if (!fromCal[id]) {
         var a1 = st.attributes || {}, near = NaN, kinds = {};
         Object.keys(a1).forEach(function (k) {
-          var byKey = WASTE_DAY.test(k), n1 = byKey ? daysUntil(k, today) : typeof a1[k] === 'string' && WASTE_DAY.test(a1[k]) ? daysUntil(a1[k], today) : null;
+          var byKey = WASTE_DAY.test(k), n1 = byKey ? daysUntil(k, today, hass) : typeof a1[k] === 'string' && WASTE_DAY.test(a1[k]) ? daysUntil(a1[k], today, hass) : null;
           if (n1 == null || n1 < 0) return;
           kinds[byKey ? String(a1[k]).trim().toLowerCase() : k] = 1;
           if (isNaN(near) || n1 < near) near = n1;
@@ -811,7 +817,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       TCw.ev.forEach(function (e) {
         var s0 = e && e.start && (e.start.date || e.start.dateTime);
         if (!s0 || !b.re.test((e && e.summary) || '')) return;
-        var n0 = daysUntil(s0, today);
+        var n0 = daysUntil(s0, today, hass);
         if (n0 == null || n0 < 0) return;
         if (b.days == null || n0 < b.days) b.days = n0;
       });
@@ -1932,9 +1938,12 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     }
     // The line is no-i18n (the calendar title is the user's own): the bin name is translated here, as on the waste tile.
     if (bins.length) {
-      // The pickup day as a day count from W.today; beyond tomorrow the weekday (within the week) or the date, of the UTC date.
-      var n = bins[0].days, u = new Date(Date.parse(W.today + 'T00:00:00Z') + n * 86400000);
-      var bw = window.casoraDayWord(n, { tr: tr }) || (n < 7 ? u.toLocaleDateString((hass.locale && hass.locale.language) || hass.language || 'de', { weekday: 'long', timeZone: 'UTC' }) : u.getUTCDate() + '.' + (u.getUTCMonth() + 1) + '.');
+      // The pickup day and W.today as UTC midnights, so casoraDayWord's day math gives W.days whatever the device's zone;
+      // the labels are read off the UTC date too.
+      var base = Date.parse(W.today + 'T00:00:00Z');
+      var bw = window.casoraDayWord(new Date(base + bins[0].days * 86400000), { now: new Date(base), tr: tr, past: 'today',
+        weekday: function (x) { return x.toLocaleDateString((hass.locale && hass.locale.language) || hass.language || 'de', { weekday: 'long', timeZone: 'UTC' }); },
+        date: function (x) { return x.getUTCDate() + '.' + (x.getUTCMonth() + 1) + '.'; } });
       parts.push(bw + ' ' + tr(bins[0].label));
     }
     return parts.join(' · ');

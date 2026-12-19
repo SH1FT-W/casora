@@ -417,8 +417,8 @@
   /* Monat mit Punkten, Blättern und Legende: gemeinsam für das Kalender- und das Abfall-Popup.
      pre: Vorsilbe der Tipp-Aktionen ('' Kalender, 'w' Abfall), dots(d) → Farben des Tages,
      legend: [{ key, color, name, off }]. */
-  var monthHtml = function (m, sel, pre, dots, legend, selAuto) {
-    var today = today0(), gs = gridStart(m);
+  var monthHtml = function (m, sel, pre, dots, legend, selAuto, todayIn) {
+    var today = todayIn || today0(), gs = gridStart(m);
     var isCur = +monthOf(m) === +monthOf(today);
     /* Abfall (05.10.2026): die Blätter-Knöpfe machen die Überschrift nicht höher als „Heute“
        rechts daneben, sonst beginnt die Monatsplatte tiefer als die rechte Spalte. */
@@ -463,6 +463,7 @@
   };
   var wasteHtml = function (k) {
     var data = wasteData(), today = data.today ? parseYmd(data.today) : today0();   // the waste tile's day (W.today), the Home zone
+    K.w.today = today;   // the waste handlers below count from it too
     var diffDays = function (d) { return Math.round((day0(d) - today) / 86400000); };
     var on = function (d) { return data.list.filter(function (b) { return !K.w.hide[b.id] && b.keys[ymd(d)]; }); };
     var sel = K.w.sel ? parseYmd(K.w.sel) : null;
@@ -475,7 +476,7 @@
       // pickAuto: the day is not picked but the next pickup (desktop day card); the phone does not mark it (issue 117).
       return monthHtml(K.w.month || monthOf(sel), sel, 'w',
         function (d) { return on(d).map(function (b) { return b.color; }); },
-        data.list.map(function (b) { return { key: 'wbin:' + b.id, color: b.color, name: b.label, off: !!K.w.hide[b.id] }; }), !K.w.sel);
+        data.list.map(function (b) { return { key: 'wbin:' + b.id, color: b.color, name: b.label, off: !!K.w.hide[b.id] }; }), !K.w.sel, today);
     }
     var subOf = function (n) { return n === 0 ? 'Abholung heute' : n === 1 ? 'Abholung morgen · heute Abend raus' : n > 1 ? 'Abholung in ' + n + ' Tagen' : 'Abholung'; };
     var dayCardHtml = function (t, rows, empty) {
@@ -887,11 +888,11 @@
     } else if (p[0] === 'cal') { K.hide[v] = !K.hide[v]; }
     else if (p[0] === 'wday') {
       // Phone with the picked-day card (issue 117): tapping the picked day again or today closes it (today is on top).
-      if (wpickEl() && (v === K.w.sel || v === ymd(today0()))) { K.w.sel = null; K.repaint(); return; }
+      if (wpickEl() && (v === K.w.sel || v === ymd(K.w.today || today0()))) { K.w.sel = null; K.repaint(); return; }
       K.w.sel = v; var wd = parseYmd(v), wm = K.w.month;
       if (!wm || +monthOf(wd) !== +wm) K.w.month = monthOf(wd);
     } else if (p[0] === 'wnav') {
-      var wt = today0();
+      var wt = K.w.today || today0();
       if (v === '0') { K.w.month = monthOf(wt); K.w.sel = null; }
       else K.w.month = monthOf(K.w.month || (K.w.sel ? parseYmd(K.w.sel) : wt), Number(v));
     } else if (p[0] === 'wbin') { K.w.hide[v] = !K.w.hide[v]; }

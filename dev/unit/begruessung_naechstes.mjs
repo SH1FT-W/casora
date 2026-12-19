@@ -28,6 +28,7 @@ assert.equal(next({}, { bins: [{ label: 'Bio', days: 2 }, { label: 'Restmüll', 
 assert.equal(next({ 'calendar.a': cal('Zahnarzt', '2026-11-09 15:00:00') }, { bins: [{ label: 'Bio', days: 0 }] }), 'Heute 15:00 Zahnarzt · Heute Bio', 'both in one line');
 assert.equal(next({ 'calendar.waste': cal('Bio', '2026-11-09 00:00:00', { all_day: true }) }, { calendar: 'calendar.waste', bins: [] }), '', 'the waste calendar is not an event');
 assert.match(next({}, { bins: [{ label: 'Papier', days: 3 }] }), /^Donnerstag Papier$/, 'a weekday within the week');
+assert.equal(next({}, { bins: [{ label: 'Papier', days: 10 }] }), '19.11. Papier', 'beyond the week: the date');
 assert.equal(next({}, { bins: [{ label: 'Papier', days: null }] }), '', 'no date: left out');
 // Reported in #157: a calendar hidden in Home Assistant (the Workday sensor's calendar, hidden with its device)
 // stood under the greeting as „Heute Workday Sensor“. Hidden and disabled calendars are not shown, and the Workday
