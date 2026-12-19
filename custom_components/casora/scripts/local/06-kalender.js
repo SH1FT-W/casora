@@ -617,10 +617,11 @@
         var wd = addD(w0, j), wl = (K.ev ? onDay(wd) : []).slice().sort(function (a, b) { return (b.allDay - a.allDay) || (a.start - b.start); });
         wl.forEach(function (e) { if (wseen.indexOf(e) < 0) wseen.push(e); });
         var wcls = 'hcal-wd' + (ymd(wd) === ymd(today) ? ' t' : wd < today ? ' p' : '') + (K.sel && ymd(wd) === K.sel ? ' s' : '');
+        // 'weitere' alone: the leading '+' keeps the phrase '<n> weitere' from matching
         var wev = wl.length ? wl.slice(0, 4).map(function (e) {
           return '<div class="hcal-we"><i style="background:' + esc(calOf(cals, e.cal).color) + ';"></i>'
             + (e.allDay ? '' : '<b>' + hm(evStart(e)) + '</b>') + '<span>' + esc(e.name) + '</span></div>';
-        }).join('') + (wl.length > 4 ? '<div class="hcal-wf">+' + (wl.length - 4) + ' ' + esc((window.casoraTr || String)('weitere')) + '</div>' : '')
+        }).join('') + (wl.length > 4 ? '<div class="hcal-wf">+' + (wl.length - 4) + ' ' + esc((window.casoraTr || function (x) { return x; })('weitere')) + '</div>' : '')
           : '<div class="hcal-wf">Frei</div>';
         wout += '<div class="' + wcls + '" data-hcal="day:' + ymd(wd) + '"><div class="hcal-wl"><span class="hcal-wn">'
           + esc(weekday(wd)) + '</span><span class="hcal-wdt">' + wd.getUTCDate() + (dateLoc() ? '' : '.') + '</span></div><div class="hcal-wev">' + wev + '</div></div>';
