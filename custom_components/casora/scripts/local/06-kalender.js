@@ -50,10 +50,19 @@
   var evEnd = function (e) { return wall(e.end); };
   var diffDays = function (d) { return Math.round((day0(d) - today0()) / 86400000); };
   var deviceDay = function (d) { return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); };   // display-zone: device, 00-finder.js hands over waste dates as device-local midnights
+  // Day word in the dashboard language (Display zone): weekday, short date ("4. Jan." / "Jan 4") and, for a heading, the
+  // long date, from Intl like longDate; German keeps the lists. A heading starts with a capital letter ("Maandag").
+  var weekday = function (d, long) {
+    var l = dateLoc();
+    if (l) { try { return d.toLocaleDateString(l, { weekday: long ? 'long' : 'short', timeZone: 'UTC' }); } catch (e) { /* old browser */ } }
+    return (long ? DAYL : DAYS)[d.getUTCDay()];
+  };
+  var shortDate = function (d) {
+    return dateLoc() ? window.casoraShortDate(window.casoraDayStart(ymd(d))) : d.getUTCDate() + '. ' + MONS[d.getUTCMonth()];
+  };
   var dayWord = function (d, long) {
-    var n = diffDays(d);
-    return window.casoraDayWord(n) || (n > 1 && n < 7 ? (long ? DAYL : DAYS)[d.getUTCDay()]
-      : (long ? DAYL[d.getUTCDay()] + ', ' : '') + d.getUTCDate() + '. ' + (long ? MON : MONS)[d.getUTCMonth()]);
+    var n = diffDays(d), w = window.casoraDayWord(n) || (n > 1 && n < 7 ? weekday(d, long) : long ? longDate(d) : shortDate(d));
+    return long ? w.charAt(0).toUpperCase() + w.slice(1) : w;
   };
   /* Weich: die iOS-Standardfarben (automatische Palette, Studio-Vorgabe, übernommene Hemma-Werte)
      in Theme-Farben statt greller Systemtöne; Lila ist in Weich Alarm-Rot, deshalb Petrol.
