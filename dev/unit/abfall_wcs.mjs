@@ -13,6 +13,7 @@
 //   node dev/unit/abfall_wcs.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const noop = () => {};
@@ -34,6 +35,7 @@ const mk = (tag) => {
 const DOM = { createElement: mk, createTextNode: (t) => ({ textContent: t }), querySelector: () => null };
 
 globalThis.window = globalThis;
+loadSaverClock(window);   // casoraHomeWall: the waste tile counts days from the Home zone's today
 globalThis.document = DOM;
 globalThis.addEventListener = noop;
 globalThis.setTimeout = () => 0;

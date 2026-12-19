@@ -8,6 +8,7 @@
 // @deckt: custom_components/casora/scripts/local/01-basis.js#casoraWarnings,sources,siblings,pickedSources dashboards/casora/button_card_templates.json#casora_weather_warning,casora_popup_weather_warning custom_components/casora/scripts/casora-core.js#wants
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const R = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 const basis = R('../../custom_components/casora/scripts/local/01-basis.js');
@@ -90,6 +91,7 @@ assert.ok([2, 3, 4, 5].every((n) => card.triggers_update.includes(id(n))), 'popu
 const bs = basis.indexOf('(function () {\n  if (window._casoraNotifyLocal) return;');
 assert.ok(bs > 0, 'notify extension (01-basis) found');
 globalThis.window = globalThis;
+loadSaverClock(window);   // casoraHomeWall, for the bell's waste rows
 globalThis.document = { addEventListener: () => {}, querySelector: () => null, createElement: () => ({ style: {}, setAttribute() {} }), body: { appendChild() {} } };
 globalThis.addEventListener = () => {};
 globalThis.setInterval = () => 0;

@@ -49,7 +49,6 @@
   var evStart = function (e) { return wall(e.start); };
   var evEnd = function (e) { return wall(e.end); };
   var diffDays = function (d) { return Math.round((day0(d) - today0()) / 86400000); };
-  var deviceDay = function (d) { return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); };   // display-zone: device, 00-finder.js hands over waste dates as device-local midnights
   var dayWord = function (d, long) {
     var n = diffDays(d);
     return window.casoraDayWord(n) || (n > 1 && n < 7 ? (long ? DAYL : DAYS)[d.getUTCDay()]
@@ -455,15 +454,16 @@
     if (W.calendar && window._casoraTrashFetch) window._casoraTrashFetch(hass, W.calendar);
     var tone = SOFT() && window._casoraSoftColor ? window._casoraSoftColor : function (c) { return c; };
     var list = (D.wasteDates ? D.wasteDates(hass, W) : []).filter(function (x) { return x.dates.length; }).map(function (x) {
-      var keys = {}, dates = x.dates.map(deviceDay);
+      var keys = {}, dates = x.dates;
       dates.forEach(function (d) { keys[ymd(d)] = 1; });
       return { id: x.bin.id, label: x.bin.label, color: tone(x.bin.color), dates: dates, keys: keys };
     });
     var TC = window._casoraTrashCal;
-    return { list: list, loading: !!(W.calendar && !(TC && TC.id === W.calendar)) };
+    return { list: list, today: W.today, loading: !!(W.calendar && !(TC && TC.id === W.calendar)) };
   };
   var wasteHtml = function (k) {
-    var data = wasteData(), today = today0();
+    var data = wasteData(), today = data.today ? parseYmd(data.today) : today0();   // the waste tile's day (W.today), the Home zone
+    var diffDays = function (d) { return Math.round((day0(d) - today) / 86400000); };
     var on = function (d) { return data.list.filter(function (b) { return !K.w.hide[b.id] && b.keys[ymd(d)]; }); };
     var sel = K.w.sel ? parseYmd(K.w.sel) : null;
     if (!sel) {

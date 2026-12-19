@@ -40,11 +40,11 @@ const hass = { connection: {
 } };
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
-const day = (n) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
-const iso = (n) => { const d = day(n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+// The Home zone's today (W.today) is fixed here; the key is the pickup day: W.today + W.days.
+const iso = (n) => '2026-12-0' + (5 + n);
 
 // ── key: only while the tile is active (today / tomorrow, on duty) ──
-W = { days: 0, duty: null, next: { label: 'Restmüll', color: '#888' }, bins: [] };
+W = { today: '2026-12-05', days: 0, duty: null, next: { label: 'Restmüll', color: '#888' }, bins: [] };
 assert.equal(O.key(W), iso(0) + '|restmüll', 'today');
 assert.equal(O.key({ ...W, days: 1 }), iso(1) + '|restmüll', 'the evening before: tomorrow’s pickup');
 assert.equal(O.key({ ...W, days: 2 }), null, 'in 2 days: nothing to confirm');
@@ -81,9 +81,9 @@ assert.equal(hidden(), false, 'undo: tile back');
 push({ rows: { [iso(0) + '|restmüll']: Date.now() } });
 assert.equal(hidden(), true, 'shared: confirmation from another device hides the tile');
 // The next pickup has another key: the tile comes back by itself.
-W = { days: 0, duty: null, next: { label: 'Papier', color: '#36f' }, bins: [] };
+W = { today: '2026-12-05', days: 0, duty: null, next: { label: 'Papier', color: '#36f' }, bins: [] };
 assert.equal(hidden(), false, 'next pickup (other bin/date): tile visible again');
-W = { days: 0, duty: null, next: { label: 'Restmüll', color: '#888' }, bins: [] };
+W = { today: '2026-12-05', days: 0, duty: null, next: { label: 'Restmüll', color: '#888' }, bins: [] };
 
 // ── enabled: false and show_when still work (template hidden replaces casora_entity's) ──
 assert.equal(new Function('hass', 'variables', body(TPL.hidden))(hass, { enabled: false }), true, 'switched off tile stays hidden');

@@ -8,6 +8,7 @@
 // @deckt: custom_components/casora/scripts/local/01-basis.js#isWarnSource,isWarning,pickedWarnings custom_components/casora/scripts/local/00-finder.js#notifySources
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const basis = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/01-basis.js', import.meta.url), 'utf8');
 const bs = basis.indexOf('(function () {\n  if (window._casoraNotifyLocal) return;');
@@ -15,6 +16,7 @@ assert.ok(bs > 0, 'notify extension (01-basis) found');
 const mod = basis.slice(bs, basis.indexOf('\n})();', bs) + 6);
 
 globalThis.window = globalThis;
+loadSaverClock(window);   // casoraHomeWall: the waste tile counts days from the Home zone's today
 globalThis.document = { addEventListener: () => {}, querySelector: () => null, createElement: () => ({ style: {}, setAttribute() {} }), body: { appendChild() {} } };
 globalThis.addEventListener = () => {};
 globalThis.setInterval = () => 0;

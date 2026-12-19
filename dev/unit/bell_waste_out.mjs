@@ -23,6 +23,7 @@ let refreshed = 0;
 window._casoraNotify = { refresh: () => { refreshed++; } };
 let W = null;
 window.casoraDevice = { waste: () => W };
+window.casoraHomeWall = (t) => ({ hour: 11, minute: 0, second: 0 });   // the Home zone's clock: inside the 0–24 window
 new Function(mod)();
 new Function(read('custom_components/casora/scripts/local/50-waste-out.js'))();
 const O = window._casoraWasteOut;
@@ -32,7 +33,7 @@ const wasteRows = () => ext.standing(hass, [], { nameOf: () => '' }).filter((r) 
   .map((r) => r.label + ' · ' + r.sub);
 
 // Residual waste today, organic tomorrow: confirming today's pickup removes only its row.
-W = { bins: [{ label: 'Restmüll', days: 0 }, { label: 'Bio', days: 1 }], days: 0, duty: null, next: { label: 'Restmüll' } };
+W = { today: '2026-12-05', bins: [{ label: 'Restmüll', days: 0 }, { label: 'Bio', days: 1 }], days: 0, duty: null, next: { label: 'Restmüll' } };
 assert.deepEqual(wasteRows(), ['Abfall heute · Restmüll', 'Abfall morgen · Bio']);
 await O.set(hass, O.key(W), true);
 assert.ok(refreshed > 0, 'the bell collects again after a change');
@@ -43,11 +44,11 @@ assert.ok(refreshed > before, 'undo collects again');
 assert.deepEqual(wasteRows(), ['Abfall heute · Restmüll', 'Abfall morgen · Bio'], 'undone: row back');
 
 // The evening before: the next pickup is tomorrow (two bins on one day), confirming removes the tomorrow row.
-W = { bins: [{ label: 'Bio', days: 1 }, { label: 'Papier', days: 1 }, { label: 'Gelb', days: 6 }], days: 1, duty: null, next: { label: 'Bio + Papier' } };
+W = { today: '2026-12-05', bins: [{ label: 'Bio', days: 1 }, { label: 'Papier', days: 1 }, { label: 'Gelb', days: 6 }], days: 1, duty: null, next: { label: 'Bio + Papier' } };
 assert.deepEqual(wasteRows(), ['Abfall morgen · Bio, Papier']);
 await O.set(hass, O.key(W), true);
 assert.deepEqual(wasteRows(), [], 'confirmed the evening before: tomorrow row gone');
 // A later pickup has another key: its row is back by itself.
-W = { bins: [{ label: 'Gelb', days: 0 }], days: 0, duty: null, next: { label: 'Gelb' } };
+W = { today: '2026-12-05', bins: [{ label: 'Gelb', days: 0 }], days: 0, duty: null, next: { label: 'Gelb' } };
 assert.deepEqual(wasteRows(), ['Abfall heute · Gelb'], 'next pickup: row shows again');
 console.log('bell_waste_out: ok');

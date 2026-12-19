@@ -2496,17 +2496,18 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
           if (b.days === 0) today.push(b.label);
           else if (b.days === 1) tomorrow.push(b.label);
         });
-        var day0 = new Date(now);
-        day0.setHours(0, 0, 0, 0);
+        // The Home zone's hour and midnight (as an instant): the "today until" / "tomorrow from" gates count there.
+        var hw = window.casoraHomeWall(now, hass);
+        var day0 = now.getTime() - ((hw.hour * 60 + hw.minute) * 60 + hw.second) * 1000 - now.getTime() % 1000;
         // Tap opens the waste tile's popup, like tapping the tile (without opens or entity the row was not tappable).
         var WASTE_OPENS = ['casora_trash'];
         var dutyText = W.duty === null ? null
           : (W.duty ? 'Du bist diesen Monat dran' : 'Du bist diesen Monat nicht dran');
 
-        if (today.length && now.getHours() < c.waste_until_hour) {
+        if (today.length && hw.hour < c.waste_until_hour) {
           out.push({
-            id: 'casora:waste:today:' + day0.getTime(),
-            when: day0.getTime(),
+            id: 'casora:waste:today:' + W.today,
+            when: day0,
             label: 'Abfall heute',
             sub: today.join(', '),
             icon: 'trash',
@@ -2514,12 +2515,10 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
             opens: WASTE_OPENS,
           });
         }
-        if (tomorrow.length && now.getHours() >= c.waste_from_hour) {
-          var from = new Date(day0);
-          from.setHours(c.waste_from_hour);
+        if (tomorrow.length && hw.hour >= c.waste_from_hour) {
           out.push({
-            id: 'casora:waste:tomorrow:' + day0.getTime(),
-            when: from.getTime(),
+            id: 'casora:waste:tomorrow:' + W.today,
+            when: day0 + c.waste_from_hour * 3600000,
             label: 'Abfall morgen',
             sub: tomorrow.join(', ') + (dutyText ? ' · ' + dutyText : ''),
             icon: 'trash',

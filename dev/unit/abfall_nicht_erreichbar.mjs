@@ -4,8 +4,10 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadBasis } from './lib/local_env.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 globalThis.window = globalThis;
+loadSaverClock(window);   // casoraHomeWall: the waste tile counts days from the Home zone's today
 loadBasis();
 globalThis.document = { querySelector: () => null };
 globalThis.addEventListener = () => {};

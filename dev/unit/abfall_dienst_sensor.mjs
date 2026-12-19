@@ -6,9 +6,11 @@
 // @deckt: custom_components/casora/scripts/local/00-finder.js#waste dashboards/casora/button_card_templates.json#casora_trash custom_components/casora/panel/casora-panel-personal.js
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 globalThis.window = globalThis;
+loadSaverClock(window);   // casoraHomeWall: the waste tile counts days from the Home zone's today
 globalThis.document = { querySelector: () => null, createElement: () => ({}) };
 globalThis.addEventListener = () => {};
 globalThis.setTimeout = () => 0;
