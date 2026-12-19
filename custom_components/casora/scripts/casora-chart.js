@@ -502,7 +502,7 @@
       // hero without a number to read along in the popup: the reading over the plot.
       else if (this._c.readout === 'hero' && ser && !this._hero(ser, w)) this._fb(v, u, w);
       var live = this.shadowRoot.querySelector('.srt');
-      if (live) live.textContent = (name ? name + ' ' : '') + v + ' ' + u + ', ' + w;
+      if (live && (w !== this._def || live.textContent.charAt(0) === '–')) live.textContent = (name ? name + ' ' : '') + v + ' ' + u + ', ' + w;
     }
     /* The popup's hero number reads along: [data-casora-read="<entity>"] gets the value,
        [data-casora-read-when] the time. Letting go restores the text. own: the chart reads in its own head – only
