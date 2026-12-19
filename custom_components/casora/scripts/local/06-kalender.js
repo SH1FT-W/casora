@@ -58,11 +58,13 @@
     return (long ? DAYL : DAYS)[d.getUTCDay()];
   };
   var shortDate = function (d) {
-    return dateLoc() ? window.casoraShortDate(window.casoraDayStart(ymd(d))) : d.getUTCDate() + '. ' + MONS[d.getUTCMonth()];
+    if (dateLoc()) { try { return window.casoraShortDate(window.casoraDayStart(ymd(d))); } catch (e) { /* old browser */ } }
+    return d.getUTCDate() + '. ' + MONS[d.getUTCMonth()];
   };
+  var cap = function (w) { return w.charAt(0).toUpperCase() + w.slice(1); };
   var dayWord = function (d, long) {
     var n = diffDays(d), w = window.casoraDayWord(n) || (n > 1 && n < 7 ? weekday(d, long) : long ? longDate(d) : shortDate(d));
-    return long ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+    return long ? cap(w) : w;
   };
   /* Weich: die iOS-Standardfarben (automatische Palette, Studio-Vorgabe, übernommene Hemma-Werte)
      in Theme-Farben statt greller Systemtöne; Lila ist in Weich Alarm-Rot, deshalb Petrol.
@@ -494,7 +496,7 @@
       }).join('') : '<div class="hcal-e">' + (data.loading && !data.list.length ? 'Wird geladen …' : esc(empty)) + '</div>';
       return CSS() + (SOFT() ? '<div class="hcal hs">' + sHead(esc(t)) : '<div class="hcal">' + head(esc(t))) + body + '</div>';
     };
-    var dayTitle = function (d, n) { return window.casoraDayWord(n) || longDate(d); };
+    var dayTitle = function (d, n) { return window.casoraDayWord(n) || cap(longDate(d)); };
     var rowsOf = function (d, n) { var s = subOf(n); return on(d).map(function (b) { return { b: b, sub: s }; }); };
     if (k === 'wtoday') {
       /* Phone (issue 117): a fixed card for today on top – today's pickups, else tomorrow's bins to put out tonight. */
@@ -613,7 +615,7 @@
     if (k === 'day') {
       var list = K.ev ? onDay(sel) : [];
       var body = wait || (list.length ? list.map(function (e) { return row(e, cals); }).join('') : '<div class="hcal-e">Keine Termine</div>');
-      var t = window.casoraDayWord(diffDays(sel)) || longDate(sel);
+      var t = window.casoraDayWord(diffDays(sel)) || cap(longDate(sel));
       // Issue 146: only where a calendar takes new events.
       var haNow = document.querySelector('home-assistant');
       var addHtml = haNow && haNow.hass && K.writable(variables, haNow.hass.states).length

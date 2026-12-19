@@ -1,10 +1,11 @@
 // Calendar day words in every language: dayWord wrote "d. MMM." and German weekday and month names whatever the language
 // ("tot 4. Jan.", "Donnerstag, 31. Dezember" in Dutch). Runs every dayWord caller with the real translator and a fixed clock
 // (Thursday 19.11.2026): the end text of an appointment row, the "soon" headings (short weekday, long date), the
-// "Als Nächstes:" head and hero lines and the Agenda tile. German stays as it was; another language has no German name
+// "Als Nächstes:" head and hero lines, the Agenda tile, and the two other day headings (the calendar's day view and the
+// waste popup's day card). German stays as it was; another language has no German name
 // and no German "d. MMM." pattern, its date comes from Intl, and a day heading starts with a capital letter.
 //   node dev/unit/calendar_day_words_i18n.mjs
-// @deckt: 06-kalender.js#dayWord
+// @deckt: custom_components/casora/scripts/local/06-kalender.js#dayWord,weekday,shortDate,cap,dayTitle,K.html
 process.env.TZ = 'UTC';   // the device zone, so that wall dates and device dates agree
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -48,6 +49,17 @@ const POPUP = [
   ev('Week', at(2026, 11, 21), at(2026, 11, 24), true),         // ends Mon 23.11.: "bis <weekday>"
   ev('Holiday', at(2026, 12, 10), at(2027, 1, 5), true),        // ends Mon 4.1.2027: "bis <date>"
 ].concat(MON_9, THU_9);
+const wasteStates = { 'sensor.pmd': { entity_id: 'sensor.pmd', state: '1', attributes: { friendly_name: 'PMD', '2026-12-04': 'PMD' } } };
+const wasteHass = { states: wasteStates, entities: {}, devices: {} };
+// The day view's title and the waste popup's day card title of Friday 4 December (7+ days ahead: the long date).
+const titles = (lang) => {
+  state.lang = lang;
+  K.ev = []; K.sel = '2026-12-04'; K.month = new Date(Date.UTC(2026, 11, 1));
+  const day = text(K.html('day', { calendars: [] }));
+  K.wsec('wmonth', wasteStates, wasteHass, { trash_sensors: { 'sensor.pmd': 'PMD' } });
+  K.w.month = new Date(Date.UTC(2026, 11, 1)); K.w.sel = '2026-12-04';
+  return day + '\n' + text(K.html('wday'));
+};
 const text = (html) => window.casoraTr(html).replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, '\n').replace(/\s*\n\s*/g, '\n').trim();
 const tileOf = (day) => K.tile({ [CAL.entity]: { state: 'off', attributes: { message: 'Tile', start_time: day + ' 09:00:00', end_time: day + ' 10:00:00' } } }, {});
 // Every caller of dayWord: the popup's soon list (headings and row end texts), the head and hero lines, the Agenda tile.
@@ -65,9 +77,12 @@ assert.ok(de.includes('Als Nächstes: Mo 09:00 | Soon') && de.includes('Als Näc
 de = shown('de', THU_9);
 assert.ok(de.includes('Als Nächstes: 26. Nov. 09:00') && de.endsWith('\n26. Nov. 09:00 · Tile'), de);
 
+const deTitles = titles('de');
+assert.ok(deTitles.startsWith('Freitag, 4. Dezember\n') && deTitles.includes('\nFreitag, 4. Dezember\n'), deTitles);
+
 // Every other language: the date and weekday come from Intl in that language, a heading starts with a capital letter,
 // and no German name or German "d. MMM." pattern is left.
-const GERMAN = /Montag|Donnerstag|Mittwoch|Dezember|Januar|\bMo\b|\d{1,2}\. [A-ZÄÖÜ]/;
+const GERMAN = /Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag|Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|Dezember|\bMo\b|\d{1,2}\. [A-ZÄÖÜ]/;   // ("November" is English too)
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const fmt = (lang, d, o) => d.toLocaleDateString(lang, Object.assign({ timeZone: 'UTC' }, o));
 for (const lang of ['en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'nb', 'sk']) {
@@ -76,8 +91,10 @@ for (const lang of ['en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'nb', 'sk']) {
   const longThu = cap(fmt(lang, thu, { weekday: 'long', day: 'numeric', month: 'long' }));
   const longDec = cap(fmt(lang, at(2026, 12, 10), { weekday: 'long', day: 'numeric', month: 'long' }));
   const shortThu = fmt(lang, thu, { day: 'numeric', month: 'short' }), shortJan = fmt(lang, jan, { day: 'numeric', month: 'short' });
-  const popup = shown(lang, POPUP), mon9 = shown(lang, MON_9), thu9 = shown(lang, THU_9);
   const where = (t) => lang + ': ' + t;
+  const fri = cap(fmt(lang, at(2026, 12, 4), { weekday: 'long', day: 'numeric', month: 'long' })), tt = titles(lang);
+  assert.ok(!GERMAN.test(tt) && tt.startsWith(fri + '\n') && tt.includes('\n' + fri + '\n'), where('day titles: ' + tt));   // day view and waste day card, capital first
+  const popup = shown(lang, POPUP), mon9 = shown(lang, MON_9), thu9 = shown(lang, THU_9);
   assert.ok(!GERMAN.test(popup + mon9 + thu9), where(popup + mon9 + thu9));
   for (const t of ['\n' + wkLong + '\n', '\n' + longThu + '\n', '\n' + longDec + '\n']) assert.ok(popup.includes(t), where(JSON.stringify(t) + ' in ' + JSON.stringify(popup)));   // headings, capital first
   assert.ok(new RegExp('Mock · .+ ' + wkShort.replace('.', '\\.') + '\\n').test(popup), where('row end, weekday: ' + popup));
