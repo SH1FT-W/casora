@@ -714,8 +714,8 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       var w = window.casoraHomeWall(t, hass);
       s = w.year + '-' + String(w.month).padStart(2, '0') + '-' + String(w.day).padStart(2, '0');
     }
-    var d = Date.parse(s.slice(0, 10) + 'T00:00:00Z');
-    return isNaN(d) ? null : Math.round((d - Date.parse(today + 'T00:00:00Z')) / 86400000);
+    var d = ymdMs(s);
+    return isNaN(d) ? null : Math.round((d - ymdMs(today)) / 86400000);
   }
   // A countdown as a plain number of days. Template sensors report a sentinel for "no pickup known" (99, 999, -1;
   // #218): negative, all nines or more than a year away is no countdown (NaN), so no date is made up from it.
@@ -861,9 +861,9 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       });
       // Dates are UTC midnights of the Home zone's calendar days.
       var dates = Object.keys(set).filter(function (k) { return k >= W.today; })
-        .map(function (k) { return new Date(k + 'T00:00:00Z'); }).filter(function (d) { return !isNaN(d); }).sort(function (x, y) { return x - y; });
+        .map(function (k) { return new Date(ymdMs(k)); }).filter(function (d) { return !isNaN(d); }).sort(function (x, y) { return x - y; });
       // Only the countdown is known (no date attributes): the date from it.
-      if (!dates.length && b.days != null) dates = [new Date(Date.parse(W.today + 'T00:00:00Z') + b.days * 86400000)];
+      if (!dates.length && b.days != null) dates = [new Date(ymdMs(W.today) + b.days * 86400000)];
       return { bin: b, dates: dates };
     });
   }
@@ -1788,6 +1788,8 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     return Object.keys(out).sort().map(function (id) { return out[id]; });
   }
   // casora-calendars:start
+  // The UTC midnight (ms) of a 'YYYY-MM-DD' date (its first ten characters): the one base of the waste day math.
+  function ymdMs(s) { return Date.parse(String(s).slice(0, 10) + 'T00:00:00Z'); }
   // The calendars that count (V26): one rule for the calendar tile, the line under the greeting and the screensaver.
   // A list of the tile's own (vars.calendars), else the calendars picked under Settings › Home & devices › Calendars,
   // else every calendar except holidays and working days (Workday, Holiday integrations), waste calendars (Casora's
@@ -1905,7 +1907,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     // stood in the line twice), nor is an event of another calendar named exactly like a bin on its pickup day.
     var sameBin = function (title, d) {
       var w = window.casoraHomeWall(d, hass), m = String(title).trim().toLowerCase();
-      var n = Math.round((Date.UTC(w.year, w.month - 1, w.day) - Date.parse(W.today + 'T00:00:00Z')) / 86400000);
+      var n = Math.round((Date.UTC(w.year, w.month - 1, w.day) - ymdMs(W.today)) / 86400000);
       return bins.some(function (b) { return b.days === n && String(b.label || '').trim().toLowerCase() === m; });
     };
     // The calendars that count, as on the calendar tile and the screensaver (V26, casoraCalendars); one shown only in
@@ -1940,7 +1942,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     if (bins.length) {
       // The pickup day and W.today as UTC midnights, so casoraDayWord's day math gives W.days whatever the device's zone;
       // the labels are read off the UTC date too.
-      var base = Date.parse(W.today + 'T00:00:00Z');
+      var base = ymdMs(W.today);
       var bw = window.casoraDayWord(new Date(base + bins[0].days * 86400000), { now: new Date(base), tr: tr, past: 'today',
         weekday: function (x) { return x.toLocaleDateString((hass.locale && hass.locale.language) || hass.language || 'de', { weekday: 'long', timeZone: 'UTC' }); },
         date: function (x) { return x.getUTCDate() + '.' + (x.getUTCMonth() + 1) + '.'; } });
