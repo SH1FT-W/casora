@@ -336,7 +336,7 @@
       + '.hcal-wd{display:flex;align-items:flex-start;gap:12px;padding:8px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}'
       + '.hcal-wd + .hcal-wd{border-top:1px solid var(--casora-popup-divider, rgba(255,255,255,0.08));}'
       + '.hcal-wl{flex:none;width:52px;display:flex;align-items:baseline;gap:5px;pointer-events:none;}'
-      + '.hcal-wn{font-size:13px;font-weight:600;color:' + T.ink2 + ';width:20px;}'
+      + '.hcal-wn{font-size:13px;font-weight:600;color:' + T.ink2 + ';min-width:20px;}'
       + '.hcal-wdt{font-size:16px;font-variant-numeric:tabular-nums;color:' + T.ink + ';}'
       + '.hcal-wd.t .hcal-wn,.hcal-wd.t .hcal-wdt{color:var(--casora-color-teal, #00C3D0);font-weight:600;}'
       + '.hcal-wd.p{opacity:.45;}'
@@ -620,10 +620,10 @@
         var wev = wl.length ? wl.slice(0, 4).map(function (e) {
           return '<div class="hcal-we"><i style="background:' + esc(calOf(cals, e.cal).color) + ';"></i>'
             + (e.allDay ? '' : '<b>' + hm(evStart(e)) + '</b>') + '<span>' + esc(e.name) + '</span></div>';
-        }).join('') + (wl.length > 4 ? '<div class="hcal-wf">+' + (wl.length - 4) + ' weitere</div>' : '')
+        }).join('') + (wl.length > 4 ? '<div class="hcal-wf">+' + (wl.length - 4) + ' ' + esc((window.casoraTr || String)('weitere')) + '</div>' : '')
           : '<div class="hcal-wf">Frei</div>';
         wout += '<div class="' + wcls + '" data-hcal="day:' + ymd(wd) + '"><div class="hcal-wl"><span class="hcal-wn">'
-          + DAYS[wd.getUTCDay()] + '</span><span class="hcal-wdt">' + wd.getUTCDate() + '.</span></div><div class="hcal-wev">' + wev + '</div></div>';
+          + esc(weekday(wd)) + '</span><span class="hcal-wdt">' + wd.getUTCDate() + (dateLoc() ? '' : '.') + '</span></div><div class="hcal-wev">' + wev + '</div></div>';
       }
       var wr = K.ev ? '<div style="font-size:13px;color:' + T.ink3 + ';">' + (wseen.length === 1 ? '1 Termin' : wseen.length + ' Termine') + '</div>' : '';
       return CSS() + (SOFT() ? '<div class="hcal hs">' + sHead('Diese Woche', wr.replace('font-size:13px;', 'font-size:13px;font-weight:600;')) : '<div class="hcal">' + head('Diese Woche', wr)) + (wait || wout) + '</div>';
