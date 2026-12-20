@@ -4,6 +4,26 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.37 – 20.12.2026
+
+**Frohe Feiertage!** Noch ein Geschenk vor Jahresende: Dieses Update bringt vier Neuerungen, und alles aus 26.12.36 steht unten auch noch einmal, falls du es übersprungen hast. Danke für ein großartiges Jahr!
+
+![Frohe Feiertage von Casora](https://raw.githubusercontent.com/SH1FT-W/casora/main/docs/images/news-26.12.36-holidays.webp)
+
+### Neu
+- **Bildschirmschoner, wenn jemand im Raum ist:** Unter Bildschirmschoner › „Aufwecken bei“ gibt es die neue Wahl „Wenn jemand im Raum ist“: „Bildschirmschoner zeigen“. Solange der Raum-Sensor jemanden sieht, läuft der Bildschirmschoner; eine Berührung oder der neue Sensor „Aufwecken beim Näherkommen“ (zum Beispiel der Kamera-Bewegungssensor der Home-Assistant-App auf dem Tablet) zeigt das Dashboard. Ist niemand im Raum, wird das Display dunkel: Fully Kiosk schaltet den Bildschirm aus, ein iPad zeigt Schwarz.
+- **„Nicht aufwecken, wenn“:** Ein Player oder Schalter hält den Aufweck-Sensor zurück, zum Beispiel solange ein Film läuft. Eine Berührung weckt das Tablet trotzdem.
+- **Wäsche noch drin:** Du wählst, wie lange die Kachel von Waschmaschine und Trockner ans Ausräumen erinnert: bis „Ausgeräumt“ (wie bisher), 2, 4 oder 8 Stunden, oder nie.
+- **Lass die KI das Studio einstellen:** Die API „Casora“ in Home Assistant hat zwei neue Werkzeuge, `casora_studio_read` und `casora_studio_propose`. Eine KI in Assist oder dein eigener Assistent über den MCP-Server von Home Assistant liest die Einstellungen eines Dashboards und schlägt Änderungen vor. Sie erscheinen im Studio als Entwurf; gespeichert wird erst mit „Einstellungen speichern“. Nur für Admins. Siehe [Anleitung](https://github.com/SH1FT-W/casora/blob/main/docs/guide.md#let-an-ai-change-casora-studio-settings).
+
+**Auch in diesem Update, aus 26.12.36:**
+- **Agenda-Kachel zählt herunter (#413):** Weniger als zwei Stunden vor dem nächsten Termin zeigt die Kachel „in 40 Min.“; ein laufender Termin zeigt, wie lange er noch dauert. Danke an @ejetzass.
+- **Kalender (#412):** Kalender-Popup, Agenda-Kachel, Begrüßung und Bildschirmschoner teilen sich einen Speicher für Termine. Danke an @ejetzass.
+- **Abfall-Kachel (#356, #415):** „heute“ und „morgen“ richten sich nach der Zeitzone des Home-Assistant-Zuhauses. Danke an @ejetzass.
+- **Glocke (#417):** Meldungen wie „Haustür verriegelt“, „… klemmt“ und „… fertig“ folgen jetzt der Sprache deines Profils.
+- **Kalenderdaten (#416):** Wochentage und Daten erscheinen in deiner Sprache. Danke an @ejetzass.
+- **Diagramm (#414):** Screenreader lesen den Wert, sobald die Daten da sind. Danke an @ejetzass.
+
 ## 26.12.36 – 20.12.2026
 
 **Frohe Feiertage!** Das ist das letzte große Update 2026. Danke für ein großartiges Jahr, für jedes Issue, jede Idee und jeden Pull Request. Im neuen Jahr geht es richtig los, mit vielen neuen Ideen. Wir wünschen dir schöne Feiertage und einen guten Rutsch ins neue Jahr!
