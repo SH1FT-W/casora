@@ -4,17 +4,19 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { phrases } from './lib/i18n_phrases.mjs';
 import { loadDayWord } from './lib/day_word.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/00-finder.js', import.meta.url), 'utf8');
 const a = src.indexOf('// casora-calendars:start'), b = src.indexOf('// casora-home-next:end');
 assert.ok(a > 0 && b > a, 'block found');
 const window = {};
 loadDayWord(window);
+loadSaverClock(window);   // casoraHomeWall: the day counts of the waste part start at W.today
 new Function('window', src.slice(a, b))(window);
-const now = new Date(2026, 10, 9, 10, 0, 0);
+const now = new Date(2026, 10, 9, 10, 0, 0), TODAY = '2026-11-09';
 const cal = (msg, start, extra) => ({ state: 'off', attributes: { message: msg, start_time: start, ...extra } });
 const on = { casora_greeting_next: true };
-const next = (S, W) => { window.casoraDevice = { waste: () => W || { bins: [] } }; return window.casoraHomeNext({ states: S, locale: { language: 'de' } }, on, now); };
+const next = (S, W) => { window.casoraDevice = { waste: () => ({ today: TODAY, ...(W || { bins: [] }) }) }; return window.casoraHomeNext({ states: S, locale: { language: 'de' } }, on, now); };
 
 assert.equal(window.casoraHomeNext({ states: {} }, {}, now), '', 'off by default');
 assert.equal(next({}), '', 'nothing due: no line');
@@ -26,11 +28,12 @@ assert.equal(next({}, { bins: [{ label: 'Bio', days: 2 }, { label: 'Restmüll', 
 assert.equal(next({ 'calendar.a': cal('Zahnarzt', '2026-11-09 15:00:00') }, { bins: [{ label: 'Bio', days: 0 }] }), 'Heute 15:00 Zahnarzt · Heute Bio', 'both in one line');
 assert.equal(next({ 'calendar.waste': cal('Bio', '2026-11-09 00:00:00', { all_day: true }) }, { calendar: 'calendar.waste', bins: [] }), '', 'the waste calendar is not an event');
 assert.match(next({}, { bins: [{ label: 'Papier', days: 3 }] }), /^Donnerstag Papier$/, 'a weekday within the week');
+assert.equal(next({}, { bins: [{ label: 'Papier', days: 10 }] }), '19.11. Papier', 'beyond the week: the date');
 assert.equal(next({}, { bins: [{ label: 'Papier', days: null }] }), '', 'no date: left out');
 // Reported in #157: a calendar hidden in Home Assistant (the Workday sensor's calendar, hidden with its device)
 // stood under the greeting as „Heute Workday Sensor“. Hidden and disabled calendars are not shown, and the Workday
 // integration's calendar is no appointment even when it is visible.
-const reg = (entities) => (S) => { window.casoraDevice = { waste: () => ({ bins: [] }) }; return window.casoraHomeNext({ states: S, entities, locale: { language: 'de' } }, on, now); };
+const reg = (entities) => (S) => { window.casoraDevice = { waste: () => ({ today: TODAY, bins: [] }) }; return window.casoraHomeNext({ states: S, entities, locale: { language: 'de' } }, on, now); };
 const two = { 'calendar.workday_sensor': cal('Workday Sensor', '2026-11-09 00:00:00', { all_day: true }), 'calendar.familie': cal('Zahnarzt', '2026-11-10 15:00:00') };
 assert.equal(reg({ 'calendar.workday_sensor': { hidden: true, platform: 'workday' }, 'calendar.familie': { platform: 'google' } })(two), 'Morgen 15:00 Zahnarzt', 'a hidden calendar is left out');
 assert.equal(reg({ 'calendar.workday_sensor': { hidden: true, platform: 'workday' } })({ 'calendar.workday_sensor': two['calendar.workday_sensor'] }), '', 'only a hidden calendar: no line');
@@ -39,7 +42,7 @@ assert.equal(reg({ 'calendar.workday_sensor': { platform: 'workday' }, 'calendar
 assert.equal(reg({})(two).includes('Zahnarzt') || reg({})(two).includes('Workday'), true, 'calendars without a registry entry (YAML) still count');
 // #189: calendars picked in the Studio (Settings › Home & devices › Calendars) are the ones that count, as on the
 // calendar tile; a calendar left out there no longer stands under the greeting. Without a pick, all of them (above).
-const picked = (list) => (S) => { window.casoraDevice = { waste: () => ({ bins: [] }) }; window.casoraSettings = () => ({ calendars: list }); try { return window.casoraHomeNext({ states: S, entities: {}, locale: { language: 'de' } }, on, now); } finally { delete window.casoraSettings; } };
+const picked = (list) => (S) => { window.casoraDevice = { waste: () => ({ today: TODAY, bins: [] }) }; window.casoraSettings = () => ({ calendars: list }); try { return window.casoraHomeNext({ states: S, entities: {}, locale: { language: 'de' } }, on, now); } finally { delete window.casoraSettings; } };
 const both = { 'calendar.arbeit': cal('Meeting', '2026-11-09 11:00:00'), 'calendar.familie': cal('Zahnarzt', '2026-11-10 15:00:00') };
 assert.equal(picked([{ entity: 'calendar.familie', name: 'Familie' }])(both), 'Morgen 15:00 Zahnarzt', 'a calendar not picked in the Studio is left out');
 assert.equal(picked([{ entity: 'calendar.familie' }, { entity: 'calendar.arbeit', tile: false }])(both), 'Morgen 15:00 Zahnarzt', 'a calendar picked only for the popup (tile: false) is no appointment either');
@@ -49,7 +52,7 @@ assert.equal(picked(['calendar.arbeit'])(both), 'Heute 11:00 Meeting', 'a pick g
 // („Mittwoch Restmüll · Mittwoch Restmüll“) once the own calendar had nothing before it. The waste part already shows
 // the pickup, so a waste calendar is no next event while it does; the next own event stands there, else only the waste.
 {
-  const line = (list, entities, S, W) => { window.casoraDevice = { waste: () => W }; window.casoraSettings = () => ({ calendars: list }); try { return window.casoraHomeNext({ states: S, entities, locale: { language: 'de' } }, on, now); } finally { delete window.casoraSettings; } };
+  const line = (list, entities, S, W) => { window.casoraDevice = { waste: () => ({ today: TODAY, ...W }) }; window.casoraSettings = () => ({ calendars: list }); try { return window.casoraHomeNext({ states: S, entities, locale: { language: 'de' } }, on, now); } finally { delete window.casoraSettings; } };
   const wcs = { 'calendar.familie': { platform: 'google' }, 'calendar.abfall': { platform: 'waste_collection_schedule' } };
   const pick = ['calendar.familie', 'calendar.abfall'];
   const bin = { bins: [{ label: 'Restmüll', days: 2 }] };
@@ -71,7 +74,7 @@ assert.equal(picked(['calendar.arbeit'])(both), 'Heute 11:00 Meeting', 'a pick g
   const doc = { querySelector: (q) => (q === 'home-assistant' ? { hass: { locale: { language: 'en' } } } : null), addEventListener() {} };
   try { new Function('window', 'document', 'customElements', 'MutationObserver', i18n)(win, doc, { whenDefined: () => new Promise(() => {}), get: () => null }, class { observe() {} }); } catch (e) { /* no DOM */ }
   window.casoraTr = win.casoraTr;
-  const en = (S, W) => { window.casoraDevice = { waste: () => W }; return window.casoraHomeNext({ states: S, locale: { language: 'en' } }, on, now); };
+  const en = (S, W) => { window.casoraDevice = { waste: () => ({ today: TODAY, ...W }) }; return window.casoraHomeNext({ states: S, locale: { language: 'en' } }, on, now); };
   try {
     assert.equal(en({}, { bins: [{ label: 'Restmüll', days: 1 }] }), 'Tomorrow General waste', 'English: a standard bin name is translated');
     assert.equal(en({}, { bins: [{ label: 'Bio', days: 0 }] }), 'Today Organic', 'English: „Bio“ too');

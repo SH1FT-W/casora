@@ -32,7 +32,7 @@ window.CASORA_SETTINGS = {};
 delete window._casoraTrashCal;
 
 // The Waste tile's bin rows stay in use for the greeting: a pickup is "Bio" tomorrow.
-window.casoraDevice.waste = () => ({ bins: [{ label: 'Bio', days: 1 }] });
+window.casoraDevice.waste = () => ({ today: '2026-12-08', bins: [{ label: 'Bio', days: 1 }] });
 const id = 'calendar.mock_waste';
 const greet = () => window.casoraHomeNext(hass, { casora_greeting_next: true }, new Date(2026, 11, 8, 10));
 const appointment = 'Morgen 00:00 GFT · Morgen Bio';

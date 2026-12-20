@@ -7,8 +7,8 @@
 // and pushes changes to every open dashboard; localStorage only gives the first paint before the push arrives.
 // A confirmation is keyed by the pickup („2026-11-20|restmüll“), so the next pickup has another key and the tile
 // comes back by itself.
-//   window._casoraWasteOut.key(W, now)        → key of the pickup the tile is active for, or null
-//   window._casoraWasteOut.isOut(W, now)      → that pickup is confirmed
+//   window._casoraWasteOut.key(W)             → key of the pickup the tile is active for, or null
+//   window._casoraWasteOut.isOut(W)           → that pickup is confirmed
 //   window._casoraWasteOut.hidden(hass, vars) → the tile hides (template `hidden`)
 //   window._casoraWasteOut.due(hass, vars)    → an icon tap confirms (template `icon_tap_action`)
 //   window._casoraWasteOut.confirm(hass, vars)  icon tap
@@ -25,19 +25,16 @@
     var cached = JSON.parse(localStorage.getItem(LS) || 'null');
     if (cached && typeof cached === 'object' && cached.rows && typeof cached.rows === 'object') rows = cached.rows;
   } catch (e) { /* first paint without the cache */ }
-  var two = function (n) { return (n < 10 ? '0' : '') + n; };
 
-  O.key = function (W, now) {
+  O.key = function (W) {
     if (!W || !W.next || W.days == null || !isFinite(W.days) || W.days < 0 || W.days > 1 || W.duty === false) return null;
-    var d = new Date(now || Date.now());
-    d.setHours(0, 0, 0, 0);
-    d.setDate(d.getDate() + W.days);
+    var day = new Date(Date.parse(W.today + 'T00:00:00Z') + W.days * 86400000).toISOString().slice(0, 10);   // the pickup day: W.today + W.days
     var label = String(W.next.label || '').trim().toLowerCase();
     if (!label) return null;
-    return (d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + '|' + label).slice(0, 200);
+    return (day + '|' + label).slice(0, 200);
   };
-  O.isOut = function (W, now) {
-    var k = O.key(W, now);
+  O.isOut = function (W) {
+    var k = O.key(W);
     return !!(k && rows[k] > 0);
   };
   O.rows = function () { return rows; };

@@ -41,6 +41,7 @@ export async function loadPanel() {
   const info = console.info;
   console.info = noop;
   globalThis.document = stub();
+  new Function('window', 'document', read('custom_components/casora/scripts/casora-time.js'))(globalThis, globalThis.document);   // casoraHomeWall, for the finder's waste days
   new Function(fix(read('custom_components/casora/scripts/local/00-finder.js')))();
   new Function(fix(read('custom_components/casora/panel/casora-panel-types.js')))();
   new Function(fix(read('custom_components/casora/panel/casora-panel.js')))();

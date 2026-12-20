@@ -60,6 +60,12 @@ const LISTS = [
   ['lock logbook start', () => lists.lockFetchStart(), '2026-12-03T23:00:00.000Z', '2026-12-03T05:00:00.000Z'],
   // heating schedule screen: the today tab, the "now" mark and the highlighted slot follow the Home zone, whatever the profile says
   ['heating today', () => lists.heatToday(), { weekday: 5, nowMinute: 90, active: '01:00–06:00' }, { weekday: 5, nowMinute: 90, active: '01:00–06:00' }, { weekday: 4, nowMinute: 1170, active: '06:00–22:00' }],
+  // waste tile: the days to a pickup count in the Home zone, in the screensaver too (no second shift); 5 December is today in Amsterdam, tomorrow in New York
+  ['waste count', () => lists.wasteDays('2026-12-05'), [0], [0], [1]],
+  // a timestamp as state: its Home zone date counts (23:00 UTC on the 4th is the 5th in Amsterdam); no hass: the device's date
+  ['waste timestamp', () => lists.wasteDays('2026-12-04T23:00:00Z'), [0], [0]],
+  // the bell says "tomorrow" from 16:00 in the Home zone: 16:30 on the 4th in Amsterdam is 10:30 in New York
+  ['bell tomorrow', () => lists.bellWaste('2026-12-05', Date.UTC(2026, 11, 4, 15, 30)), ['Abfall morgen · Bio'], ['Abfall morgen · Bio'], []],
 ];
 // A row with a fifth value follows the Home zone: both profiles give [server, local]; no hass and an unknown zone give the fifth (device zone).
 for (const [name, call, server, local, device = local] of LISTS) {

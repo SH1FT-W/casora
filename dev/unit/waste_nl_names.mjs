@@ -5,8 +5,10 @@
 // @deckt: 00-finder.js#waste
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 globalThis.window = globalThis;
+loadSaverClock(window);   // casoraHomeWall: the waste tile counts days from the Home zone's today
 globalThis.document = { querySelector: () => null };
 globalThis.addEventListener = () => {};
 new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/00-finder.js', import.meta.url), 'utf8'))();

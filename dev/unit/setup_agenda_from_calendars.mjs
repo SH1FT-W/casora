@@ -4,6 +4,7 @@
 // @deckt: custom_components/casora/panel/casora-panel-basis.js#rules,plan custom_components/casora/scripts/local/00-finder.js#casoraCalendars
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const noop = () => {};
@@ -36,6 +37,7 @@ await new Promise((r) => setImmediate(r));
 console.info = info;
 
 const B = window.casoraBasis;
+loadSaverClock(window);   // casoraHomeWall
 const loadFinder = () => new Function(read('custom_components/casora/scripts/local/00-finder.js'))();
 loadFinder();
 

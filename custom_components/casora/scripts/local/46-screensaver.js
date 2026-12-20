@@ -384,15 +384,12 @@
     }
     return DATA.ev[key] || [];
   };
-  // Waste pickups as the waste tile knows them: [{ label, days }] (0 = today, in the Display zone). The tile counts days
-  // on the device clock; where the Display zone is a day ahead or behind it, the count moves by the difference.
-  S.waste = function (hass, now) {
+  // Waste pickups as the waste tile knows them: [{ label, days }] (0 = today in the Home zone, the tile's day).
+  S.waste = function (hass) {
     try {
       var W = window.casoraDevice && window.casoraDevice.waste ? window.casoraDevice.waste(hass, {}) : null;
-      var ymd = function (k) { var p = k.split('-'); return Date.UTC(p[0], p[1] - 1, p[2]); };
-      var t = now || new Date(), shift = Math.round((ymd(window.casoraDayKey(t, hass)) - ymd(window.casoraDayKey(t, null))) / 86400000);
-      return (W && Array.isArray(W.bins) ? W.bins : []).filter(function (b) { return b && b.days != null && isFinite(b.days) && b.days - shift >= 0; })
-        .map(function (b) { return { label: String(b.label || ''), days: Math.round(b.days - shift) }; }).sort(function (x, y) { return x.days - y.days; });
+      return (W && Array.isArray(W.bins) ? W.bins : []).filter(function (b) { return b && b.days != null && isFinite(b.days) && b.days >= 0; })
+        .map(function (b) { return { label: String(b.label || ''), days: Math.round(b.days) }; }).sort(function (x, y) { return x.days - y.days; });
     } catch (e) { return []; }
   };
   // A player the Music screensaver's buttons acted on stays on show while it is paused or playing, for HOLD_MS after
@@ -1716,7 +1713,7 @@
       hourly: o.hourly !== undefined ? o.hourly : need(['wetter']) ? S.forecast(hass, vars.weather_entity, 'hourly') : [],
       daily: o.daily !== undefined ? o.daily : need(['wetter', 'woche']) ? S.forecast(hass, vars.weather_entity, 'daily') : [],
       events: events,
-      bins: o.bins !== undefined ? o.bins : need(['woche']) ? S.waste(hass, now) : [],
+      bins: o.bins !== undefined ? o.bins : need(['woche']) ? S.waste(hass) : [],
       media: media,
       energy: o.energy !== undefined ? o.energy : need(['energie']) ? S.energy(hass) : null,
       bell: o.bell !== undefined ? o.bell : need(['ruhe']) ? S.bell() : [],

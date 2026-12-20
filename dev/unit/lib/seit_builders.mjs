@@ -10,6 +10,7 @@
 // null when the builder says nothing. clock.locale is the UI language (default de-DE). clock.hass is what the root element's hass answers (the Display zone is read from it).
 import fs from 'node:fs';
 import { loadSaverClock } from './core_clock.mjs';
+import { loadSaver } from './saver_box.mjs';
 
 const SCRIPTS = new URL('../../../custom_components/casora/scripts/', import.meta.url);
 const read = (p) => fs.readFileSync(new URL(p, SCRIPTS), 'utf8');
@@ -32,6 +33,12 @@ export function loadSeitBuilders() {
   const runLocal = (file) => { try { run('local/' + file); } catch (e) { if (!/00-finder|07-weich/.test(file)) throw e; } };   // 07: the rest needs a DOM
   run('casora-chart.js');
   ['00-finder.js', '07-weich-spezial.js', '13-schloss.js', '15-person.js', '26-haustier.js', '18-ziele.js', '48-energie-verlauf.js', '50-smart-meter.js', '51-smart-heating.js'].forEach(runLocal);
+  // The bell's rows (01-basis.js) and the screensaver's waste count, for the waste rows of the lists table.
+  const basis = read('local/01-basis.js'), b0 = basis.indexOf('(function () {\n  if (window._casoraNotifyLocal) return;');
+  win.CASORA_NOTIFY_EXTENSIONS = []; win.CASORA_NOTIFY_LOCAL = { waste_from_hour: 16, waste_until_hour: 12 }; win._casoraNotify = { refresh() {} };
+  new Function('window', 'document', 'Date', 'localStorage', 'setInterval', 'addEventListener', basis.slice(b0, basis.indexOf('\n})();', b0) + 6))(
+    win, root, FakeDate, { getItem: () => null, setItem() {} }, () => 0, () => {});
+  const saver = loadSaver(win);
   const PET = win._casoraPet, AL = win._casoraAlarmSoft, P = win._casoraPerson, L = win._casoraLockView, Z = win._casoraZiele, SM = win._casoraSmartMeter, S = win._casoraShc;
 
   // Capture what the builders hand to the UI kit.
@@ -155,6 +162,18 @@ export function loadSeitBuilders() {
       clock.hass = { ...(saved || {}), callWS: (q) => { start = q.start_time; return Promise.resolve([]); } };
       try { L.fetch('lock.door'); } finally { clock.hass = saved; }
       return start;
+    },
+    // One bin whose sensor says a pickup on pickupDay ('YYYY-MM-DD'); the hass the tile reads, with the profile and zone of clock.hass.
+    wasteHass: (pickupDay) => ({ ...(clock.hass || {}), entities: {}, states: { 'sensor.bio': { entity_id: 'sensor.bio', state: pickupDay, attributes: { friendly_name: 'Bio', daysTo: 'n/a' } } } }),
+    // The days to the pickup as the screensaver shows them (now = clock.now).
+    wasteDays: (pickupDay) => saver.waste(lists.wasteHass(pickupDay), new FakeDate(clock.now)).map((b) => b.days),
+    // The bell's waste rows at ms ("Abfall morgen · Bio").
+    bellWaste: (pickupDay, ms) => {
+      const saved = clock.now; clock.now = ms;
+      try {
+        const ext = win.CASORA_NOTIFY_EXTENSIONS[0];
+        return ext.standing(lists.wasteHass(pickupDay), [], { nameOf: () => '' }).filter((r) => String(r.id).indexOf('casora:waste:') === 0).map((r) => r.label + ' · ' + r.sub);
+      } finally { clock.now = saved; }
     },
     // The heating schedule screen: today's weekday (0 = Monday), the minute of the day the "now" mark stands at, and the slot
     // marked as active. The week list and the slots come from a plain schedule: 00:00 eco, 01:00 comfort, 06:00 home, 22:00 eco.

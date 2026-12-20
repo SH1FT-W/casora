@@ -12,7 +12,8 @@
     if (c && c.id === cal && Date.now() - c.ts < 6 * 3600000) return;
     if (!force && f && f.id === cal && Date.now() - f.ts < (f.n > 2 ? 60000 : f.n > 1 ? 15000 : 5000)) return;
     window._casoraTrashBusy = true;
-    const s = new Date(); s.setHours(0, 0, 0, 0);
+    // From 24 h ago, so the Home zone's today is in the window whatever the device's zone; readers drop dates before W.today.
+    const s = new Date(Date.now() - 86400000);
     const e = new Date(s.getTime() + 400 * 86400000);
     h.callApi('GET', 'calendars/' + cal + '?start=' + encodeURIComponent(s.toISOString()) + '&end=' + encodeURIComponent(e.toISOString()))
       .then((r) => { window._casoraTrashCal = { id: cal, ts: Date.now(), ev: Array.isArray(r) ? r : [] }; window._casoraTrashFail = null; })
