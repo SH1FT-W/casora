@@ -122,7 +122,10 @@ for (const [tag, o, url, view, mobile] of [
       && by[d].every((id) => h.states[id].state !== 'unavailable'))
       .sort((a, b) => Number(!by[b].some((id) => /^(switch|light)\./.test(id))) - Number(!by[a].some((id) => /^(switch|light)\./.test(id))) || a.localeCompare(b));
     const d = devs[0];
-    return { upd, dev: d ? { id: d, name: h.devices[d].name_by_user || h.devices[d].name, ids: by[d] } : null };
+    // Main entities the house itself has unavailable (the arbeit state's two Reolink cameras): once the test HA has run
+    // for over an hour, the tile counts them as offline too and every count here is off by them (gate 26.12.37).
+    const stale = [].concat(...Object.values(by)).filter((id) => h.states[id].state === 'unavailable');
+    return { upd, stale, dev: d ? { id: d, name: h.devices[d].name_by_user || h.devices[d].name, ids: by[d] } : null };
   });
   await need(tag + ': update entities and a device to take offline', pick.upd.length >= 2 && pick.dev, pick);
   const three = new Date(Date.now() - 3 * 3600000).toISOString();
@@ -130,6 +133,8 @@ for (const [tag, o, url, view, mobile] of [
   pick.upd.forEach((id, i) => { patch[id] = i < 2
     ? { state: 'on', attributes: { title: UPD[i], installed_version: '1.0.0', latest_version: '1.1.0', in_progress: false, supported_features: 1, release_summary: '', skipped_version: null } }
     : { state: 'off', attributes: { in_progress: false, release_summary: '' } }; });
+  const now = new Date().toISOString();
+  pick.stale.forEach((id) => { patch[id] = { state: 'unavailable', attributes: {}, last_changed: now }; });
   patch[BAT] = { state: '9', attributes: { device_class: 'battery', unit_of_measurement: '%', friendly_name: BAT_NAME + ' Batterie' } };
   pick.dev.ids.forEach((id) => { patch[id] = { state: 'unavailable', attributes: {}, last_changed: three }; });
   await fakeStates(page, patch, { sticky: true });
