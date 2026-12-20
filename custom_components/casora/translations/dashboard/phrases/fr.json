@@ -3744,6 +3744,14 @@
       "{=1} déverrouillée"
     ],
     [
+      "^(.+) verriegelt$",
+      "{=1} verrouillée"
+    ],
+    [
+      "^(.+) klemmt$",
+      "{=1} bloquée"
+    ],
+    [
       "^Gestern, (.+)$",
       "Hier, {1}"
     ],
@@ -5709,6 +5717,10 @@
     ],
     [
       "^(.+) ist fertig$",
+      "{=1} est terminé"
+    ],
+    [
+      "^(.+) fertig$",
       "{=1} est terminé"
     ],
     [

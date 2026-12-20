@@ -3744,6 +3744,14 @@
       "{=1} odomknuté"
     ],
     [
+      "^(.+) verriegelt$",
+      "{=1} zamknuté"
+    ],
+    [
+      "^(.+) klemmt$",
+      "{=1} zaseknuté"
+    ],
+    [
       "^Gestern, (.+)$",
       "Včera, {1}"
     ],
@@ -5709,6 +5717,10 @@
     ],
     [
       "^(.+) ist fertig$",
+      "{=1} je hotové"
+    ],
+    [
+      "^(.+) fertig$",
       "{=1} je hotové"
     ],
     [

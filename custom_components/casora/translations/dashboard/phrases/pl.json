@@ -3744,6 +3744,14 @@
       "{=1} odblokowane"
     ],
     [
+      "^(.+) verriegelt$",
+      "{=1} zamknięte"
+    ],
+    [
+      "^(.+) klemmt$",
+      "{=1} zacięte"
+    ],
+    [
       "^Gestern, (.+)$",
       "Wczoraj, {1}"
     ],
@@ -5709,6 +5717,10 @@
     ],
     [
       "^(.+) ist fertig$",
+      "{=1} – gotowe"
+    ],
+    [
+      "^(.+) fertig$",
       "{=1} – gotowe"
     ],
     [

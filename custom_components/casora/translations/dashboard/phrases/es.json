@@ -3744,6 +3744,14 @@
       "{=1} desbloqueada"
     ],
     [
+      "^(.+) verriegelt$",
+      "{=1} bloqueada"
+    ],
+    [
+      "^(.+) klemmt$",
+      "{=1} atascada"
+    ],
+    [
       "^Gestern, (.+)$",
       "Ayer, {1}"
     ],
@@ -5709,6 +5717,10 @@
     ],
     [
       "^(.+) ist fertig$",
+      "{=1} ha terminado"
+    ],
+    [
+      "^(.+) fertig$",
       "{=1} ha terminado"
     ],
     [

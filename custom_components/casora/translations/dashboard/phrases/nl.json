@@ -3744,6 +3744,14 @@
       "{=1} ontgrendeld"
     ],
     [
+      "^(.+) verriegelt$",
+      "{=1} vergrendeld"
+    ],
+    [
+      "^(.+) klemmt$",
+      "{=1} klemt"
+    ],
+    [
       "^Gestern, (.+)$",
       "Gisteren, {1}"
     ],
@@ -5709,6 +5717,10 @@
     ],
     [
       "^(.+) ist fertig$",
+      "{=1} is klaar"
+    ],
+    [
+      "^(.+) fertig$",
       "{=1} is klaar"
     ],
     [

@@ -3737,6 +3737,14 @@
       "{=1} ulåst"
     ],
     [
+      "^(.+) verriegelt$",
+      "{=1} låst"
+    ],
+    [
+      "^(.+) klemmt$",
+      "{=1} sitter fast"
+    ],
+    [
       "^Gestern, (.+)$",
       "I går, {1}"
     ],
@@ -5702,6 +5710,10 @@
     ],
     [
       "^(.+) ist fertig$",
+      "{=1} er ferdig"
+    ],
+    [
+      "^(.+) fertig$",
       "{=1} er ferdig"
     ],
     [

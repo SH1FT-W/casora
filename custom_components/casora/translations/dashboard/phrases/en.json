@@ -3726,6 +3726,14 @@
       "{=1} unlocked"
     ],
     [
+      "^(.+) verriegelt$",
+      "{=1} locked"
+    ],
+    [
+      "^(.+) klemmt$",
+      "{=1} jammed"
+    ],
+    [
       "^Gestern, (.+)$",
       "Yesterday, {1}"
     ],
@@ -5691,6 +5699,10 @@
     ],
     [
       "^(.+) ist fertig$",
+      "{=1} is done"
+    ],
+    [
+      "^(.+) fertig$",
       "{=1} is done"
     ],
     [

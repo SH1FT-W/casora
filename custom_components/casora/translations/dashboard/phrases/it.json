@@ -3744,6 +3744,14 @@
       "{=1} sbloccata"
     ],
     [
+      "^(.+) verriegelt$",
+      "{=1} bloccata"
+    ],
+    [
+      "^(.+) klemmt$",
+      "{=1} inceppata"
+    ],
+    [
       "^Gestern, (.+)$",
       "Ieri, {1}"
     ],
@@ -5709,6 +5717,10 @@
     ],
     [
       "^(.+) ist fertig$",
+      "{=1} è finito"
+    ],
+    [
+      "^(.+) fertig$",
       "{=1} è finito"
     ],
     [
