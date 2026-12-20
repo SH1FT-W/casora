@@ -4,6 +4,20 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.36 – 20.12.2026
+
+### New
+- **Agenda tile counts down (#413):** when the next appointment is less than two hours away, the tile says "in 40 min" instead of the time; a running appointment shows how long it has left. The Day line uses the same words. Thanks to @ejetzass.
+
+### Changed
+- **Calendar (#412):** the calendar popup, the Agenda tile, the greeting and the screensavers share one store of events, so each calendar is asked once instead of once per view. Thanks to @ejetzass.
+- **Waste tile (#356, #415):** "today" and "tomorrow" follow the time zone of Home Assistant's home, also on a device in another zone. Thanks to @ejetzass.
+
+### Fixed
+- **Bell (#417):** messages like "Front door locked", "… jammed" and "… finished" appeared in German in every language. They now follow the language of your profile.
+- **Calendar dates (#416):** weekdays and dates in the agenda popup, the Agenda tile and the "Next up" lines appeared in German in every language. Thanks to @ejetzass.
+- **Chart (#414):** screen readers kept the loading text instead of the value once the data arrived. Thanks to @ejetzass.
+
 ## 26.12.35 – 18.12.2026
 
 ### New

@@ -4,6 +4,20 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.36 – 20.12.2026
+
+### Neu
+- **Agenda-Kachel zählt herunter (#413):** Ist der nächste Termin weniger als zwei Stunden entfernt, zeigt die Kachel „in 40 Min.“ statt der Uhrzeit; ein laufender Termin zeigt, wie lange er noch dauert. Die Tageslinie nutzt dieselben Worte. Danke an @ejetzass.
+
+### Geändert
+- **Kalender (#412):** Kalender-Popup, Agenda-Kachel, Begrüßung und Bildschirmschoner teilen sich einen Speicher für Termine, jeder Kalender wird einmal statt einmal pro Ansicht abgefragt. Danke an @ejetzass.
+- **Abfall-Kachel (#356, #415):** „heute“ und „morgen“ richten sich nach der Zeitzone des Home-Assistant-Zuhauses, auch auf einem Gerät in einer anderen Zone. Danke an @ejetzass.
+
+### Behoben
+- **Glocke (#417):** Meldungen wie „Haustür verriegelt“, „… klemmt“ und „… fertig“ erschienen in jeder Sprache auf Deutsch. Sie folgen jetzt der Sprache deines Profils.
+- **Kalenderdaten (#416):** Wochentage und Daten im Agenda-Popup, auf der Agenda-Kachel und in den „Als Nächstes“-Zeilen erschienen in jeder Sprache auf Deutsch. Danke an @ejetzass.
+- **Diagramm (#414):** Screenreader behielten den Ladetext statt des Werts, sobald die Daten da waren. Danke an @ejetzass.
+
 ## 26.12.35 – 18.12.2026
 
 ### Neu
