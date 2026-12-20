@@ -2703,6 +2703,12 @@ const SECTIONS = [
       // on every touch device (owner, 03.11.2026: one setting). Under Screen, not Phone (issue 186: read as phone only).
       // The tablet reads swipe_rooms from the room views (casora-core.js, window._casoraSwipeRooms), the phone's bottom
       // bar card gets it on save (markPhoneManaged). Never with a mouse (owner, 12.11.2026).
+      // Laundry still inside (02-devices.js L.state, casora-core.js window._casoraLaundryInside): "" = until someone
+      // presses "Unloaded" or the door opens, 2h/4h/8h = then like a plain "Done", "off" = never a reminder.
+      { key: "laundry_inside", sub: "chrome", label: "Laundry still inside", type: "select", auto: true, scope: "dashboard",
+        options: ["", "2h", "4h", "8h", "off"],
+        optionLabels: { "": "Until unloaded", "2h": "Hide after 2 hours", "4h": "Hide after 4 hours", "8h": "Hide after 8 hours", off: "Never show" },
+        hint: "After a cycle the washer or dryer tile reminds you that laundry is still inside, until you press Unloaded. Here it can also go away on its own, or never show." },
       { key: "swipe_rooms", sub: "chrome", label: "Swipe between rooms", type: "bool",
         boolDefault: false, auto: true, scope: "dashboard",
         hint: "On a phone or tablet, swipe left or right on Home or an open room to get to the next or previous room, in the order of the room menu." },

@@ -20293,6 +20293,8 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
 // window.casoraBadgeTapToggle() when they are tapped or held.
 // And for "Timer lengths" (issue 411, variable hold_timers): window._casoraHoldTimers = up to four lengths in minutes, or
 // null for the default of the quick menu (22-halten.js).
+// And for "Laundry still inside" (variable laundry_inside): window._casoraLaundryInside = null (until unloaded), minutes
+// after which the reminder goes (120/240/480), or 0 (never); 02-devices.js L.state reads it.
 // And for "Swipe between rooms" (issue 114, variable swipe_rooms): window._casoraSwipeRooms = true | false for
 // scripts/local/40-swipe-rooms.js on tablets (the phone reads swipe_rooms from its bottom bar card).
 (function () {
@@ -20345,6 +20347,13 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   var swipeOf = function (cfg) { return pick(cfg, 'swipe_rooms', function (v) { return v === true || v === 'true'; }); };
 
   var timersOf = function (cfg) { return pick(cfg, 'hold_timers', normTimers); };
+  // "off" → 0, "2h" → 120; anything else (empty, unknown) → null = until unloaded.
+  var normLaundry = function (v) {
+    if (v === 'off') return 0;
+    var m = /^(\d{1,2})h$/.exec(String(v == null ? '' : v));
+    return m && +m[1] >= 1 ? +m[1] * 60 : null;
+  };
+  var laundryOf = function (cfg) { return pick(cfg, 'laundry_inside', normLaundry); };
 
   var deep = function (root, tag, depth) {
     if (!root || depth > 10 || !root.querySelector) return null;
@@ -20375,16 +20384,18 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     var cfg = root && root.lovelace && root.lovelace.config;
     if (!cfg) return window._casoraHoldMode;
     var m = memo && memo.get(cfg);
-    if (!m) { m = { hold: fromConfig(cfg), sort: sortOf(cfg), tap: tapOf(cfg), swipe: swipeOf(cfg), timers: timersOf(cfg) }; if (memo) memo.set(cfg, m); }
+    if (!m) { m = { hold: fromConfig(cfg), sort: sortOf(cfg), tap: tapOf(cfg), swipe: swipeOf(cfg), timers: timersOf(cfg), laundry: laundryOf(cfg) }; if (memo) memo.set(cfg, m); }
     window._casoraHoldMode = m.hold;
     window._casoraSortMode = m.sort;
     window._casoraBadgeTap = m.tap;
     window._casoraSwipeRooms = m.swipe;
     window._casoraHoldTimers = m.timers;
+    window._casoraLaundryInside = m.laundry;
     return m.hold;
   };
   window._casoraHoldModeOf = fromConfig;
   window._casoraHoldTimersOf = timersOf;
+  window._casoraLaundryInsideOf = laundryOf;
   window._casoraHoldModeRefresh = refresh;
   window._casoraSortModeOf = sortOf;
   window._casoraSortModeRefresh = function () { refresh(); return window._casoraSortMode; };

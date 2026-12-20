@@ -76,6 +76,9 @@
           plain: "What happens when you hold a tile, and when busy tiles move to the front.",
           kw: "halten gedrückt halten schnellmenü popup sortieren reihenfolge hold sort" },
         // #186: phone and tablet alike, so here and not under Phone (the field moved to the part chrome).
+        { k: "laundry", sec: "General", sub: "chrome", keys: ["laundry_inside"], title: "Washer and dryer",
+          plain: "How long the reminder that laundry is still inside stays.",
+          kw: "wäsche ausgeräumt waschmaschine trockner noch drin erinnerung laundry unloaded washer dryer reminder" },
         { k: "swipe", sec: "General", sub: "chrome", keys: ["swipe_rooms"], title: "Swipe between rooms",
           // #217: not the hint of the switch again, only what the title does not say.
           plain: "On phone and tablet, in the order of the room menu.",

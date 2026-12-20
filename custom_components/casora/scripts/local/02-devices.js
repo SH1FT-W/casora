@@ -1694,6 +1694,16 @@
   var ok = function (states, e) { return !!(e && states[e] && states[e].state !== 'unavailable'); };
   var btn = function (e) { return { domain: 'button', service: 'press', target: { entity_id: e } }; };
 
+  /* "Laundry still inside" as the dashboard wants it (Studio, laundry_inside → window._casoraLaundryInside):
+     null = until unloaded; 0 = never, a plain "Done"; minutes = a plain "Done" once the state is that old. */
+  L.inside = function (s, st) {
+    if (!s || s[3] !== 'clean') return s;
+    var m = window._casoraLaundryInside;
+    if (m == null) return s;
+    var since = st && Date.parse(st.last_changed);
+    if (m > 0 && !(isFinite(since) && Date.now() - since >= m * 60000)) return s;
+    return [s[0], s[1], false, 'done'];
+  };
   /* Machine state: [text, tone, active, kind]. Plug only: power > 5 W = running. */
   L.state = function (states, id) {
     var st = states[id];
@@ -1706,8 +1716,8 @@
     }
     if (st && /^switch\./.test(id) && raw !== 'unavailable') return raw === 'on' ? STATE.on : STATE.off;
     if (raw === 'paused' && a.cycle_anomaly === 'stalled') return STALLED;
-    if (TUMBLE_STATE[raw] && isTumble(id)) return TUMBLE_STATE[raw];
-    if (STATE[raw]) return STATE[raw];
+    if (TUMBLE_STATE[raw] && isTumble(id)) return L.inside(TUMBLE_STATE[raw], st);
+    if (STATE[raw]) return L.inside(STATE[raw], st);
     var h = HASS(), txt = raw;
     try { if (st && h && typeof h.formatEntityState === 'function') txt = h.formatEntityState(st); } catch (x) { /* raw */ }
     return [txt, null, false, 'other'];
