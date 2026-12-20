@@ -6,7 +6,7 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
 ## 26.12.37 – 20.12.2026
 
-**Frohe Feiertage!** Noch ein Geschenk vor Jahresende: Dieses Update bringt vier Neuerungen, und alles aus 26.12.36 steht unten auch noch einmal, falls du es übersprungen hast. Danke für ein großartiges Jahr!
+**Frohe Feiertage!** Noch ein Geschenk vor Jahresende: Dieses Update bringt fünf Neuerungen, und alles aus 26.12.36 steht unten auch noch einmal, falls du es übersprungen hast. Danke für ein großartiges Jahr!
 
 ![Frohe Feiertage von Casora](https://raw.githubusercontent.com/SH1FT-W/casora/main/docs/images/news-26.12.36-holidays.webp)
 
@@ -15,6 +15,7 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 - **„Nicht aufwecken, wenn“:** Ein Player oder Schalter hält den Aufweck-Sensor zurück, zum Beispiel solange ein Film läuft. Eine Berührung weckt das Tablet trotzdem.
 - **Wäsche noch drin:** Du wählst, wie lange die Kachel von Waschmaschine und Trockner ans Ausräumen erinnert: bis „Ausgeräumt“ (wie bisher), 2, 4 oder 8 Stunden, oder nie.
 - **Lass die KI das Studio einstellen:** Die API „Casora“ in Home Assistant hat zwei neue Werkzeuge, `casora_studio_read` und `casora_studio_propose`. Eine KI in Assist oder dein eigener Assistent über den MCP-Server von Home Assistant liest die Einstellungen eines Dashboards und schlägt Änderungen vor. Sie erscheinen im Studio als Entwurf; gespeichert wird erst mit „Einstellungen speichern“. Nur für Admins. Siehe [Anleitung](https://github.com/SH1FT-W/casora/blob/main/docs/guide.md#let-an-ai-change-casora-studio-settings).
+- **Versionshinweise für Home Assistant:** Das Updates-Popup zeigte bei Home Assistant Core, Supervisor und dem Betriebssystem „Keine Versionshinweise“, weil Home Assistant dafür nur auf seinen Blog verlinkt. Casora liest ihre Versionshinweise jetzt von GitHub, aufgeräumt, die Änderungen an deinen Integrationen zuerst. Der KI-Check bekommt sie auch.
 
 **Auch in diesem Update, aus 26.12.36:**
 - **Agenda-Kachel zählt herunter (#413):** Weniger als zwei Stunden vor dem nächsten Termin zeigt die Kachel „in 40 Min.“; ein laufender Termin zeigt, wie lange er noch dauert. Danke an @ejetzass.

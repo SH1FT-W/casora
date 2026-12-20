@@ -6,7 +6,7 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
 ## 26.12.37 – 20.12.2026
 
-**Happy holidays!** One more present before the end of the year: this update brings four new things, and everything from 26.12.36 is listed below too, in case you skipped it. Thank you for an amazing year!
+**Happy holidays!** One more present before the end of the year: this update brings five new things, and everything from 26.12.36 is listed below too, in case you skipped it. Thank you for an amazing year!
 
 ![Happy holidays from Casora](https://raw.githubusercontent.com/SH1FT-W/casora/main/docs/images/news-26.12.36-holidays.webp)
 
@@ -15,6 +15,7 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 - **"Not when" for waking:** a player or switch holds the wake sensor back, for example while a film plays. A touch still wakes the tablet.
 - **Laundry still inside:** you choose how long the washer and dryer tile reminds you to unload: until "Unloaded" (as before), 2, 4 or 8 hours, or never.
 - **Let an AI set up the Studio:** the "Casora" API in Home Assistant now has two tools, `casora_studio_read` and `casora_studio_propose`. An AI in Assist, or your own assistant over Home Assistant's MCP server, reads a dashboard's settings and proposes changes. They appear in the Studio as a draft; nothing is saved until you press "Save settings". Admins only. See the [guide](https://github.com/SH1FT-W/casora/blob/main/docs/guide.md#let-an-ai-change-casora-studio-settings).
+- **Release notes for Home Assistant:** the updates popup showed "No release notes" for Home Assistant Core, Supervisor and the Operating System, because Home Assistant only links to its blog for them. Casora now reads their release notes from GitHub, tidied up, with the changes to the integrations you use first. The AI update check gets them too.
 
 **Also in this update, from 26.12.36:**
 - **Agenda tile counts down (#413):** less than two hours before the next appointment the tile says "in 40 min"; a running appointment shows how long it has left. Thanks to @ejetzass.
