@@ -178,9 +178,10 @@ async def async_propose(hass, wanted: str | None, changes: list) -> dict:
 
 
 async def async_is_admin(hass, user_id: str | None) -> bool:
-    if not user_id:
+    auth = getattr(hass, "auth", None)
+    if not user_id or auth is None:
         return False
-    user = await hass.auth.async_get_user(user_id)
+    user = await auth.async_get_user(user_id)
     return bool(user and user.is_admin)
 
 

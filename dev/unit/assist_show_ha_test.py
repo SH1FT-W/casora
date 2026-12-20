@@ -234,12 +234,27 @@ class AssistShow(unittest.IsolatedAsyncioTestCase):
     async def test_llm_tool(self) -> None:
         ctx = llm.LLMContext(platform="test", context=self.ctx, language="en", assistant="conversation", device_id=None)
         api = await llm.async_get_api(self.hass, A.API_ID, ctx)
-        self.assertEqual([t.name for t in api.tools], ["casora_show"])
+        self.assertEqual([t.name for t in api.tools], ["casora_show", "casora_studio_read", "casora_studio_propose"])
         out = await api.async_call_tool(llm.ToolInput(tool_name="casora_show",
                                                       tool_args={"view": "lights", "area": "wohnzimmer"}))
         data = getattr(out, "data", out)
         self.assertEqual(data, {"answer": "1 of 2 lights are on in Wohnzimmer.", "shown": True})
         self.assertEqual(self.take()["area"], "Wohnzimmer")
+
+    async def test_llm_studio_tools_admin_only(self) -> None:
+        # studio_ai.py through the real API instance: HA's auth decides who is an administrator.
+        read = llm.ToolInput(tool_name="casora_studio_read", tool_args={})
+        ctx = llm.LLMContext(platform="test", context=self.ctx, language="en", assistant="conversation", device_id=None)
+        out = await (await llm.async_get_api(self.hass, A.API_ID, ctx)).async_call_tool(read)
+        self.assertIn("administrator", getattr(out, "data", out)["error"])
+        # This small HA runs without auth: the admin comes from a stand-in with HA's own lookup.
+        async def get_user(uid):
+            return SimpleNamespace(is_admin=True) if uid == "admin-1" else None
+        self.hass.auth = SimpleNamespace(async_get_user=get_user)
+        ctx = llm.LLMContext(platform="test", context=Context(user_id="admin-1"), language="en",
+                             assistant="conversation", device_id=None)
+        out = await (await llm.async_get_api(self.hass, A.API_ID, ctx)).async_call_tool(read)
+        self.assertEqual(getattr(out, "data", out)["dashboards"], [], "no Lovelace dashboards in this HA")
 
     async def test_start_refresh_runs_in_the_loop(self) -> None:
         # HA runs a plain function given to async_at_started in a worker thread; the refresh needs the event loop.
