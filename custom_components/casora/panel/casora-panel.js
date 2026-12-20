@@ -2774,6 +2774,10 @@ const SECTIONS = [
       { ...E("casora_screensaver_wake", "Wake on", ["binary_sensor"]), sub: "chrome", auto: true, scope: "dashboard",
         classes: ["motion", "occupancy", "presence"], rank: tabletRoomFirst, placeholder: "Off",
         hint: "Tablets only. When this sensor sees someone, the screensaver ends and Home shows. At night only a dimmed clock appears." },
+      // „Not when“ (46-screensaver.js S.wakeExcept): a player or switch that holds the wake back, e.g. during a film.
+      { ...E("casora_screensaver_wake_except", "Not when", ["media_player", "input_boolean", "switch"]), sub: "chrome", auto: true, scope: "dashboard",
+        when: (v) => !!v.casora_screensaver_wake, placeholder: "Always wake",
+        hint: "While this player plays or this switch is on, the sensor does not wake the tablet, for example during a film. A touch still wakes it." },
       { key: "casora_screensaver_wake_screen", sub: "chrome", label: "Turn the screen on", type: "bool", boolDefault: true, auto: true, scope: "dashboard",
         when: (v) => !!v.casora_screensaver_wake,
         hint: "With Fully Kiosk Browser: also switches the tablet's screen on. At night only dimmed, or not at all." },

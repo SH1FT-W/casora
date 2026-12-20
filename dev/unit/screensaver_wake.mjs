@@ -1,4 +1,4 @@
-// @deckt: custom_components/casora/scripts/local/46-screensaver.js#wakeEntity,wakeScreen,wakePhase,wakeMsg,wakeEdge,screenSwitch,_screenOn,hide,nightSpot,nightHtml,wake,wakeNow,_wakeSync,vars
+// @deckt: custom_components/casora/scripts/local/46-screensaver.js#wakeEntity,wakeExcept,wakeHeld,wakeScreen,wakePhase,wakeMsg,wakeEdge,screenSwitch,_screenOn,hide,nightSpot,nightHtml,wake,wakeNow,_wakeSync,vars
 // Wake on presence (46-screensaver.js): a binary_sensor picked in the Studio (casora_screensaver_wake) ends the
 // screensaver when it turns on. By day Home shows, at night (22–5) only a dimmed clock. One subscribe_entities
 // subscription for that sensor, none while nothing is picked or on a phone; the outside API is
@@ -235,5 +235,37 @@ const tick = () => new Promise((ok) => setImmediate(ok));
   assert.equal(r.calls.length, 0, 'night: switch left off');
   r.S._screenOn(r.hass, 'binary_sensor.hall_motion', false);
   assert.deepEqual(JSON.parse(JSON.stringify(r.calls)), [['switch', 'turn_on', { entity_id: 'switch.tab_screen' }]], 'day: switch on');
+}
+// „Not when“ (casora_screensaver_wake_except): while the picked player plays or the switch is on, the sensor wakes
+// nothing (a film in the living room); once it stops, the sensor wakes again.
+{
+  const { S } = boot({ search: '?casora_saver=0' });
+  assert.equal(S.wakeExcept({}), '', 'nothing picked: always wake');
+  assert.equal(S.wakeExcept({ casora_screensaver_wake_except: 'media_player.living_tv' }), 'media_player.living_tv');
+  assert.equal(S.wakeExcept({ casora_screensaver_wake_except: 'input_boolean.cinema' }), 'input_boolean.cinema');
+  assert.equal(S.wakeExcept({ casora_screensaver_wake_except: 'light.hall' }), '', 'only players and switches');
+  assert.deepEqual(['playing', 'paused', 'buffering', 'on', 'idle', 'standby', 'off', 'unavailable'].map((s) => S.wakeHeld('media_player.tv', { state: s })),
+    [true, true, true, true, false, false, false, false]);
+  assert.deepEqual(['on', 'off', 'unavailable'].map((s) => S.wakeHeld('switch.cinema', { state: s })), [true, false, false]);
+  assert.equal(S.wakeHeld('switch.cinema', undefined), false, 'entity gone: wake as usual');
+  assert.equal(S.vars({ views: [{ cards: [{ variables: { casora_screensaver_wake_except: 'media_player.living_tv' } }] }] }).casora_screensaver_wake_except, 'media_player.living_tv');
+}
+{
+  clock = Date.parse('2026-11-22T20:30:00');
+  const p = boot({ search: '', tablet: true, vars: { casora_screensaver_wake: 'binary_sensor.hall_motion', casora_screensaver_wake_except: 'media_player.living_tv' } });
+  p.hass.states['media_player.living_tv'] = { state: 'playing', attributes: {} };
+  p.loop();
+  await tick();
+  const fire = (s) => p.subs[0].cb({ c: { 'binary_sensor.hall_motion': { '+': { s } } } });
+  p.subs[0].cb({ a: { 'binary_sensor.hall_motion': { s: 'off' } } });
+  p.S.show(p.cfg);
+  fire('on');
+  assert.equal(p.S.shown(), true, 'the film plays: the screensaver stays');
+  assert.equal(p.calls.length, 0, 'and the screen is not switched on');
+  assert.equal(p.pushed.length, 0, 'no jump to Home');
+  p.hass.states['media_player.living_tv'] = { state: 'off', attributes: {} };
+  clock += 10 * 60000;
+  fire('off'); fire('on');
+  assert.equal(p.S.shown(), false, 'TV off: the sensor wakes again');
 }
 console.log('screensaver_wake: ok');

@@ -29,6 +29,7 @@
 // casora_screensaver_wander (false = the content stands still, for displays that do not burn in),
 // casora_screensaver_calendar_range ('2w' = the calendar shows this week and the next instead of the month).
 // casora_screensaver_wake (a binary_sensor: when it turns on the screensaver ends; by day Home, at night a dimmed clock),
+// casora_screensaver_wake_except (a player or switch: while it plays or is on, the sensor wakes nothing),
 // casora_screensaver_wake_screen (false = leave a Fully Kiosk screen alone).
 // casora_screensaver_clock ('digital' = the Clock shows large digits instead of a clock face).
 // Music has buttons (play/pause, next, previous, volume where the player offers them): a tap on one acts on the playing
@@ -1877,6 +1878,18 @@
     var v = vars && vars.casora_screensaver_wake;
     return typeof v === 'string' && /^binary_sensor\.[a-z0-9_]+$/.test(v) ? v : '';
   };
+  // „Not when“ (casora_screensaver_wake_except): while this player plays or this switch is on, the sensor wakes
+  // nothing (a film in the living room). A touch still wakes the tablet.
+  S.wakeExcept = function (vars) {
+    var v = vars && vars.casora_screensaver_wake_except;
+    return typeof v === 'string' && /^(media_player|input_boolean|switch)\.[a-z0-9_]+$/.test(v) ? v : '';
+  };
+  // A player holds while it plays, is paused or simply on (a TV without a player state); a switch while it is on.
+  S.wakeHeld = function (id, st) {
+    if (!id || !st) return false;
+    var s = String(st.state);
+    return id.indexOf('media_player.') === 0 ? /^(playing|paused|buffering|on)$/.test(s) : s === 'on';
+  };
   // Turn a Fully Kiosk screen on as well (on unless the Studio switch stored false).
   S.wakeScreen = function (vars) { var v = vars && vars.casora_screensaver_wake_screen; return !(v === false || v === 'false' || v === 0 || v === '0'); };
   // The start that fits the hour: morning 5–11, day 11–17 and evening 17–22 go to Home; night 22–5 the dim clock.
@@ -1927,7 +1940,7 @@
   S.vars = function (cfg) {
     var out = {}, keys = ['casora_screensaver', 'casora_screensaver_kind', 'casora_screensaver_calendar', 'casora_screensaver_photos', 'casora_screensaver_mix',
       'casora_screensaver_cameras', 'casora_screensaver_calendars', 'casora_screensaver_tint', 'casora_screensaver_wander', 'casora_screensaver_calendar_range', 'weather_entity', 'use_12h',
-      'casora_screensaver_wake', 'casora_screensaver_wake_screen', 'casora_screensaver_clock'];
+      'casora_screensaver_wake', 'casora_screensaver_wake_except', 'casora_screensaver_wake_screen', 'casora_screensaver_clock'];
     ((cfg && cfg.views) || []).forEach(function (v) {
       var vars = ((((v.cards || [])[0]) || {}).variables) || {};
       keys.forEach(function (k) { if ((out[k] == null || out[k] === '' || (Array.isArray(out[k]) && !out[k].length)) && vars[k] != null && vars[k] !== '') out[k] = vars[k]; });
@@ -2163,6 +2176,8 @@
     if (window.casoraPopup && window.casoraPopup.surface) return '';
     var vars = S.vars(cfg), hass = hassOf();
     if (!resting(vars)) return '';
+    var except = S.wakeExcept(vars);
+    if (except && S.wakeHeld(except, hass && hass.states && hass.states[except])) return '';
     var phase = S.wakePhase(zoneHM(now || new Date(), hass)[0]);
     if (S.wakeScreen(vars)) screenOn(hass, S.wakeEntity(vars), phase === 'night');
     if (phase === 'night') {
