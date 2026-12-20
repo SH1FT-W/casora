@@ -10,6 +10,10 @@ retrievable" and the verdict "unknown". So Casora gathers the notes per update e
      every release after the installed version up to the new one (skipped versions included)
   4. the release_url page as plain text (changelog pages of device makers, ESPHome, …)
 
+Home Assistant's own updates (Core, Supervisor, Operating System; HA's hassio integration) bring neither notes nor a
+summary and link to the blog: Casora reads their GitHub releases instead (HA_REPOS), tidied (tidy_ha). The updates
+popup shows them too (updates.py casora/updates/notes, split_mine: your integrations first).
+
 Casora's own entity gets its localized notes of all newer versions (release_notes.notes_for_ai).
 Results are trimmed to LIMIT characters and cached per entity and version pair; GitHub requests share
 update_source's ETag cache and rate-limit pause (anonymous, 60 per hour).
@@ -47,6 +51,49 @@ _GH_BLOB = re.compile(r"^https?://github\.com/([\w.-]+)/([\w.-]+)/blob/(.+)$", r
 
 
 # ── pure helpers (tested in dev/unit/update_ai_notes_test.py) ──────────────────────────────────────────────
+_HA_CACHE = "ha_notes_cache"
+HA_RAW_LIMIT = 200000  # HA's raw GitHub notes of one patch release are ~35 KB, most of it link lists
+# Update entities of HA's hassio integration by their title → the GitHub repo with their release notes.
+HA_REPOS = {
+    "Home Assistant Core": "home-assistant/core",
+    "Home Assistant Supervisor": "home-assistant/supervisor",
+    "Home Assistant Operating System": "home-assistant/operating-system",
+}
+
+
+def ha_repo(attrs: Any) -> str | None:
+    """The GitHub repo of one of Home Assistant's own update entities, else None."""
+    return HA_REPOS.get(str((attrs or {}).get("title") or ""))
+
+
+_HA_REFS = re.compile(r"^\[[^\]\n]+\]:\s*https?://\S+\s*$", re.M)
+_HA_CREDIT = re.compile(r"\s*\(\[@[^\]]+\](?:\s*-\s*\[#\d+\])*\)")
+_HA_DOCS = re.compile(r"\s*\((?:\[[a-z0-9_]+ docs\]\s*)+\)")
+_HA_DEP = re.compile(r"\s*\(dependency\)")
+_HA_DOMAIN = re.compile(r"\[([a-z0-9_]+) docs\]")
+
+
+def tidy_ha(md: str) -> str:
+    """Home Assistant's GitHub notes without the link list at the end, the author and PR references and the
+    docs links: "- Fix Emby entity name fallback ([@x] - [#1]) ([emby docs])" → "- Fix Emby entity name fallback"."""
+    text = _HA_REFS.sub("", str(md or ""))
+    text = _HA_CREDIT.sub("", text)
+    text = _HA_DOCS.sub("", text)
+    text = _HA_DEP.sub("", text)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+def split_mine(md: str, domains: Any) -> tuple[str, str]:
+    """(changes of integrations in `domains`, everything else) of HA's raw GitHub notes, both tidied. A change line
+    names its integrations as "[<domain> docs]"; lines without one (intros, headings) stay in the second part."""
+    have = set(domains or ())
+    mine, other = [], []
+    for line in str(md or "").split("\n"):
+        doms = set(_HA_DOMAIN.findall(line))
+        (mine if line.lstrip().startswith("- ") and doms & have else other).append(line)
+    return tidy_ha("\n".join(mine)), tidy_ha("\n".join(other))
+
+
 def github_repo(url: Any) -> str | None:
     """https://github.com/owner/repo/releases/tag/v1 → "owner/repo"; other URLs → None."""
     m = _GH_RELEASES.match(str(url or "").strip())
@@ -285,10 +332,13 @@ async def collect(hass: HomeAssistant, entity_id: str) -> dict[str, str]:
             summary = re.sub(r"<[^>]+>", "", str(attrs.get("release_summary") or "")).strip()[:1000]
             room = LIMIT - len(summary) - 2
             more, src = "", ""
-            repo = github_repo(url)
+            repo = github_repo(url) or ha_repo(attrs)
             if repo:
                 try:
-                    more = pick_github(await fetch_repo_releases(hass, repo), v_from, v_to, limit=room)
+                    if repo == github_repo(url):
+                        more = pick_github(await fetch_repo_releases(hass, repo), v_from, v_to, limit=room)
+                    else:  # HA's own: the raw notes are mostly links, tidy first, then cut
+                        more = tidy_ha(pick_github(await fetch_repo_releases(hass, repo), v_from, v_to, limit=HA_RAW_LIMIT))[:room]
                     src = f"GitHub releases {repo}"
                 except Exception as err:  # noqa: BLE001 - rate limit, offline: try the page
                     partial = True
@@ -317,3 +367,28 @@ async def notes_for_updates(hass: HomeAssistant, request: str, analysen: list[di
     eids = todo_entities(hass.states.async_all("update"), analysen, request)
     results = await asyncio.gather(*(collect(hass, e) for e in eids))
     return dict(zip(eids, results))
+
+
+async def ha_notes(hass: HomeAssistant, entity_id: str) -> dict[str, Any]:
+    """For the updates popup: the GitHub notes of one of HA's own updates, split into the changes of integrations
+    this Home Assistant has loaded ("mine") and the rest ("other"). Empty when the entity is not one of them or
+    GitHub gave nothing. Cached per entity and version pair like collect()."""
+    st = hass.states.get(entity_id)
+    repo = ha_repo(st.attributes) if st is not None else None
+    if not repo:
+        return {"mine": "", "other": ""}
+    v_from, v_to = str(st.attributes.get("installed_version") or ""), str(st.attributes.get("latest_version") or "")
+    cache: dict = hass.data.setdefault(DOMAIN, {}).setdefault(_HA_CACHE, {})
+    key = f"{entity_id}|{v_from}|{v_to}"
+    hit = cache.get(key)
+    if hit and (hit[1]["mine"] or hit[1]["other"] or time.time() - hit[0] < NEGATIVE_TTL_S):
+        return hit[1]
+    try:
+        raw = pick_github(await fetch_repo_releases(hass, repo), v_from, v_to, limit=HA_RAW_LIMIT)
+    except Exception as err:  # noqa: BLE001 - rate limit, offline: no notes, try again later
+        _LOGGER.debug("Casora: GitHub releases of %s not loaded: %s", repo, err)
+        return {"mine": "", "other": ""}
+    mine, other = split_mine(raw, {c.split(".")[0] for c in hass.config.components})
+    out = {"mine": mine, "other": other}
+    cache[key] = (time.time(), out)
+    return out

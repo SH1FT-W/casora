@@ -395,6 +395,17 @@ async def ws_list(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     connection.send_result(msg["id"], await async_updates_overview(hass, msg["force"], msg.get("language")))
 
 
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "casora/updates/notes", vol.Required("entity_id"): str})
+@websocket_api.async_response
+async def ws_notes(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Release notes of Home Assistant's own updates (Core, Supervisor, OS), which bring none themselves:
+    {"mine": markdown of the changes to your integrations, "other": the rest} (update_notes.ha_notes)."""
+    from .update_notes import ha_notes
+
+    connection.send_result(msg["id"], await ha_notes(hass, msg["entity_id"]))
+
+
 # HA's Marketplace (2026.11+) files one repair issue per install that waits for a restart:
 # restart_required_<GitHub id>_<ref> (ref e.g. "tags/v1.2.0"; "uninstall" after removing). HACS used the
 # same ids under its domain, next to its text in release_summary.
@@ -549,4 +560,5 @@ def async_setup_updates(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_prompt)
     websocket_api.async_register_command(hass, ws_restarts)
     websocket_api.async_register_command(hass, ws_repairs)
+    websocket_api.async_register_command(hass, ws_notes)
     hass.data.setdefault(DOMAIN, {})["updates_ws"] = True

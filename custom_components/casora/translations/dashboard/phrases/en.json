@@ -3162,7 +3162,9 @@
     "1 Gerät offline": "1 device offline",
     "Speicherplatz": "Disk space",
     "Prozessor": "Processor",
-    "Update": "Update"
+    "Update": "Update",
+    "Deine Integrationen": "Your integrations",
+    "Weitere Änderungen": "Other changes"
   },
   "patterns": [
     [

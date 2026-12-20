@@ -82,6 +82,13 @@
     return out.join('');
   };
 
+  D.HA_TITLES = ['Home Assistant Core', 'Home Assistant Supervisor', 'Home Assistant Operating System'];
+  // { mine, other } of casora/updates/notes → one markdown text: your integrations first, under their own headings.
+  D.haNotes = function (r) {
+    var mine = String((r && r.mine) || '').trim(), other = String((r && r.other) || '').trim();
+    if (!mine) return other;
+    return '### ' + T('Deine Integrationen') + '\n' + mine + (other ? '\n\n### ' + T('Weitere Änderungen') + '\n' + other : '');
+  };
   // Versionshinweise je Update und Version einmal holen; danach die offenen Bereiche neu zeichnen.
   var notes = {};
   D.notes = function (hass, id, el) {
@@ -92,9 +99,13 @@
     var hit = notes[key];
     if (hit) { if (el && hit.busy) hit.wait.push(el); return hit.text; }
     var feats = Number(a.supported_features || 0);
-    if (!(feats & F_NOTES) || !hass.callWS) { notes[key] = { text: a.release_summary || '', busy: false, wait: [] }; return notes[key].text; }
+    // Home Assistant's own updates (Core, Supervisor, OS) bring no notes and only link to the blog: Casora reads their
+    // GitHub releases (updates.py casora/updates/notes), the changes to your integrations first.
+    var own = !(feats & F_NOTES) && !a.release_summary && D.HA_TITLES.indexOf(String(a.title || '')) > -1;
+    if ((!(feats & F_NOTES) && !own) || !hass.callWS) { notes[key] = { text: a.release_summary || '', busy: false, wait: [] }; return notes[key].text; }
     var h = notes[key] = { text: null, busy: true, wait: el ? [el] : [] };
-    hass.callWS({ type: 'update/release_notes', entity_id: id }).then(function (r) {
+    (own ? hass.callWS({ type: 'casora/updates/notes', entity_id: id }).then(function (r) { return D.haNotes(r); })
+      : hass.callWS({ type: 'update/release_notes', entity_id: id })).then(function (r) {
       // HA up to 2026.11 answers with the markdown string, HA 2026.12+ with { release_notes, messages }.
       if (r && typeof r === 'object') r = r.release_notes;
       h.text = typeof r === 'string' && r.trim() ? r : (a.release_summary || '');
