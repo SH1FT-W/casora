@@ -6,6 +6,10 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
 ## 26.12.36 – 20.12.2026
 
+**Happy holidays!** This is the last big update of 2026. Thank you for an amazing year, for every issue, idea and pull request. In the new year we really get going again, with lots of new ideas. We wish you happy holidays and a great start to the new year!
+
+![Happy holidays from Casora](https://raw.githubusercontent.com/SH1FT-W/casora/main/docs/images/news-26.12.36-holidays.webp)
+
 ### New
 - **Agenda tile counts down (#413):** when the next appointment is less than two hours away, the tile says "in 40 min" instead of the time; a running appointment shows how long it has left. The Day line uses the same words. Thanks to @ejetzass.
 
