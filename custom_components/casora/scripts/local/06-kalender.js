@@ -137,13 +137,18 @@
     // Startup gap: until the shared rule file has loaded, the tile shows no event rather than throwing.
     return window.casoraCalendarBest ? window.casoraCalendarBest(events, now, timedFirst) : null;
   };
-  K.tile = function (states, variables) {
+  // The tile's text in two forms: full, and short (the countdown alone, for a tile too narrow for the title; '' when none).
+  K.tileForms = function (states, variables) {
     var n = K.next(states, variables, null, null, window.casoraCalendarTimedFirst ? window.casoraCalendarTimedFirst() : false);
-    if (!n) return 'Keine Termine';
-    if (n.on && !n.allDay) return 'Jetzt · ' + n.name;
+    if (!n) return { full: 'Keine Termine', short: '' };
+    var cd = n.allDay ? '' : window.casoraCountdown(n.on, n.on ? n.end : n.start, Date.now());
     var st = evStart(n), w = n.on ? 'Heute' : dayWord(st, false);
-    return w + (n.allDay ? '' : ' ' + hm(st)) + ' · ' + n.name;
+    return {
+      full: n.on && !n.allDay ? 'Jetzt · ' + n.name + (cd ? ' · ' + cd : '') : (cd || w + (n.allDay ? '' : ' ' + hm(st))) + ' · ' + n.name,
+      short: cd && (n.on ? 'Jetzt · ' + cd : cd)
+    };
   };
+  K.tile = function (states, variables) { return K.tileForms(states, variables).full; };
 
   /* Kachel-Symbol: Kalenderrahmen (calendar-day.svg) mit heutiger Tageszahl, als Maske. */
   var FRAME = 'M3.06359 17.999L16.3971 17.999C18.4456 17.999 19.4607 16.9776 19.4607 14.9665L19.4607 3.04922C19.4607 1.03808 18.4456 0.0166814 16.3971 0.0166814L3.06359 0.0166814C1.02753 0.0166814 0 1.03386 0 3.04922L0 14.9665C0 16.9819 1.02753 17.999 3.06359 17.999ZM2.9229 16.418C2.05114 16.418 1.57069 15.9582 1.57069 15.0554L1.57069 5.85362C1.57069 4.95081 2.05114 4.48896 2.9229 4.48896L16.5274 4.48896C17.3907 4.48896 17.8921 4.95081 17.8921 5.85362L17.8921 15.0554C17.8921 15.9582 17.3907 16.418 16.5274 16.418Z';
@@ -166,9 +171,9 @@
     if (/\bcasora_(popup_)?calendar\b/.test(key)) return K.iconUrl();
     return typeof ringPrev === 'function' ? ringPrev(src, key) : null;
   };
-  /* Um Mitternacht Kalender-Kacheln neu zeichnen (Tageszahl, „Heute“/„Morgen“). */
-  var midnight = function () {
-    var n = new Date(), m = window.casoraDayStart(n, undefined, 1) + 5000;
+  /* Jede Minute Kalender-Kacheln neu zeichnen (Countdown, Tageszahl, „Heute“/„Morgen“). */
+  var everyMinute = function () {
+    var n = new Date(), m = (Math.floor(+n / 60000) + 1) * 60000 + 1000;
     setTimeout(function () {
       var out = [];
       var ha = document.querySelector('home-assistant');
@@ -177,10 +182,10 @@
         var c = el._config;
         if (c && typeof c.state_display === 'string' && c.state_display.indexOf('_casoraCalendar') !== -1 && window.casoraKick) window.casoraKick(el);
       });
-      midnight();
+      everyMinute();
     }, m - n);
   };
-  setTimeout(midnight, 0);
+  setTimeout(everyMinute, 0);
 
   /* Termine laden: sichtbarer Monat (6 Wochen) plus 31 Tage ab heute. */
   var weekStart = function (d) { return addD(d, -((d.getUTCDay() + 6) % 7)); };

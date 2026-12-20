@@ -45,7 +45,7 @@ const offSettings = { calendar_options: { timed_first: false } };
 // 1. A running timed event beats a running all-day event (timed first on), not with it off.
 {
   const states = { 'calendar.mock_a': ganztag, 'calendar.mock_b': besprechung };
-  assert.equal(setup({ states, settings: onSettings }).calendar.tile(states, { calendars: [{ entity: 'calendar.mock_a' }, { entity: 'calendar.mock_b' }] }), 'Jetzt · Besprechung');
+  assert.equal(setup({ states, settings: onSettings }).calendar.tile(states, { calendars: [{ entity: 'calendar.mock_a' }, { entity: 'calendar.mock_b' }] }), 'Jetzt · Besprechung · noch 1 Std.');
   assert.equal(setup({ states, settings: offSettings }).calendar.tile(states, { calendars: [{ entity: 'calendar.mock_a' }, { entity: 'calendar.mock_b' }] }), 'Heute · Ganztag');
 }
 console.log('ok running timed event first when on; off keeps the running all-day event');

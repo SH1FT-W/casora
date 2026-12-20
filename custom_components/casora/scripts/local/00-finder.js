@@ -1895,6 +1895,15 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     if (o.weekday && ((n > 1 && n < 7) || (n < 0 && n > -back))) return o.weekday(d);
     return o.date ? o.date(d) : d.getDate() + '.' + (d.getMonth() + 1) + '.';
   };
+  // The countdown in words, one rule for the Day line and the Agenda tile: "noch 55 Min." (running, target = its end) or
+  // "in 1 Std. 20 Min." (ahead, target = its start) under 2 hours; '' from 2 hours on, and for an event ahead that
+  // starts on another Display day than now. Counted from the whole minute of now (ms), so both callers read alike.
+  // (It stays in the casora-day-word block: the markers are the unit tests' loader, not a name.)
+  window.casoraCountdown = function (running, target, now, hass) {
+    var mins = Math.max(1, Math.round((target - Math.floor(now / 60000) * 60000) / 60000));
+    if (mins >= 120 || (!running && window.casoraDayKey(target, hass) !== window.casoraDayKey(now, hass))) return '';
+    return (running ? 'noch ' : 'in ') + (mins < 60 ? mins + ' Min.' : Math.floor(mins / 60) + ' Std.' + (mins % 60 ? ' ' + (mins % 60) + ' Min.' : ''));
+  };
   // casora-day-word:end
   // casora-home-next:start
   // The line under the Home greeting (#157, variables.casora_greeting_next): next calendar event and next waste pickup.
