@@ -14,8 +14,20 @@ export function calendarWindowBlock() {
   return finder.slice(a, b);
 }
 
+// The calendar store (00-finder.js): the one place the calendar views ask Home Assistant for events.
+export function calendarStoreBlock() {
+  const a = finder.indexOf('// casora-calendar-store:start'), b = finder.indexOf('// casora-calendar-store:end');
+  assert.ok(a > 0 && b > a, 'casora-calendar-store block found in 00-finder.js');
+  return finder.slice(a, b);
+}
+
+export function loadCalendarStore(win) {
+  new Function('window', calendarStoreBlock())(win);
+}
+
 export function loadCalendarWindowIn(ctx) {
   vm.runInContext(timeSource, ctx);
   vm.runInContext(calendarWindowBlock(), ctx);
+  vm.runInContext(calendarStoreBlock(), ctx);
   return ctx.window.casoraCalendarWindow;
 }
