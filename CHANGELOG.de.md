@@ -6,6 +6,10 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
 ## 26.12.36 – 20.12.2026
 
+**Frohe Feiertage!** Das ist das letzte große Update 2026. Danke für ein großartiges Jahr, für jedes Issue, jede Idee und jeden Pull Request. Im neuen Jahr geht es richtig los, mit vielen neuen Ideen. Wir wünschen dir schöne Feiertage und einen guten Rutsch ins neue Jahr!
+
+![Frohe Feiertage von Casora](https://raw.githubusercontent.com/SH1FT-W/casora/main/docs/images/news-26.12.36-holidays.webp)
+
 ### Neu
 - **Agenda-Kachel zählt herunter (#413):** Ist der nächste Termin weniger als zwei Stunden entfernt, zeigt die Kachel „in 40 Min.“ statt der Uhrzeit; ein laufender Termin zeigt, wie lange er noch dauert. Die Tageslinie nutzt dieselben Worte. Danke an @ejetzass.
 

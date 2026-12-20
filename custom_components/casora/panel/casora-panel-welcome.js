@@ -37,6 +37,8 @@
       w3t: "Desktop, Tablet und Handy", w3: "Ein Dashboard, das sich jedem Bildschirm anpasst, mit eigener Handy-Ansicht.",
       k0t: "Termine zählen herunter", k0: "Ist der nächste Termin weniger als zwei Stunden entfernt, zeigt die Agenda-Kachel „in 40 Min.“ statt der Uhrzeit. Läuft er schon, steht dort, wie lange er noch dauert.",
       k1t: "Kalender und Glocke in deiner Sprache", k1: "Wochentage und Daten im Kalender und Meldungen wie „Haustür verriegelt“ in der Glocke erscheinen jetzt in der Sprache deines Profils.",
+      k2t: "Danke für ein großartiges Jahr", k2: "Das ist das letzte große Update 2026. Im neuen Jahr geht es richtig los, mit vielen neuen Ideen. Wir wünschen dir schöne Feiertage und einen guten Rutsch ins neue Jahr!",
+      xh: "Frohe Feiertage!",
       nh: "Das nächste Level",
       h0t: "Die Klingel kommt nach vorn", h0: "Klingelt es, zeigt jedes Dashboard das Livebild der Tür, auch aus dem Bildschirmschoner.",
       h1t: "Wettereffekte auf dem Dashboard", h1: "Regen, Schnee, Nebel und Wind ziehen leicht über das Raumfoto.",
@@ -56,6 +58,8 @@
       w3t: "Desktop, tablet and phone", w3: "One dashboard that fits every screen, with its own phone layout.",
       k0t: "Appointments count down", k0: "When the next appointment is less than two hours away, the Agenda tile says \"in 40 min\" instead of the time. While it runs, the tile shows how long it has left.",
       k1t: "Calendar and bell in your language", k1: "Weekdays and dates in the calendar and messages like \"Front door locked\" in the bell now appear in the language of your profile.",
+      k2t: "Thank you for an amazing year", k2: "This is the last big update of 2026. In the new year we really get going again, with lots of new ideas. We wish you happy holidays and a great start to the new year!",
+      xh: "Happy holidays!",
       nh: "The next level",
       h0t: "The doorbell comes to the front", h0: "When it rings, every dashboard shows the door's live picture, even from the screensaver.",
       h1t: "Weather effects on the dashboard", h1: "Rain, snow, fog and wind move lightly over the room photo.",
@@ -76,6 +80,8 @@
       w3t: "Escritorio, tableta y móvil", w3: "Un panel que se adapta a cada pantalla, con su propio diseño para el móvil.",
       k0t: "Las citas en cuenta atrás", k0: "Si la próxima cita empieza en menos de dos horas, el mosaico Agenda muestra \"en 40 min\" en lugar de la hora. Mientras dura, indica cuánto falta.",
       k1t: "Calendario y campana en tu idioma", k1: "Los días de la semana y las fechas del calendario y avisos como \"Puerta principal bloqueada\" en la campana aparecen ahora en el idioma de tu perfil.",
+      k2t: "Gracias por un año increíble", k2: "Esta es la última gran actualización de 2026. En el nuevo año volvemos con todo y con muchas ideas nuevas. ¡Te deseamos felices fiestas y un feliz año nuevo!",
+      xh: "¡Felices fiestas!",
       nh: "El siguiente nivel",
       h0t: "El timbre pasa al frente", h0: "Cuando suena, cada panel muestra la imagen en directo de la puerta, también desde el salvapantallas.",
       h1t: "Efectos del tiempo en el panel", h1: "Lluvia, nieve, niebla y viento pasan suavemente sobre la foto de la habitación.",
@@ -98,6 +104,8 @@
       w3: "Un tableau de bord qui s'adapte à chaque écran, avec sa propre mise en page téléphone.",
       k0t: "Les rendez-vous en compte à rebours", k0: "Si le prochain rendez-vous commence dans moins de deux heures, la tuile de l'agenda affiche « dans 40 min » au lieu de l'heure. Pendant qu'il dure, elle indique le temps restant.",
       k1t: "Calendrier et cloche dans ta langue", k1: "Les jours et les dates du calendrier et les messages comme « Porte d'entrée verrouillée » dans la cloche s'affichent maintenant dans la langue de ton profil.",
+      k2t: "Merci pour cette année incroyable", k2: "C'est la dernière grande mise à jour de 2026. La nouvelle année, on repart à fond avec plein de nouvelles idées. Nous te souhaitons de joyeuses fêtes et une très bonne année !",
+      xh: "Joyeuses fêtes !",
       nh: "Le niveau supérieur",
       h0t: "La sonnette au premier plan", h0: "Quand on sonne, chaque tableau de bord montre l'image en direct de la porte, même depuis l'économiseur d'écran.",
       h1t: "Effets météo sur le tableau de bord", h1: "Pluie, neige, brouillard et vent passent légèrement sur la photo de la pièce.",
@@ -120,6 +128,8 @@
       w3: "Una dashboard che si adatta a ogni schermo, con un layout dedicato per il telefono.",
       k0t: "Gli appuntamenti in conto alla rovescia", k0: "Se il prossimo appuntamento è tra meno di due ore, il riquadro Agenda mostra \"tra 40 min\" invece dell'orario. Mentre è in corso, indica quanto manca alla fine.",
       k1t: "Calendario e campanella nella tua lingua", k1: "Giorni della settimana e date nel calendario e messaggi come \"Porta d'ingresso bloccata\" nella campanella ora appaiono nella lingua del tuo profilo.",
+      k2t: "Grazie per un anno fantastico", k2: "Questo è l'ultimo grande aggiornamento del 2026. Nel nuovo anno ripartiamo alla grande, con tante nuove idee. Ti auguriamo buone feste e un felice anno nuovo!",
+      xh: "Buone feste!",
       nh: "Il livello successivo",
       h0t: "Il campanello in primo piano", h0: "Quando suonano, ogni dashboard mostra l'immagine dal vivo della porta, anche dal salvaschermo.",
       h1t: "Effetti meteo sulla dashboard", h1: "Pioggia, neve, nebbia e vento passano leggeri sulla foto della stanza.",
@@ -142,6 +152,8 @@
       w3: "Ett dashbord som tilpasser seg hver skjerm, med egen mobilvisning.",
       k0t: "Avtaler teller ned", k0: "Er neste avtale mindre enn to timer unna, viser Agenda-flisen «om 40 min» i stedet for klokkeslettet. Mens den pågår, viser flisen hvor lenge det er igjen.",
       k1t: "Kalender og bjelle på ditt språk", k1: "Ukedager og datoer i kalenderen og meldinger som «Inngangsdør låst» i bjellen vises nå på språket i profilen din.",
+      k2t: "Takk for et fantastisk år", k2: "Dette er den siste store oppdateringen i 2026. I det nye året setter vi skikkelig i gang igjen, med mange nye ideer. Vi ønsker deg en god jul og et godt nytt år!",
+      xh: "God jul og godt nyttår!",
       nh: "Neste nivå",
       h0t: "Ringeklokken kommer frem", h0: "Når det ringer, viser hvert dashbord direktebildet fra døren, også fra skjermspareren.",
       h1t: "Væreffekter på dashbordet", h1: "Regn, snø, tåke og vind glir lett over rombildet.",
@@ -164,6 +176,8 @@
       w3: "Eén dashboard dat zich aan elk scherm aanpast, met een eigen telefoonweergave.",
       k0t: "Afspraken tellen af", k0: "Is de volgende afspraak minder dan twee uur weg, dan toont de Agenda-tegel ‘over 40 min’ in plaats van de tijd. Loopt hij al, dan staat er hoe lang nog.",
       k1t: "Agenda en bel in jouw taal", k1: "Weekdagen en datums in de agenda en meldingen als ‘Voordeur vergrendeld’ in de bel verschijnen nu in de taal van je profiel.",
+      k2t: "Bedankt voor een geweldig jaar", k2: "Dit is de laatste grote update van 2026. In het nieuwe jaar gaan we er weer vol tegenaan, met veel nieuwe ideeën. We wensen je fijne feestdagen en een gelukkig nieuwjaar!",
+      xh: "Fijne feestdagen!",
       nh: "Het volgende niveau",
       h0t: "De deurbel komt naar voren", h0: "Als er wordt aangebeld, toont elk dashboard het livebeeld van de deur, ook vanuit de schermbeveiliging.",
       h1t: "Weereffecten op het dashboard", h1: "Regen, sneeuw, mist en wind trekken licht over de kamerfoto.",
@@ -186,6 +200,8 @@
       w3: "Jeden pulpit, który dopasowuje się do każdego ekranu, z własnym układem na telefon.",
       k0t: "Terminy z odliczaniem", k0: "Gdy następny termin jest za mniej niż dwie godziny, kafelek Agenda pokazuje „za 40 min” zamiast godziny. Gdy trwa, pokazuje, ile jeszcze zostało.",
       k1t: "Kalendarz i dzwonek w twoim języku", k1: "Dni tygodnia i daty w kalendarzu oraz komunikaty takie jak „Drzwi wejściowe zamknięte” w dzwonku pojawiają się teraz w języku twojego profilu.",
+      k2t: "Dziękujemy za wspaniały rok", k2: "To ostatnia duża aktualizacja w 2026 roku. W nowym roku ruszamy pełną parą z wieloma nowymi pomysłami. Życzymy ci wesołych świąt i szczęśliwego nowego roku!",
+      xh: "Wesołych świąt!",
       nh: "Kolejny poziom",
       h0t: "Dzwonek na pierwszym planie", h0: "Gdy ktoś dzwoni, każdy pulpit pokazuje obraz na żywo spod drzwi, także z wygaszacza.",
       h1t: "Efekty pogody na pulpicie", h1: "Deszcz, śnieg, mgła i wiatr lekko przesuwają się po zdjęciu pokoju.",
@@ -208,6 +224,8 @@
       w3: "Um painel que se adapta a cada ecrã, com layout próprio para o telemóvel.",
       k0t: "Compromissos em contagem decrescente", k0: "Se o próximo compromisso começar em menos de duas horas, o mosaico Agenda mostra \"dentro de 40 min\" em vez da hora. Enquanto decorre, mostra quanto falta.",
       k1t: "Calendário e sino no teu idioma", k1: "Os dias da semana e as datas do calendário e avisos como \"Porta de entrada trancada\" no sino aparecem agora no idioma do teu perfil.",
+      k2t: "Obrigado por um ano incrível", k2: "Esta é a última grande atualização de 2026. No novo ano voltamos em força, com muitas ideias novas. Desejamos-te boas festas e um feliz ano novo!",
+      xh: "Boas festas!",
       nh: "O próximo nível",
       h0t: "A campainha vem para a frente", h0: "Quando tocam, cada painel mostra a imagem em direto da porta, também a partir da proteção de ecrã.",
       h1t: "Efeitos do tempo no painel", h1: "Chuva, neve, nevoeiro e vento passam levemente sobre a foto da divisão.",
@@ -227,6 +245,8 @@
       w3t: "Počítač, tablet a telefón", w3: "Jeden panel, ktorý sa prispôsobí každej obrazovke, s vlastným zobrazením pre telefón.",
       k0t: "Termíny s odpočítavaním", k0: "Ak je ďalší termín o menej ako dve hodiny, dlaždica Agenda ukáže „o 40 min“ namiesto času. Kým prebieha, ukazuje, koľko ešte zostáva.",
       k1t: "Kalendár a zvonček v tvojom jazyku", k1: "Dni v týždni a dátumy v kalendári a správy ako „Vchodové dvere zamknuté“ v zvončeku sa teraz zobrazujú v jazyku tvojho profilu.",
+      k2t: "Ďakujeme za skvelý rok", k2: "Toto je posledná veľká aktualizácia v roku 2026. V novom roku sa do toho poriadne pustíme s množstvom nových nápadov. Prajeme ti krásne sviatky a šťastný nový rok!",
+      xh: "Krásne sviatky!",
     },
   };
   // Texts for a language: its own, English for anything it does not have (yet).
@@ -242,11 +262,12 @@
   /** After an update: the news of this version - replace on every release. */
   // An optional fourth value is a picture under the text (a file in assets/news, served under /casora_assets/news).
   const WHATS_NEW = [
-    ["mdi:calendar-clock", "k0t", "k0"],
+    ["mdi:party-popper", "k2t", "k2", "holidays.jpg"],
+    ["mdi:calendar-clock", "k0t", "k0", "agenda-countdown.jpg"],
     ["mdi:translate", "k1t", "k1"],
   ];
   // A big release may set its own headline (a TEXT key); the version then stands small under it. null: "New in Casora x".
-  const WHATS_NEW_HEAD = null;
+  const WHATS_NEW_HEAD = "xh";
   const NEWS_IMG = "/casora_assets/news/";
 
   // Decide on load - before the Studio writes its own casora.* keys.
