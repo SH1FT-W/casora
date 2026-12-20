@@ -3377,7 +3377,8 @@
 "Popup sections":"Secções da janela",
 "System badge":"Emblema do sistema",
 "Shows only while a problem or an update is waiting, the most important first. A tap opens the System popup.":"Só aparece enquanto espera um problema ou uma atualização, o mais importante primeiro. Um toque abre a janela Sistema.",
-"All good":"Tudo em ordem"
+"All good":"Tudo em ordem",
+"AI proposal filled in: {n} changes. Check them, then save or discard.":"Proposta da IA preenchida: {n} alterações. Verifica-as e depois guarda ou descarta."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","O telemóvel difere em {1} definições"],

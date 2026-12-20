@@ -3377,7 +3377,8 @@
 "Popup sections":"Sections de la fenêtre",
 "System badge":"Badge système",
 "Shows only while a problem or an update is waiting, the most important first. A tap opens the System popup.":"N’apparaît que tant qu’un problème ou une mise à jour attend, le plus important d’abord. Un appui ouvre la fenêtre Système.",
-"All good":"Tout va bien"
+"All good":"Tout va bien",
+"AI proposal filled in: {n} changes. Check them, then save or discard.":"Proposition de l'IA reprise : {n} modifications. Vérifie-les, puis enregistre ou annule."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Le téléphone diffère sur {1} réglages"],

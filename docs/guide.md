@@ -19,6 +19,7 @@ Everything the [README](../README.md) leaves out: setting up, the Studio, moving
 - [Updates](#updates)
 - [AI features (optional)](#ai-features-optional)
 - [Set up with your own assistant over MCP](#set-up-with-your-own-assistant-over-mcp)
+- [Let an AI change Casora Studio settings](#let-an-ai-change-casora-studio-settings)
 - [Use your own assistant for Casora's AI features](#use-your-own-assistant-for-casoras-ai-features)
 - [Privacy in detail](#privacy-in-detail)
 - [FAQ and troubleshooting](#faq-and-troubleshooting)
@@ -318,6 +319,19 @@ You need an MCP server that can **call Home Assistant actions**, for example [ha
 5. **Open the Studio, check, apply, save.** The Studio shows *Suggestion from your assistant: 3 devices in 2 rooms* above the preview. **Review** opens the device assistant with exactly these tiles: change a room or tile type, or untick a device, then **Add**. The tiles are an ordinary unsaved change: look at them in the preview and **Save** (or undo). **Discard** drops the suggestion. A room only gets tiles when the dashboard has a room named like the area; otherwise the device shows up under *Not in a room yet*.
 
 Renaming tiles that are already on a dashboard is not part of this: the names in a proposal are for the new tiles.
+
+## Let an AI change Casora Studio settings
+
+Your AI can read and change a Casora dashboard's settings for you: the screensaver, the clock, the bell, the phone layout, the hold menu, the washer reminder and the other settings of the Studio's **Settings** page. You say what you want, for example *"Don't wake the tablet while the TV is playing, and hide the laundry reminder after four hours"*, and the AI finds the right settings.
+
+The AI never saves anything. It leaves a proposal; the next time you open that dashboard in Casora Studio, the changes are filled in and the Studio says so. Check them, then press **Save settings**, or discard them. An untouched proposal is dropped after a day.
+
+It works with any AI that can use Home Assistant's **Casora** API:
+
+- **Home Assistant's Assist with an LLM** (for example OpenAI or Anthropic): in the conversation agent's options, tick **Casora** under the APIs it may use.
+- **Your own assistant over MCP** (for example Claude): add Home Assistant's own *Model Context Protocol Server* integration and choose the **Casora** API there. Your assistant then has the tools `casora_studio_read` and `casora_studio_propose`.
+
+Only administrators can do this, like in the Studio itself. Whole-home settings (the ones that apply to every dashboard) and adding tiles or rooms are not part of it yet.
 
 ## Use your own assistant for Casora's AI features
 

@@ -3377,7 +3377,8 @@
 "Popup sections":"Bereiche im Popup",
 "System badge":"System-Badge",
 "Shows only while a problem or an update is waiting, the most important first. A tap opens the System popup.":"Erscheint nur, solange ein Problem oder ein Update wartet, das Wichtigste zuerst. Ein Tipp öffnet das System-Popup.",
-"All good":"Alles in Ordnung"
+"All good":"Alles in Ordnung",
+"AI proposal filled in: {n} changes. Check them, then save or discard.":"KI-Vorschlag eingetragen: {n} Änderungen. Prüfe sie, dann speichern oder verwerfen."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Handy weicht bei {1} Einstellungen ab"],

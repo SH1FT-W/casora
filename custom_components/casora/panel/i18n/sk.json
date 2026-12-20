@@ -3377,7 +3377,8 @@
 "Popup sections":"Časti v okne",
 "System badge":"Odznak systému",
 "Shows only while a problem or an update is waiting, the most important first. A tap opens the System popup.":"Zobrazí sa len, kým čaká problém alebo aktualizácia, najdôležitejšie najprv. Ťuknutie otvorí okno Systém.",
-"All good":"Všetko v poriadku"
+"All good":"Všetko v poriadku",
+"AI proposal filled in: {n} changes. Check them, then save or discard.":"Návrh AI vyplnený: {n} zmien. Skontroluj ich, potom ulož alebo zahoď."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Telefón sa líši v nastaveniach: {1}"],

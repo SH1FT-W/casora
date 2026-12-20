@@ -612,14 +612,18 @@ def _api(hass):
                                                 getattr(ctx, "user_id", None) if ctx else None)
             return {"answer": speech, "shown": bool(target)}
 
+    from .studio_ai import tools as studio_tools
+
     class CasoraAPI(llm.API):
         async def async_get_api_instance(self, llm_context):
             return llm.APIInstance(
                 api=self,
                 api_prompt=("When the user asks to see something in their home (a room's climate, lights, a device's "
-                            "energy use, a camera, the weather, security, a room), call casora_show; say its answer."),
+                            "energy use, a camera, the weather, security, a room), call casora_show; say its answer. "
+                            "To change how a Casora dashboard behaves or looks (its Studio settings), read them with "
+                            "casora_studio_read, then propose with casora_studio_propose; the user saves in the Studio."),
                 llm_context=llm_context,
-                tools=[ShowTool()],
+                tools=[ShowTool(), *studio_tools(llm, schema)],
             )
 
     return llm, CasoraAPI(hass=hass, id=API_ID, name="Casora")
@@ -711,6 +715,9 @@ async def _async_setup(hass) -> None:
     _pending(hass)
     if not data.get("assist_ws"):
         _register_ws(hass)
+        from .studio_ai import register_ws as studio_ws
+
+        studio_ws(hass)
         data["assist_ws"] = True
     old = data.pop("assist_rt", None)
     if isinstance(old, _Runtime):

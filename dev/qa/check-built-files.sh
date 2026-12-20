@@ -11,11 +11,13 @@ OUTPUTS=(
   $CC/panel/casora-templates.json $CC/panel/umbenennung.json
   $CC/scripts/casora-i18n.js $CC/scripts/i18n
   $CC/panel/casora-panel-i18n.js $CC/panel/i18n
+  $CC/studio_schema.py
   $CC/theme_nebel.yaml $CC/theme_salbei.yaml $CC/theme_marine.yaml $CC/theme_daemmerung.yaml $CC/theme_farbe.yaml
 )
 { python3 tools/build-templates.py \
   && python3 tools/build-i18n.py \
   && $PY tools/build-panel-i18n.py \
+  && node tools/build-studio-schema.mjs \
   && "${YAML[@]}" tools/build-nebel-theme.py \
   && "${YAML[@]}" tools/build-color-themes.py \
   ; } >/dev/null || { echo "a builder failed" >&2; exit 2; }

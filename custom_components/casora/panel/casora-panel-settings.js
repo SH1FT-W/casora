@@ -2127,10 +2127,42 @@
         if (typeof this._remember === "function") this._remember(to);
       }
       this._csLoadingDash = true;
-      try { return await load.apply(this, arguments); } finally {
+      let res;
+      try { res = await load.apply(this, arguments); } finally {
         this._csLoadingDash = false;
         this._csDashTouched = false;
       }
+      if (res !== false) { try { await this._csTakeProposal(); } catch (e) { /* no proposal: the dashboard as saved */ } }
+      return res;
+    };
+    // A proposal of the AI (studio_ai.py, casora_studio_propose) for this dashboard: into the draft like an edit of
+    // these settings in the Studio (every room, mirrored to the phone), never saved here. The server hands it over once.
+    P._csTakeProposal = async function () {
+      const st = this._state, hass = this._hass, url = this._stateUrl || this._dashUrl;
+      if (!url || !st || !st.compact || !(st.compact.rooms || []).length || !hass || !hass.user || !hass.user.is_admin) return 0;
+      const r = await hass.callWS({ type: "casora/studio/proposal", url_path: url });
+      const ch = r && r.proposal && r.proposal.changes;
+      if (!ch || typeof ch !== "object") return 0;
+      const known = new Set(typeof I().dashScopedKeys === "function" ? I().dashScopedKeys() : []);
+      const rooms = st.compact.rooms;
+      let n = 0;
+      Object.keys(ch).forEach((k) => {
+        if (!known.has(k)) return;
+        const v = ch[k], gone = v === null || v === undefined || v === "" || (Array.isArray(v) && !v.length);
+        rooms.forEach((room) => {
+          room.variables = room.variables || {};
+          if (gone) delete room.variables[k]; else room.variables[k] = v;
+        });
+        if (typeof this._mirrorToPair === "function") this._mirrorToPair(k, gone ? undefined : v, rooms);
+        n++;
+      });
+      if (!n) return 0;
+      this._markDirty();
+      this._csDashTouched = true;
+      this._status(t("AI proposal filled in: {n} changes. Check them, then save or discard.").replace("{n}", n), "ok");
+      if (this._rebuildPreview) this._rebuildPreview();
+      if (typeof this._csRepaint === "function") this._csRepaint();
+      return n;
     };
     // A change to the dashboard while a page of the new structure is open belongs to the bar.
     P._csOwnsChanges = function () { return !!this._csOpen && /^n-/.test(String(this._csPage || "")); };

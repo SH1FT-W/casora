@@ -3377,7 +3377,8 @@
 "Popup sections":"Deler i vinduet",
 "System badge":"Systemmerke",
 "Shows only while a problem or an update is waiting, the most important first. A tap opens the System popup.":"Vises bare mens et problem eller en oppdatering venter, det viktigste først. Et trykk åpner systemvinduet.",
-"All good":"Alt i orden"
+"All good":"Alt i orden",
+"AI proposal filled in: {n} changes. Check them, then save or discard.":"KI-forslag fylt inn: {n} endringer. Sjekk dem, og lagre eller forkast."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Mobil avviker i {1} innstillinger"],

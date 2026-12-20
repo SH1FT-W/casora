@@ -3378,7 +3378,8 @@
     "Popup sections": "Sekcje w oknie",
     "System badge": "Plakietka systemu",
     "Shows only while a problem or an update is waiting, the most important first. A tap opens the System popup.": "Pojawia się tylko, gdy czeka problem lub aktualizacja, najważniejsze najpierw. Dotknięcie otwiera okno System.",
-    "All good": "Wszystko w porządku"
+    "All good": "Wszystko w porządku",
+    "AI proposal filled in: {n} changes. Check them, then save or discard.": "Propozycja AI wpisana: {n} zmian. Sprawdź je, potem zapisz lub odrzuć."
   },
   "patterns": [
     [
