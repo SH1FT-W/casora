@@ -62,7 +62,8 @@ for (const lang of ['en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'nb']) {
   const d = new Date(2026, 11, 4);
   assert.ok(!GERMAN.test(s.month + ' ' + s.day), `${lang}: ${s.month.slice(0, 30)} | ${s.day.slice(0, 40)}`);
   assert.ok(s.month.startsWith(d.toLocaleDateString(lang, { month: 'long', year: 'numeric' }) + ' '), `${lang}: month title ${s.month.slice(0, 30)}`);
-  assert.ok(s.day.startsWith(d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }) + ' '), `${lang}: day title ${s.day.slice(0, 40)}`);
+  const long = d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' });   // a day heading starts with a capital letter
+  assert.ok(s.day.startsWith(long.charAt(0).toUpperCase() + long.slice(1) + ' '), `${lang}: day title ${s.day.slice(0, 40)}`);
 }
 // The calendar popup shares the month and builds its day title the same way.
 state.lang = 'nl';
