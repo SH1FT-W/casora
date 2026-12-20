@@ -3379,7 +3379,14 @@
     "System badge": "Systemmerke",
     "Shows only while a problem or an update is waiting, the most important first. A tap opens the System popup.": "Vises bare mens et problem eller en oppdatering venter, det viktigste først. Et trykk åpner systemvinduet.",
     "All good": "Alt i orden",
-    "AI proposal filled in: {n} changes. Check them, then save or discard.": "KI-forslag fylt inn: {n} endringer. Sjekk dem, og lagre eller forkast."
+    "AI proposal filled in: {n} changes. Check them, then save or discard.": "KI-forslag fylt inn: {n} endringer. Sjekk dem, og lagre eller forkast.",
+    "When someone is in the room": "Når noen er i rommet",
+    "Show the dashboard": "Vis dashbordet",
+    "Show the screensaver": "Vis skjermspareren",
+    "Show the screensaver: while someone is in the room, the screensaver stays until a touch. When nobody is in the room, the display goes dark. Fully Kiosk turns the screen off, an iPad only shows black.": "Vis skjermspareren: Så lenge noen er i rommet, blir skjermspareren stående til en berøring. Er ingen i rommet, blir skjermen mørk. Fully Kiosk slår av skjermen, en iPad viser bare svart.",
+    "Wake when someone comes close": "Vekk når noen kommer nær",
+    "Only by touch": "Bare ved berøring",
+    "This sensor shows the dashboard, for example the camera motion sensor of the Home Assistant app on the tablet.": "Denne sensoren viser dashbordet, for eksempel kameraets bevegelsessensor i Home Assistant-appen på nettbrettet."
   },
   "patterns": [
     [

@@ -310,11 +310,41 @@ FIELDS: list[dict] = json.loads(r"""
   "type": "text"
  },
  {
+  "key": "casora_screensaver_near",
+  "label": "Wake when someone comes close",
+  "section": "General",
+  "where": "Screensaver › Screensaver",
+  "hint": "This sensor shows the dashboard, for example the camera motion sensor of the Home Assistant app on the tablet.",
+  "type": "entity",
+  "domains": [
+   "binary_sensor"
+  ],
+  "empty": "Only by touch"
+ },
+ {
   "key": "casora_screensaver_photos",
   "label": "Screensaver photos",
   "section": "General",
   "where": "Screensaver › Screensaver",
   "type": "text"
+ },
+ {
+  "key": "casora_screensaver_presence",
+  "label": "When someone is in the room",
+  "section": "General",
+  "where": "Screensaver › Screensaver",
+  "hint": "Show the screensaver: while someone is in the room, the screensaver stays until a touch. When nobody is in the room, the display goes dark. Fully Kiosk turns the screen off, an iPad only shows black.",
+  "type": "select",
+  "options": [
+   {
+    "value": "",
+    "label": "Show the dashboard"
+   },
+   {
+    "value": "saver",
+    "label": "Show the screensaver"
+   }
+  ]
  },
  {
   "key": "casora_screensaver_tint",

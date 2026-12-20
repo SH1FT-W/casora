@@ -2780,6 +2780,16 @@ const SECTIONS = [
       { ...E("casora_screensaver_wake", "Wake on", ["binary_sensor"]), sub: "chrome", auto: true, scope: "dashboard",
         classes: ["motion", "occupancy", "presence"], rank: tabletRoomFirst, placeholder: "Off",
         hint: "Tablets only. When this sensor sees someone, the screensaver ends and Home shows. At night only a dimmed clock appears." },
+      // In the room (46-screensaver.js S.presenceOn/Off): '' = the sensor wakes the dashboard (above); 'saver' = while
+      // someone is in the room the screensaver shows, nobody there: the display goes dark. A touch or „Wake when
+      // someone comes close“ shows the dashboard.
+      { key: "casora_screensaver_presence", sub: "chrome", label: "When someone is in the room", type: "select", auto: true, scope: "dashboard",
+        when: (v) => !!v.casora_screensaver_wake, options: ["", "saver"],
+        optionLabels: { "": "Show the dashboard", saver: "Show the screensaver" },
+        hint: "Show the screensaver: while someone is in the room, the screensaver stays until a touch. When nobody is in the room, the display goes dark. Fully Kiosk turns the screen off, an iPad only shows black." },
+      { ...E("casora_screensaver_near", "Wake when someone comes close", ["binary_sensor"]), sub: "chrome", auto: true, scope: "dashboard",
+        when: (v) => !!v.casora_screensaver_wake && v.casora_screensaver_presence === "saver", placeholder: "Only by touch",
+        hint: "This sensor shows the dashboard, for example the camera motion sensor of the Home Assistant app on the tablet." },
       // „Not when“ (46-screensaver.js S.wakeExcept): a player or switch that holds the wake back, e.g. during a film.
       { ...E("casora_screensaver_wake_except", "Not when", ["media_player", "input_boolean", "switch"]), sub: "chrome", auto: true, scope: "dashboard",
         when: (v) => !!v.casora_screensaver_wake, placeholder: "Always wake",

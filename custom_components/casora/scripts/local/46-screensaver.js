@@ -30,6 +30,8 @@
 // casora_screensaver_calendar_range ('2w' = the calendar shows this week and the next instead of the month).
 // casora_screensaver_wake (a binary_sensor: when it turns on the screensaver ends; by day Home, at night a dimmed clock),
 // casora_screensaver_wake_except (a player or switch: while it plays or is on, the sensor wakes nothing),
+// casora_screensaver_presence ('saver' = someone in the room: the screensaver, nobody: the display dark),
+// casora_screensaver_near (a binary_sensor that shows the dashboard in that mode, e.g. the tablet's camera motion),
 // casora_screensaver_wake_screen (false = leave a Fully Kiosk screen alone).
 // casora_screensaver_clock ('digital' = the Clock shows large digits instead of a clock face).
 // Music has buttons (play/pause, next, previous, volume where the player offers them): a tap on one acts on the playing
@@ -1890,6 +1892,13 @@
     var s = String(st.state);
     return id.indexOf('media_player.') === 0 ? /^(playing|paused|buffering|on)$/.test(s) : s === 'on';
   };
+  // „When someone is in the room“ (casora_screensaver_presence): 'saver' = the room sensor brings the screensaver
+  // (not the dashboard) and its off the dark display; the dashboard comes with a touch or the near sensor.
+  S.presenceMode = function (vars) { return !!S.wakeEntity(vars) && vars.casora_screensaver_presence === 'saver'; };
+  S.nearEntity = function (vars) {
+    var v = vars && vars.casora_screensaver_near;
+    return S.presenceMode(vars) && typeof v === 'string' && /^binary_sensor\.[a-z0-9_]+$/.test(v) ? v : '';
+  };
   // Turn a Fully Kiosk screen on as well (on unless the Studio switch stored false).
   S.wakeScreen = function (vars) { var v = vars && vars.casora_screensaver_wake_screen; return !(v === false || v === 'false' || v === 0 || v === '0'); };
   // The start that fits the hour: morning 5–11, day 11–17 and evening 17–22 go to Home; night 22–5 the dim clock.
@@ -1940,7 +1949,7 @@
   S.vars = function (cfg) {
     var out = {}, keys = ['casora_screensaver', 'casora_screensaver_kind', 'casora_screensaver_calendar', 'casora_screensaver_photos', 'casora_screensaver_mix',
       'casora_screensaver_cameras', 'casora_screensaver_calendars', 'casora_screensaver_tint', 'casora_screensaver_wander', 'casora_screensaver_calendar_range', 'weather_entity', 'use_12h',
-      'casora_screensaver_wake', 'casora_screensaver_wake_except', 'casora_screensaver_wake_screen', 'casora_screensaver_clock'];
+      'casora_screensaver_wake', 'casora_screensaver_presence', 'casora_screensaver_near', 'casora_screensaver_wake_except', 'casora_screensaver_wake_screen', 'casora_screensaver_clock'];
     ((cfg && cfg.views) || []).forEach(function (v) {
       var vars = ((((v.cards || [])[0]) || {}).variables) || {};
       keys.forEach(function (k) { if ((out[k] == null || out[k] === '' || (Array.isArray(out[k]) && !out[k].length)) && vars[k] != null && vars[k] !== '') out[k] = vars[k]; });
@@ -2111,6 +2120,14 @@
     var offTap = typeof window.casoraTap === 'function' ? window.casoraTap(layer, '[data-sv-act="media"]', function (hit) { mediaTap(hit.getAttribute('data-act')); }) : null;
     layer._offTap = offTap;
     layer.setAttribute('data-casora-window', ''); document.body.appendChild(layer);
+    // The dark display (nobody in the room, S.presenceOff): black, nothing drawn; a touch wakes as on any screensaver.
+    if (night === 'dark') {
+      layer._dark = true;
+      layer.style.background = '#000';
+      layer.style.cursor = 'default';
+      live = { destroy: function () {} };
+      return;
+    }
     if (night) {
       layer._night = true;
       layer.style.background = '#000';
@@ -2224,22 +2241,81 @@
   };
   // One subscription for the picked sensor (subscribe_entities, only that entity): no polling. A new pick, or none,
   // ends the old one. The first message is the current state and wakes nothing; only off → on does (S.wakeEdge).
-  var wakeId = '', wakeUnsub = null, wakeLast = null, wakeGen = 0, wakeAt = 0;
+  // „When someone is in the room“ = „Show the screensaver“ (S.presenceMode). The room sensor turned on: a tablet at
+  // rest shows the screensaver (at night the dimmed clock) and its screen comes on; one in use stays as it is.
+  S.presenceOn = function (now) {
+    var cfg = config();
+    if (OFF || !cfg || (!FORCE && !isTablet())) return '';
+    if (window.casoraPopup && window.casoraPopup.surface) return '';
+    var vars = S.vars(cfg), hass = hassOf();
+    if (!resting(vars)) return '';
+    var except = S.wakeExcept(vars);
+    if (except && S.wakeHeld(except, hass && hass.states && hass.states[except])) return '';
+    var night = S.wakePhase(zoneHM(now || new Date(), hass)[0]) === 'night';
+    if (S.wakeScreen(vars)) screenOn(hass, S.wakeEntity(vars), night);
+    if (layer && !layer._dark && !layer._casoraFading && !!layer._night === night) return 'saver';
+    if (layer) hide();
+    show(cfg, night);
+    byHand = !!layer;
+    return 'saver';
+  };
+  // The room sensor turned off (nobody there): a tablet at rest goes dark: black over everything and a Fully Kiosk
+  // screen off. A tablet in use goes dark when its screensaver time is up (the timer below), not now.
+  S.presenceOff = function () {
+    var cfg = config();
+    if (OFF || !cfg || (!FORCE && !isTablet())) return '';
+    if (window.casoraPopup && window.casoraPopup.surface) return '';
+    var vars = S.vars(cfg);
+    if (!resting(vars)) return '';
+    darken(cfg, vars);
+    return 'off';
+  };
+  var darken = function (cfg, vars) {
+    if (!(layer && layer._dark)) { if (layer) hide(); show(cfg, 'dark'); byHand = !!layer; }
+    if (S.wakeScreen(vars)) screenOff(hassOf(), S.wakeEntity(vars));
+  };
+  // The screen off: Fully Kiosk's own interface, else the integration's „Screen“ switch in the sensor's room.
+  var screenOff = function (hass, sensor) {
+    var f = window.fully;
+    try {
+      if (f && typeof f.turnScreenOff === 'function') { f.turnScreenOff(true); return; } // true: Fully keeps running (no lock)
+    } catch (e) { return; /* Fully refused: the black layer stays */ }
+    var sw = S.screenSwitch(hass, sensor), st = sw && hass && hass.states[sw];
+    if (st && st.state === 'on' && typeof hass.callService === 'function') {
+      Promise.resolve(hass.callService('switch', 'turn_off', { entity_id: sw })).catch(function () { /* the screen stays as it is */ });
+    }
+  };
+  S._screenOff = screenOff;
+  // One subscription for the picked sensors (subscribe_entities, only them): the room sensor and, in the
+  // „screensaver“ mode, the near sensor. No polling; a new pick, or none, ends the old one. The first message is the
+  // current state and changes nothing; only off → on (S.wakeEdge) and, in that mode, the room sensor's on → off do.
+  var wakeId = '', wakeUnsub = null, wakeLast = {}, wakeGen = 0, wakeAt = {};
+  S._roomEmpty = function () { var cfg = config(); var id = cfg && S.wakeEntity(S.vars(cfg)); return !!id && wakeLast[id] === 'off'; };
   var wakeSync = function (cfg) {
     var hass = hassOf();
-    var want = !OFF && cfg && (FORCE || isTablet()) ? S.wakeEntity(S.vars(cfg)) : '';
+    var vars = cfg ? S.vars(cfg) : {};
+    var ids = !OFF && cfg && (FORCE || isTablet()) ? [S.wakeEntity(vars), S.nearEntity(vars)].filter(Boolean) : [];
+    if (ids.length === 2 && ids[0] === ids[1]) ids.pop();
+    var want = ids.join(',');
     if (want === wakeId) return;
     if (wakeUnsub) { try { wakeUnsub(); } catch (e) { /* closed */ } }
-    wakeUnsub = null; wakeId = want; wakeLast = null;
+    wakeUnsub = null; wakeId = want; wakeLast = {}; wakeAt = {};
     var gen = ++wakeGen;
     if (!want || !hass || !hass.connection || typeof hass.connection.subscribeMessage !== 'function') { if (!want) return; wakeId = ''; return; }
     Promise.resolve(hass.connection.subscribeMessage(function (msg) {
-      var s = S.wakeMsg(msg, want);
-      if (s == null || gen !== wakeGen) return;
-      var prev = wakeLast;
-      wakeLast = s;
-      if (S.wakeEdge(prev, s, wakeAt, Date.now())) { wakeAt = Date.now(); S.wakeNow(); }
-    }, { type: 'subscribe_entities', entity_ids: [want] })).then(function (u) {
+      if (gen !== wakeGen) return;
+      ids.forEach(function (id, i) {
+        var s = S.wakeMsg(msg, id);
+        if (s == null) return;
+        var prev = wakeLast[id];
+        wakeLast[id] = s;
+        var c = config(), mode = !!c && S.presenceMode(S.vars(c));
+        if (S.wakeEdge(prev, s, wakeAt[id], Date.now())) {
+          wakeAt[id] = Date.now();
+          if (i === 0 && mode) S.presenceOn(); else S.wakeNow();
+        } else if (i === 0 && mode && prev === 'on' && s === 'off') S.presenceOff();
+      });
+    }, { type: 'subscribe_entities', entity_ids: ids })).then(function (u) {
       if (gen !== wakeGen) { try { u(); } catch (e) { /* closed */ } return; }
       wakeUnsub = u;
     }, function () { /* refused: no retry loop; a new pick tries again */ });
@@ -2255,7 +2331,11 @@
     if ((!mins && !byHand) || (!FORCE && !isTablet())) { if (layer) hide(); bump(); return; }
     // Never over an open popup: someone is reading it.
     if (window.casoraPopup && window.casoraPopup.surface) { if (layer) hide(); bump(); return; }
-    if (!layer && Date.now() - lastAct >= mins * 60000) show(cfg);
+    if (!layer && Date.now() - lastAct >= mins * 60000) {
+      // „Show the screensaver“ mode and nobody in the room: the time is up, the display goes dark instead.
+      var v = S.vars(cfg);
+      if (S.presenceMode(v) && S._roomEmpty()) darken(cfg, v); else show(cfg);
+    }
   }, 5000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && !layer) bump(); });
 })();

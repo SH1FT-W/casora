@@ -3379,7 +3379,14 @@
     "System badge": "Plakietka systemu",
     "Shows only while a problem or an update is waiting, the most important first. A tap opens the System popup.": "Pojawia się tylko, gdy czeka problem lub aktualizacja, najważniejsze najpierw. Dotknięcie otwiera okno System.",
     "All good": "Wszystko w porządku",
-    "AI proposal filled in: {n} changes. Check them, then save or discard.": "Propozycja AI wpisana: {n} zmian. Sprawdź je, potem zapisz lub odrzuć."
+    "AI proposal filled in: {n} changes. Check them, then save or discard.": "Propozycja AI wpisana: {n} zmian. Sprawdź je, potem zapisz lub odrzuć.",
+    "When someone is in the room": "Gdy ktoś jest w pokoju",
+    "Show the dashboard": "Pokaż pulpit",
+    "Show the screensaver": "Pokaż wygaszacz ekranu",
+    "Show the screensaver: while someone is in the room, the screensaver stays until a touch. When nobody is in the room, the display goes dark. Fully Kiosk turns the screen off, an iPad only shows black.": "Pokaż wygaszacz ekranu: dopóki ktoś jest w pokoju, wygaszacz ekranu zostaje do dotknięcia. Gdy nikogo nie ma w pokoju, ekran ciemnieje. Fully Kiosk wyłącza ekran, iPad pokazuje tylko czerń.",
+    "Wake when someone comes close": "Wybudź przy zbliżeniu",
+    "Only by touch": "Tylko dotykiem",
+    "This sensor shows the dashboard, for example the camera motion sensor of the Home Assistant app on the tablet.": "Ten czujnik pokazuje pulpit, na przykład czujnik ruchu kamery aplikacji Home Assistant na tablecie."
   },
   "patterns": [
     [

@@ -3378,7 +3378,14 @@
 "System badge":"Odznak systému",
 "Shows only while a problem or an update is waiting, the most important first. A tap opens the System popup.":"Zobrazí sa len, kým čaká problém alebo aktualizácia, najdôležitejšie najprv. Ťuknutie otvorí okno Systém.",
 "All good":"Všetko v poriadku",
-"AI proposal filled in: {n} changes. Check them, then save or discard.":"Návrh AI vyplnený: {n} zmien. Skontroluj ich, potom ulož alebo zahoď."
+"AI proposal filled in: {n} changes. Check them, then save or discard.":"Návrh AI vyplnený: {n} zmien. Skontroluj ich, potom ulož alebo zahoď.",
+"When someone is in the room":"Keď je niekto v miestnosti",
+"Show the dashboard":"Zobraziť dashboard",
+"Show the screensaver":"Zobraziť šetrič obrazovky",
+"Show the screensaver: while someone is in the room, the screensaver stays until a touch. When nobody is in the room, the display goes dark. Fully Kiosk turns the screen off, an iPad only shows black.":"Zobraziť šetrič obrazovky: kým je niekto v miestnosti, šetrič obrazovky zostane až do dotyku. Keď v miestnosti nikto nie je, displej stmavne. Fully Kiosk vypne obrazovku, iPad zobrazí len čiernu.",
+"Wake when someone comes close":"Prebudiť pri priblížení",
+"Only by touch":"Len dotykom",
+"This sensor shows the dashboard, for example the camera motion sensor of the Home Assistant app on the tablet.":"Tento senzor zobrazí dashboard, napríklad senzor pohybu kamery aplikácie Home Assistant na tablete."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Telefón sa líši v nastaveniach: {1}"],

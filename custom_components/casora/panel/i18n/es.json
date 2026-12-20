@@ -3378,7 +3378,14 @@
 "System badge":"Insignia de sistema",
 "Shows only while a problem or an update is waiting, the most important first. A tap opens the System popup.":"Solo aparece mientras espera un problema o una actualización, lo más importante primero. Un toque abre la ventana Sistema.",
 "All good":"Todo en orden",
-"AI proposal filled in: {n} changes. Check them, then save or discard.":"Propuesta de la IA aplicada: {n} cambios. Revísalos y después guarda o descarta."
+"AI proposal filled in: {n} changes. Check them, then save or discard.":"Propuesta de la IA aplicada: {n} cambios. Revísalos y después guarda o descarta.",
+"When someone is in the room":"Cuando hay alguien en la habitación",
+"Show the dashboard":"Mostrar el panel",
+"Show the screensaver":"Mostrar el salvapantallas",
+"Show the screensaver: while someone is in the room, the screensaver stays until a touch. When nobody is in the room, the display goes dark. Fully Kiosk turns the screen off, an iPad only shows black.":"Mostrar el salvapantallas: mientras haya alguien en la habitación, el salvapantallas sigue hasta que se toque. Si no hay nadie, la pantalla se oscurece. Fully Kiosk apaga la pantalla, un iPad solo muestra negro.",
+"Wake when someone comes close":"Despertar al acercarse",
+"Only by touch":"Solo al tocar",
+"This sensor shows the dashboard, for example the camera motion sensor of the Home Assistant app on the tablet.":"Este sensor muestra el panel, por ejemplo el sensor de movimiento de la cámara de la app de Home Assistant en la tableta."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","El móvil difiere en {1} ajustes"],
