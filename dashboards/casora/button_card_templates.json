@@ -19695,16 +19695,16 @@
       "casora_default_name": "Kaffee",
       "show_progress": true,
       "progress_transport": false,
-      "progress_value": "[[[\n  /* Kreis oben rechts = Fortschritt des Bezugs (window._casoraCoffee.ring), sonst aus. */\n  const K = window._casoraCoffee;\n  const s = K ? K.of(entity, hass, states) : null;\n  return K && s ? K.ring(s) : null;\n]]]\n"
+      "progress_value": "[[[\n  /* Kreis oben rechts = Fortschritt des Bezugs (window._casoraCoffee.ring), sonst aus. */\n  const K = window._casoraCoffee;\n  const s = K ? K.of(entity, hass, states, variables.plug_entity) : null;\n  return K && s ? K.ring(s) : null;\n]]]\n"
     },
     "hold_action": {
       "action": "[[[\n  /* Halten (1.6): Casoras Halten-Menü bzw. dasselbe Popup wie Tippen (22-halten.js). */\n  return window.casoraPopup && window.casoraPopup.enabled && window.CASORA_HOLD_MENU !== false ? 'more-info' : 'none';\n]]]\n",
       "haptic": "medium"
     },
     "icon_tap_action": {
-      "action": "[[[\n  /* Icon schaltet den Strom der Maschine (falls sie einen Schalter hat), sonst wie Tippen auf die Kachel. */\n  const K = window._casoraCoffee;\n  if (!K || !entity) return 'none';\n  return K.iconService(K.find(hass, entity.entity_id), K.of(entity, hass, states)) ? 'call-service' : 'none';\n]]]\n",
-      "service": "[[[\n  const K = window._casoraCoffee;\n  if (!K || !entity) return 'none';\n  return K.iconService(K.find(hass, entity.entity_id), K.of(entity, hass, states)) || 'none';\n]]]\n",
-      "service_data": "[[[\n  const K = window._casoraCoffee;\n  const c = K && entity ? K.find(hass, entity.entity_id) : null;\n  return { entity_id: c && c.power ? c.power : entity?.entity_id };\n]]]\n",
+      "action": "[[[\n  /* Icon schaltet den Strom der Maschine (falls sie einen Schalter hat), sonst wie Tippen auf die Kachel. */\n  const K = window._casoraCoffee;\n  if (!K || !entity) return 'none';\n  return K.iconService(K.find(hass, entity.entity_id, variables.plug_entity), K.of(entity, hass, states, variables.plug_entity)) ? 'call-service' : 'none';\n]]]\n",
+      "service": "[[[\n  const K = window._casoraCoffee;\n  if (!K || !entity) return 'none';\n  return K.iconService(K.find(hass, entity.entity_id, variables.plug_entity), K.of(entity, hass, states, variables.plug_entity)) || 'none';\n]]]\n",
+      "service_data": "[[[\n  const K = window._casoraCoffee;\n  const c = K && entity ? K.find(hass, entity.entity_id, variables.plug_entity) : null;\n  return { entity_id: c && c.power ? c.power : entity?.entity_id };\n]]]\n",
       "haptic": "light"
     },
     "state": [
@@ -19728,7 +19728,7 @@
               "box-shadow": "var(--button-card-box-shadow-active, var(--button-card-box-shadow)) !important"
             },
             {
-              "--casora-icon-color-current": "[[[ const K = window._casoraCoffee; const s = K ? K.of(entity, hass, states) : null; return K && s ? K.color(s) : 'var(--casora-color-teal, #4E9E95)'; ]]]"
+              "--casora-icon-color-current": "[[[ const K = window._casoraCoffee; const s = K ? K.of(entity, hass, states, variables.plug_entity) : null; return K && s ? K.color(s) : 'var(--casora-color-teal, #4E9E95)'; ]]]"
             },
             {
               "--casora-icon-circle-bg": "color-mix(in srgb, var(--casora-tile-tone-chip, rgba(255,255,255,0.28)) var(--casora-tile-tone-share, 0%), var(--casora-icon-color-current))"
@@ -19773,17 +19773,17 @@
             }
           ]
         },
-        "value": "[[[\n  // Kaffeevollautomat: hinterlegt beim Bezug, Aufheizen, Pflege und bei Hinweisen (orange/rot, 25-coffee.js).\n  const K = window._casoraCoffee;\n  const s = K ? K.of(entity, hass, states) : null;\n  return !!(K && K.active(s));\n]]]\n"
+        "value": "[[[\n  // Kaffeevollautomat: hinterlegt beim Bezug, Aufheizen, Pflege und bei Hinweisen (orange/rot, 25-coffee.js).\n  const K = window._casoraCoffee;\n  const s = K ? K.of(entity, hass, states, variables.plug_entity) : null;\n  return !!(K && K.active(s));\n]]]\n"
       }
     ],
-    "state_display": "[[[\n  const fit = (t) => window.casoraStateFit?.(t) ?? (window.casoraEsc || String)(t);\n  // „Bereit“, „Heizt auf“, „Cappuccino · 40 %“ (schmal „40 % Cappuccino“), „Wasser leer“, „Aus“ (window._casoraCoffee.tileText).\n  // Name der Kachel mitgeben: heißt das Getränk genauso („Kaffee“), steht „Läuft“ statt doppeltem Namen.\n  const K = window._casoraCoffee;\n  const nm = typeof this._config?.name === 'string' && this._config.name.indexOf('[[[') < 0 ? this._config.name : ((window.casoraEntityName ? window.casoraEntityName.of(null, entity?.entity_id, entity?.attributes?.friendly_name) : entity?.attributes?.friendly_name) || '');\n  const narrow = (this.offsetWidth || 999) < 240;\n  return K ? fit(K.tileText(K.of(entity, hass, states), narrow, nm)) : '';\n]]]\n",
+    "state_display": "[[[\n  const fit = (t) => window.casoraStateFit?.(t) ?? (window.casoraEsc || String)(t);\n  // „Bereit“, „Heizt auf“, „Cappuccino · 40 %“ (schmal „40 % Cappuccino“), „Wasser leer“, „Aus“ (window._casoraCoffee.tileText).\n  // Name der Kachel mitgeben: heißt das Getränk genauso („Kaffee“), steht „Läuft“ statt doppeltem Namen.\n  const K = window._casoraCoffee;\n  const nm = typeof this._config?.name === 'string' && this._config.name.indexOf('[[[') < 0 ? this._config.name : ((window.casoraEntityName ? window.casoraEntityName.of(null, entity?.entity_id, entity?.attributes?.friendly_name) : entity?.attributes?.friendly_name) || '');\n  const narrow = (this.offsetWidth || 999) < 240;\n  return K ? fit(K.tileText(K.of(entity, hass, states, variables.plug_entity), narrow, nm)) : '';\n]]]\n",
     "styles": {
       "card": [
         {
           "--casora-icon-inactive-color": "var(--casora-color-teal, #4E9E95)"
         },
         {
-          "--casora-progress-display": "[[[\n  /* Ring nur beim Bezug mit Prozent (die Entität hat je Integration andere Zustände). */\n  const K = window._casoraCoffee;\n  const s = K ? K.of(entity, hass, states) : null;\n  return K && s && K.ring(s) != null ? 'var(--casora-tile-extras, block)' : 'none';\n]]]\n"
+          "--casora-progress-display": "[[[\n  /* Ring nur beim Bezug mit Prozent (die Entität hat je Integration andere Zustände). */\n  const K = window._casoraCoffee;\n  const s = K ? K.of(entity, hass, states, variables.plug_entity) : null;\n  return K && s && K.ring(s) != null ? 'var(--casora-tile-extras, block)' : 'none';\n]]]\n"
         }
       ]
     }
@@ -19808,7 +19808,7 @@
   "casora_popup_lawn_mower": {
     "tap_action": {
       "casora_popup": {
-        "content": "[[[\n  /* Lawn mower: state with battery, keys To station · Mow/Pause · Park, left status (battery, connection, error, next start,\n     mode, work area, rain, blades, hours) and settings (cutting height, zone), right the mowing runs of the last 7 days –\n     window._casoraMower.popup in 16-maeher.js; rows only where the integration has the entity (SOURCES). */\n  return window._casoraMower ? window._casoraMower.popup(entity, states, hass) : { type: 'vertical-stack', cards: [] };\n]]]\n",
+        "content": "[[[\n  /* Lawn mower: state with battery, keys To station · Mow/Pause · Park, left status (battery, connection, error, next start,\n     mode, work area, rain, blades, hours) and settings (cutting height, zone), right the mowing runs of the last 7 days –\n     window._casoraMower.popup in 16-maeher.js; rows only where the integration has the entity (SOURCES). */\n  return window._casoraMower ? window._casoraMower.popup(entity, states, hass, variables.plug_entity) : { type: 'vertical-stack', cards: [] };\n]]]\n",
         "dismiss_on_background": true,
         "popup_styles": [
           {
@@ -19832,7 +19832,7 @@
   "casora_popup_pet": {
     "tap_action": {
       "casora_popup": {
-        "content": "[[[\n  /* Pet tracker (community card, card request #25): place with live tracking, sound and light, map, status,\n     today's activity and the places of the last days - window._casoraPet.popup in 26-haustier.js. */\n  return window._casoraPet ? window._casoraPet.popup(entity, states, hass) : { type: 'vertical-stack', cards: [] };\n]]]\n",
+        "content": "[[[\n  /* Pet tracker (community card, card request #25): place with live tracking, sound and light, map, status,\n     today's activity and the places of the last days - window._casoraPet.popup in 26-haustier.js. */\n  return window._casoraPet ? window._casoraPet.popup(entity, states, hass, variables.plug_entity) : { type: 'vertical-stack', cards: [] };\n]]]\n",
         "dismiss_on_background": true,
         "popup_styles": [
           {
@@ -19880,7 +19880,7 @@
   "casora_popup_coffee": {
     "tap_action": {
       "casora_popup": {
-        "content": "[[[\n  /* Kaffeevollautomat: Kopf mit Status, beim Bezug großer Ring, links Getränke (antippen, dann\n     starten) mit Stärke/Menge/Temperatur bzw. „Abbrechen“, rechts Hinweise, Pflege und Statistik – window._casoraCoffee.popup\n     in 25-coffee.js. Strom an/aus ist der Hauptschalter im Kopf. */\n  return window._casoraCoffee ? window._casoraCoffee.popup(entity, states, hass) : { type: 'vertical-stack', cards: [] };\n]]]\n",
+        "content": "[[[\n  /* Kaffeevollautomat: Kopf mit Status, beim Bezug großer Ring, links Getränke (antippen, dann\n     starten) mit Stärke/Menge/Temperatur bzw. „Abbrechen“, rechts Hinweise, Pflege und Statistik – window._casoraCoffee.popup\n     in 25-coffee.js. Strom an/aus ist der Hauptschalter im Kopf. */\n  return window._casoraCoffee ? window._casoraCoffee.popup(entity, states, hass, variables.plug_entity) : { type: 'vertical-stack', cards: [] };\n]]]\n",
         "dismiss_on_background": true,
         "popup_styles": [
           {

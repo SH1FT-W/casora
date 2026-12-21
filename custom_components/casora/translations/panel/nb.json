@@ -1519,6 +1519,7 @@
     "Electricity price per kWh": "Strømpris per kWh",
     "Leak sensor": "Lekkasjesensor",
     "Leak sensor battery": "Batteri lekkasjesensor",
+    "The tile's on/off switches this plug instead of the machine.": "Av/på på flisen styrer denne pluggen i stedet for maskinen.",
     "Measures power and energy; the popup shows usage and cost.": "Måler effekt og energi; popupen viser forbruk og kostnad.",
     "Operation state": "Driftstilstand",
     "Print status": "Utskriftsstatus",

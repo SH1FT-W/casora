@@ -500,6 +500,7 @@
     if (hitc && hitc.R === R && R && liveCount(hass, hitc.ids) === hitc.n) return hitc.c;
     var c = K.roles(K.items(hass, id), id);
     var ids = devIds(hass, id);
+    if (key !== id) c = Object.assign({}, c, { power: plug });
     cache[key] = { R: R, c: c, ids: ids, n: liveCount(hass, ids) };
     return c;
   };
@@ -862,17 +863,19 @@
   (window._casoraRingHueHooks = window._casoraRingHueHooks || []).push(function (src, key) {
     if (!/\bcasora_coffee\b/.test(key) || !src || !src._stateObj) return null;
     var ha = document.querySelector('home-assistant');
-    var s = K.of(src._stateObj, ha && ha.hass);
+    var s = K.of(src._stateObj, ha && ha.hass, null, plugOf(src));
     if (!s) return null;
     return { hue: K.color(s), off: s.st === 'aus' || s.st === 'offline' };
   });
+  // The tile's own smart plug (variables.plug_entity), if one is picked.
+  var plugOf = function (src) { return (src && src._config && src._config.variables && src._config.variables.plug_entity) || null; };
   // Main switch in the header = the machine's power.
   (window._casoraHeadSwitchHooks = window._casoraHeadSwitchHooks || []).push(function (src, hass) {
     var tpl = [].concat((src && src._config && src._config.template) || []).join(' ');
     if (!/\bcasora_coffee\b/.test(tpl)) return null;
     var id = src._stateObj && src._stateObj.entity_id;
     if (!id) return false;
-    var c = K.find(hass, id);
+    var c = K.find(hass, id, plugOf(src));
     // Switch in the device color (teal), also when the header tile shows a warning (orange/red).
     return c.power ? { entities: [c.power], color: COLOR.on } : false;
   });
@@ -1178,9 +1181,9 @@
   });
 
   // ── Hold menu (22-halten.js): on/off, start two drinks directly (with a question), cancel while brewing ──
-  K.hold = function (hass, id) {
+  K.hold = function (hass, id, plug) {
     if (!hass || !id || !K.is(hass, id)) return [];
-    var S = hass.states || {}, c = K.find(hass, id), s = withPick(c, K.status(c, S)), out = [];
+    var S = hass.states || {}, c = K.find(hass, id, plug), s = withPick(c, K.status(c, S)), out = [];
     if (s.dead) return out;
     // On/off – only when the tile is not the switch itself (then the menu's main entry switches already).
     if (c.power && c.power !== id && S[c.power] && !bad(S[c.power].state)) {
@@ -1211,18 +1214,18 @@
     });
     top.forEach(function (x) {
       // The drink's icon as in the grid (the hold menu can draw own masks since 16.10.).
-      out.push({ key: 'fn', t: x.label + ' starten', ic: x.icon, fn: function () { var h = hassNow() || hass; K.go(h, K.find(h, id), x.raw, true); } });
+      out.push({ key: 'fn', t: x.label + ' starten', ic: x.icon, fn: function () { var h = hassNow() || hass; K.go(h, K.find(h, id, plug), x.raw, true); } });
     });
     return out;
   };
 
   // ── Popup ─────────────────────────────────────────────────────────────────
-  K.popup = function (entity, states, hass) {
+  K.popup = function (entity, states, hass, plug) {
     var KIT = window._casoraSoftKit, UI = window._casoraUI;
     var empty = { type: 'vertical-stack', cards: [] };
     var id = entity && entity.entity_id;
     if (!KIT || !UI || !id) return empty;
-    var c = K.find(hass, id);
+    var c = K.find(hass, id, plug);
     // Always the short drink list when opening (D18).
     more[c.anchor] = false;
     gridH[c.anchor] = 0;

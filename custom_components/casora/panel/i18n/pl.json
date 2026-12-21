@@ -1517,6 +1517,7 @@
 "Electricity price per kWh":"Cena prądu za kWh",
 "Leak sensor":"Czujnik zalania",
 "Leak sensor battery":"Bateria czujnika zalania",
+"The tile's on/off switches this plug instead of the machine.":"Włącznik kafelka steruje tym gniazdkiem zamiast urządzeniem.",
 "Measures power and energy; the popup shows usage and cost.":"Mierzy moc i energię; okno pokazuje zużycie i koszt.",
 "Operation state":"Stan pracy",
 "Print status":"Stan wydruku",
