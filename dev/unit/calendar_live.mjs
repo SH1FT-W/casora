@@ -104,6 +104,27 @@ for (const listed of [false, true]) {
 }
 console.log('ok a failed subscribe is tried again after a short delay');
 
+// The full ladder: 5 s, then 15 s, then every 60 s; a success ends the retries.
+{
+  let fail = true;
+  const steps = [5000, 15000, 60000];
+  const p = page({ now: Date.UTC(2054, 10, 13, 10), answer: () => (fail ? Promise.reject({ code: 'not_found' }) : []) });
+  p.line(); await settle();
+  for (const ms of [...steps, 60000]) {
+    const n = p.fake.subs.length;
+    for (const other of steps.filter((o) => o !== ms)) { p.fire(other); await settle(); }
+    assert.equal(p.fake.subs.length, n, 'no try before ' + ms + ' ms');
+    p.fire(ms); await settle();
+    assert.equal(p.fake.subs.length, n + 1, 'the next try comes after ' + ms + ' ms');
+  }
+  fail = false; p.fire(60000); await settle();
+  const done = p.fake.subs.length; // the first subscribe, four failed retries, one success
+  for (const ms of steps) p.fire(ms);
+  await settle();
+  assert.equal(p.fake.subs.length, done, 'a success sets no further retry');
+}
+console.log('ok the retry waits 5 s, 15 s, then every minute');
+
 // Not found at subscribe time: the calendar appears in the states later, and the timer retry subscribes it.
 {
   const states = {};
