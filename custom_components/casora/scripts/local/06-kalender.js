@@ -85,6 +85,7 @@
     softCache = { src: list, out: out };
     return out;
   };
+  var calIcon = function (id) { return window.casoraCalendarIcon ? window.casoraCalendarIcon(hassNow(), id) : ''; };
   var calOf = function (cals, id) { for (var i = 0; i < cals.length; i++) if (cals[i].entity === id) return cals[i]; return { entity: id, name: id, color: '#8E8E93' }; };
 
   // The calendar popup keeps every event; the Agenda tile skips filtered titles (rule in 06a-kalender-filter.js).
@@ -317,10 +318,13 @@
       + '.hcal-lg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}'
       + '.hcal-c{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:6px 11px;border-radius:999px;cursor:pointer;user-select:none;-webkit-user-select:none;background:rgba(255,255,255,0.10);color:' + T.ink + ';-webkit-tap-highlight-color:transparent;}'
       + '.hcal-c i{width:8px;height:8px;border-radius:50%;pointer-events:none;}'
-      + '.hcal-c.off{background:transparent;color:' + T.ink3 + ';box-shadow:inset 0 0 0 1px rgba(255,255,255,0.16);}.hcal-c.off i{opacity:.35;}'
+      // A calendar's own symbol takes its dot's place: 14 px, 3 px out each side of the dot's 8 px box, so both centers meet.
+      + '.hcal-c ha-icon{--mdc-icon-size:14px;width:14px;height:14px;margin:0 0 0 -3px;display:flex;flex:none;pointer-events:none;}'
+      + '.hcal-c.off{background:transparent;color:' + T.ink3 + ';box-shadow:inset 0 0 0 1px rgba(255,255,255,0.16);}.hcal-c.off i,.hcal-c.off ha-icon{opacity:.35;}'
       + '.hcal-r{display:flex;align-items:stretch;gap:12px;padding:9px 0;}'
       + '.hcal-r + .hcal-r{border-top:1px solid var(--casora-popup-divider, rgba(255,255,255,0.08));}'
       + '.hcal-bar{width:4px;border-radius:2px;flex:none;}'
+      + '.hcal-ri{--mdc-icon-size:20px;width:20px;height:20px;display:flex;flex:none;align-self:center;}'
       + '.hcal-tm{flex:none;width:52px;font-size:14px;font-variant-numeric:tabular-nums;color:' + T.ink2 + ';line-height:1.35;}'
       + '.hcal-tx{flex:1;min-width:0;}'
       /* Titel und Unterzeile (Kalender · bis … · Ort) einzeilig mit „…“ – die Unterzeile lief sonst weiter. */
@@ -400,7 +404,7 @@
       + '</style>';
   };
   var row = function (e, cals, withDay) {
-    var c = calOf(cals, e.cal);
+    var c = calOf(cals, e.cal), ic = calIcon(e.cal);
     var tm = e.allDay ? 'ganztägig' : hm(evStart(e));
     // More than one day by the calendar: 25.10. is 25 hours long and still one day.
     var span = e.allDay && Math.round((day0(evEnd(e)) - day0(evStart(e))) / 86400000) > 1 ? 'bis ' + dayWord(addD(evEnd(e), -1), false) : (!e.allDay ? 'bis ' + hm(evEnd(e)) : '');
@@ -410,12 +414,13 @@
     var sub = [c.name, span, loc].filter(Boolean).join(' · ');
     return '<div class="hcal-r"><div class="hcal-bar" style="background:' + esc(c.color) + ';"></div>'
       + '<div class="hcal-tm"' + (e.allDay ? ' style="font-size:12px;"' : '') + '>' + esc(tm) + '</div>'
-      + '<div class="hcal-tx"><div class="hcal-tt">' + esc(e.name) + '</div><div class="hcal-ts">' + esc(sub) + '</div></div></div>';
+      + '<div class="hcal-tx"><div class="hcal-tt">' + esc(e.name) + '</div><div class="hcal-ts">' + esc(sub) + '</div></div>'
+      + (ic ? '<ha-icon class="hcal-ri" icon="' + esc(ic) + '" style="color:' + esc(c.color) + ';"></ha-icon>' : '') + '</div>';
   };
 
   /* Monat mit Punkten, Blättern und Legende: gemeinsam für das Kalender- und das Abfall-Popup.
      pre: Vorsilbe der Tipp-Aktionen ('' Kalender, 'w' Abfall), dots(d) → Farben des Tages,
-     legend: [{ key, color, name, off }]. */
+     legend: [{ key, color, name, off, icon? }]. */
   var monthHtml = function (m, sel, pre, dots, legend, selAuto, todayIn) {
     var today = todayIn || today0(), gs = gridStart(m);
     var isCur = +monthOf(m) === +monthOf(today);
@@ -435,7 +440,7 @@
     }
     g += '</div>';
     var lg = '<div class="hcal-lg">' + legend.map(function (c) {
-      return '<span class="hcal-c' + (c.off ? ' off' : '') + '" data-hcal="' + esc(c.key) + '"><i style="background:' + esc(c.color) + ';"></i>' + esc(c.name) + '</span>';
+      return '<span class="hcal-c' + (c.off ? ' off' : '') + '" data-hcal="' + esc(c.key) + '">' + (c.icon ? '<ha-icon icon="' + esc(c.icon) + '" style="color:' + esc(c.color) + ';"></ha-icon>' : '<i style="background:' + esc(c.color) + ';"></i>') + esc(c.name) + '</span>';
     }).join('') + '</div>';
     if (SOFT()) return CSS() + '<div class="hcal hs">' + sHead(esc(monthYear(m)), nav, true) + '<div class="hcal-pl">' + g + lg + '</div></div>';
     return CSS() + '<div class="hcal">' + head(esc(monthYear(m)), nav) + g + lg + '</div>';
@@ -599,7 +604,7 @@
         var cols = [];
         (K.ev ? onDay(d) : []).forEach(function (e) { var cc = calOf(cals, e.cal).color; if (cols.indexOf(cc) < 0) cols.push(cc); });
         return cols;
-      }, cals.map(function (c) { return { key: 'cal:' + c.entity, color: c.color, name: c.name, off: !!K.hide[c.entity] }; }));
+      }, cals.map(function (c) { return { key: 'cal:' + c.entity, color: c.color, name: c.name, off: !!K.hide[c.entity], icon: calIcon(c.entity) }; }));
     }
     if (k === 'day') {
       var list = K.ev ? onDay(sel) : [];
