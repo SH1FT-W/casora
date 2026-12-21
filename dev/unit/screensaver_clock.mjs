@@ -87,4 +87,20 @@ live.update();
 assert.equal(hands[2].style.animationDelay, 'kept', 'same minute, same markup: not set again (the hand keeps turning)');
 live.destroy();
 
+// The Photos screensaver draws a new photo element every minute: syncHands puts its pan (60 s out, 60 s back) where
+// it was, counted from the start of the two-minute turn of the room. No hands there.
+let at, photo;
+const frame = { isConnected: true, firstElementChild: null, getRootNode: () => null, html: '',
+  set innerHTML(v) { this.html = v; photo = /cs-photo/.test(v) ? { style: {} } : null; },
+  querySelector(q) { return q === '.cs-photo' ? photo : null; },
+  querySelectorAll: () => [] };
+const pan = (min, sec, ms = 0) => { at = Date.UTC(2026, 11, 5, 13, min, sec, ms); shot.update(); return photo.style.animationDelay; };
+at = Date.UTC(2026, 11, 5, 13, 8, 0);
+const shot = S.mount(frame, 'fotos', { context: () => ({ hass: hass('server'), now: new Date(at), vars: {}, rooms: [{ name: 'Room', url: '/room.jpg' }] }) });
+assert.equal(photo.style.animationDelay, '-0.000s', 'a new room starts at the beginning');
+assert.equal(pan(9, 0), '-60.000s', 'a new minute: the pan goes on at its far end');
+assert.equal(pan(10, 0), '-0.000s', 'the next turn starts at the beginning');
+assert.equal(pan(11, 30, 250), '-90.250s', 'a redraw mid-minute: on the way back');
+shot.destroy();
+
 console.log('screensaver_clock: ok');
