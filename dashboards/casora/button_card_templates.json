@@ -19808,7 +19808,7 @@
   "casora_popup_lawn_mower": {
     "tap_action": {
       "casora_popup": {
-        "content": "[[[\n  /* Lawn mower: state with battery, keys To station · Mow/Pause · Park, left status (battery, connection, error, next start,\n     mode, work area, rain, blades, hours) and settings (cutting height, zone), right the mowing runs of the last 7 days –\n     window._casoraMower.popup in 16-maeher.js; rows only where the integration has the entity (SOURCES). */\n  return window._casoraMower ? window._casoraMower.popup(entity, states, hass, variables.plug_entity) : { type: 'vertical-stack', cards: [] };\n]]]\n",
+        "content": "[[[\n  /* Lawn mower: state with battery, keys To station · Mow/Pause · Park, left status (battery, connection, error, next start,\n     mode, work area, rain, blades, hours) and settings (cutting height, zone), right the mowing runs of the last 7 days –\n     window._casoraMower.popup in 16-maeher.js; rows only where the integration has the entity (SOURCES). */\n  return window._casoraMower ? window._casoraMower.popup(entity, states, hass) : { type: 'vertical-stack', cards: [] };\n]]]\n",
         "dismiss_on_background": true,
         "popup_styles": [
           {
@@ -19832,7 +19832,7 @@
   "casora_popup_pet": {
     "tap_action": {
       "casora_popup": {
-        "content": "[[[\n  /* Pet tracker (community card, card request #25): place with live tracking, sound and light, map, status,\n     today's activity and the places of the last days - window._casoraPet.popup in 26-haustier.js. */\n  return window._casoraPet ? window._casoraPet.popup(entity, states, hass, variables.plug_entity) : { type: 'vertical-stack', cards: [] };\n]]]\n",
+        "content": "[[[\n  /* Pet tracker (community card, card request #25): place with live tracking, sound and light, map, status,\n     today's activity and the places of the last days - window._casoraPet.popup in 26-haustier.js. */\n  return window._casoraPet ? window._casoraPet.popup(entity, states, hass) : { type: 'vertical-stack', cards: [] };\n]]]\n",
         "dismiss_on_background": true,
         "popup_styles": [
           {

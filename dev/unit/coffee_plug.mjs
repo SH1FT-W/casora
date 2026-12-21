@@ -79,4 +79,26 @@ const calls = [];
 const h2 = hass(calls);
 await K.start(h2, K.find(h2, M, PLUG), PROGS[0], { wait: 30, step: 5, states: () => states });
 assert.deepEqual(calls[0], ['switch', 'turn_on', { entity_id: PLUG }]);
+
+// Popup: its clicks (start, via the registered hook) use the plug the popup was built with, else the machine switch.
+globalThis.document = { querySelector: (q) => (q === 'home-assistant' ? { hass: hp } : null) };
+globalThis.history = { pushState() {} };
+window._casoraSoftKit = {}; window._casoraUI = {};
+set(PLUG, 'off'); set(SW, 'off'); set(M, 'inactive');
+const pcalls = [], hp = hass(pcalls);
+let skew = 0;
+const realNow = Date.now;
+Date.now = () => realNow() + skew;
+const click = async (plug) => {
+  pcalls.length = 0; skew += 10000; // past the double-start guard
+  try { K.popup({ entity_id: M }, states, hp, plug); } catch (e) { /* only the stub UI is missing; the plug is kept first */ }
+  window._casoraMiHooks.forEach((f) => f('coffee-start:' + M + '|' + PROGS[0]));
+  await new Promise((r) => setTimeout(r, 20));
+  const on = pcalls.find((x) => x[1] === 'turn_on');
+  window._casoraMiHooks.forEach((f) => f('coffee-unwait:' + M)); // stop the wait for "ready"
+  await new Promise((r) => setTimeout(r, 1100));
+  return on;
+};
+assert.deepEqual(await click(PLUG), ['switch', 'turn_on', { entity_id: PLUG }], 'popup with plug starts via the plug');
+assert.deepEqual(await click(null), ['switch', 'turn_on', { entity_id: SW }], 'popup without plug: machine switch');
 console.log('PASS coffee_plug');

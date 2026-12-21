@@ -493,9 +493,10 @@
   };
   var liveCount = function (hass, ids) { var S = (hass && hass.states) || {}; return ids.filter(function (x) { return S[x]; }).length; };
   // plug: optional smart plug picked on the tile; cached apart from the plain machine (two tiles may share a machine).
+  var plugKey = function (id, plug) { return plug && plug !== id ? id + '|' + plug : id; };
   K.find = function (hass, id, plug) {
     var R = (hass && hass.entities) || null;
-    var key = plug && plug !== id ? id + '|' + plug : id;
+    var key = plugKey(id, plug);
     var hitc = cache[key];
     if (hitc && hitc.R === R && R && liveCount(hass, hitc.ids) === hitc.n) return hitc.c;
     var c = K.roles(K.items(hass, id), id);
@@ -809,7 +810,7 @@
     var id = entity && entity.entity_id;
     if (!id) return null;
     var S = states || (hass && hass.states) || {};
-    var mk = plug && plug !== id ? id + '|' + plug : id;
+    var mk = plugKey(id, plug);
     var c = K.find(hass, id, plug), m = ofMemo[mk], t = Date.now(), st0 = started[c.anchor];
     if (m && m.c === c && m.st === st0 && t - m.t < 1000 && m.w.every(function (x, i) { return S[x] === m.v[i]; })) return m.s;
     var w = m && m.c === c ? m.w : K.watch(c);
@@ -860,6 +861,8 @@
   };
 
   // Header tile: state color (DP-15), off = sand.
+  // The tile's own smart plug (variables.plug_entity), if one is picked.
+  var plugOf = function (src) { return (src && src._config && src._config.variables && src._config.variables.plug_entity) || null; };
   (window._casoraRingHueHooks = window._casoraRingHueHooks || []).push(function (src, key) {
     if (!/\bcasora_coffee\b/.test(key) || !src || !src._stateObj) return null;
     var ha = document.querySelector('home-assistant');
@@ -867,8 +870,6 @@
     if (!s) return null;
     return { hue: K.color(s), off: s.st === 'aus' || s.st === 'offline' };
   });
-  // The tile's own smart plug (variables.plug_entity), if one is picked.
-  var plugOf = function (src) { return (src && src._config && src._config.variables && src._config.variables.plug_entity) || null; };
   // Main switch in the header = the machine's power.
   (window._casoraHeadSwitchHooks = window._casoraHeadSwitchHooks || []).push(function (src, hass) {
     var tpl = [].concat((src && src._config && src._config.template) || []).join(' ');
@@ -1146,6 +1147,8 @@
     setTimeout(function () { redraw(a); }, STOP_SHOW_MS + 50);
     return K.stop(hass, c).then(function (ok) { if (!ok) { stopped[a] = 0; notice(T('Abbrechen hat nicht geklappt')); redraw(a); } return ok; });
   };
+  // The plug the popup of each machine was built with: its clicks only carry the anchor.
+  var popPlug = {};
   (window._casoraMiHooks = window._casoraMiHooks || []).push(function (mid) {
     var m = /^coffee-(pick|start|stop|unwait|more|go):(.*)$/.exec(String(mid || ''));
     if (!m) return false;
@@ -1160,7 +1163,7 @@
       return true;
     }
     if (m[1] === 'more') { more[p[0]] = !more[p[0]]; redraw(p[0]); return true; }
-    var c = hass ? K.find(hass, p[0]) : null;
+    var c = hass ? K.find(hass, p[0], popPlug[p[0]]) : null;
     if (!c) return true;
     if (m[1] === 'stop') { K.cancel(hass, c); return true; }
     if (m[1] === 'unwait') { K.unwait(c); return true; }
@@ -1226,6 +1229,7 @@
     var id = entity && entity.entity_id;
     if (!KIT || !UI || !id) return empty;
     var c = K.find(hass, id, plug);
+    popPlug[c.anchor] = plug || null;
     // Always the short drink list when opening (D18).
     more[c.anchor] = false;
     gridH[c.anchor] = 0;
