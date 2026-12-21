@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { loadDayWord } from './lib/day_word.mjs';
 import { loadSaverClock } from './lib/core_clock.mjs';
-import { loadCalendarStore } from './lib/calendar_window.mjs';
+import { loadCalendarStore, calendarConnectionFromApi } from './lib/calendar_window.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const win = { matchMedia: () => ({ matches: false }) };
@@ -52,7 +52,7 @@ assert.ok(Math.abs(nowAt - 3 / 18 * 100) < 0.1, 'now stands three hours into the
 
 // The calendar request: from midnight to midnight, whatever the clock does in between.
 const asked = [];
-const hass = { callApi: (m, url) => { asked.push(decodeURIComponent(url)); return new Promise(() => {}); } };
+const hass = calendarConnectionFromApi({ callApi: (m, url) => { asked.push(decodeURIComponent(url)); return new Promise(() => {}); } });
 S.events(hass, ['calendar.a'], 8, new Date(2026, 9, 24));
 const q = asked[0].match(/start=([^&]+)&end=(.+)$/);
 assert.equal(new Date(q[2]).getTime(), new Date(2026, 10, 1).getTime(), 'eight days from the 24th end at midnight of the 1st');

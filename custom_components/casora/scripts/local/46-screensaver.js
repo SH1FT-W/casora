@@ -358,7 +358,9 @@
     // Whole days of the Display zone: from the start of the day of `from` (default now).
     var base = from ? +from : +new Date(), a = window.casoraDayStart(base, hass, 0);
     var key = ids.join(',') + '|' + days + (from ? '|' + a : '');
-    if (!hass || !ids.length || typeof hass.callApi !== 'function') return DATA.ev[key] || [];
+    if (!hass || !ids.length || !hass.connection) return DATA.ev[key] || [];
+    // A push of the store repaints the mounted screensavers (the listeners), once the first one asked.
+    if (!DATA.live) { DATA.live = true; window.addEventListener('casora-calendar-changed', changed); }
     // Calendar days, not 24-hour steps: across a clock change the window still ends at midnight. The store hands out
     // the same promise until it asks again: only a new answer rebuilds the rows.
     var span = { s: new Date(a), e: new Date(window.casoraDayStart(base, hass, days)) }, asks = ids.map(function (id) { return window.casoraCalendarEvents(hass, id, span); });

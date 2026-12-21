@@ -1,11 +1,11 @@
 // The Agenda tile's pick reads the shared event cache when it is ready, and falls back to the states.
-// @deckt: custom_components/casora/scripts/local/06-kalender.js#K.next,loadCache,stamp,K.load,K.repaint
+// @deckt: custom_components/casora/scripts/local/06-kalender.js#K.next,loadCache,K.load,K.repaint
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { loadCalendars } from './lib/calendars_block.mjs';
 import { loadDayWordIn } from './lib/day_word.mjs';
-import { loadCalendarWindowIn } from './lib/calendar_window.mjs';
+import { loadCalendarWindowIn, calendarConnectionFromApi } from './lib/calendar_window.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../../custom_components/casora/scripts/local/${p}`, import.meta.url), 'utf8');
 
@@ -35,12 +35,12 @@ const upstreamNext = (states, cals, at) => {
 function setup({ states, events, settings = {} }) {
   const cals = Object.keys(states).map(entity => ({ entity }));
   const variables = { calendars: cals };
-  const hass = { states, callApi: (method, path) => {
+  const hass = calendarConnectionFromApi({ states, callApi: (method, path) => {
     const entity = path.split('?')[0].replace('calendars/', '');
     const list = events[entity];
     if (list === null) return Promise.reject(new Error('fetch failed'));
     return Promise.resolve(list);
-  } };
+  } });
   const ha = { hass, shadowRoot: { querySelectorAll: () => [] } };
   const win = { casoraSettings: () => settings, addEventListener() {} };
   loadCalendars(win);
@@ -136,14 +136,14 @@ console.log('ok cache not ready or failed falls back to the state rule');
 }
 console.log('ok the fallbacks never show a filtered title');
 
-// 5. The popup keeps its events on screen while a new fetch runs (a state change, another month).
+// 5. The popup keeps its events on screen while a new fetch runs (a push, another month).
 {
   const states = { 'calendar.mock_a': { state: 'off', attributes: { message: 'Termin A', start_time: '2054-11-13 14:00:00', end_time: '2054-11-13 15:00:00', all_day: false } } };
   const env = setup({ states, events: { 'calendar.mock_a': [timed('Termin A', '2054-11-13T14:00:00', '2054-11-13T15:00:00')] } });
   env.calendar.load(env.hass, env.variables);
   await settle();
   assert.equal(env.calendar.ev.length, 1, 'the popup has its events');
-  states['calendar.mock_a'] = { state: 'off', attributes: { message: 'Termin A', start_time: '2054-11-13 14:30:00', end_time: '2054-11-13 15:00:00', all_day: false } };
+  env.hass.pushCalendar('calendar.mock_a', [timed('Termin A', '2054-11-13T14:30:00', '2054-11-13T15:00:00')]);
   env.calendar.load(env.hass, env.variables);
   assert.equal(env.calendar.busy, true, 'a new fetch is running');
   assert.equal(env.calendar.ev && env.calendar.ev.length, 1, 'the popup keeps the old events while the new fetch runs');

@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { loadCalendars } from './lib/calendars_block.mjs';
 import { loadDayWordIn } from './lib/day_word.mjs';
-import { loadCalendarWindowIn } from './lib/calendar_window.mjs';
+import { loadCalendarWindowIn, calendarConnectionFromApi } from './lib/calendar_window.mjs';
 import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../../custom_components/casora/scripts/local/${p}`, import.meta.url), 'utf8');
@@ -25,7 +25,7 @@ const events = { 'calendar.mock_a': [
   { summary: 'Termin Jetzt', start: { dateTime: '2054-11-13T09:30:00' }, end: { dateTime: '2054-11-13T12:00:00' } },
   { summary: 'Termin Spaet', start: { dateTime: '2054-11-13T16:00:00' }, end: { dateTime: '2054-11-13T17:00:00' } },
 ] };
-const hass = { states, callApi: (method, path) => Promise.resolve(events[path.split('?')[0].replace('calendars/', '')] || []) };
+const hass = calendarConnectionFromApi({ states, callApi: (method, path) => Promise.resolve(events[path.split('?')[0].replace('calendars/', '')] || []) });
 const ha = { hass, shadowRoot: { querySelectorAll: () => [] } };
 
 const win = { casoraSettings: () => ({}), addEventListener() {} };

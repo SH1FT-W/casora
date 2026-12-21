@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import { loadCalendars } from './lib/calendars_block.mjs';
 import { loadDayWord } from './lib/day_word.mjs';
 import { loadSaverClock } from './lib/core_clock.mjs';
-import { loadCalendarStore } from './lib/calendar_window.mjs';
+import { loadCalendarStore, calendarConnectionFromApi } from './lib/calendar_window.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const win = { matchMedia: () => ({ matches: false }) };
@@ -329,6 +329,7 @@ console.log('screensaver: sky labels by night ok');
   {
     const asked = [];
     const hassApi = { ...mon, states: { 'calendar.a': { state: 'off', attributes: {} } }, callApi: (m, p) => { asked.push(p); return new Promise(() => {}); } };
+    calendarConnectionFromApi(hassApi);
     S.context({ hass: hassApi, now: sat, kind: 'kalender', vars: { ...TWO, casora_screensaver_calendars: ['calendar.a'] }, sun: null, wx: null, rooms: [] });
     assert.equal(asked.length, 1);
     const q = new URL('http://x/' + asked[0]).searchParams;

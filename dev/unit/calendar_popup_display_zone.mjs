@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { loadCalendars } from './lib/calendars_block.mjs';
 import { loadDayWordIn } from './lib/day_word.mjs';
-import { loadCalendarWindowIn } from './lib/calendar_window.mjs';
+import { loadCalendarWindowIn, calendarConnectionFromApi } from './lib/calendar_window.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../../custom_components/casora/scripts/local/${p}`, import.meta.url), 'utf8');
 const settle = () => new Promise(resolve => setImmediate(resolve));
@@ -33,6 +33,7 @@ function popup(profile, now = NOW) {
     config: { time_zone: 'Europe/Amsterdam' },
     callApi: (method, path) => { requests.push(path); return Promise.resolve([]); },
   };
+  calendarConnectionFromApi(hass);
   const variables = { calendars: [{ entity: CALENDAR }] };
   const ha = { hass, shadowRoot: { querySelectorAll: () => [] } };
   const win = { casoraSettings: () => ({}), addEventListener() {} };
