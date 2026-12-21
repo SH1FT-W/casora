@@ -1,4 +1,4 @@
-// @deckt: custom_components/casora/scripts/local/46-screensaver.js#S.clockFace,S.clockHands,S.syncHands,dayPeriod,DRAW.uhr,FACE,html,vars,mount
+// @deckt: custom_components/casora/scripts/local/46-screensaver.js#S.clockFace,S.clockHands,S.syncHands,dayPeriod,DRAW.uhr,DRAW.fotos,FACE,html,vars,mount
 // The Clock screensaver ("uhr"): a face whose hands are set to the Display zone's time when drawn (the second hand
 // sweeps: milliseconds count), or large digits in 12 or 24 hours; light by day, deep by night, the cover's colour
 // while music plays; the Studio setting casora_screensaver_clock picks the digits.

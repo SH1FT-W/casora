@@ -1084,7 +1084,8 @@
   };
   // Sets the hands of a freshly drawn face to the time: a negative animation delay starts each turn where it is now.
   // Called when the markup is new (the face is drawn again every minute, which also keeps the hands on time).
-  // The room photo's pan gets the same: 60 s out and 60 s back, one two-minute turn per room.
+  // The room photo's pan gets the same. 120 s here must match the room change in DRAW.fotos (120000 ms) and the CSS
+  // animation cs-pan (60s alternate: out and back).
   S.syncHands = function (root, now, hass) {
     var photo = root && root.querySelector ? root.querySelector('.cs-photo') : null;
     if (photo) photo.style.animationDelay = '-' + ((+now % 120000) / 1000).toFixed(3) + 's';
