@@ -492,13 +492,15 @@
     return dev ? ofDevice(R, dev) : [id];
   };
   var liveCount = function (hass, ids) { var S = (hass && hass.states) || {}; return ids.filter(function (x) { return S[x]; }).length; };
-  K.find = function (hass, id) {
+  // plug: optional smart plug picked on the tile; cached apart from the plain machine (two tiles may share a machine).
+  K.find = function (hass, id, plug) {
     var R = (hass && hass.entities) || null;
-    var hitc = cache[id];
+    var key = plug && plug !== id ? id + '|' + plug : id;
+    var hitc = cache[key];
     if (hitc && hitc.R === R && R && liveCount(hass, hitc.ids) === hitc.n) return hitc.c;
     var c = K.roles(K.items(hass, id), id);
     var ids = devIds(hass, id);
-    cache[id] = { R: R, c: c, ids: ids, n: liveCount(hass, ids) };
+    cache[key] = { R: R, c: c, ids: ids, n: liveCount(hass, ids) };
     return c;
   };
   K.is = function (hass, id) {
@@ -802,15 +804,16 @@
   // A tile asks for its state five times per update (state, color, ring, icon tap …): computed once while none of
   // the machine's state objects changed. Valid for a second at most, the remaining time counts down on its own.
   var ofMemo = {};
-  K.of = function (entity, hass, states) {
+  K.of = function (entity, hass, states, plug) {
     var id = entity && entity.entity_id;
     if (!id) return null;
     var S = states || (hass && hass.states) || {};
-    var c = K.find(hass, id), m = ofMemo[id], t = Date.now(), st0 = started[c.anchor];
+    var mk = plug && plug !== id ? id + '|' + plug : id;
+    var c = K.find(hass, id, plug), m = ofMemo[mk], t = Date.now(), st0 = started[c.anchor];
     if (m && m.c === c && m.st === st0 && t - m.t < 1000 && m.w.every(function (x, i) { return S[x] === m.v[i]; })) return m.s;
     var w = m && m.c === c ? m.w : K.watch(c);
     var s = withPick(c, K.status(c, S));
-    ofMemo[id] = { c: c, st: st0, t: t, s: s, w: w, v: w.map(function (x) { return S[x]; }) };
+    ofMemo[mk] = { c: c, st: st0, t: t, s: s, w: w, v: w.map(function (x) { return S[x]; }) };
     return s;
   };
 
