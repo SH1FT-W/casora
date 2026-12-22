@@ -882,7 +882,6 @@
   });
 
   // ── Today (difference of the counters since midnight from HA's history) ────────
-  var day0 = function (ms) { var d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
   var todayC = {};
   K.today = function (hass, c, el) {
     // The integration counts itself (family "strom").
@@ -890,7 +889,7 @@
     var ids = c.total ? [c.total] : c.counters.filter(function (x) { return !x.ml; }).map(function (x) { return x.id; });
     ids = ids.filter(function (id) { return hass && hass.states && hass.states[id]; });
     if (!ids.length) return null;
-    var S = hass.states, d0 = day0(Date.now());
+    var S = hass.states, d0 = window.casoraHomeDayStart(Date.now(), hass);   // cups are counted by the day of the house
     var key = d0 + '|' + ids.map(function (id) { return S[id].state; }).join('|');
     var hit0 = todayC[c.anchor];
     if (hit0 && hit0.key === key) { if (el && hit0.busy) hit0.wait.push(el); return hit0.val; }
@@ -1613,8 +1612,8 @@
   K.preText = preText;
   // "Heute 07:12", "Gestern 18:34", else date with time.
   var whenTxt = function (ms) {
-    var d = new Date(ms), hm = d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }), days = Math.round((day0(Date.now()) - day0(ms)) / 86400000);
-    return days === 0 ? 'Heute ' + hm : days === 1 ? 'Gestern ' + hm : d.toLocaleDateString(loc(), { day: 'numeric', month: 'numeric' }) + ' ' + hm;
+    var d = new Date(ms), hm = d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit', timeZone: window.casoraTimeZone() }), days = Math.round((window.casoraDayStart(Date.now()) - window.casoraDayStart(ms)) / 86400000);
+    return days === 0 ? 'Heute ' + hm : days === 1 ? 'Gestern ' + hm : d.toLocaleDateString(loc(), { day: 'numeric', month: 'numeric', timeZone: window.casoraTimeZone() }) + ' ' + hm;
   };
   var fmtW = function (w) { return (w < 10 ? w.toLocaleString(loc(), { maximumFractionDigits: 1 }) : Math.round(w).toLocaleString(loc())) + ' W'; };
 })();

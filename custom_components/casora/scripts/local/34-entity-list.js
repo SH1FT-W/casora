@@ -182,14 +182,14 @@
   L.timeText = function (s) {
     var m = /^(\d{1,2}):(\d{2})/.exec(String(s || ''));
     if (!m) return '';
-    var d = new Date(2000, 0, 1, +m[1], +m[2]);
-    try { return d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }); } catch (e) { return two(+m[1]) + ':' + m[2]; }
+    var d = new Date(Date.UTC(2000, 0, 1, +m[1], +m[2]));   // a clock value, no instant: written and read in UTC
+    try { return d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }); } catch (e) { return two(+m[1]) + ':' + m[2]; }
   };
   L.dateText = function (s) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
     if (!m) return '';
-    var d = new Date(+m[1], +m[2] - 1, +m[3]);
-    try { return d.toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return m[3] + '.' + m[2] + '.' + m[1]; }
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    try { return d.toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); } catch (e) { return m[3] + '.' + m[2] + '.' + m[1]; }
   };
   // Number step for − / +: the entity's step, at least one hundredth.
   L.stepOf = function (st) {

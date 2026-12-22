@@ -348,17 +348,15 @@
 
     const lang = (self) => String((self._hass && self._hass.locale && self._hass.locale.language)
       || (self._hass && self._hass.language) || navigator.language || "en");
-    const fmtTime = (self, d) => d.toLocaleTimeString(lang(self), { hour: "2-digit", minute: "2-digit" });
+    const fmtTime = (self, d) => d.toLocaleTimeString(lang(self), { hour: "2-digit", minute: "2-digit", timeZone: window.casoraTimeZone(self._hass) });
     const fmtDay = (self, d) => {
-      const today = new Date(); today.setHours(0, 0, 0, 0);
-      const day = new Date(d); day.setHours(0, 0, 0, 0);
-      const diff = Math.round((today - day) / 86400000);
+      const diff = Math.round((window.casoraDayStart(Date.now(), self._hass) - window.casoraDayStart(d, self._hass)) / 86400000);
       if (diff === 0) return t("Today");
       if (diff === 1) return t("Yesterday");
-      return d.toLocaleDateString(lang(self), { weekday: "long", day: "numeric", month: "long" });
+      return d.toLocaleDateString(lang(self), { weekday: "long", day: "numeric", month: "long", timeZone: window.casoraTimeZone(self._hass) });
     };
     const fmtFull = (self, d) => d.toLocaleString(lang(self),
-      { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: window.casoraTimeZone(self._hass) });
 
     const css = (self) => {
       if (self.shadowRoot.getElementById("casora-versions-css")) return;

@@ -590,7 +590,7 @@
               setTimeout(() => C.status(m.id).then((st) => {
                 const l = L[st.state] || L.open;
                 pill.textContent = tr(l[0]); pill.style.background = l[1];
-                const when = new Date(m.at).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+                const when = new Date(m.at).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: window.casoraTimeZone() });
                 sub.textContent = st.note || (st.number ? "#" + st.number + " · " + when
                   : tr("Submitted? It can take a few minutes until the state shows here.") + " · " + when);
                 if (st.url) { r.dataset.url = st.url; r.style.cursor = "pointer"; r.onclick = () => open(st.url); }

@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import './_detection_rule.mjs';
 import fs from 'node:fs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const core = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');
 const start = core.indexOf('(function () {\n  if (window._casoraNotify) return;');
@@ -22,6 +23,7 @@ const run = async entries => {
     callWS: async message => message.type === 'logbook/get_events' ? entries : [],
   };
   globalThis.window = globalThis;
+loadSaverClock(window);
   window.CASORA_SETTINGS = { cameras: [{ entity_id: 'camera.test', detection_triggers: [sensor] }] };
   globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
   globalThis.document = {

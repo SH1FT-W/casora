@@ -4,11 +4,13 @@
 //   node dev/unit/velair.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const calls = [];
 const asks = [];
 let hass = null;
 globalThis.window = globalThis;
+loadSaverClock(window);
 globalThis.document = { querySelector: (q) => (q === 'home-assistant' && hass ? { hass, dispatchEvent: () => {} } : null), addEventListener: () => {} };
 globalThis.addEventListener = () => {};
 globalThis.setTimeout = () => 0;

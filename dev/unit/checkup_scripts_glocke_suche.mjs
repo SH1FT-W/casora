@@ -4,6 +4,7 @@
 //   node dev/unit/checkup_scripts_glocke_suche.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const core = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');
 const s0 = core.indexOf('(function () {\n  if (window._casoraNotify) return;');
@@ -18,6 +19,7 @@ const hass = { states: {}, entities: {}, devices: {}, areas: {}, callWS: () => P
 const winL = {};
 const intervals = [];
 globalThis.window = globalThis;
+loadSaverClock(window);
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 globalThis.document = {
   readyState: 'complete', hidden: false, documentElement: {},

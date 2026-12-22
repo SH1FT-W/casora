@@ -6,6 +6,7 @@
 // @deckt: custom_components/casora/scripts/casora-chart.js#_say,_line
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-chart.js', import.meta.url), 'utf8');
 let Chart = null;
@@ -19,6 +20,7 @@ const node = () => ({
 });
 const document = { createElement: node, createElementNS: node };
 const win = { casoraLocale: () => 'de', casoraTr: (s) => s, casoraEsc: (s) => String(s) };
+loadSaverClock(win);
 new Function('window', 'customElements', 'HTMLElement', 'document', src)(win, { get: () => null, define: (n, c) => { Chart = c; } }, class {}, document);
 assert.ok(Chart, 'casora-chart defined');
 

@@ -16,16 +16,21 @@
 
   var esc = window.casoraEsc || function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var DAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-  var day0 = function (d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
-  var diffDays = function (d, now) { return Math.round((day0(d) - day0(now || new Date())) / 86400000); };
+  // Two days: what the tile says (word, time, „Endstand“) follows the Display zone, whether it shows or lights up
+  // (matchday, week, until noon of the next day) is decided by the day of the house, the Home zone.
+  var diffDays = function (d, now) { return Math.round((window.casoraDayStart(d) - window.casoraDayStart(now || new Date())) / 86400000); };
+  var homeDays = function (d, now) { return Math.round((window.casoraHomeDayStart(d) - window.casoraHomeDayStart(now)) / 86400000); };
+  var wdOf = function (d) { var w = window.casoraWall(d); return DAYS[new Date(Date.UTC(w.year, w.month - 1, w.day)).getUTCDay()]; };
+  var two = function (n) { return String(n).padStart(2, '0'); };
   /* T17 (test 2): the time in the UI's format, like the clock ("7:30 PM" in English, "19:30" in German). */
   var hm = function (d) {
     var loc = window.casoraLocale ? window.casoraLocale() : 'de-DE';
-    if (/^de/i.test(loc)) return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-    try { return d.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' }); } catch (e) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+    var w = window.casoraWall(d), plain = two(w.hour) + ':' + two(w.minute);
+    if (/^de/i.test(loc)) return plain;
+    try { return d.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit', timeZone: window.casoraTimeZone() }); } catch (e) { return plain; }
   };
-  var dm = function (d) { return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.'; };
-  var dmy = function (d) { return dm(d) + String(d.getFullYear()).slice(-2); };
+  var dm = function (d) { var w = window.casoraWall(d); return two(w.day) + '.' + two(w.month) + '.'; };
+  var dmy = function (d) { return dm(d) + String(window.casoraWall(d).year).slice(-2); };
 
   /* Team Tracker liefert ESPN-Namen auf Englisch. Bei deutscher Oberfläche Länder und Wettbewerbe auf
      Deutsch; sonst bleiben die ESPN-Namen (gekürzt). Datenlisten, kein UI-Text: Name=Name, durch | getrennt. */
@@ -147,13 +152,13 @@
   K.when = function (d, now) {
     if (!d) return '';
     return window.casoraDayWord(d, { now: now, back: 7,
-      weekday: function (x) { return DAYS[x.getDay()]; },
-      date: function (x) { return DAYS[x.getDay()] + ' ' + dm(x); } });
+      weekday: function (x) { return wdOf(x); },
+      date: function (x) { return wdOf(x) + ' ' + dm(x); } });
   };
   /* Popup: immer mit Datum („So 11.10.“), nur heute/morgen als Wort. */
   K.day = function (d, now) {
     if (!d) return '';
-    return window.casoraDayWord(d, { now: now, date: function (x) { return DAYS[x.getDay()] + ' ' + dm(x); } });
+    return window.casoraDayWord(d, { now: now, date: function (x) { return wdOf(x) + ' ' + dm(x); } });
   };
   K.until = function (d, now) {
     if (!d) return '';
@@ -243,8 +248,8 @@
     return c && c > kick + 1.5 * H && c < kick + 4 * H ? c : est;
   };
   var before = function (date, mode, variables, now) {
-    if (mode === 'matchday') return diffDays(date, now) <= 0;
-    if (mode === 'week') return diffDays(date, now) < 7;
+    if (mode === 'matchday') return homeDays(date, now) <= 0;
+    if (mode === 'week') return homeDays(date, now) < 7;
     if (mode === 'around') return now.getTime() >= date.getTime() - hrs(variables.hours_before, 3) * H;
     return true;
   };
@@ -271,9 +276,9 @@
   K.shownUntil = function (i, variables) {
     variables = variables || {};
     var end = i.phase === 'OFF' ? i.date.getTime() : K.ended(i);
-    var noon = day0(i.date); noon.setDate(noon.getDate() + 1); noon.setHours(12);
+    var noon = window.casoraHomeDayTime(i.date, 36 * 60);
     return variables.hours_after !== undefined && variables.hours_after !== '' && variables.hours_after !== null
-      ? end + hrs(variables.hours_after, 3) * H : Math.max(noon.getTime(), end + H);
+      ? end + hrs(variables.hours_after, 3) * H : Math.max(noon, end + H);
   };
   /* Aktive Kachel (variables.active_override): am Spieltag ab 0 Uhr vor dem Anstoß, während des Spiels und
      danach, solange das Ergebnis stehen bleibt (wie K.shows). Verschoben/abgesagt, spielfrei: nicht aktiv. */
@@ -283,7 +288,7 @@
     if (i.phase === 'IN') return true;
     if (!i.date) return false;
     now = now || new Date();
-    if (i.phase === 'PRE') return diffDays(i.date, now) === 0;
+    if (i.phase === 'PRE') return homeDays(i.date, now) === 0;
     if (i.phase === 'POST') return now.getTime() >= i.date.getTime() && now.getTime() <= K.shownUntil(i, variables);
     return false;
   };

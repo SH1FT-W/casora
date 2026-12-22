@@ -2,9 +2,11 @@
 //   TZ=Europe/Berlin node dev/unit/casora_chart.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 process.env.TZ = process.env.TZ || 'Europe/Berlin';
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-chart.js', import.meta.url), 'utf8');
 const win = { casoraLocale: () => 'de', casoraTr: (s) => s };
+loadSaverClock(win);
 new Function('window', 'customElements', src)(win, undefined);
 const C = win.casoraChart;
 assert.ok(C, 'window.casoraChart present');
@@ -110,12 +112,12 @@ console.log('ok time axis');
   const thu = new Date(2026, 9, 8, 20, 15).getTime();
   assert.equal(C.wd(thu), 'Do');
   assert.equal(C.dayLong(new Date(2026, 9, 5).getTime()), 'Montag, 5. Oktober');
-  assert.equal(C.when(thu, thu + H), 'Heute, 20:15 Uhr');
-  assert.equal(C.when(thu - DAY, thu), 'Mi, 20:15 Uhr');
+  assert.equal(C.zoneWhen(thu, thu + H), 'Heute, 20:15 Uhr');
+  assert.equal(C.zoneWhen(thu - DAY, thu), 'Mi, 20:15 Uhr');
   assert.equal(C.dm(thu), '8.10.');
   win.casoraLocale = () => 'en';
   assert.equal(C.wd(thu), 'Thu');
-  assert.equal(C.when(thu - DAY, thu, true), 'Wed, 8:15 PM');
+  assert.equal(C.zoneWhen(thu - DAY, thu, true), 'Wed, 8:15 PM');
   win.casoraLocale = () => 'de';
 }
 console.log('ok weekdays');

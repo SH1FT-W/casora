@@ -4,6 +4,7 @@
 // @deckt: custom_components/casora/scripts/casora-core.js#_casoraNotify,hideAll,undoAll,undoHtml,bindUndo,undoTick,openMenu
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const core = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');
 const start = core.indexOf('(function () {\n  if (window._casoraNotify) return;');
@@ -18,6 +19,7 @@ Date.now = () => NOW;
 let hass;
 const toasts = [];
 globalThis.window = globalThis;
+loadSaverClock(window);
 globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const haEl = { get hass() { return hass; }, dispatchEvent: (e) => { toasts.push(e); return true; } };
 globalThis.document = {

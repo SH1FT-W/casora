@@ -59,7 +59,7 @@
   // Log line: time, title + phase, text, progress.
   const logLine = (e, lang) => {
     const d = new Date(e.time);
-    const time = isNaN(d) ? "" : d.toLocaleTimeString(lang || undefined, { hour: "2-digit", minute: "2-digit" });
+    const time = isNaN(d) ? "" : d.toLocaleTimeString(lang || undefined, { hour: "2-digit", minute: "2-digit", timeZone: window.casoraTimeZone() });
     // Probe: the title already carries „· Probe“ from the server (in its language), do not append it again.
     const phase = e.clear ? t(PHASE_LABEL.clear) : e.phase === "probe" ? "" : t(PHASE_LABEL[e.phase] || e.phase || "");
     return { time, title: [e.title, phase].filter(Boolean).join(" · "), text: e.clear ? t("Live activity ended") : (e.message || ""),

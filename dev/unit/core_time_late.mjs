@@ -157,4 +157,8 @@ const w4 = { casoraTimeZone: () => 'Asia/Tokyo' };
 new Function('window', 'document', timeSource)(w4, document);
 assert.equal(typeof w4.casoraClockText, 'function', 'the clock text is defined although casoraTimeZone was already there');
 assert.equal(typeof w4.casoraClockDate, 'function', 'and the clock date');
+// A clock time of a day (dishwasher start, chart hours, calendar states): the device's clock too, across the clock change.
+assert.equal(w2.casoraDayTime(NOW, 90, hass), Date.UTC(2026, 10, 11, 6, 30), 'degraded day time: 01:30 in New York');
+assert.equal(w2.casoraDayTime('2026-03-08', 1440 + 60, hass), Date.UTC(2026, 2, 9, 5), 'degraded day time: past midnight of the 23-hour day');
+assert.equal(w2.casoraHomeDayTime(NOW, 90, hass), w2.casoraDayTime(NOW, 90, hass), 'and the Home zone one');
 console.log('core_time_late: ok');

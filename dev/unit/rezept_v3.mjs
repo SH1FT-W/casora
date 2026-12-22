@@ -40,8 +40,8 @@ assert.match(st, /Auf die Einkaufsliste/); assert.match(st, /Andere Idee/);
 assert.equal(R.lineHtml(states), '<LINE>Idee der Woche', 'status line is a word, not the name');
 
 // Today's dish from the meal plan wins over the idea.
-const now = new Date(); const t = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' 12:00:00';
-R.cal.list = [{ name: 'Kürbissuppe', when: new Date(t.replace(' ', 'T')), min: 30 }];
+const now = new Date(), planDay = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));   // a plan day is its UTC midnight
+R.cal.list = [{ name: 'Kürbissuppe', when: planDay, min: 30 }];
 st = R.stageHtml(states);
 assert.ok(!/Heute geplant/.test(st), 'the status line says it, not the stage'); assert.match(st, /Speiseplan/); assert.match(st, /Kürbissuppe/); assert.match(st, /30 Min\. · Thermomix/); assert.ok(st.indexOf(NAME) < 0, 'no idea beside today\'s dish');
 assert.equal(R.lineHtml(states), '<LINE>Heute geplant');
@@ -53,7 +53,7 @@ const ck = (html) => (/<div class="hui-st-act hrs-ck"[^>]*data-casora-link="([^"
 assert.equal(ck(R.stageHtml(states)), 'https://cookidoo.de/shopping/de-DE', 'button on the idea stage, German default');
 assert.equal(R.ckWeb(IDEA_LINK), 'https://cookidoo.at/shopping/de-AT', 'market and locale from the idea link');
 assert.match(R.stageHtml(states), /\.hrs-ck\{[^}]*background:var\(--casora-brand-cookidoo[^}]*color:#fff/, 'Cookidoo green, white word');
-R.cal.list = [{ name: 'Kürbissuppe', when: new Date(t.replace(' ', 'T')), min: 30 }];
+R.cal.list = [{ name: 'Kürbissuppe', when: planDay, min: 30 }];
 assert.ok(ck(R.stageHtml(states)), 'button also beside today\'s dish');
 R.cal.list = [];
 const W = (country, language) => R.ckWeb({}, { config: { country }, language });
@@ -87,7 +87,7 @@ kb = ckBtn(R.stageHtml(states));
 assert.deepEqual([kb[1], kb[2]], ['https://cookidoo.de/shopping/de-DE', 'Cookidoo-App öffnen'], 'no link: shopping list as before');
 const BAD = { 'sensor.casora_rezept_der_woche': { state: NAME, attributes: { link: 'https://cookidoo.de/search/de-DE?query=x' } } };
 assert.equal(ckBtn(R.stageHtml(BAD))[1], 'https://cookidoo.de/shopping/de-DE', 'only a recipe page counts as a known recipe');
-R.cal.list = [{ name: 'Kürbissuppe', when: new Date(t.replace(' ', 'T')), min: 30 }];
+R.cal.list = [{ name: 'Kürbissuppe', when: planDay, min: 30 }];
 kb = ckBtn(R.stageHtml(IDEA_LINK));
 assert.deepEqual([kb[1], kb[2]], ['https://cookidoo.at/shopping/de-AT', 'Cookidoo-App öffnen'], 'today\'s dish: no recipe id, shopping list');
 R.cal.list = [];

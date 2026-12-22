@@ -24,6 +24,7 @@ const cals = Object.keys(states).map(entity => ({ entity }));
 // Alone: only the shared rule file and the calendar list (no calendar module, no popup).
 const alone = { casoraSettings: () => settings, addEventListener() {} };
 loadCalendars(alone);
+loadSaverClock(alone);
 vm.runInContext(read('06a-kalender-filter.js'), vm.createContext({ window: alone, Date: ClockDate, console }));
 const pickAlone = (title) => alone.casoraCalendarNext(states, cals, new ClockDate(), (t) => alone.casoraCalendarAllows(t));
 

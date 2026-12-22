@@ -342,7 +342,7 @@
     var c = window.casoraChart || null;
     if (plan.range === 'week') return T('Diese Woche');
     if (plan.range === 'month') return c && c.monLong ? c.monLong(c.homeWall(plan.starts[0]), 'UTC') : T('Dieser Monat');
-    var hm = c && c.hm ? c.hm(Math.floor(Date.now() / 36e5) * 36e5) : '';
+    var hm = c && c.hm ? c.hm(c.homeWall(Math.floor(Date.now() / 36e5) * 36e5), undefined, 'UTC') : '';
     return c && c.uhr && hm ? c.uhr(T('Heute bis') + ' ' + hm) : T('Heute');
   };
   var ago = function (t, now) {

@@ -1,9 +1,11 @@
 // Begrüßung statt Name der Übersicht (1.4, casora-core.js casoraGreeting): Tageszeit, Namen, Grenzen.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');
 const block = src.slice(src.indexOf('// casora-greeting:start'), src.indexOf('// casora-greeting:end'));
 globalThis.window = {};
+loadSaverClock(window);
 new Function(block)();
 const G = window.casoraGreeting;
 const at = (h) => new Date(2026, 9, 13, h, 0);

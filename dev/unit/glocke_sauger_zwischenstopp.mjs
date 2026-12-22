@@ -12,6 +12,7 @@
 //   node dev/unit/glocke_sauger_zwischenstopp.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const core = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');
 const start = core.indexOf('(function () {\n  if (window._casoraNotify) return;');
@@ -23,6 +24,7 @@ let hass;
 let logbook = [];
 const store = {};
 globalThis.window = globalThis;
+loadSaverClock(window);
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 globalThis.document = {
   readyState: 'complete', hidden: false,

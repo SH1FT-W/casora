@@ -1641,13 +1641,12 @@
     var h = Math.floor(min / 60), m = min % 60;
     return h ? h + ' Std.' + (m ? ' ' + m + ' Min.' : '') : m + ' Min.';
   };
-  var clock = function (d) { return d.toLocaleTimeString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { hour: '2-digit', minute: '2-digit' }); };
+  var clock = function (d) { return d.toLocaleTimeString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { hour: '2-digit', minute: '2-digit', timeZone: window.casoraTimeZone() }); };
   var day = function (d) {
-    var t0 = new Date(); t0.setHours(0, 0, 0, 0);
-    var diff = Math.round((t0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+    var diff = Math.round((window.casoraDayStart(Date.now()) - window.casoraDayStart(d)) / 86400000);
     if (diff === 0) return 'Heute';
     if (diff === 1) return 'Gestern';
-    return d.toLocaleDateString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { weekday: 'short', day: '2-digit', month: '2-digit' });
+    return d.toLocaleDateString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: window.casoraTimeZone() });
   };
   var ago = function (d) {
     var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - d.getTime()) : Math.round((Date.now() - d.getTime()) / 60000));
@@ -1655,7 +1654,7 @@
     if (m < 60) return 'vor ' + m + ' Min.';
     var h = Math.round(m / 60);
     // Calendar days instead of 24 h blocks: 36 hours ago is still "gestern" (#11).
-    var dd = Math.round((new Date(new Date().setHours(0, 0, 0, 0)) - new Date(new Date(d.getTime()).setHours(0, 0, 0, 0))) / 86400000);
+    var dd = Math.round((window.casoraDayStart(Date.now()) - window.casoraDayStart(d)) / 86400000);
     if (h < 24 || dd < 1) return 'vor ' + h + ' Std.';
     return dd === 1 ? 'gestern' : 'vor ' + dd + ' Tagen';
   };
@@ -2987,8 +2986,9 @@
   /* ── Program choice and start (issue #77) ──────────────────────────────────── */
   var hassNow = function () { var ha = document.querySelector('home-assistant'); return (ha && ha.hass) || null; };
   var two = function (n) { return (n < 10 ? '0' : '') + n; };
-  var hhmm = function (ms) { var d = new Date(ms); return two(d.getHours()) + ':' + two(d.getMinutes()); };
-  var nextDay = function (ms) { return new Date(ms).toDateString() !== new Date().toDateString(); };
+  // The start time is typed and shown in the Display zone: hhmm and delayFor read the same clock.
+  var hhmm = function (ms) { var w = window.casoraWall(ms); return two(w.hour) + ':' + two(w.minute); };
+  var nextDay = function (ms) { return window.casoraDayKey(ms) !== window.casoraDayKey(Date.now()); };
   var fin = function (x) { var n = parseFloat(x); return isFinite(n) ? n : null; };
   D._c = {};      // last resolved card per operation state entity (start interceptor, time input)
   D._at = {};     // chosen start as clock time: { at, value, set } per operation state entity
@@ -3014,10 +3014,9 @@
     else {
       var m = /^(\d{1,2}):(\d{2})/.exec(String(when || ''));
       if (!m || +m[1] > 23 || +m[2] > 59) return null;
-      var d = new Date(now);
-      d.setHours(+m[1], +m[2], 0, 0);
-      if (d.getTime() <= now + 30000) d.setDate(d.getDate() + 1);
-      at = d.getTime();
+      var mins = +m[1] * 60 + +m[2];
+      at = window.casoraDayTime(now, mins);
+      if (at <= now + 30000) at = window.casoraDayTime(now, mins + 1440);
     }
     var raw = Math.max(0, (at - now) / 1000 / u);
     var step = info.step > 0 ? info.step : 1;
@@ -5540,7 +5539,7 @@
   var PHASE = { prerinse: 'Vorspülen', mainwash: 'Hauptwäsche', finalrinse: 'Klarspülen', drying: 'Trocknen' };
   var str = function (states, id) { var s = id && states[id] && states[id].state; return !s || s === 'unknown' || s === 'unavailable' ? null : s; };
   var num = function (states, id) { var s = str(states, id); var n = s == null ? NaN : parseFloat(s); return isNaN(n) ? null : n; };
-  var clock = function (d) { return d.toLocaleTimeString(window.casoraLocale ? window.casoraLocale() : 'de-DE', { hour: '2-digit', minute: '2-digit' }); };
+  var clock = function (d) { return d.toLocaleTimeString(window.casoraLocale ? window.casoraLocale() : 'de-DE', { hour: '2-digit', minute: '2-digit', timeZone: window.casoraTimeZone() }); };
   // ids: { st, progress, remaining, end, program, phase }
   window._casoraApplianceStage = function (ids, states) {
     var UI = window._casoraUI;
@@ -5596,7 +5595,7 @@
   var str = function (states, id) { var s = id && states[id] && states[id].state; return bad(s) ? null : String(s); };
   var num = function (states, id) { var s = str(states, id), n = s == null ? NaN : parseFloat(s); return isFinite(n) ? n : null; };
   var loc = function () { return window.casoraLocale ? window.casoraLocale() : 'de-DE'; };
-  var clock = function (d) { return d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }); };
+  var clock = function (d) { return d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit', timeZone: window.casoraTimeZone() }); };
   // Recognition and the field table: casoraOvenFind (00-finder.js, shared with the Studio and live_finder.py).
   var OF = function () { return window.casoraOvenFind; };
   var list = function (hass, id) {

@@ -5,6 +5,7 @@
 // @deckt: dashboards/casora/button_card_templates.json#casora_popup_weather_warning
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const tpl = JSON.parse(read('dashboards/casora/button_card_templates.json'));
@@ -18,6 +19,7 @@ const run = (warnings) => {
   { get: (o, k) => (k in o ? o[k] : any) });
   const W = { list: () => warnings, active: () => warnings.length > 0, region: () => 'Landkreis Musterberg' };
   const window = { _casoraUI: UI, casoraWarnings: W, casoraLocale: () => 'de-DE' };
+  loadSaverClock(window);
   const states = { 'binary_sensor.nina_warning_musterberg_1': { state: warnings.length ? 'on' : 'off', attributes: {}, last_changed: new Date().toISOString() } };
   new Function('window', 'states', 'hass', 'variables', 'entity', 'user', src)(window, states, {}, { sensors: Object.keys(states) }, null, {});
   return { stage, line };

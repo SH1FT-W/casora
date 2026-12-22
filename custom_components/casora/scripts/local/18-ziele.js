@@ -22,8 +22,8 @@
   var T = function (x) { return window.casoraTr ? window.casoraTr(x) : x; };
   var hassNow = function () { var ha = document.querySelector('home-assistant'); return ha && ha.hass; };
   var two = function (n) { return (n < 10 ? '0' : '') + n; };
-  var hm = function (ms) { var d = new Date(ms); return two(d.getHours()) + ':' + two(d.getMinutes()); };
-  var dayStart = function (ms) { var d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  var hm = function (ms) { var w = window.casoraWall(ms); return two(w.hour) + ':' + two(w.minute); };
+  var dayStart = function (ms) { return window.casoraDayStart(ms); };
   var loc = function () { return window.casoraLocale ? window.casoraLocale() : undefined; };
   var bad = function (s) { return s == null || s === 'unknown' || s === 'unavailable'; };
   var dur = function (ms) {
@@ -33,15 +33,13 @@
     if (h < 48) return h + ' Std.' + (r ? ' ' + r + ' Min.' : '');
     return Math.round(h / 24) + ' Tage';
   };
-  // „14:42“ today, „Gestern 14:42“, else „Mo 14:42“. zoned: in the Display zone (casora-time.js, the "seit" texts);
-  // else the device's, as the charts' hours and days are. h is casora-time.js's hass argument: undefined reads the root
-  // hass (the Display zone), null means no hass (the device's zone).
-  var when = function (ms, now, zoned) {
-    var h = zoned ? undefined : null, w = window.casoraWall(ms, h), t = two(w.hour) + ':' + two(w.minute);
+  // „14:42“ today, „Gestern 14:42“, else „Mo 14:42“, in the Display zone like the line charts.
+  var when = function (ms, now) {
+    var t = hm(ms);
     now = now || Date.now();
-    if (ms >= window.casoraDayStart(now, h)) return t;
-    if (ms >= window.casoraDayStart(now, h, -1)) return T('Gestern') + ' ' + t;
-    return new Date(ms).toLocaleDateString(loc(), { weekday: 'short', timeZone: window.casoraTimeZone(h) }).replace(/\.$/, '') + ' ' + t;
+    if (ms >= dayStart(now)) return t;
+    if (ms >= window.casoraDayStart(now, undefined, -1)) return T('Gestern') + ' ' + t;
+    return new Date(ms).toLocaleDateString(loc(), { weekday: 'short', timeZone: window.casoraTimeZone() }).replace(/\.$/, '') + ' ' + t;
   };
 
   // ── Namen, Gerät, Bereich ──────────────────────────────────────────────────
@@ -624,7 +622,7 @@
       + items.map(function (x, i) {
         var d = dayStart(x.t), prev = items[i - 1], first = !x.early && d !== today && (!prev || dayStart(prev.t) !== d);
         var dd = Math.round((today - d) / 86400000);
-        var day = first ? (dd === 1 ? T('Gestern') : new Date(x.t).toLocaleDateString(loc(), { weekday: 'short' }).replace(/\.$/, '')) : '';
+        var day = first ? (dd === 1 ? T('Gestern') : new Date(x.t).toLocaleDateString(loc(), { weekday: 'short', timeZone: window.casoraTimeZone() }).replace(/\.$/, '')) : '';
         var last = i === items.length - 1;
         // Idle state of a two-state history: an empty ring instead of the filled dot.
         var dot = x.ring ? row + ';border:2px solid ' + sub : (x.color || dim);
@@ -743,7 +741,7 @@
       var since = Z.sinceMs(st, hass);
       if (since == null) since = NaN;
       // The room is the label above the title (blueprint v2, rule 1), not part of the status line.
-      var rest = [isFinite(since) ? T('seit') + ' ' + when(since, now, true) : null].filter(Boolean);
+      var rest = [isFinite(since) ? T('seit') + ' ' + when(since, now) : null].filter(Boolean);
       var out = CSS + UI.line(Z.nowWord(hass, id), rest, { tone: bad(st.state) ? 'warn' : null }) + pills(id, span);
       if (!num) {
         // Band: wann „an“ (offen, Bewegung …) über den Zeitraum.
@@ -811,7 +809,7 @@
           icon: Z.iconOf(st), text: moWord || Z.nowWord(hass, id), state: st.state === 'unavailable' ? 'na' : null,
           moons: Z.optionMoons(hass, id) || undefined,
           moons: Z.optionMoons(hass, id) || undefined,
-          facts: moWord ? [] : [(Z._kind || {})[id] ? { label: (Z._kind || {})[id], value: '' } : null].concat(isFinite(since) ? [{ label: T('Seit'), value: when(since, now, true) }] : []).filter(Boolean),
+          facts: moWord ? [] : [(Z._kind || {})[id] ? { label: (Z._kind || {})[id], value: '' } : null].concat(isFinite(since) ? [{ label: T('Seit'), value: when(since, now) }] : []).filter(Boolean),
           extra: out.replace(UI.line(Z.nowWord(hass, id), rest, { tone: bad(st.state) ? 'warn' : null }), '').replace('<div style="margin-top:14px;">', '<div>') });
       }
       return out;

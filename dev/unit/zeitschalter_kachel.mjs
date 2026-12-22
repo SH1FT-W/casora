@@ -4,6 +4,7 @@
 // Schalter und Fortschrittsring weichen, solange er läuft; die Kachel beobachtet den Sensor.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const core = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');
 const cut = (src, a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); assert.ok(i > -1 && j > i, 'Block fehlt: ' + a); return src.slice(i, j); };
@@ -14,6 +15,7 @@ const window = {
   setInterval: (fn, ms) => { intervals.push({ fn, ms }); return intervals.length; },
   clearInterval: () => {},
 };
+loadSaverClock(window);
 new Function('window', cut(core, '// casora-timer:start', '// casora-timer:end'))(window);
 const { casoraTimerNote: note, casoraTimerRing: ring, casoraTimerActive: active } = window;
 

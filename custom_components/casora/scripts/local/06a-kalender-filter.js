@@ -40,9 +40,7 @@
   // wins, then the earliest start. timedFirst (the Studio switch): running timed, then a timed event later today,
   // then running all-day, then the rest; each group by the earliest start. A tie keeps the event listed first.
   window.casoraCalendarBest = function (events, now, timedFirst) {
-    var sameDay = function (a, b) {
-      return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-    };
+    var sameDay = function (a, b) { return window.casoraDayKey(a) === window.casoraDayKey(b); };   // "today" as the calendar shows it (Display zone)
     var rank = function (ev) {
       if (!timedFirst) return ev.on ? 0 : 1;
       if (!ev.allDay && ev.on) return 0;
@@ -69,7 +67,7 @@
       var s = states[c.entity], a = s && s.attributes;
       if (!a || !a.message || !a.start_time) return;
       if (allows && !allows(a.message)) return;
-      var st = new Date(String(a.start_time).replace(' ', 'T')), en = new Date(String(a.end_time || a.start_time).replace(' ', 'T'));
+      var st = window.casoraCalendarStateTime(a.start_time), en = window.casoraCalendarStateTime(a.end_time || a.start_time);
       if (isNaN(st)) return;
       var ev = { name: a.message, start: st, end: en, allDay: !!a.all_day, on: s.state === 'on', cal: c };
       if (!ev.on && en < now) return;

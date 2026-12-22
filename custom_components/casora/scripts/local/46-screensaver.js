@@ -647,7 +647,7 @@
   var fmts = {};
   var fmt = function (lang, opts) {
     var key = lang + JSON.stringify(opts);
-    return fmts[key] || (fmts[key] = new Intl.DateTimeFormat(lang, opts));
+    return fmts[key] || (fmts[key] = new Intl.DateTimeFormat(lang, opts));   // display-zone: device, opts carry the zone the caller chose
   };
   // Instants shown in the Display zone (casora-time.js): the screensaver being drawn sets zoneHass (like h12 below).
   var zoneHass;

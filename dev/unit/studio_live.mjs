@@ -4,12 +4,14 @@
 // the German texts in translations/panel/de.json.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../custom_components/casora/' + p, import.meta.url), 'utf8');
 const de = JSON.parse(read('translations/panel/de.json')).exact;
 
 // ── Load module (without customElements: only the pure parts) ───────────────────────
 const win = { casoraI18n: { t: (s) => de[s] || s } };
+loadSaverClock(win);
 const doc = { createElement: () => ({ style: {}, classList: { add() {}, toggle() {} }, setAttribute() {}, appendChild() {} }) };
 new Function('window', 'document', 'customElements', read('panel/casora-panel-live.js'))(win, doc, { whenDefined: () => ({ then() {} }) });
 const M = win.__casoraStudioLive;

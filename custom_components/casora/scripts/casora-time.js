@@ -87,8 +87,17 @@
     return r;
   }
   window.casoraDayStart = function (t, hass, n) { return dayStart(t, window.casoraTimeZone(hass), n); };
+  // Epoch ms of a wall clock time in the Display zone: `minutes` after midnight on the day of t (instant or date key).
+  // Below 0 or from 1440 on it runs into the days around. Read off the clock, so 23- and 25-hour days come out right: a
+  // time the clock skips moves on by the gap, a doubled one is its first instant.
+  function dayTime(t, minutes, tz) {
+    var p = typeof t === 'string' ? { year: +t.slice(0, 4), month: +t.slice(5, 7), day: +t.slice(8, 10) } : parts(t, tz);
+    return fromWall(Date.UTC(p.year, p.month - 1, p.day, 0, minutes), tz);
+  }
+  window.casoraDayTime = function (t, minutes, hass) { return dayTime(t, minutes, window.casoraTimeZone(hass)); };
   // The same in the Home zone: where Home Assistant cuts its daily statistics. A month starts at n = 1 - day.
   window.casoraHomeDayStart = function (t, hass, n) { return dayStart(t, homeZone(hass), n); };
+  window.casoraHomeDayTime = function (t, minutes, hass) { return dayTime(t, minutes, homeZone(hass)); };
   // One formatter per locale, zone and options: a new one per call (the clock ticks, popups redraw) holds native memory.
   var clockFmts = {};
   function clockFmt(loc, o) { var k = loc + JSON.stringify(o); return clockFmts[k] || (clockFmts[k] = new Intl.DateTimeFormat(loc, o)); }   // display-zone: device, o carries the zone the caller chose; without one the device zone is meant

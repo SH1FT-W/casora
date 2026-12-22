@@ -443,7 +443,7 @@
   }
 
   function hassOf() { var ha = document.querySelector('home-assistant'); return ha && ha.hass; }
-  function today() { var d = new Date(); var p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+  function today() { return window.casoraDayKey(Date.now()); }
 
   D.measure = function () {
     var h = hassOf() || {};

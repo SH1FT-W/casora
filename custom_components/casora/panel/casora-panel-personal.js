@@ -396,12 +396,12 @@
         // A „your turn“ sensor decides alone (finder): the months are greyed out meanwhile (Prüfrunde u08-05).
         const bySensor = !!S.waste.duty_entity;
         if (bySensor) chips.style.opacity = "0.45";
-        const fmt = new Intl.DateTimeFormat((hass.locale && hass.locale.language) || hass.language || "en", { month: "short" });
+        const fmt = new Intl.DateTimeFormat((hass.locale && hass.locale.language) || hass.language || "en", { month: "short", timeZone: "UTC" });   // month names only
         for (let m = 1; m <= 12; m++) {
           const b = document.createElement("button");
           b.type = "button";
           b.className = "casora-chip" + (S.waste.duty_months.includes(m) ? " on" : "");
-          b.textContent = fmt.format(new Date(2026, m - 1, 1));
+          b.textContent = fmt.format(new Date(Date.UTC(2026, m - 1, 1)));
           b.setAttribute("data-no-i18n", "");
           b.disabled = bySensor;
           b.onclick = () => {

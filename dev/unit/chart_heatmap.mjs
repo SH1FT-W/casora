@@ -3,10 +3,12 @@
 //   TZ=Europe/Berlin node dev/unit/chart_heatmap.mjs   (the gate also runs it with TZ=UTC)
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 process.env.TZ = process.env.TZ || 'Europe/Berlin';
 const BERLIN = process.env.TZ === 'Europe/Berlin';
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-chart.js', import.meta.url), 'utf8');
 const win = { casoraLocale: () => 'de', casoraTr: (s) => s };
+loadSaverClock(win);
 new Function('window', 'customElements', src)(win, undefined);
 const C = win.casoraChart;
 const H = 36e5, DAY = 864e5;

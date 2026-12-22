@@ -5,9 +5,11 @@
 process.env.TZ = 'Europe/Berlin';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-chart.js', import.meta.url), 'utf8');
 const win = { casoraLocale: () => 'de', casoraTr: (s) => s };
+loadSaverClock(win);
 new Function('window', 'customElements', src)(win, undefined);
 const C = win.casoraChart;
 const hours = (ticks) => ticks.map((x) => new Date(x.t).getHours());

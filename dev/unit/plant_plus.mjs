@@ -7,6 +7,7 @@
 //   node dev/unit/plant_plus.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const noop = () => {};
@@ -83,6 +84,7 @@ const hass = {
 // ── Browser stand-ins ──────────────────────────────────────────────────────────
 const store = {};
 globalThis.window = globalThis;
+loadSaverClock(window);
 Object.defineProperty(globalThis, 'localStorage', { configurable: true,
   value: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } } });
 globalThis.document = {

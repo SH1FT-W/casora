@@ -226,8 +226,8 @@
   };
   M.hoursOf = hoursOf;
   var two = function (n) { return (n < 10 ? '0' : '') + n; };
-  var hm = function (ms) { var d = new Date(ms); return two(d.getHours()) + ':' + two(d.getMinutes()); };
-  var dayStart = function (ms) { var d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  var hm = function (ms) { var w = window.casoraWall(ms); return two(w.hour) + ':' + two(w.minute); };
+  var dayStart = function (ms) { return window.casoraDayStart(ms); };
   // Timestamp → "heute 14:00", "morgen 8:00", "Fr 14:00"; null for the past or nothing planned.
   M.whenText = function (iso, now) {
     var t = Date.parse(iso);
@@ -238,7 +238,7 @@
     var time = hm(t);
     if (dd === 0) return 'heute ' + time;
     if (dd === 1) return 'morgen ' + time;
-    var wd = new Date(t).toLocaleDateString(loc(), { weekday: 'short' }).replace(/\.$/, '');
+    var wd = new Date(t).toLocaleDateString(loc(), { weekday: 'short', timeZone: window.casoraTimeZone() }).replace(/\.$/, '');
     return wd + ' ' + time;
   };
 
@@ -445,7 +445,7 @@
       body = items.map(function (s, i) {
         var d = dayStart(s.start), prev = items[i - 1], first = d !== today && (!prev || dayStart(prev.start) !== d);
         var dd = Math.round((today - d) / 86400000);
-        var day = first ? (dd === 1 ? T('Gestern') : new Date(s.start).toLocaleDateString(loc(), { weekday: 'short' }).replace(/\.$/, '')) : '';
+        var day = first ? (dd === 1 ? T('Gestern') : new Date(s.start).toLocaleDateString(loc(), { weekday: 'short', timeZone: window.casoraTimeZone() }).replace(/\.$/, '')) : '';
         var open = s.end == null, last = i === items.length - 1, isErr = s.kind === 'error';
         var title = isErr ? 'Fehler' : open ? 'Mäht gerade' : 'Gemäht';
         var info = isErr

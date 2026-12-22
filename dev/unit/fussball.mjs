@@ -6,8 +6,10 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadDayWord } from './lib/day_word.mjs';
 import { loadBasis } from './lib/local_env.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 globalThis.window = globalThis;
+loadSaverClock(window);
 loadDayWord(globalThis);
 loadBasis();
 // Sprache der Oberfläche fest (sonst gälte die des Rechners): Deutsch, für einzelne Prüfungen Englisch.

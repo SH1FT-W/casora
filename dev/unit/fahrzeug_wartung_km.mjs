@@ -5,6 +5,7 @@
 // toDate() verwirft Strecken.   node dev/unit/fahrzeug_wartung_km.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/03-popups.js', import.meta.url), 'utf8');
 const a = src.indexOf('(function () {\n  if (window._casoraCar) return;');
@@ -32,6 +33,7 @@ function setup(withKeys) {
     states[id] = { entity_id: id, state: s, attributes: attrs };
   });
   const window = {};
+loadSaverClock(window);
   const document = { querySelector: () => ({ hass: { entities, states } }) };
   new Function('window', 'document', block)(window, document);
   return { C: window._casoraCar, states };

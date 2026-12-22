@@ -223,8 +223,9 @@
     const notesLang = (self) => (lang(self).toLowerCase().split(/[-_]/)[0] === "de" ? "de" : "en");
     const fmtDate = (self, iso, short) => {
       if (!iso) return "";
-      const d = new Date(/T/.test(iso) ? iso : iso + "T12:00:00");
-      return isNaN(d) ? "" : d.toLocaleDateString(lang(self), { day: "numeric", month: short ? "short" : "long", year: "numeric" });
+      // A plain date (a release's day) is no instant: read and named in UTC. A timestamp follows the Display zone.
+      const d = new Date(iso), timeZone = /T/.test(iso) ? window.casoraTimeZone(self._hass) : "UTC";
+      return isNaN(d) ? "" : d.toLocaleDateString(lang(self), { day: "numeric", month: short ? "short" : "long", year: "numeric", timeZone });
     };
     const ago = (self, iso) => {
       const d = iso ? new Date(iso) : null;

@@ -43,6 +43,7 @@ const hass = { states, entities, devices: {}, areas: {} };
 const block = basis.match(/  window\.casoraWarnings = \(function \(\) \{[\s\S]*?\n  \}\)\(\);\n/);
 assert.ok(block, 'casoraWarnings block in 01-basis.js');
 const win = { matchMedia: () => ({ matches: false }), casoraStateFit: (t) => t };
+loadSaverClock(win);
 new Function('window', block[0])(win);
 const CW = win.casoraWarnings;
 assert.deepEqual(CW.sources(id(1), [], entities), [1, 2, 3, 4, 5].map(id), 'Warnung 1 alone brings 2–5 of its device');
