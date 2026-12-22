@@ -3176,7 +3176,19 @@
     "Prozessor": "Prosessor",
     "Update": "Oppdatering",
     "Deine Integrationen": "Dine integrasjoner",
-    "Weitere Änderungen": "Andre endringer"
+    "Weitere Änderungen": "Andre endringer",
+    "Mediathek": "Mediebibliotek",
+    "Playlists, Alben und Radio": "Spillelister, album og radio",
+    "Zur Warteschlange": "Legg i køen",
+    "Zur Warteschlange hinzugefügt": "Lagt i køen",
+    "Konnte nicht abgespielt werden": "Kunne ikke spilles av",
+    "Nochmal versuchen": "Prøv igjen",
+    "Die Mediathek antwortet nicht.": "Mediebiblioteket svarer ikke.",
+    "Dieser Player bietet gerade keine Mediathek an.": "Denne spilleren tilbyr ikke noe mediebibliotek akkurat nå.",
+    "Hier ist nichts zum Abspielen.": "Her er det ingenting å spille av.",
+    "In dieser Liste suchen": "Søk i denne listen",
+    "Titel, Alben, Playlists suchen": "Søk etter låter, album, spillelister",
+    "Home Assistant startet": "Home Assistant starter"
   },
   "patterns": [
     [

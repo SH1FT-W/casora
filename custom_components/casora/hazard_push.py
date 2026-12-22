@@ -17,6 +17,9 @@ Restarts: an alarm needs a known normal state before ("off", or for a panel any 
 episode. The last known state of every detector and the open episodes are kept in the store, so a
 detector that was already on before a restart stays silent, one that was off and is on after the
 restart alarms, and an episode that ended while Home Assistant was down gets its all-clear.
+
+Past alarms (with or without recipients): the last ENDED_MAX that ended within ENDED_KEEP, for the bell of every
+browser (casora/past_alarms/subscribe) - a browser alone knows only the alarms it was open for.
 """
 
 from __future__ import annotations
@@ -26,12 +29,17 @@ import logging
 from datetime import datetime, timedelta
 from typing import Any
 
+import voluptuous as vol
+
+from homeassistant.auth.permissions.const import POLICY_READ
+from homeassistant.components import websocket_api
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_STATE_CHANGED, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
@@ -44,6 +52,9 @@ _LOGGER = logging.getLogger(__name__)
 OPT_HAZARD_PUSH = "gefahr_push"
 STORE_KEY = f"{DOMAIN}.hazard_push"
 FLAP = timedelta(minutes=1)
+ENDED_MAX = 20
+ENDED_KEEP = timedelta(days=30)
+SIGNAL_ENDED = "casora_past_alarms_changed"
 CLASSES = {"smoke": "smoke", "gas": "gas", "carbon_monoxide": "co", "moisture": "water"}
 KINDS = (*CLASSES.values(), "alarm")
 NOT_A_STATE = (STATE_UNAVAILABLE, STATE_UNKNOWN, None)
@@ -144,6 +155,8 @@ class HazardPush:
         self.known: dict[str, bool] = {}
         # Open episodes: entity_id -> {"start": iso, "end": iso | None, "kind": str}.
         self.episodes: dict[str, dict[str, Any]] = {}
+        # Alarms that are over, newest first: {"entity": id, "kind": str, "start": iso, "end": iso}.
+        self.ended: list[dict[str, Any]] = []
         self._clear_timers: dict[str, Any] = {}
         self._unsubs: list = []
         self.loaded = False
@@ -156,6 +169,7 @@ class HazardPush:
         raw = await self.store.async_load() or {}
         self.known = {str(k): bool(v) for k, v in (raw.get("known") or {}).items()}
         self.episodes = {str(k): dict(v) for k, v in (raw.get("episodes") or {}).items() if isinstance(v, dict)}
+        self.ended = [dict(x) for x in raw.get("ended") or [] if isinstance(x, dict) and x.get("entity") and x.get("end")]
         self.loaded = True
 
         @callback
@@ -192,7 +206,8 @@ class HazardPush:
         self._clear_timers.clear()
 
     def _save(self) -> None:
-        self.store.async_delay_save(lambda: {"known": dict(self.known), "episodes": dict(self.episodes)}, 1)
+        self.store.async_delay_save(lambda: {"known": dict(self.known), "episodes": dict(self.episodes),
+                                             "ended": list(self.ended)}, 1)
 
     @callback
     def observe(self, state: State) -> None:
@@ -218,14 +233,15 @@ class HazardPush:
                 return
             if before is not False:
                 return  # unknown before (first sight, e.g. new install) or already on: no alarm
-            self.episodes[eid] = {"start": now.isoformat(), "end": None, "kind": kind}
+            self.episodes[eid] = {"start": state.last_changed.isoformat(), "end": None, "kind": kind}
             self._save()
             self._send_alarm(state, kind)
             return
         if ep is None:
             return
         if not ep.get("end"):
-            ep["end"] = now.isoformat()
+            # The state's own time (an alarm that ended while Home Assistant was down: its first state after the start).
+            ep["end"] = state.last_changed.isoformat()
             self._save()
         end = dt_util.parse_datetime(ep["end"]) or now
         self._schedule_clear(eid, max(0.0, (end + FLAP - now).total_seconds()))
@@ -245,10 +261,27 @@ class HazardPush:
             if not ep or not ep.get("end"):
                 return
             self.episodes.pop(eid, None)
+            self._remember(eid, ep)
             self._save()
             self._send_clear(eid, ep)
 
         self._clear_timers[eid] = async_call_later(self.hass, delay, _due)
+
+    @callback
+    def _remember(self, eid: str, ep: dict[str, Any]) -> None:
+        self.ended.insert(0, {"entity": eid, "kind": ep.get("kind"), "start": ep.get("start"), "end": ep.get("end")})
+        self.ended = self.past()
+        async_dispatcher_send(self.hass, SIGNAL_ENDED)
+
+    def past(self) -> list[dict[str, Any]]:
+        """The alarms that are over, newest first, without the ones older than ENDED_KEEP."""
+        since = dt_util.utcnow() - ENDED_KEEP
+
+        def fresh(x: dict[str, Any]) -> bool:
+            end = dt_util.parse_datetime(str(x.get("end") or ""))
+            return end is not None and end > since
+
+        return [x for x in self.ended if fresh(x)][:ENDED_MAX]
 
     # ── Texts ──────────────────────────────────────────────────────────────
     def _lang(self) -> dict:
@@ -317,7 +350,28 @@ class HazardPush:
                 _LOGGER.warning("Hazard push to notify.%s failed: %s", target, err)
 
 
+@websocket_api.websocket_command({vol.Required("type"): "casora/past_alarms/subscribe"})
+@callback
+def ws_past_alarms(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Alarms that are over, now and after every change; only of entities the user may read."""
+
+    @callback
+    def send() -> None:
+        push = hass.data.get(DOMAIN, {}).get("hazard_push")
+        may = connection.user.permissions.check_entity
+        rows = [x for x in (push.past() if push else []) if may(x["entity"], POLICY_READ)]
+        connection.send_message(websocket_api.event_message(msg["id"], {"alarms": rows}))
+
+    connection.subscriptions[msg["id"]] = async_dispatcher_connect(hass, SIGNAL_ENDED, send)
+    connection.send_result(msg["id"])
+    send()
+
+
 async def async_start(hass: HomeAssistant, entry: ConfigEntry) -> HazardPush:
     push = HazardPush(hass, entry)
     await push.async_start()
+    dom = hass.data.setdefault(DOMAIN, {})
+    if not dom.get("past_alarms_ws"):
+        websocket_api.async_register_command(hass, ws_past_alarms)
+        dom["past_alarms_ws"] = True
     return push

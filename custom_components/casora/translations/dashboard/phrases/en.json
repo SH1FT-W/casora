@@ -3165,7 +3165,19 @@
     "Prozessor": "Processor",
     "Update": "Update",
     "Deine Integrationen": "Your integrations",
-    "Weitere Änderungen": "Other changes"
+    "Weitere Änderungen": "Other changes",
+    "Mediathek": "Media library",
+    "Playlists, Alben und Radio": "Playlists, albums and radio",
+    "Zur Warteschlange": "Add to queue",
+    "Zur Warteschlange hinzugefügt": "Added to queue",
+    "Konnte nicht abgespielt werden": "Could not be played",
+    "Nochmal versuchen": "Try again",
+    "Die Mediathek antwortet nicht.": "The media library is not responding.",
+    "Dieser Player bietet gerade keine Mediathek an.": "This player offers no media library right now.",
+    "Hier ist nichts zum Abspielen.": "There is nothing to play here.",
+    "In dieser Liste suchen": "Search this list",
+    "Titel, Alben, Playlists suchen": "Search songs, albums, playlists",
+    "Home Assistant startet": "Home Assistant is starting"
   },
   "patterns": [
     [

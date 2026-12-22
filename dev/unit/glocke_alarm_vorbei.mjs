@@ -127,4 +127,32 @@ assert.match(a[0].label, /^Alarm ausgelöst, \d\d:\d\d bis \d\d:\d\d$/);
 const flat = N.rows.flatMap((r) => (r.members && r.members.length ? r.members : [r]));
 assert.ok(flat.some((r) => r.label === 'Alarm deaktiviert'), 'the logbook rows are read');
 assert.ok(!flat.some((r) => r.entity === 'alarm_control_panel.home' && r.label === 'Alarm ausgelöst'), 'no second „ausgelöst“ row from the logbook');
+
+// 22.12.2026: an alarm at night, no browser open. Before: missing in the morning. The integration hands it over.
+delete store.casora_notify_hidden;  // „Alle entfernen“ from above reaches further back than this alarm
+let push = null;
+hass.connection = { sendMessagePromise: () => Promise.resolve({}),
+  subscribeMessage: (cb, m) => { if (m.type === 'casora/past_alarms/subscribe') push = cb; return Promise.resolve(() => {}); } };
+states['binary_sensor.leak'] = { entity_id: 'binary_sensor.leak', state: 'off', last_changed: ago(0), attributes: { friendly_name: 'Wassermelder Keller', device_class: 'moisture' } };
+N = load();
+await N.refresh();
+assert.ok(push, 'the bell asks for past alarms');
+const s0 = ago(200), e0 = ago(190);
+push({ alarms: [{ entity: 'binary_sensor.leak', kind: 'water', start: s0, end: e0 }] });
+await N.refresh();
+let l = ended('binary_sensor.leak');
+assert.equal(l.length, 1, 'the alarm nobody saw is in the bell');
+assert.equal(l[0].label, `Wasser erkannt, ${hm(new Date(s0))} bis ${hm(new Date(e0))}`);
+assert.equal(l[0].sub, 'Wassermelder Keller');
+N._hide([l[0]]);
+await N.refresh();
+assert.equal(ended('binary_sensor.leak').length, 0, 'removed: stays gone');
+// An alarm this browser saw itself does not come twice when the server reports it too.
+states['binary_sensor.leak'] = { ...states['binary_sensor.leak'], state: 'on', last_changed: ago(3) };
+await N.refresh();
+states['binary_sensor.leak'] = { ...states['binary_sensor.leak'], state: 'off', last_changed: ago(1) };
+await N.refresh();
+push({ alarms: [{ entity: 'binary_sensor.leak', kind: 'water', start: ago(3.01), end: ago(1) }] });
+await N.refresh();
+assert.equal(ended('binary_sensor.leak').length, 1, 'one alarm, one row');
 console.log('glocke_alarm_vorbei: ok');

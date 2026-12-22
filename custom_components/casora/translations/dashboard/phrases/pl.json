@@ -3183,7 +3183,19 @@
     "Prozessor": "Procesor",
     "Update": "Aktualizacja",
     "Deine Integrationen": "Twoje integracje",
-    "Weitere Änderungen": "Inne zmiany"
+    "Weitere Änderungen": "Inne zmiany",
+    "Mediathek": "Biblioteka multimediów",
+    "Playlists, Alben und Radio": "Playlisty, albumy i radio",
+    "Zur Warteschlange": "Dodaj do kolejki",
+    "Zur Warteschlange hinzugefügt": "Dodano do kolejki",
+    "Konnte nicht abgespielt werden": "Nie udało się odtworzyć",
+    "Nochmal versuchen": "Spróbuj ponownie",
+    "Die Mediathek antwortet nicht.": "Biblioteka multimediów nie odpowiada.",
+    "Dieser Player bietet gerade keine Mediathek an.": "Ten odtwarzacz nie udostępnia teraz biblioteki multimediów.",
+    "Hier ist nichts zum Abspielen.": "Nie ma tu nic do odtworzenia.",
+    "In dieser Liste suchen": "Szukaj na tej liście",
+    "Titel, Alben, Playlists suchen": "Szukaj utworów, albumów, playlist",
+    "Home Assistant startet": "Home Assistant się uruchamia"
   },
   "patterns": [
     [

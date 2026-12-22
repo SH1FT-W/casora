@@ -3183,7 +3183,19 @@
     "Prozessor": "Processador",
     "Update": "Atualização",
     "Deine Integrationen": "As tuas integrações",
-    "Weitere Änderungen": "Outras alterações"
+    "Weitere Änderungen": "Outras alterações",
+    "Mediathek": "Biblioteca multimédia",
+    "Playlists, Alben und Radio": "Playlists, álbuns e rádio",
+    "Zur Warteschlange": "Adicionar à fila",
+    "Zur Warteschlange hinzugefügt": "Adicionado à fila",
+    "Konnte nicht abgespielt werden": "Não foi possível reproduzir",
+    "Nochmal versuchen": "Tentar de novo",
+    "Die Mediathek antwortet nicht.": "A biblioteca multimédia não responde.",
+    "Dieser Player bietet gerade keine Mediathek an.": "Este leitor não oferece de momento uma biblioteca multimédia.",
+    "Hier ist nichts zum Abspielen.": "Não há nada para reproduzir aqui.",
+    "In dieser Liste suchen": "Procurar nesta lista",
+    "Titel, Alben, Playlists suchen": "Procurar faixas, álbuns, playlists",
+    "Home Assistant startet": "O Home Assistant está a iniciar"
   },
   "patterns": [
     [

@@ -3183,7 +3183,19 @@
     "Prozessor": "Processeur",
     "Update": "Mise à jour",
     "Deine Integrationen": "Tes intégrations",
-    "Weitere Änderungen": "Autres changements"
+    "Weitere Änderungen": "Autres changements",
+    "Mediathek": "Médiathèque",
+    "Playlists, Alben und Radio": "Playlists, albums et radio",
+    "Zur Warteschlange": "Ajouter à la file",
+    "Zur Warteschlange hinzugefügt": "Ajouté à la file",
+    "Konnte nicht abgespielt werden": "Lecture impossible",
+    "Nochmal versuchen": "Réessayer",
+    "Die Mediathek antwortet nicht.": "La médiathèque ne répond pas.",
+    "Dieser Player bietet gerade keine Mediathek an.": "Ce lecteur ne propose pas de médiathèque pour le moment.",
+    "Hier ist nichts zum Abspielen.": "Rien à lire ici.",
+    "In dieser Liste suchen": "Chercher dans cette liste",
+    "Titel, Alben, Playlists suchen": "Chercher titres, albums, playlists",
+    "Home Assistant startet": "Home Assistant démarre"
   },
   "patterns": [
     [

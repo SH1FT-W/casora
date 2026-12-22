@@ -10,7 +10,7 @@
 //     .parse(raw, sources, start) → [{ kind, at, id }] newest first (history/history_during_period answer)
 //     .media(hass, camId)       → media browser path with the camera's recordings, or null
 //     .mount(img)               fills the placeholder before the <img> (asks the history sparingly)
-//   window._casoraMediaExtra.sec(entity, hass) → the speaker section for the popup's right column
+//   window._casoraMediaExtra.sec(entity, hass) → the library row (59-media-library.js) and the speaker section for the popup's right column
 //   window._casoraMediaExtraHtml / window._casoraCamTimelineHtml – the same for the card templates
 (function () {
   if (window._casoraMediaExtra && window._casoraMediaExtra.v === 1) return;
@@ -108,7 +108,8 @@
   X.sec = function (entity, hass) {
     var id = entity && entity.entity_id;
     if (!id || !hass) return '';
-    var parts = [G.html(hass, id)].filter(Boolean);
+    var ML = window._casoraMediaLibrary;
+    var parts = [ML && ML.can(hass.states[id]) ? ML.rowHtml(id) : '', G.html(hass, id)].filter(Boolean);
     // ha-card.disabled: the card has no tap action of its own; without this rule nothing inside could be tapped.
     // Desktop, two columns (§2 symmetry, maintainer 13.11.2026): the card fills the row the wheel sets and the list's
     // plate grows into it, its rows at their usual height with room below, so the right column does not end far above
@@ -124,7 +125,10 @@
   };
   // Global markup builders for the templates (tools/html-escape-check.mjs counts window._casora…Html as markup).
   window._casoraMediaExtraHtml = function (entity, hass) { return X.sec(entity, hass); };
-  X.has = function (hass, id) { return G.list(hass, id).length > 0; };
+  X.has = function (hass, id) {
+    var ML = window._casoraMediaLibrary;
+    return G.list(hass, id).length > 0 || !!(ML && ML.can(((hass && hass.states) || {})[id]));
+  };
 
   // ── Camera timeline ─────────────────────────────────────────────────────────────────────────────────────
   var C = window._casoraCamTimeline = {};

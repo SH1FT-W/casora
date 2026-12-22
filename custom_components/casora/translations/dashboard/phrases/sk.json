@@ -3183,7 +3183,19 @@
     "Prozessor": "Procesor",
     "Update": "Aktualizácia",
     "Deine Integrationen": "Tvoje integrácie",
-    "Weitere Änderungen": "Ďalšie zmeny"
+    "Weitere Änderungen": "Ďalšie zmeny",
+    "Mediathek": "Knižnica médií",
+    "Playlists, Alben und Radio": "Playlisty, albumy a rádio",
+    "Zur Warteschlange": "Pridať do frontu",
+    "Zur Warteschlange hinzugefügt": "Pridané do frontu",
+    "Konnte nicht abgespielt werden": "Nepodarilo sa prehrať",
+    "Nochmal versuchen": "Skúsiť znova",
+    "Die Mediathek antwortet nicht.": "Knižnica médií neodpovedá.",
+    "Dieser Player bietet gerade keine Mediathek an.": "Tento prehrávač teraz neponúka knižnicu médií.",
+    "Hier ist nichts zum Abspielen.": "Nie je tu nič na prehratie.",
+    "In dieser Liste suchen": "Hľadať v tomto zozname",
+    "Titel, Alben, Playlists suchen": "Hľadať skladby, albumy, playlisty",
+    "Home Assistant startet": "Home Assistant sa spúšťa"
   },
   "patterns": [
     [

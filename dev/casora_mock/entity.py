@@ -499,6 +499,25 @@ def build_classes(hass: HomeAssistant) -> dict[str, type]:
             self._regroup(rest)
             self.put(None, group_members=[self.entity_id])
 
+        # Media library (medien.py library): browse and play.
+        async def async_browse_media(self, media_content_type=None, media_content_id=None):
+            from homeassistant.components.media_player import BrowseError, BrowseMedia
+            from .medien import library
+
+            def build(d: dict):
+                kids = d.get("children")
+                return BrowseMedia(**{**d, "children": None if kids is None else [build(k) for k in kids]})
+            got = library(media_content_id)
+            if got is None:
+                raise BrowseError(f"Not found: {media_content_id}")
+            return build(got)
+
+        async def async_play_media(self, media_type, media_id, enqueue=None, announce=None, **kw) -> None:
+            if enqueue is not None and str(enqueue) == "add":
+                self.put(None, queue_added=media_id)
+                return
+            self.put("playing", media_content_id=media_id, media_content_type=media_type, media_title=f"Test {media_id}")
+
     class MVacuum(MockEntity, StateVacuumEntity):
         async def async_start(self) -> None:
             self.put("cleaning")

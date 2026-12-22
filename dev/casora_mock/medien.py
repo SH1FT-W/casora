@@ -28,6 +28,9 @@ RING = [42]
 # VOLUME_STEP 1024, SELECT_SOURCE 2048, STOP 4096, PLAY 16384, GROUPING 524288.
 TV_FEATURES = 1 | 4 | 8 | 16 | 32 | 128 | 256 | 1024 | 2048 | 4096 | 16384
 SPEAKER_FEATURES = 1 | 4 | 8 | 16 | 32 | 128 | 256 | 1024 | 4096 | 16384 | 524288
+# The bathroom speaker has a media library: PLAY_MEDIA 512, BROWSE_MEDIA 131072, MEDIA_ENQUEUE 2097152.
+LIBRARY = "testlautsprecher_bad"
+LIBRARY_FEATURES = 512 | 131072 | 2097152
 
 
 def _svg(body: str, w: int, h: int) -> str:
@@ -41,6 +44,39 @@ TV_ART = _svg('<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop of
               640, 360)
 SONG_ART = _svg('<rect width="300" height="300" fill="#5b3a8c"/><circle cx="150" cy="150" r="96" fill="#e9a65b"/>'
                 '<circle cx="150" cy="150" r="40" fill="#5b3a8c"/>', 300, 300)
+
+
+def _cover(n: int) -> str:
+    hue = (n * 47) % 360
+    return _svg(f'<rect width="300" height="300" fill="hsl({hue} 45% 34%)"/><circle cx="{90 + n * 23 % 130}" cy="{110 + n * 31 % 90}" '
+                f'r="{60 + n * 13 % 50}" fill="hsl({(hue + 150) % 360} 60% 68%)"/>', 300, 300)
+
+
+ALBUMS = ["Ruhige Räume", "Morgenlicht", "Regen auf Glas", "Nordwind", "Kleine Küche", "Lange Schatten", "Papierboote",
+          "Sommer im Hof", "Halbmond", "Leise Straßen", "Zimtsterne", "Weit draußen"]
+STATIONS = ["Testradio Eins", "Testradio Jazz", "Testradio Klassik", "Testradio Nacht"]
+
+
+def library(content_id: str | None) -> dict | None:
+    """One node of the made-up library: plain dicts, entity.py turns them into BrowseMedia."""
+    def node(cid, title, cls, play, expand, children=None, thumb=None):
+        return {"media_content_id": cid, "title": title, "media_class": cls, "media_content_type": cls, "can_play": play,
+                "can_expand": expand, "thumbnail": thumb, "children": children}
+    albums = [node(f"album/{i}", t, "album", True, True, None, _cover(i)) for i, t in enumerate(ALBUMS)]
+    if content_id in (None, "", "root"):
+        return node("root", "Testmusik", "directory", False, True, [
+            node("albums", "Alben", "directory", False, True), node("radio", "Radio", "directory", False, True),
+            node("empty", "Neu hinzugefügt", "directory", False, True), node("broken", "Freigaben", "directory", False, True)])
+    if content_id == "albums":
+        return node("albums", "Alben", "directory", False, True, albums)
+    if content_id == "radio":
+        return node("radio", "Radio", "directory", False, True, [node(f"radio/{i}", t, "channel", True, False) for i, t in enumerate(STATIONS)])
+    if content_id == "empty":
+        return node("empty", "Neu hinzugefügt", "directory", False, True, [])
+    if content_id.startswith("album/"):
+        i = int(content_id.split("/")[1])
+        return {**albums[i], "children": [node(f"track/{i}/{n}", f"{ALBUMS[i]} {n}", "track", True, False) for n in range(1, 13)]}
+    return None
 
 
 def _e(eid: str, state: str, dev: str, name: str, attrs: dict | None = None, area: str | None = None, **extra) -> dict:
@@ -71,6 +107,8 @@ def extra(now: datetime, demo: bool = False) -> dict:
         playing = demo and key in (leader, joined)
         a = {"device_class": "speaker", "supported_features": SPEAKER_FEATURES, "volume_level": 0.3 if playing else 0.2,
              "is_volume_muted": False, "group_members": group}
+        if key == LIBRARY:
+            a["supported_features"] |= LIBRARY_FEATURES
         if playing:
             a.update({"media_content_type": "music", "media_title": "Morgenlicht", "media_artist": "Testensemble",
                       "media_album_name": "Ruhige Räume", "media_duration": 214, "media_position": 61,

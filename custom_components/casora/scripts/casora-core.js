@@ -9995,7 +9995,9 @@ window.casoraMenuGlass = {
         // Gerät fehlt: sofort und in jedem Design (nicht nur Weich), der Inhalt bleibt verborgen.
         clearTimeout(this._emptyT1); clearTimeout(this._emptyT2);
         // Studio-Hinweis nur für Admins – andere können dort nichts zuordnen.
-        row('Gerät fehlt', window.casoraIsAdmin() ? 'Im Casora Studio neu zuordnen' : 'Gerade nicht verfügbar');
+        // While Home Assistant starts, devices come one after another: nothing to assign anew yet.
+        if (this._hass && this._hass.config && this._hass.config.state && this._hass.config.state !== 'RUNNING') row('Home Assistant startet', 'Gerade nicht verfügbar');
+        else row('Gerät fehlt', window.casoraIsAdmin() ? 'Im Casora Studio neu zuordnen' : 'Gerade nicht verfügbar');
         box.title = this._missingId;
         box.hidden = false;
         this.setAttribute('missing', '');
@@ -18042,6 +18044,23 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   var ENDED_KEEP_MS = 30 * 864e5;
   var ALARM_ROW = /^casora:(safety|alarm):/;
 
+  // Alarms that were over while this browser was closed (hazard_push.py keeps them for everyone).
+  var PAST_WORD = { smoke: 'Rauch erkannt', gas: 'Gas erkannt', co: 'Kohlenmonoxid erkannt', water: 'Wasser erkannt', alarm: 'Alarm ausgelöst' };
+  var _past = [], _pastConn = null;
+  function loadPast(hass) {
+    var c = hass && hass.connection;
+    if (!c || c === _pastConn || typeof c.subscribeMessage !== 'function') return;
+    _pastConn = c;
+    Promise.resolve(c.subscribeMessage(function (v) {
+      _past = (v && Array.isArray(v.alarms) ? v.alarms : []).map(function (x) {
+        return { entity: x.entity, kind: x.kind === 'alarm' ? 'alarm' : 'safety', start: Date.parse(x.start), end: Date.parse(x.end),
+          base: PAST_WORD[x.kind], icon: x.kind === 'alarm' ? 'shield_alarm' : x.kind === 'gas' ? 'gas' : 'exclamation' };
+      }).filter(function (x) { return x.entity && x.base && isFinite(x.start) && isFinite(x.end); });
+      rebuild();
+      announce();
+    }, { type: 'casora/past_alarms/subscribe' })).catch(function () { /* integration not loaded: this browser's own list */ });
+  }
+
   function endedRow(x) {
     return {
       id: 'casora:ended:' + x.entity + '@' + x.start,
@@ -18089,6 +18108,12 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     if (after !== before) {
       try { localStorage.setItem(ENDED_KEY, after); } catch (e) { /* privat/voll */ }
     }
+    // The same alarm once: this browser's own record (its removal is tied to it) before the server's.
+    var known = done.concat(Object.keys(act).map(function (k) { return { entity: act[k].entity, start: act[k].start, end: now }; }));
+    _past.forEach(function (p) {
+      if (known.some(function (d) { return d.entity === p.entity && p.start <= d.end + 60000 && p.end >= d.start - 60000; })) return;
+      done.push(Object.assign({}, p, { sub: S[p.entity] ? nameOf(S[p.entity]) : null }));
+    });
     done.forEach(function (d) {
       if (on(d.kind === 'alarm' ? 'alarm' : 'safety')) rows.push(endedRow(d));
     });
@@ -18737,6 +18762,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     if (!hass) return Promise.resolve(_rows);
     if (_busy) return _busy;
     loadHidden(hass);
+    loadPast(hass);
     watchPn(hass);
     window.casoraWatchRestarts(hass, restartsChanged);
     // HA's repairs (#379), one entry each in the bell and a group in the Updates popup: start the list with the bell,

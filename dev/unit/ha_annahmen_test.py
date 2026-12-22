@@ -796,6 +796,24 @@ class WeatherAttributes(unittest.TestCase):
         self.assertTrue(hasattr(WeatherEntity, "native_wind_gust_speed"))
 
 
+class MediaLibrary(unittest.TestCase):
+    """Casora: scripts/local/59-media-library.js (feature bits as numbers, the two websocket commands)."""
+
+    def test_features_and_commands(self) -> None:
+        from homeassistant.components import media_player as mp
+        f = mp.MediaPlayerEntityFeature
+        self.assertEqual((f.PLAY_MEDIA, f.BROWSE_MEDIA, f.MEDIA_ENQUEUE, f.SEARCH_MEDIA), (512, 131072, 2097152, 4194304))
+        self.assertEqual(mp.MediaPlayerEnqueue.ADD, "add")
+        src = inspect.getsource(mp)
+        for word in ("media_player/browse_media", "media_player/search_media", "search_query"):
+            self.assertIn(word, src + "".join(open(p, encoding="utf-8").read() for p in glob.glob(
+                os.path.join(COMPONENTS, "media_player", "*.py"))), word)
+        node = mp.BrowseMedia(media_class="album", media_content_id="1", media_content_type="album", title="A",
+                              can_play=True, can_expand=False, children=[]).as_dict()
+        for key in ("title", "media_class", "media_content_id", "media_content_type", "can_play", "can_expand", "thumbnail", "children"):
+            self.assertIn(key, node)
+
+
 class HazardPushStates(unittest.TestCase):
     """Alarm push for hazard detectors (#377). Casora: hazard_push.py CLASSES/is_active watches binary_sensor with
     these device classes ("on" = detected) and alarm_control_panel going to "triggered"."""
