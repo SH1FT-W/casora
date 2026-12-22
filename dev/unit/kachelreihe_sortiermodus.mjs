@@ -163,17 +163,17 @@ delete win.CASORA_SORT_MODE;
   assert.equal(de['Right away'], 'Sofort');
 }
 
-// A tile used within the first seconds: the load phase is over for this row, the order holds like later on (22.12.2026).
-r = mk(); r._builtAt = now;
-assert.equal(r._sortSettled(), false, 'just built: load phase');
-r._usedAt = now + 1;
-assert.equal(r._sortSettled(), true, 'used: settled at once');
+// A tap holds the order for 8 s in every mode (22.12.2026): the tile just switched moved away and the next tap hit another.
+for (const st of [{ mode: 'now', settled: true }, { mode: 'now', settled: false }, { mode: 'calm', settled: false }])
+  assert.equal(D({ ...st, idle: 3000, tap: 3000, popup: false, hover: false, noAnim: false }).act, 'wait', 'tapped 3 s ago: waits ' + JSON.stringify(st));
+assert.equal(D({ mode: 'now', settled: true, idle: 9000, tap: 9000, popup: false, hover: false, noAnim: false }).act, 'sort', '9 s after the tap: sorts');
+assert.equal(D({ mode: 'now', settled: true, idle: 3000, popup: false, hover: false, noAnim: false }).act, 'sort', 'no tap: as before');
 
 // ── Rooms (filter-overlay.js) use the same setting ────────────────────────────
 {
   const fo = read('custom_components/casora/scripts/filter-overlay.js');
   assert.ok(/roomSortMode\(\) !== 'open'/.test(fo), 'rooms: live re-sort unless open');
-  assert.ok(/_resortWhenQuiet\(\) \{[\s\S]*?window\._casoraSortDecide[\s\S]*?this\._sortSectionGrids\(true\)/.test(fo), 'rooms: calm waits via the shared decision');
+  assert.ok(/_resortWhenQuiet\(\) \{[\s\S]*?window\._casoraSortDecide[\s\S]*?this\._sortSectionGrids\(mode !== 'now'\)/.test(fo), 'rooms: calm waits via the shared decision');
 }
 // A pointer resting on the row must not hold "right away" back for good (08.11.2026): an inactive tile stayed between the
 // active ones until the mouse left. While it was just used the row still waits, and "calm" keeps its rule.

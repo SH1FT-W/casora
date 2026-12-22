@@ -18,12 +18,12 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
 ### Behoben
 - **Studio, Handy-Ansicht überschrieben:** War das Handy-Dashboard woanders geändert worden, zum Beispiel im Editor von Home Assistant, ersetzte das Speichern im Studio diese Änderung ohne Nachfrage. Jetzt fragt das Studio vorher, wie schon beim Desktop-Dashboard.
-- **Studio, fehlgeschlagenes Speichern:** „Speichern fehlgeschlagen“ verschwand nach einer Sekunde, stattdessen stand dort „Übernommen“. Der Fehler bleibt jetzt stehen, bis du etwas tust.
+- **Studio, fehlgeschlagenes Speichern:** „Speichern fehlgeschlagen“ verschwand nach einer Sekunde, stattdessen stand dort „Übernommen“. Der Fehler bleibt jetzt stehen, bis du etwas tust, und ⌘S/Strg+S speichert auch, was du gerade erst getippt hast.
 - **Studio am Handy:** Die Vorschau zeigt den Raum, den du bearbeitest, ein Tipp auf Titel oder Wetter öffnet deren Einstellungen, und die kurze Tour schließt nicht mehr die Kachel, die du bearbeiten wolltest. Die Temperatur ist dieselbe wie auf dem Dashboard.
 - **Zweite und dritte Alarmanlage:** Ihre Badges öffneten „Türen & Fenster“, jetzt öffnen sie die Alarmanlage.
 - **Thermostat:** Lehnt Home Assistant die neue Temperatur ab, springt die Kachel auf die echte zurück.
 - **Timer und Rezepte:** Starten und Stoppen von Timern beachtet die Rechte des angemeldeten Nutzers.
-- **Kacheln bleiben stehen:** Benutzt du eine Kachel gleich nach dem Öffnen, sortiert sich die Reihe nicht mehr unter dem Finger um.
+- **Kacheln bleiben stehen:** Nach einem Tipp behalten die Kacheln ein paar Sekunden ihre Reihenfolge, in der Reihe und in den Räumen am Handy. So trifft der nächste Tipp nicht mehr die Nachbarkachel.
 - **Name am Handy:** Ein langer Name auf Zuhause läuft nicht mehr ins Wetter.
 - **Kalender in deiner Sprache (#419):** Die Wochenansicht zeigt die Wochentage in der Sprache des Dashboards, und Uhrzeiten folgen dem 12-Stunden-Format, wenn dein Profil es nutzt. Danke an @ejetzass.
 - **Energie (#424, #356):** Tag, Woche und Monat beginnen um Mitternacht am Ort des Home-Assistant-Zuhauses, auch auf einem Gerät in einer anderen Zeitzone. Danke an @ejetzass.

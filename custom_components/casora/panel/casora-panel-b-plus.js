@@ -198,7 +198,7 @@
       opacity:0; transform:translate(-50%, 10px); transition:opacity .2s ease, transform .24s var(--ease, ease);
       -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
     }
-    :host(.is-light) .btoast { background-color:var(--casora-studio-sheet, #f2f2f7); }
+    :host(.is-light) .btoast:not(.err) { background-color:var(--casora-studio-sheet, #f2f2f7); }
     .btoast.on { opacity:1; transform:translate(-50%, 0); pointer-events:auto; }
     .btoast .btmsg { flex:1 1 auto; min-width:0; padding-right:6px; line-height:1.3; }
     .btoast .btico { width:20px; height:20px; flex:none; display:grid; place-items:center; margin-left:-4px; color:var(--sw-on, #34C759); }

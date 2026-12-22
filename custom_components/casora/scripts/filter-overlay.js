@@ -2007,14 +2007,14 @@
       this._resortTimer = null;
       if (!this._showing) return;
       const mode = roomSortMode();
-      if (mode === 'now') return this._sortSectionGrids();
       const decide = window._casoraSortDecide;
+      if (mode === 'now' && !decide) return this._sortSectionGrids();
       if (mode === 'open' || !decide) return;
       // An open room has no load phase: always "settled".
       const d = decide({ mode, settled: true, idle: Date.now() - (window._casoraLastInput || 0),
-        popup: !!(window.casoraPopup && window.casoraPopup.surface), hover: false, noAnim: false });
+        tap: Date.now() - (window._casoraLastTap || 0), popup: !!(window.casoraPopup && window.casoraPopup.surface), hover: false, noAnim: false });
       if (d.act === 'wait') { this._resortTimer = setTimeout(() => this._resortWhenQuiet(), d.ms); return; }
-      if (d.act === 'sort') this._sortSectionGrids(true);
+      if (d.act === 'sort') this._sortSectionGrids(mode !== 'now');
     }
 
     // animate: a live re-sort slides the moved tiles (FLIP) unless reduced motion is asked for.

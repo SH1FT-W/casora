@@ -19,6 +19,19 @@ for (const tpl of ['casora_badge_security_group', 'casora_badge_light_group', 'c
   const f = await focusBadge(tpl);
   await check(`${tpl}: reachable by Tab`, f && f.tab === '0', f);
 }
+// One key is one tap: button-card heard Enter as well, and menus closed again at once.
+await page.evaluate(() => { window.__qaTaps = 0; window.addEventListener('action', (e) => { if (e.detail && e.detail.action === 'tap') window.__qaTaps++; }, true); });
+for (const key of ['Enter', 'Space']) {
+  await page.evaluate(() => { window.__qaTaps = 0; });
+  await focusBadge('casora_badge_light_group');
+  await page.keyboard.press(key);
+  await page.waitForTimeout(900);
+  await check(`${key} on a badge is one tap`, (await page.evaluate(() => window.__qaTaps)) === 1, await page.evaluate(() => window.__qaTaps));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(600);
+}
+const bell = await page.evaluate(() => window.__pierce('button-card').filter((b) => b._config && /casora_(notifications_button|settings_button)/.test([].concat(b._config.template || []).join()) && b.getBoundingClientRect().width).map((b) => b.shadowRoot.querySelector('ha-card').getAttribute('aria-label')));
+await check('bell and "..." have a name', bell.length && bell.every((x) => x && x.length > 2), bell);
 await focusBadge('casora_badge_security_group');
 await page.keyboard.press('Enter');
 await page.waitForTimeout(1500);

@@ -1095,6 +1095,9 @@
   var lastTab = 0, kbdTimer = 0;
   // The text as shown: a state carries a long and a short version, one of them hidden by the tile's width.
   var shownText = function (el) { return el ? (typeof el.innerText === 'string' ? el.innerText : el.textContent) : ''; };
+  // Names for the round buttons at the top, which show only a symbol.
+  var BAR_NAME = { casora_notifications_button: 'Benachrichtigungen', casora_settings_button: 'Mehr', casora_menu_icon: 'Seitenleiste', casora_assist_button: 'Assist' };
+  var unseen = function (el) { var s = getComputedStyle(el); return s.opacity === '0' || s.visibility === 'hidden' || s.pointerEvents === 'none'; };
   var focusable = function () {
     if (/^\/(casora-studio|config|developer-tools|profile|hassio)(\/|$)/.test(location.pathname)) return;
     var walk = function (root) {
@@ -1105,14 +1108,28 @@
           if (c && !c.hasAttribute('tabindex')) {
             c.setAttribute('tabindex', '0'); if (!bar) c.setAttribute('aria-haspopup', 'menu'); c.setAttribute('role', 'button');
             // Enter/Leertaste = Tippen (button-card reagiert ohne eigenen Fokus nicht auf Tasten).
-            c.addEventListener('keydown', function (ev) {
-              if ((ev.key === 'Enter' || ev.key === ' ') && !ev.shiftKey && !cur) { ev.preventDefault(); ev.stopPropagation(); tapLike(n, c); }
-            });
+          }
+          // On the button-card itself and before its content: button-card listens for Enter on the same ha-card, so one key
+          // tapped twice and a row or menu closed again at once.
+          if (c && !n.__casoraKeys) {
+            n.__casoraKeys = true;
+            var keys = function (ev) {
+              if ((ev.key !== 'Enter' && ev.key !== ' ') || ev.shiftKey || cur) return;
+              var at = ev.composedPath && ev.composedPath()[0];
+              if (!at || at.tagName !== 'HA-CARD' || at.getRootNode() !== n.shadowRoot) return;
+              ev.preventDefault(); ev.stopPropagation();
+              if (ev.type === 'keydown' && !ev.repeat) tapLike(n, at);
+            };
+            n.addEventListener('keydown', keys, true);
+            n.addEventListener('keyup', keys, true);
           }
           if (c) {
             var nm = n.shadowRoot.querySelector('#name'), stt = n.shadowRoot.querySelector('#state');
             var lab = [shownText(nm), shownText(stt) || shownText(n.shadowRoot.querySelector('#label'))].filter(Boolean).join(', ').replace(/\s+/g, ' ').trim();
+            if (!lab && bar) [].concat(n._config.template || []).forEach(function (x) { if (BAR_NAME[x]) lab = window.casoraTr ? window.casoraTr(BAR_NAME[x]) : BAR_NAME[x]; });
             if (lab && c.getAttribute('aria-label') !== lab) c.setAttribute('aria-label', lab);
+            // The menu icon stays in the page, invisible, while Home Assistant's sidebar is docked: no Tab stop there.
+            if (bar) c.setAttribute('tabindex', unseen(n) || unseen(c) ? '-1' : '0');
           }
         }
         if (n.shadowRoot) walk(n.shadowRoot);

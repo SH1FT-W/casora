@@ -16,7 +16,7 @@ assert.ok(status, '.status-Meldung hat einen Hintergrund');
 const c = status.trim();
 // The same colour, over a solid ground (22.12.2026: some themes' toast colour is see-through, text shone through it).
 assert.equal(bg.trim(), 'linear-gradient(' + c + ', ' + c + '), var(--casora-studio-sheet, #1c1e24)', '.btoast nutzt dieselbe Farbe wie .status');
-assert.match(bplus, /:host\(\.is-light\) \.btoast \{ background-color:var\(--casora-studio-sheet, #f2f2f7\); \}/);
+assert.match(bplus, /:host\(\.is-light\) \.btoast:not\(\.err\) \{ background-color:var\(--casora-studio-sheet, #f2f2f7\); \}/);
 assert.ok(!/rgba\(255,\s*255,\s*255/.test(bg), 'kein weißer Rückfall: ' + bg);
 // --toast nur im hellen Block: darum zählt der Rückfall im Dunkeln.
 assert.ok(/:host\(\.is-light\) \{[\s\S]*?--toast:/.test(panel), '--toast steht (nur) im hellen Block');

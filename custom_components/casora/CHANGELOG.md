@@ -18,12 +18,12 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
 ### Fixed
 - **Studio, phone layout overwritten:** if the phone dashboard was changed somewhere else, for example in Home Assistant's own editor, saving in the Studio replaced that change without asking. Now the Studio asks first, as it already did for the desktop dashboard.
-- **Studio, failed save:** "Save failed" disappeared after a second and "Change applied" took its place. The error now stays until you act.
+- **Studio, failed save:** "Save failed" disappeared after a second and "Change applied" took its place. The error now stays until you act, and Cmd/Ctrl+S also saves what you typed just before.
 - **Studio on the phone:** the preview shows the room you are editing, a tap on the title or the weather opens its settings, and the short tour no longer closes the tile you came to edit. The temperature is the same as on the dashboard.
 - **Second and third alarm system:** their badges opened "Doors & windows"; they now open the alarm.
 - **Thermostat:** if Home Assistant refuses the new temperature, the tile goes back to the real one.
 - **Timers and recipes:** starting and stopping timers respects the permissions of the signed-in user.
-- **Tiles stay put:** if you use a tile right after opening the dashboard, the row no longer re-sorts under your finger.
+- **Tiles stay put:** after a tap the tiles keep their order for a few seconds, in the row and in rooms on the phone, so the next tap no longer hits a neighbour.
 - **Name on the phone:** a long name on Home no longer runs into the weather.
 - **Calendar in your language (#419):** the week view shows weekdays in the dashboard's language, and times follow the 12-hour clock if your profile uses it. Thanks to @ejetzass.
 - **Energy (#424, #356):** day, week and month begin at midnight in Home Assistant's home, also on a device in another time zone. Thanks to @ejetzass.

@@ -18,6 +18,9 @@
   K.isControl = function (el, cursor, parentCursor) {
     if (/^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY|LABEL|HA-CARD)$/.test(el.tagName) || el.tagName.indexOf('-') > 0) return false;
     if (el.getAttribute('aria-disabled') === 'true' || el.getAttribute('aria-hidden') === 'true') return false;
+    // A lamp's symbol does the same as the named switch in its row: one stop, not two.
+    if (el.dataset && el.dataset.lpsTap && el.getAttribute('role') !== 'switch' && el.parentElement
+      && [].some.call(el.parentElement.children, function (x) { return x !== el && x.getAttribute('role') === 'switch' && x.dataset.lpsTap === el.dataset.lpsTap; })) return false;
     if (tap(el)) return cursor !== 'default' || el.getAttribute('role') === 'button';
     return el.getAttribute('role') === 'button' || (cursor === 'pointer' && parentCursor !== 'pointer');
   };
@@ -66,7 +69,8 @@
     var el = ev.composedPath && ev.composedPath()[0];
     if (!el || !el.getAttribute || !popup()) return;
     var key = K.keyOf(el);
-    [250, 900, 1800].forEach(function (ms) { setTimeout(function () { K.restore(key, el); }, ms); });
+    // Early looks too: quick presses in a row (month arrows) otherwise fell to the page.
+    [20, 60, 120, 250, 900, 1800].forEach(function (ms) { setTimeout(function () { K.restore(key, el); }, ms); });
     if (!el.hasAttribute(MARK)) return;   // a control with its own keys (switch, slider, button)
     ev.preventDefault(); ev.stopPropagation();
     if (!ev.repeat || el.dataset.casoraStep != null) el.click();

@@ -12034,7 +12034,7 @@ class CasoraPanel extends HTMLElement {
         .psheet-search svg { width:17px; height:17px; flex:0 0 17px; color:rgba(235,235,245,0.6); }
         .psheet-search input, .psheet-search input:focus {
           flex:1 1 auto; min-width:0; height:100%; padding:0; border:0; outline:none;
-          background:none; box-shadow:none; color:#fff; font-size:var(--t-body);
+          background:none; box-shadow:none; color:var(--ink, #fff); font-size:var(--t-body);
         }
         .psheet-list {
           flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y;
@@ -13803,10 +13803,17 @@ class CasoraPanel extends HTMLElement {
     // ⌘S / Strg+S sichert, ohne das Studio zu verlassen (der Knopf dafür ist in „Fertig“ aufgegangen).
     this._gOn(document, "keydown", (ev) => {
       if (!(ev.metaKey || ev.ctrlKey) || ev.shiftKey || ev.altKey || String(ev.key).toLowerCase() !== "s") return;
+      const save = () => { if (this.isConnected && this._state && this._isDirty() && !this._saveBlocked && !this._saving) this._save(); };
+      // A field takes over what was typed after a short pause: right after the last key nothing was unsaved yet, and the
+      // shortcut saved nothing.
+      const wait = 400 - (Date.now() - typedAt);
+      if (wait > 0 && this.isConnected && this._state) { ev.preventDefault(); setTimeout(save, wait); return; }
       if (!this.isConnected || !this._state || !this._isDirty() || this._saveBlocked || this._saving) return;
       ev.preventDefault();
-      this._save();
+      save();
     });
+    let typedAt = 0;
+    this._gOn(document, "input", () => { typedAt = Date.now(); });
     // Fields typed into since they got the focus keep ⌘Z for themselves; an untouched field (the device field that
     // opens by itself after adding a tile) has nothing to undo, so the Studio undoes (Prüfrunde u02-05).
     const typed = new WeakSet();
@@ -21709,10 +21716,10 @@ class CasoraPanel extends HTMLElement {
         if (own && typed && !(list || []).includes(typed) && (!hits.length || typed.includes("."))) {
           listEl.appendChild(row(typed, "Use \u201c" + typed + "\u201d", null, false));
         }
-        if (!hits.length && !typed) {
+        if (!hits.length && !listEl.childElementCount) {
           const e = document.createElement("div");
           e.className = "psheet-empty";
-          e.textContent = "Nothing to choose";
+          e.textContent = typed ? "Nothing found in Home Assistant." : "Nothing to choose";
           listEl.appendChild(e);
         }
       };
