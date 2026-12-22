@@ -1,6 +1,6 @@
 # 46-screensaver.js (screensavers for wall tablets): the drawn landscapes and the sky are SVG built from numbers and
 # from the fixed SCENES and SKY tables; every text (time, date, weather, room and scene names) goes through esc().
-custom_components/casora/scripts/local/46-screensaver.js | re:^\(.*\)\.toFixed\(\d\)$ | number: SVG geometry computed by the code | 57
+custom_components/casora/scripts/local/46-screensaver.js | re:^\(.*\)\.toFixed\(\d\)$ | number: SVG geometry computed by the code | 56
 custom_components/casora/scripts/local/46-screensaver.js | re:^(?:w|h|H|W|mx|my|mr|wy|th|k|s\.sun\.r|s\.seed)$ | number: size, position or index computed by the code | 31
 custom_components/casora/scripts/local/46-screensaver.js | d | SVG path built from numbers | 3
 custom_components/casora/scripts/local/46-screensaver.js | re:^(?:s\.sun\.c|s\.mist|s\.water\.[ab]|s\.sky\[0\]|sky\[[0-3]\]|col|c|mix\(L\.far, L\.near, .*\))$ | colour of the fixed SCENES / SKY tables (or mixed from two of them) | 20
@@ -10,7 +10,7 @@ custom_components/casora/scripts/local/46-screensaver.js | re:^\(?wx(?: && wx)?\
 # The six data screensavers (weather, day line, week, music, energy flow, house at rest): titles of appointments,
 # media and bell rows go through esc(); what is listed here are numbers, fixed tables and the module's own markup.
 custom_components/casora/scripts/local/46-screensaver.js | re:^(?:base|x|y|pct\(X\(i(?:Hi|Lo)\)\))$ | number: position computed by the code | 8
-custom_components/casora/scripts/local/46-screensaver.js | re:^(?:color|TONES\[\(i \+ j\) % TONES\.length\]|TONE_C\[r\.tone\])$ | colour from the fixed tables of the module | 4
+custom_components/casora/scripts/local/46-screensaver.js | re:^(?:color|TONES\[\(i \+ j\) % TONES\.length\]|TONE_C\[r\.tone\])$ | colour from the fixed tables of the module | 3
 custom_components/casora/scripts/local/46-screensaver.js | re:^(?:cls|side|GLYPH\[glyph\])$ | fixed class name or glyph of the module | 5
 custom_components/casora/scripts/local/46-screensaver.js | re:^(?:pic|out|title|when|ticks|segs|wide|tall|week|rain|curve|cols|bar2|clock\(ctx\)|items\.join\(\'\'\)|head\(ctx.*\)|node\(.*\)|flow\(.*\))$ | markup built by the module itself: numbers and fixed values, every text through esc() | 26
 custom_components/casora/scripts/local/46-screensaver.js | re:^pct\(.*\)$ | number: a position on the day line in percent, clamped and rounded by the code | 7

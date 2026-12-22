@@ -4,6 +4,25 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## Unreleased
+
+### Verbessert
+- **Bildschirmschoner, alle dreizehn durchgesehen** auf liegenden und stehenden Tablets, bei Tag und Nacht, in mehreren Sprachen:
+  - Eine neue Minute ändert nur noch die Ziffern, statt das ganze Bild neu aufzubauen, und ein Bildschirmschoner blendet weich in den nächsten über. Das nächste Raumfoto wird vorher geladen.
+  - **Kalender:** Ein stehendes Tablet zeigt unter dem Monat die nächsten vier Termine. Wie viele Termine ein Tag noch hat, steht neben der Zahl.
+  - **Woche:** Jeder Tag sagt, wie viele Termine er noch hat, mehrtägige Termine stehen an jedem ihrer Tage, und jeder Kalender hat seine Farbe.
+  - **Musik:** größeres Cover auf einem hohen Tablet. **Kameras:** breitere Bilder auf einem stehenden Tablet.
+  - Leise graue Texte sind aus der Entfernung besser lesbar.
+
+### Behoben
+- **Bildschirmschoner Himmel:** Sonne und Mond sind auf jedem Bildschirm rund, und die Zeiten darunter sind auch am Tag lesbar.
+- **Bildschirmschoner Kalender:** Titel werden nicht mehr an der Linie darunter abgeschnitten.
+- **Bildschirmschoner Tageslinie:** kein „Heute nichts mehr“ mehr über einem Termin, der noch kommt.
+- **Bildschirmschoner Wetter:** Die Uhr ist auch auf einem stehenden Tablet da.
+- **Bildschirmschoner Woche:** kein „0 Abholungen“ mehr, und lange Tagesnamen laufen nicht mehr in die Zahl (Französisch, Portugiesisch).
+- **Bildschirmschoner Haus in Ruhe:** Eine lange Liste reicht nicht mehr bis an den unteren Rand, und die Anzahl zählt alles mit.
+- **Bildschirmschoner Energie und Kameras:** Uhr und Überschrift stehen in einer Flucht mit dem Rest.
+
 ## 26.12.38 – 22.12.2026
 
 **Frohe Feiertage!** Danke für ein großartiges Jahr, für jedes Issue, jede Idee und jeden Pull Request. Für dieses Update haben wir Casora so benutzt wie ihr: am Handy, am Wandtablet, nur mit der Tastatur und im Studio zum ersten Mal. Das meiste hier kommt daher. Im neuen Jahr geht es richtig los, mit vielen neuen Ideen. Wir wünschen dir schöne Feiertage und einen guten Rutsch ins neue Jahr!

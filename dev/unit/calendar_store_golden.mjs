@@ -73,7 +73,10 @@ assert.equal(win.casoraHomeNext({ states }, { casora_greeting_next: true }, new 
 // Screensavers merge the same appointment of two calendars once. The Day line draws the all-day event as a Band, once.
 assert.equal(seen(view('linie', S.events(hass, ids, 8))), 'Zahnarzt,Feiertag,Zahnarzt,Familie,Zahnarzt,Familie', 'Day line');
 assert.equal(seen(view('woche', S.events(hass, ids, 8))), 'Feiertag,Zahnarzt,Familie,Sport', 'Week');
-assert.equal(seen(view('kalender', S.events(hass, ids, 35, grid.start))), 'Feiertag,Sport', 'Calendar');
+// The month's cells, and under them the list of the coming appointments (tall tablets only).
+const [cells, agenda] = view('kalender', S.events(hass, ids, 35, grid.start)).split('<div class="cs-kag">');
+assert.equal(seen(cells), 'Feiertag,Sport', 'Calendar');
+assert.equal(seen(agenda), 'Feiertag,Zahnarzt,Familie,Sport', 'Calendar: coming appointments');
 console.log('ok golden rows per view');
 
 // One request per calendar and window since the start: a slot that asks for one of the calendars alone reuses the answer.

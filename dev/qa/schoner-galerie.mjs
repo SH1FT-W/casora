@@ -52,7 +52,7 @@ await page.evaluate(({ lang, dict }) => {
   const exact = (dict && (dict.exact || dict)) || {};
   window.casoraTr = (t) => exact[t] || t;
 }, { lang, dict });
-for (const f of ['scripts/local/06a-kalender-filter.js', 'scripts/local/06-kalender.js', 'scripts/local/46-screensaver.js']) {
+for (const f of ['scripts/casora-time.js', 'scripts/local/00-finder.js', 'scripts/local/06a-kalender-filter.js', 'scripts/local/06-kalender.js', 'scripts/local/46-screensaver.js']) {
   if (fs.existsSync(path.join(comp, f))) await page.addScriptTag({ url: '/' + f }).catch((e) => errors.push(f + ': ' + e));
 }
 const kinds = await page.evaluate(() => window._casoraSaver.KINDS.map((k) => k.id));
@@ -76,7 +76,8 @@ const shoot = async (name, kind, at, extra) => {
         { title: filterCheck.hidden, start: filteredStart, end: filteredStart + 30 * 60000, allDay: false, cal: 'calendar.gallery' },
         { title: filterCheck.visible, start: filteredStart + 30 * 60000, end: filteredStart + 90 * 60000, allDay: false, cal: 'calendar.gallery' },
       ] : [], settings: filterCheck ? { calendar_filter: filterCheck.hidden } : {},
-      hourly: [], daily: [], bins: extra && extra.bins ? extra.bins : [], media: undefined, energy: undefined, cams: [], bell: [], people: extra && extra.people ? extra.people : [] };
+      hourly: [], daily: [], bins: extra && extra.bins ? extra.bins : [], media: extra && extra.media ? extra.media : undefined, energy: extra && extra.energy ? extra.energy : undefined, cams: [], bell: extra && extra.bell ? extra.bell : [], people: extra && extra.people ? extra.people : [],
+      alert: extra && extra.alert ? extra.alert : null };
     if (extra && extra.scene != null) { const D = Date; base.now = new D(+now); }
     // Own appointments: [day from today, hour, minute, minutes long (0 = all day), title, calendar].
     if (extra && extra.events) {
@@ -131,6 +132,20 @@ const SCENES_EXTRA = [
   ['linie-dicht', 'linie', '2026-11-20T08:10:00', { events: CLOSE }],
   ['linie-sehr-dicht', 'linie', '2026-11-20T08:10:00', { events: CLOSE.concat([[0, 9, 15, 30, 'Paket abholen'], [0, 10, 0, 30, 'Anruf Schule', 'b'], [0, 11, 15, 45, 'Apotheke']]) }],
   ['linie-tag-vorbei', 'linie', '2026-11-20T22:40:00', { events: RUN }],
+  // A full week with a holiday over several days and pickups; the house wants something; a warning on top; 12 hours; digits;
+  // long texts; a minus sign; a power setup without a battery.
+  ['woche-voll', 'woche', 'tag', { events: FULL.concat([[4, 21, 0, 30, 'Telefonat'], [1, 20, 0, 60, 'Theater'], [1, 21, 30, 30, 'Taxi']]), bins: [{ label: 'Papiertonne', days: 4 }, { label: 'Biotonne', days: 1 }] }],
+  ['ruhe-klingelt', 'ruhe', 'tag', { bell: [{ label: 'Fenster offen', sub: 'Badezimmer · seit 42 Min.', tone: 'warn' }, { label: 'Batterie schwach', sub: 'Bewegungsmelder Flur', tone: 'info' }, { label: 'Waschmaschine fertig', sub: 'vor 12 Min.', tone: 'info' }], people: [{ name: 'Anna', home: true }, { name: 'Ben', home: false }, { name: 'Carla', home: true }] }],
+  ['ruhe-voll', 'ruhe', 'tag', { alert: { text: 'Amtliche Warnung vor Sturmböen bis 20:00', hue: '#E8B04A' }, bell: ['Fenster offen', 'Batterie schwach', 'Wetterwarnung: Schwere Sturmböen', 'Pflanze zu trocken', 'Update verfügbar', 'Tür offen'].map((label, i) => ({ label, sub: 'Badezimmer · seit 42 Min.', tone: i % 2 ? 'info' : 'warn' })), people: [{ name: 'Anna', home: true }, { name: 'Ben', home: false }] }],
+  ['ruhe-personen', 'ruhe', 'nacht', { people: [{ name: 'Anna', home: true }, { name: 'Ben', home: false }] }],
+  ...['himmel', 'wetter', 'linie', 'woche', 'musik', 'energie', 'kameras', 'kalender', 'ruhe', 'uhr', 'wort', 'fotos'].map((k) => ['warnung-' + k, k, 'tag', { alert: { text: 'Amtliche Warnung vor Sturmböen bis 20:00', hue: '#E8B04A' } }]),
+  ['uhr-digital', 'uhr', 'tag', { vars: { casora_screensaver_clock: 'digital' } }],
+  ['uhr-digital-12h', 'uhr', 'nacht', { vars: { casora_screensaver_clock: 'digital', use_12h: true } }],
+  ['himmel-12h', 'himmel', 'tag', { vars: { use_12h: true } }],
+  ['musik-lang', 'musik', 'tag', { media: { id: 'media_player.x', title: 'Konzert für Violine und Orchester Nr. 1 g-Moll, op. 26: II. Adagio', artist: 'Philharmonisches Orchester', where: 'Wohnzimmer', cover: '', dur: 3700, pos: 1200, feat: 16384 | 1024 | 32 | 16 | 4 | 1, vol: 0.4 } }],
+  ['energie-ohne-akku', 'energie', 'nacht', { energy: { solar: 0, grid: 640, battery: 0, soc: null, hasSolar: true, hasBattery: false, house: 640 } }],
+  ['kalender-sechs-wochen', 'kalender', '2026-08-12T10:00:00', { events: FULL }],
+  ['kalender-vier-wochen', 'kalender', '2027-02-10T10:00:00', { events: FULL }],
   ['linie-leer', 'linie', 'tag', { events: [[0, 0, 0, 0, 'Feiertag']] }],
 ];
 for (const [name, kind, at, extra] of SCENES_EXTRA) await shoot(name, kind, at, extra);

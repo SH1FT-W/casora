@@ -33,7 +33,7 @@ const run = async (haZone) => {
   const week = S.html('woche', ctx(S.events(hass, ['calendar.c'], 8), 'woche'));
   const month = S.html('kalender', ctx(S.events(hass, ['calendar.c'], 35, start), 'kalender'));
   const cols = [...week.matchAll(/class="cs-n">(\d+)<.*?(?=class="cs-n">|$)/gs)].filter((m) => /Geburtstag/.test(m[0])).map((m) => m[1]);
-  const cells = [...month.matchAll(/<div class="cs-kd[^"]*"><b>(\d+)<\/b>(.*?)(?=<div class="cs-kd|$)/gs)].filter((m) => /Geburtstag/.test(m[2])).map((m) => m[1]);
+  const cells = [...month.split('<div class="cs-kag">')[0].matchAll(/<div class="cs-kd[^"]*"><b>(\d+)<\/b>(.*?)(?=<div class="cs-kd|$)/gs)].filter((m) => /Geburtstag/.test(m[2])).map((m) => m[1]);
   return { cols, cells };
 };
 const haZone = HA[browser];

@@ -90,7 +90,7 @@ const kctx = (o) => ctx({ hass: { states: {}, locale: { first_weekday: 'monday',
 h = S.html('kalender', kctx());
 assert.ok((h.match(/class="cs-kd/g) || []).length === 42 && (h.match(/cs-ktoday/g) || []).length === 1 && /cs-kout/.test(h), 'calendar: 42 days, today once, days of other months');
 assert.ok(/November/.test(h) && /2026/.test(h) && /16:42/.test(h), 'calendar: month, year, time');
-assert.ok(/Zahnarzt/.test(h) && !/Urlaub <b>/.test(h) && (h.match(/Urlaub &lt;b&gt;/g) || []).length === 3, 'an appointment over three days shows on each, escaped');
+assert.ok(/Zahnarzt/.test(h) && !/Urlaub <b>/.test(h) && (h.split('<div class="cs-kag">')[0].match(/Urlaub &lt;b&gt;/g) || []).length === 3, 'an appointment over three days shows on each, escaped');
 assert.ok(/--cs-c:#4E9E95/.test(h) && /--cs-c:#5B8FC9/.test(h), 'each calendar its colour');
 // November 2026 takes six weeks: a day has room for one title, the other three are counted.
 assert.match(h, /\+3<\/span>/, 'more on a day than it has room for: „+3“');

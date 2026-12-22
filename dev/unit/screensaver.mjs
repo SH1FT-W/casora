@@ -176,7 +176,7 @@ h = S.html('woche', ctx({ events, daily, bins: [{ label: 'Restmüll', days: 1 }]
 assert.ok((h.match(/class="cs-col[ "]/g) || []).length === 7 && /cs-today/.test(h) && /Restmüll/.test(h) && /ganztägig/.test(h) && /2 Termine · 1 Abholung/.test(h) && !/Zahnarzt/.test(h), 'week: seven days, events, waste; what is over today is gone');
 // #171: a waste integration gives the same pickup as a calendar event and as a sensor; it shows once.
 h = S.html('woche', ctx({ events: [{ title: ' gelbe Tonne', start: Date.parse('2026-11-11T00:00:00'), end: null, allDay: true }], daily, bins: [{ label: 'Gelbe Tonne', days: 1 }] }));
-assert.ok((h.match(/elbe Tonne/g) || []).length === 1 && /Abholung</.test(h) && /0 Termine · 1 Abholung/.test(h), 'week: a pickup also in a calendar shows once (#171)');
+assert.ok((h.match(/elbe Tonne/g) || []).length === 1 && /Abholung</.test(h) && />1 Abholung</.test(h) && !/0 Termine/.test(h), 'week: a pickup also in a calendar shows once (#171)');
 h = S.html('woche', ctx({ events: [{ title: 'Gelbe Tonne', start: Date.parse('2026-11-13T00:00:00'), end: null, allDay: true }], daily, bins: [{ label: 'Gelbe Tonne', days: 1 }] }));
 assert.ok((h.match(/Gelbe Tonne/g) || []).length === 2, 'week: the same name on another day stays');
 const media = { title: 'Song "A"', artist: 'Band', where: 'Wohnzimmer', cover: '/api/x.jpg', dur: 200, pos: 50 };
@@ -421,7 +421,7 @@ console.log('screensaver: moon phase ok');
     let left = 0, right = 0;
     if (lit) {
       let y0 = 0;
-      for (const a of lit[1].matchAll(/([ML]) ?([\d.]+) ([\d.]+)|A ?([\d.]+) ([\d.]+) 0 0 ([01]) ([\d.]+) ([\d.]+)/g)) {
+      for (const a of lit[1].matchAll(/([ML]) ?(-?[\d.]+) (-?[\d.]+)|A ?([\d.]+) ([\d.]+) 0 0 ([01]) (-?[\d.]+) (-?[\d.]+)/g)) {
         if (a[1]) { y0 = Number(a[3]); continue; }
         const bulge = Number(a[4]) * (a[6] === '1' ? 1 : -1) * (Number(a[8]) > y0 ? 1 : -1);
         left = Math.max(left, -bulge); right = Math.max(right, bulge);

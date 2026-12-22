@@ -27,7 +27,7 @@ const land = (n) => plates(draw(n)).filter((p) => !/\bcs-nl\b/.test(p)).length;
 const port = (n) => plates(draw(n)).filter((p) => !/\bcs-np\b/.test(p)).length;
 
 assert.deepEqual([3, 5, 7, 8].map(land), [1, 1, 2, 1], 'landscape: as many plates as free cells');
-assert.deepEqual([3, 5, 7, 8].map(port), [1, 1, 1, 0], 'portrait: as many plates as free cells');
+assert.deepEqual([3, 5, 7, 8].map(port), [0, 1, 1, 0], 'portrait: as many plates as free cells');
 assert.deepEqual([4, 6, 9].map(land), [0, 0, 0], 'a full landscape grid shows no plate');
 assert.equal(land(1) + port(1), 0, 'one camera: full grid');
 assert.ok(plates(draw(5)).every((p) => !/data-sv-act/.test(p)), 'the plate is no action element: a tap wakes');

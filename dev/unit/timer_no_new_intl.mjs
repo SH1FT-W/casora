@@ -52,6 +52,7 @@ const NOT_DRIVEN = {
   ],
   '46-screensaver.js': [
     'camera picture refresh: builds only a URL, no Intl',
+    'cross-fade between two pictures: only removes the old one',
     'fade-out after a touch: only hides the layer',
     'fade-out after a wake: only hides the layer',
     'redraw after a music button: started by a tap, runs the redraw the driven timers cover',

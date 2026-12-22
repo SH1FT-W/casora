@@ -651,7 +651,16 @@
   };
   // Instants shown in the Display zone (casora-time.js): the screensaver being drawn sets zoneHass (like h12 below).
   var zoneHass;
-  var shownDayName = function (ts, short) { return fmt(loc(), { weekday: short ? 'short' : 'long', timeZone: window.casoraTimeZone(zoneHass) }).format(new Date(ts)); };
+  // Some languages have no short names of their own (Portuguese: „segunda“, „domingo“): there all seven are cut to three
+  // letters, never only the long ones.
+  var DAY = 86400000, longNames = {};
+  var shownDayName = function (ts, short) {
+    var name = fmt(loc(), { weekday: short ? 'short' : 'long', timeZone: window.casoraTimeZone(zoneHass) }).format(new Date(ts));
+    if (!short) return name;
+    var l = loc();
+    if (longNames[l] == null) longNames[l] = [0, 1, 2, 3, 4, 5, 6].some(function (i) { return fmt(l, { weekday: 'short', timeZone: 'UTC' }).format(new Date(i * DAY)).length > 6; });
+    return longNames[l] ? name.slice(0, 3) : name;
+  };
   var sameShownDay = function (a, b) { return window.casoraDayKey(a, zoneHass) === window.casoraDayKey(b, zoneHass); };
   // "Is it the day after now?" by calendar days of the Display zone (no 24-hour steps: a clock change has 23 or 25).
   var isShownTomorrow = function (t, now) {
@@ -714,9 +723,9 @@
   LINE.band.airP = LINE.band.air / (820 - 2 * M) * 100;
   S.LINE = LINE;
   var CSS = '.cs-sv{position:absolute;inset:0;overflow:hidden;container-type:size;text-align:left;'
-    + '--ink:#F7F1E8;--ink2:rgba(247,241,232,.72);--ink3:rgba(247,241,232,.42);--plate:rgba(255,255,255,.09);--line:rgba(255,255,255,.17);--acc:#E08A5C;color:var(--ink);'
+    + '--ink:#F7F1E8;--ink2:rgba(247,241,232,.72);--ink3:rgba(247,241,232,.52);--plate:rgba(255,255,255,.09);--line:rgba(255,255,255,.17);--acc:#E08A5C;color:var(--ink);'
     + 'font-family:var(--primary-font-family, var(--ha-font-family, system-ui, sans-serif));-webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased;}'
-    + '.cs-sv.cs-light{--ink:#2A2520;--ink2:rgba(42,37,32,.66);--ink3:rgba(42,37,32,.4);--plate:rgba(42,37,32,.065);--line:rgba(42,37,32,.15);--acc:#C8693F;}'
+    + '.cs-sv.cs-light{--ink:#2A2520;--ink2:rgba(42,37,32,.66);--ink3:rgba(42,37,32,.54);--plate:rgba(42,37,32,.065);--line:rgba(42,37,32,.15);--acc:#C8693F;}'
     + '.cs-sv *{box-sizing:border-box;margin:0;padding:0;}'
     + '.cs-sv svg.cs-bg, .cs-sv .cs-bg{position:absolute;inset:0;width:100%;height:100%;display:block;}'
     + '.cs-sv .cs-in{position:absolute;inset:0;transform:translate(var(--cs-dx, 0px), var(--cs-dy, 0px));transition:transform 4s ease;}'
@@ -754,7 +763,10 @@
     + '.cs-sv .cs-wx p{font-size:' + u(28) + ';font-weight:600;color:rgba(255,255,255,.9);margin-top:' + u(12) + ';}'
     + '.cs-sv .cs-arc{position:absolute;left:' + u(M) + ';right:' + u(M) + ';bottom:' + u(124) + ';height:' + u(300) + ';}'
     + '.cs-sv .cs-arc svg{width:100%;height:100%;display:block;overflow:visible;}'
-    + '.cs-sv .cs-ends{position:absolute;left:' + u(M) + ';right:' + u(M) + ';bottom:' + u(58) + ';display:flex;justify-content:space-between;align-items:baseline;gap:' + u(16) + ';font-size:' + u(24) + ';font-weight:600;color:rgba(255,255,255,.82);}'
+    + '.cs-sv .cs-arc .cs-orb{position:absolute;width:' + u(260) + ';height:' + u(260) + ';transform:translate(-50%, -50%);}'
+    // By day the horizon is bright: a soft shade under the labels.
+    + '.cs-sv .cs-skyshade{position:absolute;inset:0;background:linear-gradient(0deg, rgba(88,50,92,.56) 0%, rgba(88,50,92,.42) 13%, rgba(88,50,92,0) 36%);}'
+    + '.cs-sv .cs-ends{position:absolute;left:' + u(M) + ';right:' + u(M) + ';bottom:' + u(58) + ';display:flex;justify-content:space-between;align-items:baseline;gap:' + u(16) + ';font-size:' + u(24) + ';font-weight:600;color:rgba(255,255,255,.92);}'
     + '.cs-sv .cs-ends b{font-weight:700;color:#fff;font-variant-numeric:tabular-nums;font-size:' + u(30) + ';letter-spacing:-.02em;margin-left:' + u(6) + ';}'
     + '.cs-sv .cs-ends span:nth-child(2){font-size:' + u(26) + ';color:#fff;}'
     // Word clock (light by day, dark by night)
@@ -784,7 +796,7 @@
     // Shared by the data screensavers: what it is about big at the top left, the clock at the top right.
     + '.cs-sv .sv-head{position:absolute;left:' + u(M) + ';right:' + u(M) + ';top:' + u(58) + ';display:flex;justify-content:space-between;align-items:flex-start;gap:' + u(40) + ';}'
     + '.cs-sv .sv-head .cs-time{font-size:' + u(92) + ';}.cs-sv .sv-head .cs-date{font-size:' + u(25) + ';margin-top:' + u(12) + ';}'
-    + '.cs-sv .sv-head .cs-clock{flex:none;}.cs-sv .sv-head .cs-clock:last-child{text-align:right;}'
+    + '.cs-sv .sv-head .cs-clock{flex:none;}.cs-sv .sv-head .cs-clock:last-child{text-align:right;}.cs-sv .sv-head .cs-clock:only-child{text-align:left;}'
     + '.cs-sv .cs-sum{min-width:0;font-size:' + u(32) + ';font-weight:600;color:var(--ink2);letter-spacing:-.01em;line-height:1.2;}'
     + '.cs-sv .cs-sum b{display:block;font-size:' + u(84) + ';font-weight:700;color:var(--ink);letter-spacing:-.045em;line-height:1.15;margin:-' + u(4) + ' 0 ' + u(12) + ' -' + u(4) + ';margin-bottom:calc(' + u(12) + ' - .15em);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}'
     + '.cs-sv .cs-sum.cs-accent{color:var(--acc);}'
@@ -860,7 +872,7 @@
     + '.cs-sv .cs-lay.cs-tall{display:none;}'
     // Week
     + '.cs-sv.cs-woche{background:linear-gradient(160deg, #1B2538 0%, #111827 100%);--acc:#8DB6F0;}.cs-sv.cs-woche.cs-light{background:linear-gradient(160deg, #E6ECF4 0%, #D5DFEC 100%);--acc:#3E74B8;}'
-    + '.cs-sv.cs-woche .cs-body{top:' + u(250) + ';bottom:' + u(56) + ';left:' + u(M - 14) + ';right:' + u(M - 14) + ';}'
+    + '.cs-sv.cs-woche .cs-body{top:' + u(236) + ';bottom:' + u(56) + ';left:' + u(M - 14) + ';right:' + u(M - 14) + ';}'
     + '.cs-sv .cs-cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));}'
     + '.cs-sv .cs-col{padding:' + u(18) + ' ' + u(14) + ' ' + u(16) + ';display:flex;flex-direction:column;min-width:0;overflow:hidden;border-radius:' + u(26) + ';}'
     + '.cs-sv .cs-col.cs-today{background:var(--plate);box-shadow:inset 0 0 0 ' + u(2) + ' color-mix(in srgb, var(--acc) 55%, transparent);}.cs-sv .cs-col.cs-today .cs-cap{color:var(--acc);}'
@@ -868,9 +880,10 @@
     + '.cs-sv .cs-col .cs-n{font-size:' + u(72) + ';font-weight:600;letter-spacing:-.05em;line-height:1;margin-top:' + u(6) + ';font-variant-numeric:tabular-nums;}'
     + '.cs-sv .cs-cw{display:flex;align-items:center;gap:' + u(8) + ';margin-top:' + u(14) + ';font-size:' + u(24) + ';font-weight:700;font-variant-numeric:tabular-nums;min-height:' + u(38) + ';}'
     + '.cs-sv .cs-cw img{width:' + u(36) + ';height:' + u(36) + ';}.cs-sv .cs-cw span{color:var(--ink3);font-weight:600;}'
-    + '.cs-sv .cs-li{margin-top:' + u(20) + ';display:flex;flex-direction:column;gap:' + u(14) + ';}'
+    + '.cs-sv .cs-li{margin-top:' + u(16) + ';display:flex;flex-direction:column;gap:' + u(10) + ';}'
     + '.cs-sv .cs-e{padding-left:' + u(12) + ';border-left:' + u(5) + ' solid var(--cs-c, var(--ink3));border-radius:' + u(3) + ';}'
     + '.cs-sv .cs-e b{font-size:' + u(22) + ';font-weight:700;letter-spacing:-.01em;line-height:1.18;overflow:hidden;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}.cs-sv .cs-e span{display:block;font-size:' + u(20) + ';font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums;margin-top:' + u(2) + ';}'
+    + '.cs-sv .cs-emore{font-size:' + u(21) + ';font-weight:700;color:var(--ink2);padding-left:' + u(17) + ';font-variant-numeric:tabular-nums;}'
     + '.cs-sv .cs-none{margin-top:' + u(24) + ';width:' + u(26) + ';height:' + u(5) + ';border-radius:99px;background:var(--line);font-size:0;}'
     // Music
     + '.cs-sv.cs-musik{background:radial-gradient(90% 120% at 12% 20%, #6B3F74 0%, transparent 60%), radial-gradient(90% 120% at 96% 90%, #24477A 0%, transparent 62%), #1B1730;}'
@@ -925,6 +938,7 @@
     + '.cs-sv .cs-left .cs-time{font-size:' + u(214) + ';margin-left:-' + u(10) + ';}.cs-sv .cs-left .cs-date{font-size:' + u(34) + ';margin-top:' + u(18) + ';}'
     + '.cs-sv .cs-say{font-size:' + u(52) + ';font-weight:700;letter-spacing:-.03em;margin-top:' + u(60) + ';display:flex;flex-wrap:wrap;align-items:center;gap:0 ' + u(18) + ';line-height:1.15;}'
     + '.cs-sv .cs-say::before{content:"";width:' + u(22) + ';height:' + u(22) + ';border-radius:50%;background:var(--acc);box-shadow:0 0 0 ' + u(9) + ' color-mix(in srgb, var(--acc) 24%, transparent);margin:0 ' + u(8) + ' 0 ' + u(9) + ';flex:none;}'
+    + '.cs-sv .cs-say span{max-width:calc(100% - ' + u(66) + ');}'
     + '.cs-sv .cs-say small{flex-basis:100%;font-size:' + u(28) + ';font-weight:600;color:var(--ink2);margin-top:' + u(10) + ';letter-spacing:-.01em;}'
     + '.cs-sv .cs-ppl{display:flex;flex-wrap:wrap;gap:' + u(12) + ';margin-top:' + u(46) + ';}'
     + '.cs-sv .cs-p{display:flex;align-items:center;gap:' + u(12) + ';padding:' + u(8) + ' ' + u(22) + ' ' + u(8) + ' ' + u(8) + ';border-radius:999px;background:var(--plate);font-size:' + u(24) + ';font-weight:600;}.cs-sv .cs-p.cs-away{opacity:.5;}'
@@ -938,8 +952,8 @@
     + '.cs-sv .cs-it div{min-width:0;}.cs-sv .cs-it b{display:block;font-size:' + u(26) + ';font-weight:700;letter-spacing:-.015em;line-height:1.2;}.cs-sv .cs-it span{font-size:' + u(22) + ';font-weight:600;color:var(--ink2);}'
     // Cameras: one still picture per camera, the grid as large as the count needs.
     + '.cs-sv.cs-kameras{background:linear-gradient(160deg, #1A2026 0%, #0E1114 100%);}'
-    + '.cs-sv.cs-kameras .sv-head{top:' + u(44) + ';align-items:center;}.cs-sv.cs-kameras .sv-head .cs-time{font-size:' + u(76) + ';}.cs-sv.cs-kameras .sv-head .cs-date{display:none;}'
-    + '.cs-sv.cs-kameras .cs-sum{font-size:' + u(25) + ';}.cs-sv.cs-kameras .cs-sum b{font-size:' + u(52) + ';margin-bottom:' + u(4) + ';}'
+    + '.cs-sv.cs-kameras .sv-head{top:' + u(44) + ';left:' + u(46) + ';right:' + u(46) + ';align-items:center;}.cs-sv.cs-kameras .sv-head .cs-time{font-size:' + u(76) + ';}.cs-sv.cs-kameras .sv-head .cs-date{display:none;}'
+    + '.cs-sv.cs-kameras .cs-sum{font-size:' + u(25) + ';}.cs-sv.cs-kameras .cs-sum b{font-size:' + u(52) + ';margin-left:-' + u(2) + ';margin-bottom:' + u(4) + ';}'
     + '.cs-sv.cs-kameras .cs-body{top:' + u(168) + ';bottom:' + u(40) + ';left:' + u(40) + ';right:' + u(40) + ';}'
     + '.cs-sv .cs-cams{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--cs-cols), minmax(0, 1fr));grid-template-rows:repeat(var(--cs-rows), minmax(0, 1fr));gap:' + u(12) + ';}'
     + '.cs-sv .cs-cam{position:relative;display:block;min-width:0;min-height:0;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:' + u(28) + ';overflow:hidden;'
@@ -965,7 +979,8 @@
     + '.cs-sv .cs-kg{position:absolute;left:' + u(M) + ';right:' + u(M) + ';top:' + u(206) + ';bottom:' + u(44) + ';display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));'
     +   'grid-template-rows:auto repeat(var(--cs-weeks), minmax(0, 1fr));}'
     + '.cs-sv .cs-kw{font-size:' + u(21) + ';font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);padding:0 ' + u(8) + ' ' + u(14) + ';}'
-    + '.cs-sv .cs-kd{min-width:0;min-height:0;overflow:hidden;padding:' + u(10) + ' ' + u(8) + ' ' + u(4) + ';border-top:' + u(2) + ' solid var(--line);display:flex;flex-direction:column;gap:' + u(5) + ';}'
+    + '.cs-sv .cs-kd{min-width:0;min-height:0;overflow:hidden;position:relative;padding:' + u(10) + ' ' + u(8) + ' ' + u(4) + ';border-top:' + u(2) + ' solid var(--line);display:flex;flex-direction:column;gap:' + u(5) + ';}'
+    + '.cs-sv .cs-kg:not(.cs-k2) .cs-kd{padding:' + u(7) + ' ' + u(8) + ' 0;gap:' + u(3) + ';}.cs-sv .cs-kg:not(.cs-k2) .cs-kd > b{min-width:' + u(42) + ';height:' + u(42) + ';font-size:' + u(30) + ';}.cs-sv.cs-alerted .cs-kg:not(.cs-k2) .cs-kd{padding-top:' + u(3) + ';gap:' + u(1) + ';}.cs-sv.cs-alerted .cs-kd > .cs-kmore{top:' + u(12) + ';}'
     + '.cs-sv .cs-kd > b{display:grid;place-items:center;min-width:' + u(50) + ';height:' + u(50) + ';align-self:flex-start;margin-left:-' + u(9) + ';border-radius:99px;font-size:' + u(32) + ';font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;flex:none;}'
     // A day of the next or last month stays dimmed, past or not (the 26th of October beside today, the 26th).
     + '.cs-sv .cs-kd.cs-kpast > b{color:var(--ink2);}.cs-sv .cs-kd.cs-kout > b{color:var(--ink3);font-weight:500;}.cs-sv .cs-kd.cs-kpast .cs-kl{opacity:.55;}'
@@ -975,6 +990,9 @@
     + '.cs-sv .cs-ke i{flex:none;width:' + u(10) + ';height:' + u(10) + ';border-radius:50%;background:var(--cs-c);}'
     + '.cs-sv .cs-ke em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}'
     + '.cs-sv .cs-kmore{font-size:' + u(19) + ';font-weight:700;color:var(--ink3);padding-left:' + u(18) + ';}'
+    + '.cs-sv .cs-kd > .cs-kmore{position:absolute;left:' + u(48) + ';top:' + u(16) + ';padding:0;font-size:' + u(20) + ';color:var(--ink2);font-variant-numeric:tabular-nums;}'
+    // The coming appointments under the month, only on a tall box (below).
+    + '.cs-sv .cs-kag{display:none;}'
     // Two weeks: the span as the big thing, as large as its length leaves room beside the clock (--cs-res: what the
     // clock and the margins take); each title with its time under it.
     + '.cs-sv .cs-kh{--cs-res:' + u(2 * M + 24 + 390) + ';}'
@@ -1001,19 +1019,20 @@
     + '.cs-sv .cs-top .cs-time{font-size:' + u(190) + ';}.cs-sv .cs-words{font-size:' + u(118) + ';}.cs-sv .sv-bar{flex-direction:column;align-items:flex-start;}.cs-sv .cs-name{text-align:left;}'
     + '.cs-sv .sv-bar .cs-time{font-size:' + u(160) + ';}'
     + '.cs-sv .sv-head{flex-direction:column-reverse;gap:' + u(34) + ';}.cs-sv .sv-head .cs-clock:last-child{text-align:left;}.cs-sv .cs-body{top:' + u(420) + ';}.cs-sv.cs-linie .cs-in{--cs-bt:' + u(LINE.tall.top) + ';}.cs-sv.cs-linie .cs-body{top:' + u(LINE.tall.top) + ';bottom:' + u(60) + ';--cs-pw:' + LINE.tall.w + '%;--cs-ly:calc(' + u(168) + ' + (' + LINE.tall.rows + ' - var(--cs-nt, 1)) * ' + u(31) + ' - var(--cs-pu, 0cqmin));}.cs-sv.cs-woche .cs-body{top:' + u(400) + ';}'
-    // Weather: the clock leaves, the days go under the current weather, the curve stays at the bottom.
-    + '.cs-sv.cs-wetter .cs-corner{display:none;}.cs-sv .cs-wk{left:' + u(M) + ';right:' + u(M) + ';width:auto;top:' + u(400) + ';}.cs-sv .cs-wd{height:' + u(64) + ';}'
+    // Weather: the clock at the top left like everywhere, then the current weather, the days, the curve at the bottom.
+    + '.cs-sv.cs-wetter .cs-corner{right:auto;left:' + u(M) + ';text-align:left;}.cs-sv .cs-wnow{top:' + u(222) + ';}.cs-sv .cs-wnow b{font-size:' + u(168) + ';}.cs-sv .cs-wnow img{width:' + u(116) + ';height:' + u(116) + ';}'
+    + '.cs-sv .cs-wk{left:' + u(M) + ';right:' + u(M) + ';width:auto;top:' + u(466) + ';}.cs-sv .cs-wd{height:' + u(56) + ';}'
     // Week: seven rows instead of seven columns.
     + '.cs-sv .cs-cols{grid-template-columns:minmax(0, 1fr);grid-auto-rows:minmax(0, 1fr);gap:' + u(6) + ';}'
     + '.cs-sv .cs-col{flex-direction:row;align-items:center;gap:' + u(18) + ';padding:' + u(8) + ' ' + u(22) + ';}.cs-sv .cs-col .cs-cap{width:' + u(74) + ';flex:none;}'
     + '.cs-sv .cs-col .cs-n{width:' + u(70) + ';flex:none;margin:0;font-size:' + u(50) + ';}.cs-sv .cs-cw{width:' + u(150) + ';flex:none;margin:0;}'
-    + '.cs-sv .cs-li{flex-direction:row;flex:1;min-width:0;margin:0;}.cs-sv .cs-e{flex:0 1 ' + u(230) + ';min-width:0;}.cs-sv .cs-none{margin:0;}'
+    + '.cs-sv .cs-li{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));flex:1;min-width:0;margin:0;gap:' + u(6) + ' ' + u(16) + ';align-items:center;}.cs-sv .cs-e{min-width:0;}.cs-sv .cs-e b{-webkit-line-clamp:1;-webkit-hyphens:none;hyphens:none;word-break:break-all;}.cs-sv .cs-e span{margin-top:0;line-height:1.15;}.cs-sv .cs-li{row-gap:' + u(4) + ';}.cs-sv .cs-none{margin:0;}'
     // Day line: narrower cards. Music and the house at rest: one under the other.
     + '.cs-sv .cs-lay.cs-wide{display:none;}.cs-sv .cs-lay.cs-tall{display:block;}.cs-sv .cs-r{padding:' + u(6) + ' ' + u(10) + ' ' + u(7) + ';}.cs-sv .cs-r b{font-size:' + u(21) + ';}.cs-sv .cs-r span{font-size:' + u(19) + ';}'
     + '.cs-sv .cs-cover{left:50%;top:' + u(230) + ';width:' + u(480) + ';height:' + u(480) + ';margin:0 0 0 -' + u(240) + ';}.cs-sv .cs-meta{left:' + u(M + 8) + ';top:' + u(790) + ';transform:none;}.cs-sv .cs-meta h2{font-size:' + u(64) + ';}'
-    + '.cs-sv .cs-ctl-on .cs-cover{top:' + u(190) + ';width:' + u(400) + ';height:' + u(400) + ';margin-left:-' + u(200) + ';}.cs-sv .cs-ctl-on .cs-meta.cs-has-ctl{top:' + u(640) + ';transform:none;}'
-    + '.cs-sv .cs-left, .cs-sv.cs-calm .cs-left{position:static;display:block;padding:' + u(190) + ' ' + u(M + 8) + ' 0;text-align:left;}.cs-sv.cs-calm .cs-left{padding-top:' + u(380) + ';}'
-    + '.cs-sv .cs-left .cs-time, .cs-sv.cs-calm .cs-left .cs-time{font-size:' + u(200) + ';margin-left:-' + u(10) + ';}.cs-sv.cs-calm .cs-say, .cs-sv.cs-calm .cs-ppl{justify-content:flex-start;}'
+    + '.cs-sv .cs-ctl-on .cs-cover{top:' + u(230) + ';width:' + u(340) + ';height:' + u(340) + ';margin-left:-' + u(170) + ';}.cs-sv .cs-ctl-on .cs-meta.cs-has-ctl{top:' + u(604) + ';transform:none;}.cs-sv .cs-meta.cs-has-ctl h2{-webkit-line-clamp:1;}'
+    + '.cs-sv .cs-left, .cs-sv.cs-calm .cs-left{position:static;display:block;padding:0 ' + u(M + 8) + ';text-align:left;}.cs-sv.cs-ruhe:not(.cs-calm) .cs-in{display:flex;flex-direction:column;justify-content:center;}.cs-sv.cs-calm .cs-left{position:absolute;inset:0;display:flex;padding:0 ' + u(M) + ';text-align:center;}'
+    + '.cs-sv .cs-left .cs-time, .cs-sv.cs-calm .cs-left .cs-time{font-size:' + u(200) + ';margin-left:-' + u(10) + ';}'
     + '.cs-sv .cs-right{position:static;width:auto;padding:' + u(56) + ' ' + u(M + 8) + ' 0;}'
     // Energy: the balance in two rows.
     + '.cs-sv .cs-bal{grid-template-columns:repeat(2, minmax(0, 1fr)) !important;row-gap:' + u(22) + ';}.cs-sv .cs-bal div:nth-child(odd){border-left:0;}.cs-sv .cs-flow{bottom:' + u(300) + ';top:' + u(260) + ';}'
@@ -1021,7 +1040,7 @@
     + '.cs-sv .cs-fn b{font-size:' + u(38) + ';}.cs-sv .cs-fn.cs-sun{transform:translate(-' + u(60) + ', calc(var(--cs-r) * -1));}'
     + '.cs-sv .cs-fl.cs-l{left:calc(17% + ' + u(76) + ');right:calc(50% + ' + u(96) + ');}.cs-sv .cs-fl.cs-r{left:calc(50% + ' + u(96) + ');right:calc(17% + ' + u(76) + ');}.cs-sv .cs-fl.cs-v{top:calc(9% + ' + u(76) + ');bottom:calc(38% + ' + u(96) + ');}'
     // Cameras: fewer columns. Calendar: dots only, no titles.
-    + '.cs-sv.cs-kameras .sv-head{flex-direction:row;}.cs-sv.cs-kameras .sv-head .cs-clock:last-child{text-align:right;}.cs-sv.cs-kameras .cs-body{top:' + u(168) + ';}'
+    + '.cs-sv.cs-kameras .sv-head{flex-direction:row;}.cs-sv.cs-kameras .sv-head .cs-clock:last-child{text-align:right;}.cs-sv.cs-kameras .cs-body{top:' + u(192) + ';}.cs-sv .cs-alert{max-width:86%;}'
     + '.cs-sv .cs-ends{font-size:' + u(19) + ';}.cs-sv .cs-ends b{display:block;margin:0;font-size:' + u(27) + ';}.cs-sv .cs-ends span:nth-child(2){font-size:' + u(20) + ';text-align:center;}.cs-sv .cs-ends span:last-child{text-align:right;}'
     + '.cs-sv .cs-free.cs-nl{display:flex;}.cs-sv .cs-free.cs-np{display:none;}'
     + '.cs-sv .cs-cams{grid-template-columns:repeat(var(--cs-pcols), minmax(0, 1fr));grid-template-rows:repeat(var(--cs-prows), minmax(0, 1fr));}'
@@ -1035,7 +1054,21 @@
     + '.cs-sv .cs-k2 .cs-kd > b{margin-left:0;justify-self:start;}.cs-sv .cs-k2 .cs-kn{display:block;grid-column:1;grid-row:2;padding-left:' + u(6) + ';}'
     + '.cs-sv .cs-k2 .cs-kl{grid-column:2;grid-row:1 / span 2;flex-direction:column;flex-wrap:nowrap;gap:' + u(3) + ';padding-top:' + u(4) + ';}'
     + '.cs-sv .cs-k2 .cs-ke2{display:flex;gap:' + u(8) + ';}.cs-sv .cs-k2 .cs-ke em{display:block;}.cs-sv .cs-k2 .cs-ke2 small{order:1;flex:none;}.cs-sv .cs-k2 .cs-ke2 em{order:2;}'
-    + '.cs-sv .cs-k2 .cs-kmore{padding-left:' + u(18) + ';}}';
+    + '.cs-sv .cs-k2 .cs-kmore{padding-left:' + u(18) + ';}.cs-sv .cs-kg:not(.cs-k2) .cs-ke i{width:' + u(13) + ';height:' + u(13) + ';}}'
+    // A 3:4 tablet standing up, the house at rest with a full list: clock and rows a little closer.
+    + '@container (aspect-ratio >= .7) and (aspect-ratio < 1){.cs-sv.cs-ruhe:not(.cs-calm) .cs-left .cs-time{font-size:' + u(150) + ';}.cs-sv.cs-ruhe:not(.cs-calm) .cs-ppl{margin-top:' + u(22) + ';}.cs-sv.cs-ruhe:not(.cs-calm) .cs-say{margin-top:' + u(26) + ';font-size:' + u(42) + ';}.cs-sv.cs-ruhe .cs-right{margin-top:' + u(26) + ';gap:' + u(10) + ';}.cs-sv.cs-ruhe .cs-it{padding-top:' + u(13) + ';padding-bottom:' + u(13) + ';}}'
+    // A 3:4 tablet standing up: two weeks close up, so a day with four appointments fits its row.
+    + '@container (aspect-ratio >= .7) and (aspect-ratio < 1){.cs-sv .cs-kg.cs-k2{top:' + u(312) + ';}.cs-sv .cs-k2 .cs-kd{padding-top:' + u(6) + ';padding-bottom:0;}.cs-sv .cs-k2 .cs-kl{padding-top:' + u(2) + ';gap:' + u(1) + ';}.cs-sv .cs-k2 .cs-ke2{font-size:' + u(19) + ';line-height:1.08;}'
+    + '.cs-sv .cs-li{grid-template-columns:minmax(0, 1fr) auto;row-gap:0;}.cs-sv .cs-e, .cs-sv .cs-none{grid-column:1;}.cs-sv .cs-li .cs-emore{grid-column:2;grid-row:3;}.cs-sv .cs-e{display:flex;align-items:baseline;gap:' + u(8) + ';padding-top:0;padding-bottom:0;line-height:1.1;}.cs-sv .cs-e b{flex:0 1 auto;min-width:0;}.cs-sv .cs-e span{flex:none;}.cs-sv .cs-emore{line-height:1;}}'
+    // Nearly square: no room for the curve under the days.
+    + '@container (aspect-ratio > .8) and (aspect-ratio < 1){.cs-sv.cs-wetter .cs-curve{display:none;}}'
+    // A tall tablet (10:16): the height goes to the cover, and to the coming appointments under the month.
+    + '@container (aspect-ratio < .7){.cs-sv .cs-ctl-on .cs-cover{width:' + u(500) + ';height:' + u(500) + ';margin-left:-' + u(250) + ';}.cs-sv .cs-ctl-on .cs-meta.cs-has-ctl{top:' + u(782) + ';}.cs-sv .cs-meta.cs-has-ctl h2{-webkit-line-clamp:2;}'
+    + '.cs-sv .cs-wd{height:' + u(68) + ';}'
+    + '.cs-sv .cs-has-ag .cs-kg{bottom:' + u(330) + ';}.cs-sv .cs-kag{position:absolute;left:' + u(M) + ';right:' + u(M) + ';bottom:' + u(52) + ';height:' + u(256) + ';display:flex;flex-direction:column;gap:' + u(12) + ';}'
+    + '.cs-sv .cs-kar{display:flex;align-items:center;gap:' + u(14) + ';height:' + u(55) + ';min-width:0;font-size:' + u(29) + ';border-bottom:' + u(2) + ' solid var(--line);}.cs-sv .cs-kar:last-child{border-bottom:0;}'
+    + '.cs-sv .cs-kar i{flex:none;width:' + u(14) + ';height:' + u(14) + ';border-radius:50%;background:var(--cs-c);}.cs-sv .cs-kar b{flex:1;min-width:0;font-weight:700;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}'
+    + '.cs-sv .cs-kar span{flex:none;font-size:' + u(25) + ';font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums;}}';
 
   var clock = function (ctx) {
     return '<div class="cs-clock"><div class="cs-time">' + esc(timeText(ctx.now)) + '</div><div class="cs-date">' + esc(dateText(ctx.now)) + '</div></div>';
@@ -1092,7 +1125,7 @@
   // animation cs-pan (60s alternate: out and back).
   S.syncHands = function (root, now, hass) {
     var photo = root && root.querySelector ? root.querySelector('.cs-photo') : null;
-    if (photo) photo.style.animationDelay = '-' + ((+now % 120000) / 1000).toFixed(3) + 's';
+    if (photo && !photo.style.animationDelay) photo.style.animationDelay = '-' + ((+now % 120000) / 1000).toFixed(3) + 's';
     var list = root && root.querySelectorAll ? root.querySelectorAll('.cs-hand[data-turn]') : [];
     if (!list.length) return;
     var t = S.clockHands(now, hass), by = { 43200: t.h, 3600: t.m, 60: t.s };
@@ -1127,12 +1160,12 @@
       // (the line between light and dark), lit on the right while waxing (as seen from the north; mirrored south of
       // the equator, and a missing latitude counts as north).
       var moonHtml = '';
+      var orbSvg = function (pt, innerSvg) { return '<svg class="cs-orb" viewBox="-130 -130 260 260" style="left:' + (pt[0] / W * 100).toFixed(2) + '%;top:' + (pt[1] / H * 100).toFixed(2) + '%" aria-hidden="true">' + innerSvg + '</svg>'; };
       if (q) {
         var phase = S.moonPhase(ctx.now), cosPh = Math.cos(2 * Math.PI * phase), lit = (1 - cosPh) / 2;
         var south = !!(ctx.hass && ctx.hass.config && ctx.hass.config.latitude < 0), right = (phase < 0.5) !== south;
-        moonHtml = '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="96" fill="url(#cs-mglow)" opacity="' + (0.2 + 0.8 * lit).toFixed(2) + '"/><circle class="cs-moon" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="22" fill="#F1F4FF" fill-opacity=".16"/>'
-          + (lit < 0.01 ? '' : '<path class="cs-lit" d="M' + q[0].toFixed(1) + ' ' + (q[1] - 22).toFixed(1) + 'A22 22 0 0 ' + (right ? 1 : 0) + ' ' + q[0].toFixed(1) + ' ' + (q[1] + 22).toFixed(1)
-            + 'A' + (22 * Math.abs(cosPh)).toFixed(2) + ' 22 0 0 ' + ((cosPh > 0) === right ? 0 : 1) + ' ' + q[0].toFixed(1) + ' ' + (q[1] - 22).toFixed(1) + 'Z" fill="#F1F4FF"/>');
+        moonHtml = '<circle cx="0" cy="0" r="96" fill="url(#cs-mglow)" opacity="' + (0.2 + 0.8 * lit).toFixed(2) + '"/><circle class="cs-moon" cx="0" cy="0" r="22" fill="#F1F4FF" fill-opacity=".16"/>'
+          + (lit < 0.01 ? '' : '<path class="cs-lit" d="M0 -22A22 22 0 0 ' + (right ? 1 : 0) + ' 0 22A' + (22 * Math.abs(cosPh)).toFixed(2) + ' 22 0 0 ' + ((cosPh > 0) === right ? 0 : 1) + ' 0 -22Z" fill="#F1F4FF"/>');
       }
       // The minutes until the path's right end: sunset by day, the coming sunrise by night.
       var left = sun && share != null ? Math.round((sun.set - +ctx.now) / 60000) : span ? Math.max(0, Math.round((span.end - +ctx.now) / 60000)) : null;
@@ -1144,7 +1177,7 @@
       // The labels name the two ends of the path that is drawn: by day sunrise and sunset, by night (the moon's
       // way) the sunset the night began with and the coming sunrise (#229).
       var ends = span ? [T('Untergang'), span.start, T('Aufgang'), span.end] : sun ? [T('Aufgang'), sun.rise, T('Untergang'), sun.set] : null;
-      return '<div class="cs-bg" style="background:linear-gradient(180deg, ' + sky[0] + ' 0%, ' + sky[1] + ' 36%, ' + sky[2] + ' 74%, ' + sky[3] + ' 100%)"></div>' + (night ? STARS : '') + '<div class="cs-in">'
+      return '<div class="cs-bg" style="background:linear-gradient(180deg, ' + sky[0] + ' 0%, ' + sky[1] + ' 36%, ' + sky[2] + ' 74%, ' + sky[3] + ' 100%)"></div>' + (night ? STARS : '<div class="cs-skyshade"></div>') + '<div class="cs-in">'
         + '<div class="cs-top"><div><div class="cs-time">' + esc(timeText(ctx.now)) + '</div><div class="cs-date">' + esc(dateText(ctx.now)) + '</div></div>'
         + (wx ? '<div class="cs-wx"><div class="cs-t"><img src="' + esc(wx.icon) + '" alt="">' + (wx.temp != null ? wx.temp + '°' : '') + '</div><p>' + esc(wx.text) + '</p></div>' : '') + '</div>'
         + (sun ? '<div class="cs-arc"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">'
@@ -1152,10 +1185,12 @@
           + '<radialGradient id="cs-mglow"><stop offset="0" stop-color="#DCE6FF" stop-opacity=".5"/><stop offset="1" stop-color="#DCE6FF" stop-opacity="0"/></radialGradient></defs>'
           + '<line x1="0" y1="' + H + '" x2="' + W + '" y2="' + H + '" stroke="rgba(255,255,255,.55)" stroke-width="2" vector-effect="non-scaling-stroke"/>'
           + '<path d="' + pts(1) + '" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="3" stroke-dasharray="1 11" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
-          + (p ? '<path class="cs-done" d="' + pts(share) + '" fill="none" stroke="#FFE9BE" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
-            + '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="130" fill="url(#cs-glow)"/><circle class="cs-sun" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="27" fill="#FFF6DF"/>' : '')
-          + moonHtml
-          + '</svg></div><div class="cs-ends"><span>' + esc(ends[0]) + ' <b>' + esc(hm(ends[1])) + '</b></span><span>' + esc(mid) + '</span><span>' + esc(ends[2]) + ' <b>' + esc(hm(ends[3])) + '</b></span></div>' : '')
+          + (p ? '<path class="cs-done" d="' + pts(share) + '" fill="none" stroke="#FFE9BE" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' : '')
+          + '</svg>'
+          // The path stretches with the box, the sun and the moon do not: each stands on its point in a picture of its own.
+          + (p ? orbSvg(p, '<circle cx="0" cy="0" r="130" fill="url(#cs-glow)"/><circle class="cs-sun" cx="0" cy="0" r="27" fill="#FFF6DF"/>') : '')
+          + (q ? orbSvg(q, moonHtml) : '')
+          + '</div><div class="cs-ends"><span>' + esc(ends[0]) + ' <b>' + esc(hm(ends[1])) + '</b></span><span>' + esc(mid) + '</span><span>' + esc(ends[2]) + ' <b>' + esc(hm(ends[3])) + '</b></span></div>' : '')
         + '</div>';
     },
     // A drawn landscape; a new one every ten minutes, dark ones by night.
@@ -1171,7 +1206,7 @@
       var rooms = ctx.rooms || [];
       if (!rooms.length) return DRAW.land(ctx);
       var r = rooms[Math.floor(+ctx.now / 120000) % rooms.length];
-      return '<div class="cs-photo" style="background-image:url(&quot;' + esc(cssUrl(r.url)) + '&quot;)"></div><div class="cs-in">' + bar(ctx, r.name, '') + '</div>';
+      return '<div class="cs-photo" data-pic="' + esc(r.url) + '" style="background-image:url(&quot;' + esc(cssUrl(r.url)) + '&quot;)"></div><div class="cs-in">' + bar(ctx, r.name, '') + '</div>';
     },
     wort: function (ctx) {
       var wx = ctx.wx, hmz = zoneHM(ctx.now), lines = S.words(langOf(), hmz[0], hmz[1]);
@@ -1310,9 +1345,9 @@
       }, t);
       var pickEv = pick ? (timed.filter(function (e) { return e.start === +pick.start && e.title === pick.name; })[0]
         || { title: pick.name, start: +pick.start, end: +pick.end, allDay: false, on: pick.on, cal: pick.cal && pick.cal.entity }) : null;
-      // Running or not is the pick's answer: the list's copy of the same appointment has no `on`.
-      running = pickEv && pick.on ? pickEv : null;
-      next = pickEv && !pick.on ? pickEv : null;
+      // Running or not is the pick's answer: the list's copy of the same appointment has no `on`. No pick (its store has
+      // nothing yet): the line's own answer stays, or it would say „nothing more today“ over the plates it draws.
+      if (pickEv) { running = pick.on ? pickEv : null; next = pick.on ? null : pickEv; }
     }
     var lead = running || next;
     var items = timed.filter(function (e) { return e.start < to && endOf(e) > from; }).slice(0, 24).map(function (e) {
@@ -1464,7 +1499,11 @@
   var norm = function (s) { return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(); };
   DRAW.woche = function (ctx) {
     var ev = ctx.events || [], bins = ctx.bins || [], daily = ctx.daily || [];
-    var nEv = 0, nBin = 0, cols = '';
+    // A long word for today („aujourd'hui“) would run into the number; its column is marked anyway.
+    var today = T('Heute');
+    var nBin = 0, cols = '', seen = [], calIds = ctx.cals || [];
+    // The calendar's colour, the same as on the day line and in the month.
+    var tone = function (e) { return TONES[Math.max(0, calIds.indexOf(e.cal)) % TONES.length]; };
     // The first instants of today and the next seven days (24-hour steps showed the 25.10. twice).
     var starts = [];
     for (var j = 0; j <= 7; j++) starts.push(window.casoraDayStart(ctx.now, zoneHass, j));
@@ -1472,22 +1511,33 @@
       var day = starts[i], next = starts[i + 1], items = [];
       // A waste integration gives a pickup twice, as a calendar event and as a sensor (#171): the pickup line wins.
       var binNames = bins.filter(function (b) { return b.days === i; }).map(function (b) { return norm(b.label); });
-      ev.filter(function (e) { return e.start >= day && e.start < next && (i || e.allDay || (e.end || e.start) >= +ctx.now) && binNames.indexOf(norm(e.title)) < 0; }).slice(0, 3).forEach(function (e, j) {
-        items.push('<div class="cs-e" style="--cs-c:' + TONES[(i + j) % TONES.length] + '"><b data-no-i18n>' + esc(e.title) + '</b><span>' + esc(e.allDay ? T('ganztägig') : clockOf(e.start)) + '</span></div>');
-        nEv++;
-      });
+      // An appointment stands on the day it starts; one over several days (isBand) on each of them.
       bins.filter(function (b) { return b.days === i; }).slice(0, 2).forEach(function (b) {
         items.push('<div class="cs-e"><b data-no-i18n>' + esc(b.label) + '</b><span>' + esc(T('Abholung')) + '</span></div>');
         nBin++;
       });
+      ev.filter(function (e) {
+        var end = e.end > e.start ? e.end : e.start;
+        return e.start < next && (e.start >= day || (end > day && isBand(e))) && (i || e.allDay || end >= +ctx.now) && binNames.indexOf(norm(e.title)) < 0;
+      }).forEach(function (e) {
+        var on = e.start < day;
+        items.push('<div class="cs-e" style="--cs-c:' + esc(tone(e)) + '"><b data-no-i18n>' + esc(e.title) + '</b><span>' + esc(e.allDay || on ? T('ganztägig') : clockOf(e.start)) + '</span></div>');
+        if (seen.indexOf(e) < 0) seen.push(e);
+      });
+      // Three have room; how many more there are is said, never dropped.
+      var over = items.length - 3;
+      if (over > 0) items = items.slice(0, 3).concat('<span class="cs-emore">+' + Number(over) + '</span>');
       var f = daily.filter(function (x) { return sameShownDay(Date.parse(x.datetime), day); })[0];
       var hi = f ? Number(f.temperature) : NaN, lo = f ? Number(f.templow) : NaN;
-      cols += '<div class="cs-col' + (i ? '' : ' cs-today') + '"><div class="cs-cap">' + esc(i ? shownDayName(day, true) : T('Heute')) + '</div><div class="cs-n">' + Number(shownYmd(day, zoneHass)[2]) + '</div>'
+      cols += '<div class="cs-col' + (i ? '' : ' cs-today') + '"><div class="cs-cap">' + esc(i || today.length > 7 ? shownDayName(day, true) : today) + '</div><div class="cs-n">' + Number(shownYmd(day, zoneHass)[2]) + '</div>'
         + '<div class="cs-cw">' + (f ? '<img src="' + esc(wxIcon(f.condition)) + '" alt="">' + (isFinite(hi) ? Math.round(hi) + '°' : '') + (isFinite(lo) ? '<span>' + Math.round(lo) + '°</span>' : '') : '') + '</div>'
         // A free day: a quiet mark instead of seven times „Nichts geplant“ (read out for screen readers).
         + (items.length ? '<div class="cs-li">' + items.join('') + '</div>' : '<div class="cs-none" role="img" aria-label="' + esc(T('Nichts geplant')) + '"></div>') + '</div>';
     }
-    var sub = [nEv === 1 ? T('1 Termin') : T('{n} Termine'.replace('{n}', nEv)), nBin === 1 ? T('1 Abholung') : T('{n} Abholungen'.replace('{n}', nBin))].join(' · ');
+    var nEv = seen.length, says = [];
+    if (nEv || !nBin) says.push(nEv === 1 ? T('1 Termin') : nEv ? T('{n} Termine'.replace('{n}', nEv)) : T('Nichts geplant'));
+    if (nBin) says.push(nBin === 1 ? T('1 Abholung') : T('{n} Abholungen'.replace('{n}', nBin)));
+    var sub = says.join(' · ');
     return '<div class="cs-in">' + head(ctx, T('Diese Woche'), sub) + '<div class="cs-body"><div class="cs-cols">' + cols + '</div></div></div>';
   };
   // What is playing, big with its cover; the background is the cover out of focus.
@@ -1563,11 +1613,12 @@
   var TONE_C = { bad: '#D35A4E', warn: '#DE8A4E', info: '#5B8FC9' };
   DRAW.ruhe = function (ctx) {
     var rows = (ctx.bell || []).slice(0, 5), people = ctx.people || [];
-    var n = rows.filter(function (r) { return r.tone !== 'info'; }).length;
+    // Counted over all of them, also what the list has no room for.
+    var n = (ctx.bell || []).filter(function (r) { return r.tone !== 'info'; }).length;
     var say = !rows.length ? T('Alles ruhig') : n ? T('Fast alles ruhig') : T('Alles ruhig');
     var small = !rows.length ? T('Nichts braucht dich') : n === 1 ? T('Eine Sache braucht dich') : n > 1 ? T('{n} Dinge brauchen dich'.replace('{n}', n)) : T('Zur Kenntnis');
     return '<div class="cs-in"><div class="cs-left"><div class="cs-time">' + esc(timeText(ctx.now)) + '</div><div class="cs-date">' + esc(dateText(ctx.now)) + '</div>'
-      + '<div class="cs-say">' + esc(say) + '<small>' + esc(small) + '</small></div>'
+      + '<div class="cs-say"><span>' + esc(say) + '</span><small>' + esc(small) + '</small></div>'
       + (people.length ? '<div class="cs-ppl">' + people.map(function (p) {
         return '<div class="cs-p' + (p.home ? '' : ' cs-away') + '"><i data-no-i18n>' + esc(p.name.charAt(0).toUpperCase()) + '</i><span data-no-i18n>' + esc(p.name) + '</span></div>';
       }).join('') + '</div>' : '') + '</div>'
@@ -1580,7 +1631,7 @@
   DRAW.kameras = function (ctx) {
     var cams = ctx.cams || [], n = cams.length;
     if (!n) return DRAW.himmel(ctx);
-    var cols = n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4, pcols = n <= 2 ? 1 : n <= 8 ? 2 : 3;
+    var cols = n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4, pcols = n <= 4 ? 1 : n <= 8 ? 2 : 3; // portrait: wide tiles, a 16:9 picture loses the least
     var grid = '--cs-cols:' + cols + ';--cs-rows:' + Math.ceil(n / cols) + ';--cs-pcols:' + pcols + ';--cs-prows:' + Math.ceil(n / pcols);
     return '<div class="cs-in">' + head(ctx, T('Kameras'), T('Kamera antippen für das Livebild, woanders für das Dashboard')) + '<div class="cs-body"><div class="cs-cams" style="' + esc(grid) + '">'
       + cams.map(function (c) {
@@ -1652,8 +1703,8 @@
     var span = g.two ? S.spanText(g.start, starts[13]) : '';
     var title = g.two ? '<div class="cs-km cs-kr" style="--cs-n:' + Math.max(8, span.length) + '">' + esc(span) + '</div>'
       : '<div class="cs-km">' + esc(month.charAt(0).toUpperCase() + month.slice(1)) + '</div><div class="cs-ky">' + Number(nowK[0]) + '</div>';
-    // Titles a day has room for: two, one in a month of six weeks; three with their times at two weeks.
-    var room = g.two ? 3 : g.weeks >= 6 ? 1 : 2;
+    // Titles a day has room for: two, one in a month of six weeks, three in one of four; three with their times at two weeks.
+    var room = g.two ? 3 : g.weeks >= 6 ? 1 : g.weeks === 5 ? 2 : 3;
     var html = '<div class="cs-in"><div class="cs-kh"><div class="cs-kt">' + title + '</div>'
       + '<div class="cs-kc"><div class="cs-time">' + esc(timeText(ctx.now)) + '</div><div class="cs-date">' + esc(dateText(ctx.now)) + '</div></div></div>'
       + '<div class="cs-kg' + (g.two ? ' cs-k2' : '') + '" style="--cs-weeks:' + Number(g.weeks) + ';--cs-wd:';
@@ -1666,17 +1717,25 @@
       var a = starts[i], b = starts[i + 1], dk = shownYmd(a, zoneHass);
       var list = ev.filter(function (e) { return e.start < b && (e.end && e.end > e.start ? e.end : e.start + 1) > a; });
       var cls = 'cs-kd' + (!g.two && dk[1] - 1 !== g.month ? ' cs-kout' : '') + (sameShownDay(a, ctx.now) ? ' cs-ktoday' : b <= +ctx.now ? ' cs-kpast' : '');
-      // Never „+1“: a single one left over takes the line itself.
-      var show = list.length === room + 1 ? room + 1 : room;
-      if (show > room && room === 1) show = 1;
+      // Two weeks: never „+1“, a single one left over takes the line itself. The month counts beside the number.
+      var show = g.two && list.length === room + 1 ? room + 1 : room;
+      var moreHtml = list.length > show ? '<span class="cs-kmore">+' + (list.length - show) + '</span>' : '';
       // Two weeks: the weekday in the cell too (the portrait layout has no row of weekdays), and each title's time.
-      html += '<div class="' + esc(cls) + '"><b>' + Number(dk[2]) + '</b>' + (g.two ? '<small class="cs-kn">' + esc(names[i % 7]) + '</small>' : '')
+      html += '<div class="' + esc(cls) + '"><b>' + Number(dk[2]) + '</b>' + (g.two ? '<small class="cs-kn">' + esc(names[i % 7]) + '</small>' : moreHtml)
         + (list.length ? '<div class="cs-kl">' + list.slice(0, show).map(function (e) {
           var when = g.two ? '<small>' + esc(e.allDay || e.start < a ? T('ganztägig') : clockOf(e.start)) + '</small>' : '';
           return '<span class="cs-ke' + (g.two ? ' cs-ke2' : '') + '" style="--cs-c:' + esc(tone(e)) + '"><i></i><em data-no-i18n>' + esc(e.title) + '</em>' + when + '</span>';
-        }).join('') + (list.length > show ? '<span class="cs-kmore">+' + (list.length - show) + '</span>' : '') + '</div>' : '') + '</div>';
+        }).join('') + (g.two ? moreHtml : '') + '</div>' : '') + '</div>';
     }
-    return html + '</div></div>';
+    // On a tall box the month is dots; what they stand for follows below, large enough to read from a step away.
+    var soon = g.two ? [] : ev.filter(function (e) { return (e.end && e.end > e.start ? e.end : e.start) > +ctx.now; }).slice(0, 4);
+    var agHtml = soon.map(function (e) {
+      var day = e.start <= +ctx.now || sameShownDay(e.start, ctx.now) ? T('Heute') : isShownTomorrow(e.start, ctx.now) ? T('Morgen')
+        : fmt(loc(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: window.casoraTimeZone(zoneHass) }).format(new Date(e.start));
+      return '<div class="cs-kar" style="--cs-c:' + esc(tone(e)) + '"><i></i><b data-no-i18n>' + esc(e.title) + '</b><span>' + esc(day + ' · ') + esc(e.allDay ? T('ganztägig') : clockOf(e.start)) + '</span></div>';
+    }).join('');
+    if (agHtml) html = html.replace('<div class="cs-in">', '<div class="cs-in cs-has-ag">');
+    return html + '</div>' + (agHtml ? '<div class="cs-kag">' + agHtml + '</div>' : '') + '</div>';
   };
   // A soft wash in the colour of the playing cover over the screensavers that have a coloured ground (Studio switch).
   var TINT_KINDS = ['wort', 'uhr', 'wetter', 'linie', 'woche', 'energie', 'ruhe', 'kalender'];
@@ -1696,9 +1755,15 @@
     if (!ctx.daily.length) ctx.daily = ['partlycloudy', 'rainy', 'cloudy', 'sunny', 'sunny', 'rainy', 'partlycloudy'].map(function (c, i) {
       return { datetime: new Date(at(i, 12)).toISOString(), condition: c, temperature: [11, 9, 8, 12, 13, 10, 9][i], templow: [4, 5, 3, 2, 4, 6, 5][i] };
     });
-    if (!ctx.events.length) ctx.events = [[0, 8, 30, 45, 'Arzttermin'], [0, 12, 30, 60, 'Mittagessen'], [0, 18, 30, 90, 'Einkaufen'], [0, 20, 45, 75, 'Kino'], [1, 10, 0, 120, 'Einkaufen'], [4, 20, 15, 135, 'Kino'], [5, 10, 30, 150, 'Mittagessen']]
+    var sampled = !ctx.events.length;
+    if (sampled) ctx.events = [[0, 8, 30, 45, 'Arzttermin'], [0, 12, 30, 60, 'Mittagessen'], [0, 18, 30, 90, 'Einkaufen'], [0, 20, 45, 75, 'Kino'], [1, 10, 0, 120, 'Einkaufen'], [4, 20, 15, 135, 'Kino'], [5, 10, 30, 150, 'Mittagessen']]
       .map(function (e) { return { title: T(e[4]), start: at(e[0], e[1], e[2]), end: at(e[0], e[1], e[2]) + e[3] * 60000, allDay: false }; })
       .filter(function (e) { return !window.casoraCalendarAllows || window.casoraCalendarAllows(e.title, ctx.settings, true); });
+    // The example's appointments belong to calendars too, or their colours would be missing.
+    if (sampled) {
+      if (!(ctx.cals || []).length) ctx.cals = ['calendar.sample_a', 'calendar.sample_b', 'calendar.sample_c'];
+      ctx.events.forEach(function (e, i) { e.cal = ctx.cals[i % Math.min(3, ctx.cals.length)]; });
+    }
     if (!ctx.media) ctx.media = { id: 'media_player.sample', title: 'Golden Hour', artist: 'Casora', where: T('Wohnzimmer'), cover: '', dur: 228, pos: 87, feat: 16384 | 1024 | 32 | 16 | 4 | 1, vol: 0.4, paused: false };
     if (!ctx.energy) ctx.energy = { solar: 3240, grid: -1180, battery: -640, soc: 72, hasSolar: true, hasBattery: true, house: 1420 };
     if (!ctx.cams || !ctx.cams.length) ctx.cams = ['Eingang', 'Garten', 'Garage', 'Terrasse'].map(function (n, i) { return { id: 'camera.sample_' + i, name: T(n), url: '', stream: false }; });
@@ -1805,6 +1870,44 @@
   };
   // The switch in the Studio: on unless it was turned off (stored only as false).
   S.wanders = function (vars) { var v = vars && vars.casora_screensaver_wander; return !(v === false || v === 'false' || v === 0 || v === '0'); };
+  // New markup into the box. The same picture with other digits is changed in place (the minute, a song's progress, a
+  // camera's next still): what runs keeps running, and a blurred cover is not built again every five seconds. Another
+  // picture (kind, room photo, landscape) fades over. Without a real page (tests) the markup is simply set.
+  S.FADE_MS = 1200;
+  var pictureOf = function (el) {
+    var p = el.querySelector('.cs-photo'), l = el.querySelector('[data-scene]');
+    return el.getAttribute('data-kind') + '|' + (p ? p.getAttribute('data-pic') : l ? l.getAttribute('data-scene') : '');
+  };
+  var morph = function (a, b) {
+    if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { a.replaceWith(b); return; }
+    if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+    // The hands are drawn anew (S.syncHands sets a fresh animation to the time); a photo keeps its pan.
+    if (a.hasAttribute('data-turn')) { a.replaceWith(b); return; }
+    if (!a.classList.contains('cs-photo')) {
+      [].slice.call(a.attributes).forEach(function (x) { if (!b.hasAttribute(x.name)) a.removeAttribute(x.name); });
+      [].slice.call(b.attributes).forEach(function (x) { if (a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value); });
+    }
+    if (a.nodeName.indexOf('-') > -1) return; // a custom element owns what is in it
+    var ka = [].slice.call(a.childNodes), kb = [].slice.call(b.childNodes);
+    kb.forEach(function (n, i) { if (ka[i]) morph(ka[i], n); else a.appendChild(n); });
+    ka.slice(kb.length).forEach(function (n) { n.remove(); });
+  };
+  S.paint = function (host, html) {
+    var tpl = document.createElement('template'), old = host.firstElementChild, neu = null;
+    if (tpl && tpl.content && old && old.classList && old.classList.contains('cs-sv')) { tpl.innerHTML = html; neu = tpl.content.firstElementChild; }
+    if (!neu) { host.innerHTML = html; return; }
+    if (pictureOf(old) === pictureOf(neu)) { morph(old, neu); return; }
+    // One fade at a time: what still faded goes at once.
+    [].slice.call(host.children, 1).forEach(function (x) { x.remove(); });
+    host.insertBefore(neu, old);
+    var still = false;
+    try { still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { still = false; }
+    if (still || typeof old.animate !== 'function') { old.remove(); return; }
+    old.style.pointerEvents = 'none';
+    old.setAttribute('aria-hidden', 'true');
+    old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: S.FADE_MS, easing: 'ease-in-out', fill: 'forwards' });
+    setTimeout(function () { old.remove(); }, S.FADE_MS);
+  };
   S.mount = function (host, kind, o) {
     o = o || {};
     var last = '', timer = 0, step = null, minute = null, moved = false;
@@ -1821,7 +1924,14 @@
       s2.textContent = CSS;
       root.appendChild(s2);
     }
-    var api = { kind: '' }, shown = false, gone = false;
+    var api = { kind: '' }, shown = false, gone = false, ahead = '';
+    // The next room's photo is fetched while this one is on show, so the change fades from picture to picture.
+    var nextPhoto = function (ctx) {
+      var rooms = ctx.rooms || [];
+      if (rooms.length < 2 || typeof Image !== 'function') return;
+      var url = rooms[(Math.floor(+ctx.now / 120000) + 1) % rooms.length].url;
+      if (url && url !== ahead) { ahead = url; new Image().src = url; }
+    };
     var update = function () {
       // A box that was in the page and left it (the Studio draws its page again and never calls destroy): stop, or
       // every redraw would leave a timer and a repaint listener behind.
@@ -1852,7 +1962,8 @@
       if (o.sample) ctx = S.sample(ctx);
       var html = S.html(k, ctx);
       api.kind = k;
-      if (html !== last) { last = html; host.innerHTML = html; S.syncHands(host, ctx.now, ctx.hass); }
+      if (html !== last) { last = html; S.paint(host, html); S.syncHands(host.children && host.children.length > 1 ? host.firstElementChild : host, ctx.now, ctx.hass); }
+      if (k === 'fotos') nextPhoto(ctx);
       // Wander a few pixels so nothing burns in (not in a preview). o.drift: true, or a function asked every time
       // (the Studio switch). A call that sees a new minute (the one that changes the digits) keeps the step it had,
       // also when a throttled timer skipped the step's own moment: the step then follows with the next call.

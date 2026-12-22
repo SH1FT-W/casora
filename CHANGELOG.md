@@ -4,6 +4,25 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## Unreleased
+
+### Improved
+- **Screensavers, all thirteen looked over** on tablets lying and standing, by day and night, in several languages:
+  - A new minute changes only the digits instead of building the whole picture again, and one screensaver now fades softly into the next. The next room photo is fetched in advance.
+  - **Calendar:** a standing tablet lists the next four appointments below the month. How many more a day has stands beside its number.
+  - **Week:** every day says how many more appointments it has, appointments over several days stand on each of them, and each calendar has its colour.
+  - **Music:** larger cover on a tall tablet. **Cameras:** wider pictures on a standing tablet.
+  - Quiet grey text is easier to read from a distance.
+
+### Fixed
+- **Screensaver Sky:** sun and moon are round on every screen, and the times below are readable by day.
+- **Screensaver Calendar:** titles are no longer cut off at the line below.
+- **Screensaver Day line:** no more "Nothing more today" above an appointment that is still to come.
+- **Screensaver Weather:** the clock is there on a standing tablet too.
+- **Screensaver Week:** no more "0 pickups", and long day names no longer run into the number (French, Portuguese).
+- **Screensaver House at rest:** a long list no longer reaches the lower edge, and the number of things counts all of them.
+- **Screensaver Energy and Cameras:** clock and heading line up with the rest.
+
 ## 26.12.38 – 22.12.2026
 
 **Happy holidays!** Thank you for an amazing year, for every issue, idea and pull request. For this update we used Casora the way you do: on the phone, at the wall tablet, only with the keyboard and in the Studio for the first time. Most of what follows comes from that. In the new year we really get going again, with lots of new ideas. We wish you happy holidays and a great start to the new year!
