@@ -17,10 +17,11 @@ await need('Rezept-Skript geladen', await page.evaluate(() => !!(window._casoraR
 const r = await page.evaluate(() => {
   const R = window._casoraRecipe;
   const keep = R.cal.list;
-  const now = new Date();
-  R.cal.list = [{ when: now, name: 'Zucchini-Käse-Lasagne mit Ricotta und Basilikum', min: 60 },
-    // Next calendar day (not +24 h: on the day clocks go back that is still today).
-    { when: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12), name: 'Kürbissuppe', min: 30 }];
+  // The list keeps each meal's day as UTC midnight of the day at home (homeDay in 03-popups.js).
+  const w = window.casoraHomeWall(Date.now());
+  const day = (n) => new Date(Date.UTC(w.year, w.month - 1, w.day + n));
+  R.cal.list = [{ when: day(0), name: 'Zucchini-Käse-Lasagne mit Ricotta und Basilikum', min: 60 },
+    { when: day(1), name: 'Kürbissuppe', min: 30 }];
   const html = R.weekHtml();
   R.cal.list = keep;
   const box = document.createElement('div');

@@ -216,6 +216,9 @@ for (const [theme, dark] of [['Casora', false], ['Casora', true], ['Casora Nebel
     c: getComputedStyle(e).color, fw: +getComputedStyle(e).fontWeight })));
   await check(`${tag}: Szenen mit „zuletzt ausgeführt“ rechts, klein geschrieben`, agos.length === s.n && agos.every((a) => a.w > 0 && /^(Aktiv|gerade eben|noch nie|gestern|vor \d+ (Min\.|Std\.|Tagen))$/.test(a.t)), agos.slice(0, 4));
   await geometry(tag, s, 'Szenen:');
+  // Ink on the theme colour: --casora-on-primary, white or dark depending on the design (22.12.2026).
+  const lum = (c) => { const v = (c.match(/[\d.]+/g) || []).slice(0, 3).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const white = (c) => /^rgb\(255, 255, 255\)|^rgba\(255, 255, 255/.test(c || '');
   // dk-17 (1.3, ersetzt D6): Szenen immer in ihrer Studio-Farbe wie das Szenen-Badge – auch inaktiv Kreis in der
   // Farbe (hier Standard), weiße Glyphe, keine Platte.
@@ -268,10 +271,10 @@ for (const [theme, dark] of [['Casora', false], ['Casora', true], ['Casora Nebel
   const tw = bar.act ? 50 : 58;
   await check(`${tag}: ruhende Taste ${tw} breit, Sand-Kreis 36 mittig (wie die C-Zeile), dunkle Glyphe 22`,
     near(bar.off.w, tw) && near(bar.off.icW, 36) && near(bar.off.icL, (bar.off.w - 36) / 2) && near(bar.off.icTop, 6) && (bar.pill ? clear(bar.off.icBg) : bar.off.icBg === m.off.icBg) && near(bar.off.glyph, 22) && bar.off.glyphColor === m.off.icColor && clear(bar.off.bg), [bar.off, m.off.icBg]);
-  await check(`${tag}: aktive Taste weiße Pille wie der offene Raum im Blatt, Kreis in Ton mit weißer Glyphe`,
+  await check(`${tag}: aktive Taste weiße Pille wie der offene Raum im Blatt, Kreis in Ton, Glyphe wie im Blatt und lesbar`,
     // Phone bar A (08.11.2026): the pill is the segment's sliding marker in the look of the popup segments (r608), the circle on it the theme's colour, as in the sheet.
     (bar.pill ? !clear(bar.pill.bg) && bar.on.icBg === m.on.icBg && clear(bar.on.bg)
-      : bar.on.bg === m.on.bg && bar.on.shadow === m.on.shadow && bar.on.icBg === m.on.icBg) && /^rgb\(255, 255, 255\)/.test(bar.on.glyphColor), [bar.on, bar.pill, m.on.bg, m.on.icBg]);
+      : bar.on.bg === m.on.bg && bar.on.shadow === m.on.shadow && bar.on.icBg === m.on.icBg) && bar.on.glyphColor === m.on.icColor && contrast(bar.on.glyphColor, bar.on.icBg) >= 3, [bar.on, bar.pill, m.on.bg, m.on.icBg, m.on.icColor]);
   if (bar.act) await check(`${tag}: aktive Taste (Leiste B) 50 breit, Kreis mittig, ohne Namen (der steht als Titel darüber)`,
     near(bar.on.w, 50) && near(bar.on.icL, 7) && near(bar.on.icTop, 6) && !bar.on.label, bar.on);
   else await check(`${tag}: aktive Taste konzentrisch (Kreis 6 px vom Rand = Radius 24 − 18), Name 15/600, 10 px nach dem Kreis, 18 px zum Rand`,

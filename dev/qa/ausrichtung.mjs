@@ -66,6 +66,8 @@ const ERLAUBT = [
     'Zeitreise: Hinweis „Seit diesem Stand hat sich nichts geändert“ sitzt 1,6 px hoch im Kasten – Inhalt hängt von den gespeicherten Ständen ab (im Gate je nach Vorgeschichte), Optik offen, siehe Bericht gate-opt 09.10.2026'],
   [/./, /^vertikal Symbol sitzt [\d.]+ px zu hoch(?=.*advsum)(?=.*Sichtbarkeit, Rückfrage)/,
     'Kachel-Inspektor: Die Zeile „Sichtbarkeit, Rückfrage & Halten“ ist zweizeilig, seit ihre Zusammenfassung ganz darunter steht (Prüfrunde u10-09, 26.11.2026). Das Symbol steht mit Absicht auf Höhe der Titelzeile, nicht in der Mitte beider Zeilen'],
+  [/Vorschau Handy/, /^vertikal Symbol sitzt [56]\.\d px zu hoch .*mp-title>span\.mp-wx/,
+    'Limit of the measurement, no offset: the weather (temperature above its text) is a button since 26.12.38 and has no surface. The line box of the temperature is lower than its glyph box, so only the second line counts as text. The symbol sits in the middle of both lines (picture checked 22.12.2026)'],
   [/Dashboard-Menü/, /^vertikal Symbol sitzt 0\.[0-7] px zu tief .*combo-opt/,
     'Messgrenze, kein Versatz: mit Inter (Studio-Schrift 1.3) liegt der Textrahmen des Browsers in der Menüzeile ohne Fläche 0,6 px über der Zeilenmitte, die sichtbare Schrift nicht – Tinte Symbol 11–29 (Mitte 20,0), Text 12,5–27 (Mitte 19,75) in der 39-px-Zeile (um-nachgang 11.10.2026)'],
 ];
