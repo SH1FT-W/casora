@@ -4,7 +4,11 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
-## Unreleased
+## 26.12.38 – 22.12.2026
+
+**Happy holidays!** Thank you for an amazing year, for every issue, idea and pull request. For this update we used Casora the way you do: on the phone, at the wall tablet, only with the keyboard and in the Studio for the first time. Most of what follows comes from that. In the new year we really get going again, with lots of new ideas. We wish you happy holidays and a great start to the new year!
+
+![Happy holidays from Casora](https://raw.githubusercontent.com/SH1FT-W/casora/main/docs/images/news-26.12.36-holidays.webp)
 
 ### New
 - **Wall tablet (#337):** clock and date can be large, and the room bar can be switched off for a tablet that stays in one room. Studio: Settings, Look. Thanks to @KBringloe.
@@ -12,6 +16,10 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 - **Tampering (#369):** if a doorbell, window sensor, keypad or lock reports tampering, the bell shows it. Phones chosen under "Alarm on the phone" get an ordinary message. Thanks to @carsten862.
 - **Vibration at windows (#369):** if a window sensor also reports vibration, it counts under Security like motion, only while nobody is home. The switch for motion sensors turns it on. Thanks to @carsten862.
 - **Media library:** choose music in the player's popup, no longer only continue it. “Media library” opens the playlists, albums and radio stations of the speaker, with covers, search and queue. It appears on every player that Home Assistant can browse, for example Sonos, Music Assistant or Plex.
+- **Calendars show their own icon (#423):** a calendar with an icon in Home Assistant shows it in its color instead of the dot, in the calendar popup and in the Day line screensaver. Thanks to @ejetzass.
+- **Coffee machine on a smart plug (#421):** the coffee machine tile has a new optional field "Smart plug". When it is set, the tile switches the plug instead of the machine. Thanks to @ejetzass.
+- **Works with the keyboard:** badges, the bell, the menu and the controls in popups can be reached with Tab and used with Enter or Space, and screen readers get their names.
+- **Appointments arrive at once (#420):** calendar popup, Agenda tile, greeting and screensavers follow Home Assistant's live calendar updates instead of asking every five minutes. Thanks to @ejetzass.
 
 ### Improved
 - **Lock:** its view lists the lock's own warnings: tampering, vibration and problems (#369).
@@ -20,20 +28,6 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
 ### Fixed
 - **Player on Home (#373):** a player started by a scene now shows up right away, also when something else is already playing or the scenes row is open. Before, it often appeared only after switching to a room and back. A playback list you closed opens again when the same music is started anew.
-
-## 26.12.38 – 22.12.2026
-
-**Happy holidays!** Thank you for an amazing year, for every issue, idea and pull request. For this update we used Casora the way you do: on the phone, at the wall tablet, only with the keyboard and in the Studio for the first time. Most of what follows comes from that. In the new year we really get going again, with lots of new ideas. We wish you happy holidays and a great start to the new year!
-
-![Happy holidays from Casora](https://raw.githubusercontent.com/SH1FT-W/casora/main/docs/images/news-26.12.36-holidays.webp)
-
-### New
-- **Calendars show their own icon (#423):** a calendar with an icon in Home Assistant shows it in its color instead of the dot, in the calendar popup and in the Day line screensaver. Thanks to @ejetzass.
-- **Coffee machine on a smart plug (#421):** the coffee machine tile has a new optional field "Smart plug". When it is set, the tile switches the plug instead of the machine. Thanks to @ejetzass.
-- **Works with the keyboard:** badges, the bell, the menu and the controls in popups can be reached with Tab and used with Enter or Space, and screen readers get their names.
-- **Appointments arrive at once (#420):** calendar popup, Agenda tile, greeting and screensavers follow Home Assistant's live calendar updates instead of asking every five minutes. Thanks to @ejetzass.
-
-### Fixed
 - **Studio, phone layout overwritten:** if the phone dashboard was changed somewhere else, for example in Home Assistant's own editor, saving in the Studio replaced that change without asking. Now the Studio asks first, as it already did for the desktop dashboard.
 - **Studio, failed save:** "Save failed" disappeared after a second and "Change applied" took its place. The error now stays until you act, and Cmd/Ctrl+S also saves what you typed just before.
 - **Studio on the phone:** the preview shows the room you are editing, a tap on the title or the weather opens its settings, and the short tour no longer closes the tile you came to edit. The temperature is the same as on the dashboard.

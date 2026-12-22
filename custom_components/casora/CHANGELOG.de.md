@@ -4,7 +4,11 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
-## Unreleased
+## 26.12.38 – 22.12.2026
+
+**Frohe Feiertage!** Danke für ein großartiges Jahr, für jedes Issue, jede Idee und jeden Pull Request. Für dieses Update haben wir Casora so benutzt wie ihr: am Handy, am Wandtablet, nur mit der Tastatur und im Studio zum ersten Mal. Das meiste hier kommt daher. Im neuen Jahr geht es richtig los, mit vielen neuen Ideen. Wir wünschen dir schöne Feiertage und einen guten Rutsch ins neue Jahr!
+
+![Frohe Feiertage von Casora](https://raw.githubusercontent.com/SH1FT-W/casora/main/docs/images/news-26.12.36-holidays.webp)
 
 ### Neu
 - **Wandtablet (#337):** Uhr und Datum gibt es auch groß, und die Raumleiste lässt sich ausschalten, wenn ein Tablet immer im selben Raum bleibt. Studio: Einstellungen, Aussehen. Danke an @KBringloe.
@@ -12,6 +16,10 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 - **Manipulation (#369):** Meldet eine Klingel, ein Fenstersensor, ein Tastenfeld oder ein Schloss eine Manipulation, steht das in der Glocke. Handys, die unter „Alarm aufs Handy“ gewählt sind, bekommen eine gewöhnliche Mitteilung. Danke an @carsten862.
 - **Erschütterung am Fenster (#369):** Meldet ein Fenstersensor auch Erschütterungen, zählt das unter Sicherheit wie Bewegung, nur wenn niemand zuhause ist. Eingeschaltet wird es mit dem Schalter für Bewegungsmelder. Danke an @carsten862.
 - **Mediathek:** Musik im Popup des Players aussuchen, nicht mehr nur fortsetzen. „Mediathek“ öffnet Playlists, Alben und Radiosender des Lautsprechers, mit Covern, Suche und Warteschlange. Sie erscheint bei jedem Player, den Home Assistant durchsuchen kann, zum Beispiel Sonos, Music Assistant oder Plex.
+- **Kalender zeigen ihr eigenes Symbol (#423):** Ein Kalender mit Symbol in Home Assistant zeigt es in seiner Farbe anstelle des Punkts, im Kalender-Popup und im Bildschirmschoner „Tageslinie“. Danke an @ejetzass.
+- **Kaffeemaschine am Zwischenstecker (#421):** Die Kachel der Kaffeemaschine hat ein neues, freiwilliges Feld „Zwischenstecker“. Ist es gesetzt, schaltet die Kachel den Stecker statt der Maschine. Danke an @ejetzass.
+- **Bedienbar mit der Tastatur:** Badges, Glocke, Menü und die Bedienelemente in Popups sind mit Tab erreichbar und mit Enter oder Leertaste bedienbar, und Screenreader lesen ihre Namen.
+- **Termine sind sofort da (#420):** Kalender-Popup, Agenda-Kachel, Begrüßung und Bildschirmschoner folgen den Live-Meldungen von Home Assistant, statt alle fünf Minuten nachzufragen. Danke an @ejetzass.
 
 ### Verbessert
 - **Schloss:** Die Ansicht nennt auch die eigenen Warnungen des Schlosses: Manipulation, Erschütterung und Probleme (#369).
@@ -20,20 +28,6 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
 ### Behoben
 - **Player auf Zuhause (#373):** Ein Player, den eine Szene startet, erscheint jetzt sofort, auch wenn schon etwas anderes läuft oder die Szenen-Reihe offen ist. Bisher kam er oft erst nach einem Wechsel in einen Raum und zurück. Eine zugeklappte Wiedergabeliste öffnet sich wieder, wenn dieselbe Musik neu gestartet wird.
-
-## 26.12.38 – 22.12.2026
-
-**Frohe Feiertage!** Danke für ein großartiges Jahr, für jedes Issue, jede Idee und jeden Pull Request. Für dieses Update haben wir Casora so benutzt wie ihr: am Handy, am Wandtablet, nur mit der Tastatur und im Studio zum ersten Mal. Das meiste hier kommt daher. Im neuen Jahr geht es richtig los, mit vielen neuen Ideen. Wir wünschen dir schöne Feiertage und einen guten Rutsch ins neue Jahr!
-
-![Frohe Feiertage von Casora](https://raw.githubusercontent.com/SH1FT-W/casora/main/docs/images/news-26.12.36-holidays.webp)
-
-### Neu
-- **Kalender zeigen ihr eigenes Symbol (#423):** Ein Kalender mit Symbol in Home Assistant zeigt es in seiner Farbe anstelle des Punkts, im Kalender-Popup und im Bildschirmschoner „Tageslinie“. Danke an @ejetzass.
-- **Kaffeemaschine am Zwischenstecker (#421):** Die Kachel der Kaffeemaschine hat ein neues, freiwilliges Feld „Zwischenstecker“. Ist es gesetzt, schaltet die Kachel den Stecker statt der Maschine. Danke an @ejetzass.
-- **Bedienbar mit der Tastatur:** Badges, Glocke, Menü und die Bedienelemente in Popups sind mit Tab erreichbar und mit Enter oder Leertaste bedienbar, und Screenreader lesen ihre Namen.
-- **Termine sind sofort da (#420):** Kalender-Popup, Agenda-Kachel, Begrüßung und Bildschirmschoner folgen den Live-Meldungen von Home Assistant, statt alle fünf Minuten nachzufragen. Danke an @ejetzass.
-
-### Behoben
 - **Studio, Handy-Ansicht überschrieben:** War das Handy-Dashboard woanders geändert worden, zum Beispiel im Editor von Home Assistant, ersetzte das Speichern im Studio diese Änderung ohne Nachfrage. Jetzt fragt das Studio vorher, wie schon beim Desktop-Dashboard.
 - **Studio, fehlgeschlagenes Speichern:** „Speichern fehlgeschlagen“ verschwand nach einer Sekunde, stattdessen stand dort „Übernommen“. Der Fehler bleibt jetzt stehen, bis du etwas tust, und ⌘S/Strg+S speichert auch, was du gerade erst getippt hast.
 - **Studio am Handy:** Die Vorschau zeigt den Raum, den du bearbeitest, ein Tipp auf Titel oder Wetter öffnet deren Einstellungen, und die kurze Tour schließt nicht mehr die Kachel, die du bearbeiten wolltest. Die Temperatur ist dieselbe wie auf dem Dashboard.
