@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { loadCalendars } from './lib/calendars_block.mjs';
 import { loadDayWordIn } from './lib/day_word.mjs';
-import { loadCalendarWindowIn } from './lib/calendar_window.mjs';
+import { loadCalendarWindowIn, calendarConnectionFromApi } from './lib/calendar_window.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../../custom_components/casora/scripts/local/${p}`, import.meta.url), 'utf8');
 
@@ -22,7 +22,7 @@ class ClockDate extends Date {
 function setup({ states, settings }) {
   const cals = Object.keys(states).map(entity => ({ entity }));
   const variables = { calendars: cals };
-  const hass = { states, callApi: () => Promise.reject(new Error('no fetch in this test')) };
+  const hass = calendarConnectionFromApi({ states, callApi: () => Promise.reject(new Error('no fetch in this test')) });
   const ha = { hass, shadowRoot: { querySelectorAll: () => [] } };
   const win = { casoraSettings: () => settings, addEventListener() {} };
   loadCalendars(win);

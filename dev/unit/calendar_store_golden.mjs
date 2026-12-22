@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { loadCalendars, finderSrc } from './lib/calendars_block.mjs';
 import { loadDayWordIn } from './lib/day_word.mjs';
-import { loadCalendarWindowIn } from './lib/calendar_window.mjs';
+import { loadCalendarWindowIn, calendarConnectionFromApi } from './lib/calendar_window.mjs';
 import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../../custom_components/casora/scripts/local/${p}`, import.meta.url), 'utf8');
@@ -38,6 +38,7 @@ const states = {
 };
 const requests = [];
 const hass = { states, locale: { language: 'de', time_format: '24' }, callApi: (m, path) => { requests.push(path); return Promise.resolve(answer[path.split('?')[0].replace('calendars/', '')] || []); } };
+calendarConnectionFromApi(hass);
 const variables = { calendars: [{ entity: 'calendar.mock_a' }, { entity: 'calendar.mock_b' }] };
 const ha = { hass, shadowRoot: { querySelectorAll: () => [] } };
 const win = { casoraSettings: () => ({}), addEventListener() {}, matchMedia: () => ({ matches: false }), casoraLocale: () => 'de-DE' };

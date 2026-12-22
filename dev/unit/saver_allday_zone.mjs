@@ -14,6 +14,7 @@ const browser = process.env.CASORA_ZONE_CHILD;
 const { loadDayWord } = await import('./lib/day_word.mjs');
 const { loadSaverClock } = await import('./lib/core_clock.mjs');
 const { loadSaver } = await import('./lib/saver_box.mjs');
+const { calendarConnectionFromApi } = await import('./lib/calendar_window.mjs');
 
 const win = { matchMedia: () => ({ matches: false }), casoraLocale: () => 'de-DE' };
 loadDayWord(win);
@@ -25,6 +26,7 @@ const NOW = new Date(Date.UTC(2026, 11, 8, 12, 0));
 const settle = () => new Promise((r) => setTimeout(r, 20));
 const run = async (haZone) => {
   const hass = { states: {}, language: 'de', locale: { language: 'de', time_format: '24', time_zone: 'server' }, config: { time_zone: haZone }, callApi: () => Promise.resolve(rows) };
+  calendarConnectionFromApi(hass);
   const ctx = (events, kind) => S.context({ hass, now: NOW, vars: {}, sun: null, rooms: [], cals: ['calendar.c'], events, bins: [], daily: [], hourly: [], media: null, energy: null, bell: [], people: [], cams: [], wx: null, kind });
   const start = S.calGrid ? S.calGrid(NOW, hass, {}).start : S.monthGrid(NOW, hass).start;
   S.events(hass, ['calendar.c'], 8); S.events(hass, ['calendar.c'], 35, start); await settle();

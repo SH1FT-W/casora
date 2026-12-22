@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { loadCalendars } from './lib/calendars_block.mjs';
 import { loadDayWordIn } from './lib/day_word.mjs';
-import { loadCalendarWindowIn } from './lib/calendar_window.mjs';
+import { loadCalendarWindowIn, calendarConnectionFromApi } from './lib/calendar_window.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../../custom_components/casora/scripts/local/${p}`, import.meta.url), 'utf8');
 
@@ -27,10 +27,10 @@ const events = { 'calendar.mock_a': [
 // One calendar module per case, with the given filter word.
 function tileFor(filter) {
   const variables = { calendars: [{ entity: 'calendar.mock_a' }] };
-  const hass = { states, callApi: (method, path) => {
+  const hass = calendarConnectionFromApi({ states, callApi: (method, path) => {
     const entity = path.split('?')[0].replace('calendars/', '');
     return Promise.resolve(events[entity]);
-  } };
+  } });
   const ha = { hass, shadowRoot: { querySelectorAll: () => [] } };
   const win = { casoraSettings: () => ({ calendar_filter: filter }), addEventListener() {} };
   loadCalendars(win);

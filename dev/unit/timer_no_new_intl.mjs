@@ -23,7 +23,6 @@ const NOT_DRIVEN = {
     'repaint after a change: started by a calendar event',
     'popup watch: started when the calendar popup opens (popup DOM)',
     'popup focus: started when the calendar popup opens (popup DOM)',
-    'reload after an edit: started by a save in the popup',
     'second kick when the local scripts are loaded: only after another script set the flag',
   ],
   '23-frigate.js': [

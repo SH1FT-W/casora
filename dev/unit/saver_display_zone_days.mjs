@@ -13,13 +13,14 @@ const browser = process.env.CASORA_ZONE_CHILD, haZone = HA[browser];
 const { loadDayWord } = await import('./lib/day_word.mjs');
 const { loadSaverClock } = await import('./lib/core_clock.mjs');
 const { loadSaver } = await import('./lib/saver_box.mjs');
+const { calendarConnectionFromApi } = await import('./lib/calendar_window.mjs');
 
 const win = { matchMedia: () => ({ matches: false }), casoraLocale: () => 'de-DE' };
 loadDayWord(win);
 loadSaverClock(win);
 const S = loadSaver(win);
 const HOUR = 3600e3;
-const hass = (profile) => ({ states: {}, language: 'de', locale: { language: 'de', time_format: '24', time_zone: profile }, config: { time_zone: haZone },
+const hass = (profile) => calendarConnectionFromApi({ states: {}, language: 'de', locale: { language: 'de', time_format: '24', time_zone: profile }, config: { time_zone: haZone },
   callApi: (m, path) => { calls.push(path); return Promise.resolve([]); } });
 const calls = [];
 const ctx = (h, now, o) => S.context({ hass: h, now: new Date(now), vars: {}, sun: null, rooms: [], cals: [], events: [], bins: [], daily: [], hourly: [], media: null, energy: null, bell: [], people: [], cams: [], wx: null, ...o });

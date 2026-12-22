@@ -5,7 +5,7 @@
 // Tile: next event from the shared event cache when it is ready for a calendar, else from the calendar states.
 // Popup (info style): hero with today's date, left the month with dots and the
 // calendar legend (tap = show/hide), right the chosen day and
-// „Demnächst“. Events via REST calendars/…, kept for 5 min.
+// „Demnächst“. Events from the calendar store (00-finder.js), live from Home Assistant.
 (function () {
   if (window._casoraCalendar) return;
   var K = window._casoraCalendar = { ev: null, key: '', busy: false, hide: {}, sel: null, month: null };
@@ -189,7 +189,7 @@
   /* Termine laden: sichtbarer Monat (6 Wochen) plus 31 Tage ab heute. */
   var weekStart = function (d) { return addD(d, -((d.getUTCDay() + 6) % 7)); };
   var gridStart = function (m) { return weekStart(monthOf(m)); };
-  // One slot per calendar configuration (the rows made from the store's answers), with a five-minute TTL.
+  // One slot per calendar configuration (the rows made from the store's answers).
   // State changes replace a slot's data; an older completion cannot replace its newer request.
   var caches = new Map(), popupCache = null;
   var showCache = function (cache) {
@@ -200,13 +200,13 @@
   var loadCache = function (hass, variables, force, popup) {
     if (!K.month) K.month = monthOf(today0());
     var cals = K.cals(variables);
-    if (!hass || !hass.callApi) return;
+    if (!hass || !hass.connection) return;
     // The request bounds are the Display zone's, from the one helper the Waste verdict uses too (00-finder.js).
     var span = window.casoraCalendarWindow(hass, null, K.month), s = span.s, e = span.e;
-    var key = s.toISOString() + '|' + e.toISOString() + '|' + cals.map(function (c) { return window.casoraCalendarStamp(hass, c.entity); }).join(',');
+    var key = s.toISOString() + '|' + e.toISOString() + '|' + window.casoraCalendarRev;
     var id = JSON.stringify(cals.map(function (c) { return c.entity; }));
     var cache = caches.get(id);
-    if (!cache) caches.set(id, cache = { ev: null, key: '', ts: 0, busy: false });
+    if (!cache) caches.set(id, cache = { ev: null, key: '', busy: false });
     cache.requestedKey = key;
     if (popup || !popupCache) popupCache = cache;
     if (popupCache === cache) showCache(cache);
@@ -214,13 +214,13 @@
       cache.pending = cache.loadingKey !== key ? [hass, variables, force, popup] : null;
       return cache;
     }
-    if (!force && cache.key === key && Date.now() - cache.ts < 300000) return cache;
+    if (!force && cache.key === key) return cache;
     cache.busy = true;
     cache.loadingKey = key;
     if (popupCache === cache) showCache(cache);
     var failed = {};
     Promise.all(cals.map(function (c) {
-      return window.casoraCalendarEvents(hass, c.entity, span, force).then(function (r) {
+      return window.casoraCalendarEvents(hass, c.entity, span).then(function (r) {
         return r.map(function (ev) {
           var sd = ev.start && (ev.start.dateTime || ev.start.date), ed = ev.end && (ev.end.dateTime || ev.end.date);
           var all = !(ev.start && ev.start.dateTime);
@@ -233,7 +233,7 @@
       }).catch(function () { failed[c.entity] = true; return []; });
     })).then(function (lists) {
       cache.ev = [].concat.apply([], lists).sort(function (a, b) { return (a.start - b.start) || (b.allDay - a.allDay); });
-      cache.key = key; cache.ts = Date.now(); cache.failed = failed; cache.err = Object.keys(failed).length > 0;
+      cache.key = key; cache.failed = failed; cache.err = Object.keys(failed).length > 0;
       cache.start = s; cache.end = e;
     }).catch(function () { cache.err = true; })
       .then(function () {
@@ -246,6 +246,11 @@
     return cache;
   };
   K.load = function (hass, variables, force) { loadCache(hass, variables, force, true); };
+  // A push from the store changes the rev in the key: the slot reads the store again, whoever asked.
+  window.addEventListener('casora-calendar-changed', function () {
+    var ha = document.querySelector('home-assistant');
+    if (K._vars) loadCache(ha && ha.hass, K._vars);
+  });
   /* Termine eines Tages (mehrtägige ganztägige auf jedem Tag). */
   var onDay = function (d) {
     var a = day0(d), b = addD(a, 1);
@@ -848,8 +853,6 @@
           var d = parseYmd(day0);
           K.sel = day0; K.month = monthOf(d); K.hide[cal] = false;
           K.load(hass, K._vars, true);
-          // Cloud calendars can answer a moment later, and a load already running ignores this one.
-          setTimeout(function () { K.load(hass, K._vars, true); }, 1500);
         });
       } });
     var $ = api.$;

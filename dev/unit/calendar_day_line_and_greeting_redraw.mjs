@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { loadCalendars, finderSrc } from './lib/calendars_block.mjs';
 import { loadDayWordIn } from './lib/day_word.mjs';
-import { loadCalendarWindowIn } from './lib/calendar_window.mjs';
+import { loadCalendarWindowIn, calendarConnectionFromApi } from './lib/calendar_window.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../../custom_components/casora/scripts/local/${p}`, import.meta.url), 'utf8');
 const settle = () => new Promise((resolve) => setImmediate(resolve));
@@ -27,7 +27,7 @@ function page(title, settings = {}, timed = false) {
   const events = [timed ? { summary: title, start: { dateTime: '2054-11-13T09:00:00' }, end: { dateTime: '2054-11-13T12:00:00' } }
     : { summary: title, start: { date: '2054-11-13' }, end: { date: '2054-11-14' } },
     { summary: 'Tandarts', start: { dateTime: '2054-11-13T15:00:00' }, end: { dateTime: '2054-11-13T16:00:00' } }];
-  const hass = { states, locale: { language: 'de' }, callApi: () => Promise.resolve(events) };
+  const hass = calendarConnectionFromApi({ states, locale: { language: 'de' }, callApi: () => Promise.resolve(events) });
   const ha = { hass, shadowRoot: { querySelectorAll: () => [] } };
   const kicks = [];
   const win = { casoraSettings: () => settings, addEventListener() {}, casoraKickAll: (reason, wants) => kicks.push(wants) };
