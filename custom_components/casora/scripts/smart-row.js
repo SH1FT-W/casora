@@ -371,7 +371,7 @@ class CasoraSmartRow extends HTMLElement {
     this._activeSet       = new Set();
     this._activationOrder = [];
     this._sortTimer       = null;
-    this.addEventListener('click', () => { this._usedAt = Date.now(); }, { capture: true, passive: true });
+    this.addEventListener('pointerup', () => { this._usedAt = Date.now(); }, { capture: true, passive: true });   // a tap; a swipe ends in pointercancel
     this._rafId           = null;
     this._sortEnabled     = true;
     this._lastKnownFilter = undefined;
