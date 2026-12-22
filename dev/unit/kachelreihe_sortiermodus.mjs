@@ -163,6 +163,12 @@ delete win.CASORA_SORT_MODE;
   assert.equal(de['Right away'], 'Sofort');
 }
 
+// A tile used within the first seconds: the load phase is over for this row, the order holds like later on (22.12.2026).
+r = mk(); r._builtAt = now;
+assert.equal(r._sortSettled(), false, 'just built: load phase');
+r._usedAt = now + 1;
+assert.equal(r._sortSettled(), true, 'used: settled at once');
+
 // ── Rooms (filter-overlay.js) use the same setting ────────────────────────────
 {
   const fo = read('custom_components/casora/scripts/filter-overlay.js');

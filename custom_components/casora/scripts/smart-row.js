@@ -371,6 +371,7 @@ class CasoraSmartRow extends HTMLElement {
     this._activeSet       = new Set();
     this._activationOrder = [];
     this._sortTimer       = null;
+    this.addEventListener('click', () => { this._usedAt = Date.now(); }, { capture: true, passive: true });
     this._rafId           = null;
     this._sortEnabled     = true;
     this._lastKnownFilter = undefined;
@@ -1824,7 +1825,7 @@ class CasoraSmartRow extends HTMLElement {
   // nachsortieren – über _updateSort warteten sie SORT_DELAY_MS plus Ruhezeit hinten (Checkup 10/2026).
   _settleSort() {
     if (!this._initialized || !this.isConnected) return;
-    if (Date.now() - (this._builtAt || 0) > SETTLE_MS || (window.casoraPopup && window.casoraPopup.surface)) return this._updateSort();
+    if (Date.now() - (this._builtAt || 0) > SETTLE_MS || this._sortSettled() || (window.casoraPopup && window.casoraPopup.surface)) return this._updateSort();
     if (!this._sortEnabled || !this._wrappers.length) return;
     const now = new Set();
     const hiddenNow = this._hiddenFlags();
@@ -1860,8 +1861,9 @@ class CasoraSmartRow extends HTMLElement {
     this._scheduleSort();
   }
 
-  // Load phase over: SETTLE_MS after the row was built (_settleSort's window).
-  _sortSettled() { return !!this._builtAt && Date.now() - this._builtAt > SETTLE_MS; }
+  // Load phase over: SETTLE_MS after the row was built (_settleSort's window), or as soon as someone uses the row: a
+  // tile switched right after opening moved away 2 s later and the second tap hit its neighbour.
+  _sortSettled() { return !!this._builtAt && (Date.now() - this._builtAt > SETTLE_MS || (this._usedAt || 0) >= this._builtAt); }
 
   _scheduleSort() {
     if (!this._sortEnabled) return;
