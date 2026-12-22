@@ -54,7 +54,7 @@ def _gardena(now):
 
 def _husqvarna(now):
     d = HQ
-    nxt = (now.replace(minute=0, second=0, microsecond=0) + timedelta(hours=3)).isoformat()
+    nxt = (now.replace(minute=0, second=0, microsecond=0) + timedelta(days=1)).isoformat()   # a full gate runs for hours; a start in the past is hidden
     e = lambda eid, st, name, **kw: _ent(eid, st, kw.pop("attrs", {}), "Rasenpilot " + name, device=d, **kw)  # noqa: E731
     return [
         _ent(f"lawn_mower.{d}", "docked", {"supported_features": 7}, "Rasenpilot", device=d),
