@@ -2267,15 +2267,19 @@ class CasoraSmartRow extends HTMLElement {
         align-items: center;
         gap: 10px;
         box-sizing: border-box;
-        height: 62px;
-        padding: 0 24px 0 18px;
+        /* The text wraps on a phone: it ran out of its pill. */
+        min-height: 62px;
+        width: max-content;
+        flex: 0 0 auto;
+        max-width: calc(100vw - 2 * var(--casora-rail-left, 16px));
+        padding: 8px 24px 8px 18px;
         border-radius: 24px;
         background: var(--casora-empty-row-fill, transparent);
         box-shadow: var(--casora-empty-row-shadow, none);
         color: var(--casora-text-2, var(--secondary-text-color));
         font-size: 14.5px;
         font-weight: 500;
-        white-space: nowrap;
+        line-height: 1.3;
         cursor: pointer;
         pointer-events: auto;
         -webkit-tap-highlight-color: transparent;

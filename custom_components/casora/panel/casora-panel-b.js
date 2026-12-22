@@ -516,7 +516,9 @@
       if (sig !== this._bSig) {
         this._bSig = sig;
         if (on && phone && typeof this._phoneReachable === "function" && this._phoneReachable()
-          && this._miniSize !== "phone") { this._bPrePhone = this._miniSize; this._miniSize = "phone"; this._bSyncSize(); }
+          && this._miniSize !== "phone") { this._bPrePhone = this._miniSize; this._miniSize = "phone"; this._bSyncSize();
+          // The preview shows the room being edited (opened on another room it stayed on Home).
+          if (this._phoneRoomFilter) this._phoneFilter = this._phoneRoomFilter(); }
         // Wide again (iPad rotated, briefly narrow while rotating): restore the previous choice – user test 7:
         // in portrait the preview stayed on "Phone" although the iPad shows the tablet layout there.
         else if (on && !phone && this._bPrePhone && this._miniSize === "phone") {

@@ -1422,6 +1422,19 @@ function tileTwinKey(t) {
   return stable([t.template || t.type, t.entity || ""]);
 }
 
+// The temperature the dashboard's header shows (weatherNow, 00-finder.js): own sensor, else the outdoor sensor, else the
+// weather service. null when the dashboard code is not loaded or there is no weather.
+function weatherNowOf(hass, V) {
+  const D = window.casoraDevice;
+  if (!hass || !V || !V.weather_entity || !(hass.states || {})[V.weather_entity] || !D || !D.weatherNow) return null;
+  const s = V.weather_temp_sensor && hass.states[V.weather_temp_sensor];
+  const a = (s && s.attributes) || {}, unit = String(a.unit_of_measurement || "");
+  const own = !!s && (a.device_class === "temperature" || /°|^K$/.test(unit) || (!unit && !a.device_class));
+  const r = D.weatherNow(hass, V.weather_entity, { temp: own ? V.weather_temp_sensor : "" });
+  const n = r && r.value != null ? Number(r.value) : NaN;
+  return Number.isFinite(n) ? n : null;
+}
+
 // Matched by template AND entity, never by position.
 function syncCamerasMobile(pair, hass) {
   const rooms = ((pair.desktop || {}).compact || {}).rooms || [];
@@ -10485,7 +10498,8 @@ class CasoraPanel extends HTMLElement {
           background:rgba(255,255,255,0.94);
           color:rgba(0,0,0,0.88);
         }
-        .miniphone .mp-scene ha-icon { --mdc-icon-size:26px; }
+        .miniphone .mp-scene ha-icon { --mdc-icon-size:26px; flex:none; }
+        .miniphone .mp-scene > span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
         .miniphone .mp-scenes.grid {
           display:grid; grid-template-columns:repeat(2, minmax(0, 1fr));
           gap:12px 11px; overflow:visible; margin-top:4px;
@@ -15852,6 +15866,8 @@ class CasoraPanel extends HTMLElement {
       const withTiles = (rooms || []).some((r) => (r.tiles || []).length);
       const st = (rooms || []).length ? mobileFromRooms(bundle.mobile, bundle.templates, rooms)
         : blankMobileState(bundle.mobile, names);
+      // The Cameras tile a later save would add belongs there from the start.
+      if (withTiles) syncCamerasMobile({ desktop: { compact: { rooms } }, mobile: st }, this._hass);
       // Die Navbar unten (Home, Räume, Szenen) gehört auch zu leeren Räumen dazu.
       if (!(st.chrome.extraCards || []).some((c) => c && c.type === MOBILE_NAV)) {
         st.chrome.extraCards = (st.chrome.extraCards || []).concat([{ type: MOBILE_NAV }]);
@@ -26845,6 +26861,15 @@ class CasoraPanel extends HTMLElement {
     const trow = document.createElement("div");
     trow.className = "mp-title";
     trow.dataset.jump = "Appearance";
+    // The title and the weather open their settings, as in the desktop preview; both belong to Home unless a room is open.
+    const pick = (what) => (ev) => {
+      ev.stopPropagation();
+      const hi = ((this._state || {}).compact || { rooms: [] }).rooms.findIndex((r) => r.path === "home");
+      if (!roomPop && hi >= 0 && hi !== this._room) { this._room = hi; this._renderTabs(); }
+      this._pvPick(what);
+    };
+    trow.dataset.pv = "room";
+    trow.onclick = pick("room");
     const h1 = document.createElement("span");
     h1.className = "mp-name";
     const dRooms = (this._pair && this._pair.desktop.compact.rooms) || [];
@@ -26855,7 +26880,8 @@ class CasoraPanel extends HTMLElement {
     const wtemp = went && this._hass.states[wv.weather_temp_sensor];
     // Sensor nicht verfügbar: wie am Desktop auf die Temperatur des Wetters zurückfallen.
     const sensed = wtemp ? Number(wtemp.state) : NaN;
-    const deg = Number.isFinite(sensed) ? Math.round(sensed)
+    const now = weatherNowOf(this._hass, wv);
+    const deg = now !== null ? Math.round(now) : Number.isFinite(sensed) ? Math.round(sensed)
       : (went ? Math.round(Number(went.attributes.temperature)) : null);
     if (deg !== null && !Number.isNaN(deg)) {
       const w = document.createElement("span");
@@ -26880,6 +26906,8 @@ class CasoraPanel extends HTMLElement {
       wg.src = wsrc || iconUrl("weather");
       const wwrap = document.createElement("span");
       wwrap.className = "mp-wx";
+      wwrap.dataset.pv = "weather";
+      wwrap.onclick = pick("weather");
       wwrap.appendChild(w);
       wwrap.appendChild(wg);
       if (!this._phoneFilter) trow.appendChild(wwrap);
@@ -28383,6 +28411,8 @@ class CasoraPanel extends HTMLElement {
       const n = parseFloat(we.state);
       deg = Number.isFinite(n) ? n : (we.attributes && we.attributes.temperature);
     }
+    const now = weatherNowOf(this._hass, V);
+    if (now !== null) deg = now;
     const wx = q(".mini-weather");
     if (wt) wx.dataset.mk = "w";
     if (deg != null) {

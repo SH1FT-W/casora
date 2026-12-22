@@ -191,12 +191,14 @@
       /* Dieselben Farben wie die übrigen Meldungen des Studios (Theme: casora-studio-toast).
          per-04 (10.10.2026): --toast gibt es nur im hellen Studio; dunkel fiel die Meldung auf Weiß
          zurück (helle Schrift auf Weiß) – jetzt dieselbe Rückfallfarbe wie .status im Studio. */
-      background:var(--toast, var(--casora-studio-toast, rgba(30,33,38,0.55))); color:var(--ink, #1c1c1e);
+      /* A solid ground under it: some themes' toast colour is see-through, and settings text showed through the words. */
+      background:linear-gradient(var(--toast, var(--casora-studio-toast, rgba(30,33,38,0.55))), var(--toast, var(--casora-studio-toast, rgba(30,33,38,0.55)))), var(--casora-studio-sheet, #1c1e24); color:var(--ink, #1c1c1e);
       font:inherit; font-size:var(--t-foot, 14px); font-weight:550; letter-spacing:0;
       box-shadow:var(--toast-rim, 0 0 0 .5px rgba(0,0,0,.08), 0 12px 30px rgba(0,0,0,.14)); pointer-events:none;
       opacity:0; transform:translate(-50%, 10px); transition:opacity .2s ease, transform .24s var(--ease, ease);
       -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
     }
+    :host(.is-light) .btoast { background-color:var(--casora-studio-sheet, #f2f2f7); }
     .btoast.on { opacity:1; transform:translate(-50%, 0); pointer-events:auto; }
     .btoast .btmsg { flex:1 1 auto; min-width:0; padding-right:6px; line-height:1.3; }
     .btoast .btico { width:20px; height:20px; flex:none; display:grid; place-items:center; margin-left:-4px; color:var(--sw-on, #34C759); }
@@ -1029,6 +1031,7 @@
       // Handy: das Blatt verdeckte Vorschau und untere Leiste – erst schließen, dann zeigen.
       if (phone && this.classList.contains("binsp") && !this._bIntroClosed) {
         this._bIntroClosed = true;
+        this._bIntroBack = this._bIntroBack || (this._sel && { ...this._sel });
         this._bClose();
         setTimeout(() => this._bIntro(force), 380);
         return;
@@ -1042,7 +1045,8 @@
         { at: () => (phone ? vis(".bbar") : vis(".btools")),
           title: "Everything in one place",
           text: "From small to large: rooms, the content of this room, the settings of this dashboard and the settings for all dashboards." },
-        { at: () => vis(".navpill"),
+        // .navpill has no box of its own (display: contents).
+        { at: () => vis("#donebtn") || vis("#save"),
           title: "Nothing gets lost",
           // V-09: am Handy stehen Rückgängig und Zeitreise jetzt auch oben neben „Fertig“.
           text: "Undo and Rewind (the clock) bring back any earlier state. Done saves and opens your dashboard." },
@@ -1061,6 +1065,7 @@
       const show = (again) => {
         // Handy: geht währenddessen das Blatt auf (Startablauf), verdeckt es Vorschau und Leiste.
         if (phone && this.classList.contains("binsp") && again !== false) {
+          this._bIntroBack = this._bIntroBack || (this._sel && { ...this._sel });
           this._bClose();
           return void setTimeout(() => show(false), 280);
         }
@@ -1108,6 +1113,10 @@
       if (this._bIntroKey) { window.removeEventListener("keydown", this._bIntroKey, true); this._bIntroKey = null; }
       const box = this.shadowRoot.querySelector(".bintro");
       if (!box) return;
+      // The tour closed the sheet of a tile or badge someone came to edit (dashboard: hold › Edit tile): open it again.
+      const back = this._bIntroBack;
+      this._bIntroBack = null;
+      if (back && (back.group === "tiles" || back.group === "badges") && back.key) this._select(back);
       if (reduced() || !box.animate) return box.remove();
       box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "ease" }).finished.then(() => box.remove(), () => box.remove());
     };
