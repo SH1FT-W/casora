@@ -1924,6 +1924,19 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     calAutoMemo = { S: S, E: E, cfg: cfg, draftWaste: draftWaste, out: out };
     return out;
   };
+  // The symbol the user gave a calendar in HA, for the Day line and the calendar popup: the entity registry, then the
+  // state's icon attribute (the scene tiles' order, 08-weich-szenen.js). HA's own default symbol counts as none, and a
+  // symbol from another set only when that set is installed. '' = none: the caller keeps the calendar's dot.
+  window.casoraCalendarIcon = function (hass, id) {
+    var reg = ((hass && hass.entities) || {})[id], st = ((hass && hass.states) || {})[id];
+    var cand = [reg && reg.icon, st && st.attributes && st.attributes.icon];
+    for (var i = 0; i < cand.length; i++) {
+      var c = typeof cand[i] === 'string' ? cand[i].trim() : '', m = /^([a-z0-9_-]+):[\w-]+$/i.exec(c);
+      // mdi:calendar is HA's default calendar icon: a calendar that shows it has no icon of its own.
+      if (m && c !== 'mdi:calendar' && (m[1] === 'mdi' || (window.customIcons || {})[m[1]] || (window.customIconsets || {})[m[1]])) return c;
+    }
+    return '';
+  };
   // casora-calendars:end
   // casora-day-word:start
   /* The day wording, written once: "Heute" / "Morgen" / weekday / date. day: a Date, or the day count (0 = today).

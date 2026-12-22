@@ -836,11 +836,13 @@
     + '.cs-sv .cs-r b{display:block;font-size:' + u(25) + ';font-weight:700;letter-spacing:-.015em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}'
     + '.cs-sv .cs-r span{display:flex;align-items:center;gap:' + u(9) + ';font-size:' + u(21) + ';font-weight:600;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;}'
     + '.cs-sv .cs-r span i{flex:none;width:' + u(10) + ';height:' + u(10) + ';border-radius:50%;background:var(--cs-c);}'
+    // The symbol: 16 where the dot is 10, half the difference out on the left, so both centers meet.
+    + '.cs-sv .cs-r span ha-icon{flex:none;--mdc-icon-size:' + u(16) + ';width:' + u(16) + ';height:' + u(16) + ';margin-left:calc((' + u(10) + ' - ' + u(16) + ') / 2);display:flex;color:var(--cs-c);}'
     + '.cs-sv .cs-ev.cs-past{background:color-mix(in srgb, var(--cs-pl) 50%, var(--cs-gr));border-color:color-mix(in srgb, var(--cs-pe) 55%, transparent);box-shadow:none;}'
-    + '.cs-sv .cs-r.cs-past b, .cs-sv .cs-r.cs-past span{color:var(--ink2);}.cs-sv .cs-r.cs-past span i{opacity:.6;}'
+    + '.cs-sv .cs-r.cs-past b, .cs-sv .cs-r.cs-past span{color:var(--ink2);}.cs-sv .cs-r.cs-past span i, .cs-sv .cs-r.cs-past span ha-icon{opacity:.6;}'
     // What leads: the accent. Alone on its plate the whole plate, among others its row.
     + '.cs-sv .cs-ev.cs-lead{background:var(--acc);border-color:transparent;}.cs-sv .cs-r.cs-lead{background:var(--acc);color:#10201F;}.cs-sv.cs-light .cs-r.cs-lead{color:#fff;}'
-    + '.cs-sv .cs-r.cs-lead span{color:inherit;}.cs-sv .cs-r.cs-lead span i{background:currentColor;opacity:.75;}'
+    + '.cs-sv .cs-r.cs-lead span{color:inherit;}.cs-sv .cs-r.cs-lead span i{background:currentColor;opacity:.75;}.cs-sv .cs-r.cs-lead span ha-icon{color:currentColor;opacity:.75;}'
     // The Bands take their room off the top of the body. They start LINE.band.head below the body's top, or under the heading
     // as it is drawn when that ends lower (a heading drawn bigger than measured, #1011): an anchor, so the Bands stand in the
     // box, not in the body, before it (drawn under the Plates as before). A browser without anchor positioning keeps the first top.
@@ -1371,6 +1373,11 @@
     // The tone's index of an appointment's calendar (-1 when the calendar is not known).
     var toneIx = function (e) { var i = cals.indexOf(e.cal); return i < 0 ? -1 : i % TONES.length; };
     var tone = function (e) { return TONES[Math.max(0, toneIx(e))]; };
+    // The calendar's own HA symbol stands where its dot would (same color); none: the dot.
+    var markHtml = function (e) {
+      var ic = window.casoraCalendarIcon ? window.casoraCalendarIcon(ctx.hass, e.cal) : '';
+      return ic ? '<ha-icon icon="' + esc(ic) + '" style="--cs-c:' + esc(tone(e)) + '"></ha-icon>' : '<i style="--cs-c:' + esc(tone(e)) + '"></i>';
+    };
     // A Bar's calendar tones: the night one and its darker day shade (CSS picks); ink when the calendar is not known.
     var barTone = function (e) { var i = toneIx(e); return i < 0 ? '' : ';--cs-n:' + TONES[i] + ';--cs-d:' + DAY_TONES[i]; };
     // "until": the day's short name unless it is today, then the text (the clock, or a day of the month). The Band texts too.
@@ -1423,7 +1430,7 @@
         used[name] = Math.max(used[name], p.rows.length + (p.more ? 1 : 0));
         html += '<i class="cs-stem" style="left:' + pct(p.x) + '%"></i><div class="cs-ev' + cls + '" style="left:' + pct(p.left) + '%">' + p.rows.map(function (it) {
           var e = it.e;
-          return '<div class="cs-r' + (it.past ? ' cs-past' : '') + (it.lead ? ' cs-lead' : '') + '"><b data-no-i18n>' + esc(e.title) + '</b><span><i style="--cs-c:' + esc(tone(e)) + '"></i>'
+          return '<div class="cs-r' + (it.past ? ' cs-past' : '') + (it.lead ? ' cs-lead' : '') + '"><b data-no-i18n>' + esc(e.title) + '</b><span>' + markHtml(e)
             + esc(clockOf(e.start) + (e.end && e.end > e.start ? ' – ' + clockOf(e.end) : '')) + '</span></div>';
         }).join('') + (p.more ? '<em class="cs-more">+' + Number(p.more) + '</em>' : '') + '</div>';
       });
