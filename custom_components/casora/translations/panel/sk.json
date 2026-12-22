@@ -3387,7 +3387,12 @@
     "Show the screensaver: while someone is in the room, the screensaver stays until a touch. When nobody is in the room, the display goes dark. Fully Kiosk turns the screen off, an iPad only shows black.": "Zobraziť šetrič obrazovky: kým je niekto v miestnosti, šetrič obrazovky zostane až do dotyku. Keď v miestnosti nikto nie je, displej stmavne. Fully Kiosk vypne obrazovku, iPad zobrazí len čiernu.",
     "Wake when someone comes close": "Prebudiť pri priblížení",
     "Only by touch": "Len dotykom",
-    "This sensor shows the dashboard, for example the camera motion sensor of the Home Assistant app on the tablet.": "Tento senzor zobrazí dashboard, napríklad senzor pohybu kamery aplikácie Home Assistant na tablete."
+    "This sensor shows the dashboard, for example the camera motion sensor of the Home Assistant app on the tablet.": "Tento senzor zobrazí dashboard, napríklad senzor pohybu kamery aplikácie Home Assistant na tablete.",
+    "Large status": "Veľký stav",
+    "The device's symbol and state at the top of the popup. Off: the state stays in the popup's head.": "Ikona a stav zariadenia hore v okne. Vypnuté: stav zostane v hlavičke okna.",
+    "Text under the status": "Text pod stavom",
+    "Since 8 min": "Už 8 min",
+    "Your own words instead of the time since the last change. {time} inserts that time.": "Vlastné slová namiesto času od poslednej zmeny. {time} vloží tento čas."
   },
   "patterns": [
     [

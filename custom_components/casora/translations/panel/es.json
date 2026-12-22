@@ -3387,7 +3387,12 @@
     "Show the screensaver: while someone is in the room, the screensaver stays until a touch. When nobody is in the room, the display goes dark. Fully Kiosk turns the screen off, an iPad only shows black.": "Mostrar el salvapantallas: mientras haya alguien en la habitación, el salvapantallas sigue hasta que se toque. Si no hay nadie, la pantalla se oscurece. Fully Kiosk apaga la pantalla, un iPad solo muestra negro.",
     "Wake when someone comes close": "Despertar al acercarse",
     "Only by touch": "Solo al tocar",
-    "This sensor shows the dashboard, for example the camera motion sensor of the Home Assistant app on the tablet.": "Este sensor muestra el panel, por ejemplo el sensor de movimiento de la cámara de la app de Home Assistant en la tableta."
+    "This sensor shows the dashboard, for example the camera motion sensor of the Home Assistant app on the tablet.": "Este sensor muestra el panel, por ejemplo el sensor de movimiento de la cámara de la app de Home Assistant en la tableta.",
+    "Large status": "Estado grande",
+    "The device's symbol and state at the top of the popup. Off: the state stays in the popup's head.": "El símbolo y el estado del dispositivo en la parte superior de la ventana. Desactivado: el estado sigue en la cabecera.",
+    "Text under the status": "Texto bajo el estado",
+    "Since 8 min": "Desde hace 8 min",
+    "Your own words instead of the time since the last change. {time} inserts that time.": "Tus propias palabras en lugar del tiempo desde el último cambio. {time} inserta ese tiempo."
   },
   "patterns": [
     [

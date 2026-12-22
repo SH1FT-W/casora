@@ -29555,7 +29555,7 @@ class CasoraPanel extends HTMLElement {
       box.appendChild(h);
     };
     subhead("Own popup");
-    type.fields.filter((f) => /^free_/.test(f.key) && (hasEntity || f.key !== "free_controls") && (!f.when || f.when(P))).forEach((f) => {
+    type.fields.filter((f) => /^free_/.test(f.key) && (hasEntity || !/^free_(controls|status|since)$/.test(f.key)) && (!f.when || f.when(P))).forEach((f) => {
       const cur = P[f.key];
       if (f.type === "list") {
         put(f.label, this._chipPicker(Array.isArray(cur) ? cur : [], f.domains || ["sensor"], (items) => {
@@ -29599,6 +29599,15 @@ class CasoraPanel extends HTMLElement {
           // "History of" shows with the history switch only.
           save(type.fields.some((m) => m.when && /^free_/.test(m.key) && m.key !== f.key && m.when(P) !== m.when({ ...P, [f.key]: cur })));
         }, f.label));
+        hintOf(f);
+        return;
+      }
+      if (f.type === "text") {
+        const input = document.createElement("input");
+        input.value = cur || "";
+        input.placeholder = f.placeholder || "";
+        input.onchange = () => { P[f.key] = input.value.trim(); save(false); };
+        put(f.label, input);
         hintOf(f);
         return;
       }

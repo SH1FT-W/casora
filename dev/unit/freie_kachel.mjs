@@ -10,7 +10,7 @@ const { F, states, entities, hass, src } = freeTileEnv();
 
 // ── Studio settings ───────────────────────────────────────────────────────
 let c = F.cfg({});
-assert.deepEqual(c, { values: [], labels: {}, chart: false, chartEntity: null, controls: true }, 'defaults: controls on, nothing else');
+assert.deepEqual(c, { values: [], labels: {}, chart: false, chartEntity: null, controls: true, status: true, since: '' }, 'defaults: controls on, nothing else');
 c = F.cfg({ free_values: ['sensor.qa_temp', 'sensor.qa_temp', 'kein-id', 'a.1', 'a.2', 'a.3', 'a.4', 'a.5', 'a.6', 'a.7', 'a.8'],
   free_value_labels: { 'sensor.qa_temp': 'Innen' }, free_chart: 'true', free_chart_entity: 'sensor.qa_temp', free_controls: 'false' });
 assert.equal(c.values.length, 8, 'at most 8 values, duplicates and non-ids dropped');
@@ -241,7 +241,7 @@ assert.equal(type.ownData, true, 'entity optional: added without a device');
 assert.equal(type.emptyWord, '', 'preview says nothing instead of "Automatic"');
 assert.equal(type.community, undefined, 'a core tile, not a community card');
 assert.ok(['switch', 'sensor', 'light', 'cover', 'lock', 'climate', 'binary_sensor', 'person', 'media_player'].every((d) => type.domains.includes(d)));
-assert.deepEqual(type.fields.map((f) => f.key), ['icon', 'room_name', 'free_values', 'free_value_labels', 'free_chart', 'free_chart_entity', 'free_controls']);
+assert.deepEqual(type.fields.map((f) => f.key), ['icon', 'room_name', 'free_values', 'free_value_labels', 'free_chart', 'free_chart_entity', 'free_controls', 'free_status', 'free_since']);
 const fld = Object.fromEntries(type.fields.map((f) => [f.key, f]));
 assert.equal(fld.free_values.type, 'list'); assert.equal(fld.free_value_labels.over, 'free_values');
 assert.equal(fld.free_value_labels.when({ free_values: [] }), false); assert.equal(fld.free_value_labels.when({ free_values: ['a.b'] }), true);

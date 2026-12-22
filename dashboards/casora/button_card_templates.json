@@ -13406,7 +13406,9 @@
       "free_value_labels": null,
       "free_chart": false,
       "free_chart_entity": null,
-      "free_controls": true
+      "free_controls": true,
+      "free_status": true,
+      "free_since": null
     }
   },
   "casora_popup_entity_list": {

@@ -3387,7 +3387,12 @@
     "Show the screensaver: while someone is in the room, the screensaver stays until a touch. When nobody is in the room, the display goes dark. Fully Kiosk turns the screen off, an iPad only shows black.": "Vis skjermspareren: Så lenge noen er i rommet, blir skjermspareren stående til en berøring. Er ingen i rommet, blir skjermen mørk. Fully Kiosk slår av skjermen, en iPad viser bare svart.",
     "Wake when someone comes close": "Vekk når noen kommer nær",
     "Only by touch": "Bare ved berøring",
-    "This sensor shows the dashboard, for example the camera motion sensor of the Home Assistant app on the tablet.": "Denne sensoren viser dashbordet, for eksempel kameraets bevegelsessensor i Home Assistant-appen på nettbrettet."
+    "This sensor shows the dashboard, for example the camera motion sensor of the Home Assistant app on the tablet.": "Denne sensoren viser dashbordet, for eksempel kameraets bevegelsessensor i Home Assistant-appen på nettbrettet.",
+    "Large status": "Stor status",
+    "The device's symbol and state at the top of the popup. Off: the state stays in the popup's head.": "Enhetens symbol og tilstand øverst i vinduet. Av: tilstanden blir stående i toppen av vinduet.",
+    "Text under the status": "Tekst under status",
+    "Since 8 min": "I 8 min",
+    "Your own words instead of the time since the last change. {time} inserts that time.": "Egne ord i stedet for tiden siden siste endring. {time} setter inn denne tiden."
   },
   "patterns": [
     [

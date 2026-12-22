@@ -67,7 +67,9 @@
     var labels = v.free_value_labels && typeof v.free_value_labels === 'object' && !Array.isArray(v.free_value_labels) ? v.free_value_labels : {};
     var on = function (x, def) { return x === undefined || x === null || x === '' ? def : !(x === false || x === 'false' || x === 0 || x === '0'); };
     return { values: values, labels: labels, chart: on(v.free_chart, false),
-      chartEntity: isId(v.free_chart_entity) ? v.free_chart_entity : null, controls: on(v.free_controls, true) };
+      chartEntity: isId(v.free_chart_entity) ? v.free_chart_entity : null, controls: on(v.free_controls, true),
+      // #337: the big status can go, and a text of one's own stands for „Seit 8 Min.“ ({time} = „8 Min.“).
+      status: on(v.free_status, true), since: typeof v.free_since === 'string' ? v.free_since.trim().slice(0, 80) : '' };
   };
 
   // ── State text ────────────────────────────────────────────────────────────
@@ -170,6 +172,12 @@
     if (!t) return null;
     return /^seit /.test(t) ? { label: 'Seit', value: t.slice(5) } : { label: 'Zuletzt', value: t };
   };
+  // The line under the state: the user's own text, else since when.
+  var sinceLine = function (C, ts) {
+    var f = sinceFact(ts);
+    if (C.since) return C.since.replace(/\{time\}/g, function () { return f ? f.value : '–'; });
+    return f ? f.label + ' ' + f.value : '';
+  };
   var iconOf = function (st) {
     var Z = window._casoraZiele;
     if (Z && Z.iconOf) return Z.iconOf(st);
@@ -210,6 +218,7 @@
     var own = (Array.isArray(v.popup_extra_cards) && v.popup_extra_cards.length > 0)
       || (Array.isArray(v.popup_extra_entities) && v.popup_extra_entities.length > 0);
     return { id: id, tpl: tpl, values: values, labels: cfg.labels, controls: !!(cfg.controls && st && F.hasControls(st)),
+      status: cfg.status, since: cfg.since,
       chart: chart, chartMissing: !!(chartWant && !chart), chartWant: chartWant, own: own,
       empty: !values.length && !chart && !(cfg.controls && st && F.hasControls(st)) };
   };
@@ -245,7 +254,9 @@
       // The status line is the popup's own (the frame's fallback said HA's „Ein“ beside „An“ on the stage, prod test 01.11.).
       var fv = { line: { card: K.secCard(watch, call('line'), S) } };
       // No device but values, history or own cards (issue 128, the device is optional): live the content stands alone.
-      if (!(noDevice(C) && hasContent(C) && !inStudio())) fv.stage = { card: K.secCard(watch, call('stage'), S) };
+      // Switched off (#337) it stays only while nothing else would be left in the popup.
+      var plain = C.status === false && (hasContent(C) || C.controls);
+      if (!plain && !(noDevice(C) && hasContent(C) && !inStudio())) fv.stage = { card: K.secCard(watch, call('stage'), S) };
       if (C.controls) fv.ctl = { card: K.secCard([C.id], call('ctl'), S) };
       if (C.values.length) fv.vals = { card: K.secCard(C.values, call('vals'), S) };
       // The series' name and unit come from its entity while the chart draws (entity_name): no text from HA in the
@@ -339,7 +350,7 @@
       // Live without a device: the content stands alone (F.popup leaves the stage out); nothing at all – a calm word.
       if (!C.id) return hasContent(C) ? '' : UI.stage('status', { empty: { icon: 'mdi:shape-outline', text: T(NOT_SET) } });
       if (!st) return UI.stage('status', { dial: false, tone: 'warn', icon: 'mdi:help-circle-outline', text: 'Gerät fehlt', facts: [{ label: 'Status', value: C.id }] });
-      var ago3 = !bad(st.state) ? sinceFact(st.last_changed) : null;
+      var ago3 = !bad(st.state) ? sinceLine(C, st.last_changed) : '';
       // A ring only when it measures something (prod test 01.11.2026): a percentage fills it like a level (S6 with its
       // range); a switch, a word or a reading without a range keep the plate – a full green ring said nothing.
       var a3 = st.attributes || {};
@@ -349,7 +360,7 @@
       }
       return UI.stage('status', { dial: false, tone: bad(st.state) ? 'warn' : F.on(st) ? 'good' : 'off', icon: iconOf(st), text: F.word(hass, st),
         // One fact read as a phrase („Seit 8 Min.“) – the plate sets value over label, which read „8 Min. / Seit“.
-        state: st.state === 'unavailable' ? 'na' : null, facts: ago3 ? [{ label: '', value: ago3.label + ' ' + ago3.value }] : [], extra: notesHtml });
+        state: st.state === 'unavailable' ? 'na' : null, facts: ago3 ? [{ label: '', value: ago3 }] : [], extra: notesHtml });
     }
     if (part === 'line') {
       // v3 status line: the same word as the stage (word list „An“/„Aus“), the hints stand in the stage.
@@ -360,10 +371,10 @@
       if (!C.id) return UI.line(inStudio() ? 'Kein Gerät gewählt' : '', []);
       if (!st) return UI.line('Gerät fehlt', []);
       if (F.isNumeric(st) && (st.attributes || {}).unit_of_measurement === '%') {
-        var agoL = sinceFact(st.last_changed);
-        return UI.line(agoL ? agoL.label + ' ' + agoL.value : '', []);
+        // Without the wheel the line says the value itself.
+        return UI.line(C.status === false ? F.word(hass, st) : sinceLine(C, st.last_changed), C.status === false && C.since ? [sinceLine(C, st.last_changed)] : []);
       }
-      return UI.line(F.word(hass, st), []);
+      return UI.line(F.word(hass, st), C.status === false && C.since && !bad(st.state) ? [sinceLine(C, st.last_changed)] : []);
     }
     if (part === 'hero') {
       var notes = [];
@@ -382,7 +393,7 @@
       if (!C.id) return UI.line(hasContent(C) ? '' : NOT_SET, []);
       if (!st) return UI.line('Gerät fehlt', [C.id]);
       var rest = [];
-      var ago = !bad(st.state) ? since(st.last_changed) : null;
+      var ago = !bad(st.state) ? (C.since ? sinceLine(C, st.last_changed) : since(st.last_changed)) : null;
       if (ago) rest.push(ago);
       var out = UI.line(F.word(hass, st), rest);
       if (C.empty && inStudio()) notes.push(T('Im Studio kannst du Werte, Verlauf, Bedienung und eigene Karten ergänzen.'));
