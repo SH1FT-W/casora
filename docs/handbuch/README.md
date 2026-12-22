@@ -1,15 +1,16 @@
 # Casora-Bau-Handbuch
 
-Wie in Casora gebaut wird, damit neue Kacheln, Popups und Studio-Flächen zum Rest passen. Kurz halten: was hier
-steht, gilt; was nicht hier steht, ist frei (mit Blick auf die Nachbarn).
+Wie in Casora gebaut wird, damit neue Kacheln, Popups und Studio-Flächen zum Rest passen. **Alles zur Gestaltung ist
+Orientierung, keine Vorschrift** (seit 22.12.2026), auch wo „gilt“, „nur“, „nie“ oder „entschieden“ steht: Maße, Aufbau,
+Farben und Bewegung dürfen abweichen, wenn das Ergebnis besser ist. Fest bleiben die Punkte unter „Bau-Handbuch“ in der
+[CLAUDE.md](../../CLAUDE.md) und alles Technische (Escaping, Übersetzung, Datenwege, Tests, Release).
 
 | Datei | Wofür |
 |---|---|
-| [design-regeln.md](design-regeln.md) | Tokens (Radien, Abstände, Schatten, Schrift, Farben, Symbolkreise, Bewegung), Kontrast, Trefferflächen |
-| [popup-richtlinien-v3.md](popup-richtlinien-v3.md) | **Alles zu Popups**: Kopf, Bühne, Schnellwahl, Listen, Diagramme, neues Popup bauen (§18) |
+| [popup-richtlinien-v3.md](popup-richtlinien-v3.md) | Alles zu Popups: Kopf, Bühne, Schnellwahl, Listen, Diagramme, neues Popup bauen (§18) |
 | [blaupause-kachel.md](blaupause-kachel.md) | Neue Kachel oder neues Badge |
 | [blaupause-studio-flaeche.md](blaupause-studio-flaeche.md) | Neue Studio-Seite, Inspektor-Abschnitt, Ablauf oder Rückfrage |
-| [wortliste.md](wortliste.md) | Verbindliche Wörter Deutsch/Englisch, Zahlen, Einheiten |
+| [wortliste.md](wortliste.md) | Einheitliche Wörter Deutsch/Englisch, Zahlen, Einheiten |
 | [test-und-release.md](test-und-release.md) | Tests, Gate, Release, was in Prod ohne Neustart geht |
 | [regeltests.md](regeltests.md) | Welche Regel wie automatisch rot wird |
 | [archiv/](archiv/) | Erledigte Aufträge und abgelöste Muster (Popup v2, Umbau-Aufträge), nur zum Nachlesen |

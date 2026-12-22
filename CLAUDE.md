@@ -14,9 +14,13 @@ Adressen, Zugangsdaten) in Code, Tests, Commits oder PR-Texten.
   `appendChild`, sonst übersetzt es niemand (#175). `casora-i18n.js` ist gebaut: Quelle `tools/build-i18n.py`.
 
 ## Bau-Handbuch
-- Vor neuen Kacheln, Popups oder Studio-Flächen die passende Datei aus `docs/handbuch/README.md` lesen. Was dort
-  steht, gilt; was nicht dort steht, ist frei (mit Blick auf die Nachbarn).
-- Popups: nur `docs/handbuch/popup-richtlinien-v3.md` (neues Popup: §18). Regeltest `dev/unit/popup_v3.mjs`.
+- **Design entscheidest du selbst.** `docs/handbuch/` beschreibt den heutigen Stand und die Gründe, es ist Orientierung und
+  keine Vorschrift: bei neuen Kacheln, Popups und Studio-Flächen hineinschauen, abweichen, wenn es besser aussieht oder
+  sich besser bedient. Dafür nicht nachfragen; die Abweichung kurz im Commit nennen.
+- Hält ein Regeltest nur eine Gestaltungsregel fest (z. B. `dev/unit/popup_v3.mjs`), ihn mit der neuen Lösung im selben
+  Commit anpassen. Tests für Verhalten, Daten und Sicherheit nicht aufweichen.
+- Fest bleibt: Text und Symbole lesbar (hell und dunkel), Tippflächen am Handy groß genug, Gefährliches (Entriegeln,
+  Sirene) nur mit Rückfrage, von Nutzern gewünschte Funktionen verschwinden nicht still (popup-richtlinien-v3.md §8).
 - Studio-Einstellungen sind Entwürfe: jede Einstellung, auch ein Schalter, wirkt erst mit „Einstellungen speichern“
   und lässt sich verwerfen (`_cs`-Entwurf in `casora-panel-settings.js`), nie sofort.
 

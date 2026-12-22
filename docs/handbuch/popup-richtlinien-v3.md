@@ -1,15 +1,16 @@
 # Casora Popup-Richtlinien v3 „Bühne“
 
+> Orientierung, keine Vorschrift (seit 22.12.2026): Abweichen ist erlaubt, wenn es besser wird, siehe [README.md](README.md).
+
 Gilt seit 28.10.2026 (Entscheidung Maintainer: „Richtung 1 für alle Popups“, Theme bleibt, Aufbau wird neu).
-Diese Seite ist die Designsprache für **jedes** Casora-Popup – so wie Apples Human Interface Guidelines für iOS:
+Diese Seite ist die gemeinsame Designsprache der Casora-Popups – so wie Apples Human Interface Guidelines für iOS:
 erst die Grundsätze, dann die Teile von oben nach unten, dann Maße, Zustände und Beispiele.
 
-- **Theme bleibt**: Farben, Flächen, Schrift, Schatten und Radien kommen weiter aus „Casora“ (`theme_weich.yaml`) und
-  [design-regeln.md](design-regeln.md). Neu ist nur der **Aufbau**.
+- **Theme bleibt**: Farben, Flächen, Schrift, Schatten und Radien kommen weiter aus „Casora“ (`theme_weich.yaml`). Neu ist nur der **Aufbau**.
 - **Einzige Popup-Quelle.** Was aus der Blaupause v2 weiter gilt, steht in §15; wie man ein neues Popup baut
   (Dateien, Muster, Checkliste), in §18. Die alten Dokumente (v2, Blaupause, beide Umbau-Aufträge) liegen nur noch
   zum Nachlesen unter [archiv/](archiv/). Der Umbau aller Popups ist seit 06.11.2026 abgeschlossen.
-- Nichts auf dieser Seite ist „OFFEN“. Passt ein Popup in keine Regel, gilt die **Rückfallregel** in §4.7.
+- Nichts auf dieser Seite ist „OFFEN“. Passt ein Popup in keine Regel, hilft die Rückfallregel in §4.7 oder eine eigene Lösung.
 
 ![Licht nach v3: schlanker Kopf, Bühne mit Regler und Lichtfarbe, Szenen als Schnellwahl, Leuchten als Liste](bilder/popup-v3-licht.webp)
 
@@ -499,8 +500,7 @@ Nicht zurück: #35 (Jalousie-Stufen bleiben die Monde Auf · Beschatten · Zu). 
 
 - Trefferflächen mindestens 44 × 44 (Schnellwahl-Kachel und Zeilen ohnehin größer).
 - Text auf Fläche mindestens 4,5 : 1, Symbole 3 : 1 – hell und dunkel (`dev/qa/popup-geo.mjs`).
-- Symbol auf Gerätefarbe (Listen, Bühne, Kopf, Chips): immer weiß (Entscheidung 06.12.2026) – `inkOn(fill)`,
-  design-regeln.md §0. Text auf der Farbe weiter nach Kontrast (`inkOn(fill, 4.5)`, dunkle Glyphe auf Gelb, Orange, Hellgrün).
+- Symbol auf Gerätefarbe (Listen, Bühne, Kopf, Chips): immer weiß (Entscheidung 06.12.2026) – `inkOn(fill)`. Text auf der Farbe weiter nach Kontrast (`inkOn(fill, 4.5)`, dunkle Glyphe auf Gelb, Orange, Hellgrün).
 - Offline: Knöpfe, deren Gerät nicht erreichbar ist (Kamera, Sirene), sind ausgegraut (Deckkraft .5) und tun nichts.
 - Regler, Schalter und ± mit Namen für die Sprachausgabe (`aria-label`, `role`, Wert).
 - Auswahl zusätzlich über Form (Hinterlegung, Schatten), nie nur über Farbe.

@@ -1,5 +1,7 @@
 # Blaupause: neue Studio-Fläche
 
+> Orientierung, keine Vorschrift (seit 22.12.2026): Abweichen ist erlaubt, wenn es besser wird, siehe [README.md](README.md).
+
 Das Studio ist das Panel unter `custom_components/casora/panel/casora-panel*.js` (20 Dateien, eine Klasse,
 Teile hängen sich als `P._name = function …` an den Prototyp). Es hat eigene Token und eine eigene
 Schriftskala, die im Casora-/Nebel-Look aus den Design-Tokens des Themes gespeist werden.
@@ -25,7 +27,7 @@ Schriftskala, die im Casora-/Nebel-Look aus den Design-Tokens des Themes gespeis
 | Suche („Wo finde ich …“) | Aktion `A(id, label, wörter, run, ok, way(…))` in `_mSearchItems` (`casora-panel-b-mehr.js`); jeder Block der Einstellungen erscheint dort von selbst (aus `window.casoraSettingsMap`) | „askfirst“, „ventpush“ |
 | Neue Panel-Datei (selten) | Datei anlegen **und** in `__init__.py` an beiden Stellen eintragen (`_stamp()`-Liste und `_write_loader()`-Imports) | – |
 
-## 2. Token des Studios (nur diese verwenden)
+## 2. Token des Studios (bevorzugt verwenden)
 
 Definiert im Panel-Stil (`casora-panel.js`, „Schrift- und Eckensystem des Studios“):
 
@@ -116,8 +118,7 @@ mit ihren Unterseiten gibt es nicht mehr.
 
 ## 7. Checkliste
 
-- [ ] Nur Studio-Token (`--t-*`, `--r-*`, `--casora-studio-*`), keine neuen festen Farben/Schatten
-  (`dev/unit/design_zaehler.mjs` grün)
+- [ ] Möglichst Studio-Token (`--t-*`, `--r-*`, `--casora-studio-*`); eigene Farben/Schatten hell und dunkel geprüft
 - [ ] Neue Theme-Variablen hell + dunkel
 - [ ] Texte englisch im Code, deutsch in `translations/panel/de.json`, `i18ncheck` grün
 - [ ] Fläche über die Suche findbar (Suchwörter deutsch und englisch)

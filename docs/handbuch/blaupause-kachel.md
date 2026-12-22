@@ -1,5 +1,7 @@
 # Blaupause: neue Kachel (oder neues Badge)
 
+> Orientierung, keine Vorschrift (seit 22.12.2026): Abweichen ist erlaubt, wenn es besser wird, siehe [README.md](README.md).
+
 Vorbild ist die Pulse-Kachel (Commit „Pulse-Kachel und Pulse-Popup“): Logik in einem Modul, die
 Vorlage ruft nur auf, das Studio bietet sie an, ein Unit-Test prüft ohne HA. Diesen Weg gehen.
 
@@ -27,7 +29,7 @@ Vorlage ruft nur auf, das Studio bietet sie an, ein Unit-Test prüft ohne HA. Di
   `translation_key`** finden, nie über die Entity-ID (die hängt an Sprache und Gerätenamen).
 - **Text in der Kachel**: `window.casoraStateFit(text)` für den Zustand; Zahlen mit `window.casoraNum(v, min, max)`
   bzw. `toLocaleString(casoraLocale())`, nie `toFixed()` für Anzeige.
-- **Farben**: Gerätefarbe/Ton aus [design-regeln.md §5](design-regeln.md#5-farben); Szenen nur `casoraSceneColor`.
+- **Farben**: Gerätefarbe/Ton aus `custom_components/casora/theme_weich.yaml` (`--casora-tone-*`); Szenen nur `casoraSceneColor`.
 - **Zustandshelfer**: `casoraSecurityLevel/-Color`, `casoraBattery`, `_casoraOpenSince` statt eigener Kopien.
   Eigenes `ago()`/`esc()`/`num()` nicht noch einmal schreiben (heute 18 bzw. 35 Kopien – Altlast).
 - **HTML nur mit Escaping**: jeder Wert, der in einen HTML-String geht (innerHTML, `name`/`label`/`state_display`/
@@ -109,7 +111,7 @@ Randfälle maschinell: `dev/qa/randfaelle.mjs` (siehe [test-und-release.md](test
 
 - [ ] Logik im Modul, Vorlage ruft nur auf, Rückfall ohne Modul
 - [ ] Entitäten über `casoraDevice`/`translation_key`, keine Entity-IDs im Code
-- [ ] Keine neuen festen Farben/Radien/Schatten (`dev/unit/design_zaehler.mjs` grün)
+- [ ] Farben/Radien/Schatten möglichst aus Theme-Variablen; eigene Werte hell und dunkel geprüft
 - [ ] `haptic: 'light'`, Badge in den richtigen Reihen
 - [ ] Texte deutsch im Code, englisch in `phrases/en.json`; `python3 tools/i18ncheck.py`
 - [ ] `python3 tools/build-templates.py`, `node dev/qa/check-templates.mjs` (0 Fehler), `node --check` je JS
