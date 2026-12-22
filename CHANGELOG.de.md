@@ -4,6 +4,15 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## Unreleased
+
+### Neu
+- **Mediathek:** Musik im Popup des Players aussuchen, nicht mehr nur fortsetzen. „Mediathek“ öffnet Playlists, Alben und Radiosender des Lautsprechers, mit Covern, Suche und Warteschlange. Sie erscheint bei jedem Player, den Home Assistant durchsuchen kann, zum Beispiel Sonos, Music Assistant oder Plex.
+
+### Verbessert
+- **Glocke:** Ein beendeter Rauch-, Wasser- oder Gasalarm steht jetzt auch dann mit Beginn und Ende in der Glocke, wenn gerade kein Dashboard offen war.
+- **Nach einem Neustart:** Popups sagen, dass Home Assistant startet, statt um eine neue Zuordnung des Geräts zu bitten.
+
 ## 26.12.38 – 22.12.2026
 
 **Frohe Feiertage!** Danke für ein großartiges Jahr, für jedes Issue, jede Idee und jeden Pull Request. Für dieses Update haben wir Casora so benutzt wie ihr: am Handy, am Wandtablet, nur mit der Tastatur und im Studio zum ersten Mal. Das meiste hier kommt daher. Im neuen Jahr geht es richtig los, mit vielen neuen Ideen. Wir wünschen dir schöne Feiertage und einen guten Rutsch ins neue Jahr!

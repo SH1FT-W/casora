@@ -4,6 +4,15 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## Unreleased
+
+### New
+- **Media library:** choose music in the player's popup, no longer only continue it. “Media library” opens the playlists, albums and radio stations of the speaker, with covers, search and queue. It appears on every player that Home Assistant can browse, for example Sonos, Music Assistant or Plex.
+
+### Improved
+- **Bell:** a smoke, water or gas alarm that is over now also shows when no dashboard was open at the time, with start and end.
+- **After a restart:** popups say that Home Assistant is starting instead of asking you to assign the device again.
+
 ## 26.12.38 – 22.12.2026
 
 **Happy holidays!** Thank you for an amazing year, for every issue, idea and pull request. For this update we used Casora the way you do: on the phone, at the wall tablet, only with the keyboard and in the Studio for the first time. Most of what follows comes from that. In the new year we really get going again, with lots of new ideas. We wish you happy holidays and a great start to the new year!
