@@ -274,6 +274,7 @@ const MODULES = [
   '55-alerts',
   '56-weather-station',
   '57-system',
+  '58-keyboard',
 ];
 
 const START_MODULES = MODULES.slice(0, 5);

@@ -82,12 +82,12 @@ assert.deepEqual(shown(room), ['casora_badge_security_group'], 'ohne Schalter nu
 assert.deepEqual(shown({ ...room, show_security_inline: true }), [
   'casora_badge_lock_group:lock.beispiel',
   'casora_badge_security:alarm_control_panel.beispiel',
-  'casora_badge_contact_group:binary_sensor.fenster_beispiel',
-  'casora_badge_contact_group:binary_sensor.terrasse_beispiel',
+  'casora_badge_security:binary_sensor.fenster_beispiel',
+  'casora_badge_security:binary_sensor.terrasse_beispiel',
   'casora_badge_camera_group:camera.beispiel',
 ], 'einzeln: Schloss, Alarm, Kontakte, Kameras');
 assert.deepEqual(shown({ security_entity_2: 'binary_sensor.fenster_beispiel', show_security_inline: true }),
-  ['casora_badge_contact_group:binary_sensor.fenster_beispiel']);
+  ['casora_badge_security:binary_sensor.fenster_beispiel']);
 assert.deepEqual(shown({ ...room, show_security: false, show_security_inline: true }), []);
 
 // Dieselben Vorlagen wie die Unter-Badges, damit Symbol, Text, Farbe und Popup gleich sind.

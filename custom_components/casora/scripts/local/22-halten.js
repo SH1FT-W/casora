@@ -1023,6 +1023,8 @@
   // Ohne Menü: Raum, Szenenzeile, eigene Karte, Kachel mit eigenen Knöpfen (Halten würde gegen die Kachel arbeiten).
   // Kein Menü: Raum-Hintergrund, Szenenleiste, Badges und Bedienleisten (Uhr, Wetter im Kopf, Knöpfe oben) – keine Kacheln.
   var NO_MENU = /^casora_(room|scene_row|badge_.*|mobile_.*|menu_icon|settings_button|assist_button|notifications_button|now_playing.*|time|weather)$/;
+  // No menu, but a control: badges and the buttons at the top are reachable by keyboard like tiles.
+  var BAR = /^casora_(badge_(?!base$).*|menu_icon|settings_button|assist_button|notifications_button|now_playing_button)$/;
   // Halten auf einer eingebetteten Karte (eigene Karte, HA-Karte im Kachelinhalt) gehört dieser Karte.
   var innerCard = function (path, tile) {
     for (var i = 0; i < path.length && path[i] !== tile; i++) {
@@ -1091,14 +1093,17 @@
   // Tastatur: Kacheln fokussierbar machen (erst wenn jemand Tab nutzt), Kontextmenü-Taste bzw. Umschalt+F10 öffnet das Menü.
   var kbd = false;
   var lastTab = 0, kbdTimer = 0;
+  // The text as shown: a state carries a long and a short version, one of them hidden by the tile's width.
+  var shownText = function (el) { return el ? (typeof el.innerText === 'string' ? el.innerText : el.textContent) : ''; };
   var focusable = function () {
     if (/^\/(casora-studio|config|developer-tools|profile|hassio)(\/|$)/.test(location.pathname)) return;
     var walk = function (root) {
       [].forEach.call(root.querySelectorAll('*'), function (n) {
-        if (n.tagName === 'BUTTON-CARD' && n._config && [].concat(n._config.template || []).some(function (x) { return /^casora_/.test(String(x)) && !NO_MENU.test(String(x)); })) {
+        if (n.tagName === 'BUTTON-CARD' && n._config && [].concat(n._config.template || []).some(function (x) { return /^casora_/.test(String(x)) && (!NO_MENU.test(String(x)) || BAR.test(String(x))); })) {
+          var bar = [].concat(n._config.template || []).some(function (x) { return BAR.test(String(x)); });
           var c = n.shadowRoot && n.shadowRoot.querySelector('ha-card');
           if (c && !c.hasAttribute('tabindex')) {
-            c.setAttribute('tabindex', '0'); c.setAttribute('aria-haspopup', 'menu'); c.setAttribute('role', 'button');
+            c.setAttribute('tabindex', '0'); if (!bar) c.setAttribute('aria-haspopup', 'menu'); c.setAttribute('role', 'button');
             // Enter/Leertaste = Tippen (button-card reagiert ohne eigenen Fokus nicht auf Tasten).
             c.addEventListener('keydown', function (ev) {
               if ((ev.key === 'Enter' || ev.key === ' ') && !ev.shiftKey && !cur) { ev.preventDefault(); ev.stopPropagation(); tapLike(n, c); }
@@ -1106,7 +1111,7 @@
           }
           if (c) {
             var nm = n.shadowRoot.querySelector('#name'), stt = n.shadowRoot.querySelector('#state');
-            var lab = [nm && nm.textContent, stt && stt.textContent].filter(Boolean).join(', ').replace(/\s+/g, ' ').trim();
+            var lab = [shownText(nm), shownText(stt) || shownText(n.shadowRoot.querySelector('#label'))].filter(Boolean).join(', ').replace(/\s+/g, ' ').trim();
             if (lab && c.getAttribute('aria-label') !== lab) c.setAttribute('aria-label', lab);
           }
         }

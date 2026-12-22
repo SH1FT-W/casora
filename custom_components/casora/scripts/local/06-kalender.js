@@ -45,7 +45,12 @@
   var today0 = function () { return day0(wall(new Date())); };
   var ymd = function (d) { return d.toISOString().slice(0, 10); };
   var parseYmd = function (s) { var p = String(s).split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); };
-  var hm = function (d) { return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
+  // 12 or 24 hours as in the profile, like the clock.
+  var hm = function (d) {
+    var h = d.getUTCHours();
+    if (window.casoraUse12 && window.casoraUse12()) return ((h % 12) || 12) + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ' ' + (h >= 12 ? 'PM' : 'AM');
+    return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+  };
   var evStart = function (e) { return wall(e.start); };
   var evEnd = function (e) { return wall(e.end); };
   var diffDays = function (d) { return Math.round((day0(d) - today0()) / 86400000); };
@@ -283,8 +288,11 @@
     var ha = document.querySelector('home-assistant');
     if (ha && ha.hass) K.w.hass = ha.hass;
     kickTiles();
-    ['month', 'week', 'day', 'up', 'hero', 'head', 'wmonth', 'wday', 'wtoday', 'wpick'].forEach(function (k) {
-      find(ha && ha.shadowRoot, '.hcal-' + k).forEach(function (n) { n.innerHTML = (window.casoraTr || function (x) { return x; })(K.html(k, K._vars)); });
+    // One walk through the page for all parts (one per part took 0.7 s of a phone's start).
+    var parts = ['month', 'week', 'day', 'up', 'hero', 'head', 'wmonth', 'wday', 'wtoday', 'wpick'];
+    var nodes = find(ha && ha.shadowRoot, parts.map(function (k) { return '.hcal-' + k; }).join(','));
+    parts.forEach(function (k) {
+      nodes.filter(function (n) { return n.classList.contains('hcal-' + k); }).forEach(function (n) { n.innerHTML = (window.casoraTr || function (x) { return x; })(K.html(k, K._vars)); });
     });
   };
 
@@ -330,7 +338,7 @@
       + '.hcal-r + .hcal-r{border-top:1px solid var(--casora-popup-divider, rgba(255,255,255,0.08));}'
       + '.hcal-bar{width:4px;border-radius:2px;flex:none;}'
       + '.hcal-ri{--mdc-icon-size:20px;width:20px;height:20px;display:flex;flex:none;align-self:center;}'
-      + '.hcal-tm{flex:none;width:52px;font-size:14px;font-variant-numeric:tabular-nums;color:' + T.ink2 + ';line-height:1.35;}'
+      + '.hcal-tm{flex:none;width:' + (window.casoraUse12 && window.casoraUse12() ? 66 : 52) + 'px;font-size:14px;font-variant-numeric:tabular-nums;color:' + T.ink2 + ';line-height:1.35;}'
       + '.hcal-tx{flex:1;min-width:0;}'
       /* Titel und Unterzeile (Kalender · bis … · Ort) einzeilig mit „…“ – die Unterzeile lief sonst weiter. */
       + '.hcal-tt{font-size:16px;color:' + T.ink + ';line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}'
@@ -433,14 +441,14 @@
        rechts daneben, sonst beginnt die Monatsplatte tiefer als die rechte Spalte. */
     var nav = '<div style="display:flex;align-items:center;gap:6px;' + (pre === 'w' && SOFT() ? 'margin:-6px 0;' : '') + '">'
       + (isCur ? '' : '<span class="hcal-tb" data-hcal="' + pre + 'nav:0">Heute</span>')
-      + '<span class="hcal-b" data-hcal="' + pre + 'nav:-1"><ha-icon icon="mdi:chevron-left"></ha-icon></span>'
-      + '<span class="hcal-b" data-hcal="' + pre + 'nav:1"><ha-icon icon="mdi:chevron-right"></ha-icon></span></div>';
+      + '<span class="hcal-b" data-hcal="' + pre + 'nav:-1" role="button" aria-label="' + esc((window.casoraTr || String)('Zurück')) + '"><ha-icon icon="mdi:chevron-left"></ha-icon></span>'
+      + '<span class="hcal-b" data-hcal="' + pre + 'nav:1" role="button" aria-label="' + esc((window.casoraTr || String)('Weiter')) + '"><ha-icon icon="mdi:chevron-right"></ha-icon></span></div>';
     var g = '<div class="hcal-g">' + ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(function (w) { return '<div class="hcal-w">' + w + '</div>'; }).join('');
     for (var i = 0; i < 42; i++) {
       var d = addD(gs, i), cols = dots(d);
       var cls = 'hcal-d' + (d.getUTCMonth() !== m.getUTCMonth() ? ' o' : '') + (d.getUTCDay() % 6 === 0 ? ' we' : '')
         + (ymd(d) === ymd(today) ? ' t' : '') + (ymd(d) === ymd(sel) ? (selAuto ? ' sa' : '') + ' s' : '');
-      g += '<div class="' + cls + '" data-hcal="' + pre + 'day:' + ymd(d) + '"><div class="hcal-n">' + d.getUTCDate() + '</div>'
+      g += '<div class="' + cls + '" data-hcal="' + pre + 'day:' + ymd(d) + '" role="button" aria-label="' + esc(longDate(d)) + '"><div class="hcal-n">' + d.getUTCDate() + '</div>'
         + '<div class="hcal-dots">' + cols.slice(0, 3).map(function (cc) { return '<i style="background:' + esc(cc) + ';"></i>'; }).join('') + '</div></div>';
     }
     g += '</div>';

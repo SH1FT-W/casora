@@ -88,12 +88,12 @@ await dashboard(page, URL_PATH + '/raum', 3);
 const an = await row();
 const anSec = an.filter((b) => SECT.test(b.t));
 await check('einzeln: keine Sammel-Badge', !anSec.some((b) => b.t === 'casora_badge_security_group'), an);
-await check('einzeln: Fenster · Geschlossen', anSec.some((b) => b.t === 'casora_badge_contact_group' && /Fenster/.test(b.text)
+await check('einzeln: Fenster · Geschlossen', anSec.some((b) => b.t === 'casora_badge_security' && /Fenster/.test(b.text)
   && /Geschlossen/.test(b.text)), anSec);
 await check('einzeln: Terrassentür · Geöffnet', anSec.some((b) => /Terrassentür/.test(b.text) && /Geöffnet|Offen/.test(b.text)), anSec);
 await check('einzeln: Kamera', anSec.some((b) => b.t === 'casora_badge_camera_group'), anSec);
 await check('einzeln: Reihenfolge Kontakte vor Kameras', anSec.map((b) => b.t).filter((t) => !/security_(covers|detectors|motion)$/.test(t)).join(',')
-  === 'casora_badge_contact_group,casora_badge_contact_group,casora_badge_camera_group', anSec.map((b) => b.t));
+  === 'casora_badge_security,casora_badge_security,casora_badge_camera_group', anSec.map((b) => b.t));
 const first = an.findIndex((b) => SECT.test(b.t));
 const last = an.length - 1 - [...an].reverse().findIndex((b) => SECT.test(b.t));
 await check('einzeln: zusammen an der Sicherheits-Stelle (vorn, wie Standard-Reihenfolge)',

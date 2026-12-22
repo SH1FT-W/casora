@@ -99,7 +99,8 @@ for (const lang of ['en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'nb', 'sk']) {
   for (const t of ['\n' + wkLong + '\n', '\n' + longThu + '\n', '\n' + longDec + '\n']) assert.ok(popup.includes(t), where(JSON.stringify(t) + ' in ' + JSON.stringify(popup)));   // headings, capital first
   assert.ok(new RegExp('Mock · .+ ' + wkShort.replace('.', '\\.') + '\\n').test(popup), where('row end, weekday: ' + popup));
   assert.ok(new RegExp('Mock · .+ ' + shortJan.replace('.', '\\.') + '\\n').test(popup), where('row end, date: ' + popup));
-  assert.ok(mon9.includes(wkShort + ' 09:00') && mon9.endsWith(wkShort + ' 09:00 · Tile'), where(mon9));   // head, hero, tile: weekday
-  assert.ok(thu9.includes(shortThu + ' 09:00') && thu9.endsWith(shortThu + ' 09:00 · Tile'), where(thu9));   // and date
+  const nine = lang === 'en' ? '9:00 AM' : '09:00';   // 12 hours where the language (or the profile) uses them, like the clock
+  assert.ok(mon9.includes(wkShort + ' ' + nine) && mon9.endsWith(wkShort + ' ' + nine + ' · Tile'), where(mon9));   // head, hero, tile: weekday
+  assert.ok(thu9.includes(shortThu + ' ' + nine) && thu9.endsWith(shortThu + ' ' + nine + ' · Tile'), where(thu9));   // and date
 }
 console.log('calendar_day_words_i18n: ok');

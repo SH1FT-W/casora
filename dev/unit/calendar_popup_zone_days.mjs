@@ -26,7 +26,7 @@ const allDay = (summary, start, end) => ({ summary, start: { date: start }, end:
 async function popup(profile, now, events) {
   const hass = {
     states: { [CALENDAR]: { state: 'off', attributes: {} } },
-    locale: { language: 'en', time_zone: profile },
+    locale: { language: 'en', time_zone: profile, time_format: '24' },
     config: { time_zone: 'Europe/Amsterdam' },
     callApi: () => Promise.resolve(events),
   };

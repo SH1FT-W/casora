@@ -127,7 +127,7 @@ assert.ok(base.some((t) => t.startsWith('casora_badge_energy_group')), 'Energie 
 assert.ok(base.some((t) => t.startsWith('casora_badge_security_group')), 'Sicherheit am Handy');
 // Einzeln: Kontakte als eigene Badges am Handy.
 const inl = shown(phone, { casora_rv: PR.merge({ ...ROOM, show_security_inline: true }, null, 'R') }, null);
-assert.ok(inl.includes('casora_badge_contact_group:binary_sensor.beispiel_fenster'), 'Fenster einzeln am Handy');
+assert.ok(inl.includes('casora_badge_security:binary_sensor.beispiel_fenster'), 'Fenster einzeln am Handy');
 assert.ok(!inl.some((t) => t.startsWith('casora_badge_security_group')), 'keine Sammel-Badge bei einzeln');
 // Handy-Schalter: Energie nur am Handy aus.
 const off = shown(phone, { casora_rv: PR.merge(ROOM, { show_energy: false }, 'R') }, null);

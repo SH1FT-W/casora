@@ -13218,7 +13218,9 @@ window.casoraMenuGlass = {
             if (ha2 && ha2.hass && spec && spec.domain && spec.service) {
               // „Vor dem Schalten fragen“ der Kachel gilt auch für die Knöpfe im Popup.
               var go2 = function () {
-                ha2.hass.callService(spec.domain, spec.service, spec.data || {}, spec.target || undefined);
+                var call2 = ha2.hass.callService(spec.domain, spec.service, spec.data || {}, spec.target || undefined);
+                // HA already shows the error; the target shown must not stay on a value the device never got.
+                if (call2 && call2.catch) call2.catch(function () { if (isFinite(stepBy)) stepFailed(t, spec, stepBy); });
                 if (t.classList && t.classList.contains('hui-row')) flipSwitch(t, spec);
                 // ⏮/⏭ in the media popup: bar restarts from 0 until HA reports (casora-np-progress).
                 var skEnt = spec.domain === 'media_player' && /^media_(previous|next)_track$/.test(spec.service)
@@ -13290,6 +13292,33 @@ window.casoraMenuGlass = {
     // its limits and take the display (.hp-st-v .n) and the dial along at once. Any one numeric field (temperature,
     // humidity, a number's value): quick taps on a humidifier or a fridge lost steps too (review 2, DH-07).
     var STEP_ATTR = { temperature: 'temperature', humidity: 'humidity', value: null };
+    // Shows a target on the dial and the number of the popup.
+    var paintStep = function (el, fld, st, v) {
+      try {
+        // Popup v3 dial: the ring follows − / + too.
+        var dlEl = el.closest && el.closest('.hui-dl');
+        var dsp = dlEl && dlEl.dataset.casoraSlider ? (JSON.parse(dlEl.dataset.casoraSlider) || {}) : {};
+        var dsc = dsp.scale || null;
+        if (dsc && window._casoraUI && window._casoraUI.dialPaint) {
+          window._casoraUI.dialPaint(dlEl, window._casoraUI.dialPct(v, Number(dsc[0]), Number(dsc[1])));
+          dlEl.setAttribute('aria-valuenow', String(v));
+        }
+        var dg = dsp.digits != null ? dsp.digits : (st < 1 ? 1 : fld === 'temperature' ? 1 : 0);
+        var n = el.getRootNode().querySelector('.hp-st-v .n');
+        if (n && n.firstChild) n.firstChild.nodeValue = v.toLocaleString(window.casoraLocale ? window.casoraLocale() : 'de-DE',
+          { minimumFractionDigits: dg, maximumFractionDigits: dg });
+      } catch (e) { /* the display follows the state */ }
+    };
+    // The call failed (Home Assistant shows why): back to the target the device really has.
+    var stepFailed = function (el, spec, by) {
+      var eid = spec.target && spec.target.entity_id, fld = Object.keys(STEP_ATTR).filter(function (k) { return spec.data[k] != null; })[0];
+      var p = eid && (window._casoraStepPending || {})[eid];
+      if (!fld || !p || p.v !== spec.data[fld]) return;   // a later tap counts
+      delete window._casoraStepPending[eid];
+      var ha = document.querySelector('home-assistant'), stE = (ha && ha.hass && ha.hass.states[eid]) || {};
+      var cur = parseFloat(STEP_ATTR[fld] ? (stE.attributes || {})[STEP_ATTR[fld]] : stE.state);
+      if (isFinite(cur)) paintStep(el, fld, Math.abs(by), cur);
+    };
     var stepSpec = function (el, spec, by, hass) {
       var eid = spec.target && spec.target.entity_id;
       var fld = Object.keys(STEP_ATTR).filter(function (k) { return spec.data[k] != null; })[0];
@@ -13307,20 +13336,7 @@ window.casoraMenuGlass = {
       v = Math.round(v * 100) / 100;
       P[eid] = { v: v, t: Date.now() };
       spec.data[fld] = v;
-      try {
-        // Popup v3 dial: the ring follows − / + too.
-        var dlEl = el.closest && el.closest('.hui-dl');
-        var dsp = dlEl && dlEl.dataset.casoraSlider ? (JSON.parse(dlEl.dataset.casoraSlider) || {}) : {};
-        var dsc = dsp.scale || null;
-        if (dsc && window._casoraUI && window._casoraUI.dialPaint) {
-          window._casoraUI.dialPaint(dlEl, window._casoraUI.dialPct(v, Number(dsc[0]), Number(dsc[1])));
-          dlEl.setAttribute('aria-valuenow', String(v));
-        }
-        var dg = dsp.digits != null ? dsp.digits : (st < 1 ? 1 : fld === 'temperature' ? 1 : 0);
-        var n = el.getRootNode().querySelector('.hp-st-v .n');
-        if (n && n.firstChild) n.firstChild.nodeValue = v.toLocaleString(window.casoraLocale ? window.casoraLocale() : 'de-DE',
-          { minimumFractionDigits: dg, maximumFractionDigits: dg });
-      } catch (e) { /* the display follows the state */ }
+      paintStep(el, fld, st, v);
     };
     var TAP_SLOP = 10;
     var tp = null;

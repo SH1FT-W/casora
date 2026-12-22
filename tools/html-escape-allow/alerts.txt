@@ -4,4 +4,4 @@ custom_components/casora/scripts/local/55-alerts.js | part.hue | colour from cas
 custom_components/casora/scripts/local/55-alerts.js | ICON[kind] | fixed icon table of the module | 1
 custom_components/casora/scripts/local/55-alerts.js | ink | colour from _casoraInkOn | 1
 custom_components/casora/scripts/local/55-alerts.js | parts.join('') | pills built by pill() from escaped texts | 1
-dashboards/casora/button_card_templates.json | al | casoraAlerts.banner(): markup built by 55-alerts.js from escaped texts | 2
+dashboards/casora/button_card_templates.json | al | casoraAlerts.banner(): markup built by 55-alerts.js from escaped texts | 3
