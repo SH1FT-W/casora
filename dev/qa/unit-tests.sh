@@ -52,9 +52,9 @@ run_one() {
     mjs) "$NODE" "$f" ;;
     ha-venv) "$(env -u HA_VERSION tools/ha-venv.sh install)/bin/python" "$f" ;;
     py) $PY $withs python "$f" ;;
-    pytest-a) $PY --with pytest-homeassistant-custom-component pytest dev/pytest -q -p no:cacheprovider ;;
+    pytest-a) $PY --with pytest-homeassistant-custom-component --with 'habluetooth==7.1.2' pytest dev/pytest -q -p no:cacheprovider ;;
     # HA 2026.11+ (Marketplace instead of HACS): HA's own test package, as in .github/workflows/tests.yml.
-    pytest-b) $PY --prerelease=allow --with 'pytest-homeassistant>=2026.11.0b0,<2026.12' pytest dev/pytest -q -p no:cacheprovider -p no:respx ;;
+    pytest-b) $PY --prerelease=allow --with 'pytest-homeassistant>=2026.11.0b0,<2026.12' --with 'habluetooth==7.1.2' pytest dev/pytest -q -p no:cacheprovider -p no:respx ;;
   esac >"$OUT/$i.log" 2>&1
   rc=$?
   echo "$title" >"$OUT/$i.head"
