@@ -429,6 +429,23 @@ FIELDS: list[dict] = json.loads(r"""
   "empty": "Automatic"
  },
  {
+  "key": "date_size",
+  "label": "Date size",
+  "section": "Time",
+  "where": "Look & feel › Clock",
+  "type": "select",
+  "options": [
+   {
+    "value": "",
+    "label": "Normal"
+   },
+   {
+    "value": "large",
+    "label": "Large"
+   }
+  ]
+ },
+ {
   "key": "font",
   "label": "Font",
   "section": "General",
@@ -858,6 +875,15 @@ FIELDS: list[dict] = json.loads(r"""
   "default": false
  },
  {
+  "key": "show_room_bar",
+  "label": "Show room bar",
+  "section": "General",
+  "where": "Look & feel › Room bar",
+  "hint": "Off for a tablet that belongs to one room. Swiping between rooms still works when it is switched on.",
+  "type": "bool",
+  "default": true
+ },
+ {
   "key": "show_search",
   "label": "Show search",
   "section": "General",
@@ -932,6 +958,23 @@ FIELDS: list[dict] = json.loads(r"""
    "sensor"
   ],
   "empty": "Automatic"
+ },
+ {
+  "key": "time_size",
+  "label": "Clock size",
+  "section": "Time",
+  "where": "Look & feel › Clock",
+  "type": "select",
+  "options": [
+   {
+    "value": "",
+    "label": "Normal"
+   },
+   {
+    "value": "large",
+    "label": "Large"
+   }
+  ]
  },
  {
   "key": "time_suffix",

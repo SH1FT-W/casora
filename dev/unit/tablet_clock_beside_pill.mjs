@@ -28,5 +28,5 @@ const place = src.slice(src.indexOf('window._casoraPillPlace = true;'), src.inde
 assert.match(place, /var RIGHT = 232, LEFT = window\._casoraPillLeft\(left\);/, 'narrow pill starts beside the clock');
 const guard = src.slice(src.indexOf('window._casoraTimeGuard = true;'), src.indexOf('window._casoraHeaderGuard = true;'));
 assert.match(guard, /window\._casoraClockRight = cr;/, 'guard publishes the clock edge');
-assert.match(guard, /r\.bottom > b\.top && r\.top < b\.bottom\)\)\) cr = Math\.max\(cr, r\.right\)/, 'only a clock in the pill\'s row');
+assert.match(guard, /if \(!\(r\.width > 0\) \|\| \(b && !\(r\.bottom > b\.top && r\.top < b\.bottom\)\)\) return;\s*cr = Math\.max\(cr, r\.right\)/, 'only a clock in the pill\'s row');
 console.log('tablet_clock_beside_pill: ok');

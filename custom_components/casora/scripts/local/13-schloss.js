@@ -51,6 +51,18 @@
   L.battOf = function (id) { return srcVar('battery_entities', id) || META.batt[id] || sameDevice(id, 'sensor', ['battery']); };
   L.doorOf = function (id) { return srcVar('door_sensors', id) || META.door[id] || sameDevice(id, 'binary_sensor', ['door', 'opening', 'garage_door']); };
 
+  // The lock's own warnings (#369): tampering, vibration and problem sensors of the same device.
+  var WARN = { tamper: 'Manipulation', vibration: 'Erschütterung', problem: 'Problem' };
+  L.warnsOf = function (id) {
+    var h = hass(), E = (h && h.entities) || {}, S = states(), dev = E[id] && E[id].device_id;
+    if (!dev) return [];
+    return Object.keys(E).filter(function (x) {
+      return x.indexOf('binary_sensor.') === 0 && E[x].device_id === dev && !E[x].hidden && S[x]
+        && WARN[String((S[x].attributes || {}).device_class || '')]
+        && (typeof window.casoraSeesEntity !== 'function' || window.casoraSeesEntity(x, h.user));
+    });
+  };
+
   // ── Wörter, Töne, Zeiten ──────────────────────────────────────────────────
   var WORD = { locked: 'Verriegelt', unlocked: 'Entriegelt', locking: 'Wird verriegelt …', unlocking: 'Wird entriegelt …',
     jammed: 'Klemmt', open: 'Geöffnet', opening: 'Wird geöffnet …', unavailable: 'Offline', unknown: 'Unbekannt' };
@@ -252,6 +264,11 @@
         label: 'Batterie', sub: rep && !dead(b.state) ? 'zuletzt gemeldet ' + rep : null,
         value: dead(b.state) ? 'Offline' : B ? B.text(b) : Math.round(n) + ' %', valueTone: blv === 'crit' ? 'bad' : blv === 'low' ? 'warn' : null });
     }
+    L.warnsOf(id).forEach(function (x) {
+      var w = S[x], cls = String(w.attributes.device_class), wOn = w.state === 'on';
+      rows.push({ icon: 'exclamation', iconTone: wOn ? color('warn') : 'rgba(255,255,255,0.18)', label: WARN[cls],
+        value: dead(w.state) ? 'Offline' : wOn ? 'Erkannt' : 'OK', valueTone: wOn ? 'warn' : null });
+    });
     var zus = '<div class="csl-zustand">' + UI.group(rows, 'Zustand') + '</div>';
 
     // VERLAUF · Heute
@@ -320,7 +337,7 @@
   };
   var sig = function () {
     var S = states(), id = V.id, b = L.battOf(id), d = L.doorOf(id);
-    return [S[id], b && S[b], d && S[d]];
+    return [S[id], b && S[b], d && S[d]].concat(L.warnsOf(id).map(function (x) { return S[x]; }));
   };
   L.open = function (id) {
     var pop = popEl();

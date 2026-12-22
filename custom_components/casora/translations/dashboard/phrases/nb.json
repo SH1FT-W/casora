@@ -3188,7 +3188,11 @@
     "Hier ist nichts zum Abspielen.": "Her er det ingenting å spille av.",
     "In dieser Liste suchen": "Søk i denne listen",
     "Titel, Alben, Playlists suchen": "Søk etter låter, album, spillelister",
-    "Home Assistant startet": "Home Assistant starter"
+    "Home Assistant startet": "Home Assistant starter",
+    "Manipulation erkannt": "Sabotasje oppdaget",
+    "Erschütterung": "Vibrasjon",
+    "Erschütterung erkannt": "Vibrasjon oppdaget",
+    "Manipulation": "Sabotasje"
   },
   "patterns": [
     [

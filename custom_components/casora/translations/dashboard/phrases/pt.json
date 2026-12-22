@@ -3195,7 +3195,11 @@
     "Hier ist nichts zum Abspielen.": "Não há nada para reproduzir aqui.",
     "In dieser Liste suchen": "Procurar nesta lista",
     "Titel, Alben, Playlists suchen": "Procurar faixas, álbuns, playlists",
-    "Home Assistant startet": "O Home Assistant está a iniciar"
+    "Home Assistant startet": "O Home Assistant está a iniciar",
+    "Manipulation erkannt": "Adulteração detetada",
+    "Erschütterung": "Vibração",
+    "Erschütterung erkannt": "Vibração detetada",
+    "Manipulation": "Adulteração"
   },
   "patterns": [
     [

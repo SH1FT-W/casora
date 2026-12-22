@@ -2167,7 +2167,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
   // detectors of its Home Assistant area (by the room's name) plus its own security entries.
   //   casoraSecDetCfg()                                → { detectors, smoke, water, motion, exclude }
   //   casoraSecDetHouse(hass)                          → the house's detectors { ids, kind, area } (Studio picker)
-  //   casoraSecDetKind(id, states)                     → 'smoke'|'gas'|'co'|'water'|'motion'|null
+  //   casoraSecDetKind(id, states)                     → 'smoke'|'gas'|'co'|'water'|'motion'|'vibration'|null
   //   casoraSecDetectors(hass, v, where, user, own)    → { safety: [ids], motion: [ids], kind: {id}, area: {id} }
   //   casoraSecCount(states, hass, v, user, el)        → the security group badge's count (casora_badge_security_group)
   // device_class safety stays out: integrations use it for many things that are no danger to the house.
@@ -2186,7 +2186,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
   function detKind(S, id) {
     if (typeof id !== 'string' || id.indexOf('binary_sensor.') !== 0) return null;
     var dc = String((((S || {})[id] || {}).attributes || {}).device_class || '').toLowerCase();
-    return DET_SAFE[dc] || (DET_MOVE[dc] ? 'motion' : null);
+    return DET_SAFE[dc] || (DET_MOVE[dc] ? 'motion' : dc === 'vibration' ? 'vibration' : null);
   }
   window.casoraSecDetKind = function (id, states) { return detKind(states, id); };
   var foldName = function (s) {
@@ -2257,12 +2257,26 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       }
       return meas[dev] || null;
     };
+    // #369: a vibration sensor guards a window or door only when its device also has the contact (glass break). Others
+    // sit on washing machines or beds; the badge's own entries may still name one.
+    var atOpening = null;
+    var opensToo = function (dev) {
+      if (!atOpening) {
+        atOpening = {};
+        Object.keys(R).forEach(function (k) {
+          if (k.indexOf('binary_sensor.') !== 0 || !R[k] || !R[k].device_id) return;
+          if (/^(window|door|opening)$/.test(String(((S[k] || {}).attributes || {}).device_class || ''))) atOpening[R[k].device_id] = true;
+        });
+      }
+      return !!(dev && atOpening[dev]);
+    };
     Object.keys(S).forEach(function (id) {
       var k = detKind(S, id);
       if (!k) return;
       var e = R[id] || {}, a = (S[id] && S[id].attributes) || {};
+      if (k === 'vibration' && !opensToo(e.device_id)) return;
       if (e.hidden || e.hidden_by || e.disabled_by) return;
-      if (e.entity_category && (e.entity_category !== 'diagnostic' || k === 'motion')) return;
+      if (e.entity_category && (e.entity_category !== 'diagnostic' || k === 'motion' || k === 'vibration')) return;
       if (Array.isArray(a.entity_id) || (a.latitude != null && a.longitude != null) || isVehicle(hass, id)) return;
       if (k === 'motion' && e.device_id && oddDev(e.device_id)) return;
       if (k === 'water' && detWeather(hass, id, devInfo)) return;
@@ -2313,7 +2327,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     list.forEach(function (id) {
       if (!sees(id)) return;
       var k = house.kind[id] || detKind(S, id);
-      if (k === 'motion') { if (!cfg.motion) return; out.motion.push(id); }
+      if (k === 'motion' || k === 'vibration') { if (!cfg.motion) return; out.motion.push(id); }
       else if (k) { if (!(k === 'water' ? cfg.water : cfg.smoke)) return; out.safety.push(id); }
       else return;
       out.kind[id] = k;
@@ -2323,9 +2337,9 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
   };
   // Words for what reports (German, phrases/en.json): with the room on Home when all of one kind are in one room
   // („Rauch · Küche“), else „Rauch erkannt“. hits: [{ id, kind, area }].
-  var DET_WORD = { smoke: 'Rauch', gas: 'Gas', co: 'Kohlenmonoxid', water: 'Wasser', motion: 'Bewegung' };
-  var DET_ICON = { smoke: 'attention2', gas: 'attention2', co: 'co', water: 'humidity', motion: 'motion' };
-  var DET_ORDER = ['smoke', 'gas', 'co', 'water', 'motion'];
+  var DET_WORD = { smoke: 'Rauch', gas: 'Gas', co: 'Kohlenmonoxid', water: 'Wasser', motion: 'Bewegung', vibration: 'Erschütterung' };
+  var DET_ICON = { smoke: 'attention2', gas: 'attention2', co: 'co', water: 'humidity', motion: 'motion', vibration: 'motion' };
+  var DET_ORDER = ['smoke', 'gas', 'co', 'water', 'vibration', 'motion'];
   window.casoraSecDetWords = function (hits, home) {
     var out = [];
     DET_ORDER.forEach(function (k) {
@@ -2404,7 +2418,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     });
     // Motion reads its sensors only while away: at home it never counts, and the badge need not redraw on it.
     if (det.motion.length && securityAway(hass)) det.motion.forEach(function (id) {
-      if (st(id) === 'on') moves.push({ id: id, kind: 'motion', area: det.area[id] });
+      if (st(id) === 'on') moves.push({ id: id, kind: det.kind[id], area: det.area[id] });
     });
     r.danger = hits.length;
     r.dangerWords = window.casoraSecDetWords(hits, home);

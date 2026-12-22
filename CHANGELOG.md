@@ -7,9 +7,14 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 ## Unreleased
 
 ### New
+- **Wall tablet (#337):** clock and date can be large, and the room bar can be switched off for a tablet that stays in one room. Studio: Settings, Look. Thanks to @KBringloe.
+- **Universal tile (#337):** the large status can be switched off, and a text of your own can stand below it, for example how long the state has lasted. Thanks to @KBringloe.
+- **Tampering (#369):** if a doorbell, window sensor, keypad or lock reports tampering, the bell shows it. Phones chosen under "Alarm on the phone" get an ordinary message. Thanks to @carsten862.
+- **Vibration at windows (#369):** if a window sensor also reports vibration, it counts under Security like motion, only while nobody is home. The switch for motion sensors turns it on. Thanks to @carsten862.
 - **Media library:** choose music in the player's popup, no longer only continue it. “Media library” opens the playlists, albums and radio stations of the speaker, with covers, search and queue. It appears on every player that Home Assistant can browse, for example Sonos, Music Assistant or Plex.
 
 ### Improved
+- **Lock:** its view lists the lock's own warnings: tampering, vibration and problems (#369).
 - **Bell:** a smoke, water or gas alarm that is over now also shows when no dashboard was open at the time, with start and end.
 - **After a restart:** popups say that Home Assistant is starting instead of asking you to assign the device again.
 

@@ -3,7 +3,7 @@
 Only active when recipients (notify services) are picked in the Casora options (OPT_HAZARD_PUSH,
 Studio > Settings > Bell & messages); default: none.
 
-Watched: binary_sensor with device_class smoke, gas, carbon_monoxide or moisture ("on" = detected)
+Watched: binary_sensor with device_class smoke, gas, carbon_monoxide, moisture or tamper (tamper: no critical alert) ("on" = detected)
 and every alarm_control_panel ("triggered" = alarm).
 
   Alarm      right away, as a critical alert (iOS: interruption-level critical with critical sound,
@@ -55,7 +55,8 @@ FLAP = timedelta(minutes=1)
 ENDED_MAX = 20
 ENDED_KEEP = timedelta(days=30)
 SIGNAL_ENDED = "casora_past_alarms_changed"
-CLASSES = {"smoke": "smoke", "gas": "gas", "carbon_monoxide": "co", "moisture": "water"}
+CLASSES = {"smoke": "smoke", "gas": "gas", "carbon_monoxide": "co", "moisture": "water",
+           "tamper": "tamper"}
 KINDS = (*CLASSES.values(), "alarm")
 NOT_A_STATE = (STATE_UNAVAILABLE, STATE_UNKNOWN, None)
 
@@ -65,60 +66,70 @@ TEXT = {
            "gas": ("Gas erkannt: {n}", "Gas vorbei: {n}"),
            "co": ("Kohlenmonoxid erkannt: {n}", "Kohlenmonoxid vorbei: {n}"),
            "water": ("Wasser erkannt: {n}", "Wieder trocken: {n}"),
+           "tamper": ("Manipulation erkannt: {n}", "Manipulation vorbei: {n}"),
            "alarm": ("Alarm ausgelöst: {n}", "Alarm vorbei: {n}"),
            "span": "{d}, {a} bis {b}"},
     "en": {"smoke": ("Smoke detected: {n}", "Smoke cleared: {n}"),
            "gas": ("Gas detected: {n}", "Gas cleared: {n}"),
            "co": ("Carbon monoxide detected: {n}", "Carbon monoxide cleared: {n}"),
            "water": ("Water detected: {n}", "Dry again: {n}"),
+           "tamper": ("Tampering detected: {n}", "Tampering over: {n}"),
            "alarm": ("Alarm triggered: {n}", "Alarm over: {n}"),
            "span": "{d}, {a} to {b}"},
     "es": {"smoke": ("Humo detectado: {n}", "Fin del humo: {n}"),
            "gas": ("Gas detectado: {n}", "Fin del gas: {n}"),
            "co": ("Monóxido de carbono detectado: {n}", "Fin del monóxido de carbono: {n}"),
            "water": ("Agua detectada: {n}", "Seco de nuevo: {n}"),
+           "tamper": ("Manipulación detectada: {n}", "Fin de la manipulación: {n}"),
            "alarm": ("Alarma activada: {n}", "Fin de la alarma: {n}"),
            "span": "{d}, de {a} a {b}"},
     "fr": {"smoke": ("Fumée détectée : {n}", "Fin de la fumée : {n}"),
            "gas": ("Gaz détecté : {n}", "Fin du gaz : {n}"),
            "co": ("Monoxyde de carbone détecté : {n}", "Fin du monoxyde de carbone : {n}"),
            "water": ("Eau détectée : {n}", "De nouveau sec : {n}"),
+           "tamper": ("Sabotage détecté : {n}", "Fin du sabotage : {n}"),
            "alarm": ("Alarme déclenchée : {n}", "Fin de l'alarme : {n}"),
            "span": "{d}, de {a} à {b}"},
     "it": {"smoke": ("Fumo rilevato: {n}", "Fumo cessato: {n}"),
            "gas": ("Gas rilevato: {n}", "Gas cessato: {n}"),
            "co": ("Monossido di carbonio rilevato: {n}", "Monossido di carbonio cessato: {n}"),
            "water": ("Acqua rilevata: {n}", "Di nuovo asciutto: {n}"),
+           "tamper": ("Manomissione rilevata: {n}", "Manomissione cessata: {n}"),
            "alarm": ("Allarme scattato: {n}", "Allarme cessato: {n}"),
            "span": "{d}, dalle {a} alle {b}"},
     "nl": {"smoke": ("Rook gedetecteerd: {n}", "Rook voorbij: {n}"),
            "gas": ("Gas gedetecteerd: {n}", "Gas voorbij: {n}"),
            "co": ("Koolmonoxide gedetecteerd: {n}", "Koolmonoxide voorbij: {n}"),
            "water": ("Water gedetecteerd: {n}", "Weer droog: {n}"),
+           "tamper": ("Sabotage gedetecteerd: {n}", "Sabotage voorbij: {n}"),
            "alarm": ("Alarm afgegaan: {n}", "Alarm voorbij: {n}"),
            "span": "{d}, {a} tot {b}"},
     "pl": {"smoke": ("Wykryto dym: {n}", "Koniec dymu: {n}"),
            "gas": ("Wykryto gaz: {n}", "Koniec gazu: {n}"),
            "co": ("Wykryto tlenek węgla: {n}", "Koniec tlenku węgla: {n}"),
            "water": ("Wykryto wodę: {n}", "Znów sucho: {n}"),
+           "tamper": ("Wykryto sabotaż: {n}", "Koniec sabotażu: {n}"),
            "alarm": ("Alarm włączony: {n}", "Koniec alarmu: {n}"),
            "span": "{d}, od {a} do {b}"},
     "pt": {"smoke": ("Fumo detetado: {n}", "Fim do fumo: {n}"),
            "gas": ("Gás detetado: {n}", "Fim do gás: {n}"),
            "co": ("Monóxido de carbono detetado: {n}", "Fim do monóxido de carbono: {n}"),
            "water": ("Água detetada: {n}", "Seco outra vez: {n}"),
+           "tamper": ("Adulteração detetada: {n}", "Fim da adulteração: {n}"),
            "alarm": ("Alarme disparado: {n}", "Fim do alarme: {n}"),
            "span": "{d}, das {a} às {b}"},
     "nb": {"smoke": ("Røyk oppdaget: {n}", "Røyk over: {n}"),
            "gas": ("Gass oppdaget: {n}", "Gass over: {n}"),
            "co": ("Karbonmonoksid oppdaget: {n}", "Karbonmonoksid over: {n}"),
            "water": ("Vann oppdaget: {n}", "Tørt igjen: {n}"),
+           "tamper": ("Sabotasje oppdaget: {n}", "Sabotasje over: {n}"),
            "alarm": ("Alarm utløst: {n}", "Alarm over: {n}"),
            "span": "{d}, {a} til {b}"},
     "sk": {"smoke": ("Zistený dym: {n}", "Dym už nie je: {n}"),
            "gas": ("Zistený plyn: {n}", "Plyn už nie je: {n}"),
            "co": ("Zistený oxid uhoľnatý: {n}", "Oxid uhoľnatý už nie je: {n}"),
            "water": ("Zistená voda: {n}", "Znova sucho: {n}"),
+           "tamper": ("Zistená manipulácia: {n}", "Manipulácia skončila: {n}"),
            "alarm": ("Spustil sa alarm: {n}", "Alarm skončil: {n}"),
            "span": "{d}, od {a} do {b}"},
 }
@@ -320,9 +331,13 @@ class HazardPush:
         t = self._lang()
         title = t[kind][0].format(n=self._place(state.entity_id, state))
         data = self._data(state.entity_id)
-        data.update({"push": {"interruption-level": "critical",
-                              "sound": {"name": "default", "critical": 1, "volume": 1.0}},
-                     "ttl": 0, "priority": "high", "channel": "alarm_stream"})
+        if kind == "tamper":
+            # Somebody at the doorbell or a sensor (#369): soon, but not through silent mode at full volume.
+            data.update({"push": {"interruption-level": "time-sensitive"}, "ttl": 0, "priority": "high"})
+        else:
+            data.update({"push": {"interruption-level": "critical",
+                                  "sound": {"name": "default", "critical": 1, "volume": 1.0}},
+                         "ttl": 0, "priority": "high", "channel": "alarm_stream"})
         self.hass.async_create_task(self._send(title, self._name(state.entity_id, state), data), eager_start=False)
 
     @callback

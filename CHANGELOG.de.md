@@ -7,9 +7,14 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 ## Unreleased
 
 ### Neu
+- **Wandtablet (#337):** Uhr und Datum gibt es auch groß, und die Raumleiste lässt sich ausschalten, wenn ein Tablet immer im selben Raum bleibt. Studio: Einstellungen, Aussehen. Danke an @KBringloe.
+- **Universalkachel (#337):** Der große Status lässt sich ausschalten, und darunter kann ein eigener Text stehen, zum Beispiel wie lange der Zustand schon anhält. Danke an @KBringloe.
+- **Manipulation (#369):** Meldet eine Klingel, ein Fenstersensor, ein Tastenfeld oder ein Schloss eine Manipulation, steht das in der Glocke. Handys, die unter „Alarm aufs Handy“ gewählt sind, bekommen eine gewöhnliche Mitteilung. Danke an @carsten862.
+- **Erschütterung am Fenster (#369):** Meldet ein Fenstersensor auch Erschütterungen, zählt das unter Sicherheit wie Bewegung, nur wenn niemand zuhause ist. Eingeschaltet wird es mit dem Schalter für Bewegungsmelder. Danke an @carsten862.
 - **Mediathek:** Musik im Popup des Players aussuchen, nicht mehr nur fortsetzen. „Mediathek“ öffnet Playlists, Alben und Radiosender des Lautsprechers, mit Covern, Suche und Warteschlange. Sie erscheint bei jedem Player, den Home Assistant durchsuchen kann, zum Beispiel Sonos, Music Assistant oder Plex.
 
 ### Verbessert
+- **Schloss:** Die Ansicht nennt auch die eigenen Warnungen des Schlosses: Manipulation, Erschütterung und Probleme (#369).
 - **Glocke:** Ein beendeter Rauch-, Wasser- oder Gasalarm steht jetzt auch dann mit Beginn und Ende in der Glocke, wenn gerade kein Dashboard offen war.
 - **Nach einem Neustart:** Popups sagen, dass Home Assistant startet, statt um eine neue Zuordnung des Geräts zu bitten.
 

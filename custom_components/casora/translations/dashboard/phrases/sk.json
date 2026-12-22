@@ -3195,7 +3195,11 @@
     "Hier ist nichts zum Abspielen.": "Nie je tu nič na prehratie.",
     "In dieser Liste suchen": "Hľadať v tomto zozname",
     "Titel, Alben, Playlists suchen": "Hľadať skladby, albumy, playlisty",
-    "Home Assistant startet": "Home Assistant sa spúšťa"
+    "Home Assistant startet": "Home Assistant sa spúšťa",
+    "Manipulation erkannt": "Zistená manipulácia",
+    "Erschütterung": "Vibrácie",
+    "Erschütterung erkannt": "Zistené vibrácie",
+    "Manipulation": "Manipulácia"
   },
   "patterns": [
     [

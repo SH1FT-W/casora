@@ -155,4 +155,10 @@ await N.refresh();
 push({ alarms: [{ entity: 'binary_sensor.leak', kind: 'water', start: ago(3.01), end: ago(1) }] });
 await N.refresh();
 assert.equal(ended('binary_sensor.leak').length, 1, 'one alarm, one row');
+// #369: tampering (doorbell, window sensor, keypad) is a row too, orange and not above the dangers.
+states = { 'binary_sensor.bell_tamper': { entity_id: 'binary_sensor.bell_tamper', state: 'on', last_changed: ago(1), last_updated: ago(1),
+  attributes: { friendly_name: 'Klingel', device_class: 'tamper' } } };
+await N.refresh();
+const tr = N.rows.find((r) => r.id === 'casora:safety:binary_sensor.bell_tamper');
+assert.ok(tr && tr.label === 'Manipulation erkannt' && tr.sub === 'Klingel' && tr.tone === 'warn' && !tr.rank, 'tamper row');
 console.log('glocke_alarm_vorbei: ok');

@@ -3388,10 +3388,15 @@
 "Only by touch":"Alleen door aanraking",
 "This sensor shows the dashboard, for example the camera motion sensor of the Home Assistant app on the tablet.":"Deze sensor toont het dashboard, bijvoorbeeld de camerabewegingssensor van de Home Assistant-app op de tablet.",
 "Large status":"Grote status",
-"The device's symbol and state at the top of the popup. Off: the state stays in the popup's head.":"Het symbool en de status van het apparaat boven in de pop-up. Uit: de status blijft in de kop staan.",
+"The device's symbol and state at the top of the popup. Off: the state stays in the popup's head.":"Het symbool en de status van het apparaat boven in het venster. Uit: de status blijft in de kop staan.",
 "Text under the status":"Tekst onder de status",
 "Since 8 min":"Sinds 8 min",
-"Your own words instead of the time since the last change. {time} inserts that time.":"Je eigen woorden in plaats van de tijd sinds de laatste wijziging. {time} voegt die tijd in."
+"Your own words instead of the time since the last change. {time} inserts that time.":"Je eigen woorden in plaats van de tijd sinds de laatste wijziging. {time} voegt die tijd in.",
+"Clock size":"Grootte van de klok",
+"Date size":"Grootte van de datum",
+"Show room bar":"Kamerbalk tonen",
+"Off for a tablet that belongs to one room. Swiping between rooms still works when it is switched on.":"Uit voor een tablet die bij één kamer hoort. Vegen tussen kamers werkt nog als het is ingeschakeld.",
+"Tampering with a doorbell, sensor or keypad comes as an ordinary message.":"Sabotage aan een deurbel, sensor of toetsenpaneel komt als gewoon bericht."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Telefoon wijkt af bij {1} instellingen"],

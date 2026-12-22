@@ -3195,7 +3195,11 @@
     "Hier ist nichts zum Abspielen.": "Rien à lire ici.",
     "In dieser Liste suchen": "Chercher dans cette liste",
     "Titel, Alben, Playlists suchen": "Chercher titres, albums, playlists",
-    "Home Assistant startet": "Home Assistant démarre"
+    "Home Assistant startet": "Home Assistant démarre",
+    "Manipulation erkannt": "Sabotage détecté",
+    "Erschütterung": "Vibration",
+    "Erschütterung erkannt": "Vibration détectée",
+    "Manipulation": "Sabotage"
   },
   "patterns": [
     [

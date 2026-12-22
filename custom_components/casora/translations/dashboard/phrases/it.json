@@ -3195,7 +3195,11 @@
     "Hier ist nichts zum Abspielen.": "Qui non c'è nulla da riprodurre.",
     "In dieser Liste suchen": "Cerca in questo elenco",
     "Titel, Alben, Playlists suchen": "Cerca brani, album, playlist",
-    "Home Assistant startet": "Home Assistant si sta avviando"
+    "Home Assistant startet": "Home Assistant si sta avviando",
+    "Manipulation erkannt": "Manomissione rilevata",
+    "Erschütterung": "Vibrazione",
+    "Erschütterung erkannt": "Vibrazione rilevata",
+    "Manipulation": "Manomissione"
   },
   "patterns": [
     [

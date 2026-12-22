@@ -3392,7 +3392,12 @@
     "The device's symbol and state at the top of the popup. Off: the state stays in the popup's head.": "O símbolo e o estado do dispositivo no topo da janela. Desligado: o estado continua no cabeçalho.",
     "Text under the status": "Texto por baixo do estado",
     "Since 8 min": "Há 8 min",
-    "Your own words instead of the time since the last change. {time} inserts that time.": "As tuas palavras em vez do tempo desde a última alteração. {time} insere esse tempo."
+    "Your own words instead of the time since the last change. {time} inserts that time.": "As tuas palavras em vez do tempo desde a última alteração. {time} insere esse tempo.",
+    "Clock size": "Tamanho do relógio",
+    "Date size": "Tamanho da data",
+    "Show room bar": "Mostrar barra de divisões",
+    "Off for a tablet that belongs to one room. Swiping between rooms still works when it is switched on.": "Desligada para um tablet que pertence a uma só divisão. Deslizar entre divisões continua a funcionar se estiver ligado.",
+    "Tampering with a doorbell, sensor or keypad comes as an ordinary message.": "A adulteração de uma campainha, sensor ou teclado chega como mensagem normal."
   },
   "patterns": [
     [

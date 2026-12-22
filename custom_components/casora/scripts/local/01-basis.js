@@ -2729,6 +2729,13 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
     var host = bars.filter(function (b) { return b.isConnected; })[0];
     els = { bar: host && host.shadowRoot && host.shadowRoot.querySelector('.bar'), times: times, at: Date.now() };
   }
+  // With the date shown, time and date count one by one (#337): a large clock's wide date lies below the pill and must
+  // not hide the clock.
+  function linesOf(t) {
+    var bc = t.querySelector && t.querySelector('button-card'), two = bc && bc.shadowRoot && bc.shadowRoot.querySelector('.casora-clock-date');
+    var r = t.getBoundingClientRect();
+    return two && two.children.length ? [].map.call(two.children, function (c) { return c.getBoundingClientRect(); }) : [r];
+  }
   setInterval(function () {
     if (!fine.matches || document.hidden) return;
     /* Neu suchen nur, wenn Leiste/Uhr fehlen oder weg sind (höchstens alle 4 s), sonst alle 30 s. */
@@ -2740,10 +2747,12 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
     var cr = 0;
     els.times.forEach(function (t) {
       if (!t.isConnected) return;
-      var r = t.getBoundingClientRect();
-      if (r.width > 0 && (!b || (r.bottom > b.top && r.top < b.bottom))) cr = Math.max(cr, r.right);
-      var hit = b && b.width > 0 && r.width > 0 && r.right + 12 > b.left && r.left < b.right + 12
-        && r.bottom > b.top && r.top < b.bottom;
+      var hit = false;
+      linesOf(t).forEach(function (r) {
+        if (!(r.width > 0) || (b && !(r.bottom > b.top && r.top < b.bottom))) return;
+        cr = Math.max(cr, r.right);
+        if (b && b.width > 0 && r.right + 12 > b.left && r.left < b.right + 12) hit = true;
+      });
       var want = hit ? 'hidden' : '';
       if (t.style.visibility !== want) t.style.visibility = want;
     });

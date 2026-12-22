@@ -2744,6 +2744,8 @@ const SECTIONS = [
         options: ["all", ""],
         optionLabels: { all: "All", "": "Home page as icon" },
         hint: "Without the text, one more room fits in the bar." },
+      { key: "show_room_bar", sub: "chrome", label: "Show room bar", type: "bool", boolDefault: true, auto: true, scope: "dashboard",
+        hint: "Off for a tablet that belongs to one room. Swiping between rooms still works when it is switched on." },
       // Screensaver for wall tablets (scripts/local/46-screensaver.js). Off until a dashboard turns it on; the kind
       // "" shows one after the other. Drawn on the Studio's Screensaver page with a preview (casora-panel-settings.js).
       { key: "casora_screensaver", sub: "chrome", label: "Start the screensaver", type: "select", auto: true, scope: "dashboard",
@@ -2925,6 +2927,11 @@ const SECTIONS = [
       // #179: weekday and date in small type under the time.
       { key: "show_date", label: "Show date", type: "bool", boolDefault: false, always: true,
         hint: "Weekday and date in small type under the time." },
+      // #337: a clock to read from across the room.
+      { key: "time_size", label: "Clock size", type: "select", seg: true, always: true, options: ["", "large"],
+        optionLabels: { "": "Normal", large: "Large" } },
+      { key: "date_size", label: "Date size", type: "select", seg: true, always: true, options: ["", "large"],
+        optionLabels: { "": "Normal", large: "Large" }, when: (v) => v.show_date === true },
       // Always visible: without an entry the clock takes sensor.time, and that should show.
       { ...E("time_entity", "Time sensor", ["sensor"]), accept: "clock", always: true, placeholder: "Automatic",
         hint: "Only needed if the clock should follow another sensor that shows a time. Empty: automatic." },
@@ -11021,6 +11028,10 @@ class CasoraPanel extends HTMLElement {
         }
         .miniroom .mini-fill[data-pv] { border-radius:14px; }
         .miniroom .mini-time { border-radius:6px; }
+        .miniroom .mini-time.large { font-size:2.4em; }
+        .miniroom .mini-time.large .mini-date { font-size:.3em; }
+        .miniroom .mini-time.datelarge .mini-date { font-size:1.1em; }
+        .miniroom .mini-time.large.datelarge .mini-date { font-size:.42em; }
         .miniroom .mz-np { border-radius:18px; }
         .miniroom [data-pv], .miniroom .pbadge[data-mk], .miniroom .mtile[data-mk] {
           outline:1.5px solid transparent; outline-offset:3px;
@@ -28338,7 +28349,10 @@ class CasoraPanel extends HTMLElement {
       }
     }
     q(".mini-time").style.visibility = V.show_time === false ? "hidden" : "";
+    q(".mini-time").classList.toggle("large", V.time_size === "large");
+    q(".mini-time").classList.toggle("datelarge", V.date_size === "large");
     const tabs = q(".mini-tabs");
+    tabs.style.visibility = V.show_room_bar === false ? "hidden" : "";
     const strip = document.createElement("span");
     strip.className = "mini-strip";
     tabs.appendChild(strip);

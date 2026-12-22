@@ -3177,7 +3177,11 @@
     "Hier ist nichts zum Abspielen.": "There is nothing to play here.",
     "In dieser Liste suchen": "Search this list",
     "Titel, Alben, Playlists suchen": "Search songs, albums, playlists",
-    "Home Assistant startet": "Home Assistant is starting"
+    "Home Assistant startet": "Home Assistant is starting",
+    "Manipulation erkannt": "Tampering detected",
+    "Erschütterung": "Vibration",
+    "Erschütterung erkannt": "Vibration detected",
+    "Manipulation": "Tampering"
   },
   "patterns": [
     [

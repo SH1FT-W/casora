@@ -22,7 +22,7 @@ assert.equal(window.casoraClockDate(hassRoot, at), 'Thursday, November 12', 'the
 window.casoraLocale = () => 'de-DE';
 
 const two = window.casoraClockLinesHtml('22:54', 'Donnerstag, 12. November');
-assert.match(two, /<span>22:54<\/span><span style="[^"]*font-size:0\.6em[^"]*text-transform:none[^"]*">Donnerstag, 12\. November<\/span>/,
+assert.match(two, /<span>22:54<\/span><span style="[^"]*font-size:var\(--casora-clock-date-size, 0\.6em\)[^"]*text-transform:none[^"]*">Donnerstag, 12\. November<\/span>/,
   'time, then the date small and not in capitals');
 
 // Device clock (no sensor.time): with the switch the element carries the date and renders both lines.

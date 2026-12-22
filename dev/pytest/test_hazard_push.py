@@ -222,6 +222,21 @@ async def test_other_device_classes(hass: HomeAssistant) -> None:
     p.stop()
 
 
+async def test_tamper_is_an_ordinary_message(hass: HomeAssistant) -> None:
+    """#369: a doorbell or sensor somebody opens is reported, but never with the critical alarm sound."""
+    hass.config.language = "en"
+    calls = _notify(hass)
+    eid = "binary_sensor.doorbell_tamper"
+    hass.states.async_set(eid, "off", {"device_class": "tamper", "friendly_name": "Doorbell"})
+    p = await _start(hass, _entry(hass, [PHONE]))
+    hass.states.async_set(eid, "on", {"device_class": "tamper", "friendly_name": "Doorbell"})
+    await hass.async_block_till_done()
+    assert [c.data["title"] for c in calls] == ["Tampering detected: Doorbell"]
+    d = calls[0].data["data"]
+    assert d["push"] == {"interruption-level": "time-sensitive"} and "channel" not in d
+    p.stop()
+
+
 async def test_alarm_panel_triggered(hass: HomeAssistant) -> None:
     hass.config.language = "en"
     calls = _notify(hass)

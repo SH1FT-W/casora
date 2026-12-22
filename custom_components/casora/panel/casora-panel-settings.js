@@ -53,7 +53,7 @@
         { k: "design", page: "design", title: "Design", plain: "Pick how all Casora dashboards look.",
           kw: "design theme thema farben farbe hintergrund dunkel hell glas nebel aussehen look colors" },
         // The room bar at the top (desktop and tablet): one field of Controls › Screen, shown as a block of its own.
-        { k: "navbar", sec: "General", sub: "chrome", keys: ["nav_names"], title: "Room bar",
+        { k: "navbar", sec: "General", sub: "chrome", keys: ["show_room_bar", "nav_names"], title: "Room bar",
           plain: "The bar at the top with Home and your rooms, on desktop and tablet.",
           kw: "raumleiste leiste navigation räume namen zuhause haus symbol text room bar names home icon" },
         // Living photo (52-photo-weather.js): one field of Controls › Screen, shown as a block of its own.
@@ -1048,7 +1048,8 @@
         const known = (cs.opt.notify_services || []).filter((x) => /^notify\.mobile_app_/.test(x));
         (O.gefahr_push || []).forEach((x) => { if (!known.includes(x)) known.push(x); });
         const g = this._flowGroup(host, { header: t("Smoke, gas, CO and water"),
-          footer: t("Right away as a critical alert that sounds even in Do Not Disturb, once per alarm. When it is over, an all-clear replaces it. An alarm panel that triggers counts too. None selected: no push notifications.") });
+          footer: t("Right away as a critical alert that sounds even in Do Not Disturb, once per alarm. When it is over, an all-clear replaces it. An alarm panel that triggers counts too. None selected: no push notifications.")
+            + " " + t("Tampering with a doorbell, sensor or keypad comes as an ordinary message.") });
         ctlRow(this, g, t("Send alarms to"), t("The phones that get the alarm and the all-clear."),
           [chips(this, known.map((id) => [id, notifyLabel(id)]), O.gefahr_push || [], toggleIn(cs, "gefahr_push"))]);
       } else if (page === "vent") {

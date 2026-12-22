@@ -16655,6 +16655,12 @@
           },
           {
             "--ha-card-padding": "0px"
+          },
+          {
+            "--casora-clock-font-size": "[[[ return window._casoraClockSize ? window._casoraClockSize('time', variables.time_size) : 'inherit'; ]]]"
+          },
+          {
+            "--casora-clock-date-size": "[[[ return window._casoraClockSize ? window._casoraClockSize('date', variables.time_size, variables.date_size) : 'inherit'; ]]]"
           }
         ],
         "weather": [
@@ -18237,6 +18243,9 @@
         },
         {
           "margin": 0
+        },
+        {
+          "overflow": "visible"
         }
       ]
     },

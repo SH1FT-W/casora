@@ -53,7 +53,7 @@ assert.match(panel, /this\._wireSeg\(seg, "v", \(f\.options \|\| \[\]\)\.include
 const look = settings.slice(settings.indexOf('{ id: "look"'), settings.indexOf('{ id: "use"'));
 const iNav = look.indexOf('k: "navbar"'), iTime = look.indexOf('k: "time"');
 assert.ok(iNav > 0 && iTime > iNav, 'Room bar block before Clock');
-assert.match(look.slice(iNav, iTime), /sec: "General", sub: "chrome", keys: \["nav_names"\], title: "Room bar"/);
+assert.match(look.slice(iNav, iTime), /sec: "General", sub: "chrome", keys: \["show_room_bar", "nav_names"\], title: "Room bar"/);
 assert.ok(!/adv: true/.test(look.slice(iNav, iTime)), 'not folded away under Advanced');
 // The preview draws Home as a house circle too.
 assert.match(panel, /if \(homeFixed && ri === 0 && V\.nav_names !== "all"\) \{\s*t\.classList\.add\("homeicon"\);\s*t\.setAttribute\("aria-label", t\.textContent\);/);

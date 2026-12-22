@@ -3195,7 +3195,11 @@
     "Hier ist nichts zum Abspielen.": "Hier is niets om af te spelen.",
     "In dieser Liste suchen": "Zoeken in deze lijst",
     "Titel, Alben, Playlists suchen": "Nummers, albums, afspeellijsten zoeken",
-    "Home Assistant startet": "Home Assistant start op"
+    "Home Assistant startet": "Home Assistant start op",
+    "Manipulation erkannt": "Sabotage gedetecteerd",
+    "Erschütterung": "Trilling",
+    "Erschütterung erkannt": "Trilling gedetecteerd",
+    "Manipulation": "Sabotage"
   },
   "patterns": [
     [

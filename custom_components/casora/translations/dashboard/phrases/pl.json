@@ -3195,7 +3195,11 @@
     "Hier ist nichts zum Abspielen.": "Nie ma tu nic do odtworzenia.",
     "In dieser Liste suchen": "Szukaj na tej liście",
     "Titel, Alben, Playlists suchen": "Szukaj utworów, albumów, playlist",
-    "Home Assistant startet": "Home Assistant się uruchamia"
+    "Home Assistant startet": "Home Assistant się uruchamia",
+    "Manipulation erkannt": "Wykryto sabotaż",
+    "Erschütterung": "Wibracje",
+    "Erschütterung erkannt": "Wykryto wibracje",
+    "Manipulation": "Sabotaż"
   },
   "patterns": [
     [

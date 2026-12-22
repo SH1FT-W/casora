@@ -3953,9 +3953,14 @@ window.casoraMenuGlass = {
     };
 
     // Both parts already escaped.
+    /* #337: sizes of the dashboard clock and its date (Studio › Clock). "inherit" = the theme's size, as without a choice. */
+    window._casoraClockSize = function (what, time, date) {
+      if (what === 'time') return time === 'large' ? 'clamp(30px, 3.6vw, 52px)' : 'inherit';
+      return date === 'large' ? '20px' : time === 'large' ? '15px' : 'inherit';
+    };
     window.casoraClockLinesHtml = function (timeHtml, dateHtml) {
-      return '<span class="casora-clock-date" style="display:inline-grid;justify-items:start;row-gap:3px;line-height:1;">'
-        + '<span>' + timeHtml + '</span><span style="font-size:0.6em;font-weight:600;letter-spacing:0.2px;text-transform:none;opacity:0.6;">'
+      return '<span class="casora-clock-date" style="display:inline-grid;justify-items:start;row-gap:2px;line-height:1;">'
+        + '<span>' + timeHtml + '</span><span style="font-size:var(--casora-clock-date-size, 0.6em);line-height:1.25;font-weight:600;letter-spacing:0.2px;text-transform:none;opacity:0.6;">'
         + dateHtml + '</span></span>';
     };
     window.casoraClockHtml = function (use12, suffix, withDate) {
@@ -6485,6 +6490,12 @@ window.casoraMenuGlass = {
       if (cfg === this._namesCfg) return;
       this._namesCfg = cfg;
       this._setHomeIcon(navNamesOf(cfg) !== 'all');
+      // #337, Studio "Show room bar": a tablet that stands for one room. The page behind it takes the place.
+      const off = !navShownOf(cfg);
+      if (off !== (this.style.getPropertyValue('display') === 'none')) {
+        if (off) this.style.setProperty('display', 'none', 'important'); else this.style.removeProperty('display');
+        window.dispatchEvent(new Event('resize'));
+      }
     }
 
     _setHomeIcon(on) {
@@ -7475,6 +7486,14 @@ window.casoraMenuGlass = {
       if (x !== undefined && x !== null && x !== '') return x === 'all' ? 'all' : 'rooms';
     }
     return 'rooms';
+  }
+
+  // show_room_bar of the same hero cards: only an explicit false hides the bar.
+  function navShownOf(cfg) {
+    return !((cfg && cfg.views) || []).some((v) => {
+      const hero = ((v || {}).cards || [])[0];
+      return !!(hero && hero.variables && hero.variables.show_room_bar === false);
+    });
   }
 
   function walkFind(root, selector, out, depth) {
@@ -18045,7 +18064,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   var ALARM_ROW = /^casora:(safety|alarm):/;
 
   // Alarms that were over while this browser was closed (hazard_push.py keeps them for everyone).
-  var PAST_WORD = { smoke: 'Rauch erkannt', gas: 'Gas erkannt', co: 'Kohlenmonoxid erkannt', water: 'Wasser erkannt', alarm: 'Alarm ausgelöst' };
+  var PAST_WORD = { smoke: 'Rauch erkannt', gas: 'Gas erkannt', co: 'Kohlenmonoxid erkannt', water: 'Wasser erkannt', tamper: 'Manipulation erkannt', alarm: 'Alarm ausgelöst' };
   var _past = [], _pastConn = null;
   function loadPast(hass) {
     var c = hass && hass.connection;
@@ -18280,6 +18299,8 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
       gas: { word: 'Gas erkannt', icon: 'gas' },
       carbon_monoxide: { word: 'Kohlenmonoxid erkannt', icon: 'exclamation' },
       safety: { word: 'Sicherheitswarnung', icon: 'exclamation' },
+      // #369: a doorbell, sensor or keypad someone opens or takes down. Orange, not among the dangers at the top.
+      tamper: { word: 'Manipulation erkannt', icon: 'exclamation', tone: 'warn' },
     };
     // Rows whose alarm is over (#377, settleSeen): the entity reports its calm state, not unavailable or unknown.
     var ended = [];
@@ -18297,9 +18318,9 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
           label: kind.word,
           sub: nameOf(st),
           icon: kind.icon,
-          tone: 'bad',
+          tone: kind.tone || 'bad',
           entity: id,
-          rank: 1,
+          rank: kind.tone ? undefined : 1,
           seen: [id + '|' + dc(st)],
         });
       });

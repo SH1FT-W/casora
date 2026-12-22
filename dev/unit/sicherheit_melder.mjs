@@ -223,4 +223,18 @@ for (const k of ['Rauch', 'Wasser', 'Bewegung', 'Rauch erkannt', 'Rauchmelder of
 }
 assert.ok(en.patterns.some(([p]) => p === '^(\\d+) Melder$'), 'en pattern „3 Melder“');
 for (const w of ['Rauchmelder', 'Wassermelder']) assert.ok(en.patterns.some(([p]) => p === '^(\\d+) ' + w + ' offline$'), 'en pattern ' + w);
+// ── #369: vibration at a window (glass break) counts like motion: with its switch, only while away; a washing machine's
+// vibration sensor never does by itself ──
+{
+  const V = { ...base(), 'binary_sensor.vib_fenster': st('on', 'vibration'), 'binary_sensor.kontakt': st('off', 'window'),
+    'binary_sensor.vib_waschmaschine': st('on', 'vibration'), 'person.a': { state: 'not_home', attributes: {} } };
+  const h = { ...hassOf(V), entities: { ...entities, 'binary_sensor.vib_fenster': { device_id: 'd_f' }, 'binary_sensor.kontakt': { device_id: 'd_f' },
+    'binary_sensor.vib_waschmaschine': { device_id: 'd_w' } }, devices: { d_bad: { area_id: 'bad' }, d_f: { area_id: 'kueche' }, d_w: { area_id: 'bad' } } };
+  const c = (S2) => window.casoraSecCount(S2, { ...h, states: S2 }, { place: 'home' }, null, null);
+  set({ motion: true });
+  assert.deepEqual(c(V).motionWords.map((w) => w.word), ['Erschütterung · Küche'], 'only the window');
+  assert.equal(c({ ...V, 'person.a': { state: 'home', attributes: {} } }).motion, 0, 'not while someone is home');
+  set({});
+  assert.equal(c({ ...V }).motion, 0, 'only with the switch');
+}
 console.log('ok sicherheit_melder');

@@ -3391,7 +3391,12 @@
 "The device's symbol and state at the top of the popup. Off: the state stays in the popup's head.":"Enhetens symbol og tilstand øverst i vinduet. Av: tilstanden blir stående i toppen av vinduet.",
 "Text under the status":"Tekst under status",
 "Since 8 min":"I 8 min",
-"Your own words instead of the time since the last change. {time} inserts that time.":"Egne ord i stedet for tiden siden siste endring. {time} setter inn denne tiden."
+"Your own words instead of the time since the last change. {time} inserts that time.":"Egne ord i stedet for tiden siden siste endring. {time} setter inn denne tiden.",
+"Clock size":"Klokkestørrelse",
+"Date size":"Datostørrelse",
+"Show room bar":"Vis romlinjen",
+"Off for a tablet that belongs to one room. Swiping between rooms still works when it is switched on.":"Av for et nettbrett som hører til ett rom. Sveiping mellom rom virker fortsatt når det er slått på.",
+"Tampering with a doorbell, sensor or keypad comes as an ordinary message.":"Sabotasje mot ringeklokke, sensor eller tastatur kommer som en vanlig melding."
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Mobil avviker i {1} innstillinger"],
