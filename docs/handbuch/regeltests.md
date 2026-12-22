@@ -1,7 +1,7 @@
 # Regeltests – welche Regel wird wie automatisch rot
 
-Ziel (Versprechen 5): jede Abweichung von den Regeln im Handbuch macht einen Test rot, bevor ein Mensch
-sie sieht. Stufen: **statisch** (`dev/unit/`, Sekunden, läuft in jedem Gate) → **Laufzeit** (Test-HA,
+Ziel: Fehler (Verhalten, Lesbarkeit, Texte, Sicherheit) macht ein Test rot, bevor ein Mensch sie sieht. Gestaltung ist
+frei: hält ein Test nur eine Gestaltungsregel fest, wird er mit der neuen Lösung angepasst. Stufen: **statisch** (`dev/unit/`, Sekunden, läuft in jedem Gate) → **Laufzeit** (Test-HA,
 `dev/qa/regress/` oder eigener Gate-Schritt).
 
 Altlasten: Ein Regeltest nennt die bekannten Stellen mit Grund; neue Stellen sind rot, weniger ist immer in Ordnung
@@ -12,7 +12,6 @@ für Fehler, die wirklich wiederkehren.
 
 | Regel | Test | Art |
 |---|---|---|
-| Keine neuen festen Farben, Radien, Kurven; halbe px und feste Schatten nicht mehr | `dev/unit/design_zaehler.mjs` + `design_grenzen.json` | statisch, Sperrklinke |
 | Verschachtelte Karte mit javascript-Aktion hat `do_not_eval`; Popup-Auftritt respektiert reduzierte Bewegung; kein Haken als Auswahlwert | `dev/unit/vorlagen_regeln.mjs` | statisch |
 | Jede antippbare Vorlage hat `haptic` | `dev/unit/tippen_einheitlich.mjs`, `dev/unit/badge_haptic.mjs` | statisch |
 | Vorlagen-JS kompiliert mit den echten Parametern (kein `let html`) | `dev/qa/check-templates.mjs` | statisch (Gate) |

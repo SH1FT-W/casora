@@ -117,8 +117,8 @@ Vor einem Release zusätzlich:
 
    | Release | Gate |
    |---|---|
-   | Fix-Release unter der Woche | Patch: `dev/qa/gate.sh --patch` + `tools/release.sh YY.M.N --patch` |
-   | Freitag, oder großer Umbau: viele Module, Vorlagen-Umbau, Migration, gespeicherte Daten, `casora-core.js`, Theme | voll: `dev/qa/gate.sh --voll` |
+   | Üblich, jeden Tag | Patch: `dev/qa/gate.sh --patch` + `tools/release.sh YY.M.N --patch` |
+   | Großer Umbau: viele Module, Vorlagen-Umbau, Migration, gespeicherte Daten, `casora-core.js`, Theme | voll: `dev/qa/gate.sh --voll` |
 
 **Karten-Update statt Release** (`python3 tools/build-card-update.py --note casora_x="…"`, Tag
 `karten-JJJJ-MM-TT-N`, `--latest=false`): nur wenn ausschließlich bestehende `casora_*`-Vorlagen in

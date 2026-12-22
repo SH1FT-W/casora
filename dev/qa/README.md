@@ -88,8 +88,8 @@ wie früher. Teure Teile (voller Klick-Durchlauf, r56,
 r20 …) laufen damit nur im vollen Gate oder wenn die Änderung sie berührt.
 
 Freigabe: `tools/release.sh YY.M.N` (über `tools/qa_gate.py --version`) braucht für Kalender-Versionen
-zwei Stufen (Maintainer, 02.11.2026): **Fix-Releases unter der Woche** mit Patch-Gate (`dev/qa/gate.sh --patch`
-und `tools/release.sh YY.M.N --patch`, Bezug = grünes volles Gate eines Vorfahren); **volles Gate** freitags und bei
+zwei Stufen: **übliche Releases** mit Patch-Gate (`dev/qa/gate.sh --patch`
+und `tools/release.sh YY.M.N --patch`, Bezug = grünes volles Gate eines Vorfahren); **volles Gate** bei
 großen Umbauten (viele Module, Vorlagen-Umbau, Migration, gespeicherte Daten). `gate.sh` wählt nie von selbst patch.
 Karten-Updates (`build-card-update.py`) nehmen beide.
 
