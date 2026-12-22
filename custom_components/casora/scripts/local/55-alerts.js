@@ -51,7 +51,7 @@
     // reading all states made Home watch the whole house: a sensor without a registry entry (a DWD template) is
     // therefore checked in the frontend's own states, the card reads only the sources found (A.warnings).
     var ha = typeof document !== 'undefined' && document.querySelector('home-assistant'), RAW = (ha && ha.hass && ha.hass.states) || S;
-    Object.keys(S).sort(numSort).forEach(function (id) {
+    Object.keys(S).forEach(function (id) {
       var r = E[id];
       if (r && r.disabled_by) return;
       var p = r && r.platform, k = r && r.translation_key;
@@ -64,7 +64,8 @@
           : !r && WR && WR.isLevelSensor(RAW[id], id) && !WR.isAdvance(RAW[id], id)) out.push({ id: id, kind: 'dwd' });
       }
     });
-    return out;
+    // Only the few sources found are sorted: sorting every id of the house took 50 ms on a tablet, every 10 s.
+    return out.sort(function (a, b) { return numSort(a.id, b.id); });
   };
 
   // NINA since HA 2026.11 (slot with `id` only, texts in diagnostic sensors and nina.get_details): read by

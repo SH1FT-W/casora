@@ -34,14 +34,20 @@ window._casoraSelRows = function (html, labels) {
 window._casoraLovelaceCfg = function () {
   var ll = window._casoraLLEl;
   if (!ll || !ll.isConnected) {
-    ll = null;
-    (function find(root, d) {
+    // HA's fixed place first. Outside a dashboard (Studio, settings) there is none: walking the whole page on each of
+    // the bell's thousands of questions froze the Studio for seconds, so that search runs every 2 s at most.
+    var ha = document.querySelector('home-assistant'), sr = function (e) { return e && e.shadowRoot; };
+    var main = sr(ha) && sr(ha).querySelector('home-assistant-main'), res = sr(main) && sr(main).querySelector('partial-panel-resolver');
+    ll = (res && (res.querySelector('ha-panel-lovelace') || (sr(res) && sr(res).querySelector('ha-panel-lovelace')))) || null;
+    if (!ll && Date.now() - (window._casoraLLSearched || 0) < 2000) return null;
+    if (!ll) window._casoraLLSearched = Date.now();
+    if (!ll) (function find(root, d) {
       if (ll || !root || d > 8) return;
       var hit = root.querySelector && root.querySelector('ha-panel-lovelace');
       if (hit) { ll = hit; return; }
       var all = root.querySelectorAll ? root.querySelectorAll('*') : [];
       for (var i = 0; i < all.length && !ll; i++) if (all[i].shadowRoot) find(all[i].shadowRoot, d + 1);
-    })(document.querySelector('home-assistant') && document.querySelector('home-assistant').shadowRoot, 0);
+    })(sr(ha), 0);
     window._casoraLLEl = ll;
   }
   return (ll && ll.lovelace && ll.lovelace.config) || null;
