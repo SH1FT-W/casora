@@ -248,7 +248,7 @@
   };
   SM.plan = function (hass, range, now) {
     var E = EVh();
-    return E && E.plan ? E.plan(range, now == null ? Date.now() : now, E.firstDay ? E.firstDay(hass) : 1) : null;
+    return E && E.plan ? E.plan(range, now == null ? Date.now() : now, E.firstDay ? E.firstDay(hass) : 1, hass) : null;
   };
   SM.load = function (hass, m, range, el) {
     if (!hass || typeof hass.callWS !== 'function' || !m.ids.length) return null;
@@ -341,7 +341,7 @@
   var periodText = function (plan) {
     var c = window.casoraChart || null;
     if (plan.range === 'week') return T('Diese Woche');
-    if (plan.range === 'month') return c && c.monLong ? c.monLong(plan.starts[0]) : T('Dieser Monat');
+    if (plan.range === 'month') return c && c.monLong ? c.monLong(c.homeWall(plan.starts[0]), 'UTC') : T('Dieser Monat');
     var hm = c && c.hm ? c.hm(Math.floor(Date.now() / 36e5) * 36e5) : '';
     return c && c.uhr && hm ? c.uhr(T('Heute bis') + ' ' + hm) : T('Heute');
   };

@@ -8,7 +8,7 @@
 // HA marks as part of another (included_in_stat) counts once: the other keeps only what is left.
 // Without devices in the settings, or without any statistics for them, neither the row nor the page appear.
 //   EV.devices(hass, prefs)            → [{ id, name, parent }] the devices of the settings (no source meters)
-//   EV.plan(range, now, firstDay)      → { range, per, starts, end, cur } buckets of today / this week / this month
+//   EV.plan(range, now, firstDay, hass) → { range, per, starts, end, cur } buckets of today / this week / this month
 //   EV.aggregate(rows, devs, plan)     → { devs: [{ id, name, parent, vals, sum }], totals, total, has }
 //   EV.series(agg, n)                  → { series: [{ name, color, ids, vals, sum }], ofId } top n − 1 and „Sonstige“
 //   EV.shares(sums)                    → whole percentages adding up to 100
@@ -148,23 +148,24 @@
     } catch (e) { /* older browsers */ }
     return 1;
   };
-  // Day: the local hours of today (23 or 25 around the clock change); week: its 7 days; month: its days. cur: the
-  // bucket holding now. Hours step in real time, days by the calendar.
-  EV.plan = function (range, now, firstDay) {
+  // Day: the hours of today (23 or 25 around the clock change); week: its 7 days; month: its days. cur: the bucket
+  // holding now. Hours step in real time, days by the calendar of the Home zone, like HA's statistics.
+  EV.plan = function (range, now, firstDay, hass) {
     now = now == null ? Date.now() : now;
-    var d = new Date(now), y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+    var p = window.casoraHomeWall(now, hass);
+    var at = function (n) { return window.casoraHomeDayStart(now, hass, n); };
     var starts = [], end, per;
     if (range === 'week' || range === 'month') {
       per = 'day';
-      var first = range === 'month' ? 1 : day - ((d.getDay() - (firstDay == null ? 1 : firstDay) + 7) % 7);
-      var count = range === 'month' ? new Date(y, m + 1, 0).getDate() : 7;
-      for (var i = 0; i < count; i++) starts.push(new Date(y, m, first + i).getTime());
-      end = new Date(y, m, first + count).getTime();
+      var weekday = new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay();
+      var first = range === 'month' ? 1 - p.day : -((weekday - (firstDay == null ? 1 : firstDay) + 7) % 7);
+      var count = range === 'month' ? new Date(Date.UTC(p.year, p.month, 0)).getUTCDate() : 7;
+      for (var i = 0; i < count; i++) starts.push(at(first + i));
+      end = at(first + count);
     } else {
       range = 'day'; per = 'hour';
-      var a = new Date(y, m, day).getTime();
-      end = new Date(y, m, day + 1).getTime();
-      for (var t = a; t < end; t += H) starts.push(t);
+      end = at(1);
+      for (var t = at(0); t < end; t += H) starts.push(t);
     }
     var cur = -1;
     for (var k = 0; k < starts.length; k++) if (now >= starts[k]) cur = k;
@@ -348,7 +349,7 @@
     // #210: the request also carries the sources' meters, so the section „Energie“ needs none of its own.
     var devs = EV.devices(hass), src = EV.sources(prefs);
     if (!devs.length && !src) return null;
-    var plan = EV.plan(range, Date.now(), EV.firstDay(hass));
+    var plan = EV.plan(range, Date.now(), EV.firstDay(hass), hass);
     var house = EV.house(prefs);
     var ids = devs.map(function (x) { return x.id; }), all = ids.slice();
     (house ? house.plus.concat(house.minus) : []).concat(src ? src.imp.concat(src.exp, src.solar) : [])
@@ -365,7 +366,7 @@
     hass.callWS({ type: 'recorder/statistics_during_period', start_time: new Date(plan.starts[0]).toISOString(),
       end_time: new Date(plan.end).toISOString(), statistic_ids: all, period: plan.per, types: ['change'], units: { energy: 'kWh' } })
       .then(function (r) {
-        var pl = EV.plan(range, Date.now(), EV.firstDay(hass)), agg = EV.aggregate(r || {}, devs, pl, house);
+        var pl = EV.plan(range, Date.now(), EV.firstDay(hass), hass), agg = EV.aggregate(r || {}, devs, pl, house);
         agg.flows = src ? EV.flows(r || {}, src, pl, agg) : null;
         agg.asOf = EV.asOf(asked);
         cell.data = agg;
@@ -486,7 +487,7 @@
     var c = CC();
     var hm = c && c.hm ? c.hm(asOf != null ? asOf : EV.asOf()) : '';
     if (plan.range === 'week' || plan.range === 'month') {
-      var name = plan.range === 'week' ? T('Diese Woche') : c && c.monLong ? c.monLong(plan.starts[0]) : T('Dieser Monat');
+      var name = plan.range === 'week' ? T('Diese Woche') : c && c.monLong ? c.monLong(c.homeWall(plan.starts[0]), 'UTC') : T('Dieser Monat');
       return c && c.uhr && hm && plan.cur >= 0 && plan.cur < plan.starts.length ? name + ' · ' + c.uhr(T('Stand') + ' ' + hm) : name;
     }
     return c && c.uhr && hm ? c.uhr(T('Heute bis') + ' ' + hm) : T('Heute');
@@ -507,7 +508,7 @@
       if (!src) return '';
       remember(el);
       var rg = EV.range(), d1 = EV.load(hass, rg, el);
-      var pl1 = d1 && d1 !== 'wait' && d1.plan ? d1.plan : EV.plan(rg, Date.now(), EV.firstDay(hass));
+      var pl1 = d1 && d1 !== 'wait' && d1.plan ? d1.plan : EV.plan(rg, Date.now(), EV.firstDay(hass), hass);
       if (!d1 || (d1 !== 'wait' && !d1.error && !(d1.flows && d1.flows.any))) return '';
       var list = d1 && d1 !== 'wait' && d1.error ? [{ icon: 'mdi:chart-bar', iconTone: OTHER_ROW, label: 'Statistik nicht abrufbar' }]
         : EV.flowRows(d1 && d1 !== 'wait' ? d1.flows : null, src);
@@ -529,7 +530,7 @@
     }
     remember(el);
     var range = EV.range(), data = EV.load(hass, range, el);
-    var plan = data && data !== 'wait' && data.plan ? data.plan : EV.plan(range, Date.now(), EV.firstDay(hass));
+    var plan = data && data !== 'wait' && data.plan ? data.plan : EV.plan(range, Date.now(), EV.firstDay(hass), hass);
     var ready = data && data !== 'wait' && !data.error && data.has;
     var V = ready ? EV.view(data, EV.focus()) : null;
     if (part === 'stage') {
@@ -636,8 +637,8 @@
 // reading); without any statistics the state as before.
 //   UP.kind(states, id)               → 'state' (show the state) | 'check' (the statistics decide)
 //   UP.mode(rows)                     → 'daily' | 'total' from the day rows [{ start, state, change }]
-//   UP.span(now)                      → { day, month, start, end } local midnights of the request
-//   UP.sums(rows, now)                → { day, month } kWh change of today / this month, null without a row
+//   UP.span(now, hass)                → { day, month, start, end } Home zone midnights of the request
+//   UP.sums(rows, now, hass)          → { day, month } kWh change of today / this month, null without a row
 //   UP.value(hass, id, per, el)       → number in the sensor's own unit (like its state) | 'wait' | null
 //   UP.text(hass, id, per, fmt)       → the value in kWh as text ('n': the energy popup's rows, 'wh': under 1 kWh in
 //                                       Wh, like 20-energie-fokus.js) or null while it loads / without a value
@@ -667,23 +668,20 @@
     var ch = (rows || []).reduce(function (a, p) { var c = p && n(p.change); return c != null && c > a ? c : a; }, 0);
     return last > first && last > 3 * ch ? 'total' : 'daily';
   };
-  UP.span = function (now) {
-    var d = new Date(now); d.setHours(0, 0, 0, 0);
-    var day = d.getTime();
-    var m = new Date(day); m.setDate(1);
-    var w = new Date(day); w.setDate(w.getDate() - 7);
-    var e = new Date(day); e.setDate(e.getDate() + 1);
-    return { day: day, month: m.getTime(), start: Math.min(m.getTime(), w.getTime()), end: e.getTime() };
+  UP.span = function (now, hass) {
+    var at = function (n) { return window.casoraHomeDayStart(now, hass, n); };
+    var month = at(1 - window.casoraHomeWall(now, hass).day);
+    return { day: at(0), month: month, start: Math.min(month, at(-7)), end: at(1) };
   };
   // HA cuts the days at its own midnight: today is the row that holds now; the month takes the rows from its first
-  // day, half a day of leeway for a browser in another time zone than HA. A negative change is no consumption.
-  UP.sums = function (rows, now) {
-    var sp = UP.span(now), day = null, last = -Infinity, month = null;
+  // day. A negative change is no consumption.
+  UP.sums = function (rows, now, hass) {
+    var sp = UP.span(now, hass), day = null, last = -Infinity, month = null;
     (rows || []).forEach(function (p) {
       var t = p ? tOf(p) : NaN, c = p ? n(p.change) : null;
       if (!isFinite(t) || c == null || t > now) return;
       if (t > last && now - t < 25 * H) { last = t; day = Math.max(0, c); }
-      if (t >= sp.month - 12 * H) month = (month || 0) + Math.max(0, c);
+      if (t >= sp.month) month = (month || 0) + Math.max(0, c);
     });
     return { day: day, month: month };
   };
@@ -693,7 +691,7 @@
     try { if (typeof window.casoraKick === 'function') window.casoraKick(el); } catch (e) { /* popup closed */ }
   };
   var load = function (hass, id, el) {
-    var sp = UP.span(Date.now());
+    var sp = UP.span(Date.now(), hass);
     var ck = id + '|' + sp.start, key = Math.floor(Date.now() / 300000), hit = cache[ck];
     if (hit && (hit.key === key || hit.busy)) {
       if (el && hit.busy && hit.wait.indexOf(el) < 0) hit.wait.push(el);
@@ -727,7 +725,7 @@
     var d = load(hass, id, el);
     if (d === 'wait') return 'wait';
     if (!d || !d.rows || !d.rows.length || UP.mode(d.rows) !== 'total') return own;
-    var s = UP.sums(d.rows, Date.now())[per === 'month' ? 'month' : 'day'];
+    var s = UP.sums(d.rows, Date.now(), hass)[per === 'month' ? 'month' : 'day'];
     return s == null ? null : s * FACTOR[String((st.attributes || {}).unit_of_measurement || '')];
   };
   UP.text = function (hass, id, per, fmt) {

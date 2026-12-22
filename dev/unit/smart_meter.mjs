@@ -6,9 +6,11 @@
 //   node dev/unit/smart_meter.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 globalThis.window = globalThis;
+loadSaverClock(window);   // casora-time.js: the Home zone helpers, loaded by core
 window.casoraLocale = () => 'en-GB';
 new Function(read('custom_components/casora/scripts/local/00-finder.js'))();
 new Function(read('custom_components/casora/scripts/local/48-energie-verlauf.js'))();

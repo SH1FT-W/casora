@@ -4,10 +4,12 @@
 // as „Verbrauch je Gerät“. Only the rows the energy settings have; nothing without statistics.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 process.env.TZ = 'Europe/Berlin';
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 globalThis.window = globalThis;
+loadSaverClock(window);   // casora-time.js: the Home zone helpers, loaded by core
 const src = read('custom_components/casora/scripts/local/48-energie-verlauf.js');
 new Function(src)();
 const EV = window._casoraEnergyHistory;
@@ -72,7 +74,7 @@ assert.deepEqual(EV.flowRows({ solar: 3 }, solarOnly).map((r) => r.label), ['Sol
 // The module asks the clock for „this week“: pinned to the fixture's week (the test went red on Monday 23 Nov 2026,
 // when the fixed rows of 16–18 Nov were last week's).
 Date.now = () => now;
-window.casoraChart = { nf: (v, dd) => v.toFixed(dd).replace('.', ','), hm: () => '15:00', uhr: (x) => x + ' Uhr', monLong: () => 'November' };
+window.casoraChart = { nf: (v, dd) => v.toFixed(dd).replace('.', ','), hm: () => '15:00', uhr: (x) => x + ' Uhr', monLong: () => 'November', homeWall: (t) => t };
 window.casoraEnergyPrefs = () => full;
 const calls = [];
 const hass = { states: {}, entities: {}, locale: { language: 'de', first_weekday: 'monday' },

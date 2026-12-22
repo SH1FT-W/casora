@@ -165,6 +165,8 @@ export function loadSeitBuilders() {
     },
     // One bin whose sensor says a pickup on pickupDay ('YYYY-MM-DD'); the hass the tile reads, with the profile and zone of clock.hass.
     wasteHass: (pickupDay) => ({ ...(clock.hass || {}), entities: {}, states: { 'sensor.bio': { entity_id: 'sensor.bio', state: pickupDay, attributes: { friendly_name: 'Bio', daysTo: 'n/a' } } } }),
+    // The first instant of the energy page's „today“ at clock.now.
+    energyDay: () => new Date(win._casoraEnergyHistory.plan('day', clock.now, 1).starts[0]).toISOString(),
     // The days to the pickup as the screensaver shows them (now = clock.now).
     wasteDays: (pickupDay) => saver.waste(lists.wasteHass(pickupDay), new FakeDate(clock.now)).map((b) => b.days),
     // The bell's waste rows at ms ("Abfall morgen · Bio").

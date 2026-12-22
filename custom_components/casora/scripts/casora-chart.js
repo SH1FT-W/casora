@@ -211,12 +211,22 @@
     var o = { hour: h12 ? 'numeric' : '2-digit', minute: '2-digit', hourCycle: h12 ? 'h12' : 'h23' }; if (timeZone) o.timeZone = timeZone;
     return D(t, o);
   };
-  C.wd = function (t) { return D(t, { weekday: 'short' }).replace('.', ''); };
+  C.wd = function (t, timeZone) { return D(t, { weekday: 'short', timeZone: timeZone }).replace('.', ''); };
   C.dm = function (t) { return D(t, { day: 'numeric', month: 'numeric' }); };
-  C.dayLong = function (t) { return D(t, { weekday: 'long', day: 'numeric', month: 'long' }); };
+  C.dayLong = function (t, timeZone) { return D(t, { weekday: 'long', day: 'numeric', month: 'long', timeZone: timeZone }); };
   C.mon = function (t) { return D(t, { month: 'short' }).replace('.', ''); };
-  C.monLong = function (t) { return D(t, { month: 'long', year: 'numeric' }); };
+  C.monLong = function (t, timeZone) { return D(t, { month: 'long', year: 'numeric', timeZone: timeZone }); };
+  // The instant whose UTC clock is the Home zone wall clock of t: the names of HA's buckets, read with 'UTC'.
+  C.homeWall = function (t, hass) {
+    var w = window.casoraHomeWall(t, hass);
+    return Date.UTC(w.year, w.month - 1, w.day, w.hour, w.minute);
+  };
   C.uhr = function (s) { return /^de/.test(C.lang()) ? s + ' Uhr' : s; };
+  // "Heute, 14:00" / "Mi, 14:00" of an hour bucket, in the Home zone.
+  C.homeWhen = function (t, now, h12, hass) {
+    var u = C.homeWall(t, hass), same = new Date(u).toISOString().slice(0, 10) === new Date(C.homeWall(now, hass)).toISOString().slice(0, 10);
+    return C.uhr((same ? C.tr('Heute') : C.wd(u, 'UTC')) + ', ' + C.hm(u, h12, 'UTC'));
+  };
   C.when = function (t, now, h12) {
     var a = new Date(t), b = new Date(now), same = a.toDateString() === b.toDateString();
     return C.uhr((same ? C.tr('Heute') : C.wd(t)) + ', ' + C.hm(t, h12));
@@ -977,11 +987,11 @@
           y0 = y1;
         });
         svg.appendChild(g); cols.push(g);
-        var d = new Date(t), show = per === 'hour' ? d.getHours() % every === 0 : n > 7 ? d.getDate() === 1 || d.getDate() % every === 0 : true;
-        if (n > 7 && per === 'day' && every === 5 && d.getDate() === 30) show = false;
+        var u = C.homeWall(t, me._h), d = new Date(u), show = per === 'hour' ? d.getUTCHours() % every === 0 : n > 7 ? d.getUTCDate() === 1 || d.getUTCDate() % every === 0 : true;
+        if (n > 7 && per === 'day' && every === 5 && d.getUTCDate() === 30) show = false;
         if (show) {
           svg.appendChild(el('text', { x: cx, y: Hh - 6, 'text-anchor': 'middle', style: i === cur && per !== 'hour' ? 'fill:var(--cink);font-weight:600' : null },
-            per === 'hour' ? C.hm(t, me._h12()) : n > 7 ? String(d.getDate()) : i === cur ? C.tr('Heute') : C.wd(t)));
+            per === 'hour' ? C.hm(u, me._h12(), 'UTC') : n > 7 ? String(d.getUTCDate()) : i === cur ? C.tr('Heute') : C.wd(u, 'UTC')));
         }
       });
       if (avg != null) {
@@ -992,9 +1002,8 @@
       }
       var txt = function (v) { return v == null ? '–' : C.nf(v, dec); };
       var when = function (i) {
-        var t = starts[i];
-        if (per === 'hour') return C.when(t, now, me._h12());
-        return i === cur ? C.tr('Heute') : C.dayLong(t);
+        if (per === 'hour') return C.homeWhen(starts[i], now, me._h12(), me._h);
+        return i === cur ? C.tr('Heute') : C.dayLong(C.homeWall(starts[i], me._h), 'UTC');
       };
       this._near = function (x) { return Math.max(0, Math.min(n - 1, Math.floor((x - padL) / slot))); };
       this._bind(svg, n, function (i) {
