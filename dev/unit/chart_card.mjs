@@ -4,9 +4,11 @@
 // Studio fields. All devices and names made up.  node dev/unit/chart_card.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 process.env.TZ = process.env.TZ || 'Europe/Berlin';
 globalThis.window = globalThis;
+loadSaverClock(window);
 const clicks = [], touches = { touchstart: [], touchend: [] }, other = {};
 globalThis.document = { querySelector: () => null, addEventListener: (type, fn) => {
   if (type === 'click') clicks.push(fn); else if (touches[type]) touches[type].push(fn); else (other[type] = other[type] || []).push(fn);

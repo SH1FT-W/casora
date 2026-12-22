@@ -5,8 +5,10 @@
 // @deckt: custom_components/casora/scripts/local/12-tanken.js#K.item,K.html,K.price,decimalsFor,price,sup,verdict,top3,pins,list
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 globalThis.window = globalThis;
+loadSaverClock(window);
 globalThis.document = { querySelector: () => ({ hass: { entities: { x: { device_id: 'D' } }, locale: { language: 'de' } } }), addEventListener: () => {} };
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/12-tanken.js', import.meta.url), 'utf8');
 new Function(src)();

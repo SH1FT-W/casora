@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { phrases } from './lib/i18n_phrases.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (f) => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
 const i18n = read('custom_components/casora/scripts/casora-i18n.js');
@@ -33,6 +34,7 @@ const iso = (ms) => new Date(NOW - ms).toISOString();
 const store = {};
 const doc = { querySelector: () => null, addEventListener: () => {} };
 const w = { addEventListener: () => {}, document: doc, casoraLocale: () => 'en', casoraSvc: (s, d) => ({ script: s, data: d }) };
+loadSaverClock(w);
 w.window = w;
 const ls = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };
 // No timers: the AI block polls for casoraPopup for a minute, which would keep the test alive that long.

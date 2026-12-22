@@ -8,8 +8,10 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadBasis } from './lib/local_env.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 globalThis.window = globalThis;
+loadSaverClock(window);
 loadBasis();
 let HASS = null;
 globalThis.document = { querySelector: () => ({ hass: HASS }) };

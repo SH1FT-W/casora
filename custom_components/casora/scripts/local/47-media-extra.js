@@ -194,11 +194,11 @@
     return src && comp.indexOf(src) > -1 && comp.indexOf('media_source') > -1
       ? '/media-browser/browser/' + encodeURIComponent('app,media-source://' + src) : null;
   };
-  C.dayStart = function (now) { var d = new Date(now || Date.now()); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  C.dayStart = function (now) { return window.casoraDayStart(now || Date.now()); };
   var WORD = { motion: 'Bewegung', person: 'Person erkannt', ring: 'Hat geklingelt' };
   C.word = function (kind) { return WORD[kind] || WORD.motion; };
   var clock = function (ms, hass) {
-    var d = new Date(ms), h = d.getHours(), mm = String(d.getMinutes()).padStart(2, '0');
+    var w = window.casoraWall(ms, hass), h = w.hour, mm = String(w.minute).padStart(2, '0');
     if (window.casoraUse12(hass)) return ((h % 12) || 12) + ':' + mm + ' ' + (h >= 12 ? 'PM' : 'AM');
     return String(h).padStart(2, '0') + ':' + mm;
   };

@@ -236,7 +236,7 @@
         var at = new Date(run.at);
         if (!isNaN(at)) m.timer = { active: true, at: at.getTime(), action: run.action || 'turn_off',
           word: run.action === 'turn_on' ? 'An um' : 'Aus um',
-          time: at.toLocaleTimeString(window.casoraLocale ? window.casoraLocale() : undefined, { hour: 'numeric', minute: '2-digit' }) };
+          time: at.toLocaleTimeString(window.casoraLocale ? window.casoraLocale() : undefined, { hour: 'numeric', minute: '2-digit', timeZone: window.casoraTimeZone() }) };
       }
       if (m.timer && m.timer.active) { m.timer.mode = 'off'; m.timer.items = timerItems(); }
       if (!m.timer && (on || dom !== 'media_player')) {
@@ -664,7 +664,7 @@
   };
   // Programm-Geräte: „Fertig um 14:20 · noch 35 Min.“ bzw. „Fertig seit 13:05“ oben im Menü.
   var progInfo = function (h, id, tpl, V) {
-    var S = h.states || {}, clock = function (ms) { return new Date(ms).toLocaleTimeString(window.casoraLocale ? window.casoraLocale() : undefined, { hour: 'numeric', minute: '2-digit' }); };
+    var S = h.states || {}, clock = function (ms) { return new Date(ms).toLocaleTimeString(window.casoraLocale ? window.casoraLocale() : undefined, { hour: 'numeric', minute: '2-digit', timeZone: window.casoraTimeZone() }); };
     var line = function (rem, doneSince) {
       if (rem != null && rem > 0.5) return { t: T('Fertig um') + ' ' + clock(Date.now() + rem * 60000), sub: T('noch') + ' ' + H.dur(rem), ic: 'mdi:timer-sand' };
       if (doneSince) return { t: T('Fertig seit') + ' ' + clock(doneSince), ic: 'mdi:check-circle-outline' };
@@ -818,7 +818,7 @@
         call('casora.set_timer', { entity_id: id, minutes: mins, action: 'turn_off' }).then(function () {
           // Bestätigung (Nutzerrunde: ohne Hinweis war unklar, ob es geklappt hat).
           var at = new Date(Date.now() + mins * 60000);
-          notice((lastName ? lastName + ': ' : '') + T('Aus um') + ' ' + at.toLocaleTimeString(window.casoraLocale ? window.casoraLocale() : undefined, { hour: 'numeric', minute: '2-digit' }));
+          notice((lastName ? lastName + ': ' : '') + T('Aus um') + ' ' + at.toLocaleTimeString(window.casoraLocale ? window.casoraLocale() : undefined, { hour: 'numeric', minute: '2-digit', timeZone: window.casoraTimeZone() }));
         }, failed);
       });
       return;

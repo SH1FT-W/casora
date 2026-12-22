@@ -6,10 +6,12 @@
 //   node dev/unit/lg_washer_progress_162.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/02-devices.js', import.meta.url), 'utf8');
 const finder = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/00-finder.js', import.meta.url), 'utf8');
 globalThis.window = globalThis;
+loadSaverClock(window);
 globalThis.document = { querySelector: () => null, addEventListener() {}, head: { appendChild() {} }, createElement: () => ({ style: {} }) };
 globalThis.addEventListener = () => {};
 globalThis.customElements = { whenDefined: () => new Promise(() => {}), get: () => null, define() {} };

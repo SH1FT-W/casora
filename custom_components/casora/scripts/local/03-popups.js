@@ -1367,19 +1367,23 @@
   var todo = function () { return ckey('ingredient_list', 'todo'); };
   var extra = function () { return ckey('additional_item_list', 'todo'); };
   var DAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+  // The week plan is a list of calendar days at the house (Home zone), not of instants: a day is its UTC midnight here,
+  // named and compared in UTC.
+  var utcDay = function (key) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(key || '')); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null; };
+  var homeDay = function (t) { var w = window.casoraHomeWall(t); return new Date(Date.UTC(w.year, w.month - 1, w.day)); };
+  var daysTo = function (d) { return Math.round((d - homeDay(Date.now())) / 86400000); };
   /* Kurzer Wochentag in Versalien in der HA-Sprache (DP-20: „SO/MO/HEUTE“ standen auch englisch da);
      Deutsch unverändert „SO“, „MO“ … */
   var dayUp = function (d) {
     var t = null;
-    try { t = d.toLocaleDateString(window.casoraLocale ? window.casoraLocale() : 'de-DE', { weekday: 'short' }).replace(/\.$/, ''); } catch (e) { t = null; }
-    return (t || DAYS[d.getDay()]).toUpperCase();
+    try { t = d.toLocaleDateString(window.casoraLocale ? window.casoraLocale() : 'de-DE', { weekday: 'short', timeZone: 'UTC' }).replace(/\.$/, ''); } catch (e) { t = null; }
+    return (t || DAYS[d.getUTCDay()]).toUpperCase();
   };
   var todayUp = function () { return (window.casoraTr ? window.casoraTr('Heute') : 'Heute').toUpperCase(); };
   var DAYL = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
   var esc = window.casoraEsc || function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var dayStart = function (d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
   var dayName = function (d) {
-    return window.casoraDayWord(d, { date: function (x) { return DAYL[x.getDay()]; } });
+    return window.casoraDayWord(daysTo(d)) || DAYL[d.getUTCDay()];
   };
   var mins = function (m) {
     m = Number(m); if (!m) return null;
@@ -1401,9 +1405,9 @@
   /* Nächstes geplantes Rezept direkt aus dem Kalender-Zustand (message/start_time), ohne Abruf. */
   R.next = function (states) {
     var c = states[cal()]; if (!c || !c.attributes || !c.attributes.message) return null;
-    var t = new Date(String(c.attributes.start_time || '').replace(' ', 'T'));
+    var t = utcDay(c.attributes.start_time);   // "2026-12-22 00:00:00" on Home Assistant's clock
     // Six days ahead by the calendar (across 25.10. that is 145 hours).
-    if (isNaN(t) || Math.round((dayStart(t) - dayStart(new Date())) / 86400000) > 6) return null;
+    if (!t || daysTo(t) > 6) return null;
     return { name: c.attributes.message, when: t, min: parseMin(c.attributes.description) };
   };
   /* Kurzname für die Kachel (24.09.2026): nur der Kern des Gerichts, der volle Name steht im Popup.
@@ -1434,19 +1438,20 @@
     var C = R.cal;
     if (C.busy || (C.ts && Date.now() - C.ts < 300000) || !hass || !hass.callApi || !cal()) return;
     C.busy = true;
-    var s = dayStart(new Date()), e = new Date(s); e.setDate(s.getDate() + 7);
+    var s = new Date(window.casoraHomeDayStart(Date.now(), hass)), e = new Date(window.casoraHomeDayStart(Date.now(), hass, 7));
     hass.callApi('GET', 'calendars/' + cal() + '?start=' + encodeURIComponent(s.toISOString()) + '&end=' + encodeURIComponent(e.toISOString()))
       .then(function (r) { C.list = (r || []).map(function (ev) {
         var st = ev.start && (ev.start.dateTime || ev.start.date);
-        return { name: ev.summary, when: new Date(String(st).length === 10 ? st + 'T12:00:00' : st), min: parseMin(ev.description) };
-      }).sort(function (a, b) { return a.when - b.when; }); C.err = false; })
+        var day = String(st).length === 10;
+        return { name: ev.summary, when: day ? utcDay(st) : homeDay(st), at: day ? window.casoraHomeDayTime(st, 720) : Date.parse(st), min: parseMin(ev.description) };
+      }).sort(function (a, b) { return a.at - b.at; }); C.err = false; })
       .catch(function () { C.err = true; })
       .then(function () { C.busy = false; C.ts = Date.now(); repaint('hr-cal', R.calHtml); repaint('hr-week', R.weekHtml); repaint('hr-hero', function () { return R.heroHtml(); }); repaint('hr-stage', function () { return R.stageHtml(); }); repaint('hr-line', function () { return R.lineHtml(); }); });
   };
   R.heroHtml = function (states) {
     var UI = window._casoraUI; if (!UI) return '';
     if (!states) { var ha0 = document.querySelector('home-assistant'); states = (ha0 && ha0.hass && ha0.hass.states) || {}; }
-    var nx = R.next(states) || ((R.cal.list || []).filter(function (x) { return Math.round((dayStart(x.when) - dayStart(new Date())) / 86400000) <= 6; })[0] || null);
+    var nx = R.next(states) || ((R.cal.list || []).filter(function (x) { return daysTo(x.when) <= 6; })[0] || null);
     if (!nx) return UI.hero({ value: R.cal.list ? 'Nichts geplant' : '…', sub: R.cal.list ? 'Speiseplan der nächsten 7 Tage ist leer' : null, center: true });
     return UI.hero({ value: dayName(nx.when) + ': ' + R.short(nx.name), sub: nx.min ? mins(nx.min) : null, center: true });
   };
@@ -1615,7 +1620,7 @@
     if (!C.list.length) return CAL_CSS + lbl + '<div class="hrw">' + row('', empty, 'Nichts geplant', 'In der Cookidoo-App auf "Meine Woche" planen') + '</div>';
     return CAL_CSS + lbl + '<div class="hrw">' + C.list.map(function (x) {
       var dn = dayName(x.when), rel = dn === 'Heute' || dn === 'Morgen';
-      return row(dn === 'Heute' ? ' now' : '', '<div class="hrw-b"><b>' + esc(dayUp(x.when)) + '</b><span>' + x.when.getDate() + '</span></div>',
+      return row(dn === 'Heute' ? ' now' : '', '<div class="hrw-b"><b>' + esc(dayUp(x.when)) + '</b><span>' + x.when.getUTCDate() + '</span></div>',
         x.name, rel ? dn : null, x.min ? mins(x.min) : null);
     }).join('') + '</div>';
   };
@@ -1642,13 +1647,13 @@
     var C = R.cal, HH = window._casoraHH;
     var strip = '';
     if (C.list) {
-      var t0 = dayStart(new Date());
+      var t0 = homeDay(Date.now());
       for (var i = 0; i < 7; i++) {
         // Calendar days, not 24 h steps: in the week the clocks change, Monday was a second Sunday (gate 24.10.2026).
-        var d = new Date(t0); d.setDate(t0.getDate() + i);
-        var meals = C.list.filter(function (x) { return dayStart(x.when).getTime() === dayStart(d).getTime(); });
+        var d = new Date(+t0 + i * 86400000);   // UTC days have 24 hours
+        var meals = C.list.filter(function (x) { return +x.when === +d; });
         var m0 = meals[0];
-        strip += '<div class="hrk-d' + (i === 0 ? ' now' : '') + '"><div class="hrk-h"><b>' + esc(i === 0 ? todayUp() : dayUp(d)) + '</b><span>' + d.getDate() + '</span></div>'
+        strip += '<div class="hrk-d' + (i === 0 ? ' now' : '') + '"><div class="hrk-h"><b>' + esc(i === 0 ? todayUp() : dayUp(d)) + '</b><span>' + d.getUTCDate() + '</span></div>'
           + (m0 ? '<div class="hrk-n">' + esc(m0.name) + (meals.length > 1 ? ' +' + (meals.length - 1) : '') + '</div>' + (m0.min ? '<div class="hrk-m">' + esc(mins(m0.min)) + '</div>' : '')
             : '<div class="hrk-n off">–</div>') + '</div>';
       }
@@ -1813,11 +1818,7 @@
     return mlMemo.out;
   };
   R.mealieOn = function (hass) { return R.mealieReg(hass || hassNow()).cals.length > 0; };
-  var localDay = function (iso) {
-    var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(iso || ''));
-    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12) : null;
-  };
-  var todayIso = function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  var todayIso = function () { return homeDay(Date.now()).toISOString().slice(0, 10); };   // the day mealie_plan.py plans from
   /* Kick only the recipe tiles (their state_display calls this module), not every card of the dashboard. */
   var kickTiles = function () {
     if (!window.casoraKickAll) return;
@@ -1862,7 +1863,7 @@
     if (st === 'unavailable') return { full: 'Nicht verfügbar', short: null };
     var f = R.mFeatured();
     if (!f) return { full: 'Nichts geplant', short: null };
-    var when = localDay(f.date), head = (when ? dayName(when) : 'Heute') + ' · ' + R.short(mName(f));
+    var when = utcDay(f.date), head = (when ? dayName(when) : 'Heute') + ' · ' + R.short(mName(f));
     var det = R.mDetails(f);
     return { full: det.length ? head + ' · ' + det.join(' · ') : head, short: det.length ? head : null };
   };
@@ -1904,7 +1905,7 @@
     else if (!f) bodyHtml = capHtml('mdi:silverware-fork-knife', 'Speiseplan') + '<div class="hrs-n">Nichts geplant</div>'
       + '<div class="hrs-w">In Mealie für die nächsten 7 Tage planen</div>';
     else {
-      var when = localDay(f.date), dn = when ? dayName(when) : 'Heute';
+      var when = utcDay(f.date), dn = when ? dayName(when) : 'Heute';
       var det = f.detail || {};
       var meta = [f.minutes ? mins(f.minutes) : f.time_text, servText(f)].filter(Boolean);
       var desc = f.note ? f.text : det.description;
@@ -1924,7 +1925,7 @@
     if (!st) return UI.line('Wird geladen …', []);
     if (st === 'unavailable') return UI.line('Nicht erreichbar', []);
     if (!f) return UI.line('Nichts geplant', []);
-    var when = localDay(f.date);
+    var when = utcDay(f.date);
     return UI.line(when && dayName(when) === 'Heute' ? 'Heute geplant' : 'Nächstes Gericht', []);
   };
   /* The week: one row per day (date plaque like the Cookidoo plan), each meal with its type and time. */
@@ -1936,8 +1937,8 @@
     if (st !== 'ok') return CAL_CSS + M_CSS + lblHtml + '<div class="hrw">' + rowHtml(false, plainHtml, '<div class="hrw-n">' + (st ? 'Speiseplan nicht verfügbar' : 'Wird geladen …') + '</div>') + '</div>';
     var days = ML.data.days || [];
     return CAL_CSS + M_CSS + lblHtml + '<div class="hrw">' + days.map(function (d, i) {
-      var when = localDay(d.date); if (!when) return '';
-      var badgeHtml = '<div class="hrw-b"><b>' + esc(dayUp(when)) + '</b><span>' + when.getDate() + '</span></div>';
+      var when = utcDay(d.date); if (!when) return '';
+      var badgeHtml = '<div class="hrw-b"><b>' + esc(dayUp(when)) + '</b><span>' + when.getUTCDate() + '</span></div>';
       var innerHtml = (d.meals || []).length ? d.meals.map(function (m) {
         var sub = [MEAL_TYPES[m.type] || m.type].concat(m.minutes ? [mins(m.minutes)] : []).join(' · ');
         return '<div><div class="hrw-n">' + esc(mName(m)) + '</div><div class="hrw-s">' + esc(sub) + '</div></div>';
@@ -2433,9 +2434,9 @@
     if (!ok(x) || isDist(x)) return null;
     var u = (x.attributes && x.attributes.unit_of_measurement) || '';
     if (/^(d|days?|tage?)$/i.test(u) && num(x.state) != null) return new Date(Date.now() + num(x.state) * 86400000);
-    // Reines Datum (YYYY-MM-DD) als lokaler Tag – new Date() läse es als UTC (westlich davon: Vortag).
-    var ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(x.state).trim());
-    if (ymd) return new Date(+ymd[1], +ymd[2] - 1, +ymd[3]);
+    // A plain date (YYYY-MM-DD) is that day in the zone it is shown in; new Date() would read it as UTC (west of it: the day before).
+    var ymd = String(x.state).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return new Date(window.casoraDayStart(ymd));
     var t = new Date(x.state); return isNaN(t) ? null : t;
   };
   C.toDate = toDate;
@@ -2658,7 +2659,7 @@
     if (name === 'service_s') {
       /* Weich: nur Fälliges (Inspektion/Ölwechsel in 30 Tagen bzw. 1.500 km, Öl, AdBlue, 12 V). */
       var dd = toDate;
-      var fmtD = function (t) { return t.toLocaleDateString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { day: '2-digit', month: '2-digit', year: 'numeric' }); };
+      var fmtD = function (t) { return t.toLocaleDateString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: window.casoraTimeZone() }); };
       var soon = function (t) { return t && (t - Date.now()) < 30 * 86400000; };
       var due = [], it = dd(r.insp), oc = dd(r.oilDate);
       if (soon(it) || (r.inspKmKm != null && r.inspKmKm <= 1500)) due.push({ icon: 'mdi:wrench-clock', iconTone: 'warn', label: 'Inspektion', sub: r.inspKm != null ? 'in ' + fmtN(r.inspKm) + ' ' + r.inspU : null, value: it ? fmtD(it) : '—', valueTone: 'warn' });
@@ -2685,7 +2686,7 @@
       return UI.group(rows, 'Zustand');
     }
     if (name === 'service') {
-      var d = function (x) { var t = toDate(x); return t ? t.toLocaleDateString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { day: '2-digit', month: '2-digit', year: 'numeric' }) : null; };
+      var d = function (x) { var t = toDate(x); return t ? t.toLocaleDateString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: window.casoraTimeZone() }) : null; };
       var rows2 = [];
       if (r.km != null) rows2.push({ icon: 'mdi:counter', iconTone: 'rgba(255,255,255,0.18)', label: 'Kilometerstand', value: fmtN(r.km) + ' ' + r.kmU });
       var ins = d(r.insp);
@@ -2707,7 +2708,7 @@
         sub: window._casoraHH && window._casoraHH.on() ? null : 'Vom Hersteller, kommt verzögert', value: r.stamp ? ago(r.stamp) : '—' }];
       if (r.refresh) {
         /* Wie beim Aquarium: Tippen → Bestätigungsknopf fährt herein. Unterzeile zeigt den letzten Abruf (24.09.2026). */
-        var hhmm = function (t) { return new Date(t).toLocaleTimeString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { hour: '2-digit', minute: '2-digit' }); };
+        var hhmm = function (t) { return new Date(t).toLocaleTimeString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { hour: '2-digit', minute: '2-digit', timeZone: window.casoraTimeZone() }); };
         var pr = Date.parse((states[r.refresh] || {}).state), rsub = null;
         if (!isNaN(pr) && Date.now() - pr < 30 * 60000) {
           var rs = states[C.id(p, 'reichweite_kombiniert', 'sensor')];
@@ -3428,21 +3429,23 @@
   /* Device name of the bike (popup title), null without a bike. */
   B.name = function (states, entity) { var F = B.find(states || {}, entity); return F.bike && F.bike.name ? F.bike.name : null; };
 
-  /* Date of a date entity (YYYY-MM-DD, local day) or a timestamp sensor; null otherwise. */
+  /* Date of a date entity (YYYY-MM-DD, that day in the Display zone it is shown in) or a timestamp sensor; null otherwise. */
+  var DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
   var toDate = function (s) {
     if (!s) return null;
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-    var d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(s);
+    var d = new Date(DATE_ONLY.test(s) ? window.casoraDayStart(s) : s);
     return isNaN(d) ? null : d;
   };
   B.read = function (states, entity) {
     states = states || {};
     var F = B.find(states, entity), M = F.M;
-    var today = new Date(); today.setHours(0, 0, 0, 0);
     var km = v(states, M.km), dist = v(states, M.dist);
-    var dueDate = toDate(t(states, M.dueDate));
+    var dueRaw = t(states, M.dueDate), dueDate = toDate(dueRaw);
     var dueDays = v(states, M.dueDays);
-    if (dueDays == null && dueDate) dueDays = Math.round((dueDate - today) / 86400000);
+    if (dueDays == null && dueDate) {
+      // Due by the calendar of the house (Home zone).
+      dueDays = Math.round((window.casoraHomeDayStart(DATE_ONLY.test(dueRaw) ? dueRaw : dueDate) - window.casoraHomeDayStart(Date.now())) / 86400000);
+    }
     var dueKm = v(states, M.dueKm), dueOdo = v(states, M.dueOdo);
     var theft = M.theft && states[M.theft];
     /* Bridge: live battery and odometer (the cloud's odometer lags behind until the next sync). */
@@ -3592,7 +3595,7 @@
       if (durS != null) durS = durU === 'h' ? durS * 60 : durU === 's' ? durS / 60 : durS;
       if (ldS == null && durS == null) return '';
       var dayS = null;
-      if (dS) { var tS = Date.parse(dS); dayS = isFinite(tS) ? new Date(tS).toLocaleDateString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { day: 'numeric', month: 'numeric', year: 'numeric' }) : dS; }
+      if (dS) { var tS = toDate(dS); dayS = tS ? tS.toLocaleDateString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: window.casoraTimeZone() }) : dS; }
       return UI.group([{ icon: 'mdi:bike', iconTone: 'accent', label: t(states, M.lastTitle) || 'Fahrt',
         sub: [durS != null ? (durS >= 60 ? Math.floor(durS / 60) + ' Std. ' + Math.round(durS % 60) + ' Min.' : fmtN(Math.round(durS)) + ' Min.') : null, dayS].filter(Boolean).join(' · ') || null,
         value: ldS != null ? fmtN(ldS, 1) + ' km' : '' }], 'Letzte Fahrt');
@@ -3695,7 +3698,7 @@
       if (r.dueDate || daysTxt) {
         rows5.push({ icon: 'mdi:wrench-clock', iconTone: r.serviceDue ? 'warn' : 'accent', label: 'Nächster Service',
           sub: r.dueDate ? daysTxt : null,
-          value: r.dueDate ? r.dueDate.toLocaleDateString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { day: '2-digit', month: '2-digit', year: 'numeric' }) : (r.dueDays <= 0 ? 'Fällig' : daysTxt),
+          value: r.dueDate ? r.dueDate.toLocaleDateString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: window.casoraTimeZone() }) : (r.dueDays <= 0 ? 'Fällig' : daysTxt),
           valueTone: r.serviceDue ? 'warn' : null });
       }
       if (r.dueKm != null) rows5.push({ icon: 'mdi:road-variant', iconTone: r.dueKm <= 0 ? 'warn' : DIM, label: 'Service nach Strecke', value: r.dueKm <= 0 ? 'Fällig' : 'in ' + fmtN(Math.round(r.dueKm)) + ' km', valueTone: r.dueKm <= 0 ? 'warn' : null });
@@ -3887,11 +3890,10 @@
   var SYS_EXTRA = [['update.hacs_update', 'Marketplace'], ['update.casora_update', 'Casora']];
   var fmtNext = function (ts) {
     var t = Date.parse(ts); if (isNaN(t)) return null;
-    var d = new Date(t), now = new Date();
-    var day = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    var dd = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - day) / 86400000);
-    var hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-    return (dd === 0 ? 'heute' : dd === 1 ? 'morgen' : d.toLocaleDateString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { weekday: 'short', day: '2-digit', month: '2-digit' })) + ' ' + hm;
+    var d = new Date(t), w = window.casoraWall(t);
+    var dd = Math.round((window.casoraDayStart(t) - window.casoraDayStart(Date.now())) / 86400000);
+    var hm = String(w.hour).padStart(2, '0') + ':' + String(w.minute).padStart(2, '0');
+    return (dd === 0 ? 'heute' : dd === 1 ? 'morgen' : d.toLocaleDateString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: window.casoraTimeZone() })) + ' ' + hm;
   };
   // 26.09.2026: Verlauf so lang wie System (gleich hohe Spalten).
   var sysRowsN = function (states, C) {

@@ -7,6 +7,7 @@
 //   node dev/unit/glocke_pulse.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const root = new URL('../../custom_components/casora/scripts/', import.meta.url);
 const core = fs.readFileSync(new URL('casora-core.js', root), 'utf8');
@@ -48,6 +49,7 @@ const hass = { entities, devices, areas, callWS: () => Promise.resolve([]) };
 Object.defineProperty(hass, 'states', { get: () => states });
 const store = { casora_notify_read_v1: '0' };
 globalThis.window = globalThis;
+loadSaverClock(window);
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 globalThis.document = {
   readyState: 'complete', hidden: false,

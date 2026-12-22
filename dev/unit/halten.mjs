@@ -3,7 +3,9 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadLightPopup } from './lib/light_popup_env.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 globalThis.window = globalThis;
+loadSaverClock(window);
 globalThis.document = { querySelector: () => null, addEventListener: () => {} };
 globalThis.addEventListener = () => {};
 globalThis.casoraLocale = () => 'de-DE'; // Uhrzeit nicht von der Systemsprache abhängig (GitHub läuft auf Englisch)

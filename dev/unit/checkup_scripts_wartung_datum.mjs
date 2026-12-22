@@ -4,12 +4,14 @@
 process.env.TZ = 'America/New_York';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/03-popups.js', import.meta.url), 'utf8');
 const a = src.indexOf('(function () {\n  if (window._casoraCar) return;');
 const b = src.indexOf('\n})();', a);
 assert.ok(a > 0 && b > a, 'Fahrzeug-Block gefunden');
 const window = {};
+loadSaverClock(window);
 const document = { querySelector: () => ({ hass: { entities: {}, states: {} } }) };
 new Function('window', 'document', src.slice(a, b + 6))(window, document);
 const C = window._casoraCar;

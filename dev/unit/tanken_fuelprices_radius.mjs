@@ -5,6 +5,7 @@
 //   node dev/unit/tanken_fuelprices_radius.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const SRC = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/12-tanken.js', import.meta.url), 'utf8');
 const SID = 'sensor.casora_tanken_home_e10';
@@ -17,6 +18,7 @@ const states = (radius_km, stations) => ({
 
 const el = () => ({ style: {}, setProperty() {}, appendChild() {}, addEventListener() {}, querySelector: () => null });
 const win = globalThis;
+loadSaverClock(win);
 win.window = win;
 win.document = { querySelector: () => ({ hass: { entities: {}, locale: { language: 'de' } } }), createElement: el, addEventListener() {} };
 win.addEventListener = () => {};

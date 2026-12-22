@@ -368,15 +368,13 @@
   // Deutsch „09:05“ zweistellig, sonst hour 'numeric': Englisch „9:05 AM“ statt „09:05 AM“.
   var clock = function (ms) {
     var l = loc();
-    return new Date(ms).toLocaleTimeString(l, { hour: !l || /^de/i.test(String(l)) ? '2-digit' : 'numeric', minute: '2-digit' });
+    return new Date(ms).toLocaleTimeString(l, { hour: !l || /^de/i.test(String(l)) ? '2-digit' : 'numeric', minute: '2-digit', timeZone: window.casoraTimeZone() });
   };
   var dayWord = function (ms, now) {
-    var a = new Date(now || Date.now()); a.setHours(0, 0, 0, 0);
-    var b = new Date(ms); b.setHours(0, 0, 0, 0);
-    var d = Math.round((a - b) / 86400000);
+    var d = Math.round((window.casoraDayStart(now || Date.now()) - window.casoraDayStart(ms)) / 86400000);
     if (d === 0) return null;
     if (d === 1) return 'Gestern';
-    return b.toLocaleDateString(loc(), { weekday: 'short', day: 'numeric', month: 'numeric' });
+    return new Date(ms).toLocaleDateString(loc(), { weekday: 'short', day: 'numeric', month: 'numeric', timeZone: window.casoraTimeZone() });
   };
 
   // ── Popup-Rahmen: Kopf rot bei Klingeln/Erkennung, kein Hauptschalter ─────
@@ -630,7 +628,7 @@
           var dw = dayWord(e.at, now), prev = items[i - 1];
           // Tagesetikett kurz wie im Person-Verlauf („Gestern“, sonst Wochentag „Mi“) – das Datum machte die Spalte breiter.
           var day = dw && (!prev || dayWord(prev.at, now) !== dw)
-            ? (dw === 'Gestern' ? dw : new Date(e.at).toLocaleDateString(loc(), { weekday: 'short' }).replace(/\.$/, '')) : '';
+            ? (dw === 'Gestern' ? dw : new Date(e.at).toLocaleDateString(loc(), { weekday: 'short', timeZone: window.casoraTimeZone() }).replace(/\.$/, '')) : '';
           var ring = e.kind === 'ring', last = i === items.length - 1;
           var isNew = e === newest && now - e.at < HOLD;
           var what = ring ? 'Hat geklingelt' : KL.label(e.kind) + ' erkannt';

@@ -132,6 +132,8 @@
     }
     if (!window.casoraDayStart) window.casoraDayStart = (t, hass, n) => { const d = new Date(typeof t === 'string' ? t + 'T00:00:00' : t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (n || 0)).getTime(); };   // display-zone: fallback, degraded block when casora-time.js failed to load: device zone by design
     if (!window.casoraWall) window.casoraWall = (t) => { const d = new Date(t); return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour: d.getHours(), minute: d.getMinutes(), second: d.getSeconds() }; };   // display-zone: fallback, degraded block when casora-time.js failed to load: device zone by design
+    if (!window.casoraDayTime) window.casoraDayTime = (t, minutes) => { const d = new Date(typeof t === 'string' ? t + 'T00:00:00' : t); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, minutes).getTime(); };   // display-zone: fallback, degraded block when casora-time.js failed to load: device zone by design
+    if (!window.casoraHomeDayTime) window.casoraHomeDayTime = window.casoraDayTime;
     if (!window.casoraHomeWall) window.casoraHomeWall = window.casoraWall;
     if (!window.casoraHomeDayStart) window.casoraHomeDayStart = window.casoraDayStart;
     if (!window.casoraShortDate) window.casoraShortDate = (t) => new Intl.DateTimeFormat(window.casoraLocale ? window.casoraLocale() : 'de-DE', { day: 'numeric', month: 'short' }).format(new Date(t));   // display-zone: fallback, degraded block when casora-time.js failed to load: device zone by design
@@ -1636,7 +1638,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     var h = Math.floor(mins / 60), m = mins % 60;
     var on = run.action === 'turn_on';
     var loc = window.casoraLocale ? window.casoraLocale() : 'de-DE';
-    var clock = new Date(at).toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' });
+    var clock = new Date(at).toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit', timeZone: window.casoraTimeZone() });
     var word = on ? 'An um' : 'Aus um';
     return {
       action: on ? 'turn_on' : 'turn_off', at: at, left: left, minutes: mins,
@@ -1737,7 +1739,8 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     var v = vars || {};
     var mode = v.casora_greeting;
     if (mode !== 'time' && mode !== 'names' && mode !== 'user') return null;
-    var h = (now || new Date()).getHours();
+    // The clock in the header stands next to it, so the greeting reads the same one (Display zone).
+    var h = window.casoraWall(now || new Date(), hass).hour;
     var g = tr(h >= 5 && h < 11 ? 'Guten Morgen' : h >= 11 && h < 18 ? 'Guten Tag' : 'Guten Abend');
     var names = [];
     if (mode === 'user') names = [first(hass && hass.user && hass.user.name)].filter(Boolean);
@@ -14738,9 +14741,7 @@ window.casoraMenuGlass = {
     }
     var bits = [];
     if (watered) {
-      var d0 = new Date(); d0.setHours(0, 0, 0, 0);
-      var dw = new Date(ms(watered)); dw.setHours(0, 0, 0, 0);
-      var days = Math.round((d0 - dw) / 86400000);
+      var days = Math.round((window.casoraDayStart(Date.now()) - window.casoraDayStart(ms(watered))) / 86400000);
       bits.push(days <= 0 ? 'Heute gegossen'
         : days === 1 ? 'Gestern gegossen' : 'Vor ' + days + ' Tagen gegossen');
     }
@@ -17180,7 +17181,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     var n = _pn && _pn[k];
     if (!n || !window.casoraPopup) return;
     var when = Date.parse(n.created_at || '');
-    var stamp = when ? new Date(when).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    var stamp = when ? new Date(when).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: window.casoraTimeZone() }) : '';
     // Inline handlers do not survive the card's rendering: one listener on the page, found by the attribute.
     // touchend as well as click: the popup's button-card cancels touchend, so on a phone no click follows a finger
     // tap and „Löschen“ did nothing (owner, iPhone, 16.11.2026). Same pattern as the other popup rows.
@@ -17397,9 +17398,8 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     return d >= 60000 ? Math.round(d / 60000) : 0;
   };
   window.casoraDaysAgo = function (m) {
-    var now = new Date(Date.now()), then = new Date(Date.now() - Math.max(0, Number(m) || 0) * 60000);
-    return Math.max(1, Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate())
-      - new Date(then.getFullYear(), then.getMonth(), then.getDate())) / 86400000));
+    var now = Date.now(), then = now - Math.max(0, Number(m) || 0) * 60000;
+    return Math.max(1, Math.round((window.casoraDayStart(now) - window.casoraDayStart(then)) / 86400000));
   };
   /* Installed, but Home Assistant still has to restart - one rule for the Updates tile, popup and bell.
      State off with installed == latest, and either HACS' text "Restart of Home Assistant required" in
@@ -17574,7 +17574,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     if (m < 60) return 'vor ' + m + ' Min.';
     var h = Math.round(m / 60);
     // Kalendertage statt 24-h-Blöcke: vor 36 Stunden ist noch „Gestern“ (#11).
-    var d = Math.round((new Date(new Date().setHours(0, 0, 0, 0)) - new Date(new Date(ms).setHours(0, 0, 0, 0))) / 86400000);
+    var d = Math.round((window.casoraDayStart(Date.now()) - window.casoraDayStart(ms)) / 86400000);
     if (h < 24 || d < 1) return 'vor ' + h + ' Std.';
     return d === 1 ? 'gestern' : 'vor ' + d + ' Tagen';
   }
@@ -18538,8 +18538,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     }
 
     if (on('plants')) {
-      var midnight = new Date();
-      midnight.setHours(0, 0, 0, 0);
+      var midnight = window.casoraHomeDayStart(Date.now(), hass);   // a new day at the house: the note counts as new again
       ids.forEach(function (id) {
         if (!isPlant(hass, id)) return;
         var st = S[id];
@@ -18554,7 +18553,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
         var soil = parseFloat(first.current);
         rows.push({
           id: 'casora:plant:' + id,
-          when: Math.max(Date.parse(st.last_changed || '') || 0, midnight.getTime()),
+          when: Math.max(Date.parse(st.last_changed || '') || 0, midnight),
           label: nameOf(st) + ' ' + word,
           sub: (first.sensor_type === 'moisture' && isFinite(soil))
             ? 'Boden bei ' + Math.round(soil) + '%' : null,
@@ -18563,7 +18562,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
           entity: id,
           opens: ['casora_plant', 'casora_popup_plant'],
           // Tag im Schlüssel: jeden Morgen wieder neu, wie bisher.
-          seen: [id + '|' + first.sensor_type + ':' + first.status + '|' + midnight.getTime()],
+          seen: [id + '|' + first.sensor_type + ':' + first.status + '|' + midnight],
         });
       });
     }
@@ -18674,7 +18673,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     var h = hassOf();
     return typeof window.casoraClockText === 'function' ? window.casoraClockText(h, window.casoraUse12(h), new Date(ms)) : '';   // no second copy of the clock rule
   }
-  function dayStartOf(ms) { var d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  function dayStartOf(ms) { return window.casoraDayStart(ms, hassOf()); }   // the days of hmOf's clock
   // The text of one entry: the part after what all labels of the stack share (the device's name), first letter up.
   function tlTexts(head) {
     var ms = (head && head.members) || [];
@@ -18714,7 +18713,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
       var dayLine = d !== today && dayStartOf(prev.when) !== d;
       var dd = Math.round((today - d) / 86400000);
       out.push({ m: m, text: tr(texts[i]), time: hmOf(m.when),
-        day: dayLine ? (dd === 1 ? tr('Gestern') : new Date(m.when).toLocaleDateString(window.casoraLocale ? window.casoraLocale() : 'de-DE', { weekday: 'long' })) : '',
+        day: dayLine ? (dd === 1 ? tr('Gestern') : new Date(m.when).toLocaleDateString(window.casoraLocale ? window.casoraLocale() : 'de-DE', { weekday: 'long', timeZone: window.casoraTimeZone(hassOf()) })) : '',
         rel: i <= TL_REL && now - m.when < 864e5 ? tr(ago(m.when)) : '' });
     });
     return out;

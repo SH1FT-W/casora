@@ -6,6 +6,7 @@
 // @deckt: custom_components/casora/scripts/local/01-basis.js#casoraWarnings dashboards/casora/button_card_templates.json#casora_weather_warning,casora_popup_weather_warning
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const R = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 const basis = R('../../custom_components/casora/scripts/local/01-basis.js');
@@ -14,6 +15,7 @@ const T = JSON.parse(R('../../dashboards/casora/button_card_templates.json'));
 const block = basis.match(/  window\.casoraWarnings = \(function \(\) \{[\s\S]*?\n  \}\)\(\);\n/);
 assert.ok(block, 'casoraWarnings block in 01-basis.js');
 globalThis.window = { matchMedia: () => ({ matches: false }), casoraStateFit: (t) => t };
+loadSaverClock(window);
 new Function('window', block[0])(window);
 const W = window.casoraWarnings;
 

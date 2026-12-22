@@ -857,11 +857,12 @@
       const m = /^(?:(mon|tue|wed|thu|fri|sat|sun)\s+)?(\d{1,2}):(\d{2})$/.exec(String(v || "").trim().toLowerCase());
       return m ? { day: m[1] || null, time: m[2].padStart(2, "0") + ":" + m[3] } : null;
     };
-    const dayName = (self, d) => new Intl.DateTimeFormat(planLang(self), { weekday: "long" })
-      .format(new Date(2026, 0, 5 + PLAN_DAYS.indexOf(d)));  // 05.01.2026 was a Monday
+    // A weekday and a clock value, no instants: written and read in UTC.
+    const dayName = (self, d) => new Intl.DateTimeFormat(planLang(self), { weekday: "long", timeZone: "UTC" })
+      .format(new Date(Date.UTC(2026, 0, 5 + PLAN_DAYS.indexOf(d))));  // 05.01.2026 was a Monday
     const timeName = (self, hm) => {
       const [h, m] = hm.split(":").map(Number);
-      return new Intl.DateTimeFormat(planLang(self), { hour: "numeric", minute: "2-digit" }).format(new Date(2026, 0, 5, h, m));
+      return new Intl.DateTimeFormat(planLang(self), { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 5, h, m)));
     };
     const planText = (self, v) => {
       const p = planParse(v);
@@ -1279,7 +1280,7 @@
         rr.row.appendChild(wrap);
         const st = tk.status || {};
         if (st.at) {
-          const when = new Date(st.at).toLocaleTimeString((this._hass && this._hass.language) || undefined, { hour: "2-digit", minute: "2-digit" });
+          const when = new Date(st.at).toLocaleTimeString((this._hass && this._hass.language) || undefined, { hour: "2-digit", minute: "2-digit", timeZone: window.casoraTimeZone(this._hass) });
           host.appendChild(el("p", "cs-lede", st.ok ? t("Last request {t}: {n} gas stations.").replace("{t}", when).replace("{n}", st.count)
             : t("Last request {t} failed: {x}").replace("{t}", when).replace("{x}", st.error || "")));
         }

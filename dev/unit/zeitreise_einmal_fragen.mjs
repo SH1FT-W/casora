@@ -3,9 +3,11 @@
 // Vorschau eines Stands stand dieselbe Verlustliste auf der Seite und noch einmal im Dialog.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const P = {};
 const window = { __casoraPanelInternals: { extractAny: (c) => c } };
+loadSaverClock(window);
 const customElements = { whenDefined: () => Promise.resolve(), get: () => ({ prototype: P }) };
 const vsrc = fs.readFileSync(new URL('../../custom_components/casora/panel/casora-panel-versions.js', import.meta.url), 'utf8');
 new Function('window', 'customElements', 'document', 'localStorage', vsrc)(window, customElements, {}, { getItem: () => null, setItem() {} });

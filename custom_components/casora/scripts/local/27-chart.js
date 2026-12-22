@@ -49,11 +49,17 @@
   var T = function (x) { return window.casoraTr ? window.casoraTr(x) : x; };
   var loc = function () { return window.casoraLocale ? window.casoraLocale() : 'de-DE'; };
   var two = function (n) { return (n < 10 ? '0' : '') + n; };
-  var hm = function (ms) { var d = new Date(ms); return two(d.getHours()) + ':' + two(d.getMinutes()); };
-  var dayStart = function (ms) { var d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
-  var monthStart = function (ms, back) { var d = new Date(ms); return new Date(d.getFullYear(), d.getMonth() - (back || 0), 1).getTime(); };
+  // Hours, days and months here are the buckets of Home Assistant's statistics: the Home zone. Their names are read off the
+  // same wall clock, written as a UTC date (utcOf).
+  var hm = function (w) { return two(w.hour) + ':' + two(w.minute); };
+  var utcOf = function (w) { return new Date(Date.UTC(w.year, w.month - 1, w.day)); };
+  var dayStart = function (ms, n) { return window.casoraHomeDayStart(ms, undefined, n); };
+  var monthStart = function (ms, back) {
+    var w = window.casoraHomeWall(ms);
+    return dayStart(new Date(Date.UTC(w.year, w.month - 1 - (back || 0), 1)).toISOString().slice(0, 10));
+  };
   // Start of the current bucket of a range: today (hours/days) or this month (year).
-  var hourStart = function (ms) { var d = new Date(ms); d.setMinutes(0, 0, 0); return d.getTime(); };
+  var hourStart = function (ms) { var w = window.casoraHomeWall(ms); return ms - (w.minute * 60 + w.second) * 1000 - ms % 1000; };
   var curStart = function (span, now) { return span === '1y' ? monthStart(now) : dayStart(now); };
   var kick = function (el) {
     try {
@@ -251,9 +257,9 @@
     if (hit && hit.key === key) { if (el && hit.busy && hit.wait.indexOf(el) < 0) hit.wait.push(el); return hit.data; }
     var cell = cache[ck] = { key: key, data: hit ? hit.data : null, busy: true, wait: el ? [el] : [] };
     var now = Date.now(), per = PERIOD[span];
-    // Day buckets start at local midnight, month buckets on the 1st: the range begins there too, so the first
+    // Day buckets start at Home Assistant's midnight, month buckets on the 1st: the range begins there too, so the first
     // bucket is whole – the year is this month plus the eleven before it.
-    var from = per === 'month' ? monthStart(now, 11) : per === 'day' ? dayStart(now - MS[span]) : now - MS[span];
+    var from = per === 'month' ? monthStart(now, 11) : per === 'day' ? dayStart(now, -Math.round(MS[span] / 864e5)) : now - MS[span];
     var msg = { type: 'recorder/statistics_during_period', start_time: new Date(from).toISOString(),
       statistic_ids: [id], period: per, types: kind === 'total' ? ['change'] : ['mean', 'min', 'max'] };
     var units = M.units(st);
@@ -416,13 +422,15 @@
 
   // Time of a statistics bucket: hour → "14:00" / "Gestern 14:00", day → "Heute" / "Gestern" / weekday,
   // month → "Dieser Monat" / "Oktober 2026".
-  var at = function (t, span, now) {
-    var dd = Math.round((dayStart(now) - dayStart(t)) / 864e5);
-    if (span === '24h') return dd <= 0 ? hm(t) : T('Gestern') + ' ' + hm(t);
-    if (span === '1y') return t >= monthStart(now) ? T('Dieser Monat') : new Date(t).toLocaleDateString(loc(), { month: 'long', year: 'numeric' });
+  // shape 'line' over 24 h: the hour reads like the line's own axis, in the Display zone.
+  var at = function (t, span, now, shape) {
+    if (span === '24h' && shape === 'line') return (t >= window.casoraDayStart(now) ? '' : T('Gestern') + ' ') + hm(window.casoraWall(t));
+    var dd = Math.round((dayStart(now) - dayStart(t)) / 864e5), w = window.casoraHomeWall(t);
+    if (span === '24h') return dd <= 0 ? hm(w) : T('Gestern') + ' ' + hm(w);
+    if (span === '1y') return t >= monthStart(now) ? T('Dieser Monat') : utcOf(w).toLocaleDateString(loc(), { month: 'long', year: 'numeric', timeZone: 'UTC' });
     if (dd <= 0) return T('Heute');
     if (dd === 1) return T('Gestern');
-    return new Date(t).toLocaleDateString(loc(), span === '30d' ? { day: 'numeric', month: 'numeric' } : { weekday: 'short' }).replace(/\.$/, '');
+    return utcOf(w).toLocaleDateString(loc(), Object.assign(span === '30d' ? { day: 'numeric', month: 'numeric' } : { weekday: 'short' }, { timeZone: 'UTC' })).replace(/\.$/, '');
   };
 
   M.at = at;
@@ -517,14 +525,14 @@
       if (C.kind === 'total') {
         if (d.today != null) r.push({ icon: 'calendar-day', iconTone: 'accent', label: span === '1y' ? 'Dieser Monat' : 'Heute', value: M.fmt(hass, C.id, d.today) });
         if (span !== '24h' && d.sum != null) r.push({ icon: 'calendar', iconTone: 'accent', label: HEAD[span], value: M.fmt(hass, C.id, d.sum) });
-        if (d.max) r.push({ icon: 'mdi:arrow-up-bold-outline', iconTone: 'bad', label: span === '24h' ? 'Höchste Stunde' : span === '1y' ? 'Höchster Monat' : 'Höchster Tag', sub: at(d.max.t, span, now), value: M.fmt(hass, C.id, d.max.v) });
-        if (d.min) r.push({ icon: 'mdi:arrow-down-bold-outline', iconTone: 'accent', label: span === '24h' ? 'Niedrigste Stunde' : span === '1y' ? 'Niedrigster Monat' : 'Niedrigster Tag', sub: at(d.min.t, span, now), value: M.fmt(hass, C.id, d.min.v) });
+        if (d.max) r.push({ icon: 'mdi:arrow-up-bold-outline', iconTone: 'bad', label: span === '24h' ? 'Höchste Stunde' : span === '1y' ? 'Höchster Monat' : 'Höchster Tag', sub: at(d.max.t, span, now, shape), value: M.fmt(hass, C.id, d.max.v) });
+        if (d.min) r.push({ icon: 'mdi:arrow-down-bold-outline', iconTone: 'accent', label: span === '24h' ? 'Niedrigste Stunde' : span === '1y' ? 'Niedrigster Monat' : 'Niedrigster Tag', sub: at(d.min.t, span, now, shape), value: M.fmt(hass, C.id, d.min.v) });
         if (span === '24h' && d.perBucket != null) r.push({ icon: 'mdi:approximately-equal', iconTone: 'accent', label: 'Ø pro Stunde', value: M.fmt(hass, C.id, d.perBucket) });
         if (d.perDay != null) r.push({ icon: 'mdi:approximately-equal', iconTone: 'accent', label: 'Ø pro Tag', value: M.fmt(hass, C.id, d.perDay) });
         if (d.perMonth != null) r.push({ icon: 'mdi:approximately-equal', iconTone: 'accent', label: 'Ø pro Monat', value: M.fmt(hass, C.id, d.perMonth) });
       } else {
-        if (d.max) r.push({ icon: 'mdi:arrow-up-bold-outline', iconTone: 'bad', label: 'Höchster Wert', sub: at(d.max.t, span, now), value: M.fmt(hass, C.id, d.max.v) });
-        if (d.min) r.push({ icon: 'mdi:arrow-down-bold-outline', iconTone: 'accent', label: 'Tiefster Wert', sub: at(d.min.t, span, now), value: M.fmt(hass, C.id, d.min.v) });
+        if (d.max) r.push({ icon: 'mdi:arrow-up-bold-outline', iconTone: 'bad', label: 'Höchster Wert', sub: at(d.max.t, span, now, shape), value: M.fmt(hass, C.id, d.max.v) });
+        if (d.min) r.push({ icon: 'mdi:arrow-down-bold-outline', iconTone: 'accent', label: 'Tiefster Wert', sub: at(d.min.t, span, now, shape), value: M.fmt(hass, C.id, d.min.v) });
         if (d.mean != null) r.push({ icon: 'mdi:approximately-equal', iconTone: 'accent', label: 'Durchschnitt', value: M.fmt(hass, C.id, d.mean) });
       }
       return r.length ? UI.group(r, head) : '';

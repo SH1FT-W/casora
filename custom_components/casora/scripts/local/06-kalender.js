@@ -103,14 +103,6 @@
   // skip(ev) (optional) leaves an event out before the order applies: the greeting drops its waste events this way.
   // at (optional): the time to pick for; the callers' own clock (default: now).
   // timedFirst (optional): the Timed first order (see casoraCalendarBest); omitted or falsy, the default order.
-  // A calendar state's start_time or end_time ("2026-12-12 13:00:00", Home Assistant's own clock): that clock time as an
-  // instant in the Display zone, so the tile shows the time the state names.
-  var stateTime = function (text) {
-    var m = String(text).match(/^(\d{4}-\d\d-\d\d)[ T](\d\d):(\d\d)/);
-    if (!m) return new Date(String(text).replace(' ', 'T'));
-    var mins = +m[2] * 60 + +m[3], t = window.casoraDayStart(m[1]) + mins * 60000, w = window.casoraWall(t);
-    return new Date(t + (mins - (w.hour * 60 + w.minute)) * 60000);   // a clock change earlier that day moved the offset
-  };
   K.next = function (states, variables, skip, at, timedFirst) {
     var now = at ? new Date(at) : new Date(), events = [];
     var ha = document.querySelector('home-assistant');
@@ -133,7 +125,7 @@
       }
       var s = states[c.entity], a = s && s.attributes;
       if (!a || !a.message || !a.start_time) return;
-      var st = stateTime(a.start_time), en = stateTime(a.end_time || a.start_time);
+      var st = window.casoraCalendarStateTime(a.start_time), en = window.casoraCalendarStateTime(a.end_time || a.start_time);
       if (isNaN(st)) return;
       // Inside the fetched window the cache answers; the state covers only distant events.
       if (authoritative && st < cache.end && en > cache.start) return;

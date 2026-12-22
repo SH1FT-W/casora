@@ -6,8 +6,10 @@
 //   node dev/unit/kaffee.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 globalThis.window = globalThis;
+loadSaverClock(window);
 let HASS = null;
 globalThis.document = { querySelector: (q) => (q === 'home-assistant' && HASS ? { hass: HASS, dispatchEvent() {} } : null) };
 globalThis.localStorage = (() => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); } }; })();

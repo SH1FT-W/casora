@@ -9,6 +9,7 @@
 // @deckt: custom_components/casora/scripts/local/01-basis.js#slotLog,slotFamily,describe,prepare custom_components/casora/scripts/casora-core.js#collect,stackUp
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const rd = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const core = rd('custom_components/casora/scripts/casora-core.js');
@@ -32,6 +33,7 @@ Date.now = () => NOW;
 const store = {};
 let hass;
 globalThis.window = globalThis;
+loadSaverClock(window);
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 globalThis.document = {
   readyState: 'complete', hidden: false,

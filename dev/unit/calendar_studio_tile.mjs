@@ -43,6 +43,7 @@ const makeWindow = ({ withRule = true, waste = null } = {}) => {
   if (withRule && rule) new Function('window', rule)(w);
   // The Studio loads the finder too: casoraCalendars picks the calendars (the same block as the dashboard).
   if (withRule) loadCalendars(w);
+  loadSaverClock(w);
   return w;
 };
 const tileStateWord = (w) => new Function('window', tileStateWordSrc)(w);

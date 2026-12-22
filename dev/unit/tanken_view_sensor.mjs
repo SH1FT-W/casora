@@ -5,6 +5,7 @@
 // Fake hass and popup only ("tanken_fresh" style): no browser, no jsdom.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const SRC = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/12-tanken.js', import.meta.url), 'utf8');
 const SID = 'sensor.casora_tanken_home_e10';
@@ -31,6 +32,7 @@ function fakePop() {
 }
 
 const win = globalThis;
+loadSaverClock(win);
 const hassDoc = { querySelector: () => ({ hass: { entities: {}, locale: { language: 'de' }, states: STATES } }) };
 win.window = win;
 win.document = Object.assign(hassDoc, { createElement: () => el(), addEventListener() {} });

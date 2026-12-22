@@ -3,6 +3,7 @@
 //   node dev/unit/relative_zeit.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 const read = (p) => fs.readFileSync(new URL('../../custom_components/casora/scripts/' + p, import.meta.url), 'utf8');
 const NOW = new Date(2026, 9, 6, 21, 0, 0).getTime();   // heute 21:00 Ortszeit
 const RealDate = Date;
@@ -10,6 +11,7 @@ class FakeDate extends RealDate { constructor(...a) { super(...(a.length ? a : [
 const H = 3600000;
 // The modules' minute counts go through window.casoraAgoMin (casora-core.js); without it they round as before.
 globalThis.window = globalThis.window || {};
+loadSaverClock(window);
 const pick = (src, re) => { const m = src.match(re); assert.ok(m, String(re)); return m[0]; };
 
 const core = new Function('Date', pick(read('casora-core.js'), /  function ago\(ms\) \{[\s\S]*?\n  \}\n/) + ' return ago;')(FakeDate);
@@ -35,7 +37,7 @@ console.log('ok relative_zeit');
 {
   const core = read('casora-core.js');
   const def = pick(core, /  window\.casoraDaysAgo = function \(m\) \{[\s\S]*?\n  \};/);
-  const w = {};
+  const w = loadSaverClock({});
   new Function('window', 'Date', def)(w, FakeDate);
   assert.equal(w.casoraDaysAgo(36 * 60), 1, '36 Std. → 1 Tag (gestern)');
   assert.equal(w.casoraDaysAgo(24 * 60), 1);

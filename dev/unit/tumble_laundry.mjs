@@ -8,12 +8,14 @@
 //   node dev/unit/tumble_laundry.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/02-devices.js', import.meta.url), 'utf8');
 const finder = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/00-finder.js', import.meta.url), 'utf8');
 const media = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/05-standard-medien.js', import.meta.url), 'utf8');
 const hass = { entities: {}, devices: {}, states: {}, areas: {} };
 globalThis.window = globalThis;
+loadSaverClock(window);
 globalThis.document = { querySelector: (s) => (s === 'home-assistant' ? { hass } : null), addEventListener() {},
   head: { appendChild() {} }, createElement: () => ({ style: {} }) };
 globalThis.addEventListener = () => {};

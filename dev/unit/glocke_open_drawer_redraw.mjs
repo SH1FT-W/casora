@@ -3,6 +3,7 @@
 // must reach the open drawer at once, not only after the drawer is closed and opened again.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const core = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');
 const start = core.indexOf('(function () {\n  if (window._casoraNotify) return;');
@@ -54,6 +55,7 @@ const element = () => {
 };
 
 globalThis.window = globalThis;
+loadSaverClock(window);
 window.innerWidth = 1200;
 window.innerHeight = 800;
 window.CASORA_SETTINGS = { cameras: [] };

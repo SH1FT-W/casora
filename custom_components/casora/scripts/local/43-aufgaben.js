@@ -40,18 +40,19 @@
     if (!s || !hass) return;
     T.ids(hass.states, vars).forEach(function (id) { s.items(hass, id); });
   };
-  var day0 = function (d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
-  // A due date as a word: { text, over }, or null without one. A date alone is that whole day.
+  // A due date as a word: { text, over }, or null without one. A date alone is that whole day at the house (Home zone); a
+  // date with a time is an instant, shown in the Display zone.
   T.dueWord = function (due, now) {
     if (!due) return null;
-    var str = String(due), dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(str), p = str.split('-');
-    var d = dateOnly ? new Date(+p[0], +p[1] - 1, +p[2]) : new Date(str);
+    var str = String(due), dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(str);
+    var d = new Date(str);
     if (isNaN(d.getTime())) return null;
-    var at = now || new Date(), days = Math.round((day0(d) - day0(at)) / 86400000);
+    var at = now || new Date(), start = dateOnly ? window.casoraHomeDayStart : window.casoraDayStart;
+    var days = Math.round((start(dateOnly ? str : d) - start(at)) / 86400000), w = dateOnly ? null : window.casoraWall(d);
     var two = function (n) { return String(n).padStart(2, '0'); };
-    var clock = dateOnly ? '' : ' ' + two(d.getHours()) + ':' + two(d.getMinutes());
+    var clock = dateOnly ? '' : ' ' + two(w.hour) + ':' + two(w.minute);
     var over = dateOnly ? days < 0 : d.getTime() < at.getTime();
-    var word = window.casoraDayWord(d, { now: at });
+    var word = dateOnly ? window.casoraDayWord(days) || +str.slice(8) + '.' + +str.slice(5, 7) + '.' : window.casoraDayWord(d, { now: at });
     return { text: over && days !== 0 ? 'Überfällig · ' + word : word + clock, over: over };
   };
   // Due ones first, soonest on top; the rest keep the list's own order.

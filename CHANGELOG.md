@@ -22,11 +22,13 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 - **Appointments arrive at once (#420):** calendar popup, Agenda tile, greeting and screensavers follow Home Assistant's live calendar updates instead of asking every five minutes. Thanks to @ejetzass.
 
 ### Improved
+- **All designs easier to read:** buttons in Home Assistant's own pages, today in its calendar, switches on active tiles and "Remove all" in the bell now stand out in every design, light and dark. In Casora Dämmerung and Casora Farbe an alarm no longer looks like the accent color, Casora Marine keeps its warm sand by day, and Casora Glas is calmer over dark photos.
 - **Lock:** its view lists the lock's own warnings: tampering, vibration and problems (#369).
 - **Bell:** a smoke, water or gas alarm that is over now also shows when no dashboard was open at the time, with start and end.
 - **After a restart:** popups say that Home Assistant is starting instead of asking you to assign the device again.
 
 ### Fixed
+- **Time zones (#356):** heating plans, charts, daily counts, due dates and matchdays follow Home Assistant's time zone, even if the browser or tablet is set to another one. Displayed times and "yesterday" follow the time zone in your user profile, also in the Studio. Frigate recordings keep the browser's time zone. Thanks to @ejetzass.
 - **Player on Home (#373):** a player started by a scene now shows up right away, also when something else is already playing or the scenes row is open. Before, it often appeared only after switching to a room and back. A playback list you closed opens again when the same music is started anew.
 - **Studio, phone layout overwritten:** if the phone dashboard was changed somewhere else, for example in Home Assistant's own editor, saving in the Studio replaced that change without asking. Now the Studio asks first, as it already did for the desktop dashboard.
 - **Studio, failed save:** "Save failed" disappeared after a second and "Change applied" took its place. The error now stays until you act, and Cmd/Ctrl+S also saves what you typed just before.

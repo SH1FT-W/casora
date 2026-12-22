@@ -348,12 +348,13 @@
     return tr(sec < 60 ? Math.round(sec) + ' s' : Math.max(1, Math.round(sec / 60)) + ' Min.');
   };
   F.lenWord = lenWord;
-  F.fileName = function (cam, ms, ext, len) {
-    var d = new Date(ms || Date.now()), z = function (n) { return String(n).padStart(2, '0'); };
+  // rec: a piece of the recordings, named with the player's clock (the browser's zone, see recClock).
+  F.fileName = function (cam, ms, ext, len, rec) {
+    var d = window.casoraWall(ms || Date.now(), rec ? null : undefined), z = function (n) { return String(n).padStart(2, '0'); };
     var bad0 = /[\\/:*?"<>|]+/g;
     var nm = String(cam || 'Frigate').replace(bad0, ' ').replace(/\s+/g, ' ').trim() || 'Frigate';
     var lw = lenWord(len).replace(bad0, ' ');
-    return nm + ' ' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + '-' + z(d.getMinutes())
+    return nm + ' ' + d.year + '-' + z(d.month) + '-' + z(d.day) + ' ' + z(d.hour) + '-' + z(d.minute)
       + (lw ? ' (' + lw + ')' : '') + '.' + (ext || 'mp4');
   };
   // Datei holen (signiert, ?download=true): als Blob, damit der Dateiname gilt (Frigates Content-Disposition nennt nur
@@ -699,14 +700,14 @@
     return { mode: null, list: null };
   };
   F.pick = function (list, f, now) {
-    var d0 = new Date(now || Date.now()); d0.setHours(0, 0, 0, 0);
+    var d0 = window.casoraDayStart(now || Date.now());
     f = f || {};
     return (list || []).filter(function (it) {
       if (f.kind === 'alert' && it.sev !== 'alert') return false;
       if (f.kind === 'detection' && it.sev !== 'detection') return false;
       // „Neu“ = ungesehene Alarme (dieselbe Zahl wie Kopf und Kachel).
       if (f.kind === 'unseen' && !(it.seen === false && it.sev === 'alert')) return false;
-      if (f.range === 'today' && it.start < d0.getTime()) return false;
+      if (f.range === 'today' && it.start < d0) return false;
       if (f.o && (it.objs || [it.o]).indexOf(f.o) < 0) return false;
       if (f.zone && (it.zones || []).indexOf(f.zone) < 0) return false;
       var names = [it.sub].concat(it.subs || []).filter(Boolean);
@@ -1435,14 +1436,22 @@
   // ── Zeit und Tage ─────────────────────────────────────────────────────────
   // Deutsch „09:05“ zweistellig, sonst hour 'numeric': Englisch „9:05 AM“ statt „09:05 AM“.
   var loc = function () { return window.casoraLocale ? window.casoraLocale() : undefined; };
-  var clock = function (ms, secs) {
+  var clockIn = function (ms, secs, tz) {
     var l = loc();
     var o = { hour: !l || /^de/i.test(String(l)) ? '2-digit' : 'numeric', minute: '2-digit' };
     if (secs) o.second = '2-digit';
-    return new Date(ms).toLocaleTimeString(l, o);
+    return new Date(ms).toLocaleTimeString(l, Object.assign(o, { timeZone: tz }));
   };
+  // Detections follow the Display zone. The recordings view stays in the browser's zone, on purpose (#356): Frigate's
+  // summary is asked for in it, so its days, hours and the player's clock (recClock) belong together.
+  var clock = function (ms, secs) { return clockIn(ms, secs, window.casoraTimeZone()); };
+  var recClock = function (ms, secs) { return clockIn(ms, secs, window.casoraTimeZone(null)); };
   F.clock = clock;
   var dayWord = function (ms, now) {
+    var d = Math.round((window.casoraDayStart(now || Date.now()) - window.casoraDayStart(ms)) / 86400000);
+    return d === 0 ? null : d === 1 ? 'Gestern' : new Date(ms).toLocaleDateString(loc(), { weekday: 'short', day: 'numeric', month: 'numeric', timeZone: window.casoraTimeZone() });
+  };
+  var recDayWord = function (ms, now) {
     var a = new Date(now || Date.now()); a.setHours(0, 0, 0, 0);
     var b = new Date(ms); b.setHours(0, 0, 0, 0);
     var d = Math.round((a - b) / 86400000);
@@ -1455,7 +1464,7 @@
   // Tag 'YYYY-MM-DD' (Ortszeit) → Beginn in ms; Name „Heute“ / „Gestern“ / „Mi., 14.10.“.
   var dayStart = function (day, h) { var p = String(day).split('-'); return new Date(+p[0], +p[1] - 1, +p[2], h || 0, 0, 0, 0).getTime(); };
   F.dayStart = dayStart;
-  var dayName = function (day, now) { var dw = dayWord(dayStart(day, 12), now); return dw || 'Heute'; };
+  var dayName = function (day, now) { var dw = recDayWord(dayStart(day, 12), now); return dw || 'Heute'; };
   F.dayName = dayName;
   // Stunde ohne führende Null: „9 Uhr“, Englisch „9 AM“ (de-DE schriebe „09 Uhr“).
   var hourName = function (day, h) {
@@ -1776,7 +1785,7 @@
       // Laufende Review (ohne Ende): bis jetzt; höchstens 1 Std.
       var a = sec0(cfg.start), b = Math.max(a + 1, Math.ceil((cfg.end || (cfg.rv ? Date.now() : cfg.start + 30000)) / 1000));
       b = Math.min(b, a + 3600);
-      return { path: F.path(c, 'rec', a, b), name: F.fileName(camName(this._hass, cfg.entity) || c.name, cfg.start, 'mp4', b - a), type: 'video/mp4' };
+      return { path: F.path(c, 'rec', a, b), name: F.fileName(camName(this._hass, cfg.entity) || c.name, cfg.start, 'mp4', b - a, true), type: 'video/mp4' };
     };
     CP._download = function (b) {
       var f = this._file(), h = this._hass;
@@ -2301,12 +2310,12 @@
       var cfg = this._cfg || {}, self = this;
       var a = this._a = cfg.start, b = this._b = cfg.start + (cfg.len || 3600);
       var r = this._root = this.attachShadow({ mode: 'open' });
-      var tk = [0, 0.25, 0.5, 0.75, 1].map(function (f) { return '<span>' + esc(clock((a + f * (b - a)) * 1000)) + '</span>'; }).join('');
+      var tk = [0, 0.25, 0.5, 0.75, 1].map(function (f) { return '<span>' + esc(recClock((a + f * (b - a)) * 1000)) + '</span>'; }).join('');
       r.innerHTML = '<style>' + RCSS + '</style>'
         + '<div class="fr"><div class="mt"></div><div class="ld" role="status" aria-live="polite"><span>' + esc(tr('Wird geladen …')) + '</span></div></div>'
         // Erkennungs-Punkte (Knöpfe) liegen neben dem Schieberegler, nicht in ihm (role=slider darf keine Bedienelemente enthalten).
         + '<div class="tlw"><div class="tl" role="slider" tabindex="0" aria-label="' + esc(tr('Zeitleiste')) + '" aria-valuemin="' + esc(a) + '" aria-valuemax="' + esc(b)
-        + '" aria-valuenow="' + esc(a) + '" aria-valuetext="' + esc(clock(a * 1000)) + '">'
+        + '" aria-valuenow="' + esc(a) + '" aria-valuetext="' + esc(recClock(a * 1000)) + '">'
         + '<div class="trk"><div class="sgs"></div></div><div class="ph" hidden></div></div><div class="dts"></div></div>'
         + '<div class="tk" aria-hidden="true">' + tk + '</div>'
         + '<div class="rw"><button class="b pp" type="button" aria-label="' + esc(tr('Abspielen')) + '" disabled><ha-icon icon="mdi:play"></ha-icon></button>'
@@ -2409,7 +2418,7 @@
       var rv = rvc[(this._cfg || {}).entity];
       ((rv && Array.isArray(rv.list) && rv.list) || []).forEach(function (x) { if (x.sev === 'alert') x.dets.forEach(function (d) { al[d] = 1; }); });
       r.querySelector('.dts').innerHTML = (this._evs || []).map(function (e) {
-        var lb = F.label(e.o) + ' · ' + clock(e.start);
+        var lb = F.label(e.o) + ' · ' + recClock(e.start);
         return '<button type="button" class="dt' + (al[e.id] ? ' al' : '') + '" data-t="' + (e.start / 1000) + '" aria-label="' + esc(tr(lb)) + '" title="' + esc(tr(lb))
           + '" style="left:' + pct(e.start / 1000) + ';"></button>';
       }).join('');
@@ -2422,7 +2431,7 @@
       this._t = t;
       ph.hidden = false;
       ph.style.left = (F.tlFrac(t, this._a, this._b) * 100).toFixed(3) + '%';
-      var txt = clock(t * 1000, true);
+      var txt = recClock(t * 1000, true);
       var now = r.querySelector('.now');
       now.textContent = txt;
       if (this._noSeek) { var sm = document.createElement('small'); sm.textContent = tr('Springen nicht möglich'); now.appendChild(sm); }
@@ -2501,7 +2510,7 @@
       if (!segs.length) return;
       var t = F.cut(segs, this._t != null ? this._t : segs[0].s, min);
       if (!t) return;
-      dlWith(btn, this._hass, F.path(c, 'rec', t.a, t.b), F.fileName(camName(this._hass, cfg.entity) || c.name, t.a * 1000, 'mp4', t.b - t.a));
+      dlWith(btn, this._hass, F.path(c, 'rec', t.a, t.b), F.fileName(camName(this._hass, cfg.entity) || c.name, t.a * 1000, 'mp4', t.b - t.a, true));
     };
     customElements.define('casora-frigate-rec', FRec);
   }
@@ -2926,10 +2935,10 @@
     }
     if (part === 'objs') {
       if (!c.order.length) return '';
-      var ilist = F.items(c.cam, true).list, start = new Date(now); start.setHours(0, 0, 0, 0);
+      var ilist = F.items(c.cam, true).list, start = window.casoraDayStart(now);
       var orows = c.order.map(function (o) {
         var x = s.objs[o] || {};
-        var today = ilist ? ilist.filter(function (e) { return (e.objs || [e.o]).indexOf(o) >= 0 && e.start >= start.getTime(); }).length : null;
+        var today = ilist ? ilist.filter(function (e) { return (e.objs || [e.o]).indexOf(o) >= 0 && e.start >= start; }).length : null;
         var nwo = newest(c.cam, o);
         var at = nwo ? nwo.start : x.at;
         var sub = x.live ? (x.n > 1 ? x.n + ' im Bild' : 'Gerade im Bild') : at ? 'Zuletzt ' + F.ago(at, now) : 'Noch nicht erkannt';

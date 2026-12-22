@@ -786,8 +786,7 @@
       if (m < 1) return tr('gerade eben');
       if (m < 60) return tr('vor ' + m + ' Min.');
       var h = Math.round(m / 60);
-      var day = function (x) { var o = new Date(x); return new Date(o.getFullYear(), o.getMonth(), o.getDate()); };
-      var d = Math.round((day(Date.now()) - day(t)) / 86400000);
+      var d = Math.round((window.casoraDayStart(Date.now()) - window.casoraDayStart(t)) / 86400000);
       if (h < 24 || d < 1) return tr('vor ' + h + ' Std.');
       return tr(d === 1 ? 'gestern' : 'vor ' + d + ' Tagen');
     }

@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { phrases } from './lib/i18n_phrases.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const core = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');
 const finder = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/00-finder.js', import.meta.url), 'utf8');
@@ -20,6 +21,7 @@ const GATE = 'binary_sensor.mock_front_gate';
 const CHIME = 'binary_sensor.mock_chime_doorbell';
 let hass;
 globalThis.window = globalThis;
+loadSaverClock(window);
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 globalThis.document = {
   readyState: 'complete', hidden: false,

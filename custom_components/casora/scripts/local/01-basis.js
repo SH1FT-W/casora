@@ -1779,7 +1779,7 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
         var soft = !!(window._casoraSoft && window._casoraSoft());
         var tr = window.casoraTr || function (x) { return x; };
         var ideas = A.suggest();
-        var slot = window.casoraAssistIdeas ? window.casoraAssistIdeas.slot(new Date().getHours()) : '';
+        var slot = window.casoraAssistIdeas ? window.casoraAssistIdeas.slot(window.casoraHomeWall(Date.now()).hour) : '';
         var SLOT = { morgen: 'Vorschläge für den Morgen', tag: 'Vorschläge für heute', abend: 'Vorschläge für den Abend', nacht: 'Vorschläge für die Nacht' };
         var TONE = { light: 'var(--casora-tone-light, var(--casora-color-yellow, #FFCC00))', security: 'var(--casora-color-orange, #FF9F0A)',
           climate: 'var(--casora-color-teal, #00C3D0)', energy: 'var(--casora-tone-energy, var(--casora-color-green, #34C759))',

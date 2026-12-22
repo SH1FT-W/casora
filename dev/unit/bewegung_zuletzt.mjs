@@ -4,6 +4,7 @@
 // @deckt: custom_components/casora/scripts/local/18-ziele.js custom_components/casora/scripts/casora-core.js#casoraMotionLast,casoraMotionWord,casoraMotionHtml,casoraAgo dashboards/casora/button_card_templates.json#casora_motion,casora_badge_security,casora_badge_contact_group,casora_mobile_sensor_chips
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const root = new URL('../../', import.meta.url);
 const core = fs.readFileSync(new URL('custom_components/casora/scripts/casora-core.js', root), 'utf8');
@@ -18,6 +19,7 @@ const NOW = Date.parse('2026-11-13T15:00:00Z');
 const realNow = Date.now;
 Date.now = () => NOW;
 const window = { casoraEsc: (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) };
+loadSaverClock(window);
 new Function('window', agoSrc[0] + 'window.casoraAgo = ago;\n' + core.slice(a, b))(window);
 // casoraSinceMs filters HA's start; here every time is a real change.
 window.casoraSinceMs = (x) => Date.parse(x.last_changed);

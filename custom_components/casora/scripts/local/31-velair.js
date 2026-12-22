@@ -56,7 +56,9 @@
     var h = Math.floor(m / 60), mm = m % 60;
     return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;
   };
-  V.weekday = function (date) { return WD[((date || new Date()).getDay() + 6) % 7]; };
+  // Velair runs its week on Home Assistant's clock: weekday and minute are the Home zone's, whatever the device or profile.
+  V.weekday = function (date) { var w = window.casoraHomeWall(date || new Date()); return WD[(new Date(Date.UTC(w.year, w.month - 1, w.day)).getUTCDay() + 6) % 7]; };
+  var minuteOf = function (date) { var w = window.casoraHomeWall(date); return w.hour * 60 + w.minute; };
 
   // ── The climate's schedule in Velair's response ───────────────────────────
   // Effective week: an active Profile that owns the zone wins (behavior schedule → its week, pause → none),
@@ -141,7 +143,7 @@
   // (every day starting with its own 16° at 00:00 after an evening on 16°) is skipped; null when nothing changes all week.
   V.at = function (sched, date) {
     date = date || new Date();
-    var wd = V.weekday(date), m = date.getHours() * 60 + date.getMinutes();
+    var wd = V.weekday(date), m = minuteOf(date);
     var segs = V.daySegments(sched, wd);
     var now = segs.filter(function (s) { return s.from <= m && m < s.to; })[0] || null;
     var coming = [];
@@ -187,7 +189,8 @@
   var hhmmOf = function (iso) {
     var d = iso ? new Date(iso) : null;
     if (!d || isNaN(d.getTime())) return null;
-    return V.hhmm(d.getHours() * 60 + d.getMinutes());
+    var w = window.casoraWall(d);   // an instant („pausiert bis“), shown like every time: Display zone
+    return V.hhmm(w.hour * 60 + w.minute);
   };
   // Status of the schedule in one piece ("Zeitplan pausiert", "18° ab 18:00", "Manuell eingestellt").
   V.status = function (z, date) {
@@ -531,7 +534,7 @@
     var temps = [];
     WD.forEach(function (w) { dayBlocks(z, w).forEach(function (b) { var t = num(b.temperature); if (t != null) temps.push(t); }); });
     var lo = temps.length ? Math.min.apply(null, temps) : 0, hi = temps.length ? Math.max.apply(null, temps) : 0;
-    var nowM = date.getHours() * 60 + date.getMinutes();
+    var nowM = minuteOf(date);
     var rowsHtml = V.days(z.first).map(function (w) {
       var on = w === sel;
       var segs = V.daySegments(z.schedule, w);
@@ -625,7 +628,7 @@
       var r = { icon: slotIcon(s.block), iconTone: (s.block.action || '') === 'turn_off' ? OFF_PLATE : 'accent',
         label: V.hhmm(s.from) + '–' + (s.to >= 1440 ? '24:00' : V.hhmm(s.to)), sub: s.carried ? 'Vom Vortag' : (V.detail(s.block) || null),
         value: V.label(s.block) };
-      var nowM = date.getHours() * 60 + date.getMinutes();
+      var nowM = minuteOf(date);
       if (sel === today && s.from <= nowM && nowM < s.to) r.active = true;
       if (!s.carried && z.editable) r.entity = 'velair-edit:' + id + '|' + s.i;
       return r;

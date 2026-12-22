@@ -22,11 +22,13 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 - **Termine sind sofort da (#420):** Kalender-Popup, Agenda-Kachel, Begrüßung und Bildschirmschoner folgen den Live-Meldungen von Home Assistant, statt alle fünf Minuten nachzufragen. Danke an @ejetzass.
 
 ### Verbessert
+- **Alle Designs besser lesbar:** Knöpfe auf den Seiten von Home Assistant, der heutige Tag im Kalender, Schalter auf aktiven Kacheln und „Alle entfernen“ in der Glocke heben sich jetzt in jedem Design ab, hell und dunkel. In Casora Dämmerung und Casora Farbe sieht ein Alarm nicht mehr aus wie die Akzentfarbe, Casora Marine behält am Tag seinen warmen Sand, und Casora Glas wirkt über dunklen Fotos ruhiger.
 - **Schloss:** Die Ansicht nennt auch die eigenen Warnungen des Schlosses: Manipulation, Erschütterung und Probleme (#369).
 - **Glocke:** Ein beendeter Rauch-, Wasser- oder Gasalarm steht jetzt auch dann mit Beginn und Ende in der Glocke, wenn gerade kein Dashboard offen war.
 - **Nach einem Neustart:** Popups sagen, dass Home Assistant startet, statt um eine neue Zuordnung des Geräts zu bitten.
 
 ### Behoben
+- **Zeitzonen (#356):** Heizpläne, Diagramme, Tageszähler, Fälligkeiten und Spieltage richten sich nach der Zeitzone von Home Assistant, auch wenn Browser oder Tablet eine andere eingestellt haben. Angezeigte Uhrzeiten und „Gestern“ folgen der Zeitzone aus deinem Benutzerprofil, auch im Studio. Frigate-Aufnahmen bleiben in der Zeitzone des Browsers. Danke an @ejetzass.
 - **Player auf Zuhause (#373):** Ein Player, den eine Szene startet, erscheint jetzt sofort, auch wenn schon etwas anderes läuft oder die Szenen-Reihe offen ist. Bisher kam er oft erst nach einem Wechsel in einen Raum und zurück. Eine zugeklappte Wiedergabeliste öffnet sich wieder, wenn dieselbe Musik neu gestartet wird.
 - **Studio, Handy-Ansicht überschrieben:** War das Handy-Dashboard woanders geändert worden, zum Beispiel im Editor von Home Assistant, ersetzte das Speichern im Studio diese Änderung ohne Nachfrage. Jetzt fragt das Studio vorher, wie schon beim Desktop-Dashboard.
 - **Studio, fehlgeschlagenes Speichern:** „Speichern fehlgeschlagen“ verschwand nach einer Sekunde, stattdessen stand dort „Übernommen“. Der Fehler bleibt jetzt stehen, bis du etwas tust, und ⌘S/Strg+S speichert auch, was du gerade erst getippt hast.

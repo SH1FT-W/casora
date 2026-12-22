@@ -485,7 +485,7 @@
   // so a week and a day loaded on two sides of a full hour say so.
   var periodText = function (plan, asOf) {
     var c = CC();
-    var hm = c && c.hm ? c.hm(asOf != null ? asOf : EV.asOf()) : '';
+    var hm = c && c.hm ? c.hm(c.homeWall(asOf != null ? asOf : EV.asOf()), undefined, 'UTC') : '';
     if (plan.range === 'week' || plan.range === 'month') {
       var name = plan.range === 'week' ? T('Diese Woche') : c && c.monLong ? c.monLong(c.homeWall(plan.starts[0]), 'UTC') : T('Dieser Monat');
       return c && c.uhr && hm && plan.cur >= 0 && plan.cur < plan.starts.length ? name + ' · ' + c.uhr(T('Stand') + ' ' + hm) : name;

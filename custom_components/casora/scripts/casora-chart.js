@@ -74,38 +74,42 @@
     if (b.length && v != null && isFinite(v)) b[b.length - 1] = [t1, v];
     return b;
   };
-  /* Day starts (local, 23/25-hour days around the clock change come out right), the last one = today. */
-  C.days = function (now, n) {
-    var d = new Date(now), out = [];
-    for (var i = n - 1; i >= 0; i--) out.push(new Date(d.getFullYear(), d.getMonth(), d.getDate() - i).getTime());
+  // Two zones (casora-time.js): bars and the heatmap are Home Assistant's own hours, days and months (its statistics are
+  // cut in the Home zone), so their edges and names are the Home zone's. A line shows instants: its axis and reading
+  // follow the Display zone, like the clock and the "since" texts next to it.
+  /* Day starts (Home zone, 23/25-hour days around the clock change come out right), the last one = today. */
+  C.days = function (now, n, hass) {
+    var out = [];
+    for (var i = n - 1; i >= 0; i--) out.push(window.casoraHomeDayStart(now, hass, -i));
     return out;
   };
-  /* Bucket starts for bars: n whole hours / days / months (local), the last one holds "now". */
-  C.starts = function (now, per, n) {
-    if (per === 'day') return C.days(now, n);
-    var d = new Date(now), out = [];
+  // Date key of the first of a wall clock's month, moved by k months.
+  var firstOf = function (w, k) { return new Date(Date.UTC(w.year, w.month - 1 + k, 1)).toISOString().slice(0, 10); };
+  /* Bucket starts for bars: n whole hours / days / months (Home zone), the last one holds "now". */
+  C.starts = function (now, per, n, hass) {
+    if (per === 'day') return C.days(now, n, hass);
+    var w = window.casoraHomeWall(now, hass), out = [];
     for (var i = n - 1; i >= 0; i--) {
-      out.push(per === 'month' ? new Date(d.getFullYear(), d.getMonth() - i, 1).getTime()
-        : new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours() - i).getTime());
+      out.push(per === 'month' ? window.casoraHomeDayStart(firstOf(w, -i), hass) : window.casoraHomeDayTime(now, (w.hour - i) * 60, hass));
     }
     return out;
   };
-  /* Heatmap (issue 100): rows are local days with 24 hour columns (up to 60 days; 24 h = yesterday and today), or
+  /* Heatmap (issue 100): rows are Home zone days with 24 hour columns (up to 60 days; 24 h = yesterday and today), or
      months with 31 day columns (the year). plan(span) → { per: statistics period of one cell, n: rows }. */
   C.heatPlan = function (spanMs) {
     if (spanMs > 60 * DAY) return { per: 'day', n: 12 };
     return { per: 'hour', n: Math.max(2, Math.round(spanMs / DAY)) };
   };
-  C.heatStarts = function (now, per, n) { return per === 'day' ? C.starts(now, 'month', n) : C.days(now, n); };
+  C.heatStarts = function (now, per, n, hass) { return per === 'day' ? C.starts(now, 'month', n, hass) : C.days(now, n, hass); };
   /* Raster points [[t, v], …] into the heatmap grid. A cell is { t, v } (v null = gap: the hour has passed
      without a value) or null (not drawn: still running, in the future, or an hour the clock change skipped).
-     Cells are local: the column is the local hour (or day of the month), so 23/25-hour days come out right; the
+     Cells are Home zone hours: the column is the hour (or day of the month), so 23/25-hour days come out right; the
      doubled hour of the autumn change holds both buckets (agg 'sum' adds them, else their mean). carry: a value
      holds until the next one (raw history, where an hour without a change keeps the state). */
-  C.heat = function (pts, now, per, n, agg, carry) {
-    var starts = C.heatStarts(now, per, n), cols = per === 'day' ? 31 : 24, rows = [], lo = null, hi = null, count = 0;
-    var last = starts.length ? (per === 'day' ? new Date(new Date(starts[n - 1]).getFullYear(), new Date(starts[n - 1]).getMonth() + 1, 1)
-      : new Date(new Date(starts[n - 1]).getFullYear(), new Date(starts[n - 1]).getMonth(), new Date(starts[n - 1]).getDate() + 1)).getTime() : 0;
+  C.heat = function (pts, now, per, n, agg, carry, hass) {
+    var wall = function (t) { return window.casoraHomeWall(t, hass); };
+    var starts = C.heatStarts(now, per, n, hass), cols = per === 'day' ? 31 : 24, rows = [], lo = null, hi = null, count = 0;
+    var last = !starts.length ? 0 : per === 'day' ? window.casoraHomeDayStart(firstOf(wall(starts[n - 1]), 1), hass) : window.casoraHomeDayStart(starts[n - 1], hass, 1);
     var acc = {}, sorted = (pts || []).filter(function (p) { return p && isFinite(p[0]) && p[1] != null && isFinite(p[1]); })
       .slice().sort(function (a, b) { return a[0] - b[0]; });
     var r = 0, prev = null;
@@ -113,20 +117,20 @@
       if (p[0] < starts[0]) { prev = +p[1]; return; }
       if (p[0] >= last) return;
       while (r < n - 1 && p[0] >= starts[r + 1]) r++;
-      var d = new Date(p[0]), c = per === 'day' ? d.getDate() - 1 : d.getHours(), k = r + ':' + c;
+      var w = wall(p[0]), c = per === 'day' ? w.day - 1 : w.hour, k = r + ':' + c;
       var a = acc[k] || (acc[k] = { s: 0, n: 0 });
       a.s += +p[1]; a.n++;
     });
     for (var i = 0; i < n; i++) {
-      var s = new Date(starts[i]), cells = [];
+      var s = wall(starts[i]), cells = [];
       for (var c = 0; c < cols; c++) {
-        var t = per === 'day' ? new Date(s.getFullYear(), s.getMonth(), c + 1).getTime() : new Date(s.getFullYear(), s.getMonth(), s.getDate(), c).getTime();
-        var td = new Date(t);
+        var t = per === 'day' ? window.casoraHomeDayStart(starts[i], hass, c) : window.casoraHomeDayTime(starts[i], c * 60, hass);
+        var td = wall(t);
         // Day 31 of a 30-day month, or 02:00 on the spring change (comes out as 03:00): no such cell.
-        if (per === 'day' ? td.getMonth() !== s.getMonth() : td.getHours() !== c || td.getDate() !== s.getDate()) { cells.push(null); continue; }
-        var end = per === 'day' ? new Date(td.getFullYear(), td.getMonth(), td.getDate() + 1).getTime() : t + H;
+        if (per === 'day' ? td.month !== s.month : td.hour !== c || td.day !== s.day) { cells.push(null); continue; }
+        var end = per === 'day' ? window.casoraHomeDayStart(t, hass, 1) : t + H;
         // A doubled autumn hour lasts two hours.
-        if (per === 'hour' && new Date(end).getHours() === c) end += H;
+        if (per === 'hour' && wall(end).hour === c) end += H;
         var a = acc[i + ':' + c], v = a ? (agg === 'sum' ? a.s : a.s / a.n) : null;
         if (end > now && v == null) { cells.push(null); continue; }
         if (v == null && carry && prev != null && t < now) v = prev;
@@ -157,13 +161,13 @@
   C.stepPath = function (p) {
     return p.map(function (q, i) { return (i ? 'H' + q[0].toFixed(1) + 'V' : 'M' + q[0].toFixed(1) + ',') + q[1].toFixed(1); }).join('');
   };
-  /* Time axis: step so that labels sit ≥ 64 px apart; whole hours/days local. Over 90 days: month starts. */
-  C.xTicks = function (t0, t1, w) {
+  /* Time axis: step so that labels sit ≥ 64 px apart; whole hours/days of the Display zone. Over 90 days: month starts. */
+  C.xTicks = function (t0, t1, w, hass) {
     var out = [], i;
     if (t1 - t0 > 90 * DAY) {
-      var d0 = new Date(t0), every = Math.max(1, Math.ceil(64 / (w / ((t1 - t0) / (30.4 * DAY)))));
+      var d0 = window.casoraWall(t0, hass), every = Math.max(1, Math.ceil(64 / (w / ((t1 - t0) / (30.4 * DAY)))));
       for (i = 0; i < 40; i++) {
-        var tm = new Date(d0.getFullYear(), d0.getMonth() + i + 1, 1).getTime();
+        var tm = window.casoraDayStart(firstOf(d0, i + 1), hass);
         if (tm >= t1 - 10 * DAY) break;
         if (tm >= t0 && i % every === 0) out.push({ t: tm, day: true, mon: true });
       }
@@ -171,19 +175,18 @@
     }
     var st = [15 * MIN, 30 * MIN, H, 2 * H, 3 * H, 6 * H, 12 * H, DAY, 2 * DAY, 7 * DAY], step = st[st.length - 1];
     for (i = 0; i < st.length; i++) if (w / ((t1 - t0) / st[i]) >= Math.max(72, w / 6)) { step = st[i]; break; }
-    // Count locally, also across the clock change (spring: the missing hour is skipped;
+    // Count by the clock, also across the clock change (spring: the missing hour is skipped;
     // autumn: if the first 02:00 lies before t0, the second one counts).
-    var sm = step / MIN, b = new Date(t0);
+    var sm = step / MIN;
     for (var k = step > DAY ? 1440 : 0; k < 1e6; k += sm) {
-      var t = new Date(b.getFullYear(), b.getMonth(), b.getDate(), 0, k), m = t.getHours() * 60 + t.getMinutes(), u = +t;
-      if (u < t0 && new Date(u + H).getHours() === t.getHours()) u += H;
+      var u = window.casoraDayTime(t0, k, hass), t = window.casoraWall(u, hass), m = t.hour * 60 + t.minute;
+      if (u < t0 && window.casoraWall(u + H, hass).hour === t.hour) u += H;
       if (u >= t1 - step * 0.3) break;
       if (u >= t0 && m === k % 1440) out.push({ t: u, day: !m && step >= 6 * H });
     }
     return out;
   };
-  // The same steps in the Display zone (a chart with display_zone: true, spans up to two days): whole hours of that
-  // zone's clock, so a wall tablet in another zone shows the times of the rest of its popup.
+  // Closer steps (a chart with display_zone: true, spans up to two days): whole hours of the same clock.
   C.zoneTicks = function (t0, t1, w, hass) {
     var out = [], st = [H, 2 * H, 3 * H, 6 * H, 12 * H], step = 12 * H, i;
     for (i = 0; i < st.length; i++) if (w / ((t1 - t0) / st[i]) >= Math.max(60, w / 6)) { step = st[i]; break; }
@@ -198,23 +201,23 @@
   var fmts = {};
   var F = function (k, o) {
     var l = C.lang(), key = k + l + JSON.stringify(o);
-    return fmts[key] || (fmts[key] = k === 'n' ? new Intl.NumberFormat(l, o) : new Intl.DateTimeFormat(l, o));
+    return fmts[key] || (fmts[key] = k === 'n' ? new Intl.NumberFormat(l, o) : new Intl.DateTimeFormat(l, o));   // display-zone: device, o carries the zone the caller chose
   };
   var D = function (t, o) { t = +t; return isFinite(t) ? F('d', o).format(t) : 'Invalid Date'; };
   C.nf = function (v, d) {
     if (Math.abs(v) < 0.5 * Math.pow(10, -d)) v = 0;
     return F('n', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
   };
-  // timeZone: a zone to show it in (the "since" texts); left out, the device's, as the chart's own hours and days are.
+  // timeZone: a zone to show it in (the "since" texts); left out, the device's.
   C.hm = function (t, h12, timeZone) {
     if (h12 == null && window.casoraUse12) h12 = window.casoraUse12();   // no choice passed: the profile's, else the language's
     var o = { hour: h12 ? 'numeric' : '2-digit', minute: '2-digit', hourCycle: h12 ? 'h12' : 'h23' }; if (timeZone) o.timeZone = timeZone;
     return D(t, o);
   };
   C.wd = function (t, timeZone) { return D(t, { weekday: 'short', timeZone: timeZone }).replace('.', ''); };
-  C.dm = function (t) { return D(t, { day: 'numeric', month: 'numeric' }); };
+  C.dm = function (t, timeZone) { return D(t, { day: 'numeric', month: 'numeric', timeZone: timeZone }); };
   C.dayLong = function (t, timeZone) { return D(t, { weekday: 'long', day: 'numeric', month: 'long', timeZone: timeZone }); };
-  C.mon = function (t) { return D(t, { month: 'short' }).replace('.', ''); };
+  C.mon = function (t, timeZone) { return D(t, { month: 'short', timeZone: timeZone }).replace('.', ''); };
   C.monLong = function (t, timeZone) { return D(t, { month: 'long', year: 'numeric', timeZone: timeZone }); };
   // The instant whose UTC clock is the Home zone wall clock of t: the names of HA's buckets, read with 'UTC'.
   C.homeWall = function (t, hass) {
@@ -227,14 +230,10 @@
     var u = C.homeWall(t, hass), same = new Date(u).toISOString().slice(0, 10) === new Date(C.homeWall(now, hass)).toISOString().slice(0, 10);
     return C.uhr((same ? C.tr('Heute') : C.wd(u, 'UTC')) + ', ' + C.hm(u, h12, 'UTC'));
   };
-  C.when = function (t, now, h12) {
-    var a = new Date(t), b = new Date(now), same = a.toDateString() === b.toDateString();
-    return C.uhr((same ? C.tr('Heute') : C.wd(t)) + ', ' + C.hm(t, h12));
-  };
-  // The same in the Display zone (a chart with display_zone: true).
+  // The same of an instant on a line, in the Display zone.
   C.zoneWhen = function (t, now, h12, hass) {
     var tz = window.casoraTimeZone(hass), same = window.casoraDayKey(t, hass) === window.casoraDayKey(now, hass);
-    return C.uhr((same ? C.tr('Heute') : D(t, { weekday: 'short', timeZone: tz }).replace('.', '')) + ', ' + C.hm(t, h12, tz));
+    return C.uhr((same ? C.tr('Heute') : C.wd(t, tz)) + ', ' + C.hm(t, h12, tz));
   };
   // Smallest scale: y.span, else 1° for a temperature.
   C.minSpan = function (y, u) { return y.span > 0 ? y.span : /°/.test(u || '') ? 1 : 0; };
@@ -376,7 +375,16 @@
       var span = this._spanMs();
       return Math.max(1, per === 'hour' ? Math.round(span / H) : per === 'month' ? Math.round(span / (30.4 * DAY)) : Math.round(span / DAY) || 7);
     }
+    // The hours, days and names come from casora-time.js, which core loads: this file is a resource of its own and can be
+    // here first. Then the card looks again until the helpers are in.
+    _early() {
+      if (window.casoraHomeDayTime) return false;
+      var me = this;
+      if (!me._soon) me._soon = setTimeout(function () { me._soon = null; me._load(true); }, 200);
+      return true;
+    }
     _load(force) {
+      if (this._early()) return;
       var c = this._c, h = this._h;
       // Nothing to fetch: drawn now, and (like fetched data) looked at again in five minutes. Without the time
       // stamp the hass setter came here on every state change in the house and rebuilt the whole chart (#227).
@@ -391,8 +399,8 @@
       if (hit && Date.now() - hit.at < 60000) { this._data = hit.data; this._draw(); if (src !== 'history') return; }
       this._unsub();
       var me = this, now = Date.now(), span = this._spanMs();
-      var start = c.kind === 'bar' ? C.starts(now, per, this._n(per))[0]
-        : c.kind === 'heat' ? C.heatStarts(now, per, C.heatPlan(span).n)[0] : now - span;
+      var start = c.kind === 'bar' ? C.starts(now, per, this._n(per), h)[0]
+        : c.kind === 'heat' ? C.heatStarts(now, per, C.heatPlan(span).n, h)[0] : now - span;
       var put = function (data) { if (me._key !== key) return; me._data = data; cache.set(key, { at: Date.now(), data: data }); me._draw(); };
       var hist = function () {
         // One list per series: an entity can give several curves (weather attributes, #56).
@@ -463,6 +471,7 @@
       return typeof window.casoraUse12 === 'function' ? window.casoraUse12(this._h) : false;
     }
     _draw() {
+      if (this._early()) return;
       var c = this._c, root = this.shadowRoot;
       if (!c || !root) return;
       // entity_name: named after the entity now, no name in the config (HACS review 5).
@@ -664,10 +673,10 @@
       if (!vals.length) { if (!spark) this._empty(svg, W, Hh); this._say(ro, '–', unit, this._data ? C.tr('Keine Daten') : '', null); return; }
       if (!spark) {
         this._grid(svg, sc, Y, W, padR, fmt);
-        var dz = c.display_zone && span <= 2 * DAY && window.casoraWall ? me._h : null, dzT = dz ? window.casoraTimeZone(dz) : undefined;
-        (dz ? C.zoneTicks(t0, now, W - padL - padR, dz) : C.xTicks(t0, now, W - padL - padR)).forEach(function (k) {
+        var tz = window.casoraTimeZone(me._h);
+        (c.display_zone && span <= 2 * DAY ? C.zoneTicks : C.xTicks)(t0, now, W - padL - padR, me._h).forEach(function (k) {
           var x = X(k.t); if (x < 14 || x > W - padR - 14) return;
-          svg.appendChild(el('text', { x: x, y: Hh - 6, 'text-anchor': 'middle' }, k.mon ? C.mon(k.t) : k.day ? (span > 8 * DAY ? C.dm(k.t) : C.wd(k.t)) : C.hm(k.t, me._h12(), dzT)));
+          svg.appendChild(el('text', { x: x, y: Hh - 6, 'text-anchor': 'middle' }, k.mon ? C.mon(k.t, tz) : k.day ? (span > 8 * DAY ? C.dm(k.t, tz) : C.wd(k.t, tz)) : C.hm(k.t, me._h12(), tz)));
         });
       }
       gd.forEach(function (g) {
@@ -710,7 +719,7 @@
         var p = P[0][i];
         g.style.opacity = 1; hair.setAttribute('x1', p[0]); hair.setAttribute('x2', p[0]);
         dots.forEach(function (d, j) { var k = at(j, B[0][i][0]), q = P[j][k]; if (q) { d.setAttribute('cx', q[0]); d.setAttribute('cy', q[1]); } if (lv[j]) lv[j].textContent = k > -1 ? txt(list[j], B[j][k][1]) : ''; });
-        var t = split(txt(s0, B[0][i][1])), w = i === P[0].length - 1 ? me._def : (dz ? C.zoneWhen : C.when)(B[0][i][0], now, me._h12(), dz);
+        var t = split(txt(s0, B[0][i][1])), w = i === P[0].length - 1 ? me._def : C.zoneWhen(B[0][i][0], now, me._h12(), me._h);
         me._say(ro, t[0], t[1], w, name, cur(i));
       }, function () { g.style.opacity = 0; lv.forEach(function (n) { n.textContent = ''; }); me._release(); dflt(); });
     }
@@ -722,7 +731,7 @@
       var list = multi ? [c.series[this._sel] || c.series[0]] : c.series.slice(0, 4), m = list.length;
       var s0 = list[0] || {}, unit = s0.entity ? this._unit(s0) : '', name = C.tr(s0.name || '');
       var ro = this._head(box, name, unit), Hh = c.height || 150, padT = 10, padB = 24, padR = 40, padL = 2;
-      var starts = C.starts(now, per, n), dec = s0.decimals != null ? s0.decimals : 1;
+      var starts = C.starts(now, per, n, me._h), dec = s0.decimals != null ? s0.decimals : 1;
       // Value per bucket: counter → sum of changes, history → mean, statistics → bucket value.
       var V = list.map(function (s) {
         var pts = me._points(s);
@@ -769,10 +778,10 @@
           if (v) svg.appendChild(b);
           return b;
         });
-        var show = per === 'hour' ? new Date(t).getHours() % every === 0 : per === 'day' ? cur || (n - 1 - i) % every === 0 && i < n - 1 - every / 2 : (n - 1 - i) % every === 0;
+        var u = C.homeWall(t, me._h), show = per === 'hour' ? new Date(u).getUTCHours() % every === 0 : per === 'day' ? cur || (n - 1 - i) % every === 0 && i < n - 1 - every / 2 : (n - 1 - i) % every === 0;
         if (show) {
           svg.appendChild(el('text', { x: cx, y: Hh - 6, 'text-anchor': 'middle', style: cur && per !== 'hour' ? 'fill:var(--cink);font-weight:600' : null },
-            per === 'hour' ? C.hm(t, me._h12()) : per === 'month' ? C.mon(t) : cur ? C.tr('Heute') : n > 7 ? C.dm(t) : C.wd(t)));
+            per === 'hour' ? C.hm(u, me._h12(), 'UTC') : per === 'month' ? C.mon(u, 'UTC') : cur ? C.tr('Heute') : n > 7 ? C.dm(u, 'UTC') : C.wd(u, 'UTC')));
         }
       });
       if (avg != null && m === 1) {
@@ -785,11 +794,11 @@
       dflt();
       var txt = function (v) { return v == null ? '–' : C.nf(v, dec); };
       var when = function (i) {
-        var t = starts[i], cur = i === n - 1;
-        if (per === 'hour') return C.when(t, now, me._h12());
-        if (per === 'month') return C.monLong(t);
-        if (cur) return d && d.raw ? C.tr('Heute') : C.uhr(C.tr('Heute bis') + ' ' + C.hm(Math.floor(now / H) * H, me._h12()));
-        return C.dayLong(t);
+        var u = C.homeWall(starts[i], me._h), cur = i === n - 1;
+        if (per === 'hour') return C.homeWhen(starts[i], now, me._h12(), me._h);
+        if (per === 'month') return C.monLong(u, 'UTC');
+        if (cur) return d && d.raw ? C.tr('Heute') : C.uhr(C.tr('Heute bis') + ' ' + C.hm(C.homeWall(Math.floor(now / H) * H, me._h), me._h12(), 'UTC'));
+        return C.dayLong(u, 'UTC');
       };
       this._near = function (x) { return Math.max(0, Math.min(n - 1, Math.floor((x - padL) / slot))); };
       this._bind(svg, n, function (i) {
@@ -808,16 +817,17 @@
       var plan = C.heatPlan(this._spanMs()), per = plan.per, n = plan.n;
       var s0 = c.series[this._sel] || c.series[0] || {}, unit = s0.entity ? this._unit(s0) : '', name = C.tr(s0.name || '');
       var ro = this._head(box, name, unit), change = !!(d && d.src === 'change');
-      var G = C.heat(this._points(s0), now, per, n, change ? 'sum' : 'mean', !!(d && d.raw)), cols = G.cols;
+      var G = C.heat(this._points(s0), now, per, n, change ? 'sum' : 'mean', !!(d && d.raw), me._h), cols = G.cols;
       var lo = G.lo, hi = G.hi;
       if (change && lo != null && lo > 0) lo = 0;  // consumption: none is the palest
       var col = C.color(s0.color), dec = this._dec(s0, hi == null ? 0 : Math.max(Math.abs(lo), Math.abs(hi)));
       var fmt = function (v) { return C.nf(v, dec); };
       var labelOf = function (t, i) {
-        if (per === 'day') return C.mon(t);
+        var u = C.homeWall(t, me._h);
+        if (per === 'day') return C.mon(u, 'UTC');
         if (i === n - 1) return C.tr('Heute');
         if (i === n - 2) return C.tr('Gestern');
-        return n > 7 ? C.dm(t) : C.wd(t);
+        return n > 7 ? C.dm(u, 'UTC') : C.wd(u, 'UTC');
       };
       var labs = mini ? [] : G.rows.map(function (r, i) { return labelOf(r.t, i); });
       var labW = mini ? 0 : Math.min(64, Math.max(30, 8 + 6.4 * Math.max.apply(null, labs.map(function (l) { return l.length; }))));
@@ -878,9 +888,10 @@
       var mark = el('rect', { width: cellW + 2, height: rowH + 2, rx: rx + 1, style: 'fill:none;stroke:var(--cink);stroke-width:2;opacity:0;pointer-events:none' });
       svg.appendChild(mark);
       var when = function (x) {
-        if (per === 'day') return C.dayLong(x.t);
-        var i = x.r, day = i === n - 1 ? C.tr('Heute') : i === n - 2 ? C.tr('Gestern') : C.wd(x.t) + ' ' + C.dm(x.t);
-        return C.uhr(day + ', ' + C.hm(x.t, me._h12()));
+        var u = C.homeWall(x.t, me._h);
+        if (per === 'day') return C.dayLong(u, 'UTC');
+        var i = x.r, day = i === n - 1 ? C.tr('Heute') : i === n - 2 ? C.tr('Gestern') : C.wd(u, 'UTC') + ' ' + C.dm(u, 'UTC');
+        return C.uhr(day + ', ' + C.hm(u, me._h12(), 'UTC'));
       };
       // Nearest drawn cell to a point: its own if there is one, else the closest in that row, else the last.
       this._near = function (x, y) {
@@ -1019,7 +1030,7 @@
       var unit = c.unit || '', dec = c.decimals != null ? c.decimals : 1;
       var ro = this._head(box, '', unit), Hh = c.height || 120, padT = 10, padB = 24, padR = 44, padL = 2;
       var vals = pts.map(function (p) { return +p.v; });
-      var at = function (p) { return C.uhr(C.hm(p.t, me._h12())); };
+      var at = function (p) { return C.uhr(C.hm(C.homeWall(p.t, me._h), me._h12(), 'UTC')); };   // the caller's columns are hours of the house (fuel „typical day“)
       var bi = 0; pts.forEach(function (p, i) { if (p.v < pts[bi].v) bi = i; });
       this._def = pts.length ? C.tr('Am günstigsten') + ', ' + at(pts[bi]) : '';
       var dflt = function () { me._say(ro, pts.length ? C.nf(pts[bi].v, dec) : '–', unit, me._def, null); };

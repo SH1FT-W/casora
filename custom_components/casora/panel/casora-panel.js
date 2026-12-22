@@ -59,7 +59,7 @@ function clock12(hass) {
   if (loc.time_format === "12") return true;
   if (loc.time_format === "24") return false;
   try {
-    return new Intl.DateTimeFormat(loc.language || (hass && hass.language) || navigator.language || "en",
+    return new Intl.DateTimeFormat(loc.language || (hass && hass.language) || navigator.language || "en",   // display-zone: fallback, asks the language for 12 or 24 hours only
       { hour: "numeric" }).resolvedOptions().hour12 === true;
   } catch (e) { return false; }
 }
@@ -4764,7 +4764,14 @@ let casoraTimeLoad = null;
 const casoraTimeReady = () => {
   if (window.casoraClockText) return Promise.resolve();
   if (!casoraTimeLoad) {
-    casoraTimeLoad = (window.casoraImportScript || ((p) => import("/casora_scripts/" + p)))("casora-time.js").catch(() => { casoraTimeLoad = null; });
+    casoraTimeLoad = (window.casoraImportScript || ((p) => import("/casora_scripts/" + p)))("casora-time.js").catch(() => {
+      casoraTimeLoad = null;
+      // Degraded like casora-core.js: the helpers the Studio calls, in the device zone, so a time in it never throws.
+      const day = (t, hass, n) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (n || 0)).getTime(); };   // display-zone: fallback, casora-time.js failed to load: device zone by design
+      window.casoraTimeZone ||= () => undefined;
+      window.casoraDayStart ||= day;
+      window.casoraDayKey ||= (t) => String(day(t));
+    });
   }
   return casoraTimeLoad;
 };
@@ -18124,11 +18131,11 @@ class CasoraPanel extends HTMLElement {
     if (stable(d.s.concat([p && p.safe !== false ? d.m : null])) === cur) { this._dropDraft(url); return; }
     const tr = trLabel;
     const when = new Date(d.at);
-    const sameDay = when.toDateString() === new Date().toDateString();
+    const sameDay = window.casoraDayKey(when, this._hass) === window.casoraDayKey(Date.now(), this._hass);
     const hhmm = when.toLocaleTimeString(this._hass && this._hass.locale && this._hass.locale.language,
-      { hour: "2-digit", minute: "2-digit" });
+      { hour: "2-digit", minute: "2-digit", timeZone: window.casoraTimeZone(this._hass) });
     const stamp = sameDay ? hhmm : when.toLocaleDateString(this._hass && this._hass.locale
-      && this._hass.locale.language, { day: "numeric", month: "numeric" }) + " " + hhmm;
+      && this._hass.locale.language, { day: "numeric", month: "numeric", timeZone: window.casoraTimeZone(this._hass) }) + " " + hhmm;
     const moved = d.base !== this._draftBase();
     this._draftOff = true;
     let res = null;
@@ -26019,7 +26026,7 @@ class CasoraPanel extends HTMLElement {
         const t = Date.parse(iso);
         if (!isFinite(t)) return "Never yet";
         const m = Math.round((Date.now() - t) / 60000);
-        if (!rtf) return new Date(t).toLocaleDateString();
+        if (!rtf) return new Date(t).toLocaleDateString(undefined, { timeZone: window.casoraTimeZone(H) });
         if (m < 60) return rtf.format(-Math.max(0, m), "minute");
         const h = Math.round(m / 60);
         if (h < 24) return rtf.format(-h, "hour");

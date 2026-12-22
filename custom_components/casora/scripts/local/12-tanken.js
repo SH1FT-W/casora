@@ -102,7 +102,7 @@
       // Uhrzeit im Format der Sprache (1.2.1, E1): deutsch „19 Uhr“, englisch „7:00 PM“ (en-GB „19:00“).
       var at = /^de/i.test(loc()) ? bh + ' Uhr' : (function () {
         var u = window.casoraUse12();
-        return new Date(2000, 0, 1, bh, 0).toLocaleTimeString(loc(), { hour: u ? 'numeric' : '2-digit', minute: '2-digit', hourCycle: u ? 'h12' : 'h23' });   // display-zone: device, bh is an hour of the device clock (new Date().getHours())
+        return new Date(Date.UTC(2000, 0, 1, bh)).toLocaleTimeString(loc(), { hour: u ? 'numeric' : '2-digit', minute: '2-digit', hourCycle: u ? 'h12' : 'h23', timeZone: 'UTC' });   // bh is an hour of the house's clock, no instant
       })();
       var title = bh >= 17 ? (later ? 'Warte bis heute Abend' : 'Warte bis morgen Abend')
         : bh <= 10 ? (later ? 'Warte bis heute Vormittag' : 'Warte bis morgen früh')
@@ -128,7 +128,7 @@
   // c = { tank, range } of the car; the view gets it from its caller (no car lookup in the view).
   var adviceFor = function (I, c) {
     c = c || {};
-    return K.advice({ price: I.price, typical: I.typical, hour: new Date().getHours(), tank: c.tank, range: c.range,
+    return K.advice({ price: I.price, typical: I.typical, hour: window.casoraHomeWall(Date.now()).hour, tank: c.tank, range: c.range,
       learn: I.learn, sparse: I.sparse, fuel: I.fuel, low: I.low });
   };
 
@@ -317,10 +317,10 @@
     for (var h = 6; h <= 23; h++) if (T[h] != null) vals.push(T[h]);
     if (!vals.length) return out;
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), span = Math.max(0.01, hi - lo);
-    var now = new Date().getHours(), d0 = new Date(); d0.setMinutes(0, 0, 0);
+    var t0 = Date.now(), now = window.casoraHomeWall(t0).hour;   // the curve's hours are Home Assistant's (tanken.py)
     for (h = 6; h <= 23; h++) {
       if (T[h] == null) continue;
-      out.push({ t: d0.setHours(h), v: T[h], tick: h % 3 === 0 ? h : null,
+      out.push({ t: window.casoraHomeDayTime(t0, h * 60), v: T[h], tick: h % 3 === 0 ? h : null,
         color: h === now ? k.ACC : T[h] <= lo + span * 0.3 ? k.GOOD : null });
     }
     return out;
@@ -699,7 +699,7 @@
     var t = Date.parse(iso || '');
     if (isNaN(t)) return null;
     var u = window.casoraUse12();
-    return new Date(t).toLocaleTimeString(loc(), { hour: u ? 'numeric' : '2-digit', minute: '2-digit', hourCycle: u ? 'h12' : 'h23' });   // display-zone: device, the Stand time stays in the device zone; only 12/24 follows the profile
+    return new Date(t).toLocaleTimeString(loc(), { hour: u ? 'numeric' : '2-digit', minute: '2-digit', hourCycle: u ? 'h12' : 'h23', timeZone: window.casoraTimeZone() });
   };
 
   // The view for one Tanken sensor id. car = { tank, range } or {}; it never looks up a car.

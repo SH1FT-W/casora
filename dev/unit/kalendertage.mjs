@@ -7,6 +7,7 @@ process.env.TZ = 'Europe/Berlin';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { phraseTable } from './lib/i18n_phrases.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const root = new URL('../../', import.meta.url);
 const read = (p) => fs.readFileSync(new URL(p, root), 'utf8');
@@ -31,6 +32,7 @@ const grab = (src, start) => {
   return src.slice(a, i + 1);
 };
 const window = { casoraCamFresh: () => false };
+loadSaverClock(window);
 new Function('window', grab(core, 'window.casoraDaysAgo = function') + ';')(window);
 new Function('window', grab(core, 'window.casoraCamAge = function') + ';')(window);
 const weichAge = new Function('window', 'return {' + grab(weich, 'age: function (ms, motion)') + '}.age;')(window);

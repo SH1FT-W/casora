@@ -8,6 +8,7 @@
 //   node dev/unit/fuel_prices_tile.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 // A Home fuel type sensor as HA states it: attributes over the defaults, top-level fields (state) over the defaults.
@@ -17,6 +18,7 @@ const carSensor = { entity_id: 'sensor.casora_tanken_auto_e10', state: '1.7', at
 
 // ── 1) Add tile: offered only with a Home fuel type sensor, whole-house ─────────────────────────
 globalThis.window = globalThis;
+loadSaverClock(window);
 const typesSrc = read('custom_components/casora/panel/casora-panel-types.js');
 new Function(typesSrc.slice(0, typesSrc.indexOf('// Symbole, die Casora mitliefert')))();
 const TYPE = window.CASORA_TILE_TYPES.find((t) => t.id === 'casora_fuel_prices');
