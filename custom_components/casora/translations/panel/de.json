@@ -1519,6 +1519,7 @@
     "Electricity price per kWh": "Strompreis pro kWh",
     "Leak sensor": "Lecksensor",
     "Leak sensor battery": "Akku Lecksensor",
+    "The tile's on/off switches this plug instead of the machine.": "Ein/Aus der Kachel schaltet diese Steckdose statt der Maschine.",
     "Measures power and energy; the popup shows usage and cost.": "Das Popup zeigt Verbrauch und Kosten.",
     "Operation state": "Betriebszustand",
     "Print status": "Druckstatus",

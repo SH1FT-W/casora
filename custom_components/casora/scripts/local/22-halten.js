@@ -605,7 +605,7 @@
       // Reolink-Türklingel: Ton hören (Popup mit Ton), Schnellantworten mit Rückfrage (24-klingel.js).
       if (has(/\bcasora_reolink_doorbell\b/) && window._casoraKlingel && window._casoraKlingel.hold) out = out.concat(window._casoraKlingel.hold(h, id));
       // Kaffeevollautomat: An/Aus, zwei Getränke direkt starten (Rückfrage), Abbrechen beim Bezug (25-coffee.js).
-      if (has(/\bcasora_coffee\b/) && window._casoraCoffee && window._casoraCoffee.hold) out = out.concat(window._casoraCoffee.hold(h, id));
+      if (has(/\bcasora_coffee\b/) && window._casoraCoffee && window._casoraCoffee.hold) out = out.concat(window._casoraCoffee.hold(h, id, V.plug_entity));
       // Netzwerk: Gäste-WLAN (genau ein Schalter), Speedtest-Taste der Kachel.
       if (has(/\bcasora_network\b/)) {
         var CD = window.casoraDevice;

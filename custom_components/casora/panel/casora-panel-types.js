@@ -207,7 +207,8 @@ window.CASORA_TILE_TYPES = [
   { id: "casora_coffee", label: "Coffee machine", template: "casora_coffee", domains: ["sensor", "switch", "select"],
     icon: "coffee-maker", color: "var(--casora-color-teal, #00C3D0)", entityLabel: "Coffee machine",
     entityPlaceholder: "State or power of the machine (e.g. Home Connect, Miele, De'Longhi or Jura)",
-    fields: [ICON, TITLE_NAME] },
+    // Picked by hand only: no find, so the Studio neither suggests nor fills a plug.
+    fields: [ICON, TITLE_NAME, { ...PLUG, find: undefined, hint: "The tile's on/off switches this plug instead of the machine." }] },
   { id: "casora_aquarium", label: "Aquarium", template: "casora_aquarium_tank", domains: ["sensor"], classes: ["temperature"],
     entityLabel: "Water temperature", icon: "fish", fields: [
       ICON,

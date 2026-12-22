@@ -1517,6 +1517,7 @@
 "Electricity price per kWh":"Stroomprijs per kWh",
 "Leak sensor":"Leksensor",
 "Leak sensor battery":"Batterij leksensor",
+"The tile's on/off switches this plug instead of the machine.":"Aan/uit van de tegel schakelt deze stekker in plaats van het apparaat.",
 "Measures power and energy; the popup shows usage and cost.":"Meet vermogen en energie; het venster toont verbruik en kosten.",
 "Operation state":"Bedrijfstoestand",
 "Print status":"Printstatus",

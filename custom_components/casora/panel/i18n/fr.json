@@ -1517,6 +1517,7 @@
 "Electricity price per kWh":"Prix de l'électricité par kWh",
 "Leak sensor":"Capteur de fuite",
 "Leak sensor battery":"Batterie du capteur de fuite",
+"The tile's on/off switches this plug instead of the machine.":"Le marche/arrêt de la tuile commande cette prise au lieu de la machine.",
 "Measures power and energy; the popup shows usage and cost.":"Mesure puissance et énergie ; la fenêtre montre consommation et coût.",
 "Operation state":"État de fonctionnement",
 "Print status":"État d'impression",

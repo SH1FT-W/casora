@@ -492,13 +492,17 @@
     return dev ? ofDevice(R, dev) : [id];
   };
   var liveCount = function (hass, ids) { var S = (hass && hass.states) || {}; return ids.filter(function (x) { return S[x]; }).length; };
-  K.find = function (hass, id) {
+  // plug: optional smart plug picked on the tile; cached apart from the plain machine (two tiles may share a machine).
+  var plugKey = function (id, plug) { return plug && plug !== id ? id + '|' + plug : id; };
+  K.find = function (hass, id, plug) {
     var R = (hass && hass.entities) || null;
-    var hitc = cache[id];
+    var key = plugKey(id, plug);
+    var hitc = cache[key];
     if (hitc && hitc.R === R && R && liveCount(hass, hitc.ids) === hitc.n) return hitc.c;
     var c = K.roles(K.items(hass, id), id);
     var ids = devIds(hass, id);
-    cache[id] = { R: R, c: c, ids: ids, n: liveCount(hass, ids) };
+    if (key !== id) c = Object.assign({}, c, { power: plug });
+    cache[key] = { R: R, c: c, ids: ids, n: liveCount(hass, ids) };
     return c;
   };
   K.is = function (hass, id) {
@@ -802,15 +806,16 @@
   // A tile asks for its state five times per update (state, color, ring, icon tap …): computed once while none of
   // the machine's state objects changed. Valid for a second at most, the remaining time counts down on its own.
   var ofMemo = {};
-  K.of = function (entity, hass, states) {
+  K.of = function (entity, hass, states, plug) {
     var id = entity && entity.entity_id;
     if (!id) return null;
     var S = states || (hass && hass.states) || {};
-    var c = K.find(hass, id), m = ofMemo[id], t = Date.now(), st0 = started[c.anchor];
+    var mk = plugKey(id, plug);
+    var c = K.find(hass, id, plug), m = ofMemo[mk], t = Date.now(), st0 = started[c.anchor];
     if (m && m.c === c && m.st === st0 && t - m.t < 1000 && m.w.every(function (x, i) { return S[x] === m.v[i]; })) return m.s;
     var w = m && m.c === c ? m.w : K.watch(c);
     var s = withPick(c, K.status(c, S));
-    ofMemo[id] = { c: c, st: st0, t: t, s: s, w: w, v: w.map(function (x) { return S[x]; }) };
+    ofMemo[mk] = { c: c, st: st0, t: t, s: s, w: w, v: w.map(function (x) { return S[x]; }) };
     return s;
   };
 
@@ -856,10 +861,12 @@
   };
 
   // Header tile: state color (DP-15), off = sand.
+  // The tile's own smart plug (variables.plug_entity), if one is picked.
+  var plugOf = function (src) { return (src && src._config && src._config.variables && src._config.variables.plug_entity) || null; };
   (window._casoraRingHueHooks = window._casoraRingHueHooks || []).push(function (src, key) {
     if (!/\bcasora_coffee\b/.test(key) || !src || !src._stateObj) return null;
     var ha = document.querySelector('home-assistant');
-    var s = K.of(src._stateObj, ha && ha.hass);
+    var s = K.of(src._stateObj, ha && ha.hass, null, plugOf(src));
     if (!s) return null;
     return { hue: K.color(s), off: s.st === 'aus' || s.st === 'offline' };
   });
@@ -869,7 +876,7 @@
     if (!/\bcasora_coffee\b/.test(tpl)) return null;
     var id = src._stateObj && src._stateObj.entity_id;
     if (!id) return false;
-    var c = K.find(hass, id);
+    var c = K.find(hass, id, plugOf(src));
     // Switch in the device color (teal), also when the header tile shows a warning (orange/red).
     return c.power ? { entities: [c.power], color: COLOR.on } : false;
   });
@@ -1140,6 +1147,8 @@
     setTimeout(function () { redraw(a); }, STOP_SHOW_MS + 50);
     return K.stop(hass, c).then(function (ok) { if (!ok) { stopped[a] = 0; notice(T('Abbrechen hat nicht geklappt')); redraw(a); } return ok; });
   };
+  // The plug the popup of each machine was built with: its clicks only carry the anchor.
+  var popPlug = {};
   (window._casoraMiHooks = window._casoraMiHooks || []).push(function (mid) {
     var m = /^coffee-(pick|start|stop|unwait|more|go):(.*)$/.exec(String(mid || ''));
     if (!m) return false;
@@ -1154,7 +1163,7 @@
       return true;
     }
     if (m[1] === 'more') { more[p[0]] = !more[p[0]]; redraw(p[0]); return true; }
-    var c = hass ? K.find(hass, p[0]) : null;
+    var c = hass ? K.find(hass, p[0], popPlug[p[0]]) : null;
     if (!c) return true;
     if (m[1] === 'stop') { K.cancel(hass, c); return true; }
     if (m[1] === 'unwait') { K.unwait(c); return true; }
@@ -1175,9 +1184,9 @@
   });
 
   // ── Hold menu (22-halten.js): on/off, start two drinks directly (with a question), cancel while brewing ──
-  K.hold = function (hass, id) {
+  K.hold = function (hass, id, plug) {
     if (!hass || !id || !K.is(hass, id)) return [];
-    var S = hass.states || {}, c = K.find(hass, id), s = withPick(c, K.status(c, S)), out = [];
+    var S = hass.states || {}, c = K.find(hass, id, plug), s = withPick(c, K.status(c, S)), out = [];
     if (s.dead) return out;
     // On/off – only when the tile is not the switch itself (then the menu's main entry switches already).
     if (c.power && c.power !== id && S[c.power] && !bad(S[c.power].state)) {
@@ -1208,18 +1217,19 @@
     });
     top.forEach(function (x) {
       // The drink's icon as in the grid (the hold menu can draw own masks since 16.10.).
-      out.push({ key: 'fn', t: x.label + ' starten', ic: x.icon, fn: function () { var h = hassNow() || hass; K.go(h, K.find(h, id), x.raw, true); } });
+      out.push({ key: 'fn', t: x.label + ' starten', ic: x.icon, fn: function () { var h = hassNow() || hass; K.go(h, K.find(h, id, plug), x.raw, true); } });
     });
     return out;
   };
 
   // ── Popup ─────────────────────────────────────────────────────────────────
-  K.popup = function (entity, states, hass) {
+  K.popup = function (entity, states, hass, plug) {
     var KIT = window._casoraSoftKit, UI = window._casoraUI;
     var empty = { type: 'vertical-stack', cards: [] };
     var id = entity && entity.entity_id;
     if (!KIT || !UI || !id) return empty;
-    var c = K.find(hass, id);
+    var c = K.find(hass, id, plug);
+    popPlug[c.anchor] = plug || null;
     // Always the short drink list when opening (D18).
     more[c.anchor] = false;
     gridH[c.anchor] = 0;

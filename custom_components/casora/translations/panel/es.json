@@ -1519,6 +1519,7 @@
     "Electricity price per kWh": "Precio de la electricidad por kWh",
     "Leak sensor": "Sensor de fugas",
     "Leak sensor battery": "Batería del sensor de fugas",
+    "The tile's on/off switches this plug instead of the machine.": "El encendido/apagado del mosaico acciona este enchufe en lugar de la máquina.",
     "Measures power and energy; the popup shows usage and cost.": "Mide potencia y energía; la ventana muestra consumo y coste.",
     "Operation state": "Estado de funcionamiento",
     "Print status": "Estado de impresión",

@@ -1517,6 +1517,7 @@
 "Electricity price per kWh":"Cena elektriny za kWh",
 "Leak sensor":"Senzor úniku vody",
 "Leak sensor battery":"Batéria senzora úniku vody",
+"The tile's on/off switches this plug instead of the machine.":"Zapnutie/vypnutie dlaždice ovláda túto zásuvku namiesto stroja.",
 "Measures power and energy; the popup shows usage and cost.":"Meria výkon a energiu; popup zobrazí spotrebu a náklady.",
 "Operation state":"Prevádzkový stav",
 "Print status":"Stav tlače",
