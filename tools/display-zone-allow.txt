@@ -35,9 +35,6 @@ custom_components/casora/scripts/casora-chart.js | if (u < t0 && new Date(u + H)
 custom_components/casora/scripts/casora-chart.js | return fmts[key] || (fmts[key] = k === 'n' ? new Intl.NumberFormat(l, o) : new Intl.DateTimeFormat(l, o));
 custom_components/casora/scripts/casora-chart.js | var a = new Date(t), b = new Date(now), same = a.toDateString() === b.toDateString();
 custom_components/casora/scripts/casora-chart.js | var show = per === 'hour' ? new Date(t).getHours() % every === 0 : per === 'day' ? cur || (n - 1 - i) % every === 0 && i < n - 1 - every / 2 : (n - 1 - i) % every === 0;
-custom_components/casora/scripts/casora-chart.js | var d = new Date(t), show = per === 'hour' ? d.getHours() % every === 0 : n > 7 ? d.getDate() === 1 || d.getDate() % every === 0 : true;
-custom_components/casora/scripts/casora-chart.js | if (n > 7 && per === 'day' && every === 5 && d.getDate() === 30) show = false;
-custom_components/casora/scripts/casora-chart.js | per === 'hour' ? C.hm(t, me._h12()) : n > 7 ? String(d.getDate()) : i === cur ? C.tr('Heute') : C.wd(t)));
 custom_components/casora/scripts/casora-core.js | var clock = new Date(at).toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' });
 custom_components/casora/scripts/casora-core.js | var h = (now || new Date()).getHours();
 custom_components/casora/scripts/casora-core.js | var d0 = new Date(); d0.setHours(0, 0, 0, 0);
@@ -62,7 +59,6 @@ custom_components/casora/scripts/local/02-devices.js | var t0 = new Date(); t0.s
 custom_components/casora/scripts/local/02-devices.js | var diff = Math.round((t0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
 custom_components/casora/scripts/local/02-devices.js | return d.toLocaleDateString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { weekday: 'short', day: '2-digit', month: '2-digit' });
 custom_components/casora/scripts/local/02-devices.js | var dd = Math.round((new Date(new Date().setHours(0, 0, 0, 0)) - new Date(new Date(d.getTime()).setHours(0, 0, 0, 0))) / 86400000);
-custom_components/casora/scripts/local/02-devices.js | var m0 = new Date(); m0.setDate(1); m0.setHours(0, 0, 0, 0);
 custom_components/casora/scripts/local/02-devices.js | var hhmm = function (ms) { var d = new Date(ms); return two(d.getHours()) + ':' + two(d.getMinutes()); };
 custom_components/casora/scripts/local/02-devices.js | var nextDay = function (ms) { return new Date(ms).toDateString() !== new Date().toDateString(); };
 custom_components/casora/scripts/local/02-devices.js | d.setHours(+m[1], +m[2], 0, 0);
@@ -160,17 +156,6 @@ custom_components/casora/scripts/local/43-aufgaben.js | var d = dateOnly ? new D
 custom_components/casora/scripts/local/46-screensaver.js | return fmts[key] || (fmts[key] = new Intl.DateTimeFormat(lang, opts));
 custom_components/casora/scripts/local/47-media-extra.js | C.dayStart = function (now) { var d = new Date(now || Date.now()); d.setHours(0, 0, 0, 0); return d.getTime(); };
 custom_components/casora/scripts/local/47-media-extra.js | var d = new Date(ms), h = d.getHours(), mm = String(d.getMinutes()).padStart(2, '0');
-custom_components/casora/scripts/local/48-energie-verlauf.js | var d = new Date(now), y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
-custom_components/casora/scripts/local/48-energie-verlauf.js | var first = range === 'month' ? 1 : day - ((d.getDay() - (firstDay == null ? 1 : firstDay) + 7) % 7);
-custom_components/casora/scripts/local/48-energie-verlauf.js | var count = range === 'month' ? new Date(y, m + 1, 0).getDate() : 7;
-custom_components/casora/scripts/local/48-energie-verlauf.js | var d = new Date(now); d.setHours(0, 0, 0, 0);
-custom_components/casora/scripts/local/48-energie-verlauf.js | var m = new Date(day); m.setDate(1);
-custom_components/casora/scripts/local/48-energie-verlauf.js | var w = new Date(day); w.setDate(w.getDate() - 7);
-custom_components/casora/scripts/local/48-energie-verlauf.js | var e = new Date(day); e.setDate(e.getDate() + 1);
-custom_components/casora/scripts/local/48-energie-verlauf.js | for (var i = 0; i < count; i++) starts.push(new Date(y, m, first + i).getTime());
-custom_components/casora/scripts/local/48-energie-verlauf.js | end = new Date(y, m, first + count).getTime();
-custom_components/casora/scripts/local/48-energie-verlauf.js | var a = new Date(y, m, day).getTime();
-custom_components/casora/scripts/local/48-energie-verlauf.js | end = new Date(y, m, day + 1).getTime();
 dashboards/casora/button_card_templates.json | const today = new Date(); today.setHours(0, 0, 0, 0);
 dashboards/casora/button_card_templates.json | if (remMs > 0) timeStr = 'Fertig um ' + d.toLocaleTimeString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { hour: '2-digit', minute: '2-digit' });
 dashboards/casora/button_card_templates.json | const day = (x) => { const o = new Date(x); return new Date(o.getFullYear(), o.getMonth(), o.getDate()); };

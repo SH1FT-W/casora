@@ -5,10 +5,12 @@
 // all devices per range, and the row in the energy popup only with devices that have statistics.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 process.env.TZ = 'Europe/Berlin';
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 globalThis.window = globalThis;
+loadSaverClock(window);   // casora-time.js: the Home zone helpers, loaded by core
 const src = read('custom_components/casora/scripts/local/48-energie-verlauf.js');
 new Function(src)();
 const EV = window._casoraEnergyHistory;

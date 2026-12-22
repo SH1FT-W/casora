@@ -10,6 +10,7 @@ import vm from 'node:vm';
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/48-energie-verlauf.js', import.meta.url), 'utf8');
 const window = { innerWidth: 1200 };
 const ctx = vm.createContext({ window, Date, Math, Intl, console, setTimeout, Promise, Number, String, Object, Array, isFinite });
+vm.runInContext(fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-time.js', import.meta.url), 'utf8'), ctx);   // loaded by core
 vm.runInContext(src, ctx);
 const EV = window._casoraEnergyHist || Object.values(window).find((v) => v && typeof v.plan === 'function' && typeof v.flows === 'function');
 assert.ok(EV, 'module loaded');
@@ -30,7 +31,7 @@ const realNow = Date.now;
 Date.now = () => now;
 const calls = [];
 window.casoraEnergyPrefs = () => ({ energy_sources: [{ type: 'grid', stat_energy_from: 'sensor.g_in' }], device_consumption: [] });
-window.casoraChart = { hm: (t) => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }, uhr: (x) => x + ' Uhr', monLong: () => 'Dezember', nf: (v, d) => v.toFixed(d) };
+window.casoraChart = { hm: (t) => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }, uhr: (x) => x + ' Uhr', monLong: () => 'Dezember', homeWall: (t) => t, nf: (v, d) => v.toFixed(d) };
 const hass = { states: {}, entities: {}, locale: { language: 'de', first_weekday: 'monday' }, callWS: (m) => { calls.push({ m, now }); return Promise.resolve({}); } };
 EV.load(hass, 'week');
 await new Promise((r) => setTimeout(r, 0));

@@ -7,10 +7,12 @@
 //   node dev/unit/energy_usage_period.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 process.env.TZ = 'Europe/Berlin';
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 globalThis.window = globalThis;
+loadSaverClock(window);   // casora-time.js: the Home zone helpers, loaded by core
 const NOW = new Date(2026, 10, 20, 15, 0).getTime(); // Friday 20 Nov 2026, 15:00
 Date.now = () => NOW;
 new Function(read('custom_components/casora/scripts/local/48-energie-verlauf.js'))();
@@ -119,7 +121,7 @@ for (const look of ['tap_action', 'hold_action']) {
   assert.equal(Math.round(window.casoraUsagePeriod.value(hass, 'sensor.wh', 'day')), 5900, 'Wh meter: 5900 Wh');
   assert.equal(window.casoraUsagePeriod.text(hass, 'sensor.wh', 'day', 'n'), '5,9 kWh');
 }
-// Pure parts: kind, mode, sums (today = the row holding now, also when HA's midnight is an hour off the browser's).
+// Pure parts: kind, mode, sums (today = the row holding now; the month starts at HA's midnight, also an hour off the browser's).
 {
   const UP = window.casoraUsagePeriod;
   assert.equal(UP.kind({ a: shelly }, 'a'), 'check');
@@ -128,7 +130,7 @@ for (const look of ['tap_action', 'hold_action']) {
   assert.equal(UP.mode(rows), 'total');
   assert.deepEqual(UP.sums(rows, NOW), { day: 5.9, month: MONTH });
   const shifted = rows.map((r) => Object.assign({}, r, { start: r.start - 36e5 }));
-  const s2 = UP.sums(shifted, NOW);
+  const s2 = UP.sums(shifted, NOW, { config: { time_zone: 'Europe/Athens' } });   // those rows are Athens' days
   assert.equal(s2.day, 5.9); assert.equal(s2.month, MONTH);
 }
 

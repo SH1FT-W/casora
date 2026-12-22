@@ -1,4 +1,4 @@
-// @deckt: custom_components/casora/scripts/local/07-weich-spezial.js#AL.since custom_components/casora/scripts/local/15-person.js#P.when,P.lastHtml custom_components/casora/scripts/local/26-haustier.js#P.sec custom_components/casora/scripts/local/13-schloss.js#L.when,L.html,L.fetch custom_components/casora/scripts/local/50-smart-meter.js#SM.sec custom_components/casora/scripts/local/18-ziele.js#when custom_components/casora/scripts/local/51-smart-heating.js#S.when,S.until,S.weekday,S.minuteOf custom_components/casora/scripts/casora-chart.js#C.hm dashboards/casora/button_card_templates.json#casora_media,casora_switch,casora_popup_contacts
+// @deckt: custom_components/casora/scripts/local/07-weich-spezial.js#AL.since custom_components/casora/scripts/local/15-person.js#P.when,P.lastHtml custom_components/casora/scripts/local/26-haustier.js#P.sec custom_components/casora/scripts/local/13-schloss.js#L.when,L.html,L.fetch custom_components/casora/scripts/local/50-smart-meter.js#SM.sec custom_components/casora/scripts/local/18-ziele.js#when custom_components/casora/scripts/local/51-smart-heating.js#S.when,S.until,S.weekday,S.minuteOf custom_components/casora/scripts/casora-chart.js#C.hm custom_components/casora/scripts/local/48-energie-verlauf.js#plan dashboards/casora/button_card_templates.json#casora_media,casora_switch,casora_popup_contacts
 // Every absolute "Seit HH:MM" text (and its date form for an older day) follows the Display zone: Home Assistant's
 // zone when the profile says "server", else the device's. The browser is in New York, Home Assistant in Amsterdam:
 // at 01:30 on 5 December in Amsterdam it is 19:30 on the 4th in New York, so hour AND date differ between the zones.
@@ -66,6 +66,8 @@ const LISTS = [
   ['waste timestamp', () => lists.wasteDays('2026-12-04T23:00:00Z'), [0], [0]],
   // the bell says "tomorrow" from 16:00 in the Home zone: 16:30 on the 4th in Amsterdam is 10:30 in New York
   ['bell tomorrow', () => lists.bellWaste('2026-12-05', Date.UTC(2026, 11, 4, 15, 30)), ['Abfall morgen · Bio'], ['Abfall morgen · Bio'], []],
+  // energy periods are cut in the Home zone: 5 December starts at 23:00 UTC in Amsterdam, at 05:00 UTC on the 4th in New York
+  ['energy today', () => lists.energyDay(), '2026-12-04T23:00:00.000Z', '2026-12-04T23:00:00.000Z', '2026-12-04T05:00:00.000Z'],
 ];
 // A row with a fifth value follows the Home zone: both profiles give [server, local]; no hass and an unknown zone give the fifth (device zone).
 for (const [name, call, server, local, device = local] of LISTS) {

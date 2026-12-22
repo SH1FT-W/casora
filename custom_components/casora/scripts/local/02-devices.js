@@ -2470,8 +2470,8 @@
       var cy3 = realCycles(d), rows3 = [];
       var cnt3 = num(states, c.count);
       if (cnt3 != null) rows3.push({ icon: 'mdi:counter', iconTone: 'accent', label: 'Durchgänge insgesamt', value: String(Math.round(cnt3)) });
-      var m0 = new Date(); m0.setDate(1); m0.setHours(0, 0, 0, 0);
-      var inM = cy3.filter(function (x) { return (Date.parse(x.start_time) || 0) >= m0.getTime(); });
+      var now3 = Date.now(), m0 = window.casoraHomeDayStart(now3, undefined, 1 - window.casoraHomeWall(now3).day);
+      var inM = cy3.filter(function (x) { return (Date.parse(x.start_time) || 0) >= m0; });
       var eM = d.month != null ? d.month : inM.length ? inM.reduce(function (t, x) { return t + kwhOf(x); }, 0) : null;
       var eTxt = eM != null && eM > 0 ? [kwh(eM), c.price != null ? eur(eM * c.price) : null].filter(Boolean) : [];
       if (cy3.length) rows3.push({ icon: 'mdi:calendar-month-outline', iconTone: 'accent', label: 'Dieser Monat',
