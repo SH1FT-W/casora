@@ -282,7 +282,7 @@ for (const m of MIGRIERT) {
         'tpl:casora_now_playing_chip': 'browser_mod fallback', 'tpl:casora_popup_scenes': 'browser_mod fallback' } },
     kopf: { re: /font-size:\s*28px\s*;\s*font-weight:\s*800/, ok: { [LOCAL + '03-popups.js']: 'light popup without the Casora theme' } },
     pfeil: { re: /M1 1L6 6L1 11|mdi:chevron-right/,
-      ok: { [LOCAL + '06-kalender.js']: 'waste calendar month paging', [LOCAL + '13-schloss.js']: 'lock history pill',
+      ok: { [LOCAL + '06-kalender.js']: 'waste calendar month paging', [LOCAL + '13-schloss.js']: 'lock history pill', [LOCAL + '59-media-library.js']: 'library rows: names from outside, built as nodes instead of markup',
         'tpl:casora_mobile_header': 'phone room header, not a popup' } },
     primaer: { re: /(?<!--casora-popup-accent,\s?)var\(--casora-soft-primary\b/, ok: { [LOCAL + '13-schloss.js']: 'lock view buttons' } },
   };

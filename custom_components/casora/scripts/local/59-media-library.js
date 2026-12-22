@@ -280,7 +280,7 @@
     var from = P.current;
     var name = window.casoraEntityName ? window.casoraEntityName.of(hass, id, st.attributes.friendly_name) : st.attributes.friendly_name;
     P.open({ title: 'Mediathek', eyebrow: String(name || ''), dismiss_on_background: false, head_switch: false,
-      style: '--popup-min-width: min(760px, calc(100vw - 16px)); --popup-max-width: min(760px, calc(100vw - 16px));',
+      // No width of its own: it keeps the media popup's.
       popup_styles: (from || {}).popup_styles, back: function () {
         var surf = P.surface, el = surf && surf.querySelector('casora-media-library');
         if (el && el.up()) {
@@ -294,5 +294,5 @@
       content: { type: 'custom:casora-media-library', entity: id } });
     return true;
   };
-  window.casoraTap(window, '[data-casora-library]', function (hit) { L.open(hit.getAttribute('data-casora-library')); });
+  if (window.casoraTap) window.casoraTap(window, '[data-casora-library]', function (hit) { L.open(hit.getAttribute('data-casora-library')); });
 })();
