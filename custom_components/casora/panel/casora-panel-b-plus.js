@@ -579,7 +579,7 @@
       const p0 = this._lastPrint;
       const r = orig.apply(this, arguments);
       try {
-        if (on(this) && this._state && this._lastPrint !== p0 && p0 !== undefined && !this._bQuiet) {
+        if (on(this) && this._state && this._lastPrint !== p0 && p0 !== undefined && !this._bQuiet && !this._bSaveN) {
           const st = this._undoStack || [];
           const snap = st[st.length - 1];
           // Beim Laden gleicht das Panel selbst ab und setzt den Verlauf danach zurück – das ist
@@ -590,6 +590,14 @@
         }
       } catch (e) { console.warn("Casora Studio:", e); }
       return r;
+    });
+
+    // Saving brings the phone half and the energy badges into step – no edit of the user. Reported as one, "Change
+    // applied" replaced "Save failed" after a second and a failed save looked like a success.
+    wrap("_save", (orig) => async function () {
+      clearTimeout(this._bSoftT);
+      this._bSaveN = (this._bSaveN || 0) + 1;
+      try { return await orig.apply(this, arguments); } finally { this._bSaveN--; }
     });
 
     wrap("_load", (orig) => async function () {

@@ -648,7 +648,7 @@
         var pillsHtml = fm.map(function (x) {
           var ink = window._casoraInkOn ? window._casoraInkOn(bg[x.res], 4.5) : '#fff';
           // Owner 14.11.2026: a bit larger (1,75 em) with bold white letters on the deep tones, ≥ 4,5 : 1.
-          return '<i class="cfb-hf ' + esc(x.res) + '" title="' + esc((x.home ? 'gegen ' : 'bei ') + K.name(x.opp) + ' ' + x.my + ':' + x.their) + '" style="display:inline-grid;place-items:center;'
+          return '<i class="cfb-hf ' + esc(x.res) + '" title="' + esc((window.casoraTr || String)((x.home ? 'gegen ' : 'bei ') + K.name(x.opp) + ' ' + x.my + ':' + x.their)) + '" style="display:inline-grid;place-items:center;'
             + 'width:1.75em;height:1.75em;margin-left:4px;border-radius:50%;font-style:normal;font-size:.82em;font-weight:800;vertical-align:.06em;'
             + 'background:' + esc(bg[x.res]) + ';color:' + esc(ink) + ';">' + esc(ab3[x.res] || x.res) + '</i>';
         }).join('');

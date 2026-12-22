@@ -12029,7 +12029,7 @@ class CasoraPanel extends HTMLElement {
         }
         .psheet-search {
           display:flex; align-items:center; gap:8px; margin:0 12px 8px; padding:0 12px;
-          height:40px; border-radius:var(--r-m); background:var(--casora-studio-chip-hi, rgba(118,118,128,0.24));
+          flex:0 0 40px; height:40px; border-radius:var(--r-m); background:var(--casora-studio-chip-hi, rgba(118,118,128,0.24));
         }
         .psheet-search svg { width:17px; height:17px; flex:0 0 17px; color:rgba(235,235,245,0.6); }
         .psheet-search input, .psheet-search input:focus {
@@ -17208,6 +17208,8 @@ class CasoraPanel extends HTMLElement {
       return null;
     }
     let pair;
+    // What the phone half looks like in Home Assistant now: a save compares against it (_saveRun).
+    const seen = stable(mcfg.views);
     try {
       pair = extractPair(cfg, mcfg, cfg.button_card_templates, this._editableKeys());
     } catch (e) {
@@ -17216,6 +17218,7 @@ class CasoraPanel extends HTMLElement {
     }
     pair.mobileUrl = mpath;
     pair.mobileRaw = mcfg;
+    pair.mobileSeen = seen;
 
     const back = expandPair(pair);
     pair.safe = phoneRoundTrips(back.mobile, mcfg);
@@ -17275,6 +17278,7 @@ class CasoraPanel extends HTMLElement {
       applyScenePick(mcfg, rooms);
       await this._hass.callWS({ type: "lovelace/config/save", url_path: pair.mobileUrl, config: mcfg });
       pair.mobileRaw = clone(mcfg);
+      pair.mobileSeen = stable(mcfg.views);
       if (res.renamed) this._log(`phone layout: ${res.renamed} renamed room(s) brought up to date`, "ok");
       if (stale.chips) this._log("phone layout: room badges brought up to date", "ok");
       if (stale.scenes) this._log("phone Scenes: badge selection brought up to date", "ok");
@@ -17350,6 +17354,7 @@ class CasoraPanel extends HTMLElement {
       this._raw = clone(cfg);
       this._seenViews = stable(cfg.views);
       pair.mobileRaw = clone(mcfg);
+      pair.mobileSeen = stable(mcfg.views);
       await mark();
       this._log(`phone tile sizes from the Hemma backup: ${r.phone} phone tile(s), ${r.desk} room tile(s)`, "ok");
       this._sizeNote = r.phone;
@@ -17581,6 +17586,8 @@ class CasoraPanel extends HTMLElement {
     if (this._reloadAfterSave) {
       this._reloadAfterSave = false;
       if (this._state === s) {
+        // An earlier "Not saved" or "Save now" is about edits that are gone now.
+        if (this._bToastHide) this._bToastHide();
         this._discardDraft();
         await this._load();
       }
@@ -17615,6 +17622,7 @@ class CasoraPanel extends HTMLElement {
     // Everything outside views is the dashboard's, not this session's, so it is
     // read back at save time rather than written from the copy taken at load.
     let live = null;
+    let overwrite = false;
     try {
       live = await this._ws({ type: "lovelace/config", url_path });
     } catch (e) {
@@ -17636,17 +17644,32 @@ class CasoraPanel extends HTMLElement {
           return false;
         }
         this._log("saving over the other window's changes", "warn");
+        overwrite = true;
       }
     }
     // Handy-Hälfte schon hier lesen: zwischen dem Bauen von cfg und dem Absenden liegt kein await mehr,
     // sonst gälte eine Änderung in der Wartezeit als gespeichert, ohne in cfg zu stehen.
     let mbase = pair && pair.safe !== false ? pair.mobile.extras : null;
     if (pair && pair.safe !== false) {
+      let changed = false;
       try {
         const mlive = await this._ws({ type: "lovelace/config", url_path: pair.mobileUrl });
         mbase = omit(mlive, ["views", "button_card_templates"]);
+        changed = pair.mobileSeen !== undefined && stable(mlive.views) !== pair.mobileSeen;
       } catch (e) {
         this._log("could not re-read the phone layout before saving: " + e.message, "warn");
+      }
+      // The phone half was written over without a word when only that dashboard had changed (HA's own editor).
+      if (changed && !overwrite) {
+        this._log("the phone layout changed somewhere else since it was opened", "warn");
+        const pick = await this._askSaveConflict();
+        if (this._state !== s || this._pair !== pair) return false;
+        if (pick === "reload") { this._reloadAfterSave = true; return false; }
+        if (pick !== "save") {
+          this._status(trLabel("Not saved - this dashboard was changed in another window."), "err");
+          return false;
+        }
+        this._log("saving over the other window's changes", "warn");
       }
     }
 
@@ -17808,6 +17831,7 @@ class CasoraPanel extends HTMLElement {
           type: "lovelace/config/save", url_path: pair.mobileUrl, config: mcfg,
         });
         pair.mobileRaw = clone(mcfg);
+        pair.mobileSeen = stable(mcfg.views);
         this._log(`saved phone layout  ${JSON.stringify(mcfg).length.toLocaleString()} bytes`, "ok");
       }
       this._dropDraft(url_path);
