@@ -86,6 +86,7 @@
       return now - c.gone < 120000;
     });
     cards.forEach(function (c) { if (c.card.isConnected) mark(c); });
+    forgetEnded();
     if (!menu) autoOpen();
     if (menu) {
       /* Raumwechsel (Kopfkarte neu): an die Welle der sichtbaren Kopfkarte umhängen statt schließen.
@@ -106,7 +107,25 @@
   function memo() { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch (e) { return {}; } }
   function remember(open, sig) { try { localStorage.setItem(KEY, JSON.stringify({ open: !!open, sig: sig || '' })); } catch (e) { /* privat */ } }
   function playSig(c) {
-    return list(c).map(function (r) { return r.key + '=' + (r.mtitle || r.title || ''); }).sort().join('|');
+    // By entity, not by slot (mp1, mp2 …): the same player has another slot on Home than in its room (#373).
+    return list(c).map(function (r) { return (r.entity || r.key) + '=' + String(r.mtitle || r.title || '').replace(/\|/g, '/'); }).sort().join('|');
+  }
+  // Closed by hand counts until a new playback starts. A player that stopped (5 s, so not the gap between two
+  // tracks) is dropped from the memory: started again, by a scene say, it is new even with the same title (#373).
+  var ended = {};
+  function forgetEnded() {
+    var m = memo(), h = getHass();
+    if (m.open !== false || !m.sig || !h || !h.states) { ended = {}; return; }
+    var now = Date.now(), was = String(m.sig).split('|');
+    var keep = was.filter(function (x) {
+      var id = x.split('=')[0];
+      if (id.indexOf('media_player.') !== 0) return true;
+      var s = h.states[id];
+      if (s && ['playing', 'buffering', 'paused'].indexOf(s.state) >= 0) { delete ended[id]; return true; }
+      if (!ended[id]) ended[id] = now;
+      return now - ended[id] < 5000;
+    });
+    if (keep.length !== was.length) remember(false, keep.join('|'));
   }
   function busyElsewhere() {
     var pop = window.casoraPopup && window.casoraPopup.element;

@@ -18,6 +18,9 @@ Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 - **Glocke:** Ein beendeter Rauch-, Wasser- oder Gasalarm steht jetzt auch dann mit Beginn und Ende in der Glocke, wenn gerade kein Dashboard offen war.
 - **Nach einem Neustart:** Popups sagen, dass Home Assistant startet, statt um eine neue Zuordnung des Geräts zu bitten.
 
+### Behoben
+- **Player auf Zuhause (#373):** Ein Player, den eine Szene startet, erscheint jetzt sofort, auch wenn schon etwas anderes läuft oder die Szenen-Reihe offen ist. Bisher kam er oft erst nach einem Wechsel in einen Raum und zurück. Eine zugeklappte Wiedergabeliste öffnet sich wieder, wenn dieselbe Musik neu gestartet wird.
+
 ## 26.12.38 – 22.12.2026
 
 **Frohe Feiertage!** Danke für ein großartiges Jahr, für jedes Issue, jede Idee und jeden Pull Request. Für dieses Update haben wir Casora so benutzt wie ihr: am Handy, am Wandtablet, nur mit der Tastatur und im Studio zum ersten Mal. Das meiste hier kommt daher. Im neuen Jahr geht es richtig los, mit vielen neuen Ideen. Wir wünschen dir schöne Feiertage und einen guten Rutsch ins neue Jahr!

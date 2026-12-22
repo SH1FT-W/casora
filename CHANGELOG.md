@@ -18,6 +18,9 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 - **Bell:** a smoke, water or gas alarm that is over now also shows when no dashboard was open at the time, with start and end.
 - **After a restart:** popups say that Home Assistant is starting instead of asking you to assign the device again.
 
+### Fixed
+- **Player on Home (#373):** a player started by a scene now shows up right away, also when something else is already playing or the scenes row is open. Before, it often appeared only after switching to a room and back. A playback list you closed opens again when the same music is started anew.
+
 ## 26.12.38 – 22.12.2026
 
 **Happy holidays!** Thank you for an amazing year, for every issue, idea and pull request. For this update we used Casora the way you do: on the phone, at the wall tablet, only with the keyboard and in the Studio for the first time. Most of what follows comes from that. In the new year we really get going again, with lots of new ideas. We wish you happy holidays and a great start to the new year!
