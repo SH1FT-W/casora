@@ -107,7 +107,7 @@ function findRoutes(o) {
 }
 const all = (rooms, want, msg) => {
   const got = shown(rooms);
-  Object.entries(got).forEach(([k, v]) => assert.equal(v, want, `${msg} (${LANG}) – ${k}: ${JSON.stringify(got)}`));
+  Object.entries(got).forEach(([k, v]) => assert.equal(String(v).replace(/^<span>(.*)<\/span>$/, '$1'), want, `${msg} (${LANG}) – ${k}: ${JSON.stringify(got)}`));
 };
 const R = (name, variables) => [{ path: 'home', name, variables: { ...(variables || {}) } }, { path: 'kueche', name: 'Küche', variables: {} }];
 

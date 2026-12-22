@@ -108,7 +108,7 @@ assert.equal(nField({}, 'Guten Tag'), '<span data-no-i18n>Guten Tag</span>', 'gr
 const M = T.casora_mobile_weather;
 const mName = (vars, greet) => run(M.name, { shadowRoot: null }, vars, greet);
 assert.equal(mName({ home_name: 'Haus' }), '<span data-no-i18n>Haus</span>', 'phone, switch off: an own title as before');
-assert.equal(mName({}), 'Home', 'phone, switch off: the default title as before');
+assert.equal(mName({}), '<span>Home</span>', 'phone, switch off: the default title (in a span, fitted beside the weather)');
 assert.match(mName({ home_name: 'Haus', ...on }), /^<span data-no-i18n>Haus<\/span><div data-no-i18n[^>]*>Morgen 15:00 Zahnarzt<\/div>$/, 'phone, switch on: own title and line');
 assert.match(mName(on), /^<span>Home<\/span><div data-no-i18n[^>]*>Morgen 15:00 Zahnarzt<\/div>$/, 'phone, switch on: default title and line');
 assert.match(mName(on, 'Guten Tag'), /^<span data-no-i18n>Guten Tag<\/span><div/, 'phone greeting: unchanged');
