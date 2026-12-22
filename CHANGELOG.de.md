@@ -4,6 +4,36 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.38 – 22.12.2026
+
+**Frohe Feiertage!** Danke für ein großartiges Jahr, für jedes Issue, jede Idee und jeden Pull Request. Für dieses Update haben wir Casora so benutzt wie ihr: am Handy, am Wandtablet, nur mit der Tastatur und im Studio zum ersten Mal. Das meiste hier kommt daher. Im neuen Jahr geht es richtig los, mit vielen neuen Ideen. Wir wünschen dir schöne Feiertage und einen guten Rutsch ins neue Jahr!
+
+![Frohe Feiertage von Casora](https://raw.githubusercontent.com/SH1FT-W/casora/main/docs/images/news-26.12.36-holidays.webp)
+
+### Neu
+- **Kalender zeigen ihr eigenes Symbol (#423):** Ein Kalender mit Symbol in Home Assistant zeigt es in seiner Farbe anstelle des Punkts, im Kalender-Popup und im Bildschirmschoner „Tageslinie“. Danke an @ejetzass.
+- **Kaffeemaschine am Zwischenstecker (#421):** Die Kachel der Kaffeemaschine hat ein neues, freiwilliges Feld „Zwischenstecker“. Ist es gesetzt, schaltet die Kachel den Stecker statt der Maschine. Danke an @ejetzass.
+- **Bedienbar mit der Tastatur:** Badges, Glocke, Menü und die Bedienelemente in Popups sind mit Tab erreichbar und mit Enter oder Leertaste bedienbar, und Screenreader lesen ihre Namen.
+- **Termine sind sofort da (#420):** Kalender-Popup, Agenda-Kachel, Begrüßung und Bildschirmschoner folgen den Live-Meldungen von Home Assistant, statt alle fünf Minuten nachzufragen. Danke an @ejetzass.
+
+### Behoben
+- **Studio, Handy-Ansicht überschrieben:** War das Handy-Dashboard woanders geändert worden, zum Beispiel im Editor von Home Assistant, ersetzte das Speichern im Studio diese Änderung ohne Nachfrage. Jetzt fragt das Studio vorher, wie schon beim Desktop-Dashboard.
+- **Studio, fehlgeschlagenes Speichern:** „Speichern fehlgeschlagen“ verschwand nach einer Sekunde, stattdessen stand dort „Übernommen“. Der Fehler bleibt jetzt stehen, bis du etwas tust.
+- **Studio am Handy:** Die Vorschau zeigt den Raum, den du bearbeitest, ein Tipp auf Titel oder Wetter öffnet deren Einstellungen, und die kurze Tour schließt nicht mehr die Kachel, die du bearbeiten wolltest. Die Temperatur ist dieselbe wie auf dem Dashboard.
+- **Zweite und dritte Alarmanlage:** Ihre Badges öffneten „Türen & Fenster“, jetzt öffnen sie die Alarmanlage.
+- **Thermostat:** Lehnt Home Assistant die neue Temperatur ab, springt die Kachel auf die echte zurück.
+- **Timer und Rezepte:** Starten und Stoppen von Timern beachtet die Rechte des angemeldeten Nutzers.
+- **Kacheln bleiben stehen:** Benutzt du eine Kachel gleich nach dem Öffnen, sortiert sich die Reihe nicht mehr unter dem Finger um.
+- **Name am Handy:** Ein langer Name auf Zuhause läuft nicht mehr ins Wetter.
+- **Kalender in deiner Sprache (#419):** Die Wochenansicht zeigt die Wochentage in der Sprache des Dashboards, und Uhrzeiten folgen dem 12-Stunden-Format, wenn dein Profil es nutzt. Danke an @ejetzass.
+- **Energie (#424, #356):** Tag, Woche und Monat beginnen um Mitternacht am Ort des Home-Assistant-Zuhauses, auch auf einem Gerät in einer anderen Zeitzone. Danke an @ejetzass.
+- **Bildschirmschoner Fotos (#422):** Das Raumfoto springt nicht mehr jede Minute zurück. Danke an @ejetzass.
+- **Kleinigkeiten:** Neue Kaffeemaschinen-Kacheln heißen wie die Maschine, Ergebnisse vergangener Fußballspiele folgen deiner Sprache, Hinweise im Studio sind besser lesbar, und Animationen beachten „Bewegung reduzieren“.
+
+### Leistung
+- **Studio:** Auf langsameren Geräten fror das Studio nach dem Öffnen mehrere Sekunden ein; diese Suche ist weg.
+- **Dashboard:** Die Prüfung auf Wetterwarnungen und der Kalender brauchen viel weniger Rechenzeit, das hilft vor allem Wandtablets und Handys.
+
 ## 26.12.37 – 20.12.2026
 
 **Frohe Feiertage!** Noch ein Geschenk vor Jahresende: Dieses Update bringt fünf Neuerungen, und alles aus 26.12.36 steht unten auch noch einmal, falls du es übersprungen hast. Danke für ein großartiges Jahr!

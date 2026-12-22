@@ -4,6 +4,36 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.38 – 22.12.2026
+
+**Happy holidays!** Thank you for an amazing year, for every issue, idea and pull request. For this update we used Casora the way you do: on the phone, at the wall tablet, only with the keyboard and in the Studio for the first time. Most of what follows comes from that. In the new year we really get going again, with lots of new ideas. We wish you happy holidays and a great start to the new year!
+
+![Happy holidays from Casora](https://raw.githubusercontent.com/SH1FT-W/casora/main/docs/images/news-26.12.36-holidays.webp)
+
+### New
+- **Calendars show their own icon (#423):** a calendar with an icon in Home Assistant shows it in its color instead of the dot, in the calendar popup and in the Day line screensaver. Thanks to @ejetzass.
+- **Coffee machine on a smart plug (#421):** the coffee machine tile has a new optional field "Smart plug". When it is set, the tile switches the plug instead of the machine. Thanks to @ejetzass.
+- **Works with the keyboard:** badges, the bell, the menu and the controls in popups can be reached with Tab and used with Enter or Space, and screen readers get their names.
+- **Appointments arrive at once (#420):** calendar popup, Agenda tile, greeting and screensavers follow Home Assistant's live calendar updates instead of asking every five minutes. Thanks to @ejetzass.
+
+### Fixed
+- **Studio, phone layout overwritten:** if the phone dashboard was changed somewhere else, for example in Home Assistant's own editor, saving in the Studio replaced that change without asking. Now the Studio asks first, as it already did for the desktop dashboard.
+- **Studio, failed save:** "Save failed" disappeared after a second and "Change applied" took its place. The error now stays until you act.
+- **Studio on the phone:** the preview shows the room you are editing, a tap on the title or the weather opens its settings, and the short tour no longer closes the tile you came to edit. The temperature is the same as on the dashboard.
+- **Second and third alarm system:** their badges opened "Doors & windows"; they now open the alarm.
+- **Thermostat:** if Home Assistant refuses the new temperature, the tile goes back to the real one.
+- **Timers and recipes:** starting and stopping timers respects the permissions of the signed-in user.
+- **Tiles stay put:** if you use a tile right after opening the dashboard, the row no longer re-sorts under your finger.
+- **Name on the phone:** a long name on Home no longer runs into the weather.
+- **Calendar in your language (#419):** the week view shows weekdays in the dashboard's language, and times follow the 12-hour clock if your profile uses it. Thanks to @ejetzass.
+- **Energy (#424, #356):** day, week and month begin at midnight in Home Assistant's home, also on a device in another time zone. Thanks to @ejetzass.
+- **Photos screensaver (#422):** the room photo no longer jumps back every minute. Thanks to @ejetzass.
+- **Smaller things:** new coffee machine tiles are named after the machine, results of past football matches follow your language, hints in the Studio are easier to read, and animations respect "Reduce motion".
+
+### Performance
+- **Studio:** on slower devices the Studio froze for several seconds after opening; that search is gone.
+- **Dashboard:** the check for weather warnings and the calendar take far less computing time, which helps wall tablets and phones most.
+
 ## 26.12.37 – 20.12.2026
 
 **Happy holidays!** One more present before the end of the year: this update brings five new things, and everything from 26.12.36 is listed below too, in case you skipped it. Thank you for an amazing year!
