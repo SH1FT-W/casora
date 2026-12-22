@@ -42,7 +42,7 @@ PETROL = "#3F7491"
 FIX = {
     "top": {
         "primary-color": PETROL,
-        "casora-color-neutral": "#B9C2CB",
+        "casora-color-neutral": "#8695A5",
         "casora-hero-title-weight": 700,
         "hero-title-letter-spacing-desktop": "-2px",
         "casora-np-progress": f"var(--casora-soft-media-play, {PETROL})",
@@ -66,6 +66,7 @@ FIX = {
         "primary-color": "#5E97B8",
         "casora-ton-ink": "#8DBAD3",
         "casora-lps-switch-on": "#4E89AA",
+        "casora-toggle-on-fill": "#447895",
         "casora-entity-state-active": "rgba(36,86,114,0.96)",
         "casora-entity-state-active-color": "rgba(36,86,114,0.96)",
         "casora-nav-active-fill": "rgba(94,151,184,0.32)",

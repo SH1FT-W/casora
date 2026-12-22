@@ -54,14 +54,15 @@ Casora Glas:
       casora-scene-off-rim: var(--casora-tile-glass-rim)
       # Kachelstatus in Text 1 statt Text 2: auf Glas über hellen Fotostellen sonst < 4,5 : 1
       casora-entity-state: "#3A322B"
-      casora-entity-background-active: rgba(255,253,250,0.72)
-      casora-entity-active-tint: rgba(255,253,250,0.72)
-      casora-entity-active-tint-mobile: rgba(255,253,250,0.74)
+      casora-entity-background-active: rgba(255,253,250,0.86)
+      casora-entity-active-tint: rgba(255,253,250,0.86)
+      casora-entity-active-tint-mobile: rgba(255,253,250,0.86)
       casora-entity-hover-tint: rgba(255,253,250,0.30)
       casora-icon-circle-bg: rgba(90,70,50,0.12)
       # Leisten, Kapsel, Pillen
-      casora-nav-bg: rgba(255,253,250,0.50)
-      casora-pill-fill: rgba(255,253,250,0.50)
+      # .68: a room name over a dark part of the photo fell to 3.6 : 1 at .50
+      casora-nav-bg: rgba(255,253,250,0.68)
+      casora-pill-fill: rgba(255,253,250,0.68)
       casora-chrome-fill: rgba(255,253,250,0.50)
       casora-chrome-fill-hover: rgba(255,253,250,0.62)
       casora-nav-active-fill: rgba(255,253,250,0.58)
@@ -76,7 +77,7 @@ Casora Glas:
       casora-mnav-menu-bg: rgba(252,249,245,0.88)
       casora-mnav-over: rgba(252,249,245,0.62)
       # Popups: Glasblatt, Zeilen als hellere Glasplatten
-      casora-dialog-bg: rgba(250,247,242,0.70)
+      casora-dialog-bg: rgba(250,247,242,0.80)
       casora-popup-row-fill: rgba(255,255,255,0.48)
       casora-soft-row-active: rgba(255,255,255,0.86)
       mdc-dialog-scrim-color: rgba(60,48,38,0.18)
@@ -107,6 +108,7 @@ Casora Glas:
       casora-perf-head-fill: var(--casora-perf-sidebar-fill)
       casora-perf-tile-active-fill: rgb(255,253,249)
     dark:
+      casora-toggle-on-fill: "#845637"   # on the glass plate of a tile that is on
       # Dunkles Glas: warmes Anthrazit halbtransparent, aktiv Creme-Glas (bleibt .80 – darunter wird
       # die dunkle Schrift auf der Creme über dem dunklen Foto grau, gemessen 3,0 : 1 bei .68)
       # Zweittext heller und deckender als Casora (.85): auf dunklem Glas über hellen Fotostellen 3,9 : 1 (Messung 06.12.2026)
@@ -116,9 +118,9 @@ Casora Glas:
       badge-background: rgba(30,27,24,0.32)
       badge-active-color: rgba(242,232,218,0.80)
       casora-entity-background: rgba(30,27,24,0.32)
-      casora-entity-background-active: rgba(242,232,218,0.80)
-      casora-entity-active-tint: rgba(240,229,214,0.78)
-      casora-entity-active-tint-mobile: rgba(242,232,218,0.80)
+      casora-entity-background-active: rgba(242,232,218,0.88)
+      casora-entity-active-tint: rgba(242,232,218,0.88)
+      casora-entity-active-tint-mobile: rgba(242,232,218,0.88)
       casora-entity-hover-tint: rgba(240,229,214,0.26)
       # Zustandstinte auf der aktiven Creme-Kachel kräftiger als Casora (112,76,48): Glas-Creme ist dunkler
       casora-entity-state-active: rgba(79,53,34,0.96)

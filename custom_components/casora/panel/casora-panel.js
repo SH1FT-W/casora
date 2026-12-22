@@ -7802,7 +7802,7 @@ class CasoraPanel extends HTMLElement {
           --wash-fill:var(--casora-studio-wash-fill, rgba(118,118,128,0.12)); --wash-faint:var(--casora-studio-wash-faint, transparent);
           --wash-line:var(--casora-studio-wash-line, rgba(60,60,67,0.15)); --wash-ring:var(--casora-studio-wash-ring, rgba(60,60,67,0.30));
           --sel-glyph:var(--casora-studio-sel-glyph, var(--studio-teal));
-          --fold-ink:var(--casora-studio-fold-ink, rgba(60,60,67,0.30));
+          --fold-ink:var(--casora-studio-fold-ink, rgba(60,60,67,0.62));
           --lsub-ink:var(--casora-studio-lsub-ink, var(--ink-2));
           --swatch-rim:var(--casora-studio-swatch-rim, rgba(0,0,0,0.12));
           --scdot:var(--casora-studio-scdot, rgba(118,118,128,0.12));
@@ -8024,7 +8024,7 @@ class CasoraPanel extends HTMLElement {
         :host(.phone.is-light) .card > .chead::after,
         :host(.phone.is-light) .tile > .thead::after { background:rgba(0,0,0,0.045); }
         :host(.phone.is-light) .band:not(.detail) .card > .chead .fold,
-        :host(.phone.is-light) .band:not(.detail) .tile > .thead .fold { color:rgba(60,60,67,0.30); }
+        :host(.phone.is-light) .band:not(.detail) .tile > .thead .fold { color:rgba(60,60,67,0.62); }
         :host(.phone.is-light) .shot { background:#ffffff; }
         :host(.phone.is-light) .shot:not(.empty) .shotover { background:rgba(0,0,0,0.30); }
         :host(.phone.is-light) .shot:hover .shotover, :host(.phone.is-light) .shot.over .shotover { color:#fff; }
@@ -8764,7 +8764,7 @@ class CasoraPanel extends HTMLElement {
         #pane .phonepops .poprow { padding-left:42px; padding-right:0; }
         #pane .phonepops .poprow + .poprow::before { left:42px; right:0; }
         #pane .phonepops .popchev { color:var(--fold-ink, var(--casora-studio-fold-ink, rgba(255,255,255,0.42))); }
-        :host(.phone.is-light) #pane .phonepops .popchev { color:rgba(60,60,67,0.30); }
+        :host(.phone.is-light) #pane .phonepops .popchev { color:rgba(60,60,67,0.62); }
         :is(#pane.stack, #pane .phonepops) .popempty { padding:14px var(--card-pad-h); font-size:var(--t-foot); color:var(--ink-2); }
         #pane.stack .band .grouphead.stackhead { margin-bottom:0; }
         #pane.stack .grouphead.stackhead { display:flex; align-items:center; gap:10px; cursor:pointer;
@@ -9647,7 +9647,7 @@ class CasoraPanel extends HTMLElement {
           text-shadow:var(--casora-studio-phone-head-shadow, none);
         }
         :host(.phone.is-light) .sidehead.phonehead small {
-          color:var(--casora-studio-phone-head-sub, var(--casora-studio-cap-sub, color-mix(in srgb, var(--ink) 48%, transparent)));
+          color:var(--casora-studio-phone-head-sub, var(--casora-studio-cap-sub, color-mix(in srgb, var(--ink) 66%, transparent)));
         }
         :host(.phone) .card.grouprow > .chead { cursor:pointer; }
         /* Badges and Tiles are rows in the list and the room is in the title,

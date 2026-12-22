@@ -43,7 +43,7 @@ Casora:
   casora-waste-hazard: var(--casora-color-red)
   casora-waste-other: var(--casora-color-orange)
   casora-waste-glyph: "#FFFFFF"
-  casora-color-neutral: "#C9BFB2"
+  casora-color-neutral: "#A2917B"   # a white symbol on it needs 3 : 1
   casora-soft-grey-mark: rgba(120,100,80,0.8)   # iOS-Grau aus Daten (Tonnen, Diagramme) im Look-Ton
   primary-color: "#B67A50"          # Ton/Terrakotta als HA-Akzent
   state-light-on-color: rgb(232,176,74)
@@ -346,6 +346,13 @@ Casora:
   casora-notify-pad: 0 8px 8px
   casora-notify-pad-solo-top: 8px
   casora-notify-action: var(--casora-ton-ink)
+  casora-notify-remove: var(--casora-color-red-text)
+  # Home Assistant's own pages: its signal colours in Casora's tones
+  error-color: var(--casora-color-red-text)
+  warning-color: var(--casora-color-orange)
+  success-color: var(--casora-color-green)
+  info-color: var(--casora-color-blue)
+  state-active-color: var(--casora-color-yellow)
   # D1 (1.2): ein Rahmen für alle schwebenden Fenster (Glocke, Welle, ⋯-Menü, Handy-Räume/Szenen):
   # Radius 28, deckende Fläche, ein Schatten (je Modus unten). casoraMenuGlass.frame() liest die Tokens.
   casora-window-radius: var(--casora-menu-radius)
@@ -516,7 +523,14 @@ Casora:
       primary-background-color: rgb(244,239,231)
       secondary-background-color: rgb(236,229,218)
       primary-text-color: "#3A322B"
-      text-primary-color: rgba(58,50,43,0.95)
+      # Text on the primary colour (today in the calendar, buttons); the sidebar symbols take theirs from their own value
+      text-primary-color: "#FFFFFF"
+      sidebar-icon-color: rgba(58,50,43,0.95)
+      wa-color-brand-fill-loud: var(--casora-soft-primary)
+      ha-color-primary-30: "color-mix(in srgb, var(--casora-soft-primary) 88%, #000)"
+      ha-color-primary-40: var(--casora-soft-primary)
+      casora-on-primary: "#FFFFFF"
+      casora-toggle-active-opacity: 1
       # D-11: deckend – auf der leicht durchscheinenden Kachel kam „Aus“ sonst nur auf ~3,7 : 1
       secondary-text-color: "#564B41"   # 06.12.2026: was #62574C, under 4,5 : 1 on tinted tiles
       # Fix-Runde 1 A-13: genau ein Text-2- und ein Text-3-Wert; alle Varianten verweisen darauf
@@ -903,7 +917,7 @@ Casora:
       casora-studio-wash-fill: rgba(140,115,90,0.12)
       casora-studio-wash-line: rgba(90,70,50,0.14)
       casora-studio-wash-ring: rgba(90,70,50,0.30)
-      casora-studio-fold-ink: rgba(90,70,50,0.40)
+      casora-studio-fold-ink: rgba(90,70,50,0.62)
       casora-studio-swatch-rim: rgba(90,70,50,0.14)
       casora-studio-scdot: rgba(140,115,90,0.12)
       casora-studio-empty-pane: "linear-gradient(#FFFDF9, #FFFDF9)"
@@ -975,7 +989,15 @@ Casora:
       primary-background-color: rgb(36,33,30)
       secondary-background-color: rgb(28,26,24)
       primary-text-color: "#F2EBE1"
-      text-primary-color: rgba(242,235,225,0.96)
+      text-primary-color: var(--casora-popup-ui-on-action)
+      sidebar-icon-color: rgba(242,235,225,0.96)
+      ha-color-on-primary-loud: var(--casora-popup-ui-on-action)
+      ha-color-primary-30: "color-mix(in srgb, var(--primary-color) 88%, #fff)"
+      ha-color-primary-40: var(--primary-color)
+      casora-on-primary: var(--casora-popup-ui-on-action)
+      casora-toggle-active-opacity: 1
+      casora-toggle-on-fill: "#9F6842"   # on the light plate of a tile that is on, 3 : 1
+      casora-weather-precip: "#8CC4E8"
       # HA-Knöpfe „neutral, kräftig“: Grund ist hier die helle Schrift (#F2EBE1) – Weiß darauf
       # war unlesbar; dunkle Schrift wie der Hintergrund (07.10.2026, nur HA-Bedienelemente).
       wa-color-neutral-on-loud: rgb(36,33,30)

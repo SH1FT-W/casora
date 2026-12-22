@@ -15,6 +15,7 @@ are stronger still and stay. Unlike Nebel the neutral keeps much of its colour, 
 import colorsys
 import importlib.util
 import os
+import re
 import sys
 
 import yaml
@@ -25,6 +26,7 @@ spec = importlib.util.spec_from_file_location("nebel", os.path.join(ROOT, "tools
 nebel = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(nebel)
 BASE = nebel.BASE
+FAINT = re.compile(r"rgba\([\d ,]+,\s*0?\.(0\d*|1\d*)\)")   # one colour, less than 20 % opaque
 
 
 def rgba(hexc, a):
@@ -59,35 +61,45 @@ DESIGNS = [
      "what": "Salbeigrüne Flächen, Waldgrün als Akzent.",
      "neutral": lambda l: (112, 0.62, -0.035) if l > 0.5 else (140, 1.5, -0.012),
      "accent": (152, 0.34),
-     "fix": fix("#3F7A5C", "#2F6549", "#2E6248", "#7FC29F", "#A8D8BE", "#4F9072", "#B7C6B4", state_dark="#24523B"),
+     "fix": fix("#3F7A5C", "#2F6549", "#2E6248", "#7FC29F", "#A8D8BE", "#4F9072", "#7F9A7A", state_dark="#24523B"),
      # Dim text (the Sub-line root), 4.5:1 on the inactive tile: dark two steps more opaque
      # (0.86 sat at the 4.5 edge in measurement), light one step darker (same hue and saturation).
-     "extra": {"dark": {"secondary-text-color": "rgba(177,192,175,0.87)"},
-               "light": {"secondary-text-color": "#36533F"}}},
+     "extra": {"dark": {"secondary-text-color": "rgba(177,192,175,0.87)", "casora-toggle-on-fill": "#437B61"},
+               # The tile that is on: a warm white with a hint of sage instead of mint.
+               "light": {"secondary-text-color": "#36533F", "casora-soft-primary": "#3D7C5F",
+                         "casora-entity-active-tint": "rgba(246,251,243,0.97)", "casora-entity-active-tint-mobile": "rgba(246,251,243,0.97)",
+                         "casora-studio-accent": "#3D7C5F", "casora-studio-ink-2": "#3B5E47"}}},
     {"file": "theme_marine.yaml", "name": "Casora Marine",
      "what": "Warmer Sand mit Marineblau; dunkel Nachtblau mit Sandgold.",
      # The light tones stay Casora's sand; the dark ones (text by day, surfaces by night) turn navy.
      "neutral": lambda l: None if l > 0.5 else (222, 2.7, -0.012),
      "accent": (218, 0.49),
-     "fix": fix("#2B4A7F", "#243F6E", "#1F3A6E", "#E8C27A", "#EFD49C", "#C9A45C", "#C9BFAE")},
+     "fix": fix("#2B4A7F", "#243F6E", "#1F3A6E", "#E8C27A", "#EFD49C", "#C9A45C", "#A29174"),
+     # By day the faint fills stay sand: navy at 7 % turned them grey on the cream ground.
+     "keep_faint": True,
+     "extra": {"dark": {"casora-toggle-on-fill": "#8F6F30"}}},
     {"file": "theme_daemmerung.yaml", "name": "Casora Dämmerung",
      "what": "Graues Flieder mit Koralle als Akzent.",
      "neutral": lambda l: (258, 0.7, -0.02) if l > 0.5 else (256, 1.6, -0.01),
      "accent": (12, 0.64),
-     "fix": fix("#D9694F", "#B4513A", "#A8482F", "#F08A6E", "#F6B19C", "#D9694F", "#C2BDD0", state_dark="#84321D"),
+     "fix": fix("#D9694F", "#93422F", "#A8482F", "#F08A6E", "#F6B19C", "#D9694F", "#978FAF", state_dark="#84321D"),
      # Dim text (the Sub-line root) one step more opaque: 4.5:1 on the inactive tile.
-     "extra": {"dark": {"secondary-text-color": "rgba(184,178,197,0.86)"}}},
+     "extra": {"dark": {"secondary-text-color": "rgba(184,178,197,0.86)", "casora-toggle-on-fill": "#B94328"},
+               # Coral is close to the alarm red: by day the alarm is a deeper red.
+               "light": {"casora-color-red": "#B3261E", "casora-color-red-text": "#8F2A22"}}},
     {"file": "theme_farbe.yaml", "name": "Casora Farbe",
      "what": "Eingeschaltete Kacheln in der Farbe ihres Geräts, weicher Farbverlauf statt Leinen.",
      "neutral": lambda l: (16, 1.3, 0.0) if l > 0.5 else (300, 1.5, -0.012),
      "accent": (348, 0.60),
-     "fix": fix("#D9506B", "#B03A55", "#A8344F", "#FF8FA3", "#FFC2CD", "#D9607A", "#D8C4C0"),
+     "fix": fix("#D9506B", "#B03A55", "#A8344F", "#FF8FA3", "#FFC2CD", "#D9607A", "#B28A83"),
      # Tiles that are on take their device tone as the fill (the templates mix it in by this share), text on them white.
      # The device tone is deepened by this share of black, so white text keeps its contrast on yellow and orange too.
      "extra": {"top": {"casora-tile-tone-share": "100%"},
-               "light": {"hero-wash": "linear-gradient(90deg, rgba(255,222,196,0.80) 0%, rgba(255,190,180,0.40) 38%, rgba(230,180,225,0) 62%), "
+               "light": {"casora-color-red": "#B3261E", "casora-toggle-on-fill": "#5A2230",
+                         "hero-wash": "linear-gradient(90deg, rgba(255,222,196,0.80) 0%, rgba(255,190,180,0.40) 38%, rgba(230,180,225,0) 62%), "
                                       "linear-gradient(0deg, rgba(250,228,226,0.92) 0%, rgba(240,205,225,0.32) 34%, rgba(240,205,225,0) 55%)"},
-               "dark": {"hero-wash": "linear-gradient(90deg, rgba(70,32,60,0.74) 0%, rgba(60,32,84,0.34) 38%, rgba(40,36,84,0) 62%), "
+               "dark": {"casora-toggle-on-fill": "#5A2230",
+                        "hero-wash": "linear-gradient(90deg, rgba(70,32,60,0.74) 0%, rgba(60,32,84,0.34) 38%, rgba(40,36,84,0) 62%), "
                                      "linear-gradient(0deg, rgba(36,24,44,0.92) 0%, rgba(40,28,60,0.32) 34%, rgba(40,28,60,0) 55%)"}}},
 ]
 
@@ -121,7 +133,8 @@ def build(design):
     for sect, vals in sects.items():
         res = {}
         for k, v in vals.items():
-            nv = v if k in nebel.KEEP else nebel.recolor(v)
+            faint = design.get("keep_faint") and sect == "light" and FAINT.fullmatch(str(v))
+            nv = v if k in nebel.KEEP or faint else nebel.recolor(v)
             if nv != v:
                 res[k] = nv
         for k, v in {**design["fix"].get(sect, {}), **design.get("extra", {}).get(sect, {})}.items():

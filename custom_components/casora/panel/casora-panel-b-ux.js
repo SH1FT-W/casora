@@ -389,7 +389,7 @@
     .uxkeys { display:grid; grid-template-columns:auto 1fr; gap:8px 14px; margin:2px 4px 6px; font-size:14px; align-items:center; }
     .uxkeys kbd { font:inherit; font-size:12.5px; font-weight:650; padding:2px 7px; border-radius:7px; white-space:nowrap; justify-self:start;
       background:var(--wash-fill, rgba(118,118,128,.14)); }
-    :host(.bmode.phone) .inspector .uxwhat { color:color-mix(in srgb, var(--ink) 55%, transparent) !important; }
+    :host(.bmode.phone) .inspector .uxwhat { color:color-mix(in srgb, var(--ink) 68%, transparent) !important; }
   `;
 
   customElements.whenDefined("casora-panel").then(() => {

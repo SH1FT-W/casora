@@ -213,7 +213,7 @@
       + '.hmn-bar.hmn-ic .hmn-btn.on{width:auto;min-width:58px;padding:0 18px 0 6px;'
       +   'background:var(--casora-entity-background-active, var(--casora-mnav-pill, #FFFDF9));color:var(--casora-entity-name-active, var(--casora-mnav-pill-ink, #2E2721));'
       +   'box-shadow:var(--button-card-box-shadow-active-mobile, none);}'
-      + '.hmn-bar.hmn-ic .hmn-btn.on .hmn-bic{background:var(--primary-color, #B67A50);color:#fff;}'
+      + '.hmn-bar.hmn-ic .hmn-btn.on .hmn-bic{background:var(--primary-color, #B67A50);color:var(--casora-on-primary, #fff);}'
       + '.hmn-bar.hmn-ic .hmn-btn.on>span:not(.hmn-bic){display:block;font-size:var(--casora-fs-row, 15px);font-weight:600;padding:0;letter-spacing:-0.01em;max-width:150px;}'
       + '.hmn-bar.hmn-ic .hmn-btn:not(.on):active{background:var(--casora-mnav-press-fill, rgba(255,255,255,0.20));}'
       /* 1.3 Tokens: Druck wie alle Tasten (nur Casora/Nebel – Klasse hmn-ic). */
@@ -248,7 +248,7 @@
       + '.hmn-bar.hmn-act.hmn-ic .hmn-btn{position:relative;z-index:1;}'
       + '.hmn-bar.hmn-act.hmn-ic .hmn-btn .hmn-bic{background:transparent;}'
       + '.hmn-bar.hmn-act.hmn-ic .hmn-btn.on{background:transparent;box-shadow:none;}'
-      + '.hmn-bar.hmn-act.hmn-ic .hmn-btn.on .hmn-bic{background:var(--primary-color, #B67A50);color:#fff;}'
+      + '.hmn-bar.hmn-act.hmn-ic .hmn-btn.on .hmn-bic{background:var(--primary-color, #B67A50);color:var(--casora-on-primary, #fff);}'
       + '.hmn-bar.hmn-act.hmn-ic .hmn-sep{display:none;}'
       + '.hmn-bar.hmn-act.hmn-ic .hmn-dock{--casora-mchrome-btn-fill:transparent;margin-left:2px;}'
       /* Narrow phones: three tools only fit with less room beside the bar. */

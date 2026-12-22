@@ -49,7 +49,9 @@ for d in gen.DESIGNS:
     check(set(t["modes"]) == {"light", "dark"}, f"{d['name']} has light and dark")
     check(t.get("primary-color") == d["fix"]["top"]["primary-color"], f"{d['name']}: its accent")
     for k in ("casora-color-yellow", "casora-color-orange", "casora-color-red", "state-light-on-color"):
-        check(k not in t and all(k not in t["modes"][m] for m in t["modes"]), f"{d['name']}: signal colour {k} unchanged")
+        # Coral and raspberry are close to the alarm red: by day these two take a deeper red (theme audit, 22.12.2026).
+        deeper = k == "casora-color-red" and d["name"] in ("Casora Dämmerung", "Casora Farbe")
+        check(k not in t and all(k not in t["modes"][m] for m in t["modes"] if not (deeper and m == "light")), f"{d['name']}: signal colour {k} unchanged")
     for mode in ("light", "dark"):
         sig = tuple(eff(t, mode, k) for k in ("primary-background-color", "primary-text-color", "primary-color"))
         check(sig != tuple(weich["modes"][mode].get(k, weich.get(k)) for k in ("primary-background-color", "primary-text-color", "primary-color")),

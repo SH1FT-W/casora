@@ -6,19 +6,17 @@ Casora Marine:
   casora-soft-grey-mark: rgba(45,76,149,0.8)
   primary-color: '#2B4A7F'
   casora-np-progress: 'var(--casora-soft-media-play, #2B4A7F)'
-  casora-color-neutral: '#C9BFAE'
+  casora-color-neutral: '#A29174'
   modes:
     light:
       primary-text-color: '#1C2842'
-      text-primary-color: rgba(28,40,66,0.95)
+      sidebar-icon-color: rgba(28,40,66,0.95)
       secondary-text-color: '#2D3E64'
       casora-text-3: rgba(28,40,66,0.45)
       casora-ton-ink: '#243F6E'
       disabled-text-color: rgba(88,108,156,0.65)
       sidebar-text-color: '#33446A'
       badge-title-inactive: rgba(28,40,66,0.90)
-      casora-icon-circle-bg: rgba(46,86,178,0.12)
-      scrollbar-thumb-color: rgba(15,46,119,0.18)
       state-icon-color: rgba(28,40,66,0.62)
       state-off-color: rgba(28,40,66,0.30)
       casora-scene-off-rim: inset 0 0 0 1px rgba(15,46,119,0.08), var(--casora-shadow-rest)
@@ -33,56 +31,23 @@ Casora Marine:
       casora-mobile-title-color: rgba(28,40,66,0.95)
       casora-chrome-ink: rgba(28,40,66,0.88)
       casora-menu-fg: rgba(20,30,53,0.95)
-      casora-nav-border: rgba(45,76,149,0.10)
       casora-nav-tab-active-shadow: 0 1px 3px rgba(15,46,119,0.14), 0 10px 24px -12px rgba(43,74,127,0.30)
       casora-popup-tiles-text-primary: rgba(28,40,66,0.95)
-      casora-popup-row-hover: rgba(46,86,178,0.06)
       casora-sheet-plate-shadow: 0 1px 2px rgba(15,46,119,0.05), 0 10px 28px -16px rgba(15,46,119,0.22)
-      casora-popup-ui-fill: rgba(46,86,178,0.08)
-      casora-popup-ui-fill-2: rgba(46,86,178,0.14)
       casora-upd-ai-neutral: rgba(28,54,116,0.92)
       casora-popup-slider-track: rgba(45,76,149,0.26)
-      casora-menu-hover: rgba(46,86,178,0.08)
-      casora-glass-pill-fill: rgba(46,86,178,0.12)
       casora-chart-spark: rgba(55,72,113,0.6)
-      casora-chart-grid: rgba(45,76,149,0.12)
-      casora-popup-tiles-fill: rgba(46,86,178,0.07)
-      casora-popup-tile-hover: rgba(46,86,178,0.10)
-      casora-popup-progress-track: rgba(46,86,178,0.14)
-      casora-popup-divider: rgba(45,76,149,0.10)
-      casora-control-off: rgba(46,86,178,0.10)
-      casora-progress-track-color: rgba(46,86,178,0.14)
       dialog-box-shadow: 0 40px 90px -30px rgba(0,37,124,0.40), 0 10px 28px rgba(15,46,119,0.10)
       mdc-dialog-scrim-color: rgba(18,35,74,0.26)
-      ha-color-fill-primary-quiet-resting: rgba(46,86,178,0.10)
-      ha-color-fill-primary-quiet-hover: rgba(46,86,178,0.15)
-      wa-color-neutral-fill-normal: rgba(46,86,178,0.10)
-      mdc-text-field-fill-color: rgba(46,86,178,0.08)
-      mdc-select-fill-color: rgba(46,86,178,0.08)
-      input-fill-color: rgba(46,86,178,0.08)
       input-ink-color: rgba(28,40,66,0.90)
       casora-perf-scrim-fill: rgba(18,35,74,0.30)
-      casora-perf-tiles-fill: rgba(46,86,178,0.07)
-      casora-lps-ring-off: rgba(46,86,178,0.12)
       casora-lps-ring-off-ink: rgba(28,40,66,0.45)
-      casora-lps-ring-off-halo: rgba(46,86,178,0.06)
-      casora-lps-track: rgba(46,86,178,0.10)
-      casora-lps-seg: rgba(46,86,178,0.10)
       casora-lps-seg-on-ink: rgba(20,30,53,0.94)
       casora-lps-seg-on-shadow: 0 1px 2px rgba(15,46,119,0.05), 0 8px 22px -12px rgba(15,46,119,0.18)
       casora-lps-dot-ring: rgba(45,76,149,0.22)
-      casora-lps-row: rgba(46,86,178,0.07)
-      casora-lps-row-hover: rgba(46,86,178,0.11)
-      casora-lps-icon-off: rgba(46,86,178,0.12)
       casora-lps-icon-off-ink: rgba(28,40,66,0.55)
       casora-lps-switch-off: rgba(28,40,66,0.38)
       casora-lps-switch-on: '#2B4A7F'
-      casora-lps-chip: rgba(46,86,178,0.07)
-      casora-lps-close-bg: rgba(46,86,178,0.10)
-      casora-soft-row-fill: rgba(46,86,178,0.07)
-      casora-soft-row-hover: rgba(46,86,178,0.11)
-      casora-soft-row-press: rgba(46,86,178,0.16)
-      casora-soft-plate-fill: rgba(46,86,178,0.05)
       casora-soft-glyph-dark: rgba(0,18,60,0.88)
       casora-soft-glyph-off: rgba(28,40,66,0.70)
       casora-waste-rest: '#4E69A8'
@@ -91,10 +56,6 @@ Casora Marine:
       casora-soft-media-play-shadow: 0 14px 30px -12px rgba(31,58,110,0.5)
       casora-soft-cam-shadow: 0 18px 40px -24px rgba(15,46,119,0.55)
       casora-soft-cam-tile-shadow: 0 10px 24px -16px rgba(15,46,119,0.45)
-      casora-soft-mehr-fill: rgba(46,86,178,0.07)
-      casora-soft-mehr-hover: rgba(46,86,178,0.11)
-      casora-soft-mehr-press: rgba(46,86,178,0.16)
-      casora-soft-mehr-count-fill: rgba(46,86,178,0.12)
       casora-shadow-rest: 0 1px 2px rgba(15,46,119,0.05), 0 8px 22px -12px rgba(15,46,119,0.18)
       casora-shadow-raised: 0 2px 4px rgba(15,46,119,0.06), 0 18px 40px -14px rgba(43,74,127,0.32)
       casora-shadow-float: 0 40px 90px -30px rgba(0,37,124,0.40), 0 10px 28px rgba(15,46,119,0.10)
@@ -107,41 +68,26 @@ Casora Marine:
       casora-studio-cap: '#2C3F6D'
       casora-studio-cap-sub: '#384E82'
       casora-studio-ink-3: '#415688'
-      casora-studio-hair: rgba(15,46,119,0.14)
       casora-studio-accent: '#355A9A'
       casora-studio-done: '#355A9A'
       casora-studio-fill: '#1C2842'
-      casora-studio-chip: rgba(46,86,178,0.12)
       casora-studio-chip-hi: rgba(46,86,178,0.20)
-      casora-studio-field: rgba(46,86,178,0.10)
-      casora-studio-field-hi: rgba(46,86,178,0.16)
       casora-studio-sw-off: rgba(46,86,178,0.22)
       casora-studio-sw-on: '#4673C0'
       casora-studio-shadow: 0 10px 30px rgba(31,52,89,0.10)
-      casora-studio-bar-btn: rgba(46,86,178,0.12)
       casora-studio-bar-btn-hi: rgba(46,86,178,0.20)
       casora-studio-toast-rim: 0 0 0 .5px rgba(15,46,119,0.10), 0 12px 30px rgba(31,52,89,0.14)
-      casora-studio-wash-hover: rgba(31,52,89,0.05)
-      casora-studio-wash-press: rgba(31,52,89,0.09)
-      casora-studio-wash-sel: rgba(46,86,178,0.15)
       casora-studio-wash-sel-hi: rgba(46,86,178,0.20)
-      casora-studio-wash-fill: rgba(46,86,178,0.12)
-      casora-studio-wash-line: rgba(15,46,119,0.14)
       casora-studio-wash-ring: rgba(15,46,119,0.30)
-      casora-studio-fold-ink: rgba(15,46,119,0.40)
-      casora-studio-swatch-rim: rgba(15,46,119,0.14)
-      casora-studio-scdot: rgba(46,86,178,0.12)
+      casora-studio-fold-ink: rgba(15,46,119,0.62)
       casora-studio-menu-rim: inset 0 0 0 .5px rgba(15,46,119,0.12)
-      casora-studio-divider: rgba(15,46,119,0.14)
       casora-studio-popup-scrim: rgba(28,40,66,0.22)
       casora-studio-link: '#355A9A'
-      casora-studio-link-tint: rgba(53,90,154,0.10)
       casora-studio-link-line: rgba(53,90,154,0.30)
       casora-studio-auto-grad: 'linear-gradient(135deg, #5880C6, #355A9A)'
       casora-studio-phone-ink: '#1C2842'
       casora-studio-phone-ink-2: '#374C7E'
       casora-studio-phone-ink-3: '#415688'
-      casora-studio-phone-hair: rgba(15,46,119,0.18)
       casora-studio-phone-accent: '#355A9A'
       casora-studio-phone-done: '#355A9A'
       casora-studio-phone-fill: '#1C2842'
@@ -158,6 +104,7 @@ Casora Marine:
     dark:
       primary-background-color: rgb(23,27,37)
       secondary-background-color: rgb(18,21,28)
+      casora-toggle-on-fill: '#8F6F30'
       wa-color-neutral-on-loud: rgb(23,27,37)
       casora-ton-ink: '#EFD49C'
       casora-color-sand: '#4965A6'
