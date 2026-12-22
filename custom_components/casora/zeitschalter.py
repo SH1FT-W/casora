@@ -215,8 +215,9 @@ class TimerTracker:
     def _register_services(self) -> None:
         import voluptuous as vol
 
+        from homeassistant.auth.permissions.const import POLICY_CONTROL
         from homeassistant.core import SupportsResponse
-        from homeassistant.exceptions import ServiceValidationError
+        from homeassistant.exceptions import ServiceValidationError, Unauthorized, UnknownUser
         from homeassistant.helpers import config_validation as cv
         from homeassistant.util import dt as dt_util
 
@@ -232,8 +233,19 @@ class TimerTracker:
                     translation_domain=DOMAIN, translation_key="timer_entity_not_found",
                     translation_placeholders={"entity_id": eid})
 
+        async def _authorize(call, eid: str) -> None:
+            """The timer switches later without a user, so the user's right to control the entity is checked here."""
+            if not call.context.user_id:  # automations and scripts
+                return
+            user = await self.hass.auth.async_get_user(call.context.user_id)
+            if user is None:
+                raise UnknownUser(context=call.context, entity_id=eid, permission=POLICY_CONTROL)
+            if not user.permissions.check_entity(eid, POLICY_CONTROL):
+                raise Unauthorized(context=call.context, entity_id=eid, permission=POLICY_CONTROL)
+
         async def _set(call) -> dict[str, str]:
             eid = call.data["entity_id"]
+            await _authorize(call, eid)
             minutes = parse_minutes(call.data["minutes"])
             if minutes is None:
                 raise ServiceValidationError(
@@ -246,6 +258,7 @@ class TimerTracker:
             return {"entity_id": eid, "at": entry["at"], "start": entry.get("start", now.isoformat())}
 
         async def _cancel(call) -> None:
+            await _authorize(call, call.data["entity_id"])
             self.remove(call.data["entity_id"], "cancelled")
 
         # minutes prüft _set selbst (ganze Zahl 1–1440) – so kommt eine übersetzte Meldung statt

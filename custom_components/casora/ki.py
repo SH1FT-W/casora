@@ -38,7 +38,7 @@ import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Context, HomeAssistant, ServiceCall, SupportsResponse, callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, Unauthorized
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
@@ -1368,6 +1368,9 @@ class KiRunner:
         for item in items:
             try:
                 await self.hass.services.async_call("todo", "add_item", {"item": str(item)},
-                                                    target={"entity_id": target}, blocking=True)
+                                                    target={"entity_id": target}, blocking=True,
+                                                    context=call.context)
+            except Unauthorized:
+                raise
             except Exception as err:  # noqa: BLE001
                 _LOGGER.debug("Zutat %s nicht übernommen: %s", item, err)

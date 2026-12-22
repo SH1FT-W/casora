@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, ROOT)
 
 import homeassistant.helpers.event as ha_event  # noqa: E402
-from homeassistant.core import CoreState, SupportsResponse  # noqa: E402
+from homeassistant.core import Context, CoreState, SupportsResponse  # noqa: E402
 from homeassistant.exceptions import ServiceValidationError  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 
@@ -166,6 +166,7 @@ dt_util.utcnow = lambda: NOW[0]
 class Call:
     def __init__(self, data):
         self.data = data
+        self.context = Context()  # no user, like an automation (users: dev/pytest/test_timer_permissions.py)
 
 
 class Ev:
