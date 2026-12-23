@@ -1942,7 +1942,8 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
   /* The day wording, written once: "Heute" / "Morgen" / weekday / date. day: a Date, or the day count (0 = today).
      Days are the Display zone's (o.hass, else the root hass): the word stands next to a time shown in it. A day of the
      Home zone (a due date) comes in as its count. o.now: the clock (Date); o.tr: translator for the two words;
-     o.weekday(d): text for the days 2..6 ahead and, with o.back, up to o.back-1 days behind today; o.date(d): the rest (default "d.m.");
+     o.weekday(d): text for the days 2..6 ahead and, with o.back, up to o.back-1 days behind today; o.date(d): the rest (default
+     casoraDayMonth);
      o.past 'today': a day before today says "Heute". A day count gives the two words, else ''.
      Anything else (undefined, a string, an invalid Date) gives ''. */
   window.casoraDayWord = function (day, o) {
@@ -1960,9 +1961,16 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     if (!d) return '';
     var back = o.back || 0;
     if (o.weekday && ((n > 1 && n < 7) || (n < 0 && n > -back))) return o.weekday(d);
-    if (o.date) return o.date(d);
-    var w = window.casoraWall(d, o.hass);
-    return w.day + '.' + w.month + '.';
+    return o.date ? o.date(d) : window.casoraDayMonth(d, o.hass);
+  };
+  // A date that is no word: German keeps day.month. in digits, every other language gets casoraShortDate. The one place
+  // for that rule. o.pad: two digits each; o.year: with the year.
+  window.casoraDayMonth = function (t, hass, o) {
+    o = o || {};
+    var w = window.casoraWall(t, hass);
+    if (!/^de/i.test(window.casoraLocale ? window.casoraLocale() : 'de-DE')) return window.casoraShortDate(t, hass) + (o.year ? ' ' + w.year : '');
+    var two = function (n) { return o.pad ? String(n).padStart(2, '0') : n; };
+    return two(w.day) + '.' + two(w.month) + '.' + (o.year ? String(w.year).slice(-2) : '');
   };
   // The countdown in words, one rule for the Day line and the Agenda tile: "noch 55 Min." (running, target = its end) or
   // "in 1 Std. 20 Min." (ahead, target = its start) under 2 hours; '' from 2 hours on, and for an event ahead that
@@ -2030,8 +2038,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       // the zones; the labels are read off the UTC date too.
       var base = ymdMs(W.today);
       var bw = window.casoraDayWord(new Date(base + bins[0].days * 86400000), { now: new Date(base), hass: { locale: { time_zone: 'server' }, config: { time_zone: 'UTC' } }, tr: tr, past: 'today',
-        weekday: function (x) { return x.toLocaleDateString((hass.locale && hass.locale.language) || hass.language || 'de', { weekday: 'long', timeZone: 'UTC' }); },
-        date: function (x) { return x.getUTCDate() + '.' + (x.getUTCMonth() + 1) + '.'; } });
+        weekday: function (x) { return x.toLocaleDateString((hass.locale && hass.locale.language) || hass.language || 'de', { weekday: 'long', timeZone: 'UTC' }); } });
       parts.push(bw + ' ' + tr(bins[0].label));
     }
     return parts.join(' · ');

@@ -52,7 +52,7 @@
     var two = function (n) { return String(n).padStart(2, '0'); };
     var clock = dateOnly ? '' : ' ' + two(w.hour) + ':' + two(w.minute);
     var over = dateOnly ? days < 0 : d.getTime() < at.getTime();
-    var word = dateOnly ? window.casoraDayWord(days) || +str.slice(8) + '.' + +str.slice(5, 7) + '.' : window.casoraDayWord(d, { now: at });
+    var word = dateOnly ? window.casoraDayWord(days) || window.casoraDayMonth(window.casoraDayTime(str, 720)) : window.casoraDayWord(d, { now: at });
     return { text: over && days !== 0 ? 'Überfällig · ' + word : word + clock, over: over };
   };
   // Due ones first, soonest on top; the rest keep the list's own order.
