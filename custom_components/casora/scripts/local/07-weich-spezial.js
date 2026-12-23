@@ -48,7 +48,7 @@
   var tintRule = function (col) {
     if (!col) return '';
     return '.hui-stage{--casora-popup-accent:' + col + ';}.hm-wrap{--hm-acc:' + col + ';}'
-      + (lumOf(col) > 0.3 ? '.hm-b.lg > div{background-color:var(--casora-popup-ui-on-ink, #000) !important;}.hm-b.mode.on{color:var(--casora-popup-ui-on-ink, #000) !important;}' : '');
+      + (lumOf(col) > 0.3 ? '.hm-b.mode.on{color:var(--casora-popup-ui-on-ink, #000) !important;}.hm-b.lg > div{background-color:var(--casora-popup-ui-on-ink, #000) !important;}' : '');
   };
   // While the cover is still being read: a placeholder <style> that is filled in once the colour is known.
   var tintWait = function (url) {

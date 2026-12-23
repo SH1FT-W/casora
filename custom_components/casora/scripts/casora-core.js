@@ -16013,10 +16013,10 @@ window.casoraMenuGlass = {
     var spec = { domain: 'media_player', service: kind + '_set', data: sh ? { shuffle: !on } : { repeat: REPEAT_NEXT[rep] }, target: { entity_id: id } };
     // The style comes once, with the first of the two. White on Soft's accent (dark on a light cover: tintRule in
     // 07-weich-spezial.js), dark on Standard's teal.
-    var css = sh || !(F & 32768) ? MODE_CSS + (soft() ? '#fff' : 'var(--casora-popup-ui-on-ink, #000)') + ';}</style>' : '';
+    var styleHtml = sh || !(F & 32768) ? MODE_CSS + (soft() ? '#fff' : 'var(--casora-popup-ui-on-ink, #000)') + ';}</style>' : '';
     // No tabindex here: 58-keyboard.js adds it and only then clicks on Enter/Space; data-casora-same keeps the focus.
-    return css + '<div class="hm-b sm mode' + (on ? ' on' : '') + '" role="button" aria-label="' + esc(window.casoraTr ? window.casoraTr(name) : name) + '"'
-      + (sh ? ' aria-pressed="' + on + '"' : '') + ' data-casora-same="' + kind + '" data-casora-svc="' + esc(JSON.stringify(spec)) + '">'
+    return styleHtml + '<div class="hm-b sm mode' + (on ? ' on' : '') + '" role="button" aria-label="' + esc(window.casoraTr ? window.casoraTr(name) : name) + '"'
+      + (sh ? ' aria-pressed="' + (on ? 'true' : 'false') + '"' : '') + ' data-casora-same="' + esc(kind) + '" data-casora-svc="' + esc(JSON.stringify(spec)) + '">'
       + '<ha-icon icon="mdi:' + (sh ? 'shuffle' : rep === 'one' ? 'repeat-once' : 'repeat') + '"></ha-icon></div>';
   }
   // A game console's media player (owner 05.11.2026: the PS5 showed a record): its symbol, else null. The integration
