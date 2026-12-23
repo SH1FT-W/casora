@@ -99,7 +99,8 @@
     if (s.dead) return s.place;
     if (s.state === 'not_reporting' || s.state === 'system_shutdown_user') return s.stateText;
     var pct = s.battery != null ? Math.round(s.battery) + ' %' : null;
-    if (s.level === 2 && pct) return 'Akku schwach · ' + pct;
+    // T() here: as one text, the pattern "Akku …" would take the whole line and keep "schwach" German.
+    if (s.level === 2 && pct) return T('Akku schwach') + ' · ' + pct;
     var tail = s.away != null && s.away > 150 && PER() ? PER().km(s.away) : pct;
     return (s.live ? 'Live · ' : '') + s.place + (tail ? ' · ' + tail : '');
   };

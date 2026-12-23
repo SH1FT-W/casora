@@ -1,6 +1,7 @@
 // Pet tracker (community card #25, 26-haustier.js) without HA. As in HA 2026.10: the tracker hardware carries the
 // device_tracker, battery, status and switches; the pet device hangs on it via via_device_id (activity, rest, sleep).
 // The older layout (device_tracker on the pet device) is checked at the end.  node dev/unit/haustier.mjs
+import { phrases } from './lib/i18n_phrases.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadSaverClock } from './lib/core_clock.mjs';
@@ -70,6 +71,20 @@ s = of();
 assert.equal(P.tileState(s), 'Akku schwach · 12 %');
 assert.equal(s.level, 2);
 assert.equal(P.color(s), P.COLOR.warn);
+// The same tile as shown: the module's text, then the translation of the card output (casora-i18n.js).
+const i18n = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-i18n.js', import.meta.url), 'utf8');
+for (const [lang, shown] of Object.entries({
+  de: 'Akku schwach · 12\u202f%', en: 'Battery low · 12%', nl: 'Accu laag · 12\u202f%', fr: 'Batterie faible · 12\u202f%',
+  es: 'Batería baja · 12\u202f%', it: 'Batteria scarica · 12\u202f%', pt: 'Bateria fraca · 12\u202f%', pl: 'Słaba bateria · 12\u202f%',
+  sk: 'Slabá batéria · 12\u202f%', nb: 'Lavt batteri · 12\u202f%',
+})) {
+  const win = { __casoraI18nPhrases: phrases() };
+  const doc = { querySelector: (q) => (q === 'home-assistant' ? { hass: { locale: { language: lang } } } : null), addEventListener() {} };
+  try { new Function('window', 'document', 'customElements', 'MutationObserver', i18n)(win, doc, { whenDefined: () => new Promise(() => {}), get: () => null }, class { observe() {} }); } catch (e) { /* DOM watcher without a browser */ }
+  window.casoraTr = win.casoraTr;
+  assert.equal(window.casoraTr(P.tileState(s)), shown, lang + ': low battery');
+}
+delete window.casoraTr;
 states['binary_sensor.tracker_charging'].state = 'on';
 assert.equal(of().level, 0, 'charging: no warning');
 states['binary_sensor.tracker_charging'].state = 'off'; states['sensor.tracker_battery'].state = '82';
