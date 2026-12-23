@@ -4,7 +4,7 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
-## Unreleased
+## 26.12.39 – 23.12.2026
 
 ### Verbessert
 - **Bildschirmschoner, alle dreizehn durchgesehen** auf liegenden und stehenden Tablets, bei Tag und Nacht, in mehreren Sprachen:

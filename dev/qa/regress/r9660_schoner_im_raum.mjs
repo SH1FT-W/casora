@@ -60,6 +60,10 @@ const second = cfg.views[1].path || '1';
 const homePath = '/' + dash + '/' + ((cfg.views.find((v) => v.path === 'home') || cfg.views[0]).path || '0');
 await dashboard(page, dash + '/' + second + '?casora_saver=1');
 await wait(6000); // the five-second loop subscribes
+// The hour decides what coming close does (S.wakePhase): the test sets it, or it would be red in a gate that runs at night.
+const real = await page.evaluate(() => { const S = window._casoraSaver; return { day: S.wakePhase(13), night: S.wakePhase(2) }; });
+const phase = (p) => page.evaluate((v) => { window._casoraSaver.wakePhase = () => v; }, p);
+await phase(real.day);
 const look = () => page.evaluate(() => { const l = document.querySelector('.cs-sv-layer'); return { shown: window._casoraSaver.shown(), dark: !!(l && l._dark), path: location.pathname }; });
 
 // Someone comes into the room while the screensaver shows: it stays (no jump to Home).
@@ -93,5 +97,15 @@ await wait(2500);
 await page.mouse.click(400, 300);
 await wait(1800);
 await check('Berührung beendet das schwarze Display', !(await page.evaluate(() => window._casoraSaver.shown())));
+// At night coming close shows the calm night clock and does not go to Home.
+await dashboard(page, dash + '/' + second + '?casora_saver=1');
+await wait(6000);
+await phase(real.night);
+await page.evaluate(() => window._casoraSaver.start());
+await wait(800);
+await set(NEAR, 'on');
+await wait(2500);
+const late = { ...await look(), night: await page.evaluate(() => !!(document.querySelector('.cs-sv-layer') || {})._night) };
+await check('nachts Näherkommen: ruhige Nachtuhr, kein Zuhause', real.night === 'night' && late.shown && late.night && late.path !== homePath, JSON.stringify(late));
 await check('keine Seitenfehler', errors.length === 0, errors.join(' | '));
 await finish();
