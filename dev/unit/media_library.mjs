@@ -1,13 +1,30 @@
 // The media library's own decisions (59-media-library.js): who gets it, how a folder is shown, the search of the open list,
-// the service call. The page itself: dev/qa/regress/r9750_media_library.mjs.
-// @deckt: custom_components/casora/scripts/local/59-media-library.js#can,kind,match,play,icon
+// the service call, and the text under the search field while the whole-service search runs (the element class on a small
+// DOM stand-in, the timer faked). The page in a browser: dev/qa/regress/r9750_media_library.mjs.
+// @deckt: custom_components/casora/scripts/local/59-media-library.js#can,kind,match,play,icon,_type,_hits
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/59-media-library.js', import.meta.url), 'utf8');
 const win = { casoraTap: () => () => {} };
-globalThis.HTMLElement = class {};
-globalThis.customElements = { get: () => null, define: () => {} };
+// Just enough DOM: a tree with class names and texts, found by '.class'.
+class Node {
+  kids = []; className = ''; text = ''; style = { setProperty() {} };
+  classList = { add() {}, remove() {}, toggle() {} };
+  set textContent(v) { this.text = v; this.kids = []; }
+  get textContent() { return this.text; }
+  appendChild(n) { this.kids.push(n); return n; }
+  setAttribute() {}
+  removeAttribute() {}
+  all(sel) { return this.kids.flatMap((k) => [...(k.className.split(' ').includes(sel.slice(1)) ? [k] : []), ...k.all(sel)]); }
+  querySelector(sel) { return this.all(sel)[0] || null; }
+  querySelectorAll() { return []; }
+  attachShadow() { this.shadowRoot = new Node(); }
+}
+let Page;
+globalThis.HTMLElement = Node;
+globalThis.document = { createElement: () => new Node() };
+globalThis.customElements = { get: () => null, define: (name, cls) => { Page = cls; } };
 new Function('window', src)(win);
 const L = win._casoraMediaLibrary;
 
@@ -33,4 +50,81 @@ assert.equal(L.match(list, ' ').length, 3);
 const n = { media_content_id: 'a/1', media_content_type: 'album' };
 assert.deepEqual(L.play('media_player.x', n, ''), { domain: 'media_player', service: 'play_media', data: { media_content_id: 'a/1', media_content_type: 'album' }, target: { entity_id: 'media_player.x' } });
 assert.equal(L.play('media_player.x', n, 'add').data.enqueue, 'add');
+
+// ── The text while the whole-service search runs ───────────────────────────────────────────────────────
+const timers = new Map();
+let timerId = 0;
+globalThis.setTimeout = (fn) => { timers.set(++timerId, fn); return timerId; };
+globalThis.clearTimeout = (id) => { timers.delete(id); };
+const fire = () => { const due = [...timers.values()]; timers.clear(); due.forEach((fn) => fn()); };
+const settle = () => new Promise((done) => setImmediate(done));
+
+const WAIT = 'Wird geladen …', NONE = 'Nichts gefunden', FAIL = 'Die Mediathek antwortet nicht.';
+const folder = { title: 'Ordner', can_expand: true, media_content_id: 'dir', media_content_type: 'directory' };
+const tree = { '': { title: '', children: [folder, { title: 'Jazz' }] }, dir: { title: 'Ordner', children: [{ title: 'Abendlied' }] } };
+// A page on its start level; `asked` holds the searches that wait for an answer.
+async function open(features = 4194304) {
+  const asked = [], page = new Page();
+  page.setConfig({ entity: 'media_player.x' });
+  page.hass = { states: { 'media_player.x': st(features) }, callWS: (msg) => (msg.type === 'media_player/search_media'
+    ? new Promise((ok, no) => asked.push({ ok: (...titles) => ok({ result: titles.map((title) => ({ title })) }), no }))
+    : Promise.resolve(tree[msg.media_content_id || ''])) };
+  await settle();
+  const root = page.shadowRoot;
+  return {
+    page, asked,
+    type: (v) => { const f = root.querySelector('.find'); f.value = v; f.oninput(); },
+    msg: () => root.querySelector('.msg')?.textContent ?? null,
+    titles: () => root.all('.nm').map((n) => n.textContent),
+  };
+}
+
+let p = await open();
+p.type('x');
+assert.equal(p.msg(), NONE, 'one letter starts no search');
+p.type('xy');
+assert.equal(p.msg(), WAIT, 'waiting from the first key that will search');
+fire();
+assert.equal(p.msg(), WAIT, 'slow answer');
+p.asked[0].ok('Xylofon'); await settle();
+assert.deepEqual(p.titles(), ['Xylofon']);
+assert.equal(p.msg(), null);
+
+p.type('qq'); fire(); p.asked[1].ok(); await settle();
+assert.equal(p.msg(), NONE, 'empty answer');
+
+p.type('qz'); fire(); p.asked[2].no(new Error('down')); await settle();
+assert.equal(p.msg(), FAIL, 'failed search');
+
+p.type('ja');
+assert.deepEqual(p.titles(), ['Jazz'], 'matches of the open list show at once');
+fire(); p.asked[3].no(new Error('down')); await settle();
+assert.deepEqual(p.titles(), ['Jazz'], 'and stay when the search fails');
+
+// An answer or failure that is no longer current.
+p = await open();
+p.type('ab'); fire();
+p.type('abc'); fire();
+p.asked[0].ok('Alt'); await settle();
+assert.equal(p.msg(), WAIT, 'answer to an older query');
+p.type('ab'); fire();
+p.asked[0].no(new Error('down')); p.asked[1].no(new Error('down')); await settle();
+assert.equal(p.msg(), WAIT, 'failure of an older query');
+p = await open();
+p.type('qx'); fire();
+await p.page._go(folder);
+p.type('qx');
+p.asked[0].no(new Error('down')); await settle();
+assert.equal(p.msg(), WAIT, 'failure of a search from the level before, same words typed again');
+await p.page._go(folder);
+p.page.up();
+assert.equal(p.msg(), null, 'no waiting text left after going up');
+
+// A player without search: the filter of the open list, as before (the field comes with more than 8 entries).
+tree[''] = { title: '', children: Array.from({ length: 9 }, (_, i) => ({ title: 'Titel ' + i })) };
+timers.clear();
+p = await open(0);
+p.type('xy');
+assert.equal(p.msg(), NONE);
+assert.equal(timers.size, 0);
 console.log('media_library: ok');
