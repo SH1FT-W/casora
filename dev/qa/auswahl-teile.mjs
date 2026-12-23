@@ -8,6 +8,8 @@
 //   hunks(diff)           → [{ start, end }] new-file line ranges of a `git diff -U0` (a pure deletion: one line)
 //   placed(src, ranges)   → { parts: [unit…], unplaced: [range…] }   innermost unit per range
 //   labels(src)           → units plus object keys and prototype members: what a tag may name
+//   findable(src)         → Set of every name a tag on a dashboard script can be picked by (labels, mid-line globals)
+//   named(tag, names)     → does the tag name one of them, in full or without its object
 //   tags(src)             → the "@deckt" tags of a test
 //   reach(src, parts, exposedOf)   → Set of exposed names (globals/elements) whose code reaches the parts
 

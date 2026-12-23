@@ -1,5 +1,5 @@
 // @zustand: arbeit
-// @deckt: custom_components/casora/panel/casora-panel-b-plus.js custom_components/casora/panel/casora-panel-b.js custom_components/casora/panel/casora-panel.js#_paintPhone,weatherNowOf
+// @deckt: custom_components/casora/panel/casora-panel-b-plus.js custom_components/casora/panel/casora-panel-b.js custom_components/casora/panel/casora-panel.js#_phoneMap,weatherNowOf
 // First steps in the Studio (22.12.2026): the tour closed the tile someone came to edit from the phone, its last step
 // pointed at nothing on the desktop, the phone preview showed Home while another room was edited, its title did nothing,
 // and the Studio showed another temperature than the dashboard.

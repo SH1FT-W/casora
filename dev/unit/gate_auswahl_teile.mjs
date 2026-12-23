@@ -117,18 +117,24 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
     assert.ok(picked('05-weich-mehr.js', /^ *E\.flowE1Dots = .*\{$/m).includes('r9737_energy_flow_dots_on_lines'), 'flowE1Dots picks r9737');
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
-// ── every @deckt tag names a file that exists and, in a dashboard script (there the picker selects by name), a part ──
+// ── every @deckt tag (regress and e2e) names a file that exists, and a part of it: in a dashboard script (there the
+// picker selects by name) one it can find; elsewhere it ignores the name, so the name must at least be in the text. ──
 {
   const files = execFileSync('git', ['-C', REPO, 'ls-files'], { encoding: 'utf8' }).split('\n');
   const known = new Map();
-  const namesOf = (f) => known.get(f) || known.set(f, findable(fs.readFileSync(path.join(REPO, f), 'utf8'))).get(f);
+  const has = (f, x) => {
+    const script = /^custom_components\/casora\/scripts\/.*\.js$/.test(f);
+    if (!known.has(f)) { const src = fs.readFileSync(path.join(REPO, f), 'utf8'); known.set(f, script ? findable(src) : src); }
+    return script ? named(x, known.get(f)) : new RegExp('(?<![\\w$])' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w$])').test(known.get(f));
+  };
   const dead = [];
-  for (const t of fs.readdirSync(path.join(REPO, 'dev/qa/regress')).filter((x) => x.endsWith('.mjs'))) {
-    for (const d of tags(fs.readFileSync(path.join(REPO, 'dev/qa/regress', t), 'utf8'))) {
-      const hit = files.filter((f) => d.re.test(f));
-      if (!hit.length) dead.push(`${t}: no file ${d.g}`);
-      const scripts = hit.filter((f) => /^custom_components\/casora\/scripts\/.*\.js$/.test(f));
-      for (const x of scripts.length ? d.parts || [] : []) if (!scripts.some((f) => named(x, namesOf(f)))) dead.push(`${t}: no part ${d.g}#${x}`);
+  for (const dir of ['dev/qa/regress', 'dev/e2e']) {
+    for (const t of fs.readdirSync(path.join(REPO, dir)).filter((x) => x.endsWith('.mjs'))) {
+      for (const d of tags(fs.readFileSync(path.join(REPO, dir, t), 'utf8'))) {
+        const hit = files.filter((f) => d.re.test(f));
+        if (!hit.length) dead.push(`${t}: no file ${d.g}`);
+        else for (const x of d.parts || []) if (!hit.some((f) => has(f, x))) dead.push(`${t}: no part ${d.g}#${x}`);
+      }
     }
   }
   assert.deepEqual(dead, [], 'dead @deckt tags:\n' + dead.join('\n'));
