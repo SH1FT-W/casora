@@ -59,6 +59,7 @@ assert.equal(window.casoraCamAge(40 * H), 'vor 1 T.');
 assert.equal(weichAge(40 * H), 'vor 1 T.');
 assert.equal(personAgo(36 * H), 'vor 1 T.', 'Personen-Popup: 36 h → 1 Kalendertag');
 assert.equal(weichAge(1.5 * H), 'vor 2 Std.', '90 Min. → 2 Std. wie die anderen Kacheln');
+assert.equal(window.casoraCamAge(1.5 * H), 'vor 2 Std.', 'Kamerakachel wie das Kamerablatt');
 assert.equal(netAgo(iso(40)), 'vor 1 T.');
 assert.equal(updAgo(iso(40)), 'vor 1 T.');
 assert.equal(netAgo(iso(20)), 'vor 20 Std.', 'unter 24 Std. weiter in Stunden');
