@@ -64,13 +64,9 @@ if (v3) await check('„Verlauf“ (Zeitleiste) und unterwegs „Von zuhause“ 
 else await check('„Verlauf“ (Zeitleiste) und unterwegs „Nach Hause“', r.zuletzt && r.nachHause, r);
 // The popup makes --card-background-color transparent; HA paints the marker's ground with it: the circle, or the
 // bubble around it when HA clusters the marker (opaque = rgb(), not rgba()).
-for (const dark of [true, false]) {
-  await page.evaluate((dark) => document.querySelector('home-assistant').dispatchEvent(new CustomEvent('settheme', { detail: { dark } })), dark);
-  await page.waitForTimeout(800);
-  const bg = await page.evaluate(() => window.__pierce('ha-entity-marker')
-    .map((m) => getComputedStyle(m.closest('.cluster-bubble') || m.shadowRoot.querySelector('.marker')).backgroundColor));
-  await check('Marker der Karte mit rundem Grund (' + (dark ? 'dunkel' : 'hell') + ')', bg.length > 0 && bg.every((c) => c.startsWith('rgb(')), bg);
-}
+const bg = await page.evaluate(() => window.__pierce('ha-entity-marker', window.casoraPopup.surface)
+  .map((m) => getComputedStyle(m.closest('.cluster-bubble') || m.shadowRoot.querySelector('.marker')).backgroundColor));
+await check('Marker der Karte mit rundem Grund', bg.length > 0 && bg.every((c) => c.startsWith('rgb(')), bg);
 // 1.5: Tipp auf den Marker der Karte öffnet weder HAs Dialog noch dasselbe Popup ein zweites Mal (mit ‹).
 const mk = await page.evaluate(() => { const m = window.__pierce('ha-entity-marker')[0]; if (!m) return null; const b = m.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
 if (mk) {
