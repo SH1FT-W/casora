@@ -71,14 +71,7 @@
     return d + (d === 1 ? ' Tag' : ' Tage');
   };
   // „vor 2 Min.“
-  P.ago = function (ms, now) {
-    var m = (window.casoraAgoMin ? window.casoraAgoMin((now || Date.now()) - ms) : Math.round(((now || Date.now()) - ms) / 60000));
-    if (m < 1) return 'gerade eben';
-    if (m < 60) return 'vor ' + m + ' Min.';
-    var h = Math.round(m / 60);
-    if (h < 24) return 'vor ' + h + ' Std.';
-    return 'vor ' + window.casoraDaysAgo(m) + ' T.';
-  };
+  P.ago = function (ms) { return window.casoraAgo(ms, true); };
   P.km = function (m) {
     if (m == null) return null;
     if (m < 1000) return Math.round(m / 10) * 10 + ' m';
@@ -338,7 +331,7 @@
       var how = ta.source_type === 'gps' ? (ta.gps_accuracy != null ? 'GPS · auf ' + Math.round(ta.gps_accuracy) + ' m genau' : 'Standort per GPS')
         : ta.source_type === 'router' ? 'über das WLAN' : ta.source_type === 'bluetooth' || ta.source_type === 'bluetooth_le' ? 'über Bluetooth' : '';
       rows.push({ entity: ph.tracker, icon: 'mdi:cellphone', iconTone: 'var(--casora-color-blue, #5B8FC9)', label: ph.name, sub: how || null,
-        value: seen ? P.ago(seen, now) : null });
+        value: seen ? P.ago(seen) : null });
       var bat = ph.battery && S[ph.battery];
       if (bat && num(bat.state) != null) {
         var lvl = num(bat.state), chg = ph.charging && S[ph.charging] ? String(S[ph.charging].state) : '';

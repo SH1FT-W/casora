@@ -9,12 +9,13 @@
 //   node dev/unit/kamera_standbild_von.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadCoreAgo } from './lib/core_clock.mjs';
 
 const root = new URL('../../', import.meta.url);
 const core = fs.readFileSync(new URL('custom_components/casora/scripts/casora-core.js', root), 'utf8');
 const a = core.indexOf('// casora-cam-still:start'), b = core.indexOf('// casora-cam-still:end');
 assert.ok(a > 0 && b > a, 'Block casora-cam-still gefunden');
-const window = {};
+const window = loadCoreAgo({});
 new Function('window', core.slice(a, b))(window);
 const still = window.casoraCamStill, age = window.casoraCamAge, fresh = window.casoraCamFresh, every = window.casoraCamRefresh;
 
