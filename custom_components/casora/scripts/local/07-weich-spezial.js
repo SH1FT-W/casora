@@ -50,6 +50,11 @@
     return '.hui-stage{--casora-popup-accent:' + col + ';}.hm-wrap{--hm-acc:' + col + ';}'
       + (lumOf(col) > 0.3 ? '.hm-b.lg > div{background-color:var(--casora-popup-ui-on-ink, #000) !important;}' : '');
   };
+  // The same for the sign of an "on" shuffle/repeat key (casora-core mediaMode), in its own <style>: a popup without
+  // those keys stays unchanged.
+  var modeRule = function (col) {
+    return lumOf(col) > 0.3 ? '.hm-ctl .hm-b.mode.on{color:var(--casora-popup-ui-on-ink, #000);}' : '';
+  };
   // While the cover is still being read: a placeholder <style> that is filled in once the colour is known.
   var tintWait = function (url) {
     var n = 0;
@@ -59,23 +64,24 @@
       var s = window.casoraPopup && window.casoraPopup.surface;
       if (!s || !col) return;
       (function walk(root) {
-        root.querySelectorAll('style[data-hm-tint]').forEach(function (st) { if (st.getAttribute('data-hm-tint') === url) st.textContent = tintRule(col); });
+        root.querySelectorAll('style[data-hm-tint]').forEach(function (st) { if (st.getAttribute('data-hm-tint') === url) st.textContent = (st.hasAttribute('data-hm-mode') ? modeRule : tintRule)(col); });
         root.querySelectorAll('*').forEach(function (el) { if (el.shadowRoot) walk(el.shadowRoot); });
       })(s);
     };
     setTimeout(tick, 150);
   };
-  var tintCss = function (pic) {
+  var tintCss = function (pic, mode) {
     var M = window._casoraNPSoft;
     if (!pic || !M || !M.tintOf) return '';
     var col = M.tintOf(pic);
-    if (col === null) { tintWait(pic); return '<style data-hm-tint="' + esc(pic) + '"></style>'; }
-    return col ? '<style>' + tintRule(col) + '</style>' : '';
+    if (col === null) { tintWait(pic); return '<style data-hm-tint="' + esc(pic) + '"' + (mode ? ' data-hm-mode' : '') + '></style>'; }
+    return col ? '<style>' + (mode ? modeRule : tintRule)(col) + '</style>' : '';
   };
   window._casoraMediaSoft = {
     srcRules: srcRules,
     // The cover's accent for any player wheel (the media badge's too, Prüfrunde d03-13).
     tint: tintCss,
+    modeTint: function (pic) { return tintCss(pic, true); },
     // pic: the cover being shown (null without one) – tints the play button.
     css: function (pic) {
       return '<style>'

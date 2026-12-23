@@ -15995,6 +15995,27 @@ window.casoraMenuGlass = {
         return '<div class="hui-sg' + (x.active ? ' on' : '') + '" role="button" aria-pressed="' + (x.active ? 'true' : 'false') + '" data-casora-svc="' + esc(JSON.stringify(x.svc)) + '">' + esc(x.text) + '</div>';
       }).join('') + '</div>' : '');
   }
+  // Shuffle and repeat beside ⏮/⏭ in the media popup (SHUFFLE_SET, REPEAT_SET); '' for a player without the feature.
+  var REPEAT_NEXT = { off: 'all', all: 'one', one: 'off' };
+  var REPEAT_NAME = { off: 'Wiederholen: aus', all: 'Wiederholen: alle', one: 'Wiederholen: ein Titel' };
+  // The gap shrinks only with these keys in the row: five have to fit a 360 px phone.
+  var MODE_CSS = '<style>.hm-ctl:has(.mode){gap:clamp(6px, 6vw - 14px, 16px);}'
+    + '.hm-ctl .hm-b.mode{width:44px;height:44px;--mdc-icon-size:22px;}'
+    + '.hm-ctl .hm-b.mode.on{background:var(--hm-acc, var(--casora-popup-ui-accent, var(--casora-color-teal, #00C3D0)));color:#fff;}</style>';
+  function mediaMode(kind, a, id, pic) {
+    var F = a.supported_features || 0, sh = kind === 'shuffle';
+    if (!(F & (sh ? 32768 : 262144))) return '';
+    var rep = REPEAT_NEXT[a.repeat] ? a.repeat : 'off';
+    var on = sh ? !!a.shuffle : rep !== 'off';
+    var name = sh ? 'Zufallswiedergabe' : REPEAT_NAME[rep];
+    var spec = { domain: 'media_player', service: kind + '_set', data: sh ? { shuffle: !on } : { repeat: REPEAT_NEXT[rep] }, target: { entity_id: id } };
+    // The style comes once, with the first of the two. A light cover colour turns the sign of an "on" key dark.
+    var css = sh || !(F & 32768) ? MODE_CSS + (soft() && window._casoraMediaSoft ? window._casoraMediaSoft.modeTint(pic) : '') : '';
+    // No tabindex here: 58-keyboard.js adds it and only then clicks on Enter/Space; data-casora-same keeps the focus.
+    return css + '<div class="hm-b sm mode' + (on ? ' on' : '') + '" role="button" aria-label="' + esc(window.casoraTr ? window.casoraTr(name) : name) + '"'
+      + (sh ? ' aria-pressed="' + on + '"' : '') + ' data-casora-same="' + kind + '" data-casora-svc="' + esc(JSON.stringify(spec)) + '">'
+      + '<ha-icon icon="mdi:' + (sh ? 'shuffle' : rep === 'one' ? 'repeat-once' : 'repeat') + '"></ha-icon></div>';
+  }
   // A game console's media player (owner 05.11.2026: the PS5 showed a record): its symbol, else null. The integration
   // (registry platform) decides first, then the player's name, id or app.
   var CONSOLE_PLATFORMS = /^(playstation_network|ps4|ps5|ps5_mqtt|xbox|nintendo|nintendo_parental|nintendo_parental_controls)$/;
@@ -16401,7 +16422,7 @@ window.casoraMenuGlass = {
   window._casoraUI.more = more;
   Object.assign(window._casoraUI, { section: section, row: row, settingsRow: settingsRow, settings: settings, actions: actions,
     empty: empty, width: width, switchHtml: switchHtml, page: page, SEC_ORDER: SEC_ORDER, WIDTH: WIDTH,
-    stage: stage, stageZoom: stageZoom, zoomCss: ZOOM_CSS, mediaVideo: mediaVideo, mediaConsole: mediaConsole, cinemaOn: cinemaOn, cinema: cinema, quick: quick, STAGE_TYPES: STAGE_TYPES, v3: v3, dialPaint: dialPaint, dialPct: dialPct, dialNum: dialNum });
+    stage: stage, stageZoom: stageZoom, zoomCss: ZOOM_CSS, mediaVideo: mediaVideo, mediaConsole: mediaConsole, mediaMode: mediaMode, cinemaOn: cinemaOn, cinema: cinema, quick: quick, STAGE_TYPES: STAGE_TYPES, v3: v3, dialPaint: dialPaint, dialPct: dialPct, dialNum: dialNum });
   window.casoraPopupWidth = width;
 
   // Symmetry (rule 12, owner 26.10.2026: „Symmetrie ist wichtig!“): in a two-column popup both columns

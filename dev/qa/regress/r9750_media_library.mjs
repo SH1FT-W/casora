@@ -1,9 +1,10 @@
 // @zustand: arbeit
 // @parallel: allein
-// @deckt: custom_components/casora/scripts/local/59-media-library.js custom_components/casora/scripts/local/47-media-extra.js#sec,has
+// @deckt: custom_components/casora/scripts/local/59-media-library.js custom_components/casora/scripts/local/47-media-extra.js#sec,has custom_components/casora/scripts/casora-core.js#mediaMode
 // 22.12.2026: music could only be continued in the media popup, never chosen. Expected: a player that can be browsed has
 // the row „Mediathek“; it leads through Home Assistant's media tree, plays with one tap, puts tracks into the queue,
 // says so when a folder is empty or does not answer, and leads back to the popup. Players without a library: no row.
+// The same speaker has shuffle and repeat: both keys switch and follow the player's state; a player without has none.
 import { open, usePage, dashboard, casoraDashboard, check, need, finish, shot } from './lib.mjs';
 
 const dash = await casoraDashboard();
@@ -27,9 +28,27 @@ for (const o of [{ width: 1280, height: 900, dark: false, theme: 'Casora' }, { w
   const tap = async (loc) => { await loc.scrollIntoViewIfNeeded(); await (o.touch ? loc.tap() : loc.click()); };
 
   const back = async () => { await tap(page.locator('.header-back:visible').first()); await page.waitForTimeout(500); };
+  const keys = page.locator('.hm-b.mode:visible');
+  const modes = () => page.evaluate((id) => { const a = document.querySelector('home-assistant').hass.states[id].attributes; return [a.shuffle, a.repeat]; }, BAD);
+  const call = (service, data) => page.evaluate(([s, d, id]) => document.querySelector('home-assistant').hass.callService('media_player', s, d, { entity_id: id }), [service, data, BAD]);
+  await call('shuffle_set', { shuffle: false });
+  await call('repeat_set', { repeat: 'off' });
   await popup(KUE);
   await check(wo + 'player without a library: no row', (await row()) === null);
+  await check(wo + 'player without shuffle and repeat: no keys', (await keys.count()) === 0);
   await popup(BAD);
+  const sizes = await keys.evaluateAll((all) => all.map((k) => { const r = k.getBoundingClientRect(), p = k.parentNode.getBoundingClientRect(); return [r.width, r.height, r.left >= p.left - 1 && r.right <= p.right + 1]; }));
+  await check(wo + 'shuffle and repeat keys, at least 44 px, inside the row', sizes.length === 2 && sizes.every(([w, h, inside]) => w >= 44 && h >= 44 && inside), sizes);
+  const press = async (i) => { await tap(keys.nth(i)); await page.waitForTimeout(1200); return modes(); };
+  await check(wo + 'a tap switches shuffle on', (await press(0))[0] === true);
+  for (const next of ['all', 'one', 'off']) await check(wo + 'repeat goes to ' + next, (await press(1))[1] === next);
+  await call('shuffle_set', { shuffle: false });
+  await call('repeat_set', { repeat: 'one' });
+  await page.waitForTimeout(1500);
+  await check(wo + 'a change from outside shows in the open popup', (await keys.nth(0).getAttribute('aria-pressed')) === 'false'
+    && (await keys.nth(1).locator('ha-icon').getAttribute('icon')) === 'mdi:repeat-once');
+  await call('repeat_set', { repeat: 'off' });
+  await shot('shuffle repeat ' + o.width);
   await check(wo + 'player with a library: row „Mediathek“', /Mediathek|Media library/.test((await row()) || ''), await row());
   await tap(page.locator('[data-casora-library]').first());
   await lib().locator('.row').first().waitFor({ timeout: 15000 });
