@@ -1404,17 +1404,14 @@
   };
   DRAW.linie = function (ctx) {
     // By the whole minute: the line moves on with the clock's digits, not with every repaint in between.
-    var now = Math.floor(+ctx.now / 60000) * 60000, m = S.dayLine(ctx.events, now, { hass: ctx.hass, cals: ctx.cals, settings: ctx.settings }), cals = ctx.cals || [];
-    // The tone's index of an appointment's calendar (-1 when the calendar is not known).
-    var toneIx = function (e) { var i = cals.indexOf(e.cal); return i < 0 ? -1 : i % TONES.length; };
-    var tone = function (e) { return TONES[Math.max(0, toneIx(e))]; };
+    var now = Math.floor(+ctx.now / 60000) * 60000, m = S.dayLine(ctx.events, now, { hass: ctx.hass, cals: ctx.cals, settings: ctx.settings }), tone = toneOf(ctx);
     // The calendar's own HA symbol stands where its dot would (same color); none: the dot.
     var markHtml = function (e) {
       var ic = window.casoraCalendarIcon ? window.casoraCalendarIcon(ctx.hass, e.cal) : '';
       return ic ? '<ha-icon icon="' + esc(ic) + '" style="--cs-c:' + esc(tone(e)) + '"></ha-icon>' : '<i style="--cs-c:' + esc(tone(e)) + '"></i>';
     };
     // A Bar's calendar tones: the night one and its darker day shade (CSS picks); ink when the calendar is not known.
-    var barTone = function (e) { var i = toneIx(e); return i < 0 ? '' : ';--cs-n:' + TONES[i] + ';--cs-d:' + DAY_TONES[i]; };
+    var barTone = function (e) { var i = toneIx(ctx, e); return i < 0 ? '' : ';--cs-n:' + TONES[i] + ';--cs-d:' + DAY_TONES[i]; };
     // "until": the day's short name unless it is today, then the text (the clock, or a day of the month). The Band texts too.
     var untilOf = function (t, today, tx) { return T('bis {t}'.replace('{t}', (sameShownDay(t, today) ? '' : shownDayName(t, true) + ' ') + tx)); };
     // The headline: what is running leads (until when), else the next one (in how long; tomorrow or a later day
@@ -1496,14 +1493,15 @@
   // The same tones, darker, for a Bar on the day ground (each at least 3:1 there; dev/unit/screensaver_dayline_colors.mjs).
   var DAY_TONES = ['#2F7F76', '#3A6FA8', '#3F8A4F', '#B5601F', '#9A6F10'];
   S.barTones = { night: TONES, day: DAY_TONES };
+  // A calendar's color on every screensaver goes by its place among the calendars (-1: not known; tone() gives the first).
+  var toneIx = function (ctx, e) { var i = (ctx.cals || []).indexOf(e.cal); return i < 0 ? -1 : i % TONES.length; };
+  var toneOf = function (ctx) { return function (e) { return TONES[Math.max(0, toneIx(ctx, e))]; }; };
   var norm = function (s) { return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(); };
   DRAW.woche = function (ctx) {
     var ev = ctx.events || [], bins = ctx.bins || [], daily = ctx.daily || [];
     // A long word for today („aujourd'hui“) would run into the number; its column is marked anyway.
     var today = T('Heute');
-    var nBin = 0, cols = '', seen = [], calIds = ctx.cals || [];
-    // The calendar's colour, the same as on the day line and in the month.
-    var tone = function (e) { return TONES[Math.max(0, calIds.indexOf(e.cal)) % TONES.length]; };
+    var nBin = 0, cols = '', seen = [], tone = toneOf(ctx);
     // The first instants of today and the next seven days (24-hour steps showed the 25.10. twice).
     var starts = [];
     for (var j = 0; j <= 7; j++) starts.push(window.casoraDayStart(ctx.now, zoneHass, j));
@@ -1689,14 +1687,11 @@
     return text.charAt(0).toUpperCase() + text.slice(1);
   };
   DRAW.kalender = function (ctx) {
-    var g = S.calGrid(ctx.now, ctx.hass, ctx.vars), ev = ctx.events || [], cals = ctx.cals || [];
+    var g = S.calGrid(ctx.now, ctx.hass, ctx.vars), ev = ctx.events || [], tone = toneOf(ctx);
     // The grid's days as their first instants (one more for the end of the last), in the Display zone.
     var starts = [];
     for (var j = 0; j <= g.weeks * 7; j++) starts.push(window.casoraDayStart(g.start, zoneHass, j));
     var nowK = shownYmd(ctx.now, zoneHass);
-    // The tone's index of an appointment's calendar (-1 when the calendar is not known).
-    var toneIx = function (e) { var i = cals.indexOf(e.cal); return i < 0 ? -1 : i % TONES.length; };
-    var tone = function (e) { return TONES[Math.max(0, toneIx(e))]; };
     var month = fmt(loc(), { month: 'long', timeZone: window.casoraTimeZone(zoneHass) }).format(ctx.now);
     // The big thing: the month and its year, or the two weeks' first and last day (--cs-n: its length, the
     // stylesheet fits the size to it).

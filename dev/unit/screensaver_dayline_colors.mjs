@@ -1,4 +1,4 @@
-// @deckt: custom_components/casora/scripts/local/46-screensaver.js#DRAW.linie,S.barTones,CSS
+// @deckt: custom_components/casora/scripts/local/46-screensaver.js#DRAW.linie,DRAW.woche,DRAW.kalender,S.barTones,CSS
 // Day line: a Bar has the color of its calendar (the tones on the night ground, darker shades of them on the day
 // ground, every one with enough contrast), and a Bar cut by the window's edge ends square there.
 //   node dev/unit/screensaver_dayline_colors.mjs
@@ -71,10 +71,16 @@ check(T.day, DAY, 'day');
   assert.match(S.CSS, /\.cs-sv \.cs-seg\{[^}]*--cs-b:var\(--cs-n, var\(--ink\)\)[^}]*background:var\(--cs-b\)/, 'by night the night tone, else ink');
   assert.match(S.CSS, /\.cs-sv\.cs-light \.cs-seg\{--cs-b:var\(--cs-d, var\(--ink\)\)\}/, 'by day the darker shade');
 }
-// 4. Without a known calendar the Bar stays ink.
+// 4. Without a known calendar a Bar or Band stays ink; Plates, the Week and the Calendar take the first color.
 {
   const s = segs(draw([ev('A', 'calendar.zzz', 20, 14, 0, 30)], at(20, 13, 0)))[0];
   assert.ok(!/--cs-n|--cs-d/.test(s.st), 'ink: ' + s.st);
+  const events = [ev('A', 'calendar.zzz', 20, 14, 0, 30), { ...ev('Day', 'calendar.zzz', 20, 0, 0, 24 * 60), allDay: true }];
+  assert.match(draw(events, at(20, 13, 0)), /<div class="cs-band[^"]*" style="(?![^"]*--cs-[nd])/, 'an unknown Band is ink too');
+  for (const kind of ['linie', 'woche', 'kalender']) {
+    const html = S.html(kind, S.context({ hass, now: new Date(at(20, 13, 0)), vars: {}, sun: null, wx: null, rooms: [], cals: CALS, events, bins: [], daily: [] }));
+    assert.deepEqual([...new Set(html.match(/--cs-c:#[0-9A-F]{6}/gi))], ['--cs-c:' + T.night[0]], kind + ': the first color');
+  }
 }
 // 5. A Bar cut by the window's edge ends square there; where it really ends it stays round. (Over 24 h it would be a Band.)
 {
