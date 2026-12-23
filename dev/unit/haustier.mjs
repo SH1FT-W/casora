@@ -1,10 +1,9 @@
 // Pet tracker (community card #25, 26-haustier.js) without HA. As in HA 2026.10: the tracker hardware carries the
 // device_tracker, battery, status and switches; the pet device hangs on it via via_device_id (activity, rest, sleep).
 // The older layout (device_tracker on the pet device) is checked at the end.  node dev/unit/haustier.mjs
-import { coreCut } from './lib/core_clock.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadSaverClock } from './lib/core_clock.mjs';
+import { loadBattery, loadSaverClock } from './lib/core_clock.mjs';
 
 globalThis.window = globalThis;
 globalThis.document = { querySelector: () => null, addEventListener: () => {} };
@@ -12,7 +11,7 @@ globalThis.addEventListener = () => {};
 globalThis.setTimeout = () => 0;
 const load = (p) => new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/' + p, import.meta.url), 'utf8'))();
 loadSaverClock(globalThis);
-new Function('window', coreCut('// casora-battery:start', '// casora-battery:end'))(window);
+loadBattery(window);
 load('00-finder.js');
 load('15-person.js');
 load('26-haustier.js');

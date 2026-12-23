@@ -56,13 +56,14 @@
   // level: 0 fine, 2 needs attention (battery low, tracker silent or switched off).
   P.status = function (c, states, hass) {
     var S = states || {}, st = S[c.tracker];
-    var s = { place: 'Nicht verfügbar', home: false, dead: true, battery: null, charging: false, level: 0, live: false,
+    var s = { place: 'Nicht verfügbar', home: false, dead: true, battery: null, low: false, charging: false, level: 0, live: false,
       state: null, stateText: null, saving: false, away: null, zone: null, accuracy: null };
     if (!st) return s;
     var a = st.attributes || {};
     var val = function (id) { return id && S[id] && !bad(S[id].state) ? S[id].state : null; };
     s.battery = num(val(c.battery));
     if (s.battery == null) s.battery = num(a.battery_level);
+    s.low = s.battery != null && window.casoraBattery.level(s.battery) !== 'ok';
     s.charging = val(c.charging) === 'on';
     s.live = val(c.live) === 'on';
     s.saving = val(c.saving) === 'on';
@@ -76,7 +77,7 @@
     s.place = PER() ? PER().place(st.state) : st.state;
     if (!s.home && st.state === 'not_home' && PER() && hass) s.away = PER().away(hass, c.tracker);
     var silent = s.state === 'not_reporting' || s.state === 'system_shutdown_user';
-    if ((s.battery != null && window.casoraBattery.level(s.battery) !== 'ok' && !s.charging) || silent) s.level = 2;
+    if ((s.low && !s.charging) || silent) s.level = 2;
     return s;
   };
   P.of = function (entity, hass, states) {
@@ -285,10 +286,9 @@
     }
     if (part === 'info') {
       var rows = [];
-      var low = s.battery != null && window.casoraBattery.level(s.battery) !== 'ok';
       if (s.battery != null) rows.push({ entity: c.battery || c.tracker, icon: s.charging ? 'mdi:battery-charging' : 'mdi:battery',
-        iconTone: low ? 'bad' : s.battery <= 30 ? 'warn' : 'good', label: 'Akku',
-        sub: c.charging ? (s.charging ? 'Lädt' : 'Lädt nicht') : null, value: Math.round(s.battery) + ' %', valueTone: low ? 'bad' : null });
+        iconTone: s.low ? 'bad' : s.battery <= 30 ? 'warn' : 'good', label: 'Akku',
+        sub: c.charging ? (s.charging ? 'Lädt' : 'Lädt nicht') : null, value: Math.round(s.battery) + ' %', valueTone: s.low ? 'bad' : null });
       if (s.stateText) rows.push({ entity: c.state, icon: s.state === 'operational' ? 'mdi:check-circle-outline' : 'mdi:alert-circle-outline',
         iconTone: s.state === 'operational' ? 'accent' : 'warn', label: 'Tracker',
         sub: s.accuracy != null ? 'GPS · auf ' + Math.round(s.accuracy) + ' m genau' : null, value: s.stateText });

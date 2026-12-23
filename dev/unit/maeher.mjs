@@ -2,16 +2,15 @@
 // Fehler/Verbindung, Kachel-Text, Icon-Tipp je supported_features, Geräte-Entitäten am selben Gerät
 // (Akku, Verbindung, „Parken bis auf Weiteres“), Popup-Tasten. Alle Geräte und Namen erfunden.
 //   node dev/unit/maeher.mjs
-import { coreCut } from './lib/core_clock.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadSaverClock } from './lib/core_clock.mjs';
+import { loadBattery, loadSaverClock } from './lib/core_clock.mjs';
 
 globalThis.window = globalThis;
 loadSaverClock(window);
 globalThis.document = { querySelector: () => null };
 const src = (p) => fs.readFileSync(new URL('../../custom_components/casora/scripts/local/' + p, import.meta.url), 'utf8');
-new Function('window', coreCut('// casora-battery:start', '// casora-battery:end'))(window);
+loadBattery(window);
 new Function(src('00-finder.js'))();
 new Function(src('16-maeher.js'))();
 const M = window._casoraMower;

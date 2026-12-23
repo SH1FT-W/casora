@@ -4,7 +4,7 @@
 // kind of counter (daily, yearly, reset, restart, gap, rolling sums), dew point, pressure trend, the three tile states,
 // missing sensors, the popup's parts and the Studio wiring. Made-up entities and values only.
 //   node dev/unit/weather_station.mjs
-import { coreCut } from './lib/core_clock.mjs';
+import { loadBattery } from './lib/core_clock.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -14,7 +14,7 @@ const read = (p) => fs.readFileSync(new URL(p, ROOT), 'utf8');
 const win = { innerWidth: 1440 };
 const box = { window: win, document: { querySelector: () => null }, setTimeout, console, Intl, Date, localStorage: { getItem: () => null }, customElements: { get: () => null }, encodeURIComponent };
 vm.createContext(box);
-new Function('window', coreCut('// casora-battery:start', '// casora-battery:end'))(win);
+loadBattery(win);
 vm.runInContext(read('custom_components/casora/scripts/casora-time.js'), box);
 for (const f of ['00-finder.js', '56-weather-station.js']) vm.runInContext(read('custom_components/casora/scripts/local/' + f), box);
 const W = win._casoraWeatherStation, F = win.casoraWeatherStationFind;

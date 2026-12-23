@@ -54,3 +54,9 @@ export const loadSaverClock = (window, { intl = Intl, document = { querySelector
   new Function('window', 'document', 'Intl', timeSource)(window, document, intl);
   return window;
 };
+
+// casoraBattery (the Studio's low-battery limit), cut out of core, for a module that asks it.
+export const loadBattery = (window) => {
+  new Function('window', coreCut('// casora-battery:start', '// casora-battery:end'))(window);
+  return window;
+};

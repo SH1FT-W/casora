@@ -2,10 +2,9 @@
 // Klingelknopf), Finder über translation_key, Verlauf aus history_during_period (erster Eintrag kein Ereignis),
 // „Hat geklingelt“ halten (und nicht nach einem Neustart), Kachel-Text, Popup-Bereiche, Halten-Einträge,
 // Antwort-SDP fürs Sprechen. Geräte, Namen und Nachrichten erfunden.   node dev/unit/klingel.mjs
-import { coreCut } from './lib/core_clock.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadSaverClock } from './lib/core_clock.mjs';
+import { loadBattery, loadSaverClock } from './lib/core_clock.mjs';
 
 // Feste Uhr (Mittag, Ortszeit): „Heute“, „vor 3 Min.“ und Uhrzeiten hängen sonst an der echten Tageszeit –
 // kurz nach Mitternacht oder in UTC (CI) fielen Testereignisse auf den Vortag.
@@ -24,7 +23,7 @@ const src = (p) => fs.readFileSync(new URL('../../custom_components/casora/scrip
 // Unref timers with a delay, so a timer the code starts (re-asks, warm-up) cannot keep the process alive after the last check.
 // Zero-delay timers stay ref'd: the test's own awaits use them.
 const realST = setTimeout; globalThis.setTimeout = (f, ms, ...a) => { const t = realST(f, ms, ...a); if (ms > 0) t.unref(); return t; };
-new Function('window', coreCut('// casora-battery:start', '// casora-battery:end'))(window);
+loadBattery(window);
 new Function(src('24-klingel.js'))();
 const KL = window._casoraKlingel;
 const n = (x) => (x == null ? x : String(x).replace(/\u00a0/g, ' '));
