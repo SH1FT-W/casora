@@ -43,17 +43,12 @@
   };
   // One accent from the cover for the whole player (owner 01.11.2026): the dial's ring (--casora-popup-accent on the
   // stage), the progress fill, its knob's glow and the play button (--hm-acc). Before, only the play button took the
-  // cover's colour and ring and bar kept the fixed media pink. The play icon stays white while it keeps 3 : 1 on the
+  // cover's colour and ring and bar kept the fixed media pink. The play icon (and an "on" shuffle/repeat key's) stays white while it keeps 3 : 1 on the
   // colour (WCAG non-text contrast: relative luminance up to 0.3), else it turns dark.
   var tintRule = function (col) {
     if (!col) return '';
     return '.hui-stage{--casora-popup-accent:' + col + ';}.hm-wrap{--hm-acc:' + col + ';}'
-      + (lumOf(col) > 0.3 ? '.hm-b.lg > div{background-color:var(--casora-popup-ui-on-ink, #000) !important;}' : '');
-  };
-  // The same for the sign of an "on" shuffle/repeat key (casora-core mediaMode), in its own <style>: a popup without
-  // those keys stays unchanged.
-  var modeRule = function (col) {
-    return lumOf(col) > 0.3 ? '.hm-ctl .hm-b.mode.on{color:var(--casora-popup-ui-on-ink, #000);}' : '';
+      + (lumOf(col) > 0.3 ? '.hm-b.lg > div{background-color:var(--casora-popup-ui-on-ink, #000) !important;}.hm-b.mode.on{color:var(--casora-popup-ui-on-ink, #000) !important;}' : '');
   };
   // While the cover is still being read: a placeholder <style> that is filled in once the colour is known.
   var tintWait = function (url) {
@@ -64,24 +59,23 @@
       var s = window.casoraPopup && window.casoraPopup.surface;
       if (!s || !col) return;
       (function walk(root) {
-        root.querySelectorAll('style[data-hm-tint]').forEach(function (st) { if (st.getAttribute('data-hm-tint') === url) st.textContent = (st.hasAttribute('data-hm-mode') ? modeRule : tintRule)(col); });
+        root.querySelectorAll('style[data-hm-tint]').forEach(function (st) { if (st.getAttribute('data-hm-tint') === url) st.textContent = tintRule(col); });
         root.querySelectorAll('*').forEach(function (el) { if (el.shadowRoot) walk(el.shadowRoot); });
       })(s);
     };
     setTimeout(tick, 150);
   };
-  var tintCss = function (pic, mode) {
+  var tintCss = function (pic) {
     var M = window._casoraNPSoft;
     if (!pic || !M || !M.tintOf) return '';
     var col = M.tintOf(pic);
-    if (col === null) { tintWait(pic); return '<style data-hm-tint="' + esc(pic) + '"' + (mode ? ' data-hm-mode' : '') + '></style>'; }
-    return col ? '<style>' + (mode ? modeRule : tintRule)(col) + '</style>' : '';
+    if (col === null) { tintWait(pic); return '<style data-hm-tint="' + esc(pic) + '"></style>'; }
+    return col ? '<style>' + tintRule(col) + '</style>' : '';
   };
   window._casoraMediaSoft = {
     srcRules: srcRules,
     // The cover's accent for any player wheel (the media badge's too, Prüfrunde d03-13).
     tint: tintCss,
-    modeTint: function (pic) { return tintCss(pic, true); },
     // pic: the cover being shown (null without one) – tints the play button.
     css: function (pic) {
       return '<style>'
