@@ -14946,7 +14946,10 @@ window.casoraMenuGlass = {
     +   'border-radius:0;box-sizing:border-box;padding:max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));'
     +   'display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgb(0,0,0);cursor:default;overscroll-behavior:contain;touch-action:none;}'
     + '.hui-st-img.big::backdrop{background:transparent;}'
-    + '.hui-st-img.big > :not(.hui-st-zx){flex:none;width:min(100%, calc((100vh - 32px) * var(--ar, 1.7778)));width:min(100%, calc((100dvh - 32px) * var(--ar, 1.7778)));}'
+    + '.hui-st-img.big > :not(.hui-st-zx){flex:none;width:min(100%, calc((100vh - 32px) * var(--ar, 1.7778)))!important;width:min(100%, calc((100dvh - 32px) * var(--ar, 1.7778)))!important;}'
+    // A camera frame takes the picture's own shape in the big view: nothing cut off at the edges (#399).
+    + '.hui-st-img.big .cam-frame{max-height:none!important;}.hui-st-img.big .cam-ratio{padding-top:calc(100% / var(--ar, 1.7778))!important;}'
+    + '.hui-st-img.big .cam-fs{display:none!important;}.hui-st-img.big .cam-stream-mount{cursor:inherit!important;}'
     + '.hui-st-img.big .hui-st-zx{display:flex;position:absolute;top:max(12px, env(safe-area-inset-top));right:max(12px, env(safe-area-inset-right));z-index:3;'
     +   'width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;cursor:pointer;background:rgba(255,255,255,0.16);color:#fff;'
     +   '-webkit-tap-highlight-color:transparent;touch-action:manipulation;}'
@@ -16102,19 +16105,127 @@ window.casoraMenuGlass = {
     if (z.querySelector('.casora-cam-offline')) return false;
     return !!z.querySelector('video, img, canvas, ha-camera-stream, ha-hls-player, ha-web-rtc-player, hui-image, hui-picture-entity-card, hui-picture-glance-card');
   };
-  var stageZoom = function (z, on) {
+  // Width : height of the picture itself (video or still, through the shadow roots); 0 while nothing has loaded.
+  var mediaRatio = function (root) {
+    var out = 0;
+    (function walk(r, d) {
+      if (!r || d > 12 || out || !r.querySelectorAll) return;
+      r.querySelectorAll('video, img').forEach(function (m) {
+        var w = m.videoWidth || m.naturalWidth, h = m.videoHeight || m.naturalHeight;
+        if (!out && w > 1 && h > 1) out = w / h;
+      });
+      r.querySelectorAll('*').forEach(function (x) { if (x.shadowRoot) walk(x.shadowRoot, d + 1); });
+    })(root, 0);
+    return out;
+  };
+  // Pan and zoom in a big picture (#399): two fingers or the wheel zoom (up to 5 times), one finger or the mouse moves
+  // the enlarged picture, a double tap or double click switches between the whole picture and 2.5 times.
+  //   host: the big area (takes the pointers) · target(): the element that moves · on(): is the big view open?
+  //   → { zoomed(): enlarged or two fingers just now (a swipe must not close), reset() }
+  window._casoraPanZoom = function (host, target, on) {
+    var s = 1, x = 0, y = 0, pts = {}, start = null, multiAt = 0, tap = null, moved = false;
+    var paint = function (soft) {
+      var el = target(); if (!el) return;
+      if (s <= 1.01) { s = 1; x = 0; y = 0; }
+      el.style.transition = soft ? 'transform 200ms ease' : 'none';
+      el.style.transform = s === 1 ? '' : 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
+      if (s === 1) host.removeAttribute('data-casora-zoomed'); else host.setAttribute('data-casora-zoomed', '');
+      host.style.cursor = s === 1 ? '' : 'grab';
+    };
+    // The picture never leaves the screen: it moves only as far as it is larger than the area.
+    var clamp = function () {
+      var el = target(); if (!el) return;
+      var mx = Math.max(0, (el.offsetWidth * s - host.clientWidth) / 2), my = Math.max(0, (el.offsetHeight * s - host.clientHeight) / 2);
+      x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y));
+    };
+    // Zoom to n with the point px/py (viewport) staying where it is.
+    var to = function (n, px, py, soft) {
+      var el = target(); if (!el) return;
+      n = Math.max(1, Math.min(5, n));
+      var r = el.getBoundingClientRect(), cx = r.left + r.width / 2 - x, cy = r.top + r.height / 2 - y;
+      x = (px - cx) - (px - cx - x) * n / s; y = (py - cy) - (py - cy - y) * n / s; s = n;
+      clamp(); paint(soft);
+    };
+    var list = function () { return Object.keys(pts).map(function (k) { return pts[k]; }); };
+    var onKey = function (ev) {
+      var p = ev.composedPath ? ev.composedPath() : [];
+      return p.some(function (n) { return n && n.matches && n.matches('button, .hui-st-zx, a'); });
+    };
+    var begin = function () {
+      var p = list();
+      start = p.length === 2 ? { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1, s: s } : p.length === 1 ? { x: p[0].x, y: p[0].y, ox: x, oy: y } : null;
+      if (p.length > 1) multiAt = Date.now();
+    };
+    // The release counts anywhere on the page; listened for only while a finger or the mouse is down.
+    var watch = function (add) { ['pointerup', 'pointercancel'].forEach(function (t) { window[add ? 'addEventListener' : 'removeEventListener'](t, up, true); }); };
+    host.addEventListener('pointerdown', function (ev) {
+      if (!on() || onKey(ev) || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+      pts[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+      if (list().length === 1) { moved = false; watch(true); }
+      begin();
+    });
+    host.addEventListener('pointermove', function (ev) {
+      if (!pts[ev.pointerId] || !start || !on()) return;
+      pts[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+      var p = list();
+      if (p.length === 2 && start.d) {
+        multiAt = Date.now(); moved = true;
+        to(start.s * Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) / start.d, (p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2);
+      } else if (p.length === 1 && start.ox != null) {
+        var dx = p[0].x - start.x, dy = p[0].y - start.y;
+        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
+        if (s > 1) { x = start.ox + dx; y = start.oy + dy; clamp(); paint(); }
+      }
+    });
+    var up = function (ev) {
+      if (!pts[ev.pointerId]) return;
+      delete pts[ev.pointerId];
+      if (!list().length) watch(false);
+      var one = !list().length && !moved && ev.type === 'pointerup' && Date.now() - multiAt > 400, now = Date.now();
+      begin();
+      if (!one) { tap = null; return; }
+      if (tap && now - tap.at < 340 && Math.hypot(ev.clientX - tap.x, ev.clientY - tap.y) < 30) { tap = null; to(s > 1 ? 1 : 2.5, ev.clientX, ev.clientY, true); }
+      else tap = { at: now, x: ev.clientX, y: ev.clientY };
+    };
+    host.addEventListener('wheel', function (ev) {
+      if (!on()) return;
+      ev.preventDefault(); ev.stopPropagation();
+      to(s * Math.exp(-Math.max(-60, Math.min(60, ev.deltaY)) * 0.006), ev.clientX, ev.clientY);
+    }, { passive: false });
+    // The camera's own double tap (fill or fit) is for the small picture only.
+    ['dblclick', 'dragstart'].forEach(function (t) { host.addEventListener(t, function (ev) { if (on()) { ev.preventDefault(); ev.stopPropagation(); } }, true); });
+    return {
+      zoomed: function () { return s > 1 || Date.now() - multiAt < 400; },
+      reset: function () { watch(false); pts = {}; start = null; tap = null; s = 1; paint(); host.style.cursor = ''; var el = target(); if (el) el.style.transition = ''; },
+    };
+  };
+  // o.full: with the browser's full screen, turned to landscape for a wide picture (the camera's own full screen key).
+  var stageZoom = function (z, on, o) {
     on = !!on;
     if (!z || on === z.classList.contains('big')) return;
     if (on && !zoomHasPic(z)) return;
     if (on) {
-      z.style.setProperty('--ar', String((z.offsetWidth / Math.max(1, z.offsetHeight)) || 1.7778));
+      var ar0 = (z.querySelector('.cam-ratio') && mediaRatio(z)) || 0;
+      z.style.setProperty('--ar', String(ar0 || (z.offsetWidth / Math.max(1, z.offsetHeight)) || 1.7778));
+      if (!z._zPan) z._zPan = window._casoraPanZoom(z, function () {
+        return Array.prototype.filter.call(z.children, function (c) { return c.tagName !== 'STYLE' && !c.classList.contains('hui-st-zx'); })[0] || null;
+      }, function () { return z.classList.contains('big'); });
       z.classList.add('big');
       z.setAttribute('role', 'dialog'); z.setAttribute('aria-modal', 'true');
       z.setAttribute('aria-label', T_(z.getAttribute('data-casora-zoom') || 'Live-Bild')); z.setAttribute('data-casora-esc', '');
       z.removeAttribute('tabindex');
-      if (typeof z.showPopover === 'function') {
+      var lift = function () {
+        if (typeof z.showPopover !== 'function' || !z.classList.contains('big')) return;
         try { z.setAttribute('popover', 'manual'); z.showPopover(); } catch (e) { z.removeAttribute('popover'); }
-      }
+      };
+      var rf = o && o.full && (z.requestFullscreen || z.webkitRequestFullscreen), fp = null;
+      if (rf) { try { fp = rf.call(z); } catch (e) { fp = null; } }
+      if (fp && fp.then) fp.then(function () {
+        z._zFull = function () { if (!document.fullscreenElement && !document.webkitFullscreenElement) stageZoom(z, false); };
+        document.addEventListener('fullscreenchange', z._zFull);
+        try { if (ar0 > 1) window.screen.orientation.lock('landscape').catch(function () {}); } catch (e) { /* no lock here */ }
+      }, lift);
+      else lift();
       // Esc before the popup (window capture runs before its document listener).
       z._zKey = function (ev) {
         if (ev.key !== 'Escape' && ev.key !== 'Esc') return;
@@ -16133,7 +16244,7 @@ window.casoraMenuGlass = {
       z._zTe = function (ev) {
         ev.stopPropagation();
         var t = ev.changedTouches && ev.changedTouches[0];
-        if (y0 != null && t && t.clientY - y0 > 80) stageZoom(z, false);
+        if (y0 != null && t && t.clientY - y0 > 80 && !z._zPan.zoomed()) stageZoom(z, false);
         y0 = null;
       };
       z.addEventListener('touchstart', z._zTs, { passive: true });
@@ -16143,6 +16254,11 @@ window.casoraMenuGlass = {
       window.removeEventListener('keydown', z._zKey, true);
       window.removeEventListener('popstate', z._zPop);
       z.removeEventListener('touchstart', z._zTs); z.removeEventListener('touchmove', z._zTm); z.removeEventListener('touchend', z._zTe);
+      if (z._zFull) {
+        document.removeEventListener('fullscreenchange', z._zFull); z._zFull = null;
+        try { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); } catch (e) { /* already left */ }
+      }
+      if (z._zPan) z._zPan.reset();
       if (z.hasAttribute('popover')) {
         try { if (z.matches(':popover-open')) z.hidePopover(); } catch (e) { /* already closed */ }
         z.removeAttribute('popover');
@@ -16161,6 +16277,7 @@ window.casoraMenuGlass = {
     if (window._casoraZoomBound) return;
     window._casoraZoomBound = true;
     var pend = null;
+    window._casoraStageZoom = function (z, on, o) { clearTimeout(pend); stageZoom(z, on, o); };
     var find = function (ev) {
       var path = ev.composedPath ? ev.composedPath() : [];
       for (var i = 0; i < path.length; i++) {
@@ -16197,6 +16314,7 @@ window.casoraMenuGlass = {
       clearTimeout(pend);
       if (now - lastTap < 320) { lastTap = 0; return; }
       lastTap = now;
+      // The full screen key pressed right after a tap beside it wins: no second big view under it (#399).
       pend = setTimeout(function () { stageZoom(z, true); }, 330);
     }, true);
     document.addEventListener('click', function (ev) {
@@ -16789,7 +16907,7 @@ window.casoraMenuGlass = {
         const at = window.casoraDetectionAt(id, value, item.previous, st && st.last_changed, hass);
         item.previous = value;
         if (at !== null) item.at = at;
-        if (item.at && now - item.at <= span && (!listed || item.at > listed.at)) listed = { at: item.at, name: /ding|doorbell|button/.test(id) ? 'Hat geklingelt' : ((st && st.attributes && (window.casoraEntityName ? window.casoraEntityName.of(hass, id, st.attributes.friendly_name) : st.attributes.friendly_name)) || id) + ' erkannt' };
+        if (item.at && now - item.at <= span && (!listed || item.at > listed.at)) listed = { at: item.at, name: (window.casoraRings ? window.casoraRings(hass, id) : /ding|doorbell|button/.test(id)) ? 'Hat geklingelt' : ((st && st.attributes && (window.casoraEntityName ? window.casoraEntityName.of(hass, id, st.attributes.friendly_name) : st.attributes.friendly_name)) || id) + ' erkannt' };
       });
     });
     if (listed) expiry = Math.min(expiry, listed.at + span + 1);
@@ -16823,7 +16941,7 @@ window.casoraMenuGlass = {
       if (id.indexOf('event.') === 0) {
         const t = Date.parse(states[id] && states[id].state);
         if (!isFinite(t) || now - t > span) return;
-        if (/ding|doorbell|button/.test(id) || deviceClassOf(states[id]) === 'doorbell') ding = true;
+        if ((window.casoraRings ? window.casoraRings(hass, id) : /ding|doorbell|button/.test(id)) || deviceClassOf(states[id]) === 'doorbell') ding = true;
         else if (!ringOnly && /motion/.test(id)) motion = true;
         else return;
         expiry = Math.min(expiry, t + span + 1);
@@ -17948,7 +18066,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     if (listedDetection(id)) {
       if (window.casoraDetectionAt(id, s, prev, Math.round(Number(entry.when) * 1000), hassOf()) === null) return null;
       // A listed doorbell sensor reads like the camera badge (same words as window.casoraCameraAlert).
-      var ring = /ding|doorbell|button/.test(id);
+      var ring = (window.casoraRings ? window.casoraRings(hassOf(), id) : /ding|doorbell|button/.test(id));
       return { label: ring ? 'Hat geklingelt' : name + ' erkannt', icon: 'camera', tone: 'accent', passive: true };
     }
 
@@ -18624,7 +18742,8 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     (events || []).forEach(function (e) {
       if (!e) return;
       var k = e.entity ? 'e:' + e.entity : 'l:' + e.label;
-      // Detections stack per trigger only: the same text from another trigger is another row.
+      // Detections (passive: only noticed, no message of a device) stack per trigger only: the same text from another
+      // trigger is another row. A tap opens the trigger like in the opened stack (#427).
       if (e.passive) k = 'p:' + (e.entity || e.id);
       var h = byKey[k];
       if (!h && !e.passive) {
@@ -19135,10 +19254,10 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
         // mit führendem „·“ in eine eigene Zeile.
         sub: r.ongoing ? r.sub : (r.sub ? (toned ? [r.sub, ago(r.when)].filter(Boolean).join(' · ') : [r.sub, ago(r.when)]) : ago(r.when)),
         value: r.value || null,
-        entity: r.passive ? null : (r.entity || null),
+        entity: r.entity || null,
         image: r.image,
         imageFit: r.imageFit,
-        tappable: many || (!r.passive && !!(r.entity || r.opens)),
+        tappable: many || !!(r.entity || r.opens),
         // A stack: how many, and a chevron that points down (closed) or up (open). Tapping opens it.
         endHtml: many ? '<span class="casora-nst-n">' + Number(r.count) + '</span>' : null,
         noChev: many,
@@ -19200,10 +19319,6 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
             if (e && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); e.click(); }
           });
         }
-        continue;
-      }
-      if (list[i].passive) {
-        els[i].removeAttribute('data-casora-mi');
         continue;
       }
       if (!list[i].opens) continue;
@@ -19465,9 +19580,11 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   function cardSynth(names, entityId) {
     var h = hassOf();
     var tpl = (names || []).filter(function (n) { return !/badge|chip/.test(n); })[0];
-    if (!h || !tpl || !entityId || !h.states[entityId]) return null;
+    // The battery tile stands for the whole home: „3 Akkus schwach“ opens its popup without an entity (#427).
+    var whole = !entityId && tpl === 'casora_battery';
+    if (!h || !tpl || (!whole && (!entityId || !h.states[entityId]))) return null;
     var el = document.createElement('button-card');
-    try { el.setConfig({ type: 'custom:button-card', template: tpl, entity: entityId }); } catch (e) { return null; }
+    try { el.setConfig(Object.assign({ type: 'custom:button-card', template: tpl }, whole ? {} : { entity: entityId })); } catch (e) { return null; }
     el.hass = h;
     el.style.cssText = 'position:fixed;left:-9999px;top:0;'
       + 'width:1px;height:1px;opacity:0;pointer-events:none;';

@@ -6414,9 +6414,11 @@ const batteryPack = (V, states) => {
   return { count: pack.length, low: pack.some((e) => parseFloat(e.state) <= 20) };
 };
 
+// Throughput in Mbit/s whatever unit the sensor has, like the tile (00-finder.js casoraMbit, #426).
+const mbitOf = (states, id) => (window.casoraMbit && id && states[id] ? window.casoraMbit(states[id]) : numOf(states, id));
 const networkWan = (V, ent, states) => {
-  const dl = numOf(states, V.entity_download || (ent && ent.entity_id));
-  const ul = numOf(states, V.entity_upload || V.upload_sensor);
+  const dl = mbitOf(states, V.entity_download || (ent && ent.entity_id));
+  const ul = mbitOf(states, V.entity_upload || V.upload_sensor);
   const vals = [dl, ul].filter((v) => v != null);
   return { dl: dl, ul: ul, max: vals.length ? Math.max(...vals) : 0 };
 };
@@ -6425,7 +6427,7 @@ const numText = (v, d) => (window.casoraNum ? window.casoraNum(v, d)
   : Number(v).toLocaleString(window.casoraLocale ? window.casoraLocale() : "de-DE", { minimumFractionDigits: d, maximumFractionDigits: d }));
 // Wie casora_network (state_display): höchster Wert aus Download/Upload samt stat_1-4.
 const networkWord = (V, ent, states) => {
-  const pick = (ids) => ids.map((id) => numOf(states, id)).filter((v) => v != null);
+  const pick = (ids) => ids.map((id) => mbitOf(states, id)).filter((v) => v != null);
   const dl = pick([V.entity_download || (ent && ent.entity_id), V.entity_stat_1, V.entity_stat_3]);
   const ul = pick([V.entity_upload || V.upload_sensor, V.entity_stat_2, V.entity_stat_4]);
   const dlMax = dl.length ? Math.max(...dl) : null;
@@ -6538,7 +6540,7 @@ const cameraAlert = (hass, states, cams, windowMinutes) => {
     const t = Date.parse(states[id] && states[id].state);
     if (!isFinite(t) || now - t > span) return;
     const dc = states[id]?.attributes?.device_class;
-    if (/ding|doorbell|button/.test(id) || dc === "doorbell") ding = true;
+    if (dc === "doorbell" || (/ding|doorbell|button/.test(id) && !/motion|bewegung|person|vehicle|animal|face|package|sound/.test(id))) ding = true;
     else if (/motion/.test(id)) motion = true;
   });
   return ding ? "Doorbell" : motion ? "Motion Detected" : "";

@@ -437,9 +437,9 @@
     _points(s) {
       var d = this._data, me = this;
       if (!d) return [];
-      var map = s.map, num = function (v) {
+      var map = s.map, fac = this._fac(s), num = function (v) {
         if (map && Object.prototype.hasOwnProperty.call(map, String(v).toLowerCase())) return map[String(v).toLowerCase()];
-        var n = parseFloat(v); return isFinite(n) ? n : null;
+        var n = parseFloat(v); return isFinite(n) ? n * fac : null;
       };
       // A meter that only counts up (total_increasing): a negative change is a reset, no consumption – it stays out
       // of bars and the heatmap's scale (review 2, T06: scale −143,8 … 5,3 kWh, every cell the same colour).
@@ -453,11 +453,17 @@
         var t = typeof p.start === 'number' ? p.start : Date.parse(p.start);
         // Lines put a statistics value in the middle of its period; bars keep the bucket start.
         var mid = d.per === 'month' ? 15 * DAY : d.per === 'day' ? 12 * H : 30 * MIN;
-        if (v != null && isFinite(v)) out.push([d.src === 'change' || me._c.kind === 'bar' || me._c.kind === 'heat' ? t : t + mid, +v]);
+        if (v != null && isFinite(v)) out.push([d.src === 'change' || me._c.kind === 'bar' || me._c.kind === 'heat' ? t : t + mid, v * fac]);
       });
       return out.sort(function (a, b) { return a[0] - b[0]; });
     }
+    // mbit: a data rate shown in Mbit/s whatever unit its sensor has (network popup, #426).
+    _fac(s) {
+      var st = s.mbit && this._h && this._h.states[s.entity];
+      return st && window.casoraMbitFactor ? window.casoraMbitFactor((st.attributes || {}).unit_of_measurement) : 1;
+    }
     _unit(s) {
+      if (s.mbit) return 'Mbit/s';
       var st = this._h && this._h.states[s.entity];
       return s.unit != null ? s.unit : (st && st.attributes.unit_of_measurement) || '';
     }
@@ -635,7 +641,7 @@
       var ro = this._head(box, name, unit);
       var Hh = c.height || (spark ? 38 : 150), y = c.y || {};
       var bms = Math.max(C.ms(c.bucket) || 0, span / Math.max(8, W / 3), (this._data && this._data.stats) ? H : 0);
-      var live = function (s) { var st = me._h && s.entity && !s.map && !s.attribute && me._h.states[s.entity]; return st ? parseFloat(st.state) : NaN; };
+      var live = function (s) { var st = me._h && s.entity && !s.map && !s.attribute && me._h.states[s.entity]; return st ? parseFloat(st.state) * me._fac(s) : NaN; };
       var B = list.map(function (s) { return C.live(C.bucket(me._points(s), t0, now, bms, c.agg), now, live(s)); });
       var all = [].concat.apply([], B), vals = all.map(function (p) { return p[1]; });
       var padR = spark ? 4 : 40, padT = spark ? 4 : 10, padB = spark ? 4 : 24, padL = spark ? 3 : 2;

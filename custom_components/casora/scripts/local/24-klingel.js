@@ -840,6 +840,9 @@
     +   'display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgb(0,0,0);color:#fff;'
     +   'font-family:var(--primary-font-family, system-ui, sans-serif);overscroll-behavior:contain;touch-action:none;}'
     + '.st.big::backdrop{background:transparent;}'
+    // An enlarged picture may use the whole screen; the keys stay above it.
+    + '.st.big[data-casora-zoomed] .fr{overflow:visible;}.st.big .bar,.st.big .nt{position:relative;z-index:2;}'
+    + '.st:not(.big) .mt{cursor:zoom-in;}'
     + '.in{width:100%;}'
     // Popup v3 (stage S5 over both columns, richtlinien §11): in the popup the picture leaves room for the head and the
     // keys under it (Mithören, Sprechen) – a 4:3 picture 850 wide pushed them below the window on a tablet.
@@ -991,6 +994,12 @@
       var self = this;
       this._view = 0;
       r.querySelector('.fs').addEventListener('click', function (ev) { ev.stopPropagation(); self._setBig(!self._big); });
+      // The picture itself opens the big view, like every other camera (#399); on touch through _bindTouchTap.
+      r.querySelector('.fr').addEventListener('click', function (ev) {
+        if (self._big || (self._v && self._v.dead) || (ev.target && ev.target.closest && ev.target.closest('button, .ov'))) return;
+        ev.stopPropagation(); self._setBig(true);
+      });
+      if (window._casoraPanZoom) this._pan = window._casoraPanZoom(r.querySelector('.st'), function () { return r.querySelector('.mt'); }, function () { return !!self._big; });
       r.querySelector('.x').addEventListener('click', function (ev) { ev.stopPropagation(); self._setBig(false); });
       r.querySelectorAll('.sgb').forEach(function (b) {
         b.addEventListener('click', function (ev) { ev.stopPropagation(); self._switch(Number(b.getAttribute('data-i'))); });
@@ -1125,7 +1134,8 @@
         if (img) { w = img.naturalWidth; h = img.naturalHeight; }
       }
       if (!w || !h) return;
-      var ar = Math.max(0.75, Math.min(16 / 9, w / h)).toFixed(3);
+      // Big: the picture's own shape, nothing cut off (#399).
+      var ar = (this._big ? Math.max(0.4, Math.min(3, w / h)) : Math.max(0.75, Math.min(16 / 9, w / h))).toFixed(3);
       // An der Bühne: das große Bild rechnet seine Breite daraus.
       var fr = this._root.querySelector('.st');
       if (fr && fr.style.getPropertyValue('--ar') !== ar) fr.style.setProperty('--ar', ar);
@@ -1283,6 +1293,7 @@
       var st = r.querySelector('.st'), self = this;
       this._big = on;
       if (on) {
+        this._fit();
         st.classList.add('big');
         st.setAttribute('role', 'dialog');
         st.setAttribute('aria-modal', 'true');
@@ -1305,7 +1316,9 @@
           try { if (st.matches(':popover-open')) st.hidePopover(); } catch (e) { /* schon zu */ }
           st.removeAttribute('popover');
         }
+        if (this._pan) this._pan.reset();
         st.classList.remove('big');
+        this._fit();
         ['role', 'aria-modal', 'aria-label', 'data-casora-esc'].forEach(function (a) { st.removeAttribute(a); });
         var inn = st.querySelector('.in');
         inn.style.removeProperty('transform'); inn.style.removeProperty('transition'); st.style.removeProperty('background');
@@ -1328,10 +1341,10 @@
     // worked on a Mac, not on a tablet). A tap on a button fires its click here, on touchend; the browser's own
     // click after it is cancelled so nothing fires twice. A finger that moved is a scroll, not a tap.
     P._bindTouchTap = function (r) {
-      var tp = null;
+      var tp = null, self = this;
       r.addEventListener('touchstart', function (ev) {
         var t = ev.touches && ev.touches[0];
-        var b = t && ev.touches.length === 1 && ev.target && ev.target.closest && ev.target.closest('button');
+        var b = t && ev.touches.length === 1 && ev.target && ev.target.closest && (ev.target.closest('button') || (!self._big && !ev.target.closest('.ov') && ev.target.closest('.fr')));
         tp = b ? { b: b, x: t.clientX, y: t.clientY, moved: false } : null;
       }, { passive: true });
       r.addEventListener('touchmove', function (ev) {
@@ -1359,13 +1372,14 @@
         if (!self._big) return;
         ev.stopPropagation();
         var t = ev.touches && ev.touches[0];
-        on = !!t && ev.touches.length === 1; drag = false; dy = 0;
+        on = !!t && ev.touches.length === 1 && !(self._pan && self._pan.zoomed()); drag = false; dy = 0;
         if (on) { y0 = t.clientY; x0 = t.clientX; }
       }, { passive: true });
       st.addEventListener('touchmove', function (ev) {
         if (!self._big) return;
         ev.stopPropagation();
         var t = ev.touches && ev.touches[0];
+        if (on && ev.touches.length > 1) { on = false; if (drag) { drag = false; calm(); } }
         if (!on || !t) return;
         var d = t.clientY - y0, dx = t.clientX - x0;
         if (!drag) {

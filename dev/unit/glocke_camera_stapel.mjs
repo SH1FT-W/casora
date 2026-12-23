@@ -1,5 +1,5 @@
 // Repeated detections of one listed detection trigger stack into one bell row (newest time, a count, a timeline on
-// tap); a single detection row stays untappable; a busy trigger no longer pushes other news out of the bell.
+// tap); a single detection row opens its sensor (#427); a busy trigger no longer pushes other news out of the bell.
 //   node dev/unit/glocke_camera_stapel.mjs
 // @deckt: custom_components/casora/scripts/casora-core.js#_casoraNotify,stackUp,rebuild,sections
 import assert from 'node:assert/strict';
@@ -63,8 +63,9 @@ window._casoraNotify.sections();
 const stackRow = drawn.find(r => r.label === 'Person erkannt');
 const singleRow = drawn.find(r => r.label === 'Lone erkannt');
 assert.equal(stackRow.tappable, true, 'a stacked detection row is tappable (opens the timeline)');
-assert.equal(stackRow.entity, null, 'a stacked detection row opens no device');
-assert.equal(singleRow.tappable, false, 'a single detection row is not tappable');
+// #427: a single detection opens its sensor, like the same entry inside an opened stack (it was dead before).
+assert.equal(singleRow.tappable, true, 'a single detection row is tappable');
+assert.equal(singleRow.entity, lone, 'a single detection row opens its sensor');
 assert.equal(stackRow.stackOpen, false, 'a stacked detection row starts closed');
 
 // The tap on a stacked row opens its stack (bindOpens flips _openStacks[stackKey]); the open stack is a timeline of the

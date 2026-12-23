@@ -2598,6 +2598,31 @@
     // No time left on the tile (23.09.) – it is in the popup.
     return s[0];
   };
+  /* Running, on a large tile (#425): programme and phase, then the time left and when it is done. Small phone tiles
+     stay at the state (their one line has no room; --casora-tile-extras is "none" there). The progress is the ring. */
+  L.runLines = function (prog, phase, rem, word) {
+    var out = [[prog, phase].filter(function (x, i, l) { return x && x !== word && l.indexOf(x) === i; }).join(' · ')];
+    if (rem != null && rem > 0) {
+      var t = Math.max(1, Math.round(rem)), h = Math.floor(t / 60), m = t % 60;
+      out.push(h ? h + ':' + (m < 10 ? '0' : '') + m + ' Std. übrig' : m + ' Min. übrig', 'Fertig um ' + clock(new Date(Date.now() + rem * 60000)));
+    }
+    return out.filter(Boolean);
+  };
+  L.linesHtml = function (lines) {
+    // A large tile on the phone is lower: one line under the state, the time left if known.
+    var phone = typeof location !== 'undefined' && /^\/[^/]*[-_]mobile(\/|$)/i.test(location.pathname || '');
+    if (phone && lines.length > 1) lines = [lines.filter(function (x) { return / übrig$/.test(x); })[0] || lines[0]];
+    return lines.map(function (x) {
+      return '<span class="casora-tile-run" style="display:var(--casora-tile-extras, block);max-width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'
+        + 'font-size:.93em;line-height:1.35;font-variant-numeric:tabular-nums">' + esc(x) + '</span>';
+    }).join('');
+  };
+  L.more = function (entity, V, states, hass) {
+    var id = (V && V.appliance_state) || (entity && entity.entity_id), s = L.state(states, id);
+    if (!s[2]) return '';
+    var c = L.resolve(entity, V, states, hass);
+    return L.linesHtml(L.runLines(progOf(c, states), phaseOf(c, states), remOf(c, states), s[0]));
+  };
   /* Highlight the tile: running, paused, waiting to start – or laundry still inside.
      Language-independent via L.state so Home Connect ("run") and Miele ("in_use") light up too. */
   L.tileActive = function (entity, V, states) {
@@ -3524,6 +3549,13 @@
     }
     var todo = D.todo(c, states);
     return todo.length ? s[0] + ' · ' + todo[0][0] + (todo.length > 1 ? ' +' + (todo.length - 1) : '') : s[0];
+  };
+  // Programme, time left and end on a large running tile, like the washing machine's (#425).
+  D.more = function (entity, V, states, hass) {
+    var c = D.resolve(entity, V, states, hass), s = L.state(states, c.st), OV = window._casoraOven;
+    if (!s[2] || (OV && OV.is(hass, c.st))) return '';
+    var prog = progName(U.str(states, c.program), states[c.program]) || progName(U.str(states, c.sel), states[c.sel]);
+    return L.linesHtml(L.runLines(prog, null, minutes(states, c.remaining), s[0]));
   };
   D.level = function (entity, V, states, hass) {
     var c = D.resolve(entity, V, states, hass);

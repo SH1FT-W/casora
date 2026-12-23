@@ -16,6 +16,11 @@
     var n = parseFloat(states[id].state);
     return isNaN(n) ? null : n;
   };
+  // Throughput in Mbit/s whatever unit the sensor has (00-finder.js, #426).
+  var rate = function (states, id) {
+    var n = window.casoraMbit && id && states[id] ? window.casoraMbit(states[id]) : num(states, id);
+    return n == null || isNaN(n) ? null : n;
+  };
   // #223: today's usage – of a running meter (a Shelly's total energy) its change from HA's statistics
   // (casoraUsagePeriod, 48-energie-verlauf.js), never its reading; null while they load.
   var usageToday = function (states, id, hass) {
@@ -346,18 +351,18 @@
     var UI = window._casoraUI;
     if (!UI) return '';
     if (part === 'hero') {
-      var dl = num(states, C.dl), ul = num(states, C.ul), p = num(states, C.ping);
+      var dl = rate(states, C.dl), ul = rate(states, C.ul), p = num(states, C.ping);
       var s = raw(states, C.status);
       var stt = (s === 'on' || s === 'off') ? s : ((dl != null || ul != null) ? 'on' : null);
-      var rate = [dl != null ? fN(dl, hass) + ' ↓' : null, ul != null ? fN(ul, hass) + ' ↑' : null].filter(Boolean).join(' · ');
-      var sub = [rate ? rate + ' Mbit/s' : null, p != null && p > 0 ? (p < 1 ? '< 1' : Math.round(p)) + ' ms' : null].filter(Boolean).join(' · ');
+      var rates = [dl != null ? fN(dl, hass) + ' ↓' : null, ul != null ? fN(ul, hass) + ' ↑' : null].filter(Boolean).join(' · ');
+      var sub = [rates ? rates + ' Mbit/s' : null, p != null && p > 0 ? (p < 1 ? '< 1' : Math.round(p)) + ' ms' : null].filter(Boolean).join(' · ');
       return UI.hero({ center: true, value: stt === 'on' ? 'Online' : stt === 'off' ? 'Offline' : '—',
         sub: stt === 'off' ? 'Keine Verbindung' : (sub || null), subTone: stt === 'off' ? 'bad' : null, read: '*' });
     }
     if (part === 'stage') {
-      var dl7 = num(states, C.dl), ul7 = num(states, C.ul), p7 = num(states, C.ping);
+      var dl7 = rate(states, C.dl), ul7 = rate(states, C.ul), p7 = num(states, C.ping);
       // Without live throughput: the last speedtest (when it is its own sensor).
-      if (dl7 == null && ul7 == null) { dl7 = num(states, C.stDown); ul7 = num(states, C.stUp); }
+      if (dl7 == null && ul7 == null) { dl7 = rate(states, C.stDown); ul7 = rate(states, C.stUp); }
       var s7 = raw(states, C.status);
       var on7 = (s7 === 'on' || s7 === 'off') ? s7 === 'on' : ((dl7 != null || ul7 != null) ? true : null);
       var run7 = raw(states, C.stRunning) === 'on';
@@ -431,7 +436,7 @@
       // Internet (#98): provider (also from an attribute, „Wert aus“), public IPv4/IPv6, latency per target; the ping
       // is only at the top. withSpeed: the last speedtest as a row (the v2 „Mehr“; v3 has it in the stage).
       var irows = [];
-      var sd = num(states, C.stDown), su = num(states, C.stUp);
+      var sd = rate(states, C.stDown), su = rate(states, C.stUp);
       if (withSpeed && (sd != null || su != null) && C.stDown !== C.dl) {
         var w2 = ok(raw(states, C.stLast)) ? ago(raw(states, C.stLast)) : null;
         irows.push({ entity: C.stDown, icon: 'mdi:speedometer', iconTone: NET_TONE, label: 'Speedtest',
@@ -481,7 +486,7 @@
       var trows = (C.tp || []).map(function (t) {
         return { entity: t[0], icon: t[2], /* Weich tones as in the chart (upload petrol, download blue) instead of loud iOS series colours. */
           iconTone: /upload/i.test(t[1]) ? 'var(--casora-tone-general, #4E9E95)' : 'var(--casora-tone-media, #5B8FC9)',
-          label: t[1], value: num(states, t[0]) == null ? '—' : fN(num(states, t[0]), hass) + ' Mbit/s', liveAttr: 'state', liveSuffix: ' Mbit/s' };
+          label: t[1], value: rate(states, t[0]) == null ? '—' : fN(rate(states, t[0]), hass) + ' Mbit/s', liveAttr: 'state', liveSuffix: ' Mbit/s' };
       });
       if (trows.length) secs.push(UI.group(trows, 'Durchsatz').split('data-casora-live="text" data-casora-ent=').join('data-hp-live='));
       // Devices in detail: state in words, uptime, CPU/RAM/temperature, restart
@@ -695,11 +700,13 @@
   // Status line in words (owner, 01.11.2026: never the stage's watts again): where the power comes from, the
   // battery, else today's use. Pure for dev/unit/energy_status_words.mjs: { main, rest, tone }.
   var OFFL = function (st) { return ['unavailable', 'unknown', ''].indexOf(String(st == null ? '' : st).toLowerCase()) > -1; };
+  // Words need more than standby noise (5 W); the lines and numbers of the flow count from FLOW_ON (#429).
+  var WORD_ON = 5;
   E.statusWords = function (C, states, hass) {
     var p = watt(states, C.home);
     if (C.sum && window._casoraPowerSum) { var R0 = window._casoraPowerSum(C.sum, states); p = isFinite(R0.sum) ? R0.sum : null; }
     var F = C.fs || C.flowSrc, v = F && F.has ? E.flowValues(F, states) : null, h = (v && v.has) || {};
-    var act = function (w) { return w != null && w > FLOW_ON; };
+    var act = function (w) { return w != null && w > WORD_ON; };
     var rest = [], main = null, tone = null;
     if (!C.sum && C.home && states[C.home] && OFFL(states[C.home].state) && !(v && (act(v.solar) || act(v.imp)))) return { main: 'Offline', rest: [], tone: null };
     if (h.battery && v) {
@@ -708,7 +715,7 @@
     }
     if (v && v.gridOff) main = 'Netz offline';
     else if (v && act(v.exp) && !act(v.imp)) main = 'Einspeisung ins Netz';
-    else if (v && p != null && p > FLOW_ON && (h.solar || h.battery) && h.grid && v.imp != null) {
+    else if (v && p != null && p > WORD_ON && (h.solar || h.battery) && h.grid && v.imp != null) {
       var share = Math.round(Math.max(0, Math.min(1, 1 - v.imp / p)) * 100);
       var sol = h.solar && act(v.solar), bat = h.battery && act(v.dis);
       if (share >= 50 && (sol || bat)) main = (sol && bat ? 'Solar und Akku decken ' : sol ? 'Solar deckt ' : 'Akku deckt ') + share + ' %';
@@ -718,7 +725,7 @@
       var kwh = usageToday(states, C.today, hass), cost = money(num(states, C.costToday), C.cur, hass);
       if (p != null && p < -20) main = 'Einspeisung ins Netz';
       else if (kwh != null) { main = 'Heute ' + fN(kwh, hass) + ' kWh'; if (cost) rest.push(cost); }
-      else main = p == null ? 'Noch keine Werte' : p <= FLOW_ON ? 'Kein Verbrauch' : 'Verbraucht Strom';
+      else main = p == null ? 'Noch keine Werte' : p <= WORD_ON ? 'Kein Verbrauch' : 'Verbraucht Strom';
     }
     return { main: main, rest: rest.slice(0, 2), tone: tone };
   };
@@ -948,7 +955,8 @@
   // On top the home's power with the battery level, below "Woher" (shares of the home's power) and "Wohin Solar".
   // No animation. Since #62 only the sub-badge popups' halves (C.only); live like the fix against the blinking: the
   // HTML stays the same per card, new values, widths and visibility go straight into the existing nodes.
-  var FLOW_ON = 5;
+  // A line runs as soon as its displayed power is not 0 (whole watts), like the numbers beside it (#429; was 5 W).
+  var FLOW_ON = 0.5;
   // Whole percentages adding up to exactly 100 (the largest remainder gets the difference).
   var shares = function (parts) {
     var sum = parts.reduce(function (s, p) { return s + p.w; }, 0);

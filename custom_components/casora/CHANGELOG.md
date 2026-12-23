@@ -4,6 +4,31 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.41 – 23.12.2026
+
+**Happy holidays!** Thank you for an amazing year, for every issue, idea and pull request. In the new year we really get going again, with lots of new ideas. We wish you happy holidays and a great start to the new year!
+
+![Happy holidays from Casora](https://raw.githubusercontent.com/SH1FT-W/casora/main/docs/images/news-26.12.36-holidays.webp)
+
+### New
+- **Washing machine, dryer and dishwasher (#425):** while a program runs, the tile also shows the program, the phase, the time left and when it is done. At rest it stays as calm as before. Thanks to @andreasgoetzke.
+- **Big camera picture (#399):** zoom with two fingers or the mouse wheel, and drag to move the picture. A double tap or double click switches between close up and the whole picture. Thanks to @carsten862.
+
+### Improved
+- **Short dates follow the dashboard language (#435)** in the to-do list, the greeting line and football. Thanks to @ejetzass.
+- **Low battery (#434):** lawn mower, doorbell, pet and weather station follow the limit set in the Studio. Thanks to @ejetzass.
+- **Screensavers:** a calendar has the same color everywhere (#432), and in the Day line a plate grows into the free space on its right, so less text is cut off (#431). Thanks to @ejetzass.
+- **Waste check, waste tile and meal plan (#428)** follow Home Assistant's live calendar updates. Thanks to @ejetzass.
+
+### Fixed
+- **Doorbell (#399):** a camera named "Doorbell" no longer says "Someone rang" on mere motion, on the tile, the badge and the bell. Thanks to @carsten862.
+- **Camera popup (#399):** the big view shows the whole picture instead of cutting it off at the top and bottom, a click on the doorbell's picture opens it big too, and on the phone a tap on the picture no longer leads back to the overview.
+- **Network (#426):** sensors in kB/s, MB/s or other units are converted. Tile, popup and chart all show Mbit/s now. Thanks to @carsten862.
+- **Bell (#427):** a single camera detection opens on tap, and "3 batteries low" opens the battery overview even without a battery tile on the dashboard. Thanks to @carsten862.
+- **Energy flow (#429):** the lines also move at 5 watts and less. Thanks to @carsten862.
+- **Chart (#430):** 7 and 30 days of a meter add up exactly the days of the bars. Thanks to @ejetzass.
+- **Pollen warning (#433):** only the pollen sensors are sorted. Thanks to @ejetzass.
+
 ## 26.12.40 – 23.12.2026
 
 **Happy holidays!** Thank you for an amazing year, for every issue, idea and pull request. In the new year we really get going again, with lots of new ideas. We wish you happy holidays and a great start to the new year!

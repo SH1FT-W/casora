@@ -1,6 +1,7 @@
 // @zustand: arbeit
 // @parallel: allein
-// Listed camera detections are shown in the bell but are not interactive.
+// Listed camera detections are shown in the bell; a single one opens its sensor on tap, like the same entry inside an
+// opened stack (#427, it was dead before).
 // Stores the camera list with the settings call the Studio uses on save (test HA only) and restores the settings after.
 import { open, usePage, casoraDashboard, check, need, finish, ready, atFinish } from './lib.mjs';
 import { ws } from '../ws.mjs';
@@ -56,7 +57,8 @@ const result = await page.evaluate((id) => {
   document.body.appendChild(anchor);
   window._casoraNotify.open(anchor);
   const row = [...document.querySelectorAll('.casora-notify-menu .hui-row')].find((el) => el._casoraRow?.entity === id);
-  return row && { tappable: row.classList.contains('hui-tap'), cursor: row.style.cursor, target: row.dataset.casoraOpen, moreInfo: row.dataset.casoraMi };
+  return row && { tappable: row.classList.contains('hui-tap'), moreInfo: row.dataset.casoraMi, open: row.dataset.casoraOpen, count: row._casoraRow.count };
 }, entity);
-await check('detection row has no tap affordance or target', !!result && !result.tappable && result.cursor !== 'pointer' && !result.target && !result.moreInfo, result);
+await check('a single detection row opens its sensor, a stack its list', !!result && result.tappable
+  && (result.count > 1 ? result.open === 'casora:stack' : result.moreInfo === entity), result);
 await finish();

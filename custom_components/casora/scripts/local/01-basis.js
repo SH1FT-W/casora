@@ -1563,6 +1563,8 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
           var st = hass.states[el.dataset.hpLive];
           var v = st ? parseFloat(st.state) : NaN;
           if (isNaN(v)) return;
+          // Throughput numbers stand in Mbit/s, whatever unit the sensor has (#426).
+          if ((el.hasAttribute('data-hp-mbit') || /Mbit\/s/.test(el.dataset.casoraSuffix || '')) && window.casoraMbit) v = window.casoraMbit(st);
           // data-hp-digits: fixed decimals like the entity's own display (popup v3 stage S6).
           var dg = el.dataset.hpDigits != null ? Number(el.dataset.hpDigits) : NaN;
           var t = (isFinite(dg) ? v.toLocaleString((hass.locale && hass.locale.language) || 'de', { minimumFractionDigits: dg, maximumFractionDigits: dg })

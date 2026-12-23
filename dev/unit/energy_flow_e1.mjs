@@ -77,8 +77,11 @@ assert.deepEqual([m.nodes.home.w, m.nodes.grid.w, m.nodes.solar.w, m.nodes.batte
 assert.deepEqual(on(m), []);
 assert.deepEqual(m.ring, []);
 assert.equal(m.nodes.battery.label, 'Akku');
-// Small values (≤ 5 W) count as no flow.
-m = M({ has: ALL, solar: 4, imp: 3, exp: 0, chg: 2, dis: 0, home: 7, lade: true });
+// #429: every power that reads as 1 W or more runs (3 W from the grid stood still until 26.12.40) …
+m = M({ has: ALL, solar: 0, imp: 3, exp: 0, chg: 0, dis: 0, home: 3, lade: true });
+assert.deepEqual(on(m), ['gh']);
+// … and what reads as 0 W does not.
+m = M({ has: ALL, solar: 0.4, imp: 0.3, exp: 0, chg: 0.2, dis: 0, home: 0.7, lade: true });
 assert.deepEqual(on(m), []);
 assert.equal(m.nodes.battery.label, 'Akku bereit');
 

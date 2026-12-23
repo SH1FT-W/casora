@@ -64,7 +64,7 @@ m = M({ solar: 0, grid: 300, home: 300, soc: 80, akku: true, lade: false });
 assert.equal(m.akkuSub, 'Akku');
 
 // Akku bereit (weder lädt noch entlädt).
-m = M({ solar: 0, chg: 2, dis: 0, grid: 300, home: 300, soc: 80, ...AK });
+m = M({ solar: 0, chg: 0.2, dis: 0, grid: 300, home: 300, soc: 80, ...AK });
 assert.equal(m.akkuSub, 'Akku bereit');
 assert.deepEqual(pick(m.from), { netz: [300, 100] });
 
