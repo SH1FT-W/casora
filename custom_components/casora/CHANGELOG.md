@@ -6,6 +6,10 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
 ## 26.12.39 – 23.12.2026
 
+**Happy holidays!** Thank you for an amazing year, for every issue, idea and pull request. For this update we used Casora the way you do: on the phone, at the wall tablet, only with the keyboard and in the Studio for the first time. Most of what follows comes from that. In the new year we really get going again, with lots of new ideas. We wish you happy holidays and a great start to the new year!
+
+![Happy holidays from Casora](https://raw.githubusercontent.com/SH1FT-W/casora/main/docs/images/news-26.12.36-holidays.webp)
+
 ### Improved
 - **Screensavers, all thirteen looked over** on tablets lying and standing, by day and night, in several languages:
   - A new minute changes only the digits instead of building the whole picture again, and one screensaver now fades softly into the next. The next room photo is fetched in advance.
