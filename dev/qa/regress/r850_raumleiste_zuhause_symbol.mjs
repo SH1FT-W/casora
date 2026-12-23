@@ -155,7 +155,9 @@ for (const [label, o] of DEVICES) {
     { now: m && m.rooms, before: b0 && b0.rooms });
 }
 const phoneAfter = await phoneTexts();
-await check('phone unchanged (no room bar, same cards)', phoneAfter.bar === 0 && phoneAfter.t === phoneBefore.t, { before: phoneBefore, after: phoneAfter });
+// The calendar badge counts down by the minute ("in 47 Min."), so minutes do not count as a difference.
+const still = (t) => t.replace(/\d+ Min\./g, 'n Min.');
+await check('phone unchanged (no room bar, same cards)', phoneAfter.bar === 0 && still(phoneAfter.t) === still(phoneBefore.t), { before: phoneBefore, after: phoneAfter });
 if (other) {
   const m = await view('other dashboard', home(other), DEVICES[0][1]);
   await check('another dashboard (nothing stored) keeps the default icon', m && (m.noHome || (m.icon && !m.text)), m);

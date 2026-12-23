@@ -11,7 +11,7 @@ The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 ![Happy holidays from Casora](https://raw.githubusercontent.com/SH1FT-W/casora/main/docs/images/news-26.12.36-holidays.webp)
 
 ### Fixed
-- **Phone bar and room bar in dark mode:** the symbol of the page you are on (Home, the open room) is white again like all the others. Since 26.12.38 it was black. This applies to every Casora design; in Sage, Navy, Dusk and Colour the circle behind it is a little deeper, so the white stays easy to see.
+- **Phone bar and room bar in dark mode:** the symbol of the page you are on (Home, the open room) is white again like all the others. Since 26.12.38 it was black. This applies to every Casora design; in Casora Salbei, Marine, Dämmerung and Farbe the circle behind it is a little deeper, so the white stays easy to see.
 
 ## 26.12.39 – 23.12.2026
 
