@@ -188,19 +188,20 @@
     _shown(node) { return this._found || (this._q ? L.match(node.children, this._q) : node.children || []); }
     _type(v, wide) {
       this._q = v.trim(); this._found = null;
-      this._wait = wide && this._q.length > 1 ? 'Wird geladen …' : '';
+      var ask = wide && this._q.length > 1;
+      this._note = ask ? 'Wird geladen …' : '';
       clearTimeout(this._qT);
       var node = this._path[this._path.length - 1], box = this.shadowRoot.querySelector('.hits');
       this._hits(box, this._shown(node), node);
-      if (!wide || this._q.length < 2) return;
+      if (!ask) return;
       var asked = this._q, t = this._qT = setTimeout(() => {
         this._hass.callWS({ type: 'media_player/search_media', entity_id: this._id, search_query: asked }).then((r) => {
           if (this._qT !== t || this._q !== asked) return;
-          this._found = (r && r.result) || []; this._wait = '';
+          this._found = (r && r.result) || []; this._note = '';
           this._hits(this.shadowRoot.querySelector('.hits'), this._found, { children: this._found });
         }, () => {
           if (this._qT !== t || this._q !== asked) return;
-          this._wait = 'Die Mediathek antwortet nicht.';
+          this._note = 'Die Mediathek antwortet nicht.';
           if (!this._shown(node).length) this._hits(this.shadowRoot.querySelector('.hits'), [], node);  // matches stay as drawn
         });
       }, 350);
@@ -210,7 +211,7 @@
       box.textContent = '';
       if (this._io) this._io.disconnect();
       if (!list.length) {
-        var none = el('div', 'msg', T(this._q ? this._wait || 'Nichts gefunden' : 'Hier ist nichts zum Abspielen.')); none.setAttribute('role', 'status');
+        var none = el('div', 'msg', T(this._q ? this._note || 'Nichts gefunden' : 'Hier ist nichts zum Abspielen.')); none.setAttribute('role', 'status');
         box.appendChild(none); return;
       }
       var covers = L.kind({ children: list }) === 'covers', host = el('div', covers ? 'covers' : 'list');
