@@ -42,6 +42,8 @@ const tplAgo = (n) => {
   const code = grab(c, 'const ago = (ts) =>').replace(/\\n/g, '\n');
   return new Function('window', code + '; return ago;')(window);
 };
+new Function('window', 'document', read('custom_components/casora/scripts/local/15-person.js'))(window, { addEventListener() {} });
+const personAgo = (ms) => window._casoraPerson.ago(NOW - ms, NOW);
 const netAgo = tplAgo('casora_popup_network'), updAgo = tplAgo('casora_popup_updates');
 
 const H = 3600000;
@@ -55,6 +57,8 @@ assert.equal(D(25), 1);
 assert.equal(D(50), 2);
 assert.equal(window.casoraCamAge(40 * H), 'vor 1 T.');
 assert.equal(weichAge(40 * H), 'vor 1 T.');
+assert.equal(personAgo(36 * H), 'vor 1 T.', 'Personen-Popup: 36 h → 1 Kalendertag');
+assert.equal(weichAge(1.5 * H), 'vor 2 Std.', '90 Min. → 2 Std. wie die anderen Kacheln');
 assert.equal(netAgo(iso(40)), 'vor 1 T.');
 assert.equal(updAgo(iso(40)), 'vor 1 T.');
 assert.equal(netAgo(iso(20)), 'vor 20 Std.', 'unter 24 Std. weiter in Stunden');

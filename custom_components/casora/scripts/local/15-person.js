@@ -77,7 +77,7 @@
     if (m < 60) return 'vor ' + m + ' Min.';
     var h = Math.round(m / 60);
     if (h < 24) return 'vor ' + h + ' Std.';
-    return 'vor ' + Math.round(h / 24) + ' T.';
+    return 'vor ' + window.casoraDaysAgo(m) + ' T.';
   };
   P.km = function (m) {
     if (m == null) return null;
