@@ -592,8 +592,9 @@
         }
         rows.push(er);
       }
-      if (s.battery != null) rows.push({ entity: c.battery || c.mower, icon: s.charging ? 'mdi:battery-charging' : 'mdi:battery', iconTone: s.battery < 20 ? 'warn' : 'accent',
-        label: 'Akku', value: Math.round(s.battery) + ' %', sub: s.charging ? 'Lädt' : null, valueTone: s.battery < 20 ? 'warn' : null });
+      var low = s.battery != null && window.casoraBattery.level(s.battery) !== 'ok';
+      if (s.battery != null) rows.push({ entity: c.battery || c.mower, icon: s.charging ? 'mdi:battery-charging' : 'mdi:battery', iconTone: low ? 'warn' : 'accent',
+        label: 'Akku', value: Math.round(s.battery) + ' %', sub: s.charging ? 'Lädt' : null, valueTone: low ? 'warn' : null });
       // Popup v3 is clean (richtlinien §8): no technical values – the connection only when it is lost, no operating hours.
       var v3i = !!(UI.v3 && UI.v3());
       if ((s.online != null || s.rf != null) && !(v3i && s.online !== false)) {

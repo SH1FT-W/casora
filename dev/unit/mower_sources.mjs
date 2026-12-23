@@ -7,12 +7,13 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { testhaus } from './lib/testhaus.mjs';
-import { loadSaverClock } from './lib/core_clock.mjs';
+import { coreCut, loadSaverClock } from './lib/core_clock.mjs';
 
 globalThis.window = globalThis;
 loadSaverClock(window);
 globalThis.document = { querySelector: () => null };
 const src = (p) => fs.readFileSync(new URL('../../custom_components/casora/scripts/local/' + p, import.meta.url), 'utf8');
+new Function('window', coreCut('// casora-battery:start', '// casora-battery:end'))(window);
 new Function(src('00-finder.js'))();
 new Function(src('16-maeher.js'))();
 const M = window._casoraMower;

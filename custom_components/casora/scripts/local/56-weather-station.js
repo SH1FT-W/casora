@@ -455,7 +455,7 @@
     add(m.solar, 'mdi:weather-sunset-up', yellow, 'Sonne', function (v) { return nf(v, 0, 0) + ' ' + m.solar.unit; },
       day.solar && day.solar.hi > 0 ? T('Höchstwert heute') + ' ' + nf(day.solar.hi, 0, 0) : null);
     (m.roles.batteries || []).forEach(function (id) {
-      var st = hass.states[id], n = usable(st) ? numOf(st.state) : null, low = id.indexOf('binary_sensor.') === 0 ? !!st && st.state === 'on' : n != null && n <= 20;
+      var st = hass.states[id], n = usable(st) ? numOf(st.state) : null, low = id.indexOf('binary_sensor.') === 0 ? !!st && st.state === 'on' : n != null && window.casoraBattery.level(n) !== 'ok';
       if (low) rows.push({ entity: id, icon: 'mdi:battery-alert-variant-outline', iconTone: 'warn', label: T('Batterie'), value: n != null ? nf(n, 0, 0) + ' %' : T('Schwach'), valueTone: 'warn' });
     });
     return rows;

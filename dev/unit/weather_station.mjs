@@ -4,6 +4,7 @@
 // kind of counter (daily, yearly, reset, restart, gap, rolling sums), dew point, pressure trend, the three tile states,
 // missing sensors, the popup's parts and the Studio wiring. Made-up entities and values only.
 //   node dev/unit/weather_station.mjs
+import { coreCut } from './lib/core_clock.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -13,6 +14,7 @@ const read = (p) => fs.readFileSync(new URL(p, ROOT), 'utf8');
 const win = { innerWidth: 1440 };
 const box = { window: win, document: { querySelector: () => null }, setTimeout, console, Intl, Date, localStorage: { getItem: () => null }, customElements: { get: () => null }, encodeURIComponent };
 vm.createContext(box);
+new Function('window', coreCut('// casora-battery:start', '// casora-battery:end'))(win);
 vm.runInContext(read('custom_components/casora/scripts/casora-time.js'), box);
 for (const f of ['00-finder.js', '56-weather-station.js']) vm.runInContext(read('custom_components/casora/scripts/local/' + f), box);
 const W = win._casoraWeatherStation, F = win.casoraWeatherStationFind;
@@ -294,6 +296,20 @@ const tile = (h, id, vars) => { const t = W.tile(h.states[windOf(h, id)], h, h.s
   const nw = withHist(house({ a: { name: 'S', e: [['Rain', 5, 'mm', 'precipitation', TI], ['Temperature', 7, '°C', 'temperature'], ['Humidity', 60, '%', 'humidity']] } }), {}), rid = F.all(nw)[0].anchor;
   await part(nw, 'stage', rid); eq([calls[0].caption, calls[0].value, calls[0].unit, calls[0].ring.temp], ['Temperatur', '7,0', '°C', 'C']);
   await part(nw, 'readings', rid); eq(calls[0].r.map((r) => r.label), ['Luftfeuchte']);
+  // Low battery follows the Studio limit (casoraBattery, default 20 %); no reading, no warning.
+  const warns = async (state, limit, x) => {
+    win.CASORA_NOTIFY_BATTERY = limit;
+    const b = withHist(house({ a: { name: 'S', e: [['Rain', 5, 'mm', 'precipitation', TI], ['Temperature', 7, '°C', 'temperature'], ['Humidity', 60, '%', 'humidity'], ['Battery', state, x ? null : '%', 'battery', x]] } }), {});
+    await part(b, 'readings', F.all(b)[0].anchor);
+    return calls[0].r.filter((r) => r.label === 'Batterie').length;
+  };
+  assert.equal(await warns(25, 30), 1, '25 % with the limit at 30');
+  assert.equal(await warns(21), 0, '21 % at the default limit');
+  assert.equal(await warns(20), 1, '20 % at the default limit');
+  for (const s of ['unknown', 'unavailable']) assert.equal(await warns(s), 0, s);
+  const bin = { domain: 'binary_sensor' };
+  assert.equal(await warns('on', undefined, bin), 1, 'binary on');
+  for (const s of ['off', 'unavailable']) assert.equal(await warns(s, undefined, bin), 0, 'binary ' + s);
   ok('popup parts: full, calm, offline, without wind');
 }
 

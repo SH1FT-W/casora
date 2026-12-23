@@ -24,7 +24,6 @@
   var esc = window.casoraEsc || function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var T = function (x) { return window.casoraTr ? window.casoraTr(x) : x; };
   var PER = function () { return window._casoraPerson; };
-  var LOW = 20;
 
   var STATE = {
     operational: 'Aktiv', not_reporting: 'Meldet sich nicht', inaccurate_position: 'Ungenaue Position',
@@ -77,7 +76,7 @@
     s.place = PER() ? PER().place(st.state) : st.state;
     if (!s.home && st.state === 'not_home' && PER() && hass) s.away = PER().away(hass, c.tracker);
     var silent = s.state === 'not_reporting' || s.state === 'system_shutdown_user';
-    if ((s.battery != null && s.battery < LOW && !s.charging) || silent) s.level = 2;
+    if ((s.battery != null && window.casoraBattery.level(s.battery) !== 'ok' && !s.charging) || silent) s.level = 2;
     return s;
   };
   P.of = function (entity, hass, states) {
@@ -286,9 +285,10 @@
     }
     if (part === 'info') {
       var rows = [];
+      var low = s.battery != null && window.casoraBattery.level(s.battery) !== 'ok';
       if (s.battery != null) rows.push({ entity: c.battery || c.tracker, icon: s.charging ? 'mdi:battery-charging' : 'mdi:battery',
-        iconTone: s.battery < LOW ? 'bad' : s.battery <= 30 ? 'warn' : 'good', label: 'Akku',
-        sub: c.charging ? (s.charging ? 'Lädt' : 'Lädt nicht') : null, value: Math.round(s.battery) + ' %', valueTone: s.battery < LOW ? 'bad' : null });
+        iconTone: low ? 'bad' : s.battery <= 30 ? 'warn' : 'good', label: 'Akku',
+        sub: c.charging ? (s.charging ? 'Lädt' : 'Lädt nicht') : null, value: Math.round(s.battery) + ' %', valueTone: low ? 'bad' : null });
       if (s.stateText) rows.push({ entity: c.state, icon: s.state === 'operational' ? 'mdi:check-circle-outline' : 'mdi:alert-circle-outline',
         iconTone: s.state === 'operational' ? 'accent' : 'warn', label: 'Tracker',
         sub: s.accuracy != null ? 'GPS · auf ' + Math.round(s.accuracy) + ' m genau' : null, value: s.stateText });

@@ -2,6 +2,7 @@
 // Klingelknopf), Finder über translation_key, Verlauf aus history_during_period (erster Eintrag kein Ereignis),
 // „Hat geklingelt“ halten (und nicht nach einem Neustart), Kachel-Text, Popup-Bereiche, Halten-Einträge,
 // Antwort-SDP fürs Sprechen. Geräte, Namen und Nachrichten erfunden.   node dev/unit/klingel.mjs
+import { coreCut } from './lib/core_clock.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadSaverClock } from './lib/core_clock.mjs';
@@ -23,6 +24,7 @@ const src = (p) => fs.readFileSync(new URL('../../custom_components/casora/scrip
 // Unref timers with a delay, so a timer the code starts (re-asks, warm-up) cannot keep the process alive after the last check.
 // Zero-delay timers stay ref'd: the test's own awaits use them.
 const realST = setTimeout; globalThis.setTimeout = (f, ms, ...a) => { const t = realST(f, ms, ...a); if (ms > 0) t.unref(); return t; };
+new Function('window', coreCut('// casora-battery:start', '// casora-battery:end'))(window);
 new Function(src('24-klingel.js'))();
 const KL = window._casoraKlingel;
 const n = (x) => (x == null ? x : String(x).replace(/\u00a0/g, ' '));
@@ -226,6 +228,24 @@ assert.ok(/Privatsphäre=An~Kamera und Ton aus!Ausschalten/.test(n(KL.sec('more'
 states['switch.pforte_privat'].state = 'off';
 assert.ok(/<seg Licht am Klingelknopf>Aus,Automatisch,Immer an\*<\/seg>/.test(mo), 'always/alwayson einmal');
 assert.ok(/Automatische Antwort=Aus~/.test(mo) && /Akku=15 %/.test(mo) && /WLAN=Schwach~\u221272 dBm/.test(mo) && /Bild gerade=Schwarz-Weiß~/.test(mo), mo);
+// Low battery follows the Studio limit (casoraBattery, default 20 %): header and device row.
+{
+  const group = window._casoraUI.group;
+  const warns = (pct, limit) => {
+    window.CASORA_NOTIFY_BATTERY = limit;
+    states['sensor.pforte_akku'].state = String(pct);
+    let row;
+    window._casoraUI.group = (rows) => { row = rows.find((r) => r.label === 'Akku') || row; return ''; };
+    KL.sec('more', c, states, hass);
+    return [/Akku \d+ %!warn/.test(n(KL.sec('hero', c, states, hass))), row.icon, row.iconTone, row.valueTone];
+  };
+  const low = [true, 'mdi:battery-20', 'warn', 'warn'];
+  assert.deepEqual(warns(25, 30), low, '25 % with the limit at 30');
+  assert.deepEqual(warns(21), [false, 'mdi:battery-high', null, null], '21 % at the default limit');
+  assert.deepEqual(warns(20), low, '20 % at the default limit');
+  window._casoraUI.group = group;
+  states['sensor.pforte_akku'].state = '15';
+}
 // Infrarot-Schalter, Tag/Nacht-Modus und Bild widersprechen sich nicht mehr („Infrarot bei Nacht: An“ neben „Nachtsicht: Aus“).
 assert.ok(/Infrarot-LEDs nachts=An~#switch\.turn_off/.test(mo) && !/Nachtsicht/.test(mo), mo);
 states['sensor.pforte_tagnacht'].state = 'day';
