@@ -39,6 +39,8 @@ for (const o of [{ width: 1280, height: 900, dark: false, theme: 'Casora' }, { w
   await popup(BAD);
   const sizes = await keys.evaluateAll((all) => all.map((k) => { const r = k.getBoundingClientRect(), p = k.parentNode.getBoundingClientRect(); return [r.width, r.height, r.left >= p.left - 1 && r.right <= p.right + 1]; }));
   await check(wo + 'shuffle and repeat keys, at least 44 px, inside the row', sizes.length === 2 && sizes.every(([w, h, inside]) => w >= 44 && h >= 44 && inside), sizes);
+  const signs = await keys.locator('ha-icon').evaluateAll((all) => all.map((i) => i.getBoundingClientRect().width));
+  await check(wo + 'their signs at 22 px', signs.length === 2 && signs.every((w) => Math.round(w) === 22), signs);
   const press = async (i) => { await tap(keys.nth(i)); await page.waitForTimeout(1200); return modes(); };
   await check(wo + 'a tap switches shuffle on', (await press(0))[0] === true);
   for (const next of ['all', 'one', 'off']) await check(wo + 'repeat goes to ' + next, (await press(1))[1] === next);

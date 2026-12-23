@@ -16000,7 +16000,9 @@ window.casoraMenuGlass = {
   var REPEAT_NAME = { off: 'Wiederholen: aus', all: 'Wiederholen: alle', one: 'Wiederholen: ein Titel' };
   // The gap shrinks only with these keys in the row: five have to fit a 360 px phone.
   var MODE_CSS = '<style>.hm-ctl:has(.mode){gap:clamp(6px, 6vw - 14px, 16px);}'
-    + '.hm-ctl .hm-b.mode{width:44px;height:44px;--mdc-icon-size:22px;}'
+    + '.hm-ctl .hm-b.mode{width:44px;height:44px;}'
+    // On the icon itself: button-card sets ha-icon to 100 %.
+    + '.hm-ctl .hm-b.mode ha-icon{--mdc-icon-size:22px;}'
     + '.hm-ctl .hm-b.mode.on{background:var(--hm-acc, var(--casora-popup-ui-accent, var(--casora-color-teal, #00C3D0)));color:';
   function mediaMode(kind, a, id) {
     var F = a.supported_features || 0, sh = kind === 'shuffle';
