@@ -211,7 +211,8 @@ assert.equal(calls[0].start_time, new Date(dayStart(Date.now() - 7 * D)).toISOSt
 calls = [];
 assert.equal(M.stats(hass, 'sensor.zaehler_energie', '30d', el), null);
 assert.deepEqual([calls[0].period, calls[0].types], ['day', ['change']], 'counter: change per day');
-assert.equal(calls[0].start_time, new Date(dayStart(Date.now() - 30 * D)).toISOString());
+const first30 = new Date(); first30.setHours(0, 0, 0, 0); first30.setDate(first30.getDate() - 29);
+assert.equal(calls[0].start_time, first30.toISOString(), 'counter: from the first of the 30 bars');
 assert.deepEqual(calls[0].units, { energy: 'kWh' }, 'the display unit goes along: Wh stored, kWh shown');
 // Year: monthly rows for a counter and a reading (read again in the popup parts below).
 const mNow0 = new Date(), mS = (k) => new Date(mNow0.getFullYear(), mNow0.getMonth() - k, 1).getTime();
@@ -253,6 +254,29 @@ try {
 } finally { Date.now = realNow; }
 assert.equal(M.stats({ states }, CPU, '24h', el), null, 'no connection: nothing');
 console.log('ok fetch');
+
+// A counter's rows count what the bars above them draw: for every range the request gives exactly the buckets of
+// C.starts, so the sum is the bars' sum and lowest / highest name a day that has a bar.
+load('../casora-chart.js');
+{
+  const realNow = Date.now, NOW = new Date(2026, 10, 18, 14, 20).getTime(), hs = { states, entities };
+  Date.now = () => NOW;
+  try {
+    for (const [span, per, n] of [['24h', 'hour', 24], ['7d', 'day', 7], ['30d', 'day', 30], ['1y', 'month', 12]]) {
+      const id = 'sensor.bars_' + span, bars = window.casoraChart.starts(NOW, per, n, hs);
+      add(id, '0', { state_class: 'total_increasing', unit_of_measurement: 'kWh' });
+      // The recorder's rows: three buckets more than the chart draws, each with a change of its own.
+      const all = window.casoraChart.starts(NOW, per, n + 3, hs).map((start, i) => ({ start, change: i + 1 }));
+      let rows;
+      hs.callWS = (m) => { rows = all.filter((r) => r.start >= Date.parse(m.start_time)); return Promise.resolve({ [id]: rows }); };
+      M.stats(hs, id, span);
+      await new Promise((r) => setTimeout(r, 0));
+      assert.deepEqual(rows.map((r) => r.start), bars, span + ': the rows are the bars');
+      assert.equal(M.stats(hs, id, span).sum, all.slice(-n).reduce((a, r) => a + r.change, 0), span + ': the sum of the bars');
+    }
+  } finally { Date.now = realNow; }
+}
+console.log('ok counter rows as bars');
 
 // Popup parts with a UI stub: hero reads the chart, segments carry the range, statistics rows, loading/empty.
 window._casoraUI = {
