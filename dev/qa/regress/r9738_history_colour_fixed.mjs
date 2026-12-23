@@ -1,6 +1,6 @@
 // @zustand: arbeit
 // @parallel: ui
-// @deckt: custom_components/casora/scripts/local/18-ziele.js#Z.sec custom_components/casora/scripts/casora-core.js#ringFor,deviceHue,_paintSoft,TONE casora_badge_security casora_badge_contact_group
+// @deckt: custom_components/casora/scripts/local/18-ziele.js#Z.sec custom_components/casora/scripts/casora-core.js#ringFor,deviceHue,_paintSoft,TONE dashboards/casora/button_card_templates.json#casora_badge_security,casora_badge_contact_group
 // Issue #377: a binary sensor's popup coloured its whole history by the CURRENT state. Opened from its security slot
 // badge, the popup accent is the badge's colour (security level of the state right now: open = orange/red, closed =
 // green, presence while away = red), and the timeline dots and the band of every past entry took that accent – the same

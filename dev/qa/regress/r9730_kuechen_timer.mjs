@@ -1,6 +1,6 @@
 // @zustand: arbeit
 // @parallel: ui
-// @deckt: custom_components/casora/scripts/local/54-kuechen-timer.js, custom_components/casora/scripts/casora-core.js#configureFrom
+// @deckt: custom_components/casora/scripts/local/54-kuechen-timer.js custom_components/casora/scripts/casora-core.js#configureFrom
 // Kitchen timer (tile casora_kitchen_timer, 08.12.2026): two real timer helpers in the test HA („Nudeln“, „Eier“, made here
 // and removed at the end). On copies of the Casora dashboards (qa-kt, qa-kt-mobile) the tile stands behind a house tile.
 // Expected on desktop and phone (light + dark, theme Casora):

@@ -1,6 +1,6 @@
 // @zustand: arbeit
 // @parallel: ui
-// @deckt: custom_components/casora/scripts/casora-core.js#casora-nav-bar,casoraNotify, custom_components/casora/scripts/smart-row.js
+// @deckt: custom_components/casora/scripts/casora-core.js#casora-nav-bar,_casoraNotify custom_components/casora/scripts/smart-row.js
 // Wanted (V1, 14.11.2026, everyday-use round): on touch every target reaches 44 × 44 px where a finger meets it. Measured
 // before: phone badges 40 high, bell „Alles gelesen“/„Alle entfernen“ 32 high, tablet page dots 18 × 18, room bar
 // arrows 30 × 30 (the phone bar's bell/assist/⋯ already reached 48 through --casora-chrome-hit). Invisible rims keep the

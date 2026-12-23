@@ -1,6 +1,6 @@
 // @zustand: arbeit
 // @parallel: ui
-// @deckt: custom_components/casora/scripts/local/46-screensaver.js#_casoraSaver,DRAW.uhr,S.syncHands,S.clockHands,mount custom_components/casora/panel/casora-panel.js#casora_screensaver_clock
+// @deckt: custom_components/casora/scripts/local/46-screensaver.js#_casoraSaver,uhr,S.syncHands,S.clockHands,mount custom_components/casora/panel/casora-panel.js#casora_screensaver_clock
 // The Clock screensaver ("uhr") on a wall tablet with touch (1180 × 820): the analog face shows HA's time (hour and
 // minute hand where the clock says, the second hand sweeps on its own between redraws), the digits show the same time
 // in the dashboard's 12/24 hours, and a tap on the clock wakes the dashboard (the clock has no buttons).

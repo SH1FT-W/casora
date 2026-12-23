@@ -1,6 +1,6 @@
 // @zustand: stress
 // @parallel: allein   (öffnet das Studio)
-// @deckt: scripts/local/00-finder.js panel/casora-panel.js
+// @deckt: custom_components/casora/scripts/local/00-finder.js custom_components/casora/panel/casora-panel.js
 // Gemeldet (25.10.2026, Haus mit einigen hundert Geräten, ohne Kühlschrank-Integration): „Kachel hinzufügen“ →
 // Kühlschrank ließ das Studio hängen, Mähroboter lud spürbar. Die Suche fragte den Kühlschrank-Finder (alle Geräte,
 // jedes über alle Entitäten) einmal je Entität. Erwartet: Kachel bzw. Rückfrage nach höchstens 2 s, die Suche für

@@ -1,6 +1,6 @@
 // @zustand: arbeit
 // @parallel: allein   (öffnet das Studio)
-// @deckt: casora-panel.js#_phoneState
+// @deckt: custom_components/casora/panel/casora-panel.js#_phoneState
 // #149: Split a carousel in the Studio with the phone preview showing, then Ctrl+Z: the carousel did not
 // come back, the tiles stayed separate. Expected: Ctrl+Z restores the carousel, a second one undoes
 // "Combine into carousel". Nothing is saved.

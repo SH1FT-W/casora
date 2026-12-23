@@ -1,6 +1,6 @@
 // @zustand: arbeit
 // @parallel: allein
-// @deckt: custom_components/casora/scripts/local/46-screensaver.js#presenceOn,presenceOff,presenceMode,nearEntity,_wakeSync,wakeNow,show custom_components/casora/panel/casora-panel.js#casora_screensaver_presence,casora_screensaver_near
+// @deckt: custom_components/casora/scripts/local/46-screensaver.js#presenceOn,presenceOff,presenceMode,nearEntity,wakeSync,wakeNow,show custom_components/casora/panel/casora-panel.js#casora_screensaver_presence,casora_screensaver_near
 // „When someone is in the room: Show the screensaver“ (owner, 20.12.2026): the room sensor brings the screensaver
 // (not the dashboard), the near sensor shows Home, nobody in the room makes the display black; a touch ends it.
 // Studio: both fields appear only once a room sensor is picked, „Wake when someone comes close“ only in that mode.

@@ -1,6 +1,6 @@
 // @zustand: arbeit
 // @parallel: allein
-// @deckt: custom_components/casora/scripts/local/46-screensaver.js#wakeNow,wake,_wakeSync,nightHtml custom_components/casora/panel/casora-panel.js#tabletRoomFirst custom_components/casora/panel/casora-panel-settings.js#_csSaverPreview
+// @deckt: custom_components/casora/scripts/local/46-screensaver.js#wakeNow,wake,wakeSync,nightHtml custom_components/casora/panel/casora-panel.js#tabletRoomFirst custom_components/casora/panel/casora-panel-settings.js#_csSaverPreview
 // Wake on presence: Studio › Settings › Screensaver has „Wake on“ (a binary_sensor; off by default, a draft like every
 // setting). On the tablet (here ?casora_saver=1) the sensor turning on ends the screensaver and brings Home back; at
 // night only the dimmed clock shows, a touch ends it; window.casoraScreensaver.wake() ends it from outside.
