@@ -81,5 +81,20 @@ assert.deepEqual(R.cal.list.map((x) => [x.name, x.min, x.when.toISOString().slic
 assert.equal(R.cal.err, false, 'meal plan: no error');
 assert.equal(askedFor(MEAL, 7).length, 1, 'meal plan: one 7-day request, however often it renders');
 assert.equal(query(askedFor(MEAL, 7)[0], 'start'), midnight, 'meal plan: the window starts at Home Assistant\'s midnight');
+
+// A change Home Assistant pushes reaches the waste tile without a render asking first: stored, and the tiles redrawn.
+window._casoraWasteCals = {};
+kicked.length = 0;
+hass.pushCalendar(WASTE, [allDay('PMD', 1), allDay('GFT', 3)]);
+await settle();
+assert.deepEqual(waste().bins.map((b) => [b.label, b.days]), [['GFT', 3], ['PMD', 1]], 'push: the waste tile counts from the new events');
+assert.ok(kicked.includes('calendar'), 'push: the tiles are redrawn');
+kicked.length = 0;
+hass.pushCalendar(MEAL, [{ ...allDay('Pizza', 2) }]);
+await settle();
+assert.deepEqual(kicked, [], 'push: another calendar does not redraw the tiles');
+R.loadCal(hass);
+await settle();
+assert.deepEqual(R.cal.list.map((x) => x.name), ['Pizza'], 'push: the meal plan shows it at the next render');
 console.log('calendar_readers_golden: ok');
 process.exit(0);

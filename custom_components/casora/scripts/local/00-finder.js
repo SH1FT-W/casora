@@ -716,25 +716,17 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     verdicts[id] = { key: key, waste: waste };
     return changed;
   };
-  // One request per calendar at a time: the greeting redraws often, so a pending fetch is reused, not repeated.
+  // The events come from the calendar store, so the greeting redrawing often asks Home Assistant once per window.
   window.casoraWasteScan = function (hass, ids) {
-    if (!hass || !hass.callApi) return Promise.resolve(false);
-    var span = window.casoraCalendarWindow(hass), key = wasteWindowKey(span);
-    var pending = window._casoraWasteCalendarScans = window._casoraWasteCalendarScans || {};
-    var verdicts = window._casoraWasteCals = window._casoraWasteCals || {};
-    var q = '?start=' + encodeURIComponent(span.s.toISOString()) + '&end=' + encodeURIComponent(span.e.toISOString());
+    if (!hass || !hass.connection) return Promise.resolve(false);
+    var span = window.casoraCalendarWindow(hass);
     var work = (ids || []).filter(Boolean).map(function (id) {
-      if (pending[id]) return pending[id];
-      if (verdicts[id] && verdicts[id].key === key) return null;
-      pending[id] = hass.callApi('GET', 'calendars/' + id + q).then(function (events) {
-        delete pending[id];
-        return window.casoraWasteJudge(hass, id, events || [], span);
+      return window.casoraCalendarEvents(hass, id, span).then(function (events) {
+        return window.casoraWasteJudge(hass, id, events, span);
       }, function () {
-        delete pending[id];
         return false; // Keep the last verdict after a failed fetch.
       });
-      return pending[id];
-    }).filter(Boolean);
+    });
     return Promise.all(work).then(function (results) {
       var changed = results.some(Boolean);
       if (changed && window.casoraKickAll) window.casoraKickAll('calendar');

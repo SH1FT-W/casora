@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { runPerZone } from './lib/zone_runner.mjs';
 import { loadSaverClock } from './lib/core_clock.mjs';
 import { bareWindow } from './lib/local_env.mjs';
+import { calendarConnectionFromApi } from './lib/calendar_window.mjs';
 
 if (await runPerZone(import.meta.url, ['America/New_York', 'Asia/Tokyo', 'Europe/Amsterdam'], 'home_zone_logic', { parallel: true })) process.exit(0);
 
@@ -96,6 +97,8 @@ const at = (iso) => { NOW = RealDate.parse(iso); return new Date(NOW); };
   at('2026-10-20T00:30:00+02:00');
   let path = null;
   HASS.callApi = (m, p) => { path = decodeURIComponent(p); return Promise.resolve([]); };
+  calendarConnectionFromApi(HASS);   // the meal plan reads the calendar store
+  window.dispatchEvent = () => {};
   R.loadCal(HASS);
   assert.match(path, /start=2026-10-19T22:00:00/, 'from the house\'s midnight');
   assert.match(path, /end=2026-10-26T23:00:00/, 'seven days on, across the clock change');
