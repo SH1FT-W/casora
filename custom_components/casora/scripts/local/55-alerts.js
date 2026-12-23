@@ -184,10 +184,11 @@
   // Every pollen sensor: [{ type, name, tier, value, tomorrow, entity }], one per type (the strongest region).
   A.pollenAll = function (hass) {
     var S = (hass && hass.states) || {}, E = (hass && hass.entities) || {}, by = {};
-    Object.keys(S).sort(numSort).forEach(function (id) {
+    Object.keys(S).filter(function (id) {
       var r = E[id];
-      if (id.indexOf('sensor.') !== 0 || !r || r.disabled_by || (r.platform !== 'dwd_pollenflug' && r.platform !== 'polleninformation')) return;
-      var type = A.pollenType(hass, id);
+      return id.indexOf('sensor.') === 0 && r && !r.disabled_by && (r.platform === 'dwd_pollenflug' || r.platform === 'polleninformation');
+    }).sort(numSort).forEach(function (id) {
+      var r = E[id], type = A.pollenType(hass, id);
       if (!type) return;
       var st = S[id], a = st.attributes || {}, pi = r.platform === 'polleninformation';
       var today = pi ? a.numeric_state : st.state, next = pi ? a.tomorrow_numeric_state : a.state_tomorrow;

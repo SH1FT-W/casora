@@ -180,6 +180,27 @@ const house = () => {
   assert.equal(A.pollenAll(h).some((p) => p.entity === 'sensor.birke_garten'), false);
 }
 
+// Only the pollen sensors are sorted, however big the house; the types, their order and the strongest region stay.
+{
+  const h = house();
+  for (const n of [124, 9]) {
+    const id = 'sensor.pollenflug_esche_' + n;
+    h.states[id] = { entity_id: id, state: '2', attributes: {} };
+    h.entities[id] = { platform: 'dwd_pollenflug' };
+  }
+  for (let i = 0; i < 50; i++) {
+    h.states['sensor.other_' + i] = { entity_id: 'sensor.other_' + i, state: '1', attributes: {} };
+    h.entities['sensor.other_' + i] = { platform: 'demo' };
+  }
+  const compared = new Set(), real = String.prototype.localeCompare;
+  String.prototype.localeCompare = function (b, ...rest) { compared.add(String(this)).add(b); return real.call(this, b, ...rest); };
+  let all;
+  try { all = A.pollenAll(h); } finally { String.prototype.localeCompare = real; }
+  assert.deepEqual([...compared].filter((id) => !id.startsWith('sensor.pollenflug_')), [], 'only pollen sensors are compared');
+  assert.deepEqual(all.map((p) => p.entity), ['birke_124', 'erle_124', 'esche_9', 'graeser_124', 'hasel_124'].map((n) => 'sensor.pollenflug_' + n),
+    'types in id order; of two equal regions the lower number wins');
+}
+
 // ── 7. Banner state: nothing due, off, warn + pollen ──
 {
   const quiet = house();
