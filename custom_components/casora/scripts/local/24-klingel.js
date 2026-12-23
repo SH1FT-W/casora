@@ -566,7 +566,7 @@
       }
       // „Ton aus“ steht nicht im Kopf: der Hinweis unter dem Bild sagt es (mit „Einschalten“) – doppelt
       // brach der Kopf am Handy zweizeilig um.
-      if (s.battery != null && s.battery <= 20) rest.push({ text: 'Akku ' + Math.round(s.battery) + ' %', tone: 'warn' });
+      if (s.battery != null && window.casoraBattery.level(s.battery) !== 'ok') rest.push({ text: 'Akku ' + Math.round(s.battery) + ' %', tone: 'warn' });
       return UI.line(main, rest, { tone: tone });
     }
     if (part === 'say') {
@@ -716,7 +716,8 @@
       }
       if (c.battery && S[c.battery] && !bad(S[c.battery].state)) {
         var bv = Math.round(num(S[c.battery].state));
-        dev.push({ icon: bv <= 20 ? 'mdi:battery-20' : 'mdi:battery-high', iconTone: bv <= 20 ? 'warn' : null, label: 'Akku', value: bv + ' %', valueTone: bv <= 20 ? 'warn' : null, entity: c.battery });
+        var low = window.casoraBattery.level(bv) !== 'ok';
+        dev.push({ icon: low ? 'mdi:battery-20' : 'mdi:battery-high', iconTone: low ? 'warn' : null, label: 'Akku', value: bv + ' %', valueTone: low ? 'warn' : null, entity: c.battery });
       }
       if (c.wifi && S[c.wifi] && !bad(S[c.wifi].state)) {
         var wv = num(S[c.wifi].state), unit = (S[c.wifi].attributes || {}).unit_of_measurement;

@@ -3,7 +3,7 @@
 // The older layout (device_tracker on the pet device) is checked at the end.  node dev/unit/haustier.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadSaverClock } from './lib/core_clock.mjs';
+import { loadBattery, loadSaverClock } from './lib/core_clock.mjs';
 
 globalThis.window = globalThis;
 globalThis.document = { querySelector: () => null, addEventListener: () => {} };
@@ -11,6 +11,7 @@ globalThis.addEventListener = () => {};
 globalThis.setTimeout = () => 0;
 const load = (p) => new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/' + p, import.meta.url), 'utf8'))();
 loadSaverClock(globalThis);
+loadBattery(window);
 load('00-finder.js');
 load('15-person.js');
 load('26-haustier.js');
@@ -133,4 +134,18 @@ assert.ok(!/Live-Tracking/.test(P.sec('hero', Object.assign({}, c, { live: null,
 // Older layout: device_tracker on the pet device, the tracker hardware behind it - same entities found.
 entities[ID].device_id = 'pet';
 assert.deepEqual(P.find(hass, ID), c, 'older layout');
+// Low battery follows the Studio limit (casoraBattery, default 20 %); amber up to 30 % stays.
+const warns = (pct, limit, charging = 'off') => {
+  window.CASORA_NOTIFY_BATTERY = limit;
+  states['sensor.tracker_battery'].state = String(pct);
+  states['binary_sensor.tracker_charging'].state = charging;
+  let row;
+  window._casoraUI.group = (rows) => { row = rows.find((r) => r.label === 'Akku') || row; return ''; };
+  P.sec('info', c, states, hass, null);
+  return [of().level, row.iconTone, row.valueTone];
+};
+assert.deepEqual(warns(25, 30), [2, 'bad', 'bad'], '25 % with the limit at 30');
+assert.deepEqual(warns(21), [0, 'warn', null], '21 % at the default limit');
+assert.deepEqual(warns(20), [2, 'bad', 'bad'], '20 % at the default limit');
+assert.equal(warns(25, 30, 'on')[0], 0, 'charging: no warning on the tile');
 console.log('haustier: ok');
