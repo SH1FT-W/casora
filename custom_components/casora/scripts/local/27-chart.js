@@ -259,7 +259,8 @@
     var now = Date.now(), per = PERIOD[span];
     // Day buckets start at Home Assistant's midnight, month buckets on the 1st: the range begins there too, so the first
     // bucket is whole – the year is this month plus the eleven before it.
-    var from = per === 'month' ? monthStart(now, 11) : per === 'day' ? dayStart(now, -Math.round(MS[span] / 864e5)) : now - MS[span];
+    // Days: a counter starts at its first bar (today counts as one), a reading covers the full 7 × 24 hours.
+    var from = per === 'month' ? monthStart(now, 11) : per === 'day' ? dayStart(now, (kind === 'total' ? 1 : 0) - Math.round(MS[span] / 864e5)) : now - MS[span];
     var msg = { type: 'recorder/statistics_during_period', start_time: new Date(from).toISOString(),
       statistic_ids: [id], period: per, types: kind === 'total' ? ['change'] : ['mean', 'min', 'max'] };
     var units = M.units(st);

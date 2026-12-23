@@ -132,6 +132,6 @@ const draw = (kind, cfg, hass, data) => {
   HASS = { ...SERVER, states: { 'sensor.e': { entity_id: 'sensor.e', state: '1', attributes: { state_class: 'total_increasing', device_class: 'energy', unit_of_measurement: 'kWh' } } }, callWS: (m) => { sent = m; return Promise.resolve({}); } };
   HASS.connection = { sendMessagePromise: HASS.callWS };
   M.stats(HASS, 'sensor.e', '7d', null);
-  assert.equal(sent && sent.start_time, '2026-10-19T22:00:00.000Z', 'seven days back to the house\'s midnight, across the clock change');
+  assert.equal(sent && sent.start_time, '2026-10-20T22:00:00.000Z', 'a counter: the first of its seven bars, at the house\'s midnight across the clock change');
 }
 console.log('ok chart_home_zone ' + process.env.TZ);
