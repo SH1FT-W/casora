@@ -246,7 +246,9 @@
     // Kartenkacheln da sind – und sichtbar für den Kopfabstand des Rahmens (_fitHeadGap misst den ersten
     // sichtbaren Inhalt; ohne Grund nahm er „Handy“ darunter und schob alles 80 px hoch).
     var mapStyle = [{ 'border-radius': 'var(--casora-popup-row-radius, 26px)' }, { overflow: 'hidden' }, { 'isolation': 'isolate' },
-      { background: 'var(--casora-soft-row-fill, rgba(140,115,90,0.07))' }];
+      { background: 'var(--casora-soft-row-fill, rgba(140,115,90,0.07))' },
+      // HA paints the person marker's round ground with this; the popup sets it to transparent.
+      { '--card-background-color': 'var(--primary-background-color, #fff)' }];
     // Popup v3 (richtlinien §4 S7, §8): place, since and distance as the status stage, the map under it on the left;
     // the phone keeps only its actions, „Nach Hause“ lives in the stage's facts; the history stays on the right.
     if (UI.v3 && UI.v3() && UI.stage) {
