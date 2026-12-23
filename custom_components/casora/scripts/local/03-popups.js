@@ -1433,21 +1433,27 @@
     return R.short(s.state) + (m ? ' · ' + m : '');
   };
 
-  /* Speiseplan 7 Tage (REST calendars/…), 5 Min. gemerkt, dann Platzhalter im Popup ersetzen. */
+  /* Meal plan, 7 days from the calendar store: a new answer (push, new day) replaces the placeholders in the popup. */
   R.loadCal = function (hass) {
     var C = R.cal;
-    if (C.busy || (C.ts && Date.now() - C.ts < 300000) || !hass || !hass.callApi || !cal()) return;
-    C.busy = true;
+    if (!hass || !hass.connection || !cal()) return;
     var s = new Date(window.casoraHomeDayStart(Date.now(), hass)), e = new Date(window.casoraHomeDayStart(Date.now(), hass, 7));
-    hass.callApi('GET', 'calendars/' + cal() + '?start=' + encodeURIComponent(s.toISOString()) + '&end=' + encodeURIComponent(e.toISOString()))
-      .then(function (r) { C.list = (r || []).map(function (ev) {
+    var ask = window.casoraCalendarEvents(hass, cal(), { s: s, e: e });
+    if (ask === C.ask) return;
+    C.ask = ask;
+    ask
+      .then(function (r) { if (r.failed) throw r; C.list = r.map(function (ev) {
         var st = ev.start && (ev.start.dateTime || ev.start.date);
         var day = String(st).length === 10;
         return { name: ev.summary, when: day ? utcDay(st) : homeDay(st), at: day ? window.casoraHomeDayTime(st, 720) : Date.parse(st), min: parseMin(ev.description) };
       }).sort(function (a, b) { return a.at - b.at; }); C.err = false; })
       .catch(function () { C.err = true; })
-      .then(function () { C.busy = false; C.ts = Date.now(); repaint('hr-cal', R.calHtml); repaint('hr-week', R.weekHtml); repaint('hr-hero', function () { return R.heroHtml(); }); repaint('hr-stage', function () { return R.stageHtml(); }); repaint('hr-line', function () { return R.lineHtml(); }); });
+      .then(function () { repaint('hr-cal', R.calHtml); repaint('hr-week', R.weekHtml); repaint('hr-hero', function () { return R.heroHtml(); }); repaint('hr-stage', function () { return R.stageHtml(); }); repaint('hr-line', function () { return R.lineHtml(); }); });
   };
+  window.addEventListener('casora-calendar-changed', function () {
+    var ha = document.querySelector('home-assistant');
+    if (R.cal.ask && ha) R.loadCal(ha.hass);
+  });
   R.heroHtml = function (states) {
     var UI = window._casoraUI; if (!UI) return '';
     if (!states) { var ha0 = document.querySelector('home-assistant'); states = (ha0 && ha0.hass && ha0.hass.states) || {}; }
@@ -2136,7 +2142,6 @@
       R.loadMealie(hass);
       return HHm.layout({ entity: entity.entity_id, watch: mwatch, fields: mf, top: ['mline'], stage: 'mstage', left: [], right: ['mweek', 'ming', 'msteps', 'todo'] });
     }
-    R.cal.ts = 0; // beim Öffnen frisch laden
     var watch = [entity.entity_id, IDEA, cal(), todo(), extra()].filter(function (w, i, a) { return a.indexOf(w) === i && states[w]; });
     var fields = {}, fstyle = {};
     var add = function (k) { fields[k] = '[[[ return window._casoraRecipe ? window._casoraRecipe.sec(' + JSON.stringify(k) + ', states, hass) : ""; ]]]'; fstyle[k] = [{ 'justify-self': 'stretch' }]; };

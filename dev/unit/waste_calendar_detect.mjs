@@ -3,6 +3,7 @@
 // @deckt: custom_components/casora/scripts/local/00-finder.js#casoraWasteContent,casoraWasteJudge,casoraWasteScan
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { calendarConnectionFromApi } from './lib/calendar_window.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const store = {};
@@ -10,6 +11,7 @@ globalThis.window = globalThis;
 let homeAssistant = null;
 globalThis.document = { querySelector: () => homeAssistant };
 globalThis.addEventListener = () => {};
+globalThis.dispatchEvent = () => {};
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };
 new Function(read('custom_components/casora/scripts/casora-time.js'))(window);
 new Function(read('custom_components/casora/scripts/local/00-finder.js'))();
@@ -37,7 +39,8 @@ const id = 'calendar.mock_waste';
 const greet = () => window.casoraHomeNext(hass, { casora_greeting_next: true }, new Date(2026, 11, 8, 10));
 const appointment = 'Morgen 00:00 GFT · Morgen Bio';
 
-let apiEvents = ['GFT', 'PMD', 'Restafval'].map((summary) => ({ summary }));
+const ev = (summary) => ({ summary, start: { date: '2026-12-09' }, end: { date: '2026-12-10' } });
+let apiEvents = ['GFT', 'PMD', 'Restafval'].map(ev);
 let apiCalls = 0, failNext = false, pendingFetch = null, checkNormal = true;
 const hass = {
   config: { time_zone: 'Europe/Amsterdam' },
@@ -56,6 +59,7 @@ const hass = {
     return pendingFetch ? pendingFetch() : apiEvents;
   },
 };
+calendarConnectionFromApi(hass);
 window.casoraSettings = () => ({ calendars: [{ entity: id }] });
 const normal = window.casoraCalendarWindow(hass);
 const normalStart = normal.s.toISOString(), normalEnd = normal.e.toISOString();
@@ -79,7 +83,7 @@ assert.equal(apiCalls, callsAfterFirst, 'a current verdict is not fetched again'
 
 // Appointment titles: two, tied, and minority titles keep the calendar in the greeting.
 for (const summaries of [['GFT', 'PMD'], ['GFT', 'PMD', 'Dentist', 'Visit'], ['GFT', 'Dentist', 'Visit', 'Lunch']]) {
-  apiEvents = summaries.map((summary) => ({ summary }));
+  apiEvents = summaries.map(ev); hass.pushCalendar(id, apiEvents); // the store follows a push
   delete window._casoraWasteCals[id];
   await scan();
   assert.equal(verdict(), false, 'two, tied, and minority titles do not detect a Waste calendar');
@@ -87,7 +91,7 @@ for (const summaries of [['GFT', 'PMD'], ['GFT', 'PMD', 'Dentist', 'Visit'], ['G
 }
 
 // Popup-month fetch: a judgement for another span cannot change the verdict.
-apiEvents = ['GFT', 'PMD', 'Restafval'].map((summary) => ({ summary }));
+apiEvents = ['GFT', 'PMD', 'Restafval'].map(ev); hass.pushCalendar(id, apiEvents);
 delete window._casoraWasteCals[id];
 await scan();
 const otherMonth = { s: new Date(normal.s.getFullYear(), normal.s.getMonth() - 2, 1), e: new Date(normal.e.getFullYear(), normal.e.getMonth() - 1, 1) };
@@ -118,31 +122,31 @@ window.casoraCalendarWindow = () => ({ s: new Date(normal.s.getTime() + 86400000
 assert.equal(verdict(), false, 'a shifted default date window cannot reuse a stale verdict');
 window.casoraCalendarWindow = defaultWindow;
 
-// A failed fetch keeps the last verdict.
-window._casoraWasteCals[id].key = 'an older window';
+// A failed read keeps the last verdict (a window the store has not read yet, here another Display zone).
 const kept = { ...window._casoraWasteCals[id] };
 const callsBeforeFailure = apiCalls;
 failNext = true;
-assert.equal(await scan(), false, 'a failed fetch reports no change');
-assert.equal(apiCalls, callsBeforeFailure + 1, 'a verdict for an older window fetches again');
-assert.deepEqual(window._casoraWasteCals[id], kept, 'the last verdict is kept after a failed fetch');
+checkNormal = false;
+assert.equal(await window.casoraWasteScan({ ...hass, config: { time_zone: 'America/New_York' } }, [id]), false, 'a failed read reports no change');
+assert.equal(apiCalls, callsBeforeFailure + 1, 'a new window is read');
+assert.deepEqual(window._casoraWasteCals[id], kept, 'the last verdict is kept after a failed read');
 
-// A pending fetch is reused: a redraw while it is in flight does not fire a second request.
-delete window._casoraWasteCals[id];
+// A pending read is reused: a redraw while it is in flight does not fire a second request.
 const resolvers = [];
 pendingFetch = () => new Promise((resolve) => resolvers.push(resolve));
 const callsBefore = apiCalls;
-const first = scan(), second = scan();
-assert.equal(apiCalls, callsBefore + 1, 'a pending fetch is reused, not repeated');
-apiEvents = ['GFT', 'PMD', 'Restafval'].map((summary) => ({ summary }));
+const tokyo = { ...hass, config: { time_zone: 'Asia/Tokyo' } };
+const first = scan(tokyo), second = scan(tokyo);
+assert.equal(apiCalls, callsBefore + 1, 'a pending read is reused, not repeated');
+apiEvents = ['GFT', 'PMD', 'Restafval'].map(ev);
 resolvers[0](apiEvents);
 await Promise.all([first, second]);
 pendingFetch = null;
-assert.equal(verdict(), true, 'the settled fetch sets the verdict');
+assert.equal(verdict(tokyo), true, 'the settled read sets the verdict of its window');
 
 // A Display-zone change is a different window: the verdict of the other zone is not reused.
 checkNormal = false;
-apiEvents = [{ summary: 'Dentist' }];
+apiEvents = [ev('Dentist')];
 const shiftedZone = { ...hass, config: { time_zone: 'Pacific/Auckland' } };
 const callsBeforeZoneShift = apiCalls;
 await window.casoraWasteScan(shiftedZone, [id]);
@@ -158,3 +162,4 @@ assert.equal(window.casoraWasteCalendar(hass, 'calendar.configured', 'calendar.c
 assert.equal(window.casoraWasteCalendar(hass, 'calendar.other', null), false, 'an unrelated calendar has no warning');
 
 console.log('waste calendar content detection ok');
+process.exit(0); // a failed subscribe leaves the store's retry timer pending

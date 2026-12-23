@@ -68,6 +68,7 @@ export function calendarConnectionFromApi(hass) {
   const fake = fakeCalendarConnection((entity, start, end) => hass.callApi('GET', 'calendars/' + entity + '?start=' + encodeURIComponent(start) + '&end=' + encodeURIComponent(end)));
   hass.connection = fake.connection;
   hass.pushCalendar = fake.push;
+  hass.readyCalendar = fake.ready;
   return hass;
 }
 
