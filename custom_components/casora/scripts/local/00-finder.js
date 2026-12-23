@@ -660,13 +660,15 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     e.ask.catch(function () {});
     Promise.resolve(hass.connection.subscribeMessage(function (msg) {
       var list = msg && msg.events;
-      if (!Array.isArray(list)) { if (e.events) return; list = []; }
+      var failed = !Array.isArray(list);
+      if (failed) { if (e.events) return; list = []; }
       // The views read the REST shape ({ dateTime } or { date }); the subscription sends strings and all_day.
       var rows = list.map(function (ev) {
         var key = ev.all_day ? 'date' : 'dateTime', start = {}, end = {};
         start[key] = ev.start; end[key] = ev.end;
         return Object.assign({}, ev, { start: start, end: end });
       });
+      if (failed) rows.failed = true;   // an error as the first push: no events, not an empty calendar
       // The first push answers the promise the views already hold; a later one is a new answer (rev: the views' key).
       // After a failed subscribe the views hold the rejected promise: the rev makes them read again.
       if (e.events) e.ask = Promise.resolve(rows); else e.first.res(rows);
@@ -677,7 +679,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       e.unsub = unsub; calendarTrim(hass, entity);
     }, function (err) {
       e.first.rej(err); calendarTrim(hass, entity);
-      // The same steps as the old waste fetch: 5 s, 15 s, then every minute, while the window is still wanted.
+      // Again after 5 s, 15 s, then every minute, while the window is still wanted.
       e.fails = (e.fails || 0) + 1;
       if (calendarStore[e.key] === e) setTimeout(function () { if (calendarStore[e.key] === e) calendarOpen(hass, entity, span, e); }, e.fails > 2 ? 60000 : e.fails > 1 ? 15000 : 5000);
     });
@@ -722,7 +724,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     var span = window.casoraCalendarWindow(hass);
     var work = (ids || []).filter(Boolean).map(function (id) {
       return window.casoraCalendarEvents(hass, id, span).then(function (events) {
-        return window.casoraWasteJudge(hass, id, events, span);
+        return events.failed ? false : window.casoraWasteJudge(hass, id, events, span);
       }, function () {
         return false; // Keep the last verdict after a failed fetch.
       });

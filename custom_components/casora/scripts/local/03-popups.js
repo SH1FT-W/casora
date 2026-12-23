@@ -1433,7 +1433,7 @@
     return R.short(s.state) + (m ? ' · ' + m : '');
   };
 
-  /* Speiseplan 7 Tage aus dem Kalender-Speicher; eine neue Antwort (Push, neuer Tag) ersetzt die Platzhalter im Popup. */
+  /* Meal plan, 7 days from the calendar store: a new answer (push, new day) replaces the placeholders in the popup. */
   R.loadCal = function (hass) {
     var C = R.cal;
     if (!hass || !hass.connection || !cal()) return;
@@ -1442,7 +1442,7 @@
     if (ask === C.ask) return;
     C.ask = ask;
     ask
-      .then(function (r) { C.list = (r || []).map(function (ev) {
+      .then(function (r) { if (r.failed) throw r; C.list = r.map(function (ev) {
         var st = ev.start && (ev.start.dateTime || ev.start.date);
         var day = String(st).length === 10;
         return { name: ev.summary, when: day ? utcDay(st) : homeDay(st), at: day ? window.casoraHomeDayTime(st, 720) : Date.parse(st), min: parseMin(ev.description) };
@@ -1450,6 +1450,10 @@
       .catch(function () { C.err = true; })
       .then(function () { repaint('hr-cal', R.calHtml); repaint('hr-week', R.weekHtml); repaint('hr-hero', function () { return R.heroHtml(); }); repaint('hr-stage', function () { return R.stageHtml(); }); repaint('hr-line', function () { return R.lineHtml(); }); });
   };
+  window.addEventListener('casora-calendar-changed', function () {
+    var ha = document.querySelector('home-assistant');
+    if (R.cal.ask && ha) R.loadCal(ha.hass);
+  });
   R.heroHtml = function (states) {
     var UI = window._casoraUI; if (!UI) return '';
     if (!states) { var ha0 = document.querySelector('home-assistant'); states = (ha0 && ha0.hass && ha0.hass.states) || {}; }

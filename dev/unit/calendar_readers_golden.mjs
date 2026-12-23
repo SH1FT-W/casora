@@ -1,6 +1,6 @@
 // Golden rows for the three calendar readers: one fake Home Assistant answer gives the waste check, the waste tile and
 // the meal plan the same output, and each asks Home Assistant once. The device is not in Home Assistant's zone.
-// @deckt: custom_components/casora/scripts/local/00-finder.js#casoraWasteScan,casoraWasteJudge,custom_components/casora/scripts/local/06-abfall-fetch.js,custom_components/casora/scripts/local/03-popups.js#R.loadCal
+// @deckt: custom_components/casora/scripts/local/00-finder.js#casoraWasteScan,casoraWasteJudge custom_components/casora/scripts/local/06-abfall-fetch.js custom_components/casora/scripts/local/03-popups.js#R.loadCal
 //   node dev/unit/calendar_readers_golden.mjs
 process.env.TZ = 'Pacific/Auckland'; // Home Assistant is in Amsterdam below
 import fs from 'node:fs';
@@ -93,8 +93,32 @@ kicked.length = 0;
 hass.pushCalendar(MEAL, [{ ...allDay('Pizza', 2) }]);
 await settle();
 assert.deepEqual(kicked, [], 'push: another calendar does not redraw the tiles');
-R.loadCal(hass);
+assert.deepEqual(R.cal.list.map((x) => x.name), ['Pizza'], 'push: the meal plan shows it without waiting for a render');
+
+// A new window whose first push is an error (here after a reconnect) is a failed read: every reader keeps what it had.
+answer[WASTE] = [allDay('GFT', 0), allDay('PMD', 2), allDay('Restafval', 3)];
+hass.pushCalendar(WASTE, answer[WASTE]);
 await settle();
-assert.deepEqual(R.cal.list.map((x) => x.name), ['Pizza'], 'push: the meal plan shows it at the next render');
+await window.casoraWasteScan(hass, [WASTE]);
+assert.equal(window.casoraWasteCalendar(hass, WASTE, null), true, 'before the error: a Waste calendar');
+const rows = window._casoraTrashCal.ev;
+answer[WASTE] = answer[MEAL] = null;
+hass.readyCalendar();
+const changed = await window.casoraWasteScan(hass, [WASTE]);
+await settle();
+assert.equal(window._casoraTrashCal.ev, rows, 'first push an error: the waste tile keeps its events');
+assert.equal(changed, false, 'first push an error: the waste check reports no change');
+assert.equal(window.casoraWasteCalendar(hass, WASTE, null), true, 'first push an error: the waste check keeps its verdict');
+assert.deepEqual(R.cal.list.map((x) => x.name), ['Pizza'], 'first push an error: the meal plan keeps its list');
+assert.equal(R.cal.err, true, 'first push an error: the meal plan notes it');
+// The next good push reaches all three.
+hass.pushCalendar(WASTE, [allDay('Dentist', 1)]);
+hass.pushCalendar(MEAL, [allDay('Risotto', 1)]);
+await settle();
+assert.deepEqual(window._casoraTrashCal.ev.map((e) => e.summary), ['Dentist'], 'good push: the waste tile');
+await window.casoraWasteScan(hass, [WASTE]);
+assert.equal(window.casoraWasteCalendar(hass, WASTE, null), false, 'good push: the waste check');
+assert.deepEqual(R.cal.list.map((x) => x.name), ['Risotto'], 'good push: the meal plan');
+assert.equal(R.cal.err, false, 'good push: the meal plan has no error');
 console.log('calendar_readers_golden: ok');
 process.exit(0);
