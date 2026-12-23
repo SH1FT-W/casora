@@ -28,7 +28,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { units as jsUnits, hunks, placed, reach } from './auswahl-teile.mjs';
+import { units as jsUnits, hunks, placed, reach, labels, named, tags } from './auswahl-teile.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const argv = process.argv.slice(2);
@@ -55,12 +55,9 @@ for (const t of (((alle.match(/for t in ([^;]*)/) || [])[1]) || '').trim().split
   const f = path.join(REPO, 'dev/e2e', t + '.mjs');
   if (fs.existsSync(f)) tests.push({ id: t, file: 'dev/e2e/' + t + '.mjs', kind: 'e2e', state: 'arbeit', src: fs.readFileSync(f, 'utf8') });
 }
-// „// @deckt: a b“ (auch mehrere Zeilen) in den ersten 20 Zeilen.
-const glob = (g) => new RegExp('^' + g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\//g, '(.*/)?').replace(/\*\*/g, '.*').replace(/\*/g, '[^/]*').replace(/\?/g, '.') + '$');
-// "path#a,b" narrows a tag to named parts of a big file (globals, elements, marker regions, functions; see
+// "path#a,b" narrows a tag to named parts of a big file (globals, elements, marker regions, functions, object keys; see
 // auswahl-teile.mjs): the test is picked when a change reaches one of them, or the file's change cannot be placed.
-for (const t of tests) t.deckt = [...head(t.src, 20).matchAll(/^\/\/ @deckt: *(.+)$/gm)].flatMap((m) => m[1].trim().split(/\s+/))
-  .map((x) => { const [g, p] = x.split('#'); return { g, re: glob(g), parts: p ? p.split(',').filter(Boolean) : null }; });
+for (const t of tests) t.deckt = tags(t.src);
 const word = (s) => new RegExp('(?<![\\w-])' + s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w-])');
 const mention = (t, names) => names.find((n) => word(n).test(t.src));
 
@@ -129,12 +126,14 @@ function partsOf(f) {
   let diff = '';
   try { diff = HEAD === 'HEAD' ? git('diff', '-U0', BASIS, '--', f) : git('diff', '-U0', BASIS, HEAD, '--', f); } catch (e) { return null; }
   const all = jsUnits(src);
-  const p = placed(src, hunks(diff), all);
+  const ranges = hunks(diff);
+  const p = placed(src, ranges, all);
   if (p.unplaced.length) return null;
   if (!p.parts.length) return { names: new Set(), weak: new Set(), parts: [], own: new Set() };
   const names = reach(src, p.parts, all);
   if (!names) return null;
-  return { names, weak: names.weak || new Set(), parts: p.parts, own: new Set(p.parts.map((u) => u.name)) };
+  return { names, weak: names.weak || new Set(), parts: p.parts,
+    own: new Set(labels(src, all).filter((u) => ranges.some((r) => u.start <= r.end && r.start <= u.end)).map((u) => u.name)) };
 }
 // Phrase tables: changed keys/values, the languages they belong to.
 const PHRASES = /^custom_components\/casora\/translations\/dashboard\/phrases\/([a-z]{2})\.json$/;
@@ -238,7 +237,7 @@ for (const f of files) {
         // decide (above); only a test that names none keeps the whole-file tag.
         const exposedHere = new Set(defsOf(f));
         wholeTagged = wholeTagged.filter((t) => !t.deckt.some((d) => !d.parts && d.re.test(f)) || ![...exposedHere].some((n) => word(n).test(t.src)));
-        partTagged = tests.filter((t) => t.deckt.some((d) => d.parts && d.re.test(f) && d.parts.some((x) => fine.names.has(x) || fine.own.has(x))));
+        partTagged = tests.filter((t) => t.deckt.some((d) => d.parts && d.re.test(f) && d.parts.some((x) => named(x, [...fine.names, ...fine.own]))));
         why.push(fine.parts.length ? `Teile ${fine.parts.slice(0, 3).map((u) => u.name).join(', ')}${fine.parts.length > 3 ? ' …' : ''} → ${defs.length} Namen${users.length ? `, ${users.length} Vorlagen` : ''}` : 'nur Kommentare');
         if (!fine.parts.length) noFallback = true;
       } else if (defs.length) why.push(`ganze Datei: ${defs.length} Elemente/Globale${users.length ? `, ${users.length} Vorlagen` : ''}`);

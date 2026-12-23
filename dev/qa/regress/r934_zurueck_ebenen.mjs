@@ -1,6 +1,6 @@
 // @zustand: arbeit
 // @parallel: ui
-// @deckt: custom_components/casora/scripts/casora-core.js#casoraBack,_backSync,_histPopup,_backBound
+// @deckt: custom_components/casora/scripts/casora-core.js#casoraBack,_backSync
 // u06-01 (check round 26.11.2026, phone 393×852): the phone's back (Android button, iOS swipe, browser back) left the
 // dashboard at once – an open popup, its sub page and an open room had no history entry of their own.
 // Expected: back closes the sub page first (as its ‹), then the popup, then the room goes Home, and only then the

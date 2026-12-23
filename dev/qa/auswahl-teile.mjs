@@ -7,6 +7,8 @@
 //   units(src)            → [{ name, kind, start, end, outer }]  (1-based lines, start..end inclusive)
 //   hunks(diff)           → [{ start, end }] new-file line ranges of a `git diff -U0` (a pure deletion: one line)
 //   placed(src, ranges)   → { parts: [unit…], unplaced: [range…] }   innermost unit per range
+//   labels(src)           → units plus object keys and prototype members: what a tag may name
+//   tags(src)             → the "@deckt" tags of a test
 //   reach(src, parts, exposedOf)   → Set of exposed names (globals/elements) whose code reaches the parts
 
 // Brace depth at the start of every line (index 0 = line 1). Skips strings, template text, comments, regexes.
@@ -118,6 +120,32 @@ export function units(src) {
   }
   return out;
 }
+
+// Functions a tag may name that are no unit of their own ("standing: function", "X.prototype.y ="): reach() does not
+// walk through them.
+const KEYS = /^\s*(?:([A-Za-z_$][\w$]*)\s*:\s*(?:async\s+)?(?:function\b|\([^)]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)|[\w$.]+\.prototype\.([A-Za-z_$][\w$]*)\s*=(?!=))/;
+export function labels(src, all = units(src)) {
+  const lines = src.split('\n');
+  const dep = depths(src);
+  const out = all.filter((u) => u.kind !== 'iife');
+  lines.forEach((l, k) => {
+    const m = l.match(KEYS);
+    if (!m) return;
+    let j = k + 1; while (j < lines.length && dep[j] > dep[k]) j++;
+    out.push({ name: m[1] || m[2], start: k + 1, end: Math.max(k + 1, j) });
+  });
+  return out;
+}
+
+// Every name a tag on this script can be picked by: the labels, and globals set mid-line ("var S = window._x = …").
+export const findable = (src) => new Set(labels(src).map((u) => u.name).concat([...src.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=(?!=)/g)].map((m) => m[1])));
+// A tag names a part in full or without its object: "flowE1Dots" is "E.flowE1Dots".
+export const named = (tag, names) => [...names].some((n) => n === tag || n.split('.').pop() === tag);
+
+// "// @deckt: a b" (also several lines) in a test's first 20 lines. "path#a,b" narrows a tag to named parts of a file.
+const glob = (g) => new RegExp('^' + g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\//g, '(.*/)?').replace(/\*\*/g, '.*').replace(/\*/g, '[^/]*').replace(/\?/g, '.') + '$');
+export const tags = (src) => [...src.split('\n').slice(0, 20).join('\n').matchAll(/^\/\/ @deckt: *(.+)$/gm)].flatMap((m) => m[1].trim().split(/\s+/))
+  .map((x) => { const [g, p] = x.split('#'); return { g, re: glob(g), parts: p ? p.split(',').filter(Boolean) : null }; });
 
 export function hunks(diff) {
   const out = [];

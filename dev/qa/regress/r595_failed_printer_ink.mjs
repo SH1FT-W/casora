@@ -1,6 +1,6 @@
 // @zustand: arbeit
 // @parallel: ui
-// @deckt: custom_components/casora/theme_weich.yaml,dashboards/casora/button_card_templates.json#casora_3d_printer,custom_components/casora/scripts/casora-core.js#_paintSoft,ringFor
+// @deckt: custom_components/casora/theme_weich.yaml dashboards/casora/button_card_templates.json#casora_3d_printer custom_components/casora/scripts/casora-core.js#_paintSoft,ringFor
 // User test 07.11.2026, dark design: a failed 3D printer wrote „Fehlgeschlagen“ in the light red for dark rows
 // (#F08A7E) on the light sand plate of the active tile – 1,8 : 1. Its popup then drew the switches that are on
 // (camera, power) in the error red as well, so „on“ looked like an error. Expected: the state text keeps ≥ 4,5 : 1

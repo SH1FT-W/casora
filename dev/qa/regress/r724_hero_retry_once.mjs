@@ -1,6 +1,6 @@
 // @zustand: arbeit
 // @parallel: ui
-// @deckt: custom_components/casora/scripts/layout-offsets.js#initHeader,custom_components/casora/scripts/layout-offsets.js#heroPass,custom_components/casora/scripts/layout-offsets.js#heroSignature,custom_components/casora/scripts/layout-offsets.js#heroWatched,custom_components/casora/scripts/layout-offsets.js#setupHeaderObservers
+// @deckt: custom_components/casora/scripts/layout-offsets.js#initHeader,heroPass,heroSignature,heroWatched,setupHeaderObservers
 // Measured on the test house (diagnosis of a stutter after a tab change): the Hero centering started a retry
 // series (every 250 ms, up to 20 runs) after the load and after every tab change, and a second one beside it
 // when a load pass or a turn came in. One tab change plus the load gave 39 runs and 354 ms of forced reflow.

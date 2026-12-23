@@ -3,7 +3,12 @@
 // the globals/elements around it, its callers by unique name, or – weakly – its module.
 //   node dev/unit/gate_auswahl_teile.mjs
 import assert from 'node:assert/strict';
-import { depths, units, hunks, placed, reach } from '../qa/auswahl-teile.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { depths, units, hunks, placed, reach, findable, named, tags } from '../qa/auswahl-teile.mjs';
 
 // ── depths: braces inside strings, templates, comments and regexes don't count ──
 const tricky = [
@@ -88,5 +93,44 @@ assert.equal(placed('var x = 1;\nfoo();\n', [{ start: 2, end: 2 }]).unplaced.len
   const p = placed(src, [{ start: 5, end: 5 }], all);
   const r = reach(src, p.parts, all);
   assert.ok(!r.has('_hub') && !(r.weak && r.weak.has('_hub')), 'a global the module only reads is not its own');
+}
+
+// ── the picker on the real sources: a tag may name an object key (standing) or a member without its object ──
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+{
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'auswahl-'));
+  try {
+    for (const x of ['dev/qa', 'dev/e2e', 'custom_components/casora/scripts', 'dashboards']) fs.cpSync(path.join(REPO, x), path.join(tmp, x), { recursive: true });
+    const git = (...a) => execFileSync('git', ['-C', tmp, '-c', 'user.name=t', '-c', 'user.email=t@example.org', ...a]);
+    git('init', '-q'); git('add', '-A'); git('commit', '-qm', 'base');
+    const picked = (file, after) => {
+      const f = path.join(tmp, 'custom_components/casora/scripts/local', file);
+      const old = fs.readFileSync(f, 'utf8');
+      assert.ok(after.test(old), 'anchor ' + after);
+      fs.writeFileSync(f, old.replace(after, '$&\n      var probe = 1;'));
+      execFileSync('node', [path.join(tmp, 'dev/qa/auswahl.mjs'), '--basis', 'HEAD', '--out', path.join(tmp, 'out.json')]);
+      fs.writeFileSync(f, old);
+      return JSON.parse(fs.readFileSync(path.join(tmp, 'out.json'), 'utf8')).files[0].tests;
+    };
+    const standing = picked('01-basis.js', /^ *standing: function.*$/m);
+    for (const t of ['r873_bell_waste_opens', 'r922_waste_put_out']) assert.ok(standing.includes(t), 'standing picks ' + t);
+    assert.ok(picked('05-weich-mehr.js', /^ *E\.flowE1Dots = .*\{$/m).includes('r9737_energy_flow_dots_on_lines'), 'flowE1Dots picks r9737');
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+// ── every @deckt tag names a file that exists and, in a dashboard script (there the picker selects by name), a part ──
+{
+  const files = execFileSync('git', ['-C', REPO, 'ls-files'], { encoding: 'utf8' }).split('\n');
+  const known = new Map();
+  const namesOf = (f) => known.get(f) || known.set(f, findable(fs.readFileSync(path.join(REPO, f), 'utf8'))).get(f);
+  const dead = [];
+  for (const t of fs.readdirSync(path.join(REPO, 'dev/qa/regress')).filter((x) => x.endsWith('.mjs'))) {
+    for (const d of tags(fs.readFileSync(path.join(REPO, 'dev/qa/regress', t), 'utf8'))) {
+      const hit = files.filter((f) => d.re.test(f));
+      if (!hit.length) dead.push(`${t}: no file ${d.g}`);
+      const scripts = hit.filter((f) => /^custom_components\/casora\/scripts\/.*\.js$/.test(f));
+      for (const x of scripts.length ? d.parts || [] : []) if (!scripts.some((f) => named(x, namesOf(f)))) dead.push(`${t}: no part ${d.g}#${x}`);
+    }
+  }
+  assert.deepEqual(dead, [], 'dead @deckt tags:\n' + dead.join('\n'));
 }
 console.log('ok gate_auswahl_teile');
