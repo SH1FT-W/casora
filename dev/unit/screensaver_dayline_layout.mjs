@@ -62,6 +62,29 @@ for (const [w, h] of [[1280, 800], [1920, 1080], [800, 1280]]) {
     for (const p of r.plates) if (p.t < bottom - 0.5) fails.push(name + ': a Plate starts at ' + p.t.toFixed(0) + ' px, the Bands end at ' + bottom.toFixed(0));
   }
 }
+// A Plate grows with its titles into the free space on its right: up to the gap before the next Plate, or the line's edge.
+// LINE's `w` is the least a Plate takes. No Bands: [titles fit, titles longer than any room] in two Plates each.
+const LONG = 'Parents evening at the primary school, then drinks with the neighbours and a long walk home through the park';
+for (const [w, h] of [[1280, 800], [1920, 1080], [800, 1280]]) {
+  await pg.setViewportSize({ width: w, height: h });
+  for (const [first, second, fit] of [['Parents’ evening at the school', 'Dinner', true], [LONG, LONG, false]]) {
+    const html = S.html('linie', S.context({ hass, now: new Date(at(20, 19, 5)), vars: {}, sun: null, wx: null, rooms: [], cals: ['a'], dark: true, alert: null, events: [ev(first, 20, 17, 0, 60), ev(second, 21, 5, 0, 60)] }));
+    await pg.setContent('<style>html,body{margin:0}</style><style>' + S.CSS + '</style><div style="position:relative;width:' + w + 'px;height:' + h + 'px">' + html + '</div>');
+    const plates = await pg.evaluate(() => [...document.querySelectorAll('.cs-ev')].filter((e) => getComputedStyle(e.closest('.cs-lay')).display !== 'none').map((e) => {
+      const b = e.getBoundingClientRect(), line = e.offsetParent.getBoundingClientRect(), t = e.querySelector('b');
+      return { l: b.left, r: b.right, w: b.width, end: line.right, line: line.width, least: parseFloat(getComputedStyle(e).getPropertyValue('--cs-pw')), cut: t.scrollWidth > t.clientWidth };
+    }));
+    const name = w + 'x' + h + (fit ? ', titles that fit' : ', titles too long');
+    assert.equal(plates.length, 2, name + ': two Plates');
+    plates.forEach((p, i) => {
+      const room = plates[i + 1] ? plates[i + 1].l - S.LINE.gap / 100 * p.line : p.end, who = name + ', Plate ' + (i + 1);
+      if (p.w < p.least / 100 * p.line - 0.5) fails.push(who + ': narrower than ' + p.least + '% of the line');
+      if (p.r > room + 0.5) fails.push(who + ': ends at ' + p.r.toFixed(0) + ' px, its room at ' + room.toFixed(0));
+      if (fit && p.cut) fails.push(who + ': title cut, ' + (room - p.r).toFixed(0) + ' px free on its right');
+      if (!fit && p.r < room - 0.5) fails.push(who + ': title cut, ends at ' + p.r.toFixed(0) + ' px, its room at ' + room.toFixed(0));
+    });
+  }
+}
 await br.close();
-assert.deepEqual(fails, [], 'nothing over a Band');
+assert.deepEqual(fails, [], 'nothing over a Band, no title cut beside free space');
 console.log('ok screensaver_dayline_layout');
