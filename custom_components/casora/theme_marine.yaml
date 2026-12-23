@@ -195,3 +195,4 @@ Casora Marine:
       casora-mnav-pill-ink: var(--casora-ton-ink)
       casora-mnav-press-fill: rgba(232,194,122,0.36)
       casora-lps-chip-on: rgba(232,194,122,0.28)
+      casora-primary-disc: '#A88440'

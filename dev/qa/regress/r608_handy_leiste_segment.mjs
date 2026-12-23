@@ -23,12 +23,15 @@ for (const [w, dark] of [[393, false], [393, true], [360, false], [344, false]])
     const tool = slot && slot.querySelector('button-card').shadowRoot.querySelector('ha-card');
     return { inSeg: bar.querySelectorAll('.hmn-seg .hmn-btn').length, pillX: R(pill).left, onX: on ? R(on).left : null, onK: on && on.dataset.k,
       name: on ? getComputedStyle(on.querySelector('span:not(.hmn-bic)')).display : null, sep: getComputedStyle(bar.querySelector('.hmn-sep')).display,
+      glyph: on ? getComputedStyle(on.querySelector('.hmn-bic')).color : null,
       toolBg: tool ? getComputedStyle(tool).backgroundColor : null, barL: R(bar).left, barR: R(bar).right, vw: innerWidth };
   });
   const a = await read();
   await check(tag + ': three destinations in one segment', a.inSeg === 3, a);
   await check(tag + ': the marker sits on the active button', a.onX != null && Math.abs(a.pillX - a.onX) < 1.5, a);
   await check(tag + ': the active button has no name', a.name === 'none', a.name);
+  // Owner, 23.12.2026: black in dark mode since 26.12.38 while every other symbol was white.
+  await check(tag + ': the active symbol is white', a.glyph === 'rgb(255, 255, 255)', a.glyph);
   await check(tag + ': no divider, flat tools', a.sep === 'none' && /rgba\(0, 0, 0, 0\)|transparent/.test(a.toolBg), a);
   await check(tag + ': the bar stays on the screen', a.barL >= 0 && a.barR <= a.vw, a);
   await page.evaluate(() => document.querySelector('.hmn-btn[data-k=rooms]').click());

@@ -70,7 +70,7 @@ for path in sorted(glob.glob(os.path.join(CC, "theme_*.yaml"))):
         for what, a, b, want in (
             ("main button", ink, button, 4.5),
             ("today in the calendar", color(t, t["text-primary-color"]), primary, 3),
-            ("active home symbol", color(t, t["casora-on-primary"]), primary, 3),
+            ("active home symbol", color(t, t["casora-on-primary"]), color(t, t["casora-primary-disc"]), 3),
             ("white symbol on neutral", WHITE, color(t, t["casora-color-neutral"]), 2.95),
             ("remove all in the bell", color(t, t["casora-notify-remove"]), ground, 4.5),
         ) + (() if name == "farbe" else (
@@ -78,6 +78,9 @@ for path in sorted(glob.glob(os.path.join(CC, "theme_*.yaml"))):
             r = ratio(a, b)
             if r < want:
                 bad.append(f"{name} {mode}: {what} {r:.2f} : 1, wanted {want}")
+        # Owner, 06.12. and 23.12.2026: a symbol on a coloured circle is always white, by night too.
+        if color(t, t["casora-on-primary"]) != WHITE:
+            bad.append(f"{name} {mode}: the active home symbol is not white")
         # Without a value of its own the sidebar's symbols would take the text colour of the buttons and vanish.
         if t["sidebar-icon-color"] == "var(--text-primary-color)":
             bad.append(f"{name} {mode}: sidebar symbols without a colour of their own")

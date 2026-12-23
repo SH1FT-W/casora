@@ -426,3 +426,4 @@ Casora Salbei:
       primary-color: '#7FC29F'
       casora-mnav-pill-ink: var(--casora-ton-ink)
       casora-mnav-press-fill: rgba(127,194,159,0.36)
+      casora-primary-disc: '#4F9072'

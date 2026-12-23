@@ -216,7 +216,7 @@ for (const [theme, dark] of [['Casora', false], ['Casora', true], ['Casora Nebel
     c: getComputedStyle(e).color, fw: +getComputedStyle(e).fontWeight })));
   await check(`${tag}: Szenen mit „zuletzt ausgeführt“ rechts, klein geschrieben`, agos.length === s.n && agos.every((a) => a.w > 0 && /^(Aktiv|gerade eben|noch nie|gestern|vor \d+ (Min\.|Std\.|Tagen))$/.test(a.t)), agos.slice(0, 4));
   await geometry(tag, s, 'Szenen:');
-  // Ink on the theme colour: --casora-on-primary, white or dark depending on the design (22.12.2026).
+  // Ink on the theme colour: --casora-on-primary, white in every design (23.12.2026).
   const lum = (c) => { const v = (c.match(/[\d.]+/g) || []).slice(0, 3).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
   const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const white = (c) => /^rgb\(255, 255, 255\)|^rgba\(255, 255, 255/.test(c || '');

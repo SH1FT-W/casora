@@ -4,6 +4,15 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.40 – 23.12.2026
+
+**Frohe Feiertage!** Danke für ein großartiges Jahr, für jedes Issue, jede Idee und jeden Pull Request. Im neuen Jahr geht es richtig los, mit vielen neuen Ideen. Wir wünschen dir schöne Feiertage und einen guten Rutsch ins neue Jahr!
+
+![Frohe Feiertage von Casora](https://raw.githubusercontent.com/SH1FT-W/casora/main/docs/images/news-26.12.36-holidays.webp)
+
+### Behoben
+- **Handy-Leiste und Raumleiste im Dunkeln:** Das Symbol der Seite, auf der du bist (Zuhause, der offene Raum), ist wieder weiß wie alle anderen. Seit 26.12.38 war es schwarz. Das gilt für alle Casora-Designs; bei Salbei, Marine, Dämmerung und Farbe ist der Kreis dahinter etwas kräftiger, damit das Weiß gut zu sehen ist.
+
 ## 26.12.39 – 23.12.2026
 
 **Frohe Feiertage!** Danke für ein großartiges Jahr, für jedes Issue, jede Idee und jeden Pull Request. Für dieses Update haben wir Casora so benutzt wie ihr: am Handy, am Wandtablet, nur mit der Tastatur und im Studio zum ersten Mal. Das meiste hier kommt daher. Im neuen Jahr geht es richtig los, mit vielen neuen Ideen. Wir wünschen dir schöne Feiertage und einen guten Rutsch ins neue Jahr!

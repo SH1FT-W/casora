@@ -428,3 +428,4 @@ Casora Dämmerung:
       primary-color: '#F08A6E'
       casora-mnav-pill-ink: var(--casora-ton-ink)
       casora-mnav-press-fill: rgba(240,138,110,0.36)
+      casora-primary-disc: '#D9694F'

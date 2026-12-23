@@ -529,7 +529,10 @@ Casora:
       wa-color-brand-fill-loud: var(--casora-soft-primary)
       ha-color-primary-30: "color-mix(in srgb, var(--casora-soft-primary) 88%, #000)"
       ha-color-primary-40: var(--casora-soft-primary)
+      # Symbol on the accent circle (home, open room): white by day and night, like every symbol on a coloured circle
+      # (owner, 06.12. and 23.12.2026). A design with a light accent deepens the circle: casora-primary-disc.
       casora-on-primary: "#FFFFFF"
+      casora-primary-disc: var(--primary-color)
       casora-toggle-active-opacity: 1
       # D-11: deckend – auf der leicht durchscheinenden Kachel kam „Aus“ sonst nur auf ~3,7 : 1
       secondary-text-color: "#564B41"   # 06.12.2026: was #62574C, under 4,5 : 1 on tinted tiles
@@ -994,7 +997,8 @@ Casora:
       ha-color-on-primary-loud: var(--casora-popup-ui-on-action)
       ha-color-primary-30: "color-mix(in srgb, var(--primary-color) 88%, #fff)"
       ha-color-primary-40: var(--primary-color)
-      casora-on-primary: var(--casora-popup-ui-on-action)
+      casora-on-primary: "#FFFFFF"
+      casora-primary-disc: var(--primary-color)
       casora-toggle-active-opacity: 1
       casora-toggle-on-fill: "#9F6842"   # on the light plate of a tile that is on, 3 : 1
       casora-weather-precip: "#8CC4E8"

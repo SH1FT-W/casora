@@ -7371,7 +7371,7 @@ window.casoraMenuGlass = {
             --mdc-icon-size: 18px;
           }
           .hic ha-icon { width: 18px; height: 18px; display: inline-flex; color: inherit; }
-          .route.home.active .hic { background: var(--primary-color, #B67A50); color: var(--casora-on-primary, #fff); }
+          .route.home.active .hic { background: var(--casora-primary-disc, var(--primary-color, #B67A50)); color: var(--casora-on-primary, #fff); }
           /* Pfeile als Endkappen neben den Namen; ohne Weiteres in der Richtung blass und still. */
           .scroller .more {
             display: none;

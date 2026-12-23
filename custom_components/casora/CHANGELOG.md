@@ -4,6 +4,15 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.40 – 23.12.2026
+
+**Happy holidays!** Thank you for an amazing year, for every issue, idea and pull request. In the new year we really get going again, with lots of new ideas. We wish you happy holidays and a great start to the new year!
+
+![Happy holidays from Casora](https://raw.githubusercontent.com/SH1FT-W/casora/main/docs/images/news-26.12.36-holidays.webp)
+
+### Fixed
+- **Phone bar and room bar in dark mode:** the symbol of the page you are on (Home, the open room) is white again like all the others. Since 26.12.38 it was black. This applies to every Casora design; in Sage, Navy, Dusk and Colour the circle behind it is a little deeper, so the white stays easy to see.
+
 ## 26.12.39 – 23.12.2026
 
 **Happy holidays!** Thank you for an amazing year, for every issue, idea and pull request. For this update we used Casora the way you do: on the phone, at the wall tablet, only with the keyboard and in the Studio for the first time. Most of what follows comes from that. In the new year we really get going again, with lots of new ideas. We wish you happy holidays and a great start to the new year!

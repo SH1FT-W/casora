@@ -64,7 +64,7 @@ DESIGNS = [
      "fix": fix("#3F7A5C", "#2F6549", "#2E6248", "#7FC29F", "#A8D8BE", "#4F9072", "#7F9A7A", state_dark="#24523B"),
      # Dim text (the Sub-line root), 4.5:1 on the inactive tile: dark two steps more opaque
      # (0.86 sat at the 4.5 edge in measurement), light one step darker (same hue and saturation).
-     "extra": {"dark": {"secondary-text-color": "rgba(177,192,175,0.87)", "casora-toggle-on-fill": "#437B61"},
+     "extra": {"dark": {"secondary-text-color": "rgba(177,192,175,0.87)", "casora-toggle-on-fill": "#437B61", "casora-primary-disc": "#4F9072"},
                # The tile that is on: a warm white with a hint of sage instead of mint.
                "light": {"secondary-text-color": "#36533F", "casora-soft-primary": "#3D7C5F",
                          "casora-entity-active-tint": "rgba(246,251,243,0.97)", "casora-entity-active-tint-mobile": "rgba(246,251,243,0.97)",
@@ -77,14 +77,14 @@ DESIGNS = [
      "fix": fix("#2B4A7F", "#243F6E", "#1F3A6E", "#E8C27A", "#EFD49C", "#C9A45C", "#A29174"),
      # By day the faint fills stay sand: navy at 7 % turned them grey on the cream ground.
      "keep_faint": True,
-     "extra": {"dark": {"casora-toggle-on-fill": "#8F6F30"}}},
+     "extra": {"dark": {"casora-toggle-on-fill": "#8F6F30", "casora-primary-disc": "#A88440"}}},
     {"file": "theme_daemmerung.yaml", "name": "Casora Dämmerung",
      "what": "Graues Flieder mit Koralle als Akzent.",
      "neutral": lambda l: (258, 0.7, -0.02) if l > 0.5 else (256, 1.6, -0.01),
      "accent": (12, 0.64),
      "fix": fix("#D9694F", "#93422F", "#A8482F", "#F08A6E", "#F6B19C", "#D9694F", "#978FAF", state_dark="#84321D"),
      # Dim text (the Sub-line root) one step more opaque: 4.5:1 on the inactive tile.
-     "extra": {"dark": {"secondary-text-color": "rgba(184,178,197,0.86)", "casora-toggle-on-fill": "#B94328"},
+     "extra": {"dark": {"secondary-text-color": "rgba(184,178,197,0.86)", "casora-toggle-on-fill": "#B94328", "casora-primary-disc": "#D9694F"},
                # Coral is close to the alarm red: by day the alarm is a deeper red.
                "light": {"casora-color-red": "#B3261E", "casora-color-red-text": "#8F2A22"}}},
     {"file": "theme_farbe.yaml", "name": "Casora Farbe",
@@ -98,7 +98,7 @@ DESIGNS = [
                "light": {"casora-color-red": "#B3261E", "casora-toggle-on-fill": "#5A2230",
                          "hero-wash": "linear-gradient(90deg, rgba(255,222,196,0.80) 0%, rgba(255,190,180,0.40) 38%, rgba(230,180,225,0) 62%), "
                                       "linear-gradient(0deg, rgba(250,228,226,0.92) 0%, rgba(240,205,225,0.32) 34%, rgba(240,205,225,0) 55%)"},
-               "dark": {"casora-toggle-on-fill": "#5A2230",
+               "dark": {"casora-toggle-on-fill": "#5A2230", "casora-primary-disc": "#D9607A",
                         "hero-wash": "linear-gradient(90deg, rgba(70,32,60,0.74) 0%, rgba(60,32,84,0.34) 38%, rgba(40,36,84,0) 62%), "
                                      "linear-gradient(0deg, rgba(36,24,44,0.92) 0%, rgba(40,28,60,0.32) 34%, rgba(40,28,60,0) 55%)"}}},
 ]
