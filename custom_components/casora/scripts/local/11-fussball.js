@@ -24,8 +24,13 @@
   var two = function (n) { return String(n).padStart(2, '0'); };
   var dm = function (d) { return window.casoraDayMonth(d, undefined, { pad: true }); };
   var dmy = function (d) { return window.casoraDayMonth(d, undefined, { pad: true, year: true }); };
-  // The weekday before a date, translated here: the translator knows "So 11.10." as a whole, not "So Oct 11".
-  var wdDate = function (d) { return (window.casoraTr ? window.casoraTr(wdOf(d)) : wdOf(d)) + ' ' + dm(d); };
+  // The weekday before a date. The translator knows "So 11.10." and "So 11 oct" as a whole, so a date that starts with a
+  // digit keeps the German weekday (translated here, it would be translated twice: Slovak "So" reads as German Sunday).
+  // It does not know "So Oct 11": there the weekday is translated here.
+  var wdDate = function (d) {
+    var wd = wdOf(d), date = dm(d);
+    return (/^\d/.test(date) || !window.casoraTr ? wd : window.casoraTr(wd)) + ' ' + date;
+  };
   /* T17 (test 2): the time in the UI's format, like the clock ("7:30 PM" in English, "19:30" in German). */
   var hm = function (d) {
     var loc = window.casoraLocale ? window.casoraLocale() : 'de-DE';
