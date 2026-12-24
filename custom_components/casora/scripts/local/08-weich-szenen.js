@@ -9,11 +9,7 @@
   if (window._casoraScenesSoft) return;
   var Z = window._casoraScenesSoft = {};
   var esc = window.casoraEsc || function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var ago = function (ts) {
-    var t = typeof ts === 'number' ? ts : Date.parse(ts); if (isNaN(t)) return null;
-    var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - t) : Math.max(0, Math.round((Date.now() - t) / 60000)));
-    return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440)) + ' T.';
-  };
+  var ago = function (ts) { var t = typeof ts === 'number' ? ts : Date.parse(ts); return isNaN(t) ? null : window.casoraAgo(t, true); };
   var nameOf = function (id, states, room) {
     var st = states[id];
     var n = String((st && st.attributes && (window.casoraEntityName ? window.casoraEntityName.of(null, id, st.attributes.friendly_name) : st.attributes.friendly_name)) || id.replace(/^scene\./, '').replace(/_/g, ' '));

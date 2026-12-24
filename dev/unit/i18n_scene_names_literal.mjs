@@ -3,6 +3,7 @@
 // sentence around it is translated. Mechanism: <span data-no-i18n> (UI.line/hero option lit → core litWrap).
 //   node dev/unit/i18n_scene_names_literal.mjs
 // @deckt: custom_components/casora/scripts/casora-core.js#litWrap,softLine,hero, custom_components/casora/scripts/local/08-weich-szenen.js, custom_components/casora/scripts/local/03-popups.js
+import { loadCoreAgo } from './lib/core_clock.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -48,6 +49,7 @@ const UI = {
 };
 const states = { 'scene.morgen': { entity_id: 'scene.morgen', state: new Date(Date.now() - 49 * 864e5).toISOString(), attributes: { friendly_name: 'Guten Morgen' } } };
 const box = { window: { _casoraUI: UI, _casoraSC: { activeList: () => [], lastActive: (id) => Date.parse(states[id].state) } }, document: { querySelector: () => null }, console, Date };
+loadCoreAgo(box.window);
 vm.createContext(box);
 vm.runInContext(read('scripts/local/08-weich-szenen.js'), box);
 const Z = box.window._casoraScenesSoft;

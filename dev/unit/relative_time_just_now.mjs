@@ -31,14 +31,9 @@ vm.runInNewContext(rd('custom_components/casora/scripts/local/15-person.js'), ct
 assert.equal(ctx.window._casoraPerson.ago(Date.now() - 45000), 'gerade eben', '45 s ago');
 assert.equal(ctx.window._casoraPerson.ago(Date.now() - 125000), 'vor 2 Min.');
 
-// A popup line in 03-popups.js (vacuum, car, …): the shared shape „m < 1 ? 'gerade eben'“.
-const pop = rd('custom_components/casora/scripts/local/03-popups.js');
-const i = pop.indexOf("return m < 1 ? 'gerade eben'");
-const j = pop.lastIndexOf('var m = ', i);
-const line = pop.slice(j, pop.indexOf('\n', i));
-const ago = (ms) => new Function('window', 't', line + '\n')(window, Date.now() - ms);
-assert.equal(ago(45000), 'gerade eben');
-assert.equal(ago(125000), 'vor 2 Min.');
+// The popups' lines (vacuum, car, …) call the shared one.
+assert.equal(window.casoraAgo(Date.now() - 45000, true), 'gerade eben');
+assert.equal(window.casoraAgo(Date.now() - 125000, true), 'vor 2 Min.');
 
 // No relative time rounds to minutes on its own any more: every Math.round(… / 60000) in front of a „gerade eben“
 // goes through casoraAgoMin (scripts and templates).
