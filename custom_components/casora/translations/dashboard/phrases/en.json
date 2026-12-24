@@ -3444,6 +3444,10 @@
       "for {1} days"
     ],
     [
+      "^seit (\\d+) Std\\. (\\d+) Min\\.$",
+      "for {1} h {2} min"
+    ],
+    [
       "^seit (\\d+) Tag$",
       "for {1} day"
     ],
@@ -4116,12 +4120,12 @@
       "Done around {1}"
     ],
     [
-      "^Läuft seit (.+)$",
-      "Running since {1}"
+      "^Läuft (seit .+)$",
+      "Running {1}"
     ],
     [
-      "^läuft seit (.+)$",
-      "running since {1}"
+      "^läuft (seit .+)$",
+      "running {1}"
     ],
     [
       "^noch (\\d+)[  ]s$",

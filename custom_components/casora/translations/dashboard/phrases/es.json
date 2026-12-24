@@ -3462,6 +3462,10 @@
       "desde hace {1} días"
     ],
     [
+      "^seit (\\d+) Std\\. (\\d+) Min\\.$",
+      "desde hace {1} h {2} min"
+    ],
+    [
       "^seit (\\d+) Tag$",
       "desde hace {1} día"
     ],
@@ -4134,12 +4138,12 @@
       "Listo hacia las {1}"
     ],
     [
-      "^Läuft seit (.+)$",
-      "En marcha desde {1}"
+      "^Läuft (seit .+)$",
+      "En marcha {1}"
     ],
     [
-      "^läuft seit (.+)$",
-      "en marcha desde {1}"
+      "^läuft (seit .+)$",
+      "en marcha {1}"
     ],
     [
       "^noch (\\d+)[  ]s$",

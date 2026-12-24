@@ -3462,6 +3462,10 @@
       "už {1} dní"
     ],
     [
+      "^seit (\\d+) Std\\. (\\d+) Min\\.$",
+      "už {1} h {2} min"
+    ],
+    [
       "^seit (\\d+) Tag$",
       "už {1} deň"
     ],
@@ -4134,12 +4138,12 @@
       "Hotovo okolo {1}"
     ],
     [
-      "^Läuft seit (.+)$",
-      "Beží od {1}"
+      "^Läuft (seit .+)$",
+      "Beží {1}"
     ],
     [
-      "^läuft seit (.+)$",
-      "beží od {1}"
+      "^läuft (seit .+)$",
+      "beží {1}"
     ],
     [
       "^noch (\\d+)[  ]s$",

@@ -3462,6 +3462,10 @@
       "há {1} dias"
     ],
     [
+      "^seit (\\d+) Std\\. (\\d+) Min\\.$",
+      "há {1} h {2} min"
+    ],
+    [
       "^seit (\\d+) Tag$",
       "há {1} dia"
     ],
@@ -4134,12 +4138,12 @@
       "Pronto por volta das {1}"
     ],
     [
-      "^Läuft seit (.+)$",
-      "A funcionar desde {1}"
+      "^Läuft (seit .+)$",
+      "A funcionar {1}"
     ],
     [
-      "^läuft seit (.+)$",
-      "a funcionar desde {1}"
+      "^läuft (seit .+)$",
+      "a funcionar {1}"
     ],
     [
       "^noch (\\d+)[  ]s$",
