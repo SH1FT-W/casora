@@ -10188,7 +10188,7 @@ window.casoraMenuGlass = {
       var lc = new Date(ms);
       var loc = window.casoraLocale ? window.casoraLocale() : 'de-DE', now = new Date();
       // §3: under an hour „vor 11 Min.“, else „Seit 14:42“.
-      var mins = now - lc < 0 ? -1 : window.casoraAgoMin ? window.casoraAgoMin(now - lc) : Math.round((now - lc) / 60000);
+      var mins = now - lc < 0 ? -1 : window.casoraAgoMin(now - lc);
       if (mins >= 0 && mins < 60) { var ago0 = window.casoraAgo(ms).replace(/^./, function (c) { return c.toUpperCase(); }); return window.casoraTr ? window.casoraTr(ago0) : ago0; }
       var tz = window.casoraTimeZone();
       var since = 'Seit ' + (window.casoraDayKey(lc) === window.casoraDayKey(now) ? lc.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', timeZone: tz })
