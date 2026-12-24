@@ -4776,6 +4776,11 @@ const casoraTimeReady = () => {
   return casoraTimeLoad;
 };
 
+// A clock time in the Studio's running text ("saved at 8:15 PM"), 12 or 24 hours as the profile says, in the Display zone.
+window.casoraShortTime = (t, hass) => (window.casoraClockText && window.casoraUse12
+  ? window.casoraClockText(hass, window.casoraUse12(hass), new Date(t))
+  : new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));   // display-zone: fallback, casora-time.js failed to load: device time, as before
+
 const ICON_FIELD = { key: "icon", label: "Icon", type: "icon" };
 const VACUUM_ROOMS_HINT = "To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.";
 
@@ -18134,8 +18139,7 @@ class CasoraPanel extends HTMLElement {
     const tr = trLabel;
     const when = new Date(d.at);
     const sameDay = window.casoraDayKey(when, this._hass) === window.casoraDayKey(Date.now(), this._hass);
-    const hhmm = when.toLocaleTimeString(this._hass && this._hass.locale && this._hass.locale.language,
-      { hour: "2-digit", minute: "2-digit", timeZone: window.casoraTimeZone(this._hass) });
+    const hhmm = window.casoraShortTime(when, this._hass);
     const stamp = sameDay ? hhmm : when.toLocaleDateString(this._hass && this._hass.locale
       && this._hass.locale.language, { day: "numeric", month: "numeric", timeZone: window.casoraTimeZone(this._hass) }) + " " + hhmm;
     const moved = d.base !== this._draftBase();

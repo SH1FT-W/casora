@@ -57,9 +57,9 @@
   const draftOf = (L) => JSON.stringify({ targets: (L && L.targets || []).slice().sort(), devices: cleanDevices(L && L.devices) });
   const minutes = (n) => t("{n} min").replace("{n}", n);
   // Log line: time, title + phase, text, progress.
-  const logLine = (e, lang) => {
+  const logLine = (e, hass) => {
     const d = new Date(e.time);
-    const time = isNaN(d) ? "" : d.toLocaleTimeString(lang || undefined, { hour: "2-digit", minute: "2-digit", timeZone: window.casoraTimeZone() });
+    const time = isNaN(d) ? "" : window.casoraShortTime(d, hass);
     // Probe: the title already carries „· Probe“ from the server (in its language), do not append it again.
     const phase = e.clear ? t(PHASE_LABEL.clear) : e.phase === "probe" ? "" : t(PHASE_LABEL[e.phase] || e.phase || "");
     return { time, title: [e.title, phase].filter(Boolean).join(" · "), text: e.clear ? t("Live activity ended") : (e.message || ""),
@@ -109,7 +109,6 @@
       cs.L = { targets: (r.targets || []).slice(), devices: clone(r.devices) };
       cs.L0 = draftOf(cs.L);
     };
-    const lang = (self) => String((self._hass && self._hass.locale && self._hass.locale.language) || (self._hass && self._hass.language) || "en");
 
     // ── Data (called by casora-panel-settings.js) ──────────────────────────
     P._csLiveLoad = async function (cs) {
@@ -338,9 +337,8 @@
         head.replaceChildren(label, rb);
       }
       if (!log.length) g.style.display = "none";
-      const lg = lang(this);
       log.forEach((e) => {
-        const line = logLine(e, lg);
+        const line = logLine(e, this._hass);
         const r = this._flowRow(g, { title: line.title, raw: true, sub: line.text, detail: line.time, detailTone: line.tone });
         r.row.classList.add("cs-live-log");
         const sub = r.row.querySelector(".rtext > span");

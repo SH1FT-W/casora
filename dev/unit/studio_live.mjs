@@ -12,6 +12,7 @@ const de = JSON.parse(read('translations/panel/de.json')).exact;
 // ── Load module (without customElements: only the pure parts) ───────────────────────
 const win = { casoraI18n: { t: (s) => de[s] || s } };
 loadSaverClock(win);
+win.casoraShortTime = (d) => d.toLocaleTimeString('de', { hour: '2-digit', minute: '2-digit' });   // the panel's helper, stubbed: the module loads without the panel
 const doc = { createElement: () => ({ style: {}, classList: { add() {}, toggle() {} }, setAttribute() {}, appendChild() {} }) };
 new Function('window', 'document', 'customElements', read('panel/casora-panel-live.js'))(win, doc, { whenDefined: () => ({ then() {} }) });
 const M = win.__casoraStudioLive;
@@ -43,19 +44,19 @@ assert.deepEqual(Object.keys(M.COLORS), ['blue', 'teal', 'green', 'honey', 'oran
 
 // Log line: time, title · phase, text, progress; end without progress
 const sent = M.logLine({ time: '2026-10-17T12:34:00+00:00', title: 'Waschmaschine Test', phase: 'run', message: 'Baumwolle 40 · Spülen · 58 %',
-  progress: 58, silent: true, tag: 'casora-live-washer-abc' }, 'de-DE');
+  progress: 58, silent: true, tag: 'casora-live-washer-abc' });
 assert.equal(sent.title, 'Waschmaschine Test · Läuft');
 assert.equal(sent.text, 'Baumwolle 40 · Spülen · 58 %');
 assert.equal(sent.progress, '58%');
 assert.ok(/^\d{2}:\d{2}$/.test(sent.time), 'Uhrzeit kurz: ' + sent.time);
-const done = M.logLine({ time: '2026-10-17T12:40:00+00:00', title: 'W', phase: 'done', message: 'Fertig', progress: 100 }, 'de');
+const done = M.logLine({ time: '2026-10-17T12:40:00+00:00', title: 'W', phase: 'done', message: 'Fertig', progress: 100 });
 assert.equal(done.tone, 'ok');
-const clear = M.logLine({ time: '2026-10-17T13:10:00+00:00', title: 'W', phase: 'clear', clear: true, progress: 100 }, 'de');
+const clear = M.logLine({ time: '2026-10-17T13:10:00+00:00', title: 'W', phase: 'clear', clear: true, progress: 100 });
 assert.equal(clear.title, 'W · Beendet');
 assert.equal(clear.text, 'Live-Aktivität beendet');
 assert.equal(clear.progress, '', 'Ende zeigt keinen Fortschritt');
-assert.equal(M.logLine({ time: 'kaputt', title: 'W', phase: 'probe' }, 'de').time, '', 'ungültige Zeit bleibt leer');
-assert.equal(M.logLine({ time: '2026-10-17T12:00:00+00:00', title: 'W · Probe', phase: 'probe' }, 'de').title, 'W · Probe', 'Probe-Titel nicht doppelt');
+assert.equal(M.logLine({ time: 'kaputt', title: 'W', phase: 'probe' }).time, '', 'ungültige Zeit bleibt leer');
+assert.equal(M.logLine({ time: '2026-10-17T12:00:00+00:00', title: 'W · Probe', phase: 'probe' }).title, 'W · Probe', 'Probe-Titel nicht doppelt');
 
 // ── Wiring ─────────────────────────────────────────────────────────────────────────
 const settings = read('panel/casora-panel-settings.js');
