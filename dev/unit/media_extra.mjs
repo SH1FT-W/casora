@@ -9,14 +9,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
-import { loadSaverClock } from './lib/core_clock.mjs';
+import { loadCoreAgo } from './lib/core_clock.mjs';
 
 // Arrays from the vm context are of another realm: compare as JSON.
 const J = (x) => JSON.parse(JSON.stringify(x));
 const deq = (a, b, m) => assert.deepEqual(J(a), J(b), m);
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 let lang = 'de-DE';
-const win = loadSaverClock({ casoraLocale: () => lang });   // the real casoraUse12
+const win = loadCoreAgo({ casoraLocale: () => lang });   // the real casoraUse12
 const box = { window: win, console, Date, Math, JSON, String, Number, Array, Object, isFinite, encodeURIComponent };
 vm.createContext(box);
 vm.runInContext(read('custom_components/casora/scripts/local/47-media-extra.js'), box);

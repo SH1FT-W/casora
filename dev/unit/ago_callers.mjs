@@ -8,26 +8,31 @@ const clock = { now: new Date(2026, 9, 16, 14, 0, 0).getTime() };   // Friday 14
 const { window, callers } = loadAgoCallers(clock);
 const M = 60000, H = 60 * M;
 
-// [age, long, short]
+// [age, long, short, Frigate's short form for the narrow tile]
 const AGES = [
-  [0.5 * M, 'gerade eben', 'gerade eben'],
-  [5 * M, 'vor 5 Min.', 'vor 5 Min.'],
-  [90 * M, 'vor 2 Std.', 'vor 2 Std.'],
-  [5 * H, 'vor 5 Std.', 'vor 5 Std.'],
-  [23.6 * H, 'gestern', 'vor 1 T.'],
-  [36 * H, 'gestern', 'vor 1 T.'],
-  [47 * H, 'vor 2 Tagen', 'vor 2 T.'],
-  [8 * 24 * H, 'vor 8 Tagen', 'vor 8 T.'],
+  [0.5 * M, 'gerade eben', 'gerade eben', 'jetzt'],
+  [5 * M, 'vor 5 Min.', 'vor 5 Min.', '5 Min.'],
+  [5.6 * M, 'vor 6 Min.', 'vor 6 Min.', '6 Min.'],
+  [90 * M, 'vor 2 Std.', 'vor 2 Std.', '2 Std.'],
+  [5 * H, 'vor 5 Std.', 'vor 5 Std.', '5 Std.'],
+  [23.6 * H, 'gestern', 'vor 1 T.', 'Gestern'],
+  [36 * H, 'gestern', 'vor 1 T.', 'Gestern'],
+  [47 * H, 'vor 2 Tagen', 'vor 2 T.', '2 Tagen'],
+  [8 * 24 * H, 'vor 8 Tagen', 'vor 8 T.', '8 Tagen'],
 ];
 const LONG = ['devices appliances', 'popups 9', 'popups 10', 'navigation scene sheet',
-  'casora_badge_scene', 'casora_badge_scene_group', 'casora_scene_core'];
+  'casora_badge_scene', 'casora_badge_scene_group', 'casora_scene_core', 'frigate', 'doorbell', 'camera events'];
+// Protected spaces, so „vor 5 Min.“ never breaks in a popup head on the phone.
+const PROTECTED = ['frigate', 'frigate short', 'doorbell'];
 
 const wrong = [];
-for (const [age, long, short] of AGES) {
+for (const [age, long, short, narrow] of AGES) {
   assert.equal(window.casoraAgo(clock.now - age), long, 'shared, long, ' + age / H + ' h');
   assert.equal(window.casoraAgo(clock.now - age, true), short, 'shared, short, ' + age / H + ' h');
   for (const [name, ago] of Object.entries(callers)) {
-    const want = LONG.includes(name) ? long : short, got = ago(clock.now - age);
+    let want = name === 'frigate short' ? narrow : LONG.includes(name) ? long : short;
+    if (PROTECTED.includes(name)) want = want.replace(/ /g, '\u00a0');
+    const got = ago(clock.now - age);
     if (got !== want) wrong.push(`${name}, ${+(age / H).toFixed(2)} h: ${got} (not ${want})`);
   }
 }

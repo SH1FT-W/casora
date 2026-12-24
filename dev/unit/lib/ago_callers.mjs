@@ -45,7 +45,7 @@ export function loadAgoCallers(clock, root = HERE) {
   const callers = {};
   // A function declared in `src` as `head…;`, handed the event time the way that place takes it.
   const fn = (name, src, head, arg = iso, from = 0) => {
-    const f = run(statement(src, head, from) + '\nreturn ' + head.match(/(?:var|const) (\w+)|^([\w.]+)/).slice(1).find(Boolean) + ';');
+    const f = run('var F = {}, KL = {}, C = {};\n' + statement(src, head, from) + '\nreturn ' + head.match(/(?:var|const) (\w+)|^([\w.]+)/).slice(1).find(Boolean) + ';');
     callers[name] = (ms) => f(arg(ms));
   };
   const number = (ms) => ms;
@@ -71,6 +71,13 @@ export function loadAgoCallers(clock, root = HERE) {
   fn('soft more', script('local/05-weich-mehr.js'), 'var ago = function (ts)');
   fn('soft compact', script('local/08-weich-kompakt.js'), 'var ago = function (ts)');
   fn('soft scenes', script('local/08-weich-szenen.js'), 'var ago = function (ts)');
+
+  const frigate = script('local/23-frigate.js');
+  fn('frigate', frigate, 'F.ago = function', number);
+  const frigateShort = run('var F = {};\n' + statement(frigate, 'F.ago = function') + '\nreturn F.ago;');
+  callers['frigate short'] = (ms) => frigateShort(ms, undefined, true);
+  fn('doorbell', script('local/24-klingel.js'), 'KL.ago = function', number);
+  fn('camera events', script('local/47-media-extra.js'), 'C.ago = function', number);
 
   // The templates keep their code as strings, popups a second level deep.
   const code = (s) => s.replace(/\\n/g, '\n');

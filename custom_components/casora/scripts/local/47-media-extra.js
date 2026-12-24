@@ -202,10 +202,7 @@
     if (window.casoraUse12(hass)) return ((h % 12) || 12) + ':' + mm + ' ' + (h >= 12 ? 'PM' : 'AM');
     return String(h).padStart(2, '0') + ':' + mm;
   };
-  C.ago = function (ms, now) {
-    var m = Math.max(0, Math.floor(((now || Date.now()) - ms) / 60000));
-    return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : 'vor ' + Math.round(m / 60) + ' Std.';
-  };
+  C.ago = function (ms, now) { return window.casoraAgo(ms + Date.now() - (now || Date.now())); };
   C.head = function (n) { return n === 1 ? 'Heute · 1 Ereignis' : 'Heute · ' + n + ' Ereignisse'; };
 
   // Cache per camera: asked again only when a source changed since, or after 10 minutes.

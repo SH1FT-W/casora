@@ -212,13 +212,9 @@
   // Geschützte Leerzeichen: „vor 5 Min.“ bricht im Popup-Kopf am Handy nicht mitten durch.
   // short (schmale Handy-Kachel): ohne „vor“ – „Person · 5 Min.“ statt der Kürzung „Person +1“.
   F.ago = function (ms, now, short) {
-    var m = Math.max(0, Math.floor(((now || Date.now()) - ms) / 60000));
-    var pre = short ? '' : 'vor ';
-    if (m < 1) return short ? 'jetzt' : 'gerade eben';
-    if (m < 60) return pre + m + ' Min.';
-    var d = window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.floor(m / 1440);
-    if (m < 1440 || d < 1) return pre + Math.round(m / 60) + ' Std.';
-    return d === 1 ? (short ? 'Gestern' : 'gestern') : pre + d + ' Tagen';
+    var t = window.casoraAgo(ms + Date.now() - (now || Date.now()));
+    if (short) t = t === 'gerade eben' ? 'jetzt' : t === 'gestern' ? 'Gestern' : t.slice(4);
+    return t.replace(/ /g, '\u00a0');
   };
   var who = function (list) {
     if (list.length === 1) return F.label(list[0]) + ' erkannt';

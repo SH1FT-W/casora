@@ -314,16 +314,7 @@
     return s;
   };
   // Geschützte Leerzeichen: „vor 5 Min.“ bricht im Popup-Kopf am Handy nicht mitten durch.
-  KL.ago = function (ms, now) {
-    var F = window._casoraFrigate;
-    if (F && F.ago) return F.ago(ms, now);
-    var m = Math.max(0, Math.floor(((now || Date.now()) - ms) / 60000));
-    if (m < 1) return 'gerade eben';
-    if (m < 60) return 'vor ' + m + ' Min.';
-    if (m < 1440) return 'vor ' + Math.round(m / 60) + ' Std.';
-    var d = window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.floor(m / 1440);
-    return d === 1 ? 'gestern' : 'vor ' + d + ' Tagen';
-  };
+  KL.ago = function (ms, now) { return window.casoraAgo(ms + Date.now() - (now || Date.now())).replace(/ /g, '\u00a0'); };
   var who = function (list) {
     if (list.length === 1) return KL.label(list[0]) + ' erkannt';
     if (list.length === 2) return KL.label(list[0]) + ' und ' + KL.label(list[1]) + ' erkannt';

@@ -11,7 +11,7 @@ process.env.TZ = 'Europe/Berlin';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { timeSource } from './lib/core_clock.mjs';
+import { coreCut, timeSource } from './lib/core_clock.mjs';
 
 const DIR = new URL('../../custom_components/casora/scripts/local/', import.meta.url);
 const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.js')).sort();
@@ -102,6 +102,7 @@ vm.createContext(win);
 // The Display zone helpers come first, as core loads them before any local module.
 cur = 'casora-time.js';
 vm.runInContext(timeSource, win, { filename: cur, timeout: 5000 });
+vm.runInContext('(function () {' + coreCut('  function ago(', '  var ALARM_WORD = ') + '})();', win, { filename: 'casora-core.js', timeout: 5000 });
 for (const f of files) {
   cur = f;
   vm.runInContext(fs.readFileSync(new URL(f, DIR), 'utf8'), win, { filename: f, timeout: 5000 });
