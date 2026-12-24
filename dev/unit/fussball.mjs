@@ -412,6 +412,8 @@ for (const [lang, match] of Object.entries({
 }
 LANG = 'en';
 assert.equal(window.casoraTr(T.casora_game.variables.casora_default_name), 'Game', 'Name der Gaming-Kachel');
+LANG = 'sk';
+assert.equal(window.casoraTr(T.casora_game.variables.casora_default_name), 'Hra', 'sk: Name der Gaming-Kachel');
 LANG = 'de';
 
 console.log('fussball: ok');
