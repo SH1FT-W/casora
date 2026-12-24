@@ -89,8 +89,10 @@
   C.starts = function (now, per, n, hass) {
     if (per === 'day') return C.days(now, n, hass);
     var w = window.casoraHomeWall(now, hass), out = [];
+    // Hours count back in real time from the running one: counted by the clock, a change skips one or doubles one.
+    var hour = now - (w.minute * 60 + w.second) * 1000 - now % 1000;
     for (var i = n - 1; i >= 0; i--) {
-      out.push(per === 'month' ? window.casoraHomeDayStart(firstOf(w, -i), hass) : window.casoraHomeDayTime(now, (w.hour - i) * 60, hass));
+      out.push(per === 'month' ? window.casoraHomeDayStart(firstOf(w, -i), hass) : hour - i * H);
     }
     return out;
   };
