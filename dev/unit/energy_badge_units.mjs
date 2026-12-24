@@ -51,4 +51,13 @@ const sub = (html) => (/<div class="badge-sub">([^<]*)<\/div>/.exec(html) || [])
   assert.equal(ep({ energy_power_entity: 'sensor.meter' }), 'sensor.meter');
   assert.equal(ep({ energy_power_entity: 'sensor.meter', energy_entities: ['sensor.a', 'sensor.b'] }), undefined, 'a list counts before the sensor');
 }
+// Energy tile (casora_energy): the same units, so it agrees with its popup.
+{
+  const tile = (v, u) => run(T.casora_energy.state_display, { states: { 'sensor.x': P(v, u) }, entity: P(v, u), variables: {} });
+  assert.equal(tile(5000, 'mW'), '5 W', 'milliwatts, not kilowatts');
+  assert.equal(tile(850, 'W'), '850 W');
+  assert.equal(tile(1.85, 'kW'), '1,9 kW');
+  assert.equal(tile(0.002, 'MW'), '2,0 kW', 'MW is mega, mW is milli');
+  assert.equal(tile(0.000003, 'GW'), '3,0 kW');
+}
 console.log('ok energy_badge_units');
