@@ -18,6 +18,11 @@ await need('Casora dashboard with room card', dash);
 
 const GAP = 28;
 
+// A home can start with a sub-row open: the room card opens the media row when a player of its room is already
+// playing as the view is entered (dashboards/casora/button_card_templates.json, casora_room). So each case sets
+// the row itself, and "closed" means no row. Media cases keep that row (see the Now Playing block).
+const setSubRow = (pg, state) => fakeStates(pg, { 'input_select.casora_expanded_row': { state } }, { sticky: true });
+
 // Show Now Playing in the room header (the test house leaves it off) - only in this browser.
 const nowPlaying = () => {
   const fix = (o) => {
@@ -85,6 +90,7 @@ async function run(label, { width, height, touch = false, heroTop = null, media 
   if (media) await o.context.addInitScript(nowPlaying);
   const pg = o.page;
   await dashboard(pg, dash.url + '/' + ((dash.config.views || [])[0]?.path || '0'));
+  if (!media) await setSubRow(pg, 'none');
   if (media) {
     const ids = await pg.evaluate(() => {
       const h = window.__pierce('#badges_media').map((e) => e.getRootNode().host).find((x) => x && x._config);
@@ -167,15 +173,16 @@ for (const [w, h, touch] of [[1440, 900, false], [1920, 1080, false], [820, 1180
   await o.context.addInitScript(() => localStorage.setItem('dockedSidebar', '"always_hidden"'));
   const pg = o.page;
   await dashboard(pg, dash.url + '/' + ((dash.config.views || [])[0]?.path || '0'));
+  await setSubRow(pg, 'none');
   await settle(pg);
   const closed = await measure(pg);
   const opened = {};
   for (const row of ['lights', 'climate', 'scenes']) {
-    await fakeStates(pg, { 'input_select.casora_expanded_row': { state: row } }, { sticky: true });
+    await setSubRow(pg, row);
     await settle(pg);
     opened[row] = await measure(pg);
   }
-  await fakeStates(pg, { 'input_select.casora_expanded_row': { state: 'none' } }, { sticky: true });
+  await setSubRow(pg, 'none');
   await settle(pg);
   const back = await measure(pg);
   await o.browser.close();
