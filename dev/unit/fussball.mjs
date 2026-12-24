@@ -422,8 +422,14 @@ const idlePopup = run((0, eval)(popupLit[1]), {
   window: { _casoraUI: gameUI, casoraWall: window.casoraWall, casoraDayStart: window.casoraDayStart }, states: {}, hass: {}, variables: { v3: true },
   entity: { entity_id: 'sensor.game_account', state: 'online', last_changed: new Date().toISOString(), attributes: {} }, user: {},
 });
-assert.deepEqual([...window.casoraTr(idlePopup).matchAll(/>([^<]*žiadn[^<]*)</gi)].map((m) => m[1]),
-  ['Momentálne žiadna hra', 'Žiadna hra'], 'sk: Gaming-Popup ohne Spiel');
+for (const [lang, stage, line] of [
+  ['sk', 'Momentálne žiadna hra', 'Žiadna hra'],
+  ['nb', 'Ikke noe spill akkurat nå', 'Ikke noe spill'],
+]) {
+  LANG = lang;
+  const shown = window.casoraTr(idlePopup);
+  assert.deepEqual([/<p>([^<]*)</.exec(shown)[1], /font-size:17px[^>]*>([^<]*)</.exec(shown)[1]], [stage, line], lang + ': Gaming-Popup ohne Spiel');
+}
 LANG = 'de';
 
 console.log('fussball: ok');
