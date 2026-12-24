@@ -38,6 +38,9 @@ for (const [age, long, short, narrow] of AGES) {
   }
 }
 // Under an hour these say the same age; from an hour on a clock time, which casoraAgo has no part in.
+// The smart meter's popup head under one minute: 45 s is „now“ like everywhere, not „1 min“.
+const meter = minutes['smart meter'](clock.now - 0.75 * M);
+if (meter !== 'gerade eben') wrong.push('smart meter, 45 s: ' + meter + ' (not gerade eben)');
 for (const [age, media, plug, head] of [
   [0.5 * M, 'gerade eben', 'gerade eben', 'Gerade eben'],
   [5 * M, 'vor 5 Min.', 'vor 5 Min.', 'Vor 5 Min.'],
@@ -45,7 +48,8 @@ for (const [age, media, plug, head] of [
   [60 * M, 'seit 13:00', 'seit 13:00', 'Seit 13:00'],
   [24 * H, null, 'seit 15. Okt. 14:00', 'Seit 15. Okt.'],
 ]) {
-  for (const [name, want] of [['casora_media', media], ['casora_switch', plug], ['popup head', head]]) {
+  const meterWant = age < 24 * H ? plug : 'seit 14:00';   // the smart meter gives the clock time only
+  for (const [name, want] of [['casora_media', media], ['casora_switch', plug], ['popup head', head], ['smart meter', meterWant]]) {
     const got = minutes[name](clock.now - age);
     if (got !== want) wrong.push(`${name}, ${age / M} min: ${got} (not ${want})`);
   }

@@ -109,6 +109,8 @@ export function loadAgoCallers(clock, root = HERE) {
   window.casoraSinceMs = (cur) => cur.ms;
   const since = run('return { ' + statement(core, '_sinceText(cur) {', 0, true) + ' };')._sinceText;
   minutes['popup head'] = (ms) => since({ ms });
+  const meter = run('var F = {};\n' + statement(script('local/50-smart-meter.js'), 'var ago = function (t') + '\nreturn ago;');
+  minutes['smart meter'] = (ms) => meter(ms);
 
   return { window, callers, minutes };
 }
