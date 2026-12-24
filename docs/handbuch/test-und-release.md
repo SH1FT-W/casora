@@ -120,17 +120,12 @@ Vor einem Release zusätzlich:
    | Üblich, jeden Tag | Patch: `dev/qa/gate.sh --patch` + `tools/release.sh YY.M.N --patch` |
    | Großer Umbau: viele Module, Vorlagen-Umbau, Migration, gespeicherte Daten, `casora-core.js`, Theme | voll: `dev/qa/gate.sh --voll` |
 
-**Karten-Update statt Release** (`python3 tools/build-card-update.py --note casora_x="…"`, Tag
-`karten-JJJJ-MM-TT-N`, `--latest=false`): nur wenn ausschließlich bestehende `casora_*`-Vorlagen in
-`button_card_templates.json` geändert sind – keine neue Vorlage, nichts in `scripts/`, `panel/`, `*.py`,
-Übersetzungen, manifest. Sonst Release. Ebenfalls nur mit grünem Gate.
-
 ## 7. Was wirkt in einer laufenden Installation ohne Neustart
 
 | Änderung | Wirkt | Warum |
 |---|---|---|
 | `custom_components/casora/scripts/*.js`, `scripts/local/*.js` (Dashboard-JS, i18n) | Neustart (15.10.2026 in Prod nachgeprüft) | `scripts_view.py` liefert die neue Datei sofort aus, aber der Browser hält die alte: Sie kam unter derselben Ressourcen-Adresse (`?v=` = Stempel vom Start) mit „ein Jahr gültig“. Erst der Start setzt den neuen Stempel |
-| Vorlagen (`casora-templates.json`) | Neustart (Vorlagen-Auffrischung beim Start) bzw. Karten-Update | Vorlagen stehen in jeder Dashboard-Konfiguration |
+| Vorlagen (`casora-templates.json`) | Neustart (Vorlagen-Auffrischung beim Start) | Vorlagen stehen in jeder Dashboard-Konfiguration |
 | Studio (`panel/*.js`) | Neustart | `casora-studio.js` und der Versionsstempel entstehen beim Start (`__init__.py`) |
 | Python (`*.py`), `services.yaml`, `helfer.yaml`, Übersetzungen der Integration | Neustart | – |
 | Theme (`theme_*.yaml`) | Neustart bzw. Theme neu laden | – |
