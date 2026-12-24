@@ -2262,7 +2262,7 @@ var ye = function() {
     }, {
         key: "_placeCards",
         value: function() {
-            for (var t, e, n = this, i = this.shadowRoot.querySelector("#root"); i.firstChild;) i.removeChild(i.firstChild);
+            var t, e, n = this, i = this.shadowRoot.querySelector("#root"), placed = [];
             var r, o = this.cards.map((function(t, e) {
                     var i = n._config.cards[e];
                     return {
@@ -2284,13 +2284,19 @@ var ye = function() {
                             v = d[1];
                         (h.startsWith("grid") || "place-self" === h) && l.style.setProperty(h, v)
                     }
-                    i.appendChild(l)
+                    placed.push(l)
                 }
             } catch (t) {
                 a.e(t)
             } finally {
                 a.f()
             }
+            // Casora: a card already in its place stays there. Put in again, it would restart its entry animation.
+            Array.from(i.childNodes).forEach((function(t) {
+                placed.includes(t) || i.removeChild(t)
+            })), placed.forEach((function(t, e) {
+                i.childNodes[e] !== t && i.insertBefore(t, i.childNodes[e] || null)
+            }))
         }
     }, {
         key: "render",
