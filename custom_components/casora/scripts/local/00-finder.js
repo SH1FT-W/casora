@@ -9,6 +9,10 @@
 // Devices without keys (e.g. Zigbee plugs) are helped by device_class.
 // Variables set in the dashboard always win – the finder only fills gaps.
 
+// Relative times are core's (window.casoraAgo). With core late (casora-local.js starts the modules after 15 s anyway)
+// they stay empty instead of throwing; core puts its own over this one when it arrives.
+if (typeof window.casoraAgo !== 'function') window.casoraAgo = function () { return ''; };
+
 // Entity ids of one device, sorted: an index built once per entity registry object instead of scanning every entity
 // for every device (fridge finder on a house with hundreds of devices: each device scanned all entities, and the
 // Studio asked that for every entity – the Studio hung). HA replaces hass.entities on every registry change, so the
