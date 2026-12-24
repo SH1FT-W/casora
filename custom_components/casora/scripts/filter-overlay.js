@@ -2071,6 +2071,12 @@
       }
     }
 
+    // A room page opens and closes at once; the other pages (lights, climate …) move. Tablet: layout-offsets.js.
+    _roomMove(transition) { return this._config?.room ? 'none' : transition; }
+    // A room: in the same frame, or the phone shows an empty page between Home and the room; but after every page has
+    // handled the switch, or the page that closes hides the sub-badge row this one just took over.
+    _nextFrame() { return this._config?.room ? (step) => queueMicrotask(step) : (step) => requestAnimationFrame(step); }
+
     _dismiss() {
       if (!this._hass || !this._showing) return;
       this._showing = false;
@@ -2151,7 +2157,7 @@
       overlayEl.style.overflow   = '';
       overlayEl.style.pointerEvents = 'none';
       overlayEl.style.clipPath   = 'inset(0%)';
-      overlayEl.style.transition = `opacity 0.22s ${EASE_OUT}, transform 0.30s ${EASE_OUT}, clip-path 0.32s ${EASE_OUT}`;
+      overlayEl.style.transition = this._roomMove(`opacity 0.22s ${EASE_OUT}, transform 0.30s ${EASE_OUT}, clip-path 0.32s ${EASE_OUT}`);
       overlayEl.style.opacity    = '0';
       overlayEl.style.transform  = 'translateY(40%)';
       overlayEl.style.clipPath   = 'inset(6% round 22px)';
@@ -2249,7 +2255,9 @@
         el.style.removeProperty('opacity');
         el.style.removeProperty('pointer-events');
         el.style.transition = 'none';
-        if (zoomHeaderSet.has(el)) {
+        if (this._config?.room) {
+          el.style.opacity         = '1';
+        } else if (zoomHeaderSet.has(el)) {
           el.style.opacity         = '0';
           el.style.transformOrigin = '50% 30%';
           el.style.transform       = 'scale(0.93) translateY(20px)';
@@ -2288,21 +2296,22 @@
       setTimeout(() => mo.disconnect(), 560);
       } // end dashboard-reveal block
 
-      requestAnimationFrame(() => requestAnimationFrame(() => {
+      const nextFrame = this._nextFrame();
+      nextFrame(() => nextFrame(() => {
         if (this._showing) return;
-        blurEl.style.transition = `opacity 0.50s ${EASE_OUT}`;
+        blurEl.style.transition = this._roomMove(`opacity 0.50s ${EASE_OUT}`);
         blurEl.style.opacity    = '0';
         if (_activeOverlay) return;
         _showChromePill();
         // Header springs in from a zoomed-out/below position.
         if (headerWrapper) {
-          headerWrapper.style.transition = `transform 0.62s ${SPRING_IN}, opacity 0.50s ${EASE_OUT}`;
+          headerWrapper.style.transition = this._roomMove(`transform 0.62s ${SPRING_IN}, opacity 0.50s ${EASE_OUT}`);
           headerWrapper.style.transform  = 'scale(1) translateY(0px)';
           headerWrapper.style.opacity    = '1';
         }
         // Section header text springs in with the same depth motion.
         for (const el of zoomHeaderSet) {
-          el.style.transition = `transform 0.62s ${SPRING_IN}, opacity 0.50s ${EASE_OUT}`;
+          el.style.transition = this._roomMove(`transform 0.62s ${SPRING_IN}, opacity 0.50s ${EASE_OUT}`);
           el.style.transform  = 'scale(1) translateY(0px)';
           el.style.opacity    = '1';
         }
@@ -2310,7 +2319,7 @@
         for (const el of scalableEls) {
           if (el === headerWrapper || zoomHeaderSet.has(el)) continue;
           if (npHoldSet.has(el)) continue; // NP: held visible, no spring
-          el.style.transition = `transform 0.62s ${SPRING_IN}`;
+          el.style.transition = this._roomMove(`transform 0.62s ${SPRING_IN}`);
           el.style.transform  = 'scale(1) translateY(0px)';
         }
       }));
@@ -2830,7 +2839,8 @@
       // Active cards first, before anything becomes visible.
       this._sortSectionGrids();
 
-      requestAnimationFrame(() => {
+      const nextFrame = this._nextFrame();
+      nextFrame(() => {
         if (!live()) return;
         if (this._config?.room) {
           setTimeout(() => this._settleRoom(0), 250);
@@ -3039,14 +3049,17 @@
         }
 
         // Blur fades in, overlay fades in, entity sections slide up.
-        requestAnimationFrame(() => {
+        nextFrame(() => {
           if (!live()) return;
 
-          blurEl.style.transition    = `opacity 0.30s ease`;
+          // A swipe (40-swipe-rooms.js) keeps the fade of the room photo; its start has to be drawn first.
+          const swiped = document.documentElement.classList.contains('casora-room-swap');
+          if (swiped) void getComputedStyle(blurEl).opacity;
+          blurEl.style.transition    = swiped ? `opacity 0.30s ease` : this._roomMove(`opacity 0.30s ease`);
           blurEl.style.opacity       = '1';
 
           if (headerWrapper) {
-            headerWrapper.style.transition      = `transform 0.42s ${EASE_OUT}, opacity 0.30s ${EASE_OUT}`;
+            headerWrapper.style.transition      = this._roomMove(`transform 0.42s ${EASE_OUT}, opacity 0.30s ${EASE_OUT}`);
             headerWrapper.style.transformOrigin = '50% 30%';
             headerWrapper.style.transform       = 'scale(0.93) translateY(20px)';
             headerWrapper.style.opacity         = '0';
@@ -3060,7 +3073,7 @@
               el.style.opacity    = '1';
             }
           } else {
-            overlayEl.style.transition = `opacity 0.20s ease`;
+            overlayEl.style.transition = this._roomMove(`opacity 0.20s ease`);
             overlayEl.style.opacity    = '1';
           }
 
@@ -3070,7 +3083,7 @@
             if (w._animIndex !== undefined) {
               const delayMs = (w._animIndex || 0) * 40;
               if (550 + delayMs > maxMs) maxMs = 550 + delayMs;
-              w.style.transition = `transform 0.55s ${delayMs}ms ${SPRING_IN}, opacity 0.26s ${delayMs}ms ease`;
+              w.style.transition = this._roomMove(`transform 0.55s ${delayMs}ms ${SPRING_IN}, opacity 0.26s ${delayMs}ms ease`);
               w.style.transform  = 'translateY(0)';
               w.style.opacity    = '1';
             }
@@ -3405,7 +3418,7 @@
       overlayEl.style.overflow   = '';
       overlayEl.style.pointerEvents = 'none';
       overlayEl.style.clipPath   = 'inset(0%)';
-      overlayEl.style.transition = `opacity 0.22s ${EASE_OUT}, transform 0.30s ${EASE_OUT}, clip-path 0.32s ${EASE_OUT}`;
+      overlayEl.style.transition = this._roomMove(`opacity 0.22s ${EASE_OUT}, transform 0.30s ${EASE_OUT}, clip-path 0.32s ${EASE_OUT}`);
       overlayEl.style.opacity    = '0';
       overlayEl.style.transform  = 'translateY(40%)';
       overlayEl.style.clipPath   = 'inset(6% round 22px)';
