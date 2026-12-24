@@ -19,7 +19,7 @@ assert.equal(core(NOW - 36 * H), 'gestern', 'Statusmeldung: gestern 9 Uhr → ge
 assert.equal(core(NOW - 5 * H), 'vor 5 Std.');
 assert.equal(core(NOW - 60 * H), 'vor 2 Tagen', 'vorgestern 9 Uhr → vor 2 Tagen');
 
-assert.equal(core(NOW - 50 * H), 'vor 2 Tagen', 'vorgestern 19 Uhr → vor 2 Tagen');
+assert.equal(core(NOW - 50 * H), 'vor 2 Tagen', 'the day before yesterday, 19:00 → vor 2 Tagen');
 
 const wm = read('local/05-weich-mehr.js');
 assert.equal(core(NOW - 36 * H, true), 'vor 1 T.', 'short form: 36 h → vor 1 T.');

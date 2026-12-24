@@ -1,4 +1,4 @@
-// Core late: casora-local.js starts the modules after 15 s even without casora-core.js (ADR: fallbacks stay). A module's
+// Core late: casora-local.js starts the modules after 15 s even without casora-core.js. A module's
 // relative time is then empty instead of throwing, and core's casoraAgo takes over when it arrives.
 //   node dev/unit/ago_late_core.mjs
 import assert from 'node:assert/strict';
