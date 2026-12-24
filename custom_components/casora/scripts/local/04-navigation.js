@@ -13,7 +13,6 @@
   // Eigene Ausschlüsse: CASORA_SETTINGS.scenes.exclude (Studio → „Persönliches“, früher einstellungen.js).
   var SCENE_EXCLUDE = (((window.CASORA_SETTINGS || {}).scenes || {}).exclude || []).slice();
   var RESTORE = /(^|_)restore(_|$)/;
-  window.casoraSceneExclude = SCENE_EXCLUDE;
   // The loader may start on the remembered settings and get newer ones later (casora-local.js): same array, new content.
   window.addEventListener('casora-settings-changed', function () {
     var now = (((window.CASORA_SETTINGS || {}).scenes || {}).exclude || []);
@@ -134,7 +133,6 @@
   var INLINE = {
     rooms: svgUri('<rect x="3" y="3" width="18" height="18" rx="4.2"/><path d="M12.6 3v8.4M3 11.4h18M9.2 11.4V21"/>'),
   };
-  window.casoraNavGlyph = function (name) { return INLINE[name] || null; };
   /* Seitenverhältnis (viewBox B/H) je SVG: gleiche optische Größe statt "contain" (Bett ist breit, Kühlschrank hoch). */
   var SF_RATIO = { 'living-room': 1.147, kitchen: 0.627, desktop: 1.144, bedroom: 1.518, bathroom: 1.048,
     'door-open': 0.716, 'laundry-room': 1.051, plant: 1.154 };

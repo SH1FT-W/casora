@@ -71,8 +71,6 @@ _LOGGER = logging.getLogger(__name__)
 
 HEMMA_DOMAIN = "hemma"
 HEMMA_DIR = f"custom_components/{HEMMA_DOMAIN}"
-# HACS-Pakete, die Hemma sind (Kleinschreibung).
-HACS_NAMES = ("willsanderson/hemma",)
 # GitHub id of willsanderson/Hemma: HACS uses it for the repository's device and update entity.
 HEMMA_REPO_ID = "1100856001"
 # Hemmas Skripte und seine Schrift (Casora bringt eigene Schriften mit).
