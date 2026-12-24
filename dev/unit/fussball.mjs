@@ -415,11 +415,13 @@ assert.equal(window.casoraTr(T.casora_game.variables.casora_default_name), 'Game
 LANG = 'sk';
 assert.equal(window.casoraTr(T.casora_game.variables.casora_default_name), 'Hra', 'sk: Name der Gaming-Kachel');
 // Das Gaming-Popup ohne Spiel (Zweig „game account“ im Medien-Popup): Bühne und Zeile darunter.
-const popupBody = (0, eval)(T.casora_media.tap_action.casora_popup.content.match(/custom_fields: \{ body: ("\[\[\[\\n  const UI = window\._casoraUI;[\s\S]*?\]\]\]") \}/)[1]);
+const popupLit = T.casora_media.tap_action.casora_popup.content.match(/custom_fields: \{ body: ("\[\[\[\\n  const UI = window\._casoraUI;[\s\S]*?\]\]\]") \}/);
+assert.ok(popupLit, 'wheel body found');
 const gameUI = { esc: (s) => String(s), tokens: {}, empty: (o) => '<p>' + o.text + '</p>', stage: (type, o) => o.html + o.controls };
-const idlePopup = new Function('window', 'states', 'hass', 'variables', 'entity', 'user', popupBody.trim().slice(3, -3))(
-  { _casoraUI: gameUI, casoraWall: window.casoraWall, casoraDayStart: window.casoraDayStart }, {}, {}, { v3: true },
-  { entity_id: 'sensor.game_account', state: 'online', last_changed: new Date().toISOString(), attributes: {} }, {});
+const idlePopup = run((0, eval)(popupLit[1]), {
+  window: { _casoraUI: gameUI, casoraWall: window.casoraWall, casoraDayStart: window.casoraDayStart }, states: {}, hass: {}, variables: { v3: true },
+  entity: { entity_id: 'sensor.game_account', state: 'online', last_changed: new Date().toISOString(), attributes: {} }, user: {},
+});
 assert.deepEqual([...window.casoraTr(idlePopup).matchAll(/>([^<]*žiadn[^<]*)</gi)].map((m) => m[1]),
   ['Momentálne žiadna hra', 'Žiadna hra'], 'sk: Gaming-Popup ohne Spiel');
 LANG = 'de';
