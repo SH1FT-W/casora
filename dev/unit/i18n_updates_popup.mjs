@@ -264,7 +264,7 @@ for (const lang of LANGS) {
 // ── The running row and the device popups' „läuft seit …“: the time once, as the translator reads it ──
 // The row says „läuft seit 5 Min.“ (core's word for the time, under a minute „1 Min.“); the translator adds the verb and
 // the length of time. Literal texts per language, so a row with „since“ and „ago“ together fails.
-const RUN_LANGS = ['en', 'es', 'fr', 'it', 'nb', 'nl', 'pl', 'pt', 'sk'];
+const RUN_LANGS = [...LANGS, 'sk'];
 const TR = Object.fromEntries(RUN_LANGS.map((lang) => [lang, translator(lang)]));
 const runningRow = (ageMs) => {
   const st = { ...base(), 'update.run': upd('Running', { in_progress: true }), [AI]: ai([an('update.run', { status: 'running', checked: iso(ageMs) })]) };
@@ -285,6 +285,9 @@ const RUNNING = [
   [2 * DAY, 'läuft seit 2 Tagen', { en: 'running for 2 days', es: 'en marcha desde hace 2 días', fr: 'en marche depuis 2 jours', it: 'in funzione da 2 giorni',
     nb: 'har kjørt i 2 dager', nl: 'bezig sinds 2 dagen', pl: 'pracuje od 2 dni', pt: 'a funcionar há 2 dias', sk: 'beží už 2 dní' }],
 ];
+// The label „Läuft seit“ of two device rows; its value is always a length of time.
+const LABEL = { en: 'Running for', es: 'En marcha desde hace', fr: 'En marche depuis', it: 'In funzione da', nb: 'Har kjørt i', nl: 'Bezig sinds',
+  pl: 'Pracuje od', pt: 'A funcionar há', sk: 'Beží už' };
 // The device popups' running time (02-devices.js: 'läuft seit ' + U.dur(…)) and the other two texts the line must keep.
 const DEVICE = { en: 'running for 1 h 5 min', es: 'en marcha desde hace 1 h 5 min', fr: 'en marche depuis 1 h 5 min', it: 'in funzione da 1 h 5 min',
   nb: 'har kjørt i 1 t 5 min', nl: 'bezig sinds 1 u 5 min', pl: 'pracuje od 1 godz. 5 min', pt: 'a funcionar há 1 h 5 min', sk: 'beží už 1 h 5 min' };
@@ -298,6 +301,7 @@ for (const [age, de, want] of RUNNING) {
 }
 for (const lang of RUN_LANGS) {
   expectText(TR[lang]('läuft seit 1 Std. 5 Min.'), DEVICE[lang], lang + ', device popup „läuft seit 1 Std. 5 Min.“');
+  expectText(TR[lang]('Läuft seit'), LABEL[lang], lang + ', label „Läuft seit“');
   expectText(TR[lang]('geprüft vor 5 Min.'), CHECKED[lang], lang + ', „geprüft vor 5 Min.“');
 }
 expectText(TR.en('Läuft seit 14:30'), 'Running since 14:30', 'en, „Läuft seit 14:30“ (a clock time stays)');
