@@ -49,6 +49,7 @@ export function loadCoreAgo(window, Date = globalThis.Date, document = { querySe
 export function loadCoreSince(window, document, { time = true } = {}) {
   if (time) new Function('window', 'document', timeSource)(window, document);
   new Function('window', 'document', coreCut('  var startC = ', '  window.casoraStateWord = '))(window, document);
+  new Function('window', coreCut('  function ago(', '  var ALARM_WORD = '))(window);   // under an hour _sinceText says casoraAgo
   const head = '    _sinceText(cur) {';
   const body = coreCut(head, '\n    }\n').slice(head.length);
   return new Function('window', 'return function (cur) {' + body + '\n};')(window);
