@@ -17487,14 +17487,13 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     return (st && st.attributes && st.attributes.device_class) || '';
   }
 
-  /* Kalendertage seit „vor m Minuten“ (#11): vor 36 Stunden ist gestern, nicht „vor 2 Tagen“.
-     Für alle „vor X T.“/„vor X Tagen“ der Module (statt Math.round(m / 1440)). */
   /* Whole minutes for a relative time („vor 2 Min.“): under one minute 0 – „gerade eben“ (owner, 01.11.2026), also
      where rounding said „vor 1 Min.“ from 30 s on; from one minute on rounded as before. ms: time since, in ms. */
   window.casoraAgoMin = function (ms) {
     var d = Number(ms);
     return d >= 60000 ? Math.round(d / 60000) : 0;
   };
+  /* Calendar days since „m minutes ago“. Casora's own code calls casoraAgo; this stays for card templates changed by hand. */
   window.casoraDaysAgo = function (m) {
     var now = Date.now(), then = now - Math.max(0, Number(m) || 0) * 60000;
     return Math.max(1, Math.round((window.casoraDayStart(now) - window.casoraDayStart(then)) / 86400000));

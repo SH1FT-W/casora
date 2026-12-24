@@ -31,7 +31,7 @@ assert.equal(since(new RealDate(NOW - 36 * H).toISOString()), '1 Tag', 'Dauer 36
 assert.equal(since(new RealDate(NOW - 5 * H).toISOString()), '5 Std.');
 console.log('ok relative_zeit');
 
-// Alle übrigen „vor X T.“/„vor X Tagen“ der Module rechnen über window.casoraDaysAgo (Kalendertage).
+// Calendar days: casoraDaysAgo, and no module counts 24-hour blocks on its own.
 {
   const core = read('casora-core.js');
   const def = pick(core, /  window\.casoraDaysAgo = function \(m\) \{[\s\S]*?\n  \};/);
