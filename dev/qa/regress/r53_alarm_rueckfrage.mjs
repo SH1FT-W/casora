@@ -1,4 +1,4 @@
-// @zustand: demo
+// @zustand: arbeit
 // Gewünscht (07.10.2026): Beim Scharfschalten fragt Casora nach, wenn ein Fenster/eine Tür offen
 // oder ein Schloss entriegelt ist („Achtung: 1 Fenster offen – Trotzdem scharf schalten?“).
 // Erwartet: offenes Fenster → Dialog, „Abbrechen“ lässt die Anlage unscharf; alles zu → kein Dialog.
@@ -12,7 +12,8 @@ await dashboard(page, dash.url + '/' + (dash.config.views[0].path || '0'));
 
 const info = await page.evaluate(() => {
   const hass = document.querySelector('home-assistant').hass, S = hass.states;
-  const ids = window.casoraArmIds(window._casoraLovelaceCfg(), hass.user);
+  // Wie die Rückfrage selbst: auch die Türen und Fenster des Hauses, nicht nur die des Badges. „Abwesend“ nennt alle.
+  const ids = window.casoraArmIds(window._casoraLovelaceCfg(), hass.user, hass, 'alarm_arm_away');
   const flat = [].concat(...ids.map((id) => (id.startsWith('binary_sensor.') && Array.isArray(S[id]?.attributes?.entity_id)) ? S[id].attributes.entity_id : [id]));
   return { flat, alarm: Object.keys(S).find((e) => e.startsWith('alarm_control_panel.')) };
 });
