@@ -1,5 +1,6 @@
 // Every place that says "how long ago", loaded as it stands in the source, with the shared clock under it.
-//   loadAgoCallers(clock, root) → { window, callers: { name: (ms) => text } }
+//   loadAgoCallers(clock, root) → { callers, minutes: { name: (ms) => text } }
+// minutes: the places that say the age under an hour only, and a clock time („seit 14:42“) from then on.
 // clock: { now } in epoch ms, read at every call. root: the tree to read (default: this one). The older design's
 // wrappers take a time string, a number or a Date; every caller here takes the event's epoch ms.
 import fs from 'node:fs';
@@ -93,5 +94,21 @@ export function loadAgoCallers(clock, root = HERE) {
   const sceneCore = new Function('window', 'Date', 'sceneId', 'states', scene + '\nreturn ago;');
   callers.casora_scene_core = (ms) => sceneCore.call({ lastActive: () => ms }, window, FakeDate, 's', {});
 
-  return { window, callers, fn, run, script, templates, code, iso, FakeDate };
+  const co = run('var ago;\n' + statement(script('local/42-co.js'), 'ago = function (t') + '\nreturn ago;');
+  callers['CO detector'] = (ms) => co(ms, clock.now);
+
+  const minutes = {};
+  for (const [name, v, out] of [['casora_media', 'gT', 'gSince'], ['casora_switch', 'lc', 'since']]) {
+    const src = code(templates[name].tap_action.casora_popup.content);
+    const a = src.indexOf('const m = (window.casoraAgoMin', src.indexOf(`isFinite(${v})`));
+    assert.ok(a > 0, name);
+    const body = src.slice(a, src.indexOf(statement(src, out + ' = ', a), a)) + statement(src, out + ' = ', a);
+    const f = new Function('window', 'Date', v, `let ${out} = null;\n${body}\nreturn ${out};`);
+    minutes[name] = (ms) => f(window, FakeDate, ms);
+  }
+  window.casoraSinceMs = (cur) => cur.ms;
+  const since = run('return { ' + statement(core, '_sinceText(cur) {', 0, true) + ' };')._sinceText;
+  minutes['popup head'] = (ms) => since({ ms });
+
+  return { window, callers, minutes };
 }

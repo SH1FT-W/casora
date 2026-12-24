@@ -7,11 +7,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { loadCoreAgo } from './lib/core_clock.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const read = (p) => fs.readFileSync(new URL(p, ROOT), 'utf8');
 const stub = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : stub()), apply: () => stub() });
 const win = { innerWidth: 1440 };
+loadCoreAgo(win);
 const box = { window: win, document: stub(), setTimeout, console, getComputedStyle: () => ({}), localStorage: { getItem: () => null } };
 vm.createContext(box);
 for (const f of ['00-finder.js', '42-co.js']) vm.runInContext(read('custom_components/casora/scripts/local/' + f), box);
