@@ -896,7 +896,6 @@ window._hpMultiTap = function (ev, kind) {
   var H = {};
   try { H = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { H = {}; }
   var REG = {};
-  window._casoraSplitH = H;
 
   window._casoraSplit = function (id, left, right, opt) {
     opt = opt || {};
@@ -983,7 +982,6 @@ window._hpMultiTap = function (ev, kind) {
     });
     if (changed) { try { localStorage.setItem(KEY, JSON.stringify(H)); } catch (e) {} }
   };
-  window._casoraSplitMeasure = measure;
   // Nur die Markierung (für Spalten mit eigenem row-gap statt _casoraColGap, z. B. Energie/Netzwerk-Vorlage).
   window._casoraSplitMark = function (keys) {
     var id = keys && REG[keys.join(',')];

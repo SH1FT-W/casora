@@ -2166,7 +2166,6 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
     pickedWarnings.m = { cfg: lc, ids: ids.length ? ids : null };
     return pickedWarnings.m.ids;
   }
-  window._casoraPickedWarnings = pickedWarnings;
 
   // A warning source: the NINA/Meteoalarm prefix from the settings, a DWD level sensor (any name), a warning slot of
   // „Wetter & Warnungen“ or any sensor picked in a weather warning tile (#196: those kept HA's generic
@@ -3258,7 +3257,6 @@ window.casoraComfortLevel = function (kind, v, unit, ctx) {
     for (var k in R) if (Object.prototype.hasOwnProperty.call(R, k) && k.trim().toLowerCase() === s && known(R[k])) return R[k];
     return null;
   };
-  window.casoraComfortChosen = chosen;
   var hassOf = function (ctx) {
     if (ctx && ctx.hass && ctx.hass.states) return ctx.hass;
     var ha = typeof document !== 'undefined' && document.querySelector ? document.querySelector('home-assistant') : null;

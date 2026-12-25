@@ -973,7 +973,6 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     if (window.casoraHaptic) window.casoraHaptic('light');
     if (window.casoraNotice) window.casoraNotice({ message: T('Nur ansehen – hier wird nichts geschaltet'), duration: 3000 }, { overPopup: true });
   };
-  window.casoraViewOnlyHint = viewHint;
   var asksFirst = function (ev) {
     var path = ev.composedPath ? ev.composedPath() : [];
     for (var i = 0; i < path.length && i < 40; i++) {
@@ -3245,7 +3244,6 @@ window.casoraMenuGlass = {
     }
     return true;
   };
-  window.casoraToastLift = lift;
   var n = 0;
   (function tryLift() { if (!lift() && ++n < 20) setTimeout(tryLift, 1500); })();
   window.casoraNotice = function (detail, opts) {
@@ -3373,21 +3371,6 @@ window.casoraMenuGlass = {
       localStorage.removeItem('casora_weather_temp_sensor');
     } catch (e) { /* private mode */ }
   }, 1000);
-
-  window.CASORA_DOMAIN_GLYPH = {
-    light: 'light', switch: 'plug', input_boolean: 'plug',
-    fan: 'fan', climate: 'thermostat', humidifier: 'humidifier',
-    media_player: 'speaker', lock: 'lock-fill', cover: 'curtain-open',
-    vacuum: 'vacuum', script: 'scenes', scene: 'scenes',
-    automation: 'scenes', button: 'power_on', input_button: 'power_on',
-    binary_sensor: 'motion', remote: 'tv', water_heater: 'hot_water',
-    valve: 'curtain-open', siren: 'motion',
-  };
-
-  window.casoraDomainGlyph = function (eid) {
-    var dom = String(eid || '').split('.')[0];
-    return window.CASORA_DOMAIN_GLYPH[dom] || 'default';
-  };
 
   window.CASORA_MDI = {
     alert: 'mdi:alert', automation: 'mdi:robot', binary_sensor: 'mdi:radiobox-blank',
@@ -4054,26 +4037,6 @@ window.casoraMenuGlass = {
         }
       });
     }
-    // Nachmessen nach dem Zeichnen: Die Canvas-Messung bei 100 px unterschätzt kleine Schrift
-    // (Inter mit optischer Größe, Safari um bis zu 10 %) – dann blieb doch ein „…“ stehen.
-    window.casoraFitFix = function (root) {
-      if (!root || !root.querySelectorAll) return;
-      root.querySelectorAll('span[data-casora-fit]').forEach((sp) => {
-        const box = sp.parentElement;
-        const avail = box ? box.clientWidth : 0;
-        if (sp.style.whiteSpace === 'normal') return;
-        // Mit max-width:100% ist die Box nie breiter als der Platz – der Text darin schon.
-        const w = Math.max(sp.getBoundingClientRect().width, sp.scrollWidth);
-        if (!avail || !w || w <= avail + 0.5) return;
-        const fs = parseFloat(getComputedStyle(sp).fontSize);
-        const pfs = box ? parseFloat(getComputedStyle(box).fontSize) : 0;
-        const min = pfs > 0 ? pfs * 0.72 : 0;
-        let next = fs * avail / w * 0.985;
-        /* Unter der Untergrenze nicht weiter schrumpfen, sondern zweizeilig umbrechen. */
-        if (min && next < min) { next = min; sp.style.whiteSpace = 'normal'; sp.style.textAlign = 'start'; }
-        if (fs > 0) sp.style.fontSize = next.toFixed(2) + 'px';
-      });
-    };
   }
 
   // casora-midfit:start
@@ -9164,7 +9127,6 @@ window.casoraMenuGlass = {
     if (typeof nextBack === 'function' && nextBack !== prevBack) return 'forward';
     return 'same';
   }
-  window._casoraNavDirection = navDirection;
   // „Licht Badezimmer“ unter dem Etikett „Badezimmer“ → „Licht“ (Raum steht schon darüber).
   function stripRoom(title, room) {
     var t = String(title || '');
