@@ -1,15 +1,19 @@
 // @zustand: arbeit
 // @parallel: ui
-// @deckt: custom_components/casora/scripts/filter-overlay.js#_ensureDashboardHeader, custom_components/casora/scripts/local/41-display-diag.js#layout,collect,format
+// @deckt: custom_components/casora/scripts/filter-overlay.js#_ensureDashboardHeader, custom_components/casora/scripts/local/41-display-diag.js#layout,collect,format, custom_components/casora/scripts/local/04-navigation.js#_syncDock,connectedCallback
 // Reported (#309, iPhone 440×796, Casora Glas, English): on the phone's Home the head capsule (bell, Assist, ⋯) at the
 // top right lay over the weather next to the title; the display diagnosis said "overlap: none". In the Casora designs
 // the capsule moves into the bottom nav bar and the design shrinks the head's reserve above the title to 8px. Where it
 // stays at the top (phone without the bottom bar), filter-overlay.js shows it after 3 s and sets the reserve back to
 // 52px – inline on <html>, where casora-theme.js's :root rule (!important, since 26.10) beat it: the head stayed at 8px.
+// Also seen in a test home, phone size with the bottom bar: a large empty band above the title (title at 56px, reserve
+// still 52px although the bar is there). Expected with the bar: title under 40px.
 // Expected, on WebKit at 440×796 and 393×852 (DPR 3, touch, iPhone UA), Casora Glas light, English, phone layout with
 // the bottom bar left out of the config (only in the browser, nothing saved): the capsule at the top covers neither
 // the weather nor the title, and the diagnosis reports "head_pill: top" and no head_pill overlap. With the bar (440):
 // the capsule sits in the bar and the head keeps its small reserve (title near the top).
+// The late case (browser only, nothing saved): the bar docks only after filter-overlay's 3 s timer has set 52px
+// !important (LATE_DOCK holds the bar's capsule answer back until then). The title must still end near the top.
 // R9640_SHOTS=<dir>: saves the top of the 440×796 Home (with and without the bar).
 import { open, usePage, casoraDashboard, dashboard, check, need, finish } from './lib.mjs';
 
@@ -46,6 +50,18 @@ const NO_NAV = () => {
   };
 };
 
+// The slow-load case (browser only): the bar gets the head capsule only after filter-overlay's 3 s timer has set 52px !important.
+const LATE_DOCK = () => {
+  let real = null;
+  const timerRan = () => {
+    const s = document.documentElement.style;
+    if (s.getPropertyValue('--casora-mhead-reserve').trim() === '52px' && s.getPropertyPriority('--casora-mhead-reserve') === 'important') window.__timerFirst = true;
+    return window.__timerFirst === true;
+  };
+  Object.defineProperty(window, '_casoraChromeHost', { configurable: true,
+    get: () => real && (() => (timerRan() ? real() : null)), set: (fn) => { real = fn; } });
+};
+
 // Capsule holder, title and weather of the phone head, in the window.
 const MEASURE = () => {
   const R = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0
@@ -60,13 +76,14 @@ const MEASURE = () => {
 };
 const hits = (a, b) => !!(a && b && Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1);
 
-async function home(w, h, noNav) {
+async function home(w, h, noNav, late = false) {
   const o = await open({ width: w, height: h, mobile: true, safari: true, scale: 3, dark: false, theme: 'Casora Glas',
     locale: 'en-US', lang: 'en', userAgent: UA });
   const { page } = o;
   usePage(page);
   await page.addInitScript(() => { try { localStorage.setItem('casora_mobile_filter', 'all'); } catch (e) { /* none */ } });
   if (noNav) await page.addInitScript(NO_NAV);
+  if (late) await page.addInitScript(LATE_DOCK);
   await dashboard(page, phoneUrl);
   // Without the bar the capsule shows after filter-overlay's 3 s; with it, it docks. Wait for either, then settle.
   await page.waitForFunction((noNav) => {
@@ -101,14 +118,18 @@ for (const [w, h] of [[440, 796], [393, 852]]) {
   await o.browser.close();
 }
 
-{
-  const tag = '440×796 with the bar';
-  const o = await home(440, 796, false);
+for (const late of [false, true]) {
+  const tag = `440×796 with the bar${late ? ', docking after the 3 s timer' : ''}`;
+  const o = await home(440, 796, false, late);
+  if (late) {
+    const tf = await o.page.evaluate(() => window.__timerFirst);
+    await check(`${tag}: the timer had set 52px !important before the bar docked`, tf === true, tf);
+  }
   const m = await o.page.evaluate(MEASURE);
   await need(`${tag}: capsule and title measured`, m.pill && m.title, m);
   await check(`${tag}: the capsule sits in the bottom bar`, m.inBar && m.pill.t > 796 / 2, m);
   await check(`${tag}: the head keeps its small reserve (title near the top)`, m.title.t < 40, m);
-  await shotTop(o.page, 'home-440x796-with-bar');
+  if (!late) await shotTop(o.page, 'home-440x796-with-bar');
   await o.browser.close();
 }
 

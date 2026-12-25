@@ -375,7 +375,7 @@
           // Already 8px inline: setting it again changes nothing. Skips a forced style recalculation on every
           // style change of <html> (popups lock the page scroll there on each open).
           if (root.style.getPropertyValue('--casora-mhead-reserve').trim() === '8px') return;
-          if (getComputedStyle(root).getPropertyValue('--casora-mhead-reserve').trim() !== '8px') root.style.setProperty('--casora-mhead-reserve', '8px');
+          if (getComputedStyle(root).getPropertyValue('--casora-mhead-reserve').trim() !== '8px') root.style.setProperty('--casora-mhead-reserve', '8px', 'important');
         });
         window._hmnResvObs.observe(root, { attributes: true, attributeFilter: ['style'] });
       }
@@ -558,8 +558,13 @@
       if (window._hmnOwner && window._hmnOwner !== this && window._hmnOwner.isConnected) return;
       this._takeOver();
       // Casora/Nebel setzen 8px schon im Design; ohne Leisten-Kapsel braucht der Kopf oben wieder Platz (52).
-      if (dockedAny) root.style.setProperty('--casora-mhead-reserve', '8px');
-      else if (soft) root.style.setProperty('--casora-mhead-reserve', '52px');
+      // 8px is !important: WebKit (iPhone Safari) ignores a plain write over filter-overlay's inline 52px !important.
+      if (dockedAny) root.style.setProperty('--casora-mhead-reserve', '8px', 'important');
+      else if (soft) {
+        // Drops our own 8px first, WebKit would keep it (see above).
+        if (root.style.getPropertyValue('--casora-mhead-reserve').trim() === '8px') root.style.removeProperty('--casora-mhead-reserve');
+        root.style.setProperty('--casora-mhead-reserve', '52px');
+      }
       else root.style.removeProperty('--casora-mhead-reserve');
     }
     /* Pfad statt mdi: → SF-Symbol-SVG aus /casora_assets/icons per mask-image (ha-icon hat unberechenbare Innenmaße). */
