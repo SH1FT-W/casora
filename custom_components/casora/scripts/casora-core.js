@@ -5028,6 +5028,7 @@ window.casoraMenuGlass = {
     window._casoraNPSeekUI = true;
     const KEY_MS = 400, SLOP = 6;
     const mmss = (x) => { x = Math.max(0, Math.round(x)); const h = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60), r = x % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(r).padStart(2, '0'); };   // display-zone: duration, a playback position
+    window._casoraNPClock = mmss;   // the mm:ss of the bar's time labels (59-media-library.js)
     const seekOf = (ev) => {
       const path = (ev.composedPath && ev.composedPath()) || [ev.target];
       for (let i = 0; i < path.length; i++) {
@@ -8257,6 +8258,8 @@ window.casoraMenuGlass = {
       transition: opacity 200ms ease;
     }
     :host([more-below]) .more { opacity: 1; }
+    /* The media library's bar (np-bar) sits where this fade lies: no fade while the bar shows. */
+    :host([more-below][np-bar]) .more { opacity: 0; }
     .content .container {
       /* Unten Luft bis zur Sheet-Kante, damit die letzte Zeile (samt Schatten) beim
          Ende des Scrollens nicht an der Kante klebt (Weich-Audit M3: 36px). */
