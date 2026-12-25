@@ -448,5 +448,36 @@ const kickStub = (c) => { c.kicked++; };
 assert.match(ROW, /window\._casoraLocalStarted \|\| window\._casoraLocalLoaded/, 'veil: start modules are enough');
 assert.match(ROW, /addEventListener\('casora-local-started', this\._bootCheck\)/, 'veil listens for casora-local-started');
 
+// 9) casora-preload.js: modulepreload links for the URLs in its own ?u=, Casora's scripts on this server only,
+//    nothing on settings pages, nothing run.
+const PRE = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-preload.js', import.meta.url), 'utf8');
+const preRun = (pathname, w = {}, lang = 'de-DE') => {
+  const links = [];
+  const doc = { createElement: () => ({}), head: { appendChild: (l) => links.push(l) } };
+  const loc = { pathname, href: 'http://ha.test' + pathname, origin: 'http://ha.test' };
+  const u = '/casora_scripts/casora-i18n.js?v=1,/casora_scripts/casora-core.js?v=2,http://evil.test/casora_scripts/x.js,/local/y.js';
+  const store = { 'casora.i18n.lang': null };
+  new Function('window', 'document', 'location', 'localStorage', 'navigator', '__META', PRE.replace(/import\.meta\.url/g, '__META'))(
+    w, doc, loc, { getItem: (k) => store[k] ?? null }, { language: lang },
+    'http://ha.test/casora_scripts/casora-preload.js?v=5&u=' + u);
+  return links;
+};
+// German is the source text: no phrase file. The modulepreloads are the same in every language.
+const onDash = preRun('/dashboard-x/home');
+assert.deepEqual(onDash.map((l) => [l.rel, l.href]), [['modulepreload', 'http://ha.test/casora_scripts/casora-i18n.js?v=1'],
+  ['modulepreload', 'http://ha.test/casora_scripts/casora-core.js?v=2']], 'preload: own scripts with their ?v=, nothing else');
+// Another language: its phrase file, with casora-i18n.js's ?v= and as a fetch (same credentials as its fetch()).
+assert.deepEqual(preRun('/dashboard-x/home', {}, 'nl-NL').filter((l) => l.as === 'fetch').map((l) => [l.rel, l.as, l.crossOrigin, l.href]),
+  [['preload', 'fetch', 'anonymous', '/casora_scripts/i18n/nl.json?v=1']], 'preload: the phrase file of the browser language, with the stamp');
+// The same file as casora-i18n.js's pick(): a language without a file gets English, so nothing asks for a missing file.
+const phraseFile = (lang) => preRun('/dashboard-x/home', {}, lang).filter((l) => l.as === 'fetch').map((l) => l.href);
+assert.deepEqual(phraseFile('sv-SE'), ['/casora_scripts/i18n/en.json?v=1'], 'preload: a language without a phrase file gets English');
+const FILES = fs.readdirSync(new URL('../../custom_components/casora/scripts/i18n/', import.meta.url)).map((f) => f.replace('.json', ''));
+for (const l of FILES) assert.deepEqual(phraseFile(l), [`/casora_scripts/i18n/${l}.json?v=1`], `preload: ${l} has its own phrase file`);
+assert.equal(preRun('/config/integrations').length, 0, 'preload: not on settings pages');
+assert.equal(preRun('/casora-studio').length, 0, 'preload: not in the Studio');
+assert.equal(preRun('/dashboard-x/home', { casoraEsc: () => '' }).length, 0, 'preload: not on a page that already runs Casora');
+assert.ok(!/\bimport\(/.test(PRE), 'preload runs nothing');
+
 console.log('ok lader_stufen');
 process.exit(0); // the WebSocket of some runs never answers on purpose

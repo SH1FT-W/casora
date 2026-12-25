@@ -5,7 +5,7 @@
 Covers the preload URL (exactly the resource URLs of i18n, core and loader, in that order, plus casora-time.js, which core
 imports with core's own ?v=; nothing else), the
 registration on every page (frontend.add_extra_js_url), the swap on a new stamp, none in yaml mode, the removal
-on unload, and the browser side (scripts/casora-preload.js: modulepreload only, not on settings pages).
+on unload, and the browser side (scripts/casora-preload.js: modulepreload and the phrase file as fetch preload, not on settings pages).
 """
 
 from __future__ import annotations
