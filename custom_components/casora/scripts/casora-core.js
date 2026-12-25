@@ -20581,19 +20581,21 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   };
   window._casoraHoldModeOf = fromConfig;
   window._casoraRoomAtOnceOf = atOnceOf;
-  window.casoraRoomAtOnce = function () { return window._casoraRoomAtOnce === true; };
   window._casoraHoldTimersOf = timersOf;
   window._casoraLaundryInsideOf = laundryOf;
   window._casoraHoldModeRefresh = refresh;
   window._casoraSortModeOf = sortOf;
   window._casoraSortModeRefresh = function () { refresh(); return window._casoraSortMode; };
   window._casoraBadgeTapOf = tapOf;
-  // Asked while a card renders (a phone badge's tap_action is fixed when its row renders): look for the dashboard
-  // again even within the 5 s pause of a lookup that found none (the first one runs before the dashboard is there).
-  window.casoraBadgeTapToggle = function () {
+  // Asked when the answer is needed at once: look for the dashboard again even within the 5 s pause of a lookup that
+  // found none (the first one runs before the dashboard is there).
+  var lookAgain = function () {
     try { if (!root || !root.isConnected) lookedAt = 0; refresh(); } catch (e) { /* the last value stands */ }
-    return window._casoraBadgeTap === 'toggle';
   };
+  // Asked while a card renders: a phone badge's tap_action is fixed when its row renders.
+  window.casoraBadgeTapToggle = function () { lookAgain(); return window._casoraBadgeTap === 'toggle'; };
+  // Asked on a room change, which can come before any tap or right after the load (layout-offsets.js, filter-overlay.js).
+  window.casoraRoomAtOnce = function () { lookAgain(); return window._casoraRoomAtOnce === true; };
 
   ['pointerdown', 'keydown'].forEach(function (t) {
     window.addEventListener(t, function () { try { refresh(); } catch (e) { /* bleibt beim letzten Wert */ } }, { capture: true, passive: true });

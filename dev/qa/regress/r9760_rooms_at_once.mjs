@@ -62,7 +62,7 @@ const setAtOnce = (page, value) => page.evaluate((value) => {
   return true;
 }, value);
 // Asked after a wait: the view gets the new config only when the panel has rendered.
-const readAtOnce = (page) => page.evaluate(() => { window._casoraHoldModeRefresh(); return window.casoraRoomAtOnce(); });
+const readAtOnce = (page) => page.evaluate(() => window.casoraRoomAtOnce());
 
 for (const [state, value, atOnce] of [['on (the default)', null, false], ['off', false, true]]) {
   {
