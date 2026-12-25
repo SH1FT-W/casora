@@ -177,7 +177,7 @@
 
   var entries = [];
   M._entries = function () { return entries; };
-  M._open = function (e, key) { return open(e, key); };   // for dev/unit/no_eval.mjs
+  M._open = function (e, key) { return open(e, key); };   // test seam: dev/unit/no_eval.mjs, np_player_popup_tap.mjs
   var timer = 0;
 
   M.mount = function (card, cfg, kind) {
