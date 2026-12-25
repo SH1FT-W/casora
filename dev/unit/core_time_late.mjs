@@ -60,6 +60,8 @@ await new AsyncFunction('window', 'document', 'location', loadBlock)(w3, documen
 console.error = err;
 assert.equal(w3.casoraTimeZone(), 'Asia/Tokyo', 'a helper that is already there is kept');
 assert.equal(w3.casoraDayKey(0), 'mine', 'both of them');
+new Function('window', coreCut('  function ago(', '  var ALARM_WORD = '))(w2);
+assert.equal(w2.casoraAgo(Date.now() - 90 * 60000), 'vor 90 Min.', 'degraded relative time: whole minutes, no throw');
 
 // No second copy of the clock rule: after a failed load the clock helpers do not exist, and the header clock (the HTML for
 // the tile, the casora-clock element) stays empty without throwing and without a tick.
@@ -144,11 +146,12 @@ assert.equal(hmOf.call(null, 0) === '', true, 'and no throw');
   console.error = () => {};
   await new AsyncFunction('window', 'document', 'location', loadBlock)(w5, document, loc);
   console.error = err;
-  const fallbackShort = w5.casoraShortDate;
+  const fallbackShort = w5.casoraShortDate, fallbackCount = w5.casoraAgoCount;
   new Function('window', 'document', timeSource)(w5, document);
   assert.equal(typeof w5.casoraClockText, 'function', 'after the fallback, the real file still defines the clock text');
   assert.equal(w5.casoraClockText(hass, false, at), '22:05', 'the clock draws in the Display zone');
   assert.notEqual(w5.casoraShortDate, fallbackShort, "and the real short date replaces core's fallback");
+  assert.notEqual(w5.casoraAgoCount, fallbackCount, "and the real count replaces core's fallback");
 }
 
 // An older casora-time.js (casoraTimeZone only) was loaded before: loading this one still defines the clock text and date,

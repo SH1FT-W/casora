@@ -493,8 +493,7 @@
     // „vor 41 Min.“ instead of „41m“; a motion sensor as the source: „Bewegung vor 2 Min.“
     age: function (ms, motion) {
       if (!isFinite(ms) || ms < 0) return '';
-      var m = Math.floor(ms / 60000);
-      var t = m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.floor(m / 60) + ' Std.' : 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.floor(m / 1440)) + ' T.';
+      var t = window.casoraAgo(Date.now() - ms, true);
       return motion ? 'Bewegung ' + t : t;
     },
     // Back to the overview – a visible arrow over the live picture.

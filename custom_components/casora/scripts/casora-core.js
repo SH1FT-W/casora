@@ -137,6 +137,7 @@
     if (!window.casoraHomeWall) window.casoraHomeWall = window.casoraWall;
     if (!window.casoraHomeDayStart) window.casoraHomeDayStart = window.casoraDayStart;
     if (!window.casoraShortDate) window.casoraShortDate = (t) => new Intl.DateTimeFormat(window.casoraLocale ? window.casoraLocale() : 'de-DE', { day: 'numeric', month: 'short' }).format(new Date(t));   // display-zone: fallback, degraded block when casora-time.js failed to load: device zone by design
+    if (!window.casoraAgoCount) window.casoraAgoCount = (ms) => ({ n: Math.max(0, Math.round((Date.now() - ms) / 60000)), unit: 'min' });
   }
 }
 // casora-time:end
@@ -2262,14 +2263,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   window.casoraCamAge = function (ms, refreshS) {
     if (!isFinite(ms)) return '';
     if (refreshS === 0 ? ms <= 25000 : window.casoraCamFresh(ms, refreshS)) return 'Aktuell';
-    var s = Math.max(0, Math.floor(ms / 1000));
-    // Under a minute „gerade eben“, as every relative time (owner, 01.11.2026; was „vor 40 s“).
-    if (s < 60) return 'gerade eben';
-    var m = Math.floor(s / 60);
-    if (m < 60) return 'vor ' + m + ' Min.';
-    if (m < 1440) return 'vor ' + Math.floor(m / 60) + ' Std.';
-    // Kalendertage (#11): vor 30 Std. ist „vor 1 T.“ (gestern), nicht abgerundet nach 24-h-Blöcken.
-    return 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.floor(m / 1440)) + ' T.';
+    return window.casoraAgo(Date.now() - ms, true);
   };
 })();
 // casora-cam-still:end
@@ -17685,16 +17679,14 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     window.casoraRepairs = R;
   })();
 
-  function ago(ms) {
-    var s = Math.max(0, (Date.now() - ms) / 1000);
-    if (s < 60) return 'gerade eben';
-    var m = Math.round(s / 60);
-    if (m < 60) return 'vor ' + m + ' Min.';
-    var h = Math.round(m / 60);
-    // Kalendertage statt 24-h-Blöcke: vor 36 Stunden ist noch „Gestern“ (#11).
-    var d = Math.round((window.casoraDayStart(Date.now()) - window.casoraDayStart(ms)) / 86400000);
-    if (h < 24 || d < 1) return 'vor ' + h + ' Std.';
-    return d === 1 ? 'gestern' : 'vor ' + d + ' Tagen';
+  // ms is a timestamp; short: the tiles' „vor 1 T.“ in place of „gestern“ / „vor 2 Tagen“.
+  function ago(ms, short) {
+    var c = window.casoraAgoCount(ms), n = c.n;
+    if (c.unit === 'now') return 'gerade eben';
+    if (c.unit === 'min') return 'vor ' + n + ' Min.';
+    if (c.unit === 'h') return 'vor ' + n + ' Std.';
+    if (short) return 'vor ' + n + ' T.';
+    return n === 1 ? 'gestern' : 'vor ' + n + ' Tagen';
   }
   // The bell's relative time is the one relative time of the tiles too (motion „Zuletzt vor 11 Std.“, casora-ago).
   window.casoraAgo = ago;
