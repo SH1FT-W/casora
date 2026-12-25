@@ -9,7 +9,7 @@ const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/loca
 const win = { casoraTap: () => () => {} };
 // Just enough DOM: a tree with class names and texts, found by '.class'.
 class Node {
-  kids = []; className = ''; text = ''; style = { setProperty() {} };
+  kids = []; className = ''; text = ''; style = { setProperty() {} }; isConnected = true;
   classList = { add() {}, toggle() {} };
   set textContent(v) { this.text = v; this.kids = []; }
   get textContent() { return this.text; }
@@ -168,6 +168,17 @@ await p.page._go(folder); await settle();
 p.page.up(); await settle();
 assert.equal(p.asked.length, 1, 'a finished search with zero results is not asked again');
 assert.equal(p.msg(), NONE);
+
+// A folder answered after the library was left: the popup open now keeps its scroll position.
+p = await open();
+const wsLate = p.page._hass.callWS;
+let lateFolder;
+p.page._hass.callWS = (msg) => (msg.media_content_id === 'dir' ? new Promise((ok) => { lateFolder = ok; }) : wsLate(msg));
+const going = p.page._go(folder); await settle();
+p.page.isConnected = false;  // the library is left, another popup opens and is scrolled
+content.scrollTop = 240;
+lateFolder(tree.dir); await going; await settle();
+assert.equal(content.scrollTop, 240, 'the late answer does not scroll the popup that is open now');
 
 // A folder that fails: the position of the level before comes back, after one failed try and after the next.
 const broken = { title: 'Kaputt', can_expand: true, media_content_id: 'broken', media_content_type: 'directory' };

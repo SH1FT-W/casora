@@ -110,7 +110,7 @@
         if (!keepPath) this._path.push(got || { title: '', children: [] });
         this._q = ''; this._found = null;
         this._paint();
-        this._scrollTo(0);
+        if (this.isConnected) this._scrollTo(0);  // left in the meantime: the popup open now keeps its position
       } catch (e) {
         if (run === this._run) this._paintError(node, e);
       }
