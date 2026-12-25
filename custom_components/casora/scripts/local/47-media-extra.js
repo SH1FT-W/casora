@@ -134,7 +134,7 @@
     hass.callService('music_assistant', 'transfer_queue', { source_player: src, auto_play: hass.states[src].state === 'playing' },
       { entity_id: dst }, false).then(function () {
       if ((window.casoraPopup ? window.casoraPopup.current : null) !== was) return;
-      if (window._casoraNotifyOpenViaCard) window._casoraNotifyOpenViaCard(dst, function (ok) { if (!ok && window.casoraPopup) window.casoraPopup.moreInfo(dst); }, null, true);
+      if (window._casoraNotifyOpenViaCard) window._casoraNotifyOpenViaCard(dst, function (ok) { if (!ok && window.casoraPopup) window.casoraPopup.moreInfo(dst); }, null, true, false, true);
     }, function () {
       // On home-assistant: the tapped button is gone when the card redraws, and an event on it would be lost.
       ha.dispatchEvent(new CustomEvent('hass-notification', { bubbles: true, composed: true,

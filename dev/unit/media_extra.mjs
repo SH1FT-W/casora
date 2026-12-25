@@ -182,12 +182,12 @@ const cur = { title: 'wz' };
 win.casoraPopup = { current: cur };
 const hm = { ...mah('paused'), callService: (...a) => { calls.push(a); return Promise.resolve(); } };
 box.document = { querySelector: () => ({ hass: hm, dispatchEvent: (e) => notes.push(e) }) };
-win._casoraNotifyOpenViaCard = (id, cb, card, fromRow) => { opened.push([id, fromRow]); cb(true); };
+win._casoraNotifyOpenViaCard = (id, cb, card, fromRow, checked, popupOnly) => { opened.push([id, fromRow, popupOnly]); cb(true); };
 win._casoraPages.musicMove('media_player.ma_wz|media_player.ma_kue', pageEl);
 await tick();
 deq(calls, [['music_assistant', 'transfer_queue', { source_player: 'media_player.ma_wz', auto_play: false }, { entity_id: 'media_player.ma_kue' }, false]],
   'transfer_queue: source = this player, target = the speaker of the row; a paused player stays paused; HA shows no error of its own');
-deq(opened, [['media_player.ma_kue', true]], 'success: the popup turns to the new speaker');
+deq(opened, [['media_player.ma_kue', true, true]], 'success: the popup turns to the new speaker, and only its popup opens (no tile tap)');
 
 // Late success: the user closed the popup, or opened another one, before the answer came: no popup for the new speaker.
 let answer = null;
