@@ -10,13 +10,17 @@ import { open, usePage, dashboard, casoraDashboard, check, need, finish, shot } 
 const dash = await casoraDashboard();
 await need('a Casora dashboard', dash);
 const BAD = 'media_player.testlautsprecher_bad', KUE = 'media_player.testlautsprecher_kueche', BUERO = 'media_player.testlautsprecher_buero';
-for (const o of [{ width: 1280, height: 900, dark: false, theme: 'Casora' }, { width: 390, height: 844, dark: true, theme: 'Casora', touch: true, isMobile: true }]) {
+// Real finger taps on both sizes (hasTouch): the wide screen taps like the phone.
+for (const o of [{ width: 1280, height: 900, dark: false, theme: 'Casora', touch: true }, { width: 390, height: 844, dark: true, theme: 'Casora', touch: true, isMobile: true }]) {
   const wo = o.width + 'px: ';
   const { page } = await open(o);
   usePage(page);
   await dashboard(page, dash.url + '/' + (dash.config.views[0].path || '0'), 3);
   await need(wo + 'test speaker with a library', await page.evaluate((id) => !!((document.querySelector('home-assistant').hass.states[id] || { attributes: {} }).attributes.supported_features & 131072), BAD));
-  const state = () => page.evaluate((id) => { const s = document.querySelector('home-assistant').hass.states[id]; return { s: s.state, id: s.attributes.media_content_id, q: s.attributes.queue_added }; }, BAD);
+  // A player that still plays from an earlier run would show its bar before the first tap: stop it first.
+  await page.evaluate((id) => document.querySelector('home-assistant').hass.callService('media_player', 'media_stop', {}, { entity_id: id }), BAD);
+  await page.waitForTimeout(1500);
+  const state = () => page.evaluate((id) => { const s = document.querySelector('home-assistant').hass.states[id]; return { s: s.state, id: s.attributes.media_content_id, q: s.attributes.queue_added, pos: s.attributes.media_position }; }, BAD);
   const popup = async (id) => {
     await page.evaluate(() => { try { window.casoraPopup && window.casoraPopup.close(); } catch (e) { /* closed */ } });
     await page.waitForTimeout(800);
@@ -74,10 +78,57 @@ for (const o of [{ width: 1280, height: 900, dark: false, theme: 'Casora' }, { w
   await check(wo + 'tracks as a numbered list', (await lib().locator('.row').count()) === 12 && (await lib().locator('.num').first().textContent()) === '1');
   const fits = await page.evaluate(() => { const l = window.__pierce('casora-media-library', window.casoraPopup.surface)[0], b = l.getBoundingClientRect(); return [...l.shadowRoot.querySelectorAll('button')].every((x) => { const r = x.getBoundingClientRect(); return r.right <= b.right + 1 && r.height >= 44; }); });
   await check(wo + 'every button is at least 44 high and inside the page', fits);
+  await check(wo + 'no bar before the first tap', (await lib().locator('.np-row').count()) === 0);
   await tap(lib().locator('.go').nth(2));
   await page.waitForTimeout(1500);
   await check(wo + 'a tap plays the track', (await state()).id === 'track/9/3' && (await state()).s === 'playing', await state());
   await check(wo + 'the playing track is marked', (await lib().locator('.row.on').count()) === 1);
+  // The bar under the page: the song with its line, pause, the volume on wide screens only, a seek; its title leads to the
+  // Player popup and back to this list.
+  await check(wo + 'the bar shows the playing song', (await lib().locator('.np-row').count()) === 1 && /Test track\/9\/3/.test(await lib().locator('.np-t').textContent()));
+  await check(wo + 'the bar has the song length line with a knob', (await lib().locator('.hm-seek[data-np-seek] .hm-knob').count()) === 1);
+  await check(wo + 'the bar has the volume only on wide screens', (await lib().locator('.np-vol').count()) === (o.width > 760 ? 1 : 0));
+  // The times sit left and right of the line, on one row; the length is the song's.
+  const rowY = async (sel) => { const b = await lib().locator(sel).boundingBox(); return b.y + b.height / 2; };
+  await check(wo + 'the times are on the line’s row', Math.abs((await rowY('.hm-pos')) - (await rowY('.hm-seek'))) < 6 && Math.abs((await rowY('.hm-len')) - (await rowY('.hm-seek'))) < 6);
+  await check(wo + 'the length reads the song’s length', (await lib().locator('.hm-len').textContent()) === '3:34');
+  // A key on the bar: Tab marks the controls (58-keyboard.js: prepare), then Enter taps the focused one.
+  await page.evaluate(() => window._casoraKeyboard.prepare());
+  await lib().locator('.np-k.lg').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(800);
+  await check(wo + 'Enter on the focused pause key pauses', (await state()).s === 'paused', await state());
+  await check(wo + 'the key turns to play', (await lib().locator('.np-k.lg ha-icon').getAttribute('icon')) === 'mdi:play');
+  await lib().locator('.np-k.lg').focus();   // the key is a play key now: focus it again
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(800);
+  await check(wo + 'Enter on the focused play key plays again', (await state()).s === 'playing', await state());
+  const keys = await page.evaluate(() => [...window.__pierce('casora-media-library', window.casoraPopup.surface)[0].shadowRoot.querySelectorAll('.np-k')].every((x) => x.getBoundingClientRect().height >= 44));
+  await check(wo + 'the bar’s keys are at least 44 high', keys);
+  await tap(lib().locator('.np-k.lg'));
+  await page.waitForTimeout(800);
+  await check(wo + 'the bar pauses', (await state()).s === 'paused', await state());
+  await check(wo + 'the tapped key turns to play', (await lib().locator('.np-k.lg ha-icon').getAttribute('icon')) === 'mdi:play');
+  await tap(lib().locator('.np-k.lg'));
+  await page.waitForTimeout(800);
+  await check(wo + 'the bar plays again', (await state()).s === 'playing', await state());
+  // While it plays, the time played counts on.
+  const t1 = await lib().locator('.hm-pos').textContent();
+  await page.waitForTimeout(2200);
+  const t2 = await lib().locator('.hm-pos').textContent();
+  await check(wo + 'the time played counts on while it plays', t1 !== t2, [t1, t2]);
+  const sb = await lib().locator('.hm-seek').boundingBox();
+  if (o.touch) await lib().locator('.hm-seek').tap({ position: { x: sb.width * 0.5, y: sb.height / 2 } });
+  else await lib().locator('.hm-seek').click({ position: { x: sb.width * 0.5, y: sb.height / 2 } });
+  await page.waitForTimeout(1500);
+  const at = (await state()).pos;
+  await check(wo + 'a tap on the line jumps to its place', Math.abs(at - 107) < 8, at);
+  await tap(lib().locator('.np-me'));
+  await page.waitForTimeout(1500);
+  await check(wo + 'the title opens the Player popup', (await lib().count()) === 0);
+  await back();
+  await lib().locator('.num').first().waitFor({ timeout: 15000 });
+  await check(wo + 'back from the Player popup: the same list', (await lib().locator('.num').count()) === 12);
   await tap(lib().locator('.act').nth(4));
   await page.waitForTimeout(1200);
   await check(wo + '„Zur Warteschlange“ adds and keeps playing', (await state()).q === 'track/9/5' && (await state()).id === 'track/9/3', await state());
@@ -98,6 +149,15 @@ for (const o of [{ width: 1280, height: 900, dark: false, theme: 'Casora' }, { w
   await back();
   await page.waitForTimeout(2000);
   await check(wo + '‹ on the start page: the media popup again', !!(await row()));
+  // A station (radio) has no song length: the bar shows the song and its keys, but no line.
+  await tap(page.locator('[data-casora-library]').first());
+  await lib().locator('.row').first().waitFor({ timeout: 15000 });
+  await tap(lib().locator('.go', { hasText: 'Radio' }));
+  await lib().locator('.go', { hasText: 'Testradio Eins' }).first().waitFor({ timeout: 15000 });
+  await tap(lib().locator('.go', { hasText: 'Testradio Eins' }).first());
+  await page.waitForTimeout(1500);
+  await check(wo + 'a station plays', (await state()).s === 'playing' && (await state()).id === 'radio/0', await state());
+  await check(wo + 'a station shows the bar without a song line', (await lib().locator('.np-row').count()) === 1 && (await lib().locator('.hm-prog').count()) === 0);
   await page.evaluate((id) => document.querySelector('home-assistant').hass.callService('media_player', 'media_stop', {}, { entity_id: id }), BAD);
   // Whole-service search (the office speaker, not the bathroom one: its search field is a list filter in the steps above).
   // One word under each result of a search with all five types; radio and audiobook get none; the words come back after going back.

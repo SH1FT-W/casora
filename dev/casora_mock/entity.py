@@ -431,10 +431,14 @@ def build_classes(hass: HomeAssistant) -> dict[str, type]:
             self.put("off")
 
         async def async_media_play(self) -> None:
-            self.put("playing")
+            from .medien import LIBRARY, resume_attrs
+            extra = resume_attrs(self.a, datetime.now().astimezone()) if self.entity_id == f"media_player.{LIBRARY}" else {}
+            self.put("playing", **extra)
 
         async def async_media_pause(self) -> None:
-            self.put("paused")
+            from .medien import LIBRARY, pause_attrs
+            extra = pause_attrs(self.a, self.s, datetime.now().astimezone()) if self.entity_id == f"media_player.{LIBRARY}" else {}
+            self.put("paused", **extra)
 
         async def async_media_stop(self) -> None:
             self.put("idle")
@@ -522,7 +526,16 @@ def build_classes(hass: HomeAssistant) -> dict[str, type]:
             if enqueue is not None and str(enqueue) == "add":
                 self.put(None, queue_added=media_id)
                 return
-            self.put("playing", media_content_id=media_id, media_content_type=media_type, media_title=f"Test {media_id}")
+            from .medien import LIBRARY, start_attrs
+            extra, drop = start_attrs(media_type, datetime.now().astimezone()) if self.entity_id == f"media_player.{LIBRARY}" else ({}, ())
+            for key in drop:
+                self.a.pop(key, None)
+            self.put("playing", media_content_id=media_id, media_content_type=media_type, media_title=f"Test {media_id}", **extra)
+
+        # Seek (the library player's line in the bar, medien.py): the position from now on, with its time stamp.
+        async def async_media_seek(self, position: float) -> None:
+            from .medien import seek_attrs
+            self.put(None, **seek_attrs(position, datetime.now()))
 
         # Whole-service search (medien.py SEARCH): media_player/search_media answers with medien.search().
         async def async_search_media(self, query):
