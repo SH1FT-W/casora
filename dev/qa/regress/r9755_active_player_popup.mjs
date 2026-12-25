@@ -3,7 +3,8 @@
 // @deckt: custom_components/casora/scripts/local/09-weich-wiedergabe.js#open custom_components/casora/scripts/local/01-basis.js#openViaCard
 // A tap on a player's row opens that player's Player popup, the one its tile opens: on Home (wide screen, where the media
 // badge lists the same player), in a room, in the wave menu and on the phone. On base, Home opened the Media list and the
-// wave menu and the phone opened a popup without the Media library row.
+// wave menu and the phone opened a popup without the Media library row. A Discord row still opens its game popup (Home, phone),
+// and the phone's popup shows a player's volume setting in the cinema view (a cover, playing).
 // How: the players are faked in the browser (fakeStates, sticky). The tile's popup (T) comes from the tile on the page, tapped
 // with its own tap action (window._casoraTapTile, the bell's path). The row's popup (R) is tapped with that tile off the page.
 // R must match T: title, texts, colours and the Media library row (times are left out, they move). Only the row's entity is
@@ -30,7 +31,7 @@ const ARTIST = { a: 'Band A', b: 'Band B', c: 'Band C', d: 'Band D', e: 'Band E'
 const fakes = () => ({
   ...Object.fromEntries(Object.keys(ID).map((k) => [ID[k], { state: 'playing', attributes: {
     friendly_name: NAME[k], media_title: SONG[k], media_artist: ARTIST[k], supported_features: 21437 | BROWSE } }])),
-  // The volume entity of player b: b reports no volume of its own (the volume setting, below).
+  // The volume entity of player b: b reports no volume of its own (the volume setting, on the phone, below).
   'number.qa_volume_b': { state: '37', attributes: { min: 0, max: 100, friendly_name: 'QA Volume B' } },
 });
 
@@ -160,7 +161,7 @@ const sameAsTile = (t, r) => !!t.p && !!r.p && !t.dlg && !r.dlg && r.p.title ===
   && JSON.stringify(r.p.leaves) === JSON.stringify(t.p.leaves) && JSON.stringify(r.p.colours) === JSON.stringify(t.p.colours)
   && t.p.lib > 0 && r.p.lib > 0;
 
-// Desktop: Home (rows, media badge, paused ring, volume setting, wave), then a room view (a tile, no tile, two speakers, hidden).
+// Desktop: Home (rows, media badge, paused ring, wave), then a room view (a tile, no tile, two speakers, hidden), then the Discord row on Home.
 const dk = await open({ width: 1440, height: 1000, theme: 'Casora', dark: false, lang: process.env.CASORA_QA_LANG });
 usePage(dk.page);
 await dashboard(dk.page, dash.url + '/home', 3);
@@ -202,22 +203,6 @@ await dk.page.waitForTimeout(2500);
   await closePopup(dk.page);
 }
 await fakeStates(dk.page, { [ID.a]: { state: 'playing' } }, { sticky: true });
-// The volume setting of a player (Studio, media: volume through the player): a row with no tile shows that volume.
-await dk.page.evaluate((id) => {
-  window.CASORA_SETTINGS = window.CASORA_SETTINGS || {};
-  window.CASORA_SETTINGS.media = window.CASORA_SETTINGS.media || {};
-  const players = window.CASORA_SETTINGS.media.players = window.CASORA_SETTINGS.media.players || {};
-  players[id] = { volume_entity: 'number.qa_volume_b' };
-}, ID.b);
-{
-  const r = await rowTap(dk.page, false, 'mp2');
-  const vol = r.p ? r.p.leaves.filter((t) => /^\d{1,3}\s?%?$/.test(t)) : [];
-  // Observation, not a check: the default popup (v3 stage, dashboards/casora/button_card_templates.json casora_media) reads
-  // only volume_level, so the volume_entity mirror is not drawn there (the mirror is in the other layout). Printed for the record.
-  console.log('OBSERVED volume setting (player b, row, v3 popup): leaves with a number ' + JSON.stringify(vol) + ', title ' + JSON.stringify(r.p && r.p.title) + ', 37 shown: ' + vol.includes('37'));
-  await closePopup(dk.page);
-}
-await dk.page.evaluate((id) => { if (window.CASORA_SETTINGS && window.CASORA_SETTINGS.media && window.CASORA_SETTINGS.media.players) delete window.CASORA_SETTINGS.media.players[id]; }, ID.b);
 
 // Wave menu (Home, now-playing on): the row of player a, with no tile on the page, opens the tile's popup.
 await dashboard(dk.page, dash.url + '/home', 3);
@@ -299,6 +284,19 @@ await dk.page.waitForTimeout(1500);
   await check('Hidden player: every card of it is hidden for this user, so it opens nothing (no popup, no HA dialog)',
     opened === true && !p && !dlg, { done: opened, popup: p, dialog: dlg });
 }
+// A Discord activity row (its game) opens the same popup as on base: title, entity and no HA dialog. Expected values from base.
+const DC = { discord_online: 'binary_sensor.qa_discord_online', discord_game: 'sensor.qa_discord_game', discord_label: 'QA PC' };
+const discordFake = { 'binary_sensor.qa_discord_online': { state: 'on' }, 'sensor.qa_discord_game': { state: 'QA Game', attributes: { friendly_name: 'QA Discord Game' } } };
+await dashboard(dk.page, dash.url + '/home', 3);
+await fakeStates(dk.page, discordFake, { sticky: true });
+await need('Home: the room card takes the Discord variables', await setSlots(dk.page, 'casora_room', [], { show_now_playing: true, show_media: true, ...DC }));
+await openWave(dk.page, false);
+{
+  const r = await rowTap(dk.page, false, 'discord');
+  await check('Home: the Discord row opens the game popup as on base (title, entity, no HA dialog)', !r.dlg && !!r.p
+    && r.p.title === 'QA Discord Game' && r.p.entity === 'sensor.qa_discord_game', r);
+  await closePopup(dk.page);
+}
 await dk.page.evaluate(() => { if (window.__qaOrigCfg) window._casoraCfgOnce = window.__qaOrigCfg; });
 await dk.browser.close();
 
@@ -315,6 +313,42 @@ await need('Phone: the now-playing card takes players a and b', await setSlots(p
   const r = await rowTap(ph.page, true, 'mp1');
   await check('Phone: a tap on the row of player a opens the same popup as its tile (title, texts, colours, Media library row)',
     playerPopup(r, 'a', ['b']) && r.p.entity === null && sameAsTile(t, r), { tile: t, row: r });
+  await closePopup(ph.page);
+}
+// The volume setting (Studio, media: volume entity of the player) in the cinema view: player b plays with a cover, so the
+// popup takes the cinema layout, which draws the volume row (the v3 wheel reads only the player's own volume_level, which b
+// lacks). Its volume entity reads 37 of 100: the row's popup shows 37, and without the setting it shows no volume at all.
+const COVER = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+const setVolumeSetting = (pg, on) => pg.evaluate(([id, on]) => {
+  window.CASORA_SETTINGS = window.CASORA_SETTINGS || {};
+  window.CASORA_SETTINGS.media = window.CASORA_SETTINGS.media || {};
+  const players = window.CASORA_SETTINGS.media.players = window.CASORA_SETTINGS.media.players || {};
+  if (on) players[id] = { volume_entity: 'number.qa_volume_b' }; else delete players[id];
+}, [ID.b, on]);
+const shows37 = (r) => !!r.p && r.p.leaves.some((t) => /^37\s?%?$/.test(t));
+// A sticky patch replaces the entity's whole entry, so b's fake is sent in full (name, song, features) with the cover changed.
+const bWith = (cover) => ({ [ID.b]: { state: 'playing', attributes: { ...fakes()[ID.b].attributes, entity_picture: cover } } });
+await fakeStates(ph.page, bWith(COVER), { sticky: true });
+await setVolumeSetting(ph.page, true);
+{
+  const r = await rowTap(ph.page, true, 'mp2');
+  await check('Phone, cinema view: the row of player b shows the volume setting (37)', playerPopup(r, 'b', ['a']) && shows37(r), r);
+  await closePopup(ph.page);
+}
+await setVolumeSetting(ph.page, false);
+{
+  const r = await rowTap(ph.page, true, 'mp2');
+  await check('Phone, cinema view, no setting: the row of player b shows no volume', playerPopup(r, 'b', ['a']) && !shows37(r), r);
+  await closePopup(ph.page);
+}
+await fakeStates(ph.page, bWith(null), { sticky: true });
+// The Discord row on the phone: the same title as on Home, and no entity (as on base).
+await fakeStates(ph.page, discordFake, { sticky: true });
+await need('Phone: the now-playing card takes the Discord variables', await setSlots(ph.page, 'casora_mobile_now_playing', [], DC));
+{
+  const r = await rowTap(ph.page, true, 'discord');
+  await check('Phone: the Discord row opens the game popup as on base (title, no entity, no HA dialog)', !r.dlg && !!r.p
+    && r.p.title === 'QA Discord Game' && r.p.entity === null, r);
   await closePopup(ph.page);
 }
 
