@@ -148,4 +148,54 @@ p.type('abc'); fire();
 await p.page._go(folder); await settle();
 p.asked[0].ok('Alt'); await settle();
 assert.deepEqual(p.titles(), ['Abendlied'], 'a late answer of the search left behind');
+// A search left while it waits, runs or has failed is asked again on the way back; a finished one (zero results too) is not.
+p = await open();
+p.type('jaz'); fire();
+await p.page._go(folder); await settle();
+p.page.up(); await settle();
+assert.equal(p.msg(), WAIT, 'a search left waiting');
+fire(); assert.equal(p.asked.length, 2, 'is asked again');
+p.asked[1].no(new Error('down')); await settle();
+await p.page._go(folder); await settle();
+p.page.up(); await settle();
+assert.equal(p.msg(), WAIT, 'a search left after it failed');
+fire(); assert.equal(p.asked.length, 3);
+p.asked[2].ok('Jazz Live'); await settle();
+assert.deepEqual(p.titles(), ['Jazz Live']);
+p = await open();
+p.type('jaz'); fire(); p.asked[0].ok(); await settle();
+await p.page._go(folder); await settle();
+p.page.up(); await settle();
+assert.equal(p.asked.length, 1, 'a finished search with zero results is not asked again');
+assert.equal(p.msg(), NONE);
+
+// A folder that fails: the position of the level before comes back, after one failed try and after the next.
+const broken = { title: 'Kaputt', can_expand: true, media_content_id: 'broken', media_content_type: 'directory' };
+p = await open();
+const ws = p.page._hass.callWS;
+p.page._hass.callWS = (msg) => (msg.media_content_id === 'broken' ? Promise.reject(new Error('down')) : ws(msg));
+content.scrollTop = 240;
+await p.page._go(broken); await settle();
+assert.equal(p.msg(), FAIL);
+content.scrollTop = 0;  // the short error page clamps the position
+await p.page._go(broken); await settle();  // the retry
+content.scrollTop = 0;
+assert.equal(p.page.up(), true); await settle();
+assert.equal(content.scrollTop, 240, 'the position is back after the failed folder and its retry');
+
+// A level longer than one step: the rows drawn on it come back, with its scroll position.
+class FakeIO { static made = []; constructor(cb) { this.cb = cb; FakeIO.made.push(this); } observe() {} disconnect() {} }
+globalThis.IntersectionObserver = FakeIO;
+const big = { title: 'Groß', can_expand: true, media_content_id: 'big', media_content_type: 'directory' };
+tree.big = { title: 'Groß', children: Array.from({ length: 150 }, (_, i) => ({ title: 'Lied ' + i })) };
+p = await open(0);
+await p.page._go(big); await settle();
+assert.equal(p.titles().length, 60);
+FakeIO.made.at(-1).cb([{ isIntersecting: true }]);
+assert.equal(p.titles().length, 120);
+content.scrollTop = 900;
+await p.page._go(folder); await settle();
+assert.equal(p.page.up(), true); await settle();
+assert.equal(p.titles().length, 120, 'the rows drawn come back');
+assert.equal(content.scrollTop, 900);
 console.log('media_library: ok');

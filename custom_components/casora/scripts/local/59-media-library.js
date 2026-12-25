@@ -150,23 +150,26 @@
     }
     // Remembers what the page shows on the current level (words, search results, scroll position) before another level
     // takes its place. A search still on its way is dropped, so its late answer changes nothing.
+    // Not while an error page is on screen: the level was saved before that page replaced it.
     _keep() {
       var top = this._path[this._path.length - 1], c = this._scroller();
-      if (top) { top._q = this._q; top._found = this._found; top._y = c ? c.scrollTop : 0; }
+      if (top && !this._failed) { top._q = this._q; top._found = this._found; top._n = this._drawn || 0; top._y = c ? c.scrollTop : 0; }
       clearTimeout(this._qT); this._qT = null;
     }
     _scroller() { var P = window.casoraPopup, s = P && P.surface; return (s && s.querySelector('.content')) || null; }
     _scrollTo(y) { var c = this._scroller(); if (c) c.scrollTop = y; }
     // One level up (the ‹ in the popup's head); false on the start page: the popup goes back itself.
     up() {
-      this._keep();
+      clearTimeout(this._qT); this._qT = null;
       if (this._failed && this._path.length) this._failed = false;
       else if (this._path.length > 1) this._path.pop();
       else return false;
       var top = this._path[this._path.length - 1];
       this._q = top._q || ''; this._found = top._found || null; this._note = ''; this._run = (this._run || 0) + 1;
-      this._paint();
+      this._paint(top._n);
       this._scrollTo(top._y || 0);
+      // A search that did not finish before the level was left runs again; a finished one keeps its results.
+      if (has(this._st, SEARCH) && this._q.length > 1 && !this._found) this._type(this._q, true, top._n);
       return true;
     }
     _bar(f) {
@@ -182,7 +185,8 @@
       }
       f.appendChild(bar);
     }
-    _paint() {
+    // min: rows to draw at least (a level that was scrolled deep comes back with the rows it had).
+    _paint(min) {
       this._failed = false;
       var node = this._path[this._path.length - 1];
       if (!node) return;
@@ -197,16 +201,16 @@
         f.appendChild(q);
       }
       var box = el('div', 'hits'); f.appendChild(box);
-      this._hits(box, this._shown(node), node);
+      this._hits(box, this._shown(node), node, min);
     }
     _shown(node) { return this._found || (this._q ? L.match(node.children, this._q) : node.children || []); }
-    _type(v, wide) {
+    _type(v, wide, min) {
       this._q = v.trim(); this._found = null;
       var ask = wide && this._q.length > 1;
       this._note = ask ? 'Wird geladen …' : '';
       clearTimeout(this._qT);
       var node = this._path[this._path.length - 1], box = this.shadowRoot.querySelector('.hits');
-      this._hits(box, this._shown(node), node);
+      this._hits(box, this._shown(node), node, min);
       if (!ask) return;
       var asked = this._q, t = this._qT = setTimeout(() => {
         this._hass.callWS({ type: 'media_player/search_media', entity_id: this._id, search_query: asked }).then((r) => {
@@ -220,10 +224,11 @@
         });
       }, 350);
     }
-    _hits(box, list, node) {
+    _hits(box, list, node, min) {
       if (!box) return;
       box.textContent = '';
       if (this._io) this._io.disconnect();
+      this._drawn = 0;
       if (!list.length) {
         var none = el('div', 'msg', T(this._q ? this._note || 'Nichts gefunden' : 'Hier ist nichts zum Abspielen.')); none.setAttribute('role', 'status');
         box.appendChild(none); return;
@@ -232,8 +237,9 @@
       box.appendChild(host);
       var numbered = !covers && node && /^(album|playlist)$/.test(String(node.media_class || '')) && !this._q, at = 0;
       var more = () => {
-        list.slice(at, at + STEP).forEach((n, i) => host.appendChild(covers ? this._cover(n) : this._line(n, numbered ? at + i + 1 : 0)));
-        at += STEP;
+        var to = Math.max(at + STEP, min || 0);
+        list.slice(at, to).forEach((n, i) => host.appendChild(covers ? this._cover(n) : this._line(n, numbered ? at + i + 1 : 0)));
+        at = this._drawn = to;
         this._mark();
         if (at >= list.length || typeof IntersectionObserver !== 'function') return;
         this._io = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) { this._io.disconnect(); more(); } }, { rootMargin: '600px' });
