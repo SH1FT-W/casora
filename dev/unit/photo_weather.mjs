@@ -10,7 +10,23 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const SRC = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/52-photo-weather.js', import.meta.url), 'utf8');
+const STATION = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/56-weather-station.js', import.meta.url), 'utf8');
 const st = (state, attributes = {}) => ({ entity_id: 'weather.home', state, attributes });
+
+// ── Beaufort: with the weather station loaded (in page order, after the photo) the photo reads the wind as it does ──
+{
+  const win = {};
+  const ctx = vm.createContext({ window: win });
+  vm.runInContext(SRC, ctx);
+  vm.runInContext(STATION, ctx);
+  const kmh = (wind_speed, wind_speed_unit) => win._casoraPhotoWx.windKmh(st('rainy', { wind_speed, wind_speed_unit }));
+  assert.equal(kmh(8, 'Beaufort'), 62, 'force 8 is a gale');
+  // Every unit the photo knew keeps its strength, those the station lacks (mm/s, cm/s) included; unknown = km/h.
+  for (const [unit, want] of [['km/h', 10], ['m/s', 36], ['mph', 16.09344], ['kn', 18.52], ['kt', 18.52], ['ft/s', 10.9728],
+    ['mm/s', 0.036], ['cm/s', 0.36], [undefined, 10], ['furlongs', 10]]) {
+    assert.ok(Math.abs(kmh(10, unit) - want) < 1e-6, 'with the station: ' + unit);
+  }
+}
 
 // ── Pure parts, without a document ──
 {

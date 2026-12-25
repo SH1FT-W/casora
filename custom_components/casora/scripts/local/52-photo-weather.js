@@ -38,7 +38,9 @@
     var v = parseFloat(a.wind_speed);
     if (!isFinite(v) || v < 0) return NaN;
     var u = String(a.wind_speed_unit || 'km/h').trim().toLowerCase();
-    return v * (KMH[u] || 1);
+    // The weather station's conversion knows Beaufort; the table here serves without it and for mm/s and cm/s.
+    var station = window._casoraWeatherStation, kmh = station && station.kmh(v, u);
+    return kmh != null ? kmh : v * (KMH[u] || 1);
   };
   // What the photo shows for a weather state. Strength 0…1 per layer; wind 0…1 from 0 to 50 km/h (a windy condition
   // without a speed counts as a fresh breeze). dir: +1 = the wind pushes to the right (from the west), −1 = to the left.
