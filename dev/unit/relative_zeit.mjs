@@ -41,7 +41,7 @@ console.log('ok relative_zeit');
   assert.equal(w.casoraDaysAgo(60 * 60), 2, '60 Std. (vorgestern 9 Uhr) → 2');
   for (const f of ['04-navigation.js', '02-devices.js', '03-popups.js', '05-standard-medien.js', '08-weich-szenen.js', '08-weich-kompakt.js']) {
     const s = read('local/' + f);
-    assert.ok(!/[^:] Math\.round\(m \/ 1440\)/.test(s.replace(/window\.casoraDaysAgo \? window\.casoraDaysAgo\(m\) : Math\.round\(m \/ 1440\)/g, '')), f + ': noch 24-h-Rundung');
+    assert.ok(!/[^:] Math\.round\(m \/ 1440\)/.test(s), f + ': noch 24-h-Rundung');
   }
 }
 console.log('ok tage_ueberall');
