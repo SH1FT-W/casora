@@ -531,6 +531,8 @@
     });
     K.fitSoon();
   };
+  /* „Spiel“ als Fußballspiel: eigener Schlüssel, weil die Phrase „Spiel“ das Videospiel der Gaming-Kachel ist. */
+  var matchWord = function () { return window._casoraT ? window._casoraT('football.match', 'Match') : 'Spiel'; };
   var UIT = function () { return (window._casoraUI && window._casoraUI.tokens) || { ink: '#fff', ink2: 'rgba(255,255,255,0.56)', ink3: 'rgba(255,255,255,0.42)', font: 'system-ui' }; };
   var SOFT = function () { return !!(window._casoraHH && window._casoraHH.on()); };
   var head = function (t, right, inner) {
@@ -681,7 +683,7 @@
     if (k === 'match') {
       if (i.phase === 'BYE' || i.phase === 'NONE' || !i.date) return CSS() + '<div class="cfb"><div class="cfb-e">Nächstes Spiel noch nicht angesetzt</div></div>';
       /* Wettbewerb als eigener Textteil, damit „Nächstes Spiel“ für sich übersetzt wird. */
-      var lbl = esc({ PRE: 'Nächstes Spiel', IN: 'Live', POST: 'Letztes Spiel', OFF: 'Spiel' }[i.phase]) + (K.leagueOf(i, d) ? '<span> · ' + esc(K.leagueOf(i, d)) + '</span>' : '');
+      var lbl = esc({ PRE: 'Nächstes Spiel', IN: 'Live', POST: 'Letztes Spiel', OFF: matchWord() }[i.phase]) + (K.leagueOf(i, d) ? '<span> · ' + esc(K.leagueOf(i, d)) + '</span>' : '');
       var ha = homeAway(i), big, sub;
       if (i.phase === 'PRE') {
         big = i.tbd ? K.day(i.date) : hm(i.date);
@@ -732,7 +734,7 @@
       if (!f.length) return CSS() + '<div class="cfb">' + head('Form') + '<div class="cfb-e">Keine Spiele gefunden</div></div>';
       var ab2 = K.abbr();
       return CSS() + '<div class="cfb">' + head('Form' + tally(f)) + '<div class="cfb-fl">'
-        + '<div class="cfb-f h"><span></span><span></span><span>Spiel</span><span class="s">Ergebnis</span></div>'
+        + '<div class="cfb-f h"><span></span><span></span><span>' + esc(matchWord()) + '</span><span class="s">Ergebnis</span></div>'
         + f.map(function (x) {
           return '<div class="cfb-f"><span class="cfb-res ' + esc(x.res) + '" data-no-i18n>' + (ab2[x.res] || '–') + '</span>'
             + mini(x.logo)
