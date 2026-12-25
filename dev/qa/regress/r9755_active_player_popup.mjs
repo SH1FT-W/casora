@@ -191,7 +191,8 @@ await dk.page.waitForFunction(() => window.__pierce('.r').some((x) => x.getBound
   await closePopup(dk.page);
 }
 // Ring after a pause (more than 2 s): the row's popup and the tile's popup have the same colours in the same state.
-await fakeStates(dk.page, { [ID.a]: { state: 'paused' } }, { sticky: true });
+// The patch carries the fake's attributes: a state-only patch loses them on the next state update HA sends (sticky record).
+await fakeStates(dk.page, { [ID.a]: { state: 'paused', attributes: fakes()[ID.a].attributes } }, { sticky: true });
 await dk.page.waitForTimeout(2500);
 {
   const t = await tileTap(dk.page, false, 'a');
@@ -202,7 +203,7 @@ await dk.page.waitForTimeout(2500);
     { tileColours: t.p && t.p.colours, rowColours: r.p && r.p.colours, tileTitle: t.p && t.p.title, rowTitle: r.p && r.p.title });
   await closePopup(dk.page);
 }
-await fakeStates(dk.page, { [ID.a]: { state: 'playing' } }, { sticky: true });
+await fakeStates(dk.page, { [ID.a]: { state: 'playing', attributes: fakes()[ID.a].attributes } }, { sticky: true });
 
 // Wave menu (Home, now-playing on): the row of player a, with no tile on the page, opens the tile's popup.
 await dashboard(dk.page, dash.url + '/home', 3);
