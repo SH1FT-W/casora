@@ -125,7 +125,9 @@ for (const [state, value, atOnce] of [['on (the default)', null, false], ['off',
       }
       return n;
     }, key);
-    // At once only: with the switch on, the half-empty phone page between Home and a room stays (PR text says so).
+    // At once only. Known gap, on purpose: with the switch on, the phone still shows a half-empty page between Home and a
+    // room for a moment. That is the Stable base's motion, and "on" must stay exactly that path, so the at-once fix
+    // (same-frame step, filter-overlay.js _frameScheduler) is not applied there.
     if (atOnce) {
       for (const [label, key] of [['Home and a room', rooms[0]], ['two rooms', rooms[1]], ['the room and Home', 'all']]) {
         const n = await between(key);

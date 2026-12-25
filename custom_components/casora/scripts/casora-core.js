@@ -20580,7 +20580,6 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     return m.hold;
   };
   window._casoraHoldModeOf = fromConfig;
-  window._casoraRoomAtOnceOf = atOnceOf;
   window._casoraHoldTimersOf = timersOf;
   window._casoraLaundryInsideOf = laundryOf;
   window._casoraHoldModeRefresh = refresh;

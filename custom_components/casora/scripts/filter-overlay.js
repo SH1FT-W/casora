@@ -2077,7 +2077,7 @@
     _roomMove(transition) { return this._atOnce() ? 'none' : transition; }
     // At once: in the same frame, or the phone shows an empty page between Home and the room; but after every page has
     // handled the switch, or the page that closes hides the sub-badge row this one just took over.
-    _nextFrame() { return this._atOnce() ? (step) => queueMicrotask(step) : (step) => requestAnimationFrame(step); }
+    _frameScheduler() { return this._atOnce() ? (step) => queueMicrotask(step) : (step) => requestAnimationFrame(step); }
 
     _dismiss() {
       if (!this._hass || !this._showing) return;
@@ -2298,7 +2298,7 @@
       setTimeout(() => mo.disconnect(), 560);
       } // end dashboard-reveal block
 
-      const nextFrame = this._nextFrame();
+      const nextFrame = this._frameScheduler();
       nextFrame(() => nextFrame(() => {
         if (this._showing) return;
         blurEl.style.transition = this._roomMove(`opacity 0.50s ${EASE_OUT}`);
@@ -2841,7 +2841,7 @@
       // Active cards first, before anything becomes visible.
       this._sortSectionGrids();
 
-      const nextFrame = this._nextFrame();
+      const nextFrame = this._frameScheduler();
       nextFrame(() => {
         if (!live()) return;
         if (this._config?.room) {
@@ -3054,9 +3054,10 @@
         nextFrame(() => {
           if (!live()) return;
 
-          // A swipe (40-swipe-rooms.js) keeps the fade of the room photo; its start has to be drawn first.
+          // A swipe (40-swipe-rooms.js) keeps the fade of the room photo; at once the step runs before the next frame,
+          // so the start of that fade has to be drawn first.
           const swiped = document.documentElement.classList.contains('casora-room-swap');
-          if (swiped) void getComputedStyle(blurEl).opacity;
+          if (swiped && this._atOnce()) void getComputedStyle(blurEl).opacity;
           blurEl.style.transition    = swiped ? `opacity 0.30s ease` : this._roomMove(`opacity 0.30s ease`);
           blurEl.style.opacity       = '1';
 

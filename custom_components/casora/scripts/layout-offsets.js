@@ -588,21 +588,18 @@
   // "Animate room changes" off (window.casoraRoomAtOnce, casora-core.js): a room switch shows the new room at once, so
   // after the first load no title fades and no tile slides in. Set on the dashboard itself, so popups keep their
   // animation. On the phone: _roomMove in filter-overlay.js. On (the default): the variables are removed again.
+  var ENTRY_ANIM_VARS = [['--casora-anim-name', 'none'], ['--casora-hero-anim-dur', '0s'], ['--casora-hero-anim-delay', '0s']];
   function noEntryAnimation(ev) {
     // HA adds the view to the address of a dashboard that just opened: no room switch.
     if (ev.detail && ev.detail.replace) return;
     try {
       var root = document.querySelector('home-assistant').shadowRoot.querySelector('home-assistant-main').shadowRoot
         .querySelector('ha-panel-lovelace').shadowRoot.querySelector('hui-root');
-      var atOnce = window.casoraRoomAtOnce();
-      if (atOnce) {
-        root.style.setProperty('--casora-anim-name', 'none');
-        root.style.setProperty('--casora-hero-anim-dur', '0s');
-        root.style.setProperty('--casora-hero-anim-delay', '0s');
+      var i;
+      if (window.casoraRoomAtOnce()) {
+        for (i = 0; i < ENTRY_ANIM_VARS.length; i++) root.style.setProperty(ENTRY_ANIM_VARS[i][0], ENTRY_ANIM_VARS[i][1]);
       } else {
-        root.style.removeProperty('--casora-anim-name');
-        root.style.removeProperty('--casora-hero-anim-dur');
-        root.style.removeProperty('--casora-hero-anim-delay');
+        for (i = 0; i < ENTRY_ANIM_VARS.length; i++) root.style.removeProperty(ENTRY_ANIM_VARS[i][0]);
       }
     } catch (e) { /* no dashboard open */ }
   }
