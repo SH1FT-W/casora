@@ -153,23 +153,24 @@
     // Not while an error page is on screen: the level was saved before that page replaced it.
     _keep() {
       var top = this._path[this._path.length - 1], c = this._scroller();
-      if (top && !this._failed) { top._q = this._q; top._found = this._found; top._n = this._drawn || 0; top._y = c ? c.scrollTop : 0; }
-      clearTimeout(this._qT); this._qT = null;
+      if (top && !this._failed) top._view = { q: this._q, found: this._found, rows: this._drawn || 0, scroll: c ? c.scrollTop : 0 };
+      this._dropSearch();
     }
+    _dropSearch() { clearTimeout(this._qT); this._qT = null; }
     _scroller() { var P = window.casoraPopup, s = P && P.surface; return (s && s.querySelector('.content')) || null; }
     _scrollTo(y) { var c = this._scroller(); if (c) c.scrollTop = y; }
     // One level up (the ‹ in the popup's head); false on the start page: the popup goes back itself.
     up() {
-      clearTimeout(this._qT); this._qT = null;
+      this._dropSearch();
       if (this._failed && this._path.length) this._failed = false;
       else if (this._path.length > 1) this._path.pop();
       else return false;
-      var top = this._path[this._path.length - 1];
-      this._q = top._q || ''; this._found = top._found || null; this._note = ''; this._run = (this._run || 0) + 1;
-      this._paint(top._n);
-      this._scrollTo(top._y || 0);
+      var top = this._path[this._path.length - 1], v = top._view || {};
+      this._q = v.q || ''; this._found = v.found || null; this._note = ''; this._run = (this._run || 0) + 1;
+      this._paint(v.rows);
+      this._scrollTo(v.scroll || 0);
       // A search that did not finish before the level was left runs again; a finished one keeps its results.
-      if (has(this._st, SEARCH) && this._q.length > 1 && !this._found) this._type(this._q, true, top._n);
+      if (has(this._st, SEARCH) && this._q.length > 1 && !this._found) this._type(this._q, true, v.rows);
       return true;
     }
     _bar(f) {
