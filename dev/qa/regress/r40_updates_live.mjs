@@ -1,4 +1,4 @@
-// @zustand: demo
+// @zustand: arbeit
 // @deckt: custom_components/casora/panel/casora-panel-updates.js custom_components/casora/update*.py custom_components/casora/release_notes.py
 // Gemeldet (1.0.4, Weich): Im offenen Updates-Popup ein Update installiert, das einen Neustart
 // braucht – „Wartet auf Neustart“ und „Jetzt neu starten“ erschienen erst nach Schließen und
@@ -28,7 +28,7 @@ const S = Object.fromEntries(others.map((id) => [id, { state: 'off', attributes:
 S[A] = upd('QA Alpha'); S[B] = upd('QA Beta');
 await fakeStates(page, S, { sticky: true });
 
-// Das Demo-Dashboard hat keine eigene Updates-Kachel: wie die Glocke (openTarget in
+// Keine eigene Updates-Kachel nötig: wie die Glocke (openTarget in
 // casora-core.js) eine unsichtbare Kachel mit der Vorlage anlegen und antippen.
 const hit = await page.evaluate(async (ent) => {
   const ha = document.querySelector('home-assistant');

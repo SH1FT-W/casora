@@ -1,4 +1,4 @@
-// @zustand: demo
+// @zustand: arbeit
 // @parallel: ui
 // Vorschaumaß (07.10.2026): Die Studio-Vorschau zeigte das Dashboard nicht maßstabsgetreu – im Look
 // „Casora“ passten am Desktop knapp 6 statt 4–5 Kacheln in die Reihe, Kacheln waren zu klein, Badges
@@ -7,9 +7,13 @@
 // Kachelbreite, Kachelhöhe, Titelschrift, Badge-Höhe und -Schrift (±5 %) und Kacheln je Reihe.
 import { open, studio, casoraDashboard, dashboard, check, need, finish } from './lib.mjs';
 
-const dash = await casoraDashboard((d) => ((d.config || {}).views || []).length > 1);
-await need('Casora-Dashboard mit Räumen', dash);
-const view = dash.config.views[1].path || '1';
+// Gemessen wird ein Raum, der Badges (Klima) und Kacheln hat – nicht jeder Raum des Testhauses hat beides.
+const room = (v, i) => i > 0 && !!(((v.cards || [])[0] || {}).variables || {}).climate_entity_1
+  && (JSON.stringify(v).match(/"casora_(cover|media|light|thermostat)"/g) || []).length > 1;
+const dash = await casoraDashboard((d) => ((d.config || {}).views || []).some(room));
+await need('Casora-Dashboard mit einem Raum mit Badges und Kacheln', dash);
+const index = dash.config.views.findIndex(room);
+const view = dash.config.views[index].path || String(index);
 
 // Kacheln je Reihe aus Rand, Breite und Abstand (unabhängig davon, wie viele Kacheln der Raum hat).
 const perRow = (w, pad, tw, gap) => Math.floor((w - pad + gap + 0.5) / (tw + gap));
@@ -45,7 +49,7 @@ async function vorschau(size) {
   await o.context.addInitScript(() => localStorage.setItem('dockedSidebar', '"always_hidden"'));
   const { page } = o;
   await studio(page, dash.url);
-  await page.evaluate((s) => { const p = window.__panel(); if (p._bClose) p._bClose(); p._room = 1; p._renderTabs(); p._miniSize = s; p._rebuildPreview(); }, size);
+  await page.evaluate(([s, i]) => { const p = window.__panel(); if (p._bClose) p._bClose(); p._room = i; p._renderTabs(); p._miniSize = s; p._rebuildPreview(); }, [size, index]);
   await page.waitForTimeout(2500);
   const m = await page.evaluate(() => {
     const card = window.__panel().shadowRoot.querySelector('.card.map');

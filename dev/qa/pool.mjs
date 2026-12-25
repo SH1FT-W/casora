@@ -244,6 +244,7 @@ if (DRY) {
   }
   notes.forEach((n) => console.log('    Hinweis: ' + n));
   if (opt('est-file', '')) fs.appendFileSync(opt('est-file', ''), total + '\n');
+  await new Promise((done) => process.stdout.write('', done));   // a slow reader still gets the whole plan
   process.exit(0);
 }
 
