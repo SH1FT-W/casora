@@ -169,6 +169,18 @@ p.page.up(); await settle();
 assert.equal(p.asked.length, 1, 'a finished search with zero results is not asked again');
 assert.equal(p.msg(), NONE);
 
+// Back with a search still on its way: it is asked again; the answer of the first ask, late, changes nothing.
+p = await open();
+p.type('jaz'); fire();
+await p.page._go(folder); await settle();
+p.page.up(); await settle();
+fire(); assert.equal(p.asked.length, 2, 'asked again on the way back');
+p.asked[0].ok('Alt'); await settle();
+assert.deepEqual(p.titles(), [], 'the old answer shows nothing');
+assert.equal(p.msg(), WAIT, 'the new search still runs');
+p.asked[1].ok('Jazz Live'); await settle();
+assert.deepEqual(p.titles(), ['Jazz Live']);
+
 // A folder answered after the library was left: the popup open now keeps its scroll position.
 p = await open();
 const wsLate = p.page._hass.callWS;
