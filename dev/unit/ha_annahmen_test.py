@@ -838,6 +838,17 @@ class MediaLibrary(unittest.TestCase):
         self.assertIn("start_item", fields)
         self.assertIn("START_ITEM): cv.string", read("services.py"))
 
+    def test_bar_features_attributes_and_seek(self) -> None:
+        """The bar under the page: pause, seek, volume, next, play; the song's position, its stamp and length; media_seek."""
+        from homeassistant.components import media_player as mp
+        from homeassistant.components.media_player import const
+        f = mp.MediaPlayerEntityFeature
+        self.assertEqual((f.PAUSE, f.SEEK, f.VOLUME_SET, f.NEXT_TRACK, f.PLAY), (1, 2, 4, 32, 16384))
+        self.assertEqual((const.ATTR_MEDIA_POSITION, const.ATTR_MEDIA_POSITION_UPDATED_AT, const.ATTR_MEDIA_DURATION),
+                         ("media_position", "media_position_updated_at", "media_duration"))
+        self.assertEqual(mp.SERVICE_MEDIA_SEEK, "media_seek")
+        self.assertEqual(const.ATTR_MEDIA_SEEK_POSITION, "seek_position")
+
 
 class MediaModes(unittest.TestCase):
     """Casora: scripts/casora-core.js mediaMode (shuffle and repeat keys in the media popups)."""
