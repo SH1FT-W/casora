@@ -12,10 +12,11 @@
 //   casora_mobile_now_playing  → 'phone' (ersetzt #media_row/#np_rail, Überschrift bleibt)
 //   casora_room                → 'room'  (ersetzt die Medien-Pillen in #badges_media; angemeldet wird
 //                                          die Raumkarte, die innere Karte wird hier gesucht)
-// Room card: its former media cards stay invisible in the DOM, and a tap on a row fires exactly
-// their action. Phone (since 31.10.2026): the former carousel (9 slots, about 85 hidden cards that
-// re-rendered on every state change) is not drawn at all in Casora designs; a tap builds one card of
-// the same template for that moment (open()), so the media popup opens as before.
+// Room card: its former media cards stay invisible in the DOM. A tap on an activity row (game, Discord,
+// PSN) fires exactly their action; a tap on a media player opens its own Player popup (open()). Phone
+// (since 31.10.2026): the former carousel (9 slots, about 85 hidden cards that re-rendered on every
+// state change) is not drawn at all in Casora designs; an activity row's tap builds one card of the
+// same template for that moment (open()), so its popup opens as before.
 //
 // Seit 05.10.2026: Player mit gleichem Titel und Interpret stehen als EINE Zeile da
 // („Interpret · HomePod Küche + Büro“, Play/Pause steuert alle), und nach links gewischt gibt
@@ -620,12 +621,11 @@
   function open(e, key) {
     var rec = (e.list || []).filter(function (r) { return r.key === key; })[0];
     if (e.onOpen) e.onOpen(key);
-    // A media player opens its own Player popup, as its tile does: openViaCard with noTile, so no visible tile is looked
-    // for first (Home, phone and wave menu alike). A player the call cannot open falls back to the HA dialog; a player
-    // hidden for this user (the guard answers done(true)) opens nothing. Activity rows (game, Discord, PSN) skip this and
-    // keep the tile and the phone paths below.
+    // A media player opens its Player popup as its tile does (Home, phone, wave menu): openViaCard with noTile and
+    // popupOnly, the guard still runs. A player the call cannot open falls back to the HA dialog; a hidden one opens nothing.
+    // Activity rows (game, Discord, PSN) skip this.
     if (rec && rec.kind === 'player' && /^media_player\./.test(rec.entity || '') && typeof window._casoraNotifyOpenViaCard === 'function') {
-      window._casoraNotifyOpenViaCard(rec.entity, function (ok) { if (!ok) more(rec); }, null, true);
+      window._casoraNotifyOpenViaCard(rec.entity, function (ok) { if (!ok) more(rec); }, null, true, false, true);
       return;
     }
     var orig = original(e, key);

@@ -1212,7 +1212,7 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
     // „Wer sieht das?“ (R-01): devices hidden for this user do not open from the bell or a
     // group popup - not even as the HA dialog (done(true), the caller does not fall back).
     if (!checked && window.casoraUserGuard) {
-      return window.casoraUserGuard(entityId, function () { openViaCard(entityId, done, explicitCfg, noTile, true); },
+      return window.casoraUserGuard(entityId, function () { openViaCard(entityId, done, explicitCfg, noTile, true, popupOnly); },
         function () { done(true); });
     }
     // Bell = tile (B-NOTI): if the tile is on the dashboard, tap exactly that one - same popup,
@@ -1261,8 +1261,9 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
           if (popupOnly) ev.stopPropagation();
           if (act && act.casora_popup && (!popupOnly || act.casora_popup.content)) {
             ev.stopPropagation();
-            // As from the tile itself: the popup's gear leads to this tile.
-            if (popupOnly && found.entity) act = { casora_popup: Object.assign({}, act.casora_popup, { _entity: found.entity }) };
+            // As from the tile itself: the popup's gear leads to this tile. A device without a tile has no tile to lead to:
+            // its gear goes to the settings, as for any popup without one (casoraPopupGear).
+            if (popupOnly && found.entity && !built) act = { casora_popup: Object.assign({}, act.casora_popup, { _entity: found.entity }) };
             window.casoraPopup.open(Object.assign({}, act.casora_popup, { src: el }));
             return fin(true);
           }
