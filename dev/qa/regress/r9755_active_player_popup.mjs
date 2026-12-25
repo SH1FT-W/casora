@@ -1,16 +1,18 @@
 // @zustand: arbeit
-// @parallel: ui   (fakes the players in the browser and sets the room cards' player slots in the page; nothing is saved)
+// @parallel: ui   (fakes the players in the browser; the slots of the cards and the badge's entities are set in the page only; nothing is saved)
 // @deckt: custom_components/casora/scripts/local/09-weich-wiedergabe.js#open custom_components/casora/scripts/local/01-basis.js#openViaCard
-// A tap on an active player did not always open that player's Player popup. On Home (wide screen) it opened the Media
-// list; on the phone and in the wave menu it opened a Player popup without the Media library row and without the
-// "Playing" line; a player without a tile in a room opened the Media list too. Expected: the Player popup of the tapped
-// player, as from its tile, in a room, on Home, in the wave menu and on the phone. Two speakers with the same song are one
-// row: a tap opens the first speaker. The media badge still opens the Media list.
-// Nothing is saved. The players are faked in the browser (fakeStates); the room cards get their player slots in the page
-// only (setConfig). The room's tile for one player is added to the page's dashboard config and rendered in the page, for
-// its own tap; both go when the page closes. The checks read the player's own name and song, not the popup's text, so
-// they hold in every language.
-import { open, casoraDashboards, dashboard, stable, check, need, finish, usePage, fakeStates } from './lib.mjs';
+// A tap on a player's row opens that player's Player popup, the one its tile opens: on Home (wide screen, where the media
+// badge lists the same player), in a room, in the wave menu and on the phone. On base, Home opened the Media list and the
+// wave menu and the phone opened a popup without the Media library row.
+// How: the players are faked in the browser (fakeStates, sticky). The tile's popup (T) comes from the tile on the page, tapped
+// with its own tap action (window._casoraTapTile, the bell's path). The row's popup (R) is tapped with that tile off the page.
+// R must match T: title, texts, colours and the Media library row (times are left out, they move). Only the row's entity is
+// checked: a row with a tile in the saved dashboard config opens with that tile's entity; a row with none opens with none.
+// Checks read the player's own name and song, not the popup's text, so they hold in every language.
+import { open, casoraDashboards, dashboard, stable, check, need, finish, usePage, fakeStates, cards } from './lib.mjs';
+
+// BROWSE_MEDIA (131072) lets the popup show its Media library row (59-media-library.js needs it with PLAY, 512).
+const BROWSE = 131072;
 
 const all = await casoraDashboards();
 const dash = all.find((d) => d.url === 'qa-arbeit');
@@ -19,17 +21,21 @@ await need('dashboards qa-arbeit and qa-arbeit-mobile', dash && phone);
 const room = (dash.config.views || []).find((v) => v.path !== 'home' && JSON.stringify(v).includes('"casora_room"'));
 await need('a room view with a casora_room card besides home', room);
 
-// Made-up players: the names and songs are the test's own, nothing of the house.
+// Made-up players and songs: nothing of the house. s1 and s2 are two speakers that play the same song (one row).
 const ID = { a: 'media_player.qa_player_a', b: 'media_player.qa_player_b', c: 'media_player.qa_player_c',
-  d: 'media_player.qa_player_d', s1: 'media_player.qa_speaker_1', s2: 'media_player.qa_speaker_2' };
-const NAME = { a: 'QA Player A', b: 'QA Player B', c: 'QA Player C', d: 'QA Player D', s1: 'QA Speaker 1', s2: 'QA Speaker 2' };
-const SONG = { a: 'Song One', b: 'Song Two', c: 'Song Three', d: 'Song Four', s1: 'Shared Song', s2: 'Shared Song' };
-const ARTIST = { a: 'Band A', b: 'Band B', c: 'Band C', d: 'Band D', s1: 'Shared Band', s2: 'Shared Band' };
-const fakes = () => Object.fromEntries(Object.keys(ID).map((k) => [ID[k], { state: 'playing', attributes: {
-  friendly_name: NAME[k], media_title: SONG[k], media_artist: ARTIST[k], supported_features: 21437 } }]));
+  d: 'media_player.qa_player_d', e: 'media_player.qa_player_e', s1: 'media_player.qa_speaker_1', s2: 'media_player.qa_speaker_2' };
+const NAME = { a: 'QA Player A', b: 'QA Player B', c: 'QA Player C', d: 'QA Player D', e: 'QA Player E', s1: 'QA Speaker 1', s2: 'QA Speaker 2' };
+const SONG = { a: 'Song One', b: 'Song Two', c: 'Song Three', d: 'Song Four', e: 'Song Five', s1: 'Shared Song', s2: 'Shared Song' };
+const ARTIST = { a: 'Band A', b: 'Band B', c: 'Band C', d: 'Band D', e: 'Band E', s1: 'Shared Band', s2: 'Shared Band' };
+const fakes = () => ({
+  ...Object.fromEntries(Object.keys(ID).map((k) => [ID[k], { state: 'playing', attributes: {
+    friendly_name: NAME[k], media_title: SONG[k], media_artist: ARTIST[k], supported_features: 21437 | BROWSE } }])),
+  // The volume entity of player b: b reports no volume of its own (the volume setting, below).
+  'number.qa_volume_b': { state: '37', attributes: { min: 0, max: 100, friendly_name: 'QA Volume B' } },
+});
 
 // The card with that template gets its player slots (media_player_1 …) by setConfig, in the page only.
-const setSlots = (pg, template, slots, extra) => pg.evaluate(([template, slots, extra]) => {
+const setSlots = (pg, template, slots, extra = {}) => pg.evaluate(([template, slots, extra]) => {
   const b = window.__pierce('button-card').find((x) => [].concat((x._config || {}).template || []).includes(template));
   if (!b) return false;
   const cfg = JSON.parse(JSON.stringify(b._config));
@@ -41,7 +47,32 @@ const setSlots = (pg, template, slots, extra) => pg.evaluate(([template, slots, 
   return true;
 }, [template, slots, extra]);
 
-// Browser helpers. A now-playing row by its slot key (mp1 = slot 1 …), the left part of the row, away from the buttons.
+// The media badge lists its players by entity_N; set in the page only, as the room cards are.
+const setBadge = (pg, ids) => pg.evaluate((ids) => {
+  const b = window.__pierce('button-card').find((x) => [].concat((x._config || {}).template || []).includes('casora_badge_media_group'));
+  if (!b) return false;
+  const cfg = JSON.parse(JSON.stringify(b._config));
+  cfg.variables = cfg.variables || {};
+  ids.forEach((id, i) => { cfg.variables['entity_' + (i + 1)] = id; });
+  b.setConfig(cfg);
+  return true;
+}, ids);
+
+// A player's tile (casora_media, with its own tap action) put on the page, on top of the dashboard.
+const tileOn = (pg, key, mobile) => pg.evaluate(([id, mobile]) => {
+  if (window.__qaTile) window.__qaTile.remove();
+  const el = document.createElement('button-card');
+  el.setConfig({ type: 'custom:button-card', template: 'casora_media', entity: id });
+  el.hass = document.querySelector('home-assistant').hass;
+  el.style.cssText = 'position:fixed;z-index:2147483000;' + (mobile ? 'left:12px;top:300px;width:260px;height:120px;'
+    : 'left:24px;top:140px;width:300px;height:140px;');
+  document.body.appendChild(el);
+  window.__qaTile = el;
+  return true;
+}, [ID[key], mobile]);
+const tileOff = (pg) => pg.evaluate(() => { if (window.__qaTile) window.__qaTile.remove(); window.__qaTile = null; });
+
+// A now-playing row by its slot key (mp1 = slot 1 …), at its left part, away from the buttons.
 const rowAt = (key) => {
   const r = window.__pierce('.r').find((x) => x.getBoundingClientRect().height > 0 && x.getAttribute('data-k') === key);
   if (!r) return null;
@@ -49,182 +80,241 @@ const rowAt = (key) => {
   const b = r.getBoundingClientRect();
   return { x: b.x + b.width * 0.3, y: b.y + b.height / 2 };
 };
-const badgeAt = () => {
-  const b = window.__pierce('button-card').find((x) => [].concat((x._config || {}).template || []).includes('casora_badge_media_group')
-    && x.getBoundingClientRect().width > 20);
-  if (!b) return null;
-  b.scrollIntoView({ block: 'center', inline: 'center' });
-  const r = b.getBoundingClientRect();
-  return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-};
+const rowOf = (pg, key) => stable(pg, rowAt, key, { max: 8000, until: (v) => v != null });
+const rowsShown = (pg) => pg.evaluate(() => !!window.__pierce('.r').find((x) => x.getBoundingClientRect().height > 0));
 const waveAt = () => {
   const w = window.__pierce('.np-head-wave').find((x) => x.getBoundingClientRect().width > 0);
   if (!w) return null;
   const r = w.getBoundingClientRect();
   return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
 };
-// The open popup: its header title, its entity (set when it opens from a tile), and the visible texts.
+const tapAt = (pg, mobile, p) => (mobile ? pg.touchscreen.tap(p.x, p.y) : pg.mouse.click(p.x, p.y));
+// The wave menu shows its rows only while it is open; a closed popup may have shut it again.
+const openWave = async (pg, mobile) => {
+  if (!(await rowsShown(pg))) await tapAt(pg, mobile, await stable(pg, waveAt, null, { max: 6000, until: (v) => v != null }));
+};
+const badgeAt = async (pg) => {
+  await pg.evaluate(() => { const b = window.__pierce('button-card').find((x) => [].concat((x._config || {}).template || []).includes('casora_badge_media_group')); if (b) b.scrollIntoView({ block: 'center', inline: 'center' }); });
+  const c = (await cards(pg, 'casora_badge_media_group')).find((x) => x.w > 20);
+  return c ? { x: c.x + c.w / 2, y: c.y + c.h / 2 } : null;
+};
+
+// The open popup: header title, the entity it opened from, the visible texts without times, the Media library row (its
+// structural marker, data-casora-library), and the colours of its visible elements (computed styles; the ring and the
+// accent are among them).
 const popup = () => {
   const pop = window.__pierce('casora-popup')[0];
   if (!pop || !pop.hasAttribute('open')) return null;
-  const vis = (n) => n.getBoundingClientRect().height > 0;
+  const root = pop.shadowRoot || pop;
   const leaves = [];
-  window.__pierce('*', pop.shadowRoot || pop).forEach((n) => {
-    if (!n.children.length && vis(n) && n.textContent.trim()) leaves.push(n.textContent.replace(/\s+/g, ' ').trim());
+  const colours = new Set();
+  window.__pierce('*', root).forEach((n) => {
+    if (n.getBoundingClientRect().height <= 0) return;
+    const cs = getComputedStyle(n);
+    colours.add([cs.color, cs.backgroundColor, cs.borderTopColor, cs.boxShadow].join('|'));
+    if (!n.children.length && n.textContent.trim()) {
+      const t = n.textContent.replace(/\s+/g, ' ').trim();
+      if (!/^\d{1,2}:\d{2}$/.test(t)) leaves.push(t);
+    }
   });
-  const t = pop.shadowRoot && pop.shadowRoot.querySelector('.header-title');
-  return { title: t ? t.textContent.replace(/\s+/g, ' ').trim() : '', entity: pop._casoraEntity || null, leaves };
+  const t = root.querySelector('.header-title');
+  return { title: t ? t.textContent.replace(/\s+/g, ' ').trim() : '', entity: pop._casoraEntity || null, leaves,
+    lib: window.__pierce('[data-casora-library]', root).length, colours: [...colours].sort() };
 };
-// The wave list shows its rows only while it is open; a closed popup may have shut it again.
-const rowsShown = (pg) => pg.evaluate(() => !!window.__pierce('.r').find((x) => x.getBoundingClientRect().height > 0));
 const dialogOpen = () => window.__pierce('ha-more-info-dialog').length > 0;
 
-const tapAt = (pg, mobile, p) => (mobile ? pg.touchscreen.tap(p.x, p.y) : pg.mouse.click(p.x, p.y));
-const rowOf = (pg, key) => stable(pg, rowAt, key, { max: 8000, until: (v) => v != null });
-// Closes the popup and waits until it is gone (its element stays in the page, so: until no popup is open).
+// Waits until a popup is open and has stopped changing; the HA dialog instead of a popup is seen too.
+const readPopup = async (pg) => ({
+  p: await stable(pg, popup, null, { max: 9000, quiet: 1200 }),
+  dlg: await pg.evaluate(dialogOpen).catch(() => false),
+});
+// Closes the popup and waits until none is open (the element stays in the page, so the attribute is what counts).
 const closePopup = async (pg) => {
   await pg.evaluate(() => window.casoraPopup && window.casoraPopup.close && window.casoraPopup.close());
-  await stable(pg, popup, null, { max: 4000, until: (v) => v === null });
+  await pg.waitForFunction(() => !window.__pierce('casora-popup').some((x) => x.hasAttribute('open')), null, { timeout: 4000 }).catch(() => {});
 };
-// Waits until a popup is open and its content has stopped changing; returns it, and whether the HA dialog opened instead.
-const afterTap = async (pg) => {
-  const p = await stable(pg, popup, null, { max: 9000, quiet: 1200 });
-  const dlg = await pg.evaluate(dialogOpen).catch(() => false);
-  return { p, dlg };
+// The tile's popup: the tile on the page, tapped with its own tap action (the bell's path, window._casoraTapTile).
+// A real pointer tap on a tile put on the page opens nothing (its hass-action fires, the popup does not), so the test
+// does not use one for it.
+const tileTap = async (pg, mobile, key) => {
+  await tileOn(pg, key, mobile);
+  const tapped = await pg.evaluate((id) => new Promise((res) => {
+    if (!window._casoraTapTile) return res('no tap');
+    window._casoraTapTile(id, (ok) => res(ok));
+  }), ID[key]);
+  return { ...(await readPopup(pg)), tapped };
 };
+// The row's popup: a real tap on the row (mouse or finger).
+const rowTap = async (pg, mobile, key) => {
+  const p = await rowOf(pg, key);
+  if (!p) return { p: null, dlg: false, missing: true };
+  await tapAt(pg, mobile, p);
+  return readPopup(pg);
+};
+
 // A Player popup of one player: its own name and its own song, and no other player's name. Language-free.
 const playerPopup = (r, k, others = []) => !!r.p && !r.dlg && r.p.title === NAME[k] && r.p.leaves.includes(SONG[k])
   && others.every((o) => !r.p.leaves.some((t) => t.includes(NAME[o])));
+// The row's popup matches the tile's: title, texts, colours, and the Media library row in both.
+const sameAsTile = (t, r) => !!t.p && !!r.p && !t.dlg && !r.dlg && r.p.title === t.p.title
+  && JSON.stringify(r.p.leaves) === JSON.stringify(t.p.leaves) && JSON.stringify(r.p.colours) === JSON.stringify(t.p.colours)
+  && t.p.lib > 0 && r.p.lib > 0;
 
-const ALL = Object.keys(NAME);
-// Desktop: the Home room card, the room view and the wave menu.
+// Desktop: Home (rows, media badge, paused ring, volume setting, wave), then a room view (a tile, no tile, two speakers, hidden).
 const dk = await open({ width: 1440, height: 1000, theme: 'Casora', dark: false, lang: process.env.CASORA_QA_LANG });
 usePage(dk.page);
 await dashboard(dk.page, dash.url + '/home', 3);
 await fakeStates(dk.page, fakes(), { sticky: true });
-
-// ── Home, wide screen, now-playing off: the rows of two players, the media badge ──
-await need('Home: the room card takes the two fake players', await setSlots(dk.page, 'casora_room', [ID.a, ID.b],
+await need('Home: the room card takes players a and b (rows, no wave)', await setSlots(dk.page, 'casora_room', [ID.a, ID.b],
   { show_now_playing: false, show_media: true }));
-await stable(dk.page, () => ['mp1', 'mp2'].every((k) => !!window.__pierce('.r').find((x) => x.getBoundingClientRect().height > 0 && x.getAttribute('data-k') === k)) || null, null,
-  { max: 8000, until: (v) => v === true });
+await need('Home: the media badge takes players a to d (its own entities)', await setBadge(dk.page, [ID.a, ID.b, ID.c, ID.d]));
+await dk.page.waitForFunction(() => window.__pierce('.r').some((x) => x.getBoundingClientRect().height > 0), null, { timeout: 8000 }).catch(() => {});
+
 {
-  const p = await rowOf(dk.page, 'mp2');
-  await need('Home: the row of slot 2 is on the page', p);
-  await tapAt(dk.page, false, p);
-  const r = await afterTap(dk.page);
-  await check('Home: a tap on the second of two players opens that player\'s Player popup (its name and song, not the other one)',
-    playerPopup(r, 'b', ['a']), r);
+  const t = await tileTap(dk.page, false, 'a');
+  await check('Home: the tile of player a opens its Player popup (its name and song)', playerPopup(t, 'a', ['b']), t);
+  await closePopup(dk.page);
+  await tileOff(dk.page);
+  const r = await rowTap(dk.page, false, 'mp1');
+  await check('Home: the row of player a, with no tile on the page, opens the same popup as its tile (title, texts, colours, Media library row)',
+    playerPopup(r, 'a', ['b']) && r.p.entity === null && sameAsTile(t, r), { tile: t, row: r });
   await closePopup(dk.page);
 }
 {
-  const p = await rowOf(dk.page, 'mp1');
-  await need('Home: the row of slot 1 is on the page', p);
-  await tapAt(dk.page, false, p);
-  const r = await afterTap(dk.page);
-  await check('Home: a tap on the first of two players opens its own Player popup (not the other one)',
-    playerPopup(r, 'a', ['b']), r);
-  await closePopup(dk.page);
-}
-{
-  const p = await dk.page.evaluate(badgeAt);
+  const p = await badgeAt(dk.page);
   await need('Home: the media badge is on the page', p);
-  await tapAt(dk.page, false, p);
-  const r = await afterTap(dk.page);
-  await check('Media badge: still opens the Media list, with both players in it (their songs), not one player\'s popup',
-    !r.dlg && !!r.p && r.p.entity !== ID.a && [SONG.a, SONG.b].every((x) => r.p.leaves.some((t) => t.includes(x))), r);
+  await dk.page.mouse.click(p.x, p.y);
+  const r = await readPopup(dk.page);
+  await check('Media badge: still opens the Media list, with both of its players (their songs), not one player\'s popup',
+    !r.dlg && !!r.p && [SONG.a, SONG.b].every((x) => r.p.leaves.some((t) => t.includes(x))), r);
   await closePopup(dk.page);
 }
+// Ring after a pause (more than 2 s): the row's popup and the tile's popup have the same colours in the same state.
+await fakeStates(dk.page, { [ID.a]: { state: 'paused' } }, { sticky: true });
+await dk.page.waitForTimeout(2500);
+{
+  const t = await tileTap(dk.page, false, 'a');
+  await closePopup(dk.page);
+  await tileOff(dk.page);
+  const r = await rowTap(dk.page, false, 'mp1');
+  await check('Home, paused: the row\'s popup has the tile\'s colours (ring) after more than 2 s', sameAsTile(t, r) && playerPopup(r, 'a', ['b']),
+    { tileColours: t.p && t.p.colours, rowColours: r.p && r.p.colours, tileTitle: t.p && t.p.title, rowTitle: r.p && r.p.title });
+  await closePopup(dk.page);
+}
+await fakeStates(dk.page, { [ID.a]: { state: 'playing' } }, { sticky: true });
+// The volume setting of a player (Studio, media: volume through the player): a row with no tile shows that volume.
+await dk.page.evaluate((id) => {
+  window.CASORA_SETTINGS = window.CASORA_SETTINGS || {};
+  window.CASORA_SETTINGS.media = window.CASORA_SETTINGS.media || {};
+  const players = window.CASORA_SETTINGS.media.players = window.CASORA_SETTINGS.media.players || {};
+  players[id] = { volume_entity: 'number.qa_volume_b' };
+}, ID.b);
+{
+  const r = await rowTap(dk.page, false, 'mp2');
+  const vol = r.p ? r.p.leaves.filter((t) => /^\d{1,3}\s?%?$/.test(t)) : [];
+  // Observation, not a check: the default popup (v3 stage, dashboards/casora/button_card_templates.json casora_media) reads
+  // only volume_level, so the volume_entity mirror is not drawn there (the mirror is in the other layout). Printed for the record.
+  console.log('OBSERVED volume setting (player b, row, v3 popup): leaves with a number ' + JSON.stringify(vol) + ', title ' + JSON.stringify(r.p && r.p.title) + ', 37 shown: ' + vol.includes('37'));
+  await closePopup(dk.page);
+}
+await dk.page.evaluate((id) => { if (window.CASORA_SETTINGS && window.CASORA_SETTINGS.media && window.CASORA_SETTINGS.media.players) delete window.CASORA_SETTINGS.media.players[id]; }, ID.b);
 
-// ── Room view, now-playing on (its wave list): a player with a tile in the room, the same player's popup from its row,
-// a player without a tile, two speakers in one row ──
-await dashboard(dk.page, dash.url + '/' + room.path, 1);
-await fakeStates(dk.page, fakes(), { sticky: true });
-await need('room view: the room card takes the four fake players', await setSlots(dk.page, 'casora_room',
-  [ID.c, ID.d, ID.s1, ID.s2], { show_now_playing: true, show_media: true }));
-// The room's tile for player C: added to the page's dashboard config (what the tile search reads). Not rendered, so its
-// own tap is not used: the row finds this tile and opens the popup the tile would open.
-const TILE = { type: 'custom:button-card', template: 'casora_media', entity: ID.c };
-await dk.page.evaluate(([tile, view]) => {
-  const orig = window._casoraCfgOnce;
-  window.__qaOrigCfg = orig;
-  const wrapped = function (h, url) {
-    return orig(h, url).then((cfg) => {
-      const c = JSON.parse(JSON.stringify(cfg));
-      const v = (c.views || []).find((x) => x.path === view);
-      if (v) (v.cards || (v.cards = [])).push(tile);
-      return c;
-    });
-  };
-  wrapped.forget = orig.forget;
-  window._casoraCfgOnce = wrapped;
-}, [TILE, room.path]);
-{
-  const w = await dk.page.evaluate(waveAt);
-  await need('room view: the wave icon is on the page', w);
-  await tapAt(dk.page, false, w);
-}
-{
-  const p = await rowOf(dk.page, 'mp1');
-  await need('Room with a tile: the row of slot 1 (player C) is in the wave list', p);
-  await tapAt(dk.page, false, p);
-  const r = await afterTap(dk.page);
-  await check('Room with a tile: the row of player C opens its Player popup, with the tile\'s entity',
-    playerPopup(r, 'c', ['a', 'b', 'd']) && r.p.entity === ID.c, r);
-  await closePopup(dk.page);
-}
-await dk.page.evaluate(() => { if (window.__qaOrigCfg) window._casoraCfgOnce = window.__qaOrigCfg; });
-{
-  if (!(await rowsShown(dk.page))) await tapAt(dk.page, false, await dk.page.evaluate(waveAt));
-  const p = await rowOf(dk.page, 'mp2');
-  await need('Room: the row of slot 2 (player D, no tile) is in the wave list', p);
-  await tapAt(dk.page, false, p);
-  const r = await afterTap(dk.page);
-  await check('Room without a tile: a player opens its own Player popup, not the HA dialog or the Media list',
-    playerPopup(r, 'd', ['a', 'b', 'c', 's1', 's2']) && r.p.entity === null, r);
-  await closePopup(dk.page);
-}
-{
-  if (!(await rowsShown(dk.page))) await tapAt(dk.page, false, await dk.page.evaluate(waveAt));
-  const p = await rowOf(dk.page, 'mp3');
-  await need('Room: the row of the two speakers (one row, same song) is in the wave list', p);
-  await tapAt(dk.page, false, p);
-  const r = await afterTap(dk.page);
-  await check('Two speakers in one row: a tap opens the first speaker\'s Player popup',
-    !r.dlg && !!r.p && r.p.title === NAME.s1, r);
-  await closePopup(dk.page);
-}
-
-// ── Wave menu (desktop, Home, now-playing on): the second player's row opens its Player popup ──
+// Wave menu (Home, now-playing on): the row of player a, with no tile on the page, opens the tile's popup.
 await dashboard(dk.page, dash.url + '/home', 3);
 await fakeStates(dk.page, fakes(), { sticky: true });
-await need('Wave: the Home room card takes the fake players with now-playing on', await setSlots(dk.page, 'casora_room', [ID.a, ID.b],
+await need('Wave: the Home room card takes players a and b with now-playing on', await setSlots(dk.page, 'casora_room', [ID.a, ID.b],
   { show_now_playing: true, show_media: true }));
 {
-  const w = await dk.page.evaluate(waveAt);
-  await need('Wave: the wave icon is on the page', w);
-  await tapAt(dk.page, false, w);
-  const row = await rowOf(dk.page, 'mp2');
-  await need('Wave: the row of slot 2 is in the wave menu', row);
-  await tapAt(dk.page, false, row);
-  const r = await afterTap(dk.page);
-  await check('Wave menu: the second player opens its Player popup', playerPopup(r, 'b', ['a']), r);
+  const t = await tileTap(dk.page, false, 'a');
+  await closePopup(dk.page);
+  await tileOff(dk.page);
+  await openWave(dk.page, false);
+  const r = await rowTap(dk.page, false, 'mp1');
+  await check('Wave menu: the row of player a opens the same popup as its tile (title, texts, colours, Media library row)',
+    playerPopup(r, 'a', ['b']) && r.p.entity === null && sameAsTile(t, r), { tile: t, row: r });
   await closePopup(dk.page);
 }
+
+// Room view (now-playing on). The saved dashboard config is read once; the page's copy gets two cards for the row path:
+// player c's tile (visible), and a card for player e that only another user sees (hidden for this user).
+await dashboard(dk.page, dash.url + '/' + room.path, 1);
+await fakeStates(dk.page, fakes(), { sticky: true });
+await need('Room: the room card takes players c, d and the two speakers', await setSlots(dk.page, 'casora_room',
+  [ID.c, ID.d, ID.s1, ID.s2], { show_now_playing: true, show_media: true }));
+await need('Room: the config reader can be wrapped in the page', await dk.page.evaluate(([c, e, view]) => {
+  if (!window._casoraCfgOnce) return false;
+  const orig = window._casoraCfgOnce;
+  window.__qaOrigCfg = orig;
+  const extra = [{ type: 'custom:button-card', template: 'casora_media', entity: c },
+    { type: 'custom:button-card', template: 'casora_media', entity: e, visibility: [{ condition: 'user', users: ['qa-someone-else'] }] }];
+  const w = function (h, url) {
+    return orig(h, url).then((cfg) => {
+      const x = JSON.parse(JSON.stringify(cfg));
+      const v = (x.views || []).find((q) => q.path === view);
+      if (v) (v.cards || (v.cards = [])).push(...extra);
+      return x;
+    });
+  };
+  w.forget = orig.forget;
+  window._casoraCfgOnce = w;
+  return true;
+}, [ID.c, ID.e, room.path]));
+{
+  await openWave(dk.page, false);
+  const t = await tileTap(dk.page, false, 'c');
+  await closePopup(dk.page);
+  await openWave(dk.page, false);
+  const r = await rowTap(dk.page, false, 'mp1');
+  await check('Room with a tile: the row of player c opens its popup with the tile\'s entity, the same as the tile',
+    playerPopup(r, 'c', ['d', 's1', 's2']) && r.p.entity === ID.c && sameAsTile(t, r), { tile: t, row: r });
+  await closePopup(dk.page);
+  await tileOff(dk.page);
+}
+{
+  await openWave(dk.page, false);
+  const t = await tileTap(dk.page, false, 'd');
+  await closePopup(dk.page);
+  await tileOff(dk.page);
+  await openWave(dk.page, false);
+  const r = await rowTap(dk.page, false, 'mp2');
+  await check('Room without a tile: the row of player d opens its own popup, the same as its tile (no entity, as no tile is in the config)',
+    playerPopup(r, 'd', ['c', 's1', 's2']) && r.p.entity === null && sameAsTile(t, r), { tile: t, row: r });
+  await closePopup(dk.page);
+}
+{
+  await openWave(dk.page, false);
+  const r = await rowTap(dk.page, false, 'mp3');
+  await check('Two speakers in one row: a tap opens the first speaker\'s popup', !r.dlg && !!r.p && r.p.title === NAME.s1, r);
+  await closePopup(dk.page);
+}
+// A player whose every card is hidden for the signed-in user opens nothing: no popup and no HA dialog.
+const opened = await dk.page.evaluate((e) => new Promise((res) => {
+  window._casoraNotifyOpenViaCard(e, (ok) => res(ok), null, true, false, true);
+  setTimeout(() => res('no answer'), 5000);
+}), ID.e);
+await dk.page.waitForTimeout(1500);
+{
+  const p = await dk.page.evaluate(() => !!window.__pierce('casora-popup').find((x) => x.hasAttribute('open')));
+  const dlg = await dk.page.evaluate(dialogOpen);
+  await check('Hidden player: every card of it is hidden for this user, so it opens nothing (no popup, no HA dialog)',
+    opened === true && !p && !dlg, { done: opened, popup: p, dialog: dlg });
+}
+await dk.page.evaluate(() => { if (window.__qaOrigCfg) window._casoraCfgOnce = window.__qaOrigCfg; });
 await dk.browser.close();
 
-// ── Phone (now-playing list, touch): the second player's row opens its Player popup ──
+// Phone (now-playing list, touch): the row of player a, with no tile on the page, opens the tile's popup.
 const ph = await open({ width: 393, height: 852, mobile: true, safari: true, scale: 2, dark: true, theme: 'Casora', lang: process.env.CASORA_QA_LANG });
 usePage(ph.page);
 await dashboard(ph.page, phone.url + '/home', 2);
 await fakeStates(ph.page, fakes(), { sticky: true });
-await need('Phone: the now-playing card takes the two fake players', await setSlots(ph.page, 'casora_mobile_now_playing', [ID.a, ID.b]));
+await need('Phone: the now-playing card takes players a and b', await setSlots(ph.page, 'casora_mobile_now_playing', [ID.a, ID.b]));
 {
-  const row = await rowOf(ph.page, 'mp2');
-  await need('Phone: the row of slot 2 is on the page', row);
-  await tapAt(ph.page, true, row);
-  const r = await afterTap(ph.page);
-  await check('Phone: a tap on the second player\'s row opens its Player popup', playerPopup(r, 'b', ['a']), r);
+  const t = await tileTap(ph.page, true, 'a');
+  await closePopup(ph.page);
+  await tileOff(ph.page);
+  const r = await rowTap(ph.page, true, 'mp1');
+  await check('Phone: a tap on the row of player a opens the same popup as its tile (title, texts, colours, Media library row)',
+    playerPopup(r, 'a', ['b']) && r.p.entity === null && sameAsTile(t, r), { tile: t, row: r });
   await closePopup(ph.page);
 }
 
