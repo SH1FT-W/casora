@@ -135,10 +135,14 @@ for (const [state, value, atOnce] of [['on (the default)', null, false], ['off',
       }
     }
     for (const [label, key] of [['a room', rooms[0]], ['another room', rooms[1]], ['the first room again', rooms[0]], ['back Home', 'all']]) {
+      // Back Home: a late first frame lets Casora's 560/700 ms clean-up timers win (on the Stable base too), so they are held back here.
+      const hold = key === 'all' && !atOnce;
+      if (hold) await page.evaluate(() => { const st = window.setTimeout; window.__st = st;
+        window.setTimeout = (fn, ms, ...a) => st.call(window, fn, ms >= 500 && ms < 4000 ? ms + 3000 : ms, ...a); });
       const m = await during(page, set, key);
+      if (hold) { await page.evaluate(() => { window.setTimeout = window.__st; }); await page.waitForTimeout(1500); }
       if (atOnce) await check(`phone ${state}: ${label} stands there at once`, !m.length, m);
-      // Not asked back Home: there the page leaving starts no transition in most runs, without this switch too.
-      else if (key !== 'all') await check(`phone ${state}: ${label} moves as before`, m.length > 0, m);
+      else await check(`phone ${state}: ${label} moves as before`, m.length > 0, m);
       if (key === 'all') continue;
       // The rooms share one sub-badge row: the page that closes must not hide it in the page that opens.
       const row = await page.evaluate((key) => {
