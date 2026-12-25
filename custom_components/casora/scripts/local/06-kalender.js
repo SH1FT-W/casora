@@ -134,15 +134,28 @@
     // Startup gap: until the shared rule file has loaded, the tile shows no event rather than throwing.
     return window.casoraCalendarBest ? window.casoraCalendarBest(events, now, timedFirst) : null;
   };
-  // The tile's text in two forms: full, and short (the countdown alone, for a tile too narrow for the title; '' when none).
+  // When a timed event starts, for the short form. With 12 hours "Morgen 9:00 AM" and a date with a time were cut and
+  // hid AM or PM: there tomorrow takes the weekday, and a date stands alone (7 days ahead or more, dayWord's limit).
+  var shortStart = function (d) {
+    var n = diffDays(d);
+    if (!n) return hm(d);
+    if (window.casoraUse12 && window.casoraUse12()) {
+      if (n === 1) return weekday(d, false) + ' ' + hm(d);
+      if (n >= 7) return shortDate(d);
+    }
+    return dayWord(d, false) + ' ' + hm(d);
+  };
+  // The tile's text in two forms: full, and short for a tile too narrow for the title: the countdown, else when the
+  // event starts (shortStart; all day the day); '' for a running event without countdown.
   K.tileForms = function (states, variables) {
     var n = K.next(states, variables, null, null, window.casoraCalendarTimedFirst ? window.casoraCalendarTimedFirst() : false);
     if (!n) return { full: 'Keine Termine', short: '' };
     var cd = n.allDay ? '' : window.casoraCountdown(n.on, n.on ? n.end : n.start, Date.now());
-    var st = evStart(n), w = n.on ? 'Heute' : dayWord(st, false);
+    var st = evStart(n), w = n.on ? 'Heute' : dayWord(st, false), when = w + (n.allDay ? '' : ' ' + hm(st));
+    var startsAt = n.allDay ? when : n.on ? '' : shortStart(st);
     return {
-      full: n.on && !n.allDay ? 'Jetzt · ' + n.name + (cd ? ' · ' + cd : '') : (cd || w + (n.allDay ? '' : ' ' + hm(st))) + ' · ' + n.name,
-      short: cd && (n.on ? 'Jetzt · ' + cd : cd)
+      full: n.on && !n.allDay ? 'Jetzt · ' + n.name + (cd ? ' · ' + cd : '') : (cd || when) + ' · ' + n.name,
+      short: cd ? (n.on ? 'Jetzt · ' + cd : cd) : startsAt
     };
   };
   K.tile = function (states, variables) { return K.tileForms(states, variables).full; };
