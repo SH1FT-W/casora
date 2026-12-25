@@ -1219,7 +1219,7 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
     // „Wer sieht das?“ (R-01): devices hidden for this user do not open from the bell or a
     // group popup - not even as the HA dialog (done(true), the caller does not fall back).
     if (!checked && window.casoraUserGuard) {
-      return window.casoraUserGuard(entityId, function () { openViaCard(entityId, done, explicitCfg, noTile, true); },
+      return window.casoraUserGuard(entityId, function () { openViaCard(entityId, done, explicitCfg, noTile, true, popupOnly); },
         function () { done(true); });
     }
     // Bell = tile (B-NOTI): if the tile is on the dashboard, tap exactly that one - same popup,
@@ -1246,6 +1246,17 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
       // A caller's title (_title) goes to the element, never into the config.
       var hint = typeof found._title === 'string' ? found._title : '';
       if ('_title' in found) { found = Object.assign({}, found); delete found._title; }
+      // The popup of a player row (noTile, popupOnly, no explicit config) takes the player's own icon and volume from the
+      // Studio (Settings, media): the setting wins over the card's variables, as the Now Playing copies did. A copy of the
+      // config, never the shared one; the values go through casoraNoEval, as any text that reaches a card config.
+      if (noTile && popupOnly && !explicitCfg && found.entity) {
+        var ps = ((window.CASORA_SETTINGS || {}).media || {}).players || {};
+        ps = ps[found.entity] || {};
+        var own = {};
+        if (ps.icon) own.icon = window.casoraNoEval ? window.casoraNoEval(ps.icon) : ps.icon;
+        if (ps.volume_entity) own.volume_entity = window.casoraNoEval ? window.casoraNoEval(ps.volume_entity) : ps.volume_entity;
+        if (Object.keys(own).length) found = Object.assign({}, found, { variables: Object.assign({}, found.variables, own) });
+      }
       var el = document.createElement('button-card');
       try { el.setConfig(JSON.parse(JSON.stringify(found))); } catch (e) { return done(false); }
       // Popup title as before (the name used to sit in the config): a property of the element, never evaluated.
@@ -1268,8 +1279,9 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
           if (popupOnly) ev.stopPropagation();
           if (act && act.casora_popup && (!popupOnly || act.casora_popup.content)) {
             ev.stopPropagation();
-            // As from the tile itself: the popup's gear leads to this tile.
-            if (popupOnly && found.entity) act = { casora_popup: Object.assign({}, act.casora_popup, { _entity: found.entity }) };
+            // As from the tile itself: the popup's gear leads to this tile. A device without a tile has no tile to lead to:
+            // its gear goes to the settings, as for any popup without one (casoraPopupGear).
+            if (popupOnly && found.entity && !built) act = { casora_popup: Object.assign({}, act.casora_popup, { _entity: found.entity }) };
             window.casoraPopup.open(Object.assign({}, act.casora_popup, { src: el }));
             return fin(true);
           }
