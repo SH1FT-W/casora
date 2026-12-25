@@ -121,20 +121,21 @@ const DASH = { views: [{ path: 'home', cards: [
   { type: 'custom:button-card', template: 'casora_media', entity: 'media_player.qa_d', tap_action: { action: 'fire-dom-event' } },
 ] }], button_card_templates: { casora_media: { tap_action: { action: 'fire-dom-event', casora_popup: { title: 'QA Media', content: 'qa' } } } } };
 const PLAYER = (n) => ({ entity_id: n, state: 'playing', attributes: { friendly_name: 'QA ' + n.slice(13) }, last_changed: '2026-11-04T08:00:00Z', context: {} });
-const hass = { user: { id: 'A' }, states: { 'media_player.qa_a': PLAYER('media_player.qa_a'), 'media_player.qa_b': PLAYER('media_player.qa_b'), 'media_player.qa_c': PLAYER('media_player.qa_c'), 'media_player.qa_d': PLAYER('media_player.qa_d') }, language: 'de', locale: { language: 'de' },
+const hass = { user: { id: 'A' }, states: { 'media_player.qa_e': PLAYER('media_player.qa_e'),  'media_player.qa_a': PLAYER('media_player.qa_a'), 'media_player.qa_b': PLAYER('media_player.qa_b'), 'media_player.qa_c': PLAYER('media_player.qa_c'), 'media_player.qa_d': PLAYER('media_player.qa_d') }, language: 'de', locale: { language: 'de' },
   config: { unit_system: { temperature: '°C' }, components: [] },
   connection: { subscribeEvents: () => Promise.resolve(noop), subscribeMessage: () => Promise.resolve(noop) },
   callWS: async (m) => (m.type === 'lovelace/config' ? DASH : []), callService: () => Promise.resolve() };
 const ha = { hass, dispatchEvent: noop };
 let stops = 0;
-const makeCard = () => withStub({ style: {}, listeners: {}, cfg: null,
+const made = [];   // every card openViaCard built, with its config
+const makeCard = () => { const c = withStub({ style: {}, listeners: {}, cfg: null,
   setConfig(c) { this.cfg = JSON.parse(JSON.stringify(c)); },
   addEventListener(t, f) { this.listeners[t] = f; },
   removeEventListener(t) { delete this.listeners[t]; },
   remove: noop,
   // As button-card: the template's tap action, the card's own one over it.
   _handleAction() { const f = this.listeners['hass-action']; const tpl = DASH.button_card_templates[[].concat(this.cfg.template || [])[0]] || {};
-    if (f) f({ detail: { config: Object.assign({}, tpl, this.cfg) }, stopPropagation() { stops++; } }); } });
+    if (f) f({ detail: { config: Object.assign({}, tpl, this.cfg) }, stopPropagation() { stops++; } }); } }); made.push(c); return c; };
 globalThis.document = withStub({ querySelector: (q) => (q === 'home-assistant' ? ha : null),
   createElement: (tag) => (tag === 'button-card' ? makeCard() : withStub({ style: {} })), body: { appendChild: noop } });
 {
@@ -189,6 +190,38 @@ await realStep('real: a dashboard tile whose tap is no popup: the row stops that
     assert.ok(stops >= 1, 'the tap is stopped before the card acts on it');
     assert.equal(opened.length, 0, 'no popup from that tap');
     assert.deepEqual(realMore, ['media_player.qa_d'], 'falls back to the HA dialog of the player, as before');
+  });
+
+// Fix 8: the Studio's icon and volume of a player (CASORA_SETTINGS.media.players) reach the popup card of its row. The
+// setting wins over the card's variables. A player without a setting keeps its card as it was.
+DASH.views[0].cards[0].variables = { icon: 'mdi:tile-icon', volume_entity: 'number.tile_volume', size: 'auto' };
+window.CASORA_SETTINGS = { media: { players: {
+  'media_player.qa_a': { icon: 'mdi:qa-icon-a', volume_entity: 'number.qa_volume_a' },
+  'media_player.qa_b': { icon: 'mdi:qa-icon-b', volume_entity: 'number.qa_volume_b' } } } };
+const lastCard = (entity) => made.filter((c) => c.cfg && c.cfg.entity === entity).pop();
+await realStep('setting: a row without a tile: its popup card carries the player\'s icon and volume entity',
+  () => NPR._open({ kind: 'room', card: noTile, list: [player('mp1', 'media_player.qa_a')] }, 'mp1'),
+  () => {
+    const c = lastCard('media_player.qa_a');
+    assert.ok(c, 'the popup card was built');
+    assert.equal(c.cfg.variables && c.cfg.variables.icon, 'mdi:qa-icon-a', 'icon of the setting');
+    assert.equal(c.cfg.variables && c.cfg.variables.volume_entity, 'number.qa_volume_a', 'volume entity of the setting');
+  });
+await realStep('setting: a row with a tile: the setting wins over the tile\'s icon and volume, its other variables stay',
+  () => NPR._open({ kind: 'room', card: noTile, list: [player('mp2', 'media_player.qa_b')] }, 'mp2'),
+  () => {
+    const c = lastCard('media_player.qa_b');
+    assert.ok(c, 'the tile\'s popup card was built');
+    assert.equal(c.cfg.variables && c.cfg.variables.icon, 'mdi:qa-icon-b', 'icon of the setting, not the tile\'s');
+    assert.equal(c.cfg.variables && c.cfg.variables.volume_entity, 'number.qa_volume_b', 'volume entity of the setting');
+    assert.equal(c.cfg.variables && c.cfg.variables.size, 'auto', 'the tile\'s other variables');
+  });
+await realStep('setting: a player without one: its popup card is unchanged (no icon or volume added)',
+  () => NPR._open({ kind: 'room', card: noTile, list: [player('mp5', 'media_player.qa_e')] }, 'mp5'),
+  () => {
+    const c = lastCard('media_player.qa_e');
+    assert.ok(c, 'the popup card was built');
+    assert.deepEqual(c.cfg, { type: 'custom:button-card', template: 'casora_media', entity: 'media_player.qa_e' });
   });
 
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }

@@ -1239,6 +1239,17 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
       // A caller's title (_title) goes to the element, never into the config.
       var hint = typeof found._title === 'string' ? found._title : '';
       if ('_title' in found) { found = Object.assign({}, found); delete found._title; }
+      // The popup of a player row (noTile, popupOnly, no explicit config) takes the player's own icon and volume from the
+      // Studio (Settings, media): the setting wins over the card's variables, as the Now Playing copies did. A copy of the
+      // config, never the shared one; the values go through casoraNoEval, as any text that reaches a card config.
+      if (noTile && popupOnly && !explicitCfg && found.entity) {
+        var ps = ((window.CASORA_SETTINGS || {}).media || {}).players || {};
+        ps = ps[found.entity] || {};
+        var own = {};
+        if (ps.icon) own.icon = window.casoraNoEval ? window.casoraNoEval(ps.icon) : ps.icon;
+        if (ps.volume_entity) own.volume_entity = window.casoraNoEval ? window.casoraNoEval(ps.volume_entity) : ps.volume_entity;
+        if (Object.keys(own).length) found = Object.assign({}, found, { variables: Object.assign({}, found.variables, own) });
+      }
       var el = document.createElement('button-card');
       try { el.setConfig(JSON.parse(JSON.stringify(found))); } catch (e) { return done(false); }
       // Popup title as before (the name used to sit in the config): a property of the element, never evaluated.

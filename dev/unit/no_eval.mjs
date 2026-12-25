@@ -365,6 +365,18 @@ expectClean('now playing: phone tap on an activity row (casora_now_playing_prima
     try { mountCard(cfg, 'np-tap-activity', 0); } finally { cap.done(); }
   } finally { delete states['sensor.psn_1']; }
 });
+// A row's popup card takes the player's own icon and volume from the Studio (CASORA_SETTINGS.media.players). A value
+// that is a template must not run: openViaCard guards it (casoraNoEval) before the card is built.
+expectClean('now playing: row popup with a hostile icon and volume setting (openViaCard, casoraNoEval)', () => {
+  const rec = window._casoraNP(states, NPV)[0];
+  const prevSettings = window.CASORA_SETTINGS;
+  window.CASORA_SETTINGS = { media: { players: { [rec.entity]: { icon: PWN, volume_entity: PWN } } } };
+  let made;
+  try { made = buildCards(() => window._casoraNPSoft._open({ kind: 'room', list: [rec], card: null }, rec.key)); } finally { window.CASORA_SETTINGS = prevSettings; }
+  assert.equal(made.length, 1, 'one card built for the row');
+  const cap = capture();
+  try { mountCard(made[0], 'np-setting', 0); } finally { cap.done(); }
+});
 // The hidden card that opens a popup (bell, light group row): its config carries no name.
 expectClean('hidden popup card (01-basis openViaCard)', () => {
   const made = buildCards(() => {
