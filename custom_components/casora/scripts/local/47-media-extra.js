@@ -84,19 +84,48 @@
       ? { domain: 'media_player', service: 'unjoin', target: { entity_id: r.id } }
       : { domain: 'media_player', service: 'join', data: { group_members: [r.id] }, target: { entity_id: playerId } };
   };
+  // Move here: only a Music Assistant player that plays or is paused (its queue is what moves).
+  G.moveOk = function (hass, playerId) {
+    var st = ((hass && hass.states) || {})[playerId];
+    return !!st && reg(hass, playerId).platform === 'music_assistant' && (st.state === 'playing' || st.state === 'paused');
+  };
+  // The button on a speaker row. A page tap (data-casora-page), so it wins over the row's own join tap.
+  G.moveHtml = function (playerId, r) {
+    return '<button type="button" data-casora-page="' + esc('musicMove|' + playerId + '|' + r.id) + '" style="height:44px;min-width:44px;'
+      + 'padding:0 14px;border:0;border-radius:22px;background:var(--casora-soft-control-fill, rgba(140,115,90,0.12));'
+      + 'color:var(--casora-popup-tiles-text-primary, #3A322B);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;">'
+      + T('Hierher') + '</button>';
+  };
   G.html = function (hass, playerId) {
     var UI = window._casoraUI;
     var list = G.rows(hass, playerId);
     if (!UI || !list.length) return '';
     // Counted = listed (#212): every highlighted row, the player itself included.
     var n = list.filter(function (r) { return r.on; }).length;
+    var move = G.moveOk(hass, playerId);
     var rows = list.map(function (r) {
       // Selection list without ticks: the joined row is highlighted (hui-sel) and its symbol in the device colour.
       // On the right what the speaker does (#212: an idle player showed no sign of the others playing).
       return { icon: 'mdi:speaker', iconTone: r.on ? 'accent' : 'rgba(0,0,0,0)', label: r.name, labelLit: true, sub: r.area || undefined,
-        value: r.word || undefined, selected: r.on, noChev: true, tappable: true, svc: G.rowSvc(playerId, r) };
+        value: r.word || undefined, selected: r.on, noChev: true, tappable: true, svc: G.rowSvc(playerId, r),
+        endHtml: move && !r.self ? G.moveHtml(playerId, r) : undefined };
     });
     return UI.group(rows, n ? 'Zusammen abspielen · ' + n + ' Lautsprecher' : 'Zusammen abspielen');
+  };
+
+  // The music of a Music Assistant player moves to another speaker (arg: "source|target"). Success: the popup turns to
+  // the new speaker. Failure: the popup stays, and a message names the speaker.
+  (window._casoraPages || (window._casoraPages = {})).musicMove = function (arg, el) {
+    var ids = String(arg || '').split('|'), src = ids[0], dst = ids[1];
+    var ha = typeof document !== 'undefined' && document.querySelector('home-assistant'), hass = ha && ha.hass;
+    if (!hass || !hass.states[src] || !hass.states[dst]) return;
+    hass.callService('music_assistant', 'transfer_queue', { source_player: src, auto_play: hass.states[src].state === 'playing' },
+      { entity_id: dst }).then(function () {
+      if (window._casoraNotifyOpenViaCard) window._casoraNotifyOpenViaCard(dst, function (ok) { if (!ok && window.casoraPopup) window.casoraPopup.moreInfo(dst); }, null, true);
+    }, function () {
+      el.dispatchEvent(new CustomEvent('hass-notification', { bubbles: true, composed: true,
+        detail: { message: T('Konnte nicht abgespielt werden') + ': ' + nameOf(hass, dst) } }));
+    });
   };
 
   // The speaker section for the media popup (right column); '' when the player does not group.

@@ -113,6 +113,45 @@ G.html(hC, 'media_player.s_wz');
 deq(rows.map((r) => [r.label, r.value || '']), [['s_buero', 'Läuft'], ['a_bad', 'Pausiert'], ['s_kue', '']],
   'playing first, then by name; paused named');
 
+// Move here: a Music Assistant player that plays or is paused gets one button on every other speaker row. The button
+// moves the music there (transfer_queue); the row's own tap still joins and leaves the group.
+const mah = (state, platform = 'music_assistant') => ({
+  states: {
+    'media_player.ma_wz': { entity_id: 'media_player.ma_wz', state, attributes: { supported_features: 524288, friendly_name: 'wz',
+      group_members: ['media_player.ma_wz', 'media_player.ma_kue'] } },
+    'media_player.ma_kue': { entity_id: 'media_player.ma_kue', state: 'idle', attributes: { supported_features: 524288, friendly_name: 'kue' } },
+  },
+  entities: { 'media_player.ma_wz': { platform }, 'media_player.ma_kue': { platform } }, devices: {}, areas: {},
+});
+const moveOf = (h, id) => { G.html(h, id); return rows.map((r) => [r.label, r.endHtml || '']); };
+const moveTag = 'data-casora-page="musicMove|media_player.ma_wz|media_player.ma_kue"';
+G.html(mah('playing'), 'media_player.ma_wz');
+assert.equal(rows[0].endHtml, undefined, 'Move here: the player itself (first row) gets no button');
+assert.ok(rows[1].endHtml.includes(moveTag), 'Move here: the speaker of another row gets the button');
+assert.ok(moveOf(mah('paused'), 'media_player.ma_wz')[1][1].includes(moveTag), 'paused counts as well');
+assert.ok(!moveOf(mah('idle'), 'media_player.ma_wz')[1][1], 'nothing plays: no button');
+assert.ok(!moveOf(mah('playing', 'sonos'), 'media_player.ma_wz')[1][1], 'another integration: no button');
+// The tap on the button is a page tap (before the row's join tap): the page moves the music and turns the popup.
+const tick = () => new Promise((r) => setTimeout(r, 0));
+box.CustomEvent = class { constructor(type, o) { this.type = type; this.detail = o.detail; } };
+const calls = [], opened = [], notes = [];
+const hm = { ...mah('paused'), callService: (...a) => { calls.push(a); return Promise.resolve(); } };
+box.document = { querySelector: () => ({ hass: hm }) };
+win._casoraNotifyOpenViaCard = (id, cb, card, fromRow) => { opened.push([id, fromRow]); cb(true); };
+win._casoraPages.musicMove('media_player.ma_wz|media_player.ma_kue', { dispatchEvent: (e) => notes.push(e) });
+await tick();
+deq(calls, [['music_assistant', 'transfer_queue', { source_player: 'media_player.ma_wz', auto_play: false }, { entity_id: 'media_player.ma_kue' }]],
+  'transfer_queue: source = this player, target = the speaker of the row; a paused player stays paused');
+deq(opened, [['media_player.ma_kue', true]], 'success: the popup turns to the new speaker');
+const hf = { ...mah('playing'), callService: () => Promise.reject(new Error('no')) };
+box.document = { querySelector: () => ({ hass: hf }) };
+win._casoraPages.musicMove('media_player.ma_wz|media_player.ma_kue', { dispatchEvent: (e) => notes.push(e) });
+await tick();
+assert.equal(opened.length, 1, 'failure: the popup stays where it is');
+assert.equal(notes.length, 1);
+assert.equal(notes[0].detail.message, 'Konnte nicht abgespielt werden: kue', 'failure: the message names the speaker');
+delete box.document;
+
 // A player without grouping (a TV) gets no extra card: the popup stays as before.
 const tvh = { states: { 'media_player.tv': { entity_id: 'media_player.tv', state: 'playing', attributes: { supported_features: 1 | 4 | 16384, device_class: 'tv' } },
   'remote.tv': { entity_id: 'remote.tv', state: 'on', attributes: {} } },
