@@ -4,6 +4,24 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.42 – 25.12.2026
+
+### Verbessert
+- **Agenda-Kachel (#454):** Eine schmale Kachel zeigt die ganze Startzeit, statt sie abzuschneiden. Danke an @ejetzass.
+- **Zeitangaben (#441)** im Personen- und Kamera-Popup und in sieben Kacheln zählen wie die Glocke: gerundete Stunden und Kalendertage. Danke an @ejetzass.
+- **Uhrzeiten im Studio (#452)** folgen der 12- oder 24-Stunden-Einstellung deines Profils. Danke an @ejetzass.
+- **Mediathek (#437):** Während einer Suche steht dort „Wird geladen …“, und sie sagt, wenn die Mediathek nicht antwortet. Danke an @ejetzass.
+- **Unter der Haube:** aufgeräumt und Tests zuverlässiger gemacht (#443, #444, #445, #453, #457, #458). Danke an @ejetzass.
+
+### Behoben
+- **Fahrenheit (#461):** Das Thermostat-Popup zeigte °C, obwohl Home Assistant auf Fahrenheit steht. Auch Grenzen, Schrittweite und Starttemperatur eines Thermostats, das keine meldet, passen jetzt zu Fahrenheit, und die Aquarium-Kachel zeigt die Einheit ihrer Sensoren. Danke an @domemshur.
+- **Handy (#459):** Kein leerer Streifen mehr über dem Titel auf dem iPhone, wenn die untere Leiste spät lädt. Danke an @ejetzass.
+- **Personen-Popup (#442):** Die Markierung auf der Karte hat wieder ihren runden Hintergrund. Danke an @ejetzass.
+- **Einheiten:** Die Energie-Kachel liest Milliwatt (#448), das Wetter auf dem Raumfoto liest Wind in Beaufort (#447). Danke an @ejetzass.
+- **Diagramme (#446):** An den Tagen der Zeitumstellung ist jeder Balken der 24-Stunden-Ansicht eine echte Stunde. Danke an @ejetzass.
+- **Anordnung (#451):** Karten bleiben an ihrem Platz, wenn sich die Liste nicht geändert hat. Danke an @ejetzass.
+- **Übersetzungen:** Keine deutschen Wörter mehr im Schalter- und Netzwerk-Popup (#456) und auf der Haustier-Kachel (#439), im Fußball-Popup steht „Match“ statt „Game“ (#438), und die Studio-Vorschau nutzt dieselben Wörter wie das Dashboard (#449). Danke an @ejetzass.
+
 ## 26.12.41 – 23.12.2026
 
 **Frohe Feiertage!** Danke für ein großartiges Jahr, für jedes Issue, jede Idee und jeden Pull Request. Im neuen Jahr geht es richtig los, mit vielen neuen Ideen. Wir wünschen dir schöne Feiertage und einen guten Rutsch ins neue Jahr!
