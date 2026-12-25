@@ -620,6 +620,14 @@
   function open(e, key) {
     var rec = (e.list || []).filter(function (r) { return r.key === key; })[0];
     if (e.onOpen) e.onOpen(key);
+    // A media player opens its own Player popup, as its tile does: openViaCard with noTile, so no visible tile is looked
+    // for first (Home, phone and wave menu alike). A player the call cannot open falls back to the HA dialog; a player
+    // hidden for this user (the guard answers done(true)) opens nothing. Activity rows (game, Discord, PSN) skip this and
+    // keep the tile and the phone paths below.
+    if (rec && rec.kind === 'player' && /^media_player\./.test(rec.entity || '') && typeof window._casoraNotifyOpenViaCard === 'function') {
+      window._casoraNotifyOpenViaCard(rec.entity, function (ok) { if (!ok) more(rec); }, null, true);
+      return;
+    }
     var orig = original(e, key);
     var hc = orig && orig.shadowRoot && orig.shadowRoot.querySelector('ha-card');
     if (hc) {

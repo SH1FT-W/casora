@@ -346,15 +346,28 @@ expectClean('now playing: records hold the hostile title', () => {
 });
 expectClean('now playing: phone row (casora_mobile_now_playing)', () => mountCard({ type: 'custom:button-card', template: 'casora_mobile_now_playing', variables: { media_player_1: 'media_player.x' } }, 'np-phone', 0));
 expectClean('now playing: desktop (casora_now_playing)', () => mountCard({ type: 'custom:button-card', template: 'casora_now_playing', variables: { media_player_1: 'media_player.x', show_media_player_1: true } }, 'np-desk', 0));
-expectClean('now playing: phone tap on a row (09-weich-wiedergabe open)', () => {
+// A player's phone tap goes through openViaCard (real), which builds the player's own card (casora_media, no name in its
+// config) in the document: that card is what gets mounted, so the hostile title would run here if it reached a config.
+expectClean('now playing: phone tap on a player (09-weich-wiedergabe open, openViaCard builds its card)', () => {
   const rec = window._casoraNP(states, NPV)[0];
-  let cfg = null;
-  const prev = window._casoraNotifyOpenViaCard;
-  window._casoraNotifyOpenViaCard = (id, done, c) => { cfg = c; };
-  try { window._casoraNPSoft._open({ kind: 'phone', list: [rec], card: null }, rec.key); } finally { window._casoraNotifyOpenViaCard = prev; }
-  assert.ok(cfg, 'a card config was built');
+  assert.equal(rec.kind, 'player', 'the record is a player');
+  const made = [];
+  const prevDoc = G.document;
+  G.document = withStub({
+    querySelector: (q) => (q === 'home-assistant' ? { hass } : null),
+    createElement: () => ({ setConfig(c) { made.push(c); }, addEventListener: noop, removeEventListener: noop, style: {}, remove: noop }),
+    body: { appendChild: noop },
+  });
+  const prevCfg = window._casoraCfgOnce, prevGuard = window.casoraUserGuard, prevTap = window._casoraTapTile;
+  window._casoraCfgOnce = () => ({ then: (f) => { f({ views: [], button_card_templates: { casora_media: {} } }); return { catch: noop }; } });
+  window.casoraUserGuard = null; window._casoraTapTile = null;
+  try {
+    window._casoraNPSoft._open({ kind: 'phone', list: [rec], card: null }, rec.key);
+  } finally { G.document = prevDoc; window._casoraCfgOnce = prevCfg; window.casoraUserGuard = prevGuard; window._casoraTapTile = prevTap; }
+  assert.equal(made.length, 1, 'one card built for the player');
+  assert.equal(made[0].template, 'casora_media', 'the player template');
   const cap = capture();
-  try { mountCard(cfg, 'np-tap', 0); } finally { cap.done(); }
+  try { mountCard(made[0], 'np-tap', 0); } finally { cap.done(); }
   assert.ok(STATS.popups > 0, 'the popup content was rendered');
 });
 // The hidden card that opens a popup (bell, light group row): its config carries no name.
