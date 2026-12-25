@@ -1,7 +1,7 @@
 // The media library's own decisions (59-media-library.js): who gets it, how a folder is shown, the search of the open list,
 // the service call, and the text under the search field while the whole-service search runs (the element class on a small
 // DOM stand-in, the timer faked). The page in a browser: dev/qa/regress/r9750_media_library.mjs.
-// @deckt: custom_components/casora/scripts/local/59-media-library.js#can,kind,match,play,icon,_type,_hits
+// @deckt: custom_components/casora/scripts/local/59-media-library.js#can,kind,match,play,icon,_go,_type,_hits,_keep,up
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -123,4 +123,29 @@ p = await open(0);
 p.type('xy');
 assert.equal(p.msg(), NONE);
 assert.equal(timers.size, 0);
+
+// Back from an opened folder: the words, the search results and the scroll position of the level come back, with no new search.
+const content = new Node(), surface = new Node();
+content.className = 'content'; content.scrollTop = 0; surface.appendChild(content);
+win.casoraPopup = { surface };
+p = await open();
+p.type('jaz'); fire(); p.asked[0].ok('Jazz Live'); await settle();
+assert.deepEqual(p.titles(), ['Jazz Live']);
+content.scrollTop = 240;
+await p.page._go(folder); await settle();
+assert.deepEqual(p.titles(), ['Abendlied']);
+assert.equal(content.scrollTop, 0, 'a new level starts at the top');
+assert.equal(p.page.up(), true);
+await settle();
+assert.equal(p.page.shadowRoot.querySelector('.find').value, 'jaz', 'the words are back');
+assert.deepEqual(p.titles(), ['Jazz Live'], 'and the results');
+assert.equal(content.scrollTop, 240, 'and the scroll position');
+assert.equal(p.asked.length, 1, 'without a new search');
+
+// A search that is still on its way when the folder opens changes nothing afterwards.
+p = await open();
+p.type('abc'); fire();
+await p.page._go(folder); await settle();
+p.asked[0].ok('Alt'); await settle();
+assert.deepEqual(p.titles(), ['Abendlied'], 'a late answer of the search left behind');
 console.log('media_library: ok');

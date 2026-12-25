@@ -100,6 +100,7 @@
     // Opens a node (null: the player's start page). An older answer that comes late is dropped.
     async _go(node, keepPath) {
       var run = this._run = (this._run || 0) + 1;
+      this._keep();
       this._paintBusy();
       try {
         var msg = { type: 'media_player/browse_media', entity_id: this._id };
@@ -109,6 +110,7 @@
         if (!keepPath) this._path.push(got || { title: '', children: [] });
         this._q = ''; this._found = null;
         this._paint();
+        this._scrollTo(0);
       } catch (e) {
         if (run === this._run) this._paintError(node, e);
       }
@@ -146,13 +148,25 @@
       var b = el('div', 'body'); r.appendChild(b);
       return b;
     }
+    // Remembers what the page shows on the current level (words, search results, scroll position) before another level
+    // takes its place. A search still on its way is dropped, so its late answer changes nothing.
+    _keep() {
+      var top = this._path[this._path.length - 1], c = this._scroller();
+      if (top) { top._q = this._q; top._found = this._found; top._y = c ? c.scrollTop : 0; }
+      clearTimeout(this._qT); this._qT = null;
+    }
+    _scroller() { var P = window.casoraPopup, s = P && P.surface; return (s && s.querySelector('.content')) || null; }
+    _scrollTo(y) { var c = this._scroller(); if (c) c.scrollTop = y; }
     // One level up (the ‹ in the popup's head); false on the start page: the popup goes back itself.
     up() {
+      this._keep();
       if (this._failed && this._path.length) this._failed = false;
       else if (this._path.length > 1) this._path.pop();
       else return false;
-      this._q = ''; this._found = null; this._run = (this._run || 0) + 1;
+      var top = this._path[this._path.length - 1];
+      this._q = top._q || ''; this._found = top._found || null; this._note = ''; this._run = (this._run || 0) + 1;
       this._paint();
+      this._scrollTo(top._y || 0);
       return true;
     }
     _bar(f) {
