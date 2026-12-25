@@ -168,6 +168,8 @@ await dashboard(dk.page, dash.url + '/home', 3);
 await fakeStates(dk.page, fakes(), { sticky: true });
 await need('Home: the room card takes players a and b (rows, no wave)', await setSlots(dk.page, 'casora_room', [ID.a, ID.b],
   { show_now_playing: false, show_media: true }));
+// The rows on Home stand in the media sub-row, folded away on a fresh Home Assistant: open it, in the page only.
+await fakeStates(dk.page, { 'input_select.casora_expanded_row': { state: 'media' } }, { sticky: true });
 await need('Home: the media badge takes players a to d (its own entities)', await setBadge(dk.page, [ID.a, ID.b, ID.c, ID.d]));
 await dk.page.waitForFunction(() => window.__pierce('.r').some((x) => x.getBoundingClientRect().height > 0), null, { timeout: 8000 }).catch(() => {});
 
