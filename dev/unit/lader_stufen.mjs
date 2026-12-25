@@ -73,7 +73,7 @@ const card = () => {
   return c;
 };
 
-async function run({ cache, ws, files = {}, slim = false, pg = null, ready = null, kick = undefined }) {
+async function run({ cache, ws, files = {}, slim = false, pg = null, ready = null, kick = undefined, frames = null }) {
   const log = [];          // order of imports and events
   const store = new Map();
   if (cache !== undefined) store.set('casora.settings.cache', JSON.stringify(cache));
@@ -120,8 +120,8 @@ async function run({ cache, ws, files = {}, slim = false, pg = null, ready = nul
   // The header-hide block uses matchMedia and a few globals of a page.
   win.matchMedia = () => ({ matches: false, addEventListener() {} });
   // The calm first load runs its frame check with requestAnimationFrame (bare name, so a global). No frames run here:
-  // the 50 ms tick does the work, as in a background tab.
-  globalThis.requestAnimationFrame = () => 0;
+  // the 50 ms tick does the work, as in a background tab. With frames (an array), the test runs them itself.
+  globalThis.requestAnimationFrame = (f) => (frames ? frames.push(f) : 0);
   globalThis.window = win;
   // The header-hide block polls a few times with timers: only short timers run here.
   // (The calm first load, when a page is given, needs its 3 s limit and 30 s give-up to run as well.)
@@ -234,6 +234,22 @@ const kickStub = (c) => { c.kicked++; };
   await advance(120);
   assert.equal(c1.kicked + c1.updates, 0, 'calm: German card not drawn again');
   assert.ok(!pg.sr.styles.has(CALM), 'calm: German cards shown at once');
+  await settle(t.done);
+}
+// 7r) A long task draws the cards and holds the timers back: the language is seen in the next animation frame, before it
+// paints, so German cards show in that frame and other languages are drawn again in it (no timer runs in this case).
+for (const redraw of [false, true]) {
+  const c1 = card(), frames = [], ready = { v: false, redraw };
+  const pg = page(CFG, [c1]);
+  const t = await run({ cache: { stored: true, settings: {} }, ws: 'never', pg, ready, kick: kickStub, frames });
+  const paint = () => frames.splice(0).forEach((f) => f());
+  paint();
+  assert.ok(pg.sr.styles.has(CALM), 'calm: hidden in the frame before the language');
+  ready.v = true;
+  paint();
+  assert.equal(c1.kicked, redraw ? 1 : 0, 'calm: the frame after a long task draws the cards again, German ones not');
+  if (redraw) { c1.finish.ok(); await advance(20); }
+  assert.ok(!pg.sr.styles.has(CALM), 'calm: the cards show without waiting for a timer');
   await settle(t.done);
 }
 // 7m) Language ready from the start (German, or phrases in before the loader): nothing to wait for, shown at once.

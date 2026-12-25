@@ -221,10 +221,11 @@ if (!customElements.get('casora-void')) {
 // Calm first load: until HA's language with its phrases is in, the cards of a Casora dashboard stay
 // invisible and keep their space, so no German text shows. The photo is a pseudo-element of the card: casora_shared and
 // casora_mobile_bg set visibility: visible on it, so it still shows. Parts with their own visibility inherit this one
-// (badge rows, now playing, phone chrome). After LIMIT ms at the latest the cards show anyway, counted from the first
-// hide (once per page load), so a phrase file that fails or never comes leaves no empty page. If no card is hidden
-// after 30 s (no dashboard came), the block ends then. Leaving the Casora dashboard or opening edit mode ends the wait,
-// also while the redraw runs. Cards drawn before the language was in are drawn again once it is (redrawAll below), then they show.
+// (badge rows, now playing; the phone's icon capsule may show, it holds no words). After LIMIT ms at the latest the
+// cards show anyway, counted from the first hide (once per page load), so a phrase file that fails or never comes
+// leaves no empty page. If no card is hidden after 30 s (no dashboard came), the block ends then. Leaving the Casora
+// dashboard or opening edit mode ends the wait, also while the redraw runs. Cards drawn before the language was in are
+// drawn again once it is (redrawAll below; not for German, the source text), then they show.
 // Known limit: if a card already shows text when this block starts (a phone that loads slowly), the wait is skipped,
 // because hiding it then would flash; the cards stay as they are.
 (function () {
@@ -274,13 +275,6 @@ if (!customElements.get('casora-void')) {
     // The LIMIT starts with the first hide, once: a copy that moves to another hui-root does not restart it.
     if (styleEl && !hidden) { hidden = true; setTimeout(finish, LIMIT); }
   };
-  // Until the style is in, once per animation frame: a view that HA adds in a task is hidden before the frame paints.
-  // The 50 ms tick below keeps checking after that (a background tab runs no animation frames).
-  var frame = function () {
-    if (done || styleEl) return;
-    hideCheck();
-    if (!done && !styleEl) requestAnimationFrame(frame);
-  };
   // The cards drawn before the language was in hold German text. Once casoraTrState() says 'redraw' (HA's language, its
   // phrases and button-card's patch are in), every button-card in the hui-root is drawn again, here and now, once.
   // The cards show when all of them have drawn: each card's updateComplete is read right after its kick, so it covers
@@ -297,27 +291,32 @@ if (!customElements.get('casora-void')) {
       return Promise.resolve(c.updateComplete).then(function () {}, function () {});
     });
     Promise.all(waits).then(finish, finish);
-    watch();
   };
-  // While the redraw runs: edit mode or leaving the Casora dashboard ends the wait at once (hideCheck finishes).
-  var watch = function () {
-    if (done) return;
-    hideCheck();
-    setTimeout(watch, 50);
-  };
-  var tick = function () {
-    if (done) return;
-    hideCheck();
-    if (done) return;
+  // hideCheck runs on during the redraw: edit mode or leaving the Casora dashboard ends the wait at once.
+  var redrawing = false;
+  var step = function () {
+    if (!done) hideCheck();
+    if (done || redrawing) return;
     // A missing casoraTrState (casora-i18n.js still on its way, or its patch not in) answers 'wait': German text would show.
     var ready = typeof window.casoraTrState === 'function' ? window.casoraTrState() : 'wait';
     if (styleEl && ready !== 'wait') {
       // German is the source text: its cards are right as they are, a redraw would only delay them.
       if (ready === 'source') return finish();
+      redrawing = true;
       var root = window.casoraHuiRoot();
-      return redrawAll(root && root.shadowRoot);
+      redrawAll(root && root.shadowRoot);
     }
-    setTimeout(tick, 50);
+  };
+  // Once per animation frame: a view that HA adds in a task is hidden before the frame paints, and cards that were
+  // drawn in one long task show in the first frame after it (a timer would run after that frame: one empty picture more).
+  // The 50 ms tick is for a background tab, which runs no animation frames.
+  var frame = function () {
+    step();
+    if (!done) requestAnimationFrame(frame);
+  };
+  var tick = function () {
+    step();
+    if (!done) setTimeout(tick, 50);
   };
   frame();
   tick();
