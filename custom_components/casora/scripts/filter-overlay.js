@@ -2071,11 +2071,13 @@
       }
     }
 
-    // A room page opens and closes at once; the other pages (lights, climate …) move. Tablet: layout-offsets.js.
-    _roomMove(transition) { return this._config?.room ? 'none' : transition; }
-    // A room: in the same frame, or the phone shows an empty page between Home and the room; but after every page has
+    // A room page opens and closes at once, when "Animate room changes" is off (window.casoraRoomAtOnce, casora-core.js);
+    // the other pages (lights, climate …) move. Tablet: layout-offsets.js.
+    _atOnce() { return !!this._config?.room && window.casoraRoomAtOnce(); }
+    _roomMove(transition) { return this._atOnce() ? 'none' : transition; }
+    // At once: in the same frame, or the phone shows an empty page between Home and the room; but after every page has
     // handled the switch, or the page that closes hides the sub-badge row this one just took over.
-    _nextFrame() { return this._config?.room ? (step) => queueMicrotask(step) : (step) => requestAnimationFrame(step); }
+    _nextFrame() { return this._atOnce() ? (step) => queueMicrotask(step) : (step) => requestAnimationFrame(step); }
 
     _dismiss() {
       if (!this._hass || !this._showing) return;
@@ -2255,7 +2257,7 @@
         el.style.removeProperty('opacity');
         el.style.removeProperty('pointer-events');
         el.style.transition = 'none';
-        if (this._config?.room) {
+        if (this._atOnce()) {
           el.style.opacity         = '1';
         } else if (zoomHeaderSet.has(el)) {
           el.style.opacity         = '0';
