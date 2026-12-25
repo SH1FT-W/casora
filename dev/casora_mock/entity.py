@@ -473,6 +473,12 @@ def build_classes(hass: HomeAssistant) -> dict[str, type]:
         async def async_select_source(self, source: str) -> None:
             self.put(None, source=source)
 
+        async def async_set_shuffle(self, shuffle: bool) -> None:
+            self.put(None, shuffle=shuffle)
+
+        async def async_set_repeat(self, repeat) -> None:
+            self.put(None, repeat=str(repeat))
+
         # Grouping (medien.py speakers): group_members as the store keeps it, leader first, on every member.
         @property
         def group_members(self):

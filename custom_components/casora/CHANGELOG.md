@@ -4,6 +4,14 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.43 – 25.12.2026
+
+### New
+- **Player popup (#440):** keys for shuffle and repeat, for players that support them. An active key is filled with color. Thanks to @ejetzass.
+
+### Fixed
+- **Now playing (#462):** a tap on a player opens that player's own popup everywhere, with the media library. On Home it opened the media list, and on the phone and in the now playing menu a popup without the library. Thanks to @ejetzass.
+
 ## 26.12.42 – 25.12.2026
 
 ### Improved

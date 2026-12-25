@@ -814,6 +814,19 @@ class MediaLibrary(unittest.TestCase):
             self.assertIn(key, node)
 
 
+class MediaModes(unittest.TestCase):
+    """Casora: scripts/casora-core.js mediaMode (shuffle and repeat keys in the media popups)."""
+
+    def test_features_attributes_and_services(self) -> None:
+        from homeassistant.components import media_player as mp
+        from homeassistant import const
+        f = mp.MediaPlayerEntityFeature
+        self.assertEqual((f.SHUFFLE_SET, f.REPEAT_SET), (32768, 262144))
+        self.assertEqual((mp.ATTR_MEDIA_SHUFFLE, mp.ATTR_MEDIA_REPEAT), ("shuffle", "repeat"))
+        self.assertEqual((const.SERVICE_SHUFFLE_SET, const.SERVICE_REPEAT_SET), ("shuffle_set", "repeat_set"))
+        self.assertEqual(sorted(m.value for m in mp.RepeatMode), ["all", "off", "one"])
+
+
 class HazardPushStates(unittest.TestCase):
     """Alarm push for hazard detectors (#377). Casora: hazard_push.py CLASSES/is_active watches binary_sensor with
     these device classes ("on" = detected) and alarm_control_panel going to "triggered"."""
