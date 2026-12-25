@@ -1,7 +1,7 @@
 # Qualitäts-Gate
 
-Kein Release und kein Karten-Update ohne grünes Gate für genau den Commit, der raus geht.
-`tools/release.sh` und `tools/build-card-update.py` prüfen das selbst und verweigern sonst.
+Kein Release ohne grünes Gate für genau den Commit, der raus geht.
+`tools/release.sh` prüft das selbst und verweigert sonst.
 
 ## Kurz: welcher Aufruf wann
 
@@ -91,7 +91,6 @@ Freigabe: `tools/release.sh YY.M.N` (über `tools/qa_gate.py --version`) braucht
 zwei Stufen: **übliche Releases** mit Patch-Gate (`dev/qa/gate.sh --patch`
 und `tools/release.sh YY.M.N --patch`, Bezug = grünes volles Gate eines Vorfahren); **volles Gate** bei
 großen Umbauten (viele Module, Vorlagen-Umbau, Migration, gespeicherte Daten). `gate.sh` wählt nie von selbst patch.
-Karten-Updates (`build-card-update.py`) nehmen beide.
 
 ## Nachholen statt Neulauf
 
@@ -193,14 +192,13 @@ Danach, wenn alles grün und committet ist:
 tools/next-version                # nächste Kalender-Version YY.M.N (zählt die GitHub-Releases des Monats)
 tools/release.sh                  # Version von tools/next-version; prüft Gate (voll), CHANGELOG, manifest, WHATS_NEW
 tools/release.sh 26.10.31 --publish  # führt Tag, Push und gh release create aus
-python3 tools/build-card-update.py --note casora_x="…"   # Karten-Update, ebenfalls nur mit grünem Gate
 ```
 
 Jede Änderung nach dem Gate (auch nur CHANGELOG) heißt: committen, Gate neu, für die Freigabe ist
 das ein volles Gate, bei reinen Teständerungen `--nachholen`.
 
 Ausgeliefert wird automatisch: Die GitHub-Releases sind die Quelle. Casora fragt die
-öffentliche GitHub-API anonym nach neuen `v…`-Releases und `karten-…`-Paketen (alle 6 Stunden),
+öffentliche GitHub-API anonym nach neuen `v…`-Releases (alle 6 Stunden),
 HACS-Installationen bekommen neue Versionen über HACS, kein eigener Schritt.
 
 ## Gemessene Zeiten (09.10.2026)

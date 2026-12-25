@@ -1,4 +1,4 @@
-"""Gemeinsame Prüfungen für Kartenvorlagen (build-templates.py, build-card-update.py)."""
+"""Gemeinsame Prüfungen für Kartenvorlagen (build-templates.py)."""
 import re
 
 # Feste Entitäten aus dem Testhaus dürfen nicht ins Paket – bei anderen Nutzern

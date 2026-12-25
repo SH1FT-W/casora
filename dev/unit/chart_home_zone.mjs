@@ -53,6 +53,27 @@ const iso = (list) => list.map((t) => new Date(t).toISOString().slice(0, 16));
   assert.deepEqual(C.starts(now, 'day', 3, LOCAL), C.starts(now, 'day', 3, SERVER), 'the profile does not move statistics');
 }
 
+// 24 hour bars: one real hour each, also across both clock changes (before: an empty spring bar, one autumn bar held two
+// hours). The last bar is the running hour; in a half-hour zone it starts on that zone's whole hour.
+{
+  const KOLKATA = { ...SERVER, config: { time_zone: 'Asia/Kolkata' } };
+  const cases = [
+    // name, now, hass, first bar, last bar (UTC)
+    ['spring day', '2026-03-29T12:10:00+02:00', SERVER, '2026-03-28T11:00', '2026-03-29T10:00'],
+    ['just after the spring change', '2026-03-29T03:10:00+02:00', SERVER, '2026-03-28T02:00', '2026-03-29T01:00'],
+    ['autumn day', '2026-10-25T12:10:00+01:00', SERVER, '2026-10-24T12:00', '2026-10-25T11:00'],
+    ['first 02:00 in autumn', '2026-10-25T02:10:00+02:00', SERVER, '2026-10-24T01:00', '2026-10-25T00:00'],
+    ['second 02:00 in autumn', '2026-10-25T02:10:00+01:00', SERVER, '2026-10-24T02:00', '2026-10-25T01:00'],
+    ['normal day', '2026-12-08T00:30:45.500+01:00', SERVER, '2026-12-07T00:00', '2026-12-07T23:00'],
+    ['half-hour zone', '2026-12-08T10:10:00+05:30', KOLKATA, '2026-12-07T05:30', '2026-12-08T04:30'],
+  ];
+  const got = cases.map(([name, now, hass]) => {
+    const s = C.starts(ms(now), 'hour', 24, hass);
+    return [name, s.length, ...iso([s[0], s[23]]), [...new Set(s.slice(1).map((t, i) => (t - s[i]) / H))].join()];
+  });
+  assert.deepEqual(got, cases.map(([name, , , first, last]) => [name, 24, first, last, '1']), '[case, bars, first, last, hours per bar]');
+}
+
 // Heatmap: the hour's column at the house; the doubled 02:00 shares a cell, the skipped one has none.
 {
   const pts = (from, to) => { const out = []; for (let t = ms(from); t < ms(to); t += H) out.push([t, new Date(t + 2 * H).getUTCHours()]); return out; };

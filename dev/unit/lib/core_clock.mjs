@@ -35,6 +35,14 @@ export function loadCoreClock(window, document, { withElement = false, env = {} 
   return window;
 }
 
+// Loads casora-time.js and the relative time of core (window.casoraAgo) into `window`. Date: a test's own clock;
+// document: where casora-time.js reads the root hass from.
+export function loadCoreAgo(window, Date = globalThis.Date, document = { querySelector: () => null }) {
+  new Function('window', 'document', 'Date', timeSource)(window, document, Date);
+  new Function('window', 'Date', coreCut('  function ago(', '  var ALARM_WORD = '))(window, Date);
+  return window;
+}
+
 // Loads casora-time.js, casoraSinceMs and the tile's _sinceText into `window` / the returned function since(cur)
 // ("Seit 14:42" and friends), cut out of core at their markers. document.querySelector gives the root hass.
 // time: false when the test brings its own Display zone helpers (a failed casora-time.js).

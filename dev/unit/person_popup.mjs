@@ -2,12 +2,12 @@
 // Orte und Farben, Zeiten, Entfernung, Handy der Companion-App finden (Tracker → Gerät → Sensoren, Notify-Dienst).
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadSaverClock } from './lib/core_clock.mjs';
+import { loadCoreAgo } from './lib/core_clock.mjs';
 
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/15-person.js', import.meta.url), 'utf8');
 const win = {};
 const doc = { addEventListener() {}, querySelector() { return null; } };
-loadSaverClock(win);
+loadCoreAgo(win);
 new Function('window', 'document', src)(win, doc);
 const P = win._casoraPerson;
 assert.ok(P && P.popup && P.sec && P.phone, 'Bausteine fehlen');
@@ -31,7 +31,7 @@ assert.equal(P.dur(32 * 60000), '32 Min.');
 assert.equal(P.dur(186 * 60000), '3 Std. 6 Min.');
 assert.equal(P.dur(120 * 60000), '2 Std.');
 assert.equal(P.dur(2 * 86400000), '2 Tage');
-assert.equal(P.ago(now - 90000, now), 'vor 2 Min.');
+assert.equal(P.ago(Date.now() - 90000), 'vor 2 Min.');
 
 // Entfernung
 assert.equal(P.km(140), '140 m');

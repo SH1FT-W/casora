@@ -320,20 +320,46 @@ async function jsSwipe(page, x0, y0, x1, y1) {
     if (!el) return null;
     const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     // The hero's stylesheet keeps #badges overflow: visible (!important); narrowed, it scrolls like a long row.
-    if (mode === 'end') { el.style.setProperty('width', '160px', 'important'); el.style.setProperty('overflow-x', 'auto', 'important');
+    // Half its own content width: the row then overflows whatever badges the room has (one or many).
+    if (mode === 'end') { el.style.setProperty('width', Math.max(40, Math.floor(el.scrollWidth / 2)) + 'px', 'important');
+      el.style.setProperty('overflow-x', 'auto', 'important');
       await frame(); el.scrollLeft = el.scrollWidth; await frame(); }
     if (mode === 'reset') { el.style.removeProperty('width'); el.style.removeProperty('overflow-x'); el.scrollLeft = 0; return true; }
     const r = el.getBoundingClientRect();
     const x = id === 'name' ? r.left + Math.min(r.width * 0.5, 300) : r.right - 20;
     return { x, y: r.top + r.height / 2, over: el.scrollWidth > el.clientWidth + 4, left: Math.round(el.scrollLeft),
-      max: el.scrollWidth - el.clientWidth };
+      max: el.scrollWidth - el.clientWidth, badges: id === 'badges' ? window.__qaDrawn(el) : null };
   }, [id, mode]);
+  // The room's own badges, in the browser only (through the hero's variables, like the swipe setting): the first room of
+  // a house may have none, and a swipe that starts on an empty row starts on the room's card. Entities are taken from
+  // the house at run time: no entity id of a real house lives in this public test.
+  const badgeEntities = await page.evaluate(() => { const st = document.querySelector('home-assistant').hass.states;
+    const pick = (p, n) => Object.keys(st).filter((id) => id.startsWith(p)).slice(0, n); return { lights: pick('light.', 3), climates: pick('climate.', 1),
+      temps: Object.keys(st).filter((id) => id.startsWith('sensor.') && st[id].attributes.device_class === 'temperature').slice(0, 1) }; });
+  const badgeVars = { swipe_rooms: true, show_lights: true, show_climate: true };
+  badgeEntities.lights.forEach((id, i) => { badgeVars['light_entity_' + (i + 1)] = id; });
+  if (badgeEntities.climates[0]) badgeVars.climate_entity_1 = badgeEntities.climates[0];
+  if (badgeEntities.temps[0]) badgeVars.temp_sensor_1 = badgeEntities.temps[0];
+  await setRooms(page, badgeVars);
+  // Badges actually drawn in a row (button-cards in the nested shadow roots): an empty row is no badge row.
+  await page.evaluate(() => { window.__qaDrawn = (root) => { let n = 0; for (const e of root.querySelectorAll('*')) {
+    if (e.localName === 'button-card') { const b = e.getBoundingClientRect(); if (b.width > 4 && b.height > 4) n++; }
+    if (e.shadowRoot) n += window.__qaDrawn(e.shadowRoot); } return n; }; });
+  // Wait for the result, not the clock: the hero redraws its badge row after the config change.
+  await page.waitForFunction(() => {
+    const hero = window.__pierce('button-card').find((b) => [].concat((b._config || {}).template || []).includes('casora_room')
+      && b.getBoundingClientRect().width > 300);
+    const row = hero && hero.shadowRoot && hero.shadowRoot.getElementById('badges');
+    return !!row && window.__qaDrawn(row) > 0;
+  }, null, { timeout: 15000 }).catch(() => {});
   if ((await path()) !== views[1]) await goPath(views[1]);
   for (const [id, mode, label] of [['name', '', 'auf dem Raumtitel'], ['badges', '', 'auf der Badge-Reihe, die passt'],
     ['badges', 'end', 'auf der Badge-Reihe an ihrem Ende']]) {
     const h = await heroAt(id, mode);
     if (!h) { await check('iPad: #' + id + ' der Raumansicht gefunden', false); continue; }
-    if (mode === 'end' && !h.over) { console.log('  info   iPad: Badge-Reihe ließ sich nicht verengen – Fall übersprungen'); continue; }
+    if (id === 'badges' && mode === '') await check('iPad: the room\'s badge row draws badges before the swipe', h.badges >= 1, h);
+    // The 'end' case must run. It narrows the row to half its content, so the row overflows; if it does not, the case fails.
+    if (mode === 'end') await check('iPad: the badge row overflows when narrowed (the end case runs)', h.over, h);
     if (mode === 'end') await check('iPad: verengte Badge-Reihe steht an ihrem Ende', h.left >= h.max - 2, h);
     await jsSwipe(page, h.x, h.y, h.x - 300, h.y + 2);
     const lastI = await page.evaluate(() => window.casoraSwipeRooms.last);

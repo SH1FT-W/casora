@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { runPerZone } from './lib/zone_runner.mjs';
-import { loadSaverClock } from './lib/core_clock.mjs';
+import { loadCoreAgo, loadSaverClock } from './lib/core_clock.mjs';
 import { bareWindow } from './lib/local_env.mjs';
 
 if (await runPerZone(import.meta.url, ['America/New_York', 'Asia/Tokyo', 'Europe/Amsterdam'], 'display_zone_clocks', { parallel: true })) process.exit(0);
@@ -26,7 +26,7 @@ for (const f of ['00-finder.js', '06a-kalender-filter.js', '11-fussball.js', '16
 new Function(cut(read('local/02-devices.js'), '(function () {\n  if (window._casoraLaundry) return;', '\n})();') + '\n})();')();
 new Function('window', 'tr', 'first', cut(core, '  window.casoraGreeting = function', '\n  };\n') + '\n  };')(window, (x) => x, (x) => x);
 new Function(cut(core, '  window.casoraDaysAgo = function', '\n  };\n') + '\n  };')();
-const ago = new Function(cut(core, '  function ago(ms) {', '\n  }\n') + '\n  }\nreturn ago;')();
+const ago = loadCoreAgo(window).casoraAgo;
 const fmtNext = new Function(cut(popups, '  var fmtNext = function', '\n  };\n') + '\n  };\nreturn fmtNext;')();
 const stamp = new Function('loc', cut(read('local/12-tanken.js'), '  var stamp = function', '\n  };\n') + '\n  };\nreturn stamp;')(() => 'de-DE');
 const toDate = new Function('ok', 'isDist', 'num', cut(popups, '  var toDate = function (x)', '\n  };\n') + '\n  };\nreturn toDate;')(() => true, () => false, Number);

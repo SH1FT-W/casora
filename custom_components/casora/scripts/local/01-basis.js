@@ -910,16 +910,23 @@ window.casoraThermoHistoryOf = function (climateId, sensor, states) {
   return rs.length === 1 ? { entity: rs[0], attribute: null } : own;
 };
 /* The target a thermostat that is off switches on at (blueprint v2, stage 2): the last target it had while on (remembered
-   per page in window._casoraThermoLast, also from the tile), else its own target above the minimum, else 20 °C – not
-   the device's frost guard of 5 °C. Reading it while the thermostat is on remembers that target. */
+   per page in window._casoraThermoLast, also from the tile), else its own target above the minimum, else 20 °C (68 °F) –
+   not the device's frost guard of 5 °C. Reading it while the thermostat is on remembers that target. */
 window.casoraThermoOnTarget = function (entity) {
   var a = (entity && entity.attributes) || {}, id = entity && entity.entity_id;
   var num = function (v) { var n = parseFloat(v); return isNaN(n) ? null : n; };
   var target = num(a.temperature), tMin = num(a.min_temp);
-  if (tMin == null) tMin = 5;
+  var isF = window.casoraTempUnit() === '°F';
+  if (tMin == null) tMin = isF ? 41 : 5;
   var last = window._casoraThermoLast || (window._casoraThermoLast = {});
   if (id && entity.state !== 'off' && entity.state !== 'unavailable' && entity.state !== 'unknown' && target != null) last[id] = target;
-  return id && last[id] != null ? last[id] : (target != null && target > tMin ? target : 20);
+  return id && last[id] != null ? last[id] : (target != null && target > tMin ? target : isF ? 68 : 20);
+};
+/* Home Assistant's temperature unit ('°C' or '°F'): climate entities report every temperature in it (#461). */
+window.casoraTempUnit = function () {
+  var ha = typeof document !== 'undefined' && document.querySelector ? document.querySelector('home-assistant') : null;
+  var us = ha && ha.hass && ha.hass.config && ha.hass.config.unit_system;
+  return (us && us.temperature) || '°C';
 };
 /* What the thermostat tile's switch (and its icon tap) sends, { service, data } (test round 26.11.2026 u05-02: the switch
    set „Heizen“ at the frost guard's 5 °C, the popup's dial promised „Einschalten auf 20,0 °C“). On: any mode but off
@@ -1212,7 +1219,7 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
     // „Wer sieht das?“ (R-01): devices hidden for this user do not open from the bell or a
     // group popup - not even as the HA dialog (done(true), the caller does not fall back).
     if (!checked && window.casoraUserGuard) {
-      return window.casoraUserGuard(entityId, function () { openViaCard(entityId, done, explicitCfg, noTile, true); },
+      return window.casoraUserGuard(entityId, function () { openViaCard(entityId, done, explicitCfg, noTile, true, popupOnly); },
         function () { done(true); });
     }
     // Bell = tile (B-NOTI): if the tile is on the dashboard, tap exactly that one - same popup,
@@ -1239,6 +1246,17 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
       // A caller's title (_title) goes to the element, never into the config.
       var hint = typeof found._title === 'string' ? found._title : '';
       if ('_title' in found) { found = Object.assign({}, found); delete found._title; }
+      // The popup of a player row (noTile, popupOnly, no explicit config) takes the player's own icon and volume from the
+      // Studio (Settings, media): the setting wins over the card's variables, as the Now Playing copies did. A copy of the
+      // config, never the shared one; the values go through casoraNoEval, as any text that reaches a card config.
+      if (noTile && popupOnly && !explicitCfg && found.entity) {
+        var ps = ((window.CASORA_SETTINGS || {}).media || {}).players || {};
+        ps = ps[found.entity] || {};
+        var own = {};
+        if (ps.icon) own.icon = window.casoraNoEval ? window.casoraNoEval(ps.icon) : ps.icon;
+        if (ps.volume_entity) own.volume_entity = window.casoraNoEval ? window.casoraNoEval(ps.volume_entity) : ps.volume_entity;
+        if (Object.keys(own).length) found = Object.assign({}, found, { variables: Object.assign({}, found.variables, own) });
+      }
       var el = document.createElement('button-card');
       try { el.setConfig(JSON.parse(JSON.stringify(found))); } catch (e) { return done(false); }
       // Popup title as before (the name used to sit in the config): a property of the element, never evaluated.
@@ -1261,8 +1279,9 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
           if (popupOnly) ev.stopPropagation();
           if (act && act.casora_popup && (!popupOnly || act.casora_popup.content)) {
             ev.stopPropagation();
-            // As from the tile itself: the popup's gear leads to this tile.
-            if (popupOnly && found.entity) act = { casora_popup: Object.assign({}, act.casora_popup, { _entity: found.entity }) };
+            // As from the tile itself: the popup's gear leads to this tile. A device without a tile has no tile to lead to:
+            // its gear goes to the settings, as for any popup without one (casoraPopupGear).
+            if (popupOnly && found.entity && !built) act = { casora_popup: Object.assign({}, act.casora_popup, { _entity: found.entity }) };
             window.casoraPopup.open(Object.assign({}, act.casora_popup, { src: el }));
             return fin(true);
           }
@@ -2166,7 +2185,6 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
     pickedWarnings.m = { cfg: lc, ids: ids.length ? ids : null };
     return pickedWarnings.m.ids;
   }
-  window._casoraPickedWarnings = pickedWarnings;
 
   // A warning source: the NINA/Meteoalarm prefix from the settings, a DWD level sensor (any name), a warning slot of
   // „Wetter & Warnungen“ or any sensor picked in a weather warning tile (#196: those kept HA's generic
@@ -3258,7 +3276,6 @@ window.casoraComfortLevel = function (kind, v, unit, ctx) {
     for (var k in R) if (Object.prototype.hasOwnProperty.call(R, k) && k.trim().toLowerCase() === s && known(R[k])) return R[k];
     return null;
   };
-  window.casoraComfortChosen = chosen;
   var hassOf = function (ctx) {
     if (ctx && ctx.hass && ctx.hass.states) return ctx.hass;
     var ha = typeof document !== 'undefined' && document.querySelector ? document.querySelector('home-assistant') : null;

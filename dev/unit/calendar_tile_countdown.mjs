@@ -18,6 +18,7 @@ class ClockDate extends Date {
 
 // The tile's text for one calendar state; the delays of the module's timers go to `timers`.
 const timers = [];
+let use12 = false;
 function tile(state, a, short) {
   return forms(state, a)[short ? 'short' : 'full'];
 }
@@ -31,6 +32,7 @@ function forms(state, a) {
   loadCalendarWindowIn(ctx);
   vm.runInContext(read('06a-kalender-filter.js'), ctx);
   vm.runInContext(read('06-kalender.js'), ctx);
+  win.casoraUse12 = () => use12;   // the profile's clock
   return win._casoraCalendar.tileForms(states, { calendars: [{ entity: 'calendar.mock_a' }] });
 }
 const ev = (start, end, allDay = false) => ({ message: 'Termin', start_time: start, end_time: end, all_day: allDay });
@@ -44,10 +46,36 @@ assert.equal(tile('off', ev('2054-11-13 11:20:00', '2054-11-13 12:00:00')), 'in 
 assert.equal(tile('off', ev('2054-11-13 12:00:00', '2054-11-13 13:00:00')), 'Heute 12:00 · Termin', 'next, exactly 2 h away: today\'s text');
 assert.equal(tile('off', ev('2054-11-13', '2054-11-14', true)), 'Heute · Termin', 'all-day: unchanged');
 assert.equal(tile('on', ev('2054-11-13', '2054-11-14', true)), 'Heute · Termin', 'running all-day: unchanged');
-// A tile too narrow for the title keeps the countdown (the short form casoraStateFit takes); without a countdown there is none.
+// A tile too narrow for the title keeps the countdown (the short form casoraStateFit takes), or else says when.
 assert.equal(tile('on', ev('2054-11-13 09:00:00', '2054-11-13 10:55:00'), true), 'Jetzt · noch 55 Min.', 'short form, running');
 assert.equal(tile('off', ev('2054-11-13 10:40:00', '2054-11-13 11:00:00'), true), 'in 40 Min.', 'short form, next');
-assert.equal(tile('off', ev('2054-11-13 12:00:00', '2054-11-13 13:00:00'), true), '', 'short form: none from 2 h on');
+assert.equal(tile('off', ev('2054-11-13 12:00:00', '2054-11-13 13:00:00'), true), '12:00', 'short form, today from 2 h on: the time alone');
+assert.equal(tile('off', ev('2054-11-13', '2054-11-14', true), true), 'Heute', 'short form, all-day: the day alone');
+assert.equal(tile('on', ev('2054-11-13', '2054-11-14', true), true), 'Heute', 'short form, running all-day: the day alone');
+assert.equal(tile('on', ev('2054-11-13 09:00:00', '2054-11-13 13:00:00'), true), '', 'short form: none for a running event without countdown');
+// Where the short form says when, 12 hours (the clock is Friday 13.11.2054). "Morgen 9:00 AM" and a date with a time
+// were cut and hid AM or PM: tomorrow takes the weekday, a date stands alone. 24 hours and the full line: as ever.
+const at9 = (day) => ev(`2054-11-${day} 09:00:00`, `2054-11-${day} 10:00:00`);
+for (const [day, short24, short12] of [
+  ['13', '22:00', '10:00 PM'],
+  ['14', 'Morgen 09:00', 'Sa 9:00 AM'],
+  ['15', 'So 09:00', 'So 9:00 AM'],
+  ['19', 'Do 09:00', 'Do 9:00 AM'],
+  ['20', '20. Nov. 09:00', '20. Nov.'],
+]) {
+  const e = day === '13' ? ev('2054-11-13 22:00:00', '2054-11-13 23:00:00') : at9(day);
+  assert.equal(tile('off', e, true), short24, `short form, 24 hours, ${day}.11.`);
+  use12 = true;
+  assert.equal(tile('off', e, true), short12, `short form, 12 hours, ${day}.11.`);
+  use12 = false;
+}
+for (const clock of [false, true]) {
+  use12 = clock;
+  assert.equal(tile('off', ev('2054-11-14', '2054-11-15', true), true), 'Morgen', 'short form, all-day tomorrow');
+}
+assert.equal(tile('off', at9('14')), 'Morgen 9:00 AM · Termin', 'full line, 12 hours: tomorrow stays');
+assert.equal(tile('off', at9('20')), '20. Nov. 9:00 AM · Termin', 'full line, 12 hours: date and time stay');
+use12 = false;
 // The countdown moves with the clock: the tile is redrawn at the next whole minute (10:00:30 now), not only at midnight.
 const before = timers.length;
 timers.find((t) => t[1] === 0)[0]();

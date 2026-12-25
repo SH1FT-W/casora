@@ -1,20 +1,21 @@
-// @zustand: demo
+// @zustand: arbeit
 // @deckt: custom_components/casora/scripts/smart-row.js#_updateWrapperVisibility,casora-smart-row
 // Known from Hemma #87 (Casora forked the row from Hemma 2.1.2): on the phone a row without visible tiles (empty
 // favorites) was shown again on every state change and hidden by the sweep 500 ms later. In Casora the row itself
 // has no height there, but its wrapper in the outer home row came back with the 8 px grid gap, so everything
-// below jumped down and up on every sensor update. Expected: with empty favorites, 4 state changes (only in this
+// below jumped down and up on every sensor update. Without the Casora theme: that theme shows a "no devices" line in
+// an empty row on purpose. Expected: with empty favorites, 4 state changes (only in this
 // browser) cause no layout shift and the outer wrapper of the empty row stays hidden. Writes the phone dashboard
 // of the test HA (favorites row emptied) and restores it.
-import { open, dashboard, check, need, finish, usePage, atFinish } from './lib.mjs';
+import { open, casoraDashboards, dashboard, check, need, finish, usePage, atFinish } from './lib.mjs';
 import { ws } from '../ws.mjs';
 
-const URL_PATH = 'home-dashboard-mobile';
+const URL_PATH = ((await casoraDashboards()).find((d) => d.mobile) || {}).url;
 const cfgOf = async () => { const c = await ws(); try { return await c.cmd({ type: 'lovelace/config', url_path: URL_PATH }); } finally { c.close(); } };
 const saveCfg = async (cfg) => { const c = await ws(); try { await c.cmd({ type: 'lovelace/config/save', url_path: URL_PATH, config: cfg }); } finally { c.close(); } };
 let saved = null;
 try { saved = await cfgOf(); } catch (e) { /* need below */ }
-await need('Phone dashboard ' + URL_PATH, saved);
+await need('a Casora phone dashboard', saved);
 const cfg = JSON.parse(JSON.stringify(saved));
 const outer = (cfg.views[0].cards || []).find((x) => x.type === 'custom:casora-smart-row');
 const fav = outer && (outer.cards || []).find((x) => x.type === 'custom:casora-smart-row');
@@ -24,7 +25,7 @@ atFinish(() => saveCfg(saved));
 await saveCfg(cfg);
 
 try {
-  const o = await open({ width: 393, height: 852, mobile: true, scale: 1 });
+  const o = await open({ width: 393, height: 852, mobile: true, scale: 1, theme: 'default' });
   usePage(o.page);
   const pg = o.page;
   await dashboard(pg, URL_PATH, 3);

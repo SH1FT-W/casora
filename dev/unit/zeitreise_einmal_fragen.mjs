@@ -8,6 +8,7 @@ import { loadSaverClock } from './lib/core_clock.mjs';
 const P = {};
 const window = { __casoraPanelInternals: { extractAny: (c) => c } };
 loadSaverClock(window);
+window.casoraShortTime = (d) => d.toLocaleTimeString('de', { hour: '2-digit', minute: '2-digit' });   // the panel's helper, stubbed: the module loads without the panel
 const customElements = { whenDefined: () => Promise.resolve(), get: () => ({ prototype: P }) };
 const vsrc = fs.readFileSync(new URL('../../custom_components/casora/panel/casora-panel-versions.js', import.meta.url), 'utf8');
 new Function('window', 'customElements', 'document', 'localStorage', vsrc)(window, customElements, {}, { getItem: () => null, setItem() {} });

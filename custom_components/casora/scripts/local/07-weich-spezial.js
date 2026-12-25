@@ -43,12 +43,12 @@
   };
   // One accent from the cover for the whole player (owner 01.11.2026): the dial's ring (--casora-popup-accent on the
   // stage), the progress fill, its knob's glow and the play button (--hm-acc). Before, only the play button took the
-  // cover's colour and ring and bar kept the fixed media pink. The play icon stays white while it keeps 3 : 1 on the
+  // cover's colour and ring and bar kept the fixed media pink. The play icon (and an "on" shuffle/repeat key's) stays white while it keeps 3 : 1 on the
   // colour (WCAG non-text contrast: relative luminance up to 0.3), else it turns dark.
   var tintRule = function (col) {
     if (!col) return '';
     return '.hui-stage{--casora-popup-accent:' + col + ';}.hm-wrap{--hm-acc:' + col + ';}'
-      + (lumOf(col) > 0.3 ? '.hm-b.lg > div{background-color:var(--casora-popup-ui-on-ink, #000) !important;}' : '');
+      + (lumOf(col) > 0.3 ? '.hm-b.mode.on{color:var(--casora-popup-ui-on-ink, #000) !important;}.hm-b.lg > div{background-color:var(--casora-popup-ui-on-ink, #000) !important;}' : '');
   };
   // While the cover is still being read: a placeholder <style> that is filled in once the colour is known.
   var tintWait = function (url) {
@@ -493,8 +493,7 @@
     // „vor 41 Min.“ instead of „41m“; a motion sensor as the source: „Bewegung vor 2 Min.“
     age: function (ms, motion) {
       if (!isFinite(ms) || ms < 0) return '';
-      var m = Math.floor(ms / 60000);
-      var t = m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.floor(m / 60) + ' Std.' : 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.floor(m / 1440)) + ' T.';
+      var t = window.casoraAgo(Date.now() - ms, true);
       return motion ? 'Bewegung ' + t : t;
     },
     // Back to the overview – a visible arrow over the live picture.

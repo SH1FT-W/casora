@@ -348,7 +348,6 @@ function sectionIndices(cards, name) {
   return out;
 }
 window._casoraSlimDefer = slimDeferIndices;
-window._casoraSlimSection = sectionIndices;
 // Builds every row's postponed cards now (synchronous: the card elements and their configs are there on return);
 // with a room name only that room's section, the rest keeps coming on idle.
 window.casoraBuildDeferred = function (room) {

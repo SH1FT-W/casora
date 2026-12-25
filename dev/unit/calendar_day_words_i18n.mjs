@@ -61,7 +61,25 @@ const titles = (lang) => {
   return day + '\n' + text(K.html('wday'));
 };
 const text = (html) => window.casoraTr(html).replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, '\n').replace(/\s*\n\s*/g, '\n').trim();
-const tileOf = (day) => K.tile({ [CAL.entity]: { state: 'off', attributes: { message: 'Tile', start_time: day + ' 09:00:00', end_time: day + ' 10:00:00' } } }, {});
+const tileStates = (start, end, allDay) => ({ [CAL.entity]: { state: 'off', attributes: { message: 'Tile', start_time: start, end_time: end, all_day: allDay } } });
+const tileOf = (day) => K.tile(tileStates(day + ' 09:00:00', day + ' 10:00:00'), {});
+// The narrow tile's short form stands alone, without the title behind it: it is translated too.
+const narrow = (lang, start, end, allDay = false) => { state.lang = lang; K.ev = []; return text(K.tileForms(tileStates(start, end, allDay), {}).short); };
+const SHORT = { de: ['Heute', 'Morgen', 'Morgen 09:00'], en: ['Today', 'Tomorrow', 'Fri 9:00 AM'], es: ['Hoy', 'Mañana', 'Mañana 09:00'],
+  fr: ["Aujourd'hui", 'Demain', 'Demain 09:00'], it: ['Oggi', 'Domani', 'Domani 09:00'], nl: ['Vandaag', 'Morgen', 'Morgen 09:00'],
+  pl: ['Dziś', 'Jutro', 'Jutro 09:00'], pt: ['Hoje', 'Amanhã', 'Amanhã 09:00'], nb: ['I dag', 'I morgen', 'I morgen 09:00'], sk: ['Dnes', 'Zajtra', 'Zajtra 09:00'] };
+for (const [lang, want] of Object.entries(SHORT)) {
+  assert.deepEqual([narrow(lang, '2026-11-19', '2026-11-20', true), narrow(lang, '2026-11-20', '2026-11-21', true), narrow(lang, '2026-11-20 09:00:00', '2026-11-20 10:00:00')], want, lang);
+}
+// 12 hours in the profile: tomorrow by its weekday, a date without the time.
+const profileClock = window.casoraUse12;
+window.casoraUse12 = () => true;
+for (const lang of Object.keys(SHORT)) {
+  const fri = lang === 'de' ? 'Fr' : at(2026, 11, 20).toLocaleDateString(lang, { weekday: 'short', timeZone: 'UTC' });
+  const date = lang === 'de' ? '26. Nov.' : at(2026, 11, 26).toLocaleDateString(lang, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  assert.deepEqual([narrow(lang, '2026-11-20 09:00:00', '2026-11-20 10:00:00'), narrow(lang, '2026-11-26 09:00:00', '2026-11-26 10:00:00')], [fri + ' 9:00 AM', date], lang + ', 12 hours');
+}
+window.casoraUse12 = profileClock;
 // Every caller of dayWord: the popup's soon list (headings and row end texts), the head and hero lines, the Agenda tile.
 const shown = (lang, evs) => {
   state.lang = lang;

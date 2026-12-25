@@ -137,6 +137,7 @@
     if (!window.casoraHomeWall) window.casoraHomeWall = window.casoraWall;
     if (!window.casoraHomeDayStart) window.casoraHomeDayStart = window.casoraDayStart;
     if (!window.casoraShortDate) window.casoraShortDate = (t) => new Intl.DateTimeFormat(window.casoraLocale ? window.casoraLocale() : 'de-DE', { day: 'numeric', month: 'short' }).format(new Date(t));   // display-zone: fallback, degraded block when casora-time.js failed to load: device zone by design
+    if (!window.casoraAgoCount) window.casoraAgoCount = (ms) => ({ n: Math.max(0, Math.round((Date.now() - ms) / 60000)), unit: 'min' });
   }
 }
 // casora-time:end
@@ -972,7 +973,6 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     if (window.casoraHaptic) window.casoraHaptic('light');
     if (window.casoraNotice) window.casoraNotice({ message: T('Nur ansehen – hier wird nichts geschaltet'), duration: 3000 }, { overPopup: true });
   };
-  window.casoraViewOnlyHint = viewHint;
   var asksFirst = function (ev) {
     var path = ev.composedPath ? ev.composedPath() : [];
     for (var i = 0; i < path.length && i < 40; i++) {
@@ -2262,14 +2262,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   window.casoraCamAge = function (ms, refreshS) {
     if (!isFinite(ms)) return '';
     if (refreshS === 0 ? ms <= 25000 : window.casoraCamFresh(ms, refreshS)) return 'Aktuell';
-    var s = Math.max(0, Math.floor(ms / 1000));
-    // Under a minute „gerade eben“, as every relative time (owner, 01.11.2026; was „vor 40 s“).
-    if (s < 60) return 'gerade eben';
-    var m = Math.floor(s / 60);
-    if (m < 60) return 'vor ' + m + ' Min.';
-    if (m < 1440) return 'vor ' + Math.floor(m / 60) + ' Std.';
-    // Kalendertage (#11): vor 30 Std. ist „vor 1 T.“ (gestern), nicht abgerundet nach 24-h-Blöcken.
-    return 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.floor(m / 1440)) + ' T.';
+    return window.casoraAgo(Date.now() - ms, true);
   };
 })();
 // casora-cam-still:end
@@ -3251,7 +3244,6 @@ window.casoraMenuGlass = {
     }
     return true;
   };
-  window.casoraToastLift = lift;
   var n = 0;
   (function tryLift() { if (!lift() && ++n < 20) setTimeout(tryLift, 1500); })();
   window.casoraNotice = function (detail, opts) {
@@ -3379,21 +3371,6 @@ window.casoraMenuGlass = {
       localStorage.removeItem('casora_weather_temp_sensor');
     } catch (e) { /* private mode */ }
   }, 1000);
-
-  window.CASORA_DOMAIN_GLYPH = {
-    light: 'light', switch: 'plug', input_boolean: 'plug',
-    fan: 'fan', climate: 'thermostat', humidifier: 'humidifier',
-    media_player: 'speaker', lock: 'lock-fill', cover: 'curtain-open',
-    vacuum: 'vacuum', script: 'scenes', scene: 'scenes',
-    automation: 'scenes', button: 'power_on', input_button: 'power_on',
-    binary_sensor: 'motion', remote: 'tv', water_heater: 'hot_water',
-    valve: 'curtain-open', siren: 'motion',
-  };
-
-  window.casoraDomainGlyph = function (eid) {
-    var dom = String(eid || '').split('.')[0];
-    return window.CASORA_DOMAIN_GLYPH[dom] || 'default';
-  };
 
   window.CASORA_MDI = {
     alert: 'mdi:alert', automation: 'mdi:robot', binary_sensor: 'mdi:radiobox-blank',
@@ -4060,26 +4037,6 @@ window.casoraMenuGlass = {
         }
       });
     }
-    // Nachmessen nach dem Zeichnen: Die Canvas-Messung bei 100 px unterschätzt kleine Schrift
-    // (Inter mit optischer Größe, Safari um bis zu 10 %) – dann blieb doch ein „…“ stehen.
-    window.casoraFitFix = function (root) {
-      if (!root || !root.querySelectorAll) return;
-      root.querySelectorAll('span[data-casora-fit]').forEach((sp) => {
-        const box = sp.parentElement;
-        const avail = box ? box.clientWidth : 0;
-        if (sp.style.whiteSpace === 'normal') return;
-        // Mit max-width:100% ist die Box nie breiter als der Platz – der Text darin schon.
-        const w = Math.max(sp.getBoundingClientRect().width, sp.scrollWidth);
-        if (!avail || !w || w <= avail + 0.5) return;
-        const fs = parseFloat(getComputedStyle(sp).fontSize);
-        const pfs = box ? parseFloat(getComputedStyle(box).fontSize) : 0;
-        const min = pfs > 0 ? pfs * 0.72 : 0;
-        let next = fs * avail / w * 0.985;
-        /* Unter der Untergrenze nicht weiter schrumpfen, sondern zweizeilig umbrechen. */
-        if (min && next < min) { next = min; sp.style.whiteSpace = 'normal'; sp.style.textAlign = 'start'; }
-        if (fs > 0) sp.style.fontSize = next.toFixed(2) + 'px';
-      });
-    };
   }
 
   // casora-midfit:start
@@ -9170,7 +9127,6 @@ window.casoraMenuGlass = {
     if (typeof nextBack === 'function' && nextBack !== prevBack) return 'forward';
     return 'same';
   }
-  window._casoraNavDirection = navDirection;
   // „Licht Badezimmer“ unter dem Etikett „Badezimmer“ → „Licht“ (Raum steht schon darüber).
   function stripRoom(title, room) {
     var t = String(title || '');
@@ -15995,6 +15951,30 @@ window.casoraMenuGlass = {
         return '<div class="hui-sg' + (x.active ? ' on' : '') + '" role="button" aria-pressed="' + (x.active ? 'true' : 'false') + '" data-casora-svc="' + esc(JSON.stringify(x.svc)) + '">' + esc(x.text) + '</div>';
       }).join('') + '</div>' : '');
   }
+  // Shuffle and repeat beside ⏮/⏭ in the media popup (SHUFFLE_SET, REPEAT_SET); '' for a player without the feature.
+  var REPEAT_NEXT = { off: 'all', all: 'one', one: 'off' };
+  var REPEAT_NAME = { off: 'Wiederholen: aus', all: 'Wiederholen: alle', one: 'Wiederholen: ein Titel' };
+  // The gap shrinks only with these keys in the row: five have to fit a 360 px phone.
+  var MODE_CSS = '<style>.hm-ctl:has(.mode){gap:clamp(6px, 6vw - 14px, 16px);}'
+    + '.hm-ctl .hm-b.mode{width:44px;height:44px;}'
+    // On the icon itself: button-card sets ha-icon to 100 %.
+    + '.hm-ctl .hm-b.mode ha-icon{--mdc-icon-size:22px;}'
+    + '.hm-ctl .hm-b.mode.on{background:var(--hm-acc, var(--casora-popup-ui-accent, var(--casora-color-teal, #00C3D0)));color:';
+  function mediaMode(kind, a, id) {
+    var F = a.supported_features || 0, sh = kind === 'shuffle';
+    if (!(F & (sh ? 32768 : 262144))) return '';
+    var rep = REPEAT_NEXT[a.repeat] ? a.repeat : 'off';
+    var on = sh ? !!a.shuffle : rep !== 'off';
+    var name = sh ? 'Zufallswiedergabe' : REPEAT_NAME[rep];
+    var spec = { domain: 'media_player', service: kind + '_set', data: sh ? { shuffle: !on } : { repeat: REPEAT_NEXT[rep] }, target: { entity_id: id } };
+    // The style comes once, with the first of the two. White on Soft's accent (dark on a light cover: tintRule in
+    // 07-weich-spezial.js), dark on Standard's teal.
+    var styleHtml = sh || !(F & 32768) ? MODE_CSS + (soft() ? '#fff' : 'var(--casora-popup-ui-on-ink, #000)') + ';}</style>' : '';
+    // No tabindex here: 58-keyboard.js adds it and only then clicks on Enter/Space; data-casora-same keeps the focus.
+    return styleHtml + '<div class="hm-b sm mode' + (on ? ' on' : '') + '" role="button" aria-label="' + esc(window.casoraTr ? window.casoraTr(name) : name) + '"'
+      + (sh ? ' aria-pressed="' + (on ? 'true' : 'false') + '"' : '') + ' data-casora-same="' + esc(kind) + '" data-casora-svc="' + esc(JSON.stringify(spec)) + '">'
+      + '<ha-icon icon="mdi:' + (sh ? 'shuffle' : rep === 'one' ? 'repeat-once' : 'repeat') + '"></ha-icon></div>';
+  }
   // A game console's media player (owner 05.11.2026: the PS5 showed a record): its symbol, else null. The integration
   // (registry platform) decides first, then the player's name, id or app.
   var CONSOLE_PLATFORMS = /^(playstation_network|ps4|ps5|ps5_mqtt|xbox|nintendo|nintendo_parental|nintendo_parental_controls)$/;
@@ -16401,7 +16381,7 @@ window.casoraMenuGlass = {
   window._casoraUI.more = more;
   Object.assign(window._casoraUI, { section: section, row: row, settingsRow: settingsRow, settings: settings, actions: actions,
     empty: empty, width: width, switchHtml: switchHtml, page: page, SEC_ORDER: SEC_ORDER, WIDTH: WIDTH,
-    stage: stage, stageZoom: stageZoom, zoomCss: ZOOM_CSS, mediaVideo: mediaVideo, mediaConsole: mediaConsole, cinemaOn: cinemaOn, cinema: cinema, quick: quick, STAGE_TYPES: STAGE_TYPES, v3: v3, dialPaint: dialPaint, dialPct: dialPct, dialNum: dialNum });
+    stage: stage, stageZoom: stageZoom, zoomCss: ZOOM_CSS, mediaVideo: mediaVideo, mediaConsole: mediaConsole, mediaMode: mediaMode, cinemaOn: cinemaOn, cinema: cinema, quick: quick, STAGE_TYPES: STAGE_TYPES, v3: v3, dialPaint: dialPaint, dialPct: dialPct, dialNum: dialNum });
   window.casoraPopupWidth = width;
 
   // Symmetry (rule 12, owner 26.10.2026: „Symmetrie ist wichtig!“): in a two-column popup both columns
@@ -17685,16 +17665,14 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     window.casoraRepairs = R;
   })();
 
-  function ago(ms) {
-    var s = Math.max(0, (Date.now() - ms) / 1000);
-    if (s < 60) return 'gerade eben';
-    var m = Math.round(s / 60);
-    if (m < 60) return 'vor ' + m + ' Min.';
-    var h = Math.round(m / 60);
-    // Kalendertage statt 24-h-Blöcke: vor 36 Stunden ist noch „Gestern“ (#11).
-    var d = Math.round((window.casoraDayStart(Date.now()) - window.casoraDayStart(ms)) / 86400000);
-    if (h < 24 || d < 1) return 'vor ' + h + ' Std.';
-    return d === 1 ? 'gestern' : 'vor ' + d + ' Tagen';
+  // ms is a timestamp; short: the tiles' „vor 1 T.“ in place of „gestern“ / „vor 2 Tagen“.
+  function ago(ms, short) {
+    var c = window.casoraAgoCount(ms), n = c.n;
+    if (c.unit === 'now') return 'gerade eben';
+    if (c.unit === 'min') return 'vor ' + n + ' Min.';
+    if (c.unit === 'h') return 'vor ' + n + ' Std.';
+    if (short) return 'vor ' + n + ' T.';
+    return n === 1 ? 'gestern' : 'vor ' + n + ' Tagen';
   }
   // The bell's relative time is the one relative time of the tiles too (motion „Zuletzt vor 11 Std.“, casora-ago).
   window.casoraAgo = ago;

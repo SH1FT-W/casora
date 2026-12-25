@@ -1283,7 +1283,7 @@
         rr.row.appendChild(wrap);
         const st = tk.status || {};
         if (st.at) {
-          const when = new Date(st.at).toLocaleTimeString((this._hass && this._hass.language) || undefined, { hour: "2-digit", minute: "2-digit", timeZone: window.casoraTimeZone(this._hass) });
+          const when = window.casoraShortTime(st.at, this._hass);
           host.appendChild(el("p", "cs-lede", st.ok ? t("Last request {t}: {n} gas stations.").replace("{t}", when).replace("{n}", st.count)
             : t("Last request {t} failed: {x}").replace("{t}", when).replace("{x}", st.error || "")));
         }

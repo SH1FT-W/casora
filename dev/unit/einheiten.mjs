@@ -29,6 +29,17 @@ const st = (state, unit) => ({ state: String(state), attributes: unit ? { unit_o
 }
 console.log('ok B-JS-02');
 
+// The aquarium tile wrote "77.0 °C" for a sensor in °F (found with #461).
+{
+  const src = T.casora_aquarium.state_display.replace(/^\s*\[\[\[/, '').replace(/\]\]\]\s*$/, '');
+  const run = (states) => new Function('variables', 'states', src)({ entity_freshwater: 'sensor.a', entity_saltwater: 'sensor.b' }, states);
+  const plain = (s) => s.replace(/<[^>]*>/g, '').replace(/,/g, '.');
+  assert.match(plain(run({ 'sensor.a': st(77, '°F'), 'sensor.b': st(78, '°F') })), /77\.0 – 78\.0 °F/);
+  assert.match(plain(run({ 'sensor.a': st(25, '°C') })), /25\.0 °C/);
+  assert.match(plain(run({ 'sensor.a': st(25) })), /25\.0 °C/, 'no unit: °C as before');
+}
+console.log('ok aquarium tile unit');
+
 // B-TPL-03: Energie-Popup – Leistung in kW/MW wird in W umgerechnet (Hauptwert, Stufe, Solar/Akku/Netz).
 {
   const c = tpl('casora_popup_energy');

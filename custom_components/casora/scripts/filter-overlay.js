@@ -41,7 +41,6 @@
     'Bad': 'badezimmer', 'Badezimmer': 'badezimmer', 'Flur': 'flur', 'HWR': 'hwr', 'Waschküche': 'hwr',
     'Terrasse': 'terrasse',
   };
-  const TITLE_VCENTER = 0.45;
   // The room photo (CSS image) a room overlay of this config shows behind its page – the same choice as _buildOverlay
   // (Studio image/image_night, else ROOM_PHOTOS; night photo in dark mode). 40-swipe-rooms.js preloads the neighbours'
   // photos with it so a swipe never shows a photo popping in. 'none' = no photo (yet).

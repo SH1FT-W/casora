@@ -3,7 +3,7 @@
 //   node dev/unit/relative_zeit.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadSaverClock } from './lib/core_clock.mjs';
+import { loadCoreAgo, loadSaverClock } from './lib/core_clock.mjs';
 const read = (p) => fs.readFileSync(new URL('../../custom_components/casora/scripts/' + p, import.meta.url), 'utf8');
 const NOW = new Date(2026, 9, 6, 21, 0, 0).getTime();   // heute 21:00 Ortszeit
 const RealDate = Date;
@@ -14,7 +14,7 @@ globalThis.window = globalThis.window || {};
 loadSaverClock(window);
 const pick = (src, re) => { const m = src.match(re); assert.ok(m, String(re)); return m[0]; };
 
-const core = new Function('Date', pick(read('casora-core.js'), /  function ago\(ms\) \{[\s\S]*?\n  \}\n/) + ' return ago;')(FakeDate);
+const core = loadCoreAgo({}, FakeDate).casoraAgo;
 assert.equal(core(NOW - 36 * H), 'gestern', 'Statusmeldung: gestern 9 Uhr → gestern (D13, 1.2: klein wie mitten im Satz)');
 assert.equal(core(NOW - 5 * H), 'vor 5 Std.');
 assert.equal(core(NOW - 60 * H), 'vor 2 Tagen', 'vorgestern 9 Uhr → vor 2 Tagen');

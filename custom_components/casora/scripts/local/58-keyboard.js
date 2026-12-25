@@ -31,7 +31,7 @@
   K.keyOf = function (el) {
     var d = el.dataset || {};
     // Without the value: − / + carry the next target, which changes with each tap.
-    var svc = d.casoraStep != null ? 'step' + d.casoraStep : (d.casoraSvc || '');
+    var svc = d.casoraStep != null ? 'step' + d.casoraStep : (d.casoraSame || d.casoraSvc || '');
     return [String(el.className || '').split(' ')[0], svc, d.casoraMi || '', d.casoraCf || '', d.hcal || '', d.lpsTap || '',
       svc || d.casoraMi || d.casoraCf || d.hcal || d.lpsTap ? '' : (el.textContent || '').trim()].join('|');
   };

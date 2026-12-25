@@ -13,7 +13,6 @@
   // Eigene Ausschlüsse: CASORA_SETTINGS.scenes.exclude (Studio → „Persönliches“, früher einstellungen.js).
   var SCENE_EXCLUDE = (((window.CASORA_SETTINGS || {}).scenes || {}).exclude || []).slice();
   var RESTORE = /(^|_)restore(_|$)/;
-  window.casoraSceneExclude = SCENE_EXCLUDE;
   // The loader may start on the remembered settings and get newer ones later (casora-local.js): same array, new content.
   window.addEventListener('casora-settings-changed', function () {
     var now = (((window.CASORA_SETTINGS || {}).scenes || {}).exclude || []);
@@ -134,7 +133,6 @@
   var INLINE = {
     rooms: svgUri('<rect x="3" y="3" width="18" height="18" rx="4.2"/><path d="M12.6 3v8.4M3 11.4h18M9.2 11.4V21"/>'),
   };
-  window.casoraNavGlyph = function (name) { return INLINE[name] || null; };
   /* Seitenverhältnis (viewBox B/H) je SVG: gleiche optische Größe statt "contain" (Bett ist breit, Kühlschrank hoch). */
   var SF_RATIO = { 'living-room': 1.147, kitchen: 0.627, desktop: 1.144, bedroom: 1.518, bathroom: 1.048,
     'door-open': 0.716, 'laundry-room': 1.051, plant: 1.154 };
@@ -375,7 +373,7 @@
           // Already 8px inline: setting it again changes nothing. Skips a forced style recalculation on every
           // style change of <html> (popups lock the page scroll there on each open).
           if (root.style.getPropertyValue('--casora-mhead-reserve').trim() === '8px') return;
-          if (getComputedStyle(root).getPropertyValue('--casora-mhead-reserve').trim() !== '8px') root.style.setProperty('--casora-mhead-reserve', '8px');
+          if (getComputedStyle(root).getPropertyValue('--casora-mhead-reserve').trim() !== '8px') root.style.setProperty('--casora-mhead-reserve', '8px', 'important');
         });
         window._hmnResvObs.observe(root, { attributes: true, attributeFilter: ['style'] });
       }
@@ -558,8 +556,13 @@
       if (window._hmnOwner && window._hmnOwner !== this && window._hmnOwner.isConnected) return;
       this._takeOver();
       // Casora/Nebel setzen 8px schon im Design; ohne Leisten-Kapsel braucht der Kopf oben wieder Platz (52).
-      if (dockedAny) root.style.setProperty('--casora-mhead-reserve', '8px');
-      else if (soft) root.style.setProperty('--casora-mhead-reserve', '52px');
+      // 8px is !important: WebKit (iPhone Safari) ignores a plain write over filter-overlay's inline 52px !important.
+      if (dockedAny) root.style.setProperty('--casora-mhead-reserve', '8px', 'important');
+      else if (soft) {
+        // Drops our own 8px first, WebKit would keep it (see above).
+        if (root.style.getPropertyValue('--casora-mhead-reserve').trim() === '8px') root.style.removeProperty('--casora-mhead-reserve');
+        root.style.setProperty('--casora-mhead-reserve', '52px');
+      }
       else root.style.removeProperty('--casora-mhead-reserve');
     }
     /* Pfad statt mdi: → SF-Symbol-SVG aus /casora_assets/icons per mask-image (ha-icon hat unberechenbare Innenmaße). */

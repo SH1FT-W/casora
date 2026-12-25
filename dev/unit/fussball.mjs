@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { loadDayWord } from './lib/day_word.mjs';
 import { loadBasis } from './lib/local_env.mjs';
 import { loadSaverClock } from './lib/core_clock.mjs';
+import { phrases } from './lib/i18n_phrases.mjs';
 
 globalThis.window = globalThis;
 loadSaverClock(window);
@@ -395,6 +396,23 @@ assert.deepEqual(sug.map((x) => [x.entity, x.type, x.room]), [['sensor.team_a', 
 // Schon auf einer Kachel: kein Vorschlag.
 const used = [{ name: 'Zuhause', path: 'home', tiles: [{ entity: 'sensor.team_a' }] }];
 assert.equal(window.casoraAssist.suggest(hass, used, types).length, 0);
+
+// ── „Spiel“ als Fußballspiel: Spalte der Form und Etikett ohne Phase, wie sie auf dem Schirm stehen ──
+// Die Gaming-Kachel heißt weiter „Spiel“ als Videospiel (casora_default_name, über casoraTr).
+window.__casoraI18nPhrases = phrases();
+try { new Function('MutationObserver', src('custom_components/casora/scripts/casora-i18n.js'))(class { observe() {} }); } catch (e) { /* DOM-Wächter ohne Browser */ }
+K.data[K.key(K.info(S))] = { ts: Date.now(), table: tab, form: f };
+for (const [lang, match] of Object.entries({
+  de: 'Spiel', en: 'Match', nl: 'Wedstrijd', fr: 'Match', es: 'Partido', it: 'Partita', nb: 'Kamp', pl: 'Mecz', pt: 'Jogo', sk: 'Zápas',
+})) {
+  LANG = lang;
+  const shown = (part, st) => window.casoraTr(K.html(part, st));
+  assert.equal(/<div class="cfb-f h"><span><\/span><span><\/span><span>([^<]*)</.exec(shown('form', S))[1], match, lang + ': Spalte der Form');
+  assert.equal(/<div class="cfb-m"><div[^>]*><div[^>]*>([^<]*)</.exec(shown('match', ppd))[1], match, lang + ': Etikett ohne Phase');
+}
+LANG = 'en';
+assert.equal(window.casoraTr(T.casora_game.variables.casora_default_name), 'Game', 'Name der Gaming-Kachel');
+LANG = 'de';
 
 console.log('fussball: ok');
 

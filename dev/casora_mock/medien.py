@@ -28,9 +28,10 @@ RING = [42]
 # VOLUME_STEP 1024, SELECT_SOURCE 2048, STOP 4096, PLAY 16384, GROUPING 524288.
 TV_FEATURES = 1 | 4 | 8 | 16 | 32 | 128 | 256 | 1024 | 2048 | 4096 | 16384
 SPEAKER_FEATURES = 1 | 4 | 8 | 16 | 32 | 128 | 256 | 1024 | 4096 | 16384 | 524288
-# The bathroom speaker has a media library: PLAY_MEDIA 512, BROWSE_MEDIA 131072, MEDIA_ENQUEUE 2097152.
+# The bathroom speaker has a media library: PLAY_MEDIA 512, BROWSE_MEDIA 131072, MEDIA_ENQUEUE 2097152; and shuffle and
+# repeat: SHUFFLE_SET 32768, REPEAT_SET 262144.
 LIBRARY = "testlautsprecher_bad"
-LIBRARY_FEATURES = 512 | 131072 | 2097152
+LIBRARY_FEATURES = 512 | 32768 | 131072 | 262144 | 2097152
 
 
 def _svg(body: str, w: int, h: int) -> str:
@@ -109,6 +110,7 @@ def extra(now: datetime, demo: bool = False) -> dict:
              "is_volume_muted": False, "group_members": group}
         if key == LIBRARY:
             a["supported_features"] |= LIBRARY_FEATURES
+            a.update({"shuffle": False, "repeat": "off"})
         if playing:
             a.update({"media_content_type": "music", "media_title": "Morgenlicht", "media_artist": "Testensemble",
                       "media_album_name": "Ruhige Räume", "media_duration": 214, "media_position": 61,

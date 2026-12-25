@@ -84,6 +84,8 @@ assert.deepEqual(headOf(draw([{ title: 'Feiertag', start: at(20, 0), end: at(21,
       out.forEach((p, i) => {
         assert.ok(p.left >= 0 && p.left + cfg.w <= 100.0001, 'inside the line');
         if (i) assert.ok(p.left >= out[i - 1].left + cfg.w + S.LINE.gap - 1e-9, 'plates do not overlap');
+        const end = out[i + 1] ? out[i + 1].left - S.LINE.gap : 100;
+        assert.ok(Math.abs(p.left + p.free - end) < 1e-9, 'free width: up to the gap before the next plate, or to the end');
         assert.ok(p.rows.length + (p.more ? 1 : 0) <= cfg.rows && p.more !== 1, 'no more rows than fit, never +1');
       });
       assert.ok(out.some((p) => p.rows.some((it) => it.lead)), 'what leads keeps its row');

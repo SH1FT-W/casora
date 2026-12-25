@@ -3,7 +3,7 @@
 // This is the one place for that rule, and for the clock text and date drawn in it. casora-core.js loads this file and
 // waits for it; the Studio loads it before its first draw.
 (function () {
-  if (window.casoraClockText && window.casoraShortDate) return;   // this file was loaded before: core's fallback has the short date but never the clock text, an older file has the clock text but no short date
+  if (window.casoraClockText && window.casoraAgoCount) return;   // this file was loaded before: core's fallback has casoraAgoCount but never the clock text, an older file has the clock text but no casoraAgoCount
   // A zone name the browser knows, checked once per name (Intl throws a RangeError for an unknown one).
   var known = {};
   function isKnown(zone) {
@@ -87,6 +87,17 @@
     return r;
   }
   window.casoraDayStart = function (t, hass, n) { return dayStart(t, window.casoraTimeZone(hass), n); };
+  // "How long ago" for a timestamp ms, as number and unit ('now', 'min', 'h', 'd'); the words are casoraAgo's.
+  // Days are calendar days (#11): 36 hours ago is 1 day. Hours stay while under 24 or no day has changed.
+  window.casoraAgoCount = function (ms) {
+    var s = Math.max(0, (Date.now() - ms) / 1000);
+    if (s < 60) return { n: 0, unit: 'now' };
+    var m = Math.round(s / 60);
+    if (m < 60) return { n: m, unit: 'min' };
+    var h = Math.round(m / 60);
+    var d = Math.round((window.casoraDayStart(Date.now()) - window.casoraDayStart(ms)) / 86400000);
+    return h < 24 || d < 1 ? { n: h, unit: 'h' } : { n: d, unit: 'd' };
+  };
   // Epoch ms of a wall clock time in the Display zone: `minutes` after midnight on the day of t (instant or date key).
   // Below 0 or from 1440 on it runs into the days around. Read off the clock, so 23- and 25-hour days come out right: a
   // time the clock skips moves on by the gap, a doubled one is its first instant.

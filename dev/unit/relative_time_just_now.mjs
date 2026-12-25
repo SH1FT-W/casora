@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
+import { loadCoreAgo } from './lib/core_clock.mjs';
 
 const rd = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const core = rd('custom_components/casora/scripts/casora-core.js');
@@ -17,18 +18,18 @@ assert.equal(window.casoraAgoMin(60000), 1);
 assert.equal(window.casoraAgoMin(150000), 3, 'from one minute on rounded as before');
 assert.equal(window.casoraAgoMin(-5000), 0, 'clock skew');
 
-// Camera still age.
+// Camera still age and the person popup go through the shared casoraAgo.
+loadCoreAgo(window);
 const c = core.indexOf('  window.casoraCamFresh = function');
 new Function('window', core.slice(c, core.indexOf('\n  };', core.indexOf('window.casoraCamAge', c)) + 5))(window);
 assert.equal(window.casoraCamAge(40000, 5), 'gerade eben');
 assert.equal(window.casoraCamAge(125000, 5), 'vor 2 Min.');
 
-// The person popup's „Zuletzt“ (15-person.js), a module function with its own now.
+// The person popup's „Zuletzt“ (15-person.js).
 const ctx = { window: Object.assign({}, window), document: { addEventListener() {}, querySelector: () => null } };
 vm.runInNewContext(rd('custom_components/casora/scripts/local/15-person.js'), ctx);
-const now = Date.UTC(2026, 10, 1, 12, 0, 0);
-assert.equal(ctx.window._casoraPerson.ago(now - 45000, now), 'gerade eben', '45 s ago');
-assert.equal(ctx.window._casoraPerson.ago(now - 125000, now), 'vor 2 Min.');
+assert.equal(ctx.window._casoraPerson.ago(Date.now() - 45000), 'gerade eben', '45 s ago');
+assert.equal(ctx.window._casoraPerson.ago(Date.now() - 125000), 'vor 2 Min.');
 
 // A popup line in 03-popups.js (vacuum, car, …): the shared shape „m < 1 ? 'gerade eben'“.
 const pop = rd('custom_components/casora/scripts/local/03-popups.js');

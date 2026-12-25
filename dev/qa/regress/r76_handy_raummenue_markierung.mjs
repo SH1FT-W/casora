@@ -1,4 +1,4 @@
-// @zustand: demo
+// @zustand: arbeit
 // @parallel: ui
 // Gemeldet (07.10.2026): Im Räume-Menü der Handy-Leiste (Theme „Casora“, dunkel, iPhone) saß die
 // Markierung der offenen Zeile nicht sauber in der Menü-Fläche: oben war weniger Luft als links und
