@@ -2725,6 +2725,10 @@ const SECTIONS = [
       { key: "swipe_rooms", sub: "chrome", label: "Swipe between rooms", type: "bool",
         boolDefault: false, auto: true, scope: "dashboard",
         hint: "On a phone or tablet, swipe left or right on Home or an open room to get to the next or previous room, in the order of the room menu." },
+      // "Animate room changes" (casora-core.js window.casoraRoomAtOnce; the phone gets it through casora_mobile_bg). On by
+      // default = today's movement; off = a room is there at once. Swiping from Home keeps the room photo's fade either way.
+      { key: "animate_rooms", sub: "chrome", label: "Animate room changes", type: "bool", boolDefault: true, auto: true, scope: "dashboard",
+        hint: "Photo, title and tiles move when you change rooms. Off: the room is there at once." },
       // Room bar on desktop and tablet (casora-nav-bar, casora-core.js): "" = the first view (Home, whatever it is
       // called) only as its round house icon, the rooms keep their names (default since owner, 15.11.2026); "all" =
       // every name. "All" stays first as before; a stored "rooms" (beta b4) is not an option and so shows the default.

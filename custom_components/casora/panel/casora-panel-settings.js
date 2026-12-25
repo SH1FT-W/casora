@@ -83,6 +83,9 @@
           // #217: not the hint of the switch again, only what the title does not say.
           plain: "On phone and tablet, in the order of the room menu.",
           kw: "wischen swipe räume wechseln blättern tablet handy nächster raum" },
+        { k: "rooms_anim", sec: "General", sub: "chrome", keys: ["animate_rooms"], title: "Animate room changes",
+          plain: "On phone, tablet and desktop.",
+          kw: "raumwechsel animieren animation bewegung bewegen wechseln räume kamera foto titel kacheln sofort move animate room change rooms" },
         { k: "screen", sec: "General", sub: "chrome", keys: ["casora_idle_home", "casora_idle_close", "casora_tablet_battery", "casora_tablet_battery_entity"], title: "Wall tablet",
           plain: "Go back to Home and close popups after a while without use, and show the tablet's battery.",
           kw: "tablet inaktivität zurück zuhause idle kiosk wand popup popups schließen schliessen sluiten close akku batterie battery fully laden" },

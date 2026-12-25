@@ -20478,6 +20478,8 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
 // after which the reminder goes (120/240/480), or 0 (never); 02-devices.js L.state reads it.
 // And for "Swipe between rooms" (issue 114, variable swipe_rooms): window._casoraSwipeRooms = true | false for
 // scripts/local/40-swipe-rooms.js on tablets (the phone reads swipe_rooms from its bottom bar card).
+// And for "Animate room changes" (variable animate_rooms, default on): window._casoraRoomAtOnce = true when a room
+// change shows the room at once. Every place that moves something on a room change asks window.casoraRoomAtOnce().
 (function () {
   if (window._casoraHoldWatch) return;
   window._casoraHoldWatch = true;
@@ -20526,6 +20528,8 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   var sortOf = function (cfg) { return pick(cfg, 'tile_sort', normSort); };
   var tapOf = function (cfg) { return pick(cfg, 'badge_tap', normTap); };
   var swipeOf = function (cfg) { return pick(cfg, 'swipe_rooms', function (v) { return v === true || v === 'true'; }); };
+  // Returns a string, not false: pick() falls back to its default for a falsy hit, so "off" must be truthy here.
+  var atOnceOf = function (cfg) { return pick(cfg, 'animate_rooms', function (v) { return v === false || v === 'false' ? 'at_once' : 'animated'; }) === 'at_once'; };
 
   var timersOf = function (cfg) { return pick(cfg, 'hold_timers', normTimers); };
   // "off" → 0, "2h" → 120; anything else (empty, unknown) → null = until unloaded.
@@ -20565,16 +20569,19 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     var cfg = root && root.lovelace && root.lovelace.config;
     if (!cfg) return window._casoraHoldMode;
     var m = memo && memo.get(cfg);
-    if (!m) { m = { hold: fromConfig(cfg), sort: sortOf(cfg), tap: tapOf(cfg), swipe: swipeOf(cfg), timers: timersOf(cfg), laundry: laundryOf(cfg) }; if (memo) memo.set(cfg, m); }
+    if (!m) { m = { hold: fromConfig(cfg), sort: sortOf(cfg), tap: tapOf(cfg), swipe: swipeOf(cfg), timers: timersOf(cfg), laundry: laundryOf(cfg), atOnce: atOnceOf(cfg) }; if (memo) memo.set(cfg, m); }
     window._casoraHoldMode = m.hold;
     window._casoraSortMode = m.sort;
     window._casoraBadgeTap = m.tap;
     window._casoraSwipeRooms = m.swipe;
     window._casoraHoldTimers = m.timers;
     window._casoraLaundryInside = m.laundry;
+    window._casoraRoomAtOnce = m.atOnce;
     return m.hold;
   };
   window._casoraHoldModeOf = fromConfig;
+  window._casoraRoomAtOnceOf = atOnceOf;
+  window.casoraRoomAtOnce = function () { return window._casoraRoomAtOnce === true; };
   window._casoraHoldTimersOf = timersOf;
   window._casoraLaundryInsideOf = laundryOf;
   window._casoraHoldModeRefresh = refresh;
