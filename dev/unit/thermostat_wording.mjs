@@ -114,7 +114,7 @@ const statusSrc = JSON.parse('"' + cut(holder, 'const statusText = (e) =>', "ret
 const fmt = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const num = (v) => { const n = parseFloat(v); return isNaN(n) ? null : n; };
 const act = (e) => win.casoraClimateActive(e) || {};
-const statusText = new Function('num', 'fmt', 'act', statusSrc + ' return statusText;')(num, fmt, act);
+const statusText = new Function('num', 'fmt', 'act', 'tu', statusSrc + ' return statusText;')(num, fmt, act, '°C');
 const E = (state, attributes) => ({ state, attributes });
 assert.equal(statusText(E('heat', at('heating', 21))), 'Heizt auf 22,0 °C');
 // V5 (owner, 14.11.2026): at the target the popup's status line says the tile's word, the stage shows the target.

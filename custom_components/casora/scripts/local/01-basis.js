@@ -910,16 +910,23 @@ window.casoraThermoHistoryOf = function (climateId, sensor, states) {
   return rs.length === 1 ? { entity: rs[0], attribute: null } : own;
 };
 /* The target a thermostat that is off switches on at (blueprint v2, stage 2): the last target it had while on (remembered
-   per page in window._casoraThermoLast, also from the tile), else its own target above the minimum, else 20 °C – not
-   the device's frost guard of 5 °C. Reading it while the thermostat is on remembers that target. */
+   per page in window._casoraThermoLast, also from the tile), else its own target above the minimum, else 20 °C (68 °F) –
+   not the device's frost guard of 5 °C. Reading it while the thermostat is on remembers that target. */
 window.casoraThermoOnTarget = function (entity) {
   var a = (entity && entity.attributes) || {}, id = entity && entity.entity_id;
   var num = function (v) { var n = parseFloat(v); return isNaN(n) ? null : n; };
   var target = num(a.temperature), tMin = num(a.min_temp);
-  if (tMin == null) tMin = 5;
+  var isF = window.casoraTempUnit() === '°F';
+  if (tMin == null) tMin = isF ? 41 : 5;
   var last = window._casoraThermoLast || (window._casoraThermoLast = {});
   if (id && entity.state !== 'off' && entity.state !== 'unavailable' && entity.state !== 'unknown' && target != null) last[id] = target;
-  return id && last[id] != null ? last[id] : (target != null && target > tMin ? target : 20);
+  return id && last[id] != null ? last[id] : (target != null && target > tMin ? target : isF ? 68 : 20);
+};
+/* Home Assistant's temperature unit ('°C' or '°F'): climate entities report every temperature in it (#461). */
+window.casoraTempUnit = function () {
+  var ha = typeof document !== 'undefined' && document.querySelector ? document.querySelector('home-assistant') : null;
+  var us = ha && ha.hass && ha.hass.config && ha.hass.config.unit_system;
+  return (us && us.temperature) || '°C';
 };
 /* What the thermostat tile's switch (and its icon tap) sends, { service, data } (test round 26.11.2026 u05-02: the switch
    set „Heizen“ at the frost guard's 5 °C, the popup's dial promised „Einschalten auf 20,0 °C“). On: any mode but off
