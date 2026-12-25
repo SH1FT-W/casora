@@ -84,14 +84,20 @@
       ? { domain: 'media_player', service: 'unjoin', target: { entity_id: r.id } }
       : { domain: 'media_player', service: 'join', data: { group_members: [r.id] }, target: { entity_id: playerId } };
   };
+  // The speaker whose queue plays: the leader (first of group_members) when the player only plays along, else the player.
+  G.source = function (hass, playerId) {
+    var m = G.members(((hass && hass.states) || {})[playerId]);
+    return m.length && m[0] !== playerId && m.indexOf(playerId) > -1 ? m[0] : playerId;
+  };
   // Move here: only a Music Assistant player that plays or is paused (its queue is what moves).
   G.moveOk = function (hass, playerId) {
     var st = ((hass && hass.states) || {})[playerId];
     return !!st && reg(hass, playerId).platform === 'music_assistant' && (st.state === 'playing' || st.state === 'paused');
   };
-  // The button on a speaker row. A page tap (data-casora-page), so it wins over the row's own join tap.
+  // The button on a speaker row. A page tap (data-casora-page), so it wins over the row's own join tap. data-casora-act
+  // marks it as a control for the View only guard (casora-core.js VIEW_CTL), so that guard blocks it there too.
   G.moveHtml = function (playerId, r) {
-    return '<button type="button" data-casora-page="' + esc('musicMove|' + playerId + '|' + r.id) + '" style="height:44px;min-width:44px;'
+    return '<button type="button" data-casora-page="' + esc('musicMove|' + playerId + '|' + r.id) + '" data-casora-act="" style="height:44px;min-width:44px;'
       + 'padding:0 14px;border:0;border-radius:22px;background:var(--casora-soft-control-fill, rgba(140,115,90,0.12));'
       + 'color:var(--casora-popup-tiles-text-primary, #3A322B);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;">'
       + T('Hierher') + '</button>';
@@ -102,13 +108,16 @@
     if (!UI || !list.length) return '';
     // Counted = listed (#212): every highlighted row, the player itself included.
     var n = list.filter(function (r) { return r.on; }).length;
-    var move = G.moveOk(hass, playerId);
+    var src = G.source(hass, playerId), move = G.moveOk(hass, src);
     var rows = list.map(function (r) {
       // Selection list without ticks: the joined row is highlighted (hui-sel) and its symbol in the device colour.
       // On the right what the speaker does (#212: an idle player showed no sign of the others playing).
-      return { icon: 'mdi:speaker', iconTone: r.on ? 'accent' : 'rgba(0,0,0,0)', label: r.name, labelLit: true, sub: r.area || undefined,
-        value: r.word || undefined, selected: r.on, noChev: true, tappable: true, svc: G.rowSvc(playerId, r),
-        endHtml: move && !r.self ? G.moveHtml(playerId, r) : undefined };
+      // A row with the Move here button puts the state word on its second line, after the room (the name needs the width).
+      var btn = move && !r.self && r.id !== src;
+      var sub = btn ? [r.area, r.word].filter(Boolean).join(' · ') : r.area;
+      return { icon: 'mdi:speaker', iconTone: r.on ? 'accent' : 'rgba(0,0,0,0)', label: r.name, labelLit: true, sub: sub || undefined,
+        value: btn ? undefined : (r.word || undefined), selected: r.on, noChev: true, tappable: true, svc: G.rowSvc(playerId, r),
+        endHtml: btn ? G.moveHtml(src, r) : undefined };
     });
     return UI.group(rows, n ? 'Zusammen abspielen · ' + n + ' Lautsprecher' : 'Zusammen abspielen');
   };
@@ -119,11 +128,16 @@
     var ids = String(arg || '').split('|'), src = ids[0], dst = ids[1];
     var ha = typeof document !== 'undefined' && document.querySelector('home-assistant'), hass = ha && ha.hass;
     if (!hass || !hass.states[src] || !hass.states[dst]) return;
+    // The popup the user had when the tap came: an answer after he closed it or opened another one opens nothing.
+    var P = window.casoraPopup, was = P ? P.current : null;
+    // notifyOnError = false (fifth argument): only our message shows, not Home Assistant's own error as well.
     hass.callService('music_assistant', 'transfer_queue', { source_player: src, auto_play: hass.states[src].state === 'playing' },
-      { entity_id: dst }).then(function () {
+      { entity_id: dst }, false).then(function () {
+      if ((window.casoraPopup ? window.casoraPopup.current : null) !== was) return;
       if (window._casoraNotifyOpenViaCard) window._casoraNotifyOpenViaCard(dst, function (ok) { if (!ok && window.casoraPopup) window.casoraPopup.moreInfo(dst); }, null, true);
     }, function () {
-      el.dispatchEvent(new CustomEvent('hass-notification', { bubbles: true, composed: true,
+      // On home-assistant: the tapped button is gone when the card redraws, and an event on it would be lost.
+      ha.dispatchEvent(new CustomEvent('hass-notification', { bubbles: true, composed: true,
         detail: { message: T('Konnte nicht abgespielt werden') + ': ' + nameOf(hass, dst) } }));
     });
   };

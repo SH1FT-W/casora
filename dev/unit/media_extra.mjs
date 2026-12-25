@@ -131,25 +131,89 @@ assert.ok(rows[1].endHtml.includes(moveTag), 'Move here: the speaker of another 
 assert.ok(moveOf(mah('paused'), 'media_player.ma_wz')[1][1].includes(moveTag), 'paused counts as well');
 assert.ok(!moveOf(mah('idle'), 'media_player.ma_wz')[1][1], 'nothing plays: no button');
 assert.ok(!moveOf(mah('playing', 'sonos'), 'media_player.ma_wz')[1][1], 'another integration: no button');
+// A speaker that only plays along: its own queue is not the one that plays. The leader (first of group_members) is the
+// source, so the button sits on the other rows only: not on the leader's row, not on the speaker's own row.
+const mab = (kueMembers) => ({
+  states: {
+    'media_player.ma_wz': { entity_id: 'media_player.ma_wz', state: 'playing', attributes: { supported_features: 524288, friendly_name: 'wz',
+      group_members: ['media_player.ma_wz', 'media_player.ma_kue'] } },
+    'media_player.ma_kue': { entity_id: 'media_player.ma_kue', state: 'idle', attributes: { supported_features: 524288, friendly_name: 'kue',
+      group_members: kueMembers } },
+    'media_player.ma_buero': { entity_id: 'media_player.ma_buero', state: 'idle', attributes: { supported_features: 524288, friendly_name: 'buero' } },
+  },
+  entities: { 'media_player.ma_wz': { platform: 'music_assistant' }, 'media_player.ma_kue': { platform: 'music_assistant' },
+    'media_player.ma_buero': { platform: 'music_assistant' } }, devices: {}, areas: {},
+});
+const pk = mab(['media_player.ma_wz', 'media_player.ma_kue']);
+G.html(pk, 'media_player.ma_kue');
+deq(rows.map((r) => r.label), ['kue', 'wz', 'buero']);
+assert.equal(rows[0].endHtml, undefined, 'plays along: no button on its own row');
+assert.equal(rows[1].endHtml, undefined, 'plays along: no button on the source (the leader) row');
+assert.ok(rows[2].endHtml.includes('data-casora-page="musicMove|media_player.ma_wz|media_player.ma_buero"'),
+  'plays along: the button moves the leader\'s queue');
+assert.ok(rows[2].endHtml.includes(' data-casora-act=""'), 'the button is a control for the View only guard (tippverhalten.mjs)');
+G.html(mab(['media_player.ma_wz', 'media_player.ma_kue']), 'media_player.ma_wz');
+assert.equal(rows[2].endHtml.includes('musicMove|media_player.ma_wz|media_player.ma_buero'), true, 'the leader itself: source = itself');
+const idle = mab(['media_player.ma_wz', 'media_player.ma_kue']);
+idle.states['media_player.ma_wz'].state = 'idle';
+G.html(idle, 'media_player.ma_kue');
+assert.equal(rows[2].endHtml, undefined, 'the source is idle: nothing to move');
+
+// Room for the name (360 px): a row with the button has the state word on its second line, after the room; no value.
+const pz = mab(['media_player.ma_wz', 'media_player.ma_kue']);
+pz.states['media_player.ma_buero'].state = 'paused';
+pz.entities['media_player.ma_buero'].area_id = 'b';
+pz.areas = { b: { name: 'Büro' } };
+G.html(pz, 'media_player.ma_kue');
+assert.equal(rows[2].sub, 'Büro · Pausiert', 'the room, then the state word');
+assert.equal(rows[2].value, undefined, 'no value on the right of a row with the button');
+assert.equal(rows[1].value, 'Läuft', 'a row without the button keeps its value');
+G.html({ ...pz, areas: {} }, 'media_player.ma_kue');
+assert.equal(rows[2].sub, 'Pausiert', 'no room: only the word');
+
 // The tap on the button is a page tap (before the row's join tap): the page moves the music and turns the popup.
+// Success: the popup turns to the new speaker, if the user still has the same popup open (casoraPopup.current).
+// The message goes to home-assistant (the tapped button is gone after a redraw); HA's own error message stays off.
 const tick = () => new Promise((r) => setTimeout(r, 0));
 box.CustomEvent = class { constructor(type, o) { this.type = type; this.detail = o.detail; } };
-const calls = [], opened = [], notes = [];
+const calls = [], opened = [], notes = [], stray = [];
+const pageEl = { dispatchEvent: (e) => stray.push(e) };
+const cur = { title: 'wz' };
+win.casoraPopup = { current: cur };
 const hm = { ...mah('paused'), callService: (...a) => { calls.push(a); return Promise.resolve(); } };
-box.document = { querySelector: () => ({ hass: hm }) };
+box.document = { querySelector: () => ({ hass: hm, dispatchEvent: (e) => notes.push(e) }) };
 win._casoraNotifyOpenViaCard = (id, cb, card, fromRow) => { opened.push([id, fromRow]); cb(true); };
-win._casoraPages.musicMove('media_player.ma_wz|media_player.ma_kue', { dispatchEvent: (e) => notes.push(e) });
+win._casoraPages.musicMove('media_player.ma_wz|media_player.ma_kue', pageEl);
 await tick();
-deq(calls, [['music_assistant', 'transfer_queue', { source_player: 'media_player.ma_wz', auto_play: false }, { entity_id: 'media_player.ma_kue' }]],
-  'transfer_queue: source = this player, target = the speaker of the row; a paused player stays paused');
+deq(calls, [['music_assistant', 'transfer_queue', { source_player: 'media_player.ma_wz', auto_play: false }, { entity_id: 'media_player.ma_kue' }, false]],
+  'transfer_queue: source = this player, target = the speaker of the row; a paused player stays paused; HA shows no error of its own');
 deq(opened, [['media_player.ma_kue', true]], 'success: the popup turns to the new speaker');
-const hf = { ...mah('playing'), callService: () => Promise.reject(new Error('no')) };
-box.document = { querySelector: () => ({ hass: hf }) };
-win._casoraPages.musicMove('media_player.ma_wz|media_player.ma_kue', { dispatchEvent: (e) => notes.push(e) });
+
+// Late success: the user closed the popup, or opened another one, before the answer came: no popup for the new speaker.
+let answer = null;
+const hl = { ...mah('playing'), callService: () => new Promise((r) => { answer = r; }) };
+box.document = { querySelector: () => ({ hass: hl, dispatchEvent: (e) => notes.push(e) }) };
+for (const after of [null, { title: 'other' }]) {
+  const n0 = opened.length;
+  win.casoraPopup = { current: cur };
+  win._casoraPages.musicMove('media_player.ma_wz|media_player.ma_kue', pageEl);
+  win.casoraPopup.current = after;
+  answer(); await tick();
+  assert.equal(opened.length, n0, 'late success, popup ' + (after ? 'changed' : 'closed') + ': no popup for the new speaker');
+}
+
+// Failure: the popup stays, and the message names the speaker. HA's own error message is off (fifth argument).
+win.casoraPopup = { current: cur };
+const hf = { ...mah('playing'), callService: (...a) => { calls.push(a); return Promise.reject(new Error('no')); } };
+box.document = { querySelector: () => ({ hass: hf, dispatchEvent: (e) => notes.push(e) }) };
+notes.length = 0;
+win._casoraPages.musicMove('media_player.ma_wz|media_player.ma_kue', pageEl);
 await tick();
 assert.equal(opened.length, 1, 'failure: the popup stays where it is');
+assert.equal(calls.at(-1)[4], false, 'failure: no error from HA itself');
 assert.equal(notes.length, 1);
 assert.equal(notes[0].detail.message, 'Konnte nicht abgespielt werden: kue', 'failure: the message names the speaker');
+assert.equal(stray.length, 0, 'failure: the message is not sent to the tapped button');
 delete box.document;
 
 // A player without grouping (a TV) gets no extra card: the popup stays as before.
