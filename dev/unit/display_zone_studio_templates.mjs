@@ -52,6 +52,7 @@ const T = JSON.parse(read('dashboards/casora/button_card_templates.json'));
 // Studio.
 const panel = (f) => read('custom_components/casora/panel/casora-panel' + f + '.js');
 const self = { _hass: hass };
+new Function('window', cut(panel(''), 'window.casoraShortTime = ', 'const ICON_FIELD'))(window);   // the panel's clock time, which the version list calls
 {
   const V = new Function('window', 'lang', 't', cut(panel('-versions'), '    const fmtTime = (self, d)', '    const css = (self)') + 'return { fmtTime, fmtDay, fmtFull };')(window, () => 'de', (s) => s);
   const late = new Date('2026-12-07T23:10:00+01:00');
