@@ -39,24 +39,30 @@ const during = async (page, act, arg) => {
   return page.evaluate(() => window.__moves.slice());
 };
 const ENTRY = /casoraFadeIn|heroNameFade|casoraRoomParallax/;
-// The setting in the open dashboard only (null = unset = the default, on), then the reader is asked again.
+// The setting in this page only (null = unset = the default, on): in the open dashboard, and in every dashboard config
+// the page fetches later, because HA loads it again when the dashboard is opened from the sidebar.
 const setAtOnce = (page, value) => page.evaluate((value) => {
+  const apply = (config) => {
+    const cfg = JSON.parse(JSON.stringify(config));
+    const put = (o, d) => {
+      if (!o || typeof o !== 'object' || d > 14) return;
+      if (Array.isArray(o)) { o.forEach((x) => put(x, d + 1)); return; }
+      const t = [].concat(o.template || []);
+      if (t.includes('casora_room') || t.includes('casora_mobile_bg')) o.variables = { ...(o.variables || {}), animate_rooms: value };
+      Object.keys(o).forEach((k) => { if (k !== 'variables') put(o[k], d + 1); });
+    };
+    put(cfg.views, 0);
+    return cfg;
+  };
+  const conn = document.querySelector('home-assistant').hass.connection, send = conn.sendMessagePromise.bind(conn);
+  conn.sendMessagePromise = (m) => (m && m.type === 'lovelace/config' ? send(m).then(apply) : send(m));
   const root = window.__pierce('ha-panel-lovelace')[0], ll = root && root.lovelace;
   if (!ll || !ll.config) return false;
-  const cfg = JSON.parse(JSON.stringify(ll.config));
-  const put = (o, d) => {
-    if (!o || typeof o !== 'object' || d > 14) return;
-    if (Array.isArray(o)) { o.forEach((x) => put(x, d + 1)); return; }
-    const t = [].concat(o.template || []);
-    if (t.includes('casora_room') || t.includes('casora_mobile_bg')) o.variables = { ...(o.variables || {}), animate_rooms: value };
-    Object.keys(o).forEach((k) => { if (k !== 'variables') put(o[k], d + 1); });
-  };
-  put(cfg.views, 0);
-  root.lovelace = Object.assign(Object.create(Object.getPrototypeOf(ll)), ll, { config: cfg });
-  if (window._casoraHoldModeRefresh) window._casoraHoldModeRefresh();
+  root.lovelace = Object.assign(Object.create(Object.getPrototypeOf(ll)), ll, { config: apply(ll.config) });
   return true;
 }, value);
-const readAtOnce = (page) => page.evaluate(() => window.casoraRoomAtOnce());
+// Asked after a wait: the view gets the new config only when the panel has rendered.
+const readAtOnce = (page) => page.evaluate(() => { window._casoraHoldModeRefresh(); return window.casoraRoomAtOnce(); });
 
 for (const [state, value, atOnce] of [['on (the default)', null, false], ['off', false, true]]) {
   {
@@ -78,6 +84,7 @@ for (const [state, value, atOnce] of [['on (the default)', null, false], ['off',
     await page.waitForTimeout(2500);
     const bare = await page.evaluate(() => window.__moves.filter((x) => /heroNameFade|casoraFadeIn/.test(x)));
     await check(`tablet ${state}: opened from the sidebar it keeps its entry animation too`, bare.length > 0, bare);
+    await need(`tablet ${state}: the setting is still there`, (await readAtOnce(page)) === atOnce);
     for (const [label, p] of [['a room', paths[1]], ['back Home', paths[0]], ['the room again', paths[1]]]) {
       const m = (await during(page, go, '/' + desk.url + '/' + p)).filter((x) => ENTRY.test(x));
       if (atOnce) await check(`tablet ${state}: ${label} stands there at once`, !m.length, m);
@@ -128,7 +135,8 @@ for (const [state, value, atOnce] of [['on (the default)', null, false], ['off',
     for (const [label, key] of [['a room', rooms[0]], ['another room', rooms[1]], ['the first room again', rooms[0]], ['back Home', 'all']]) {
       const m = await during(page, set, key);
       if (atOnce) await check(`phone ${state}: ${label} stands there at once`, !m.length, m);
-      else await check(`phone ${state}: ${label} moves as before`, m.length > 0, m);
+      // Not asked back Home: there the page leaving starts no transition in most runs, without this switch too.
+      else if (key !== 'all') await check(`phone ${state}: ${label} moves as before`, m.length > 0, m);
       if (key === 'all') continue;
       // The rooms share one sub-badge row: the page that closes must not hide it in the page that opens.
       const row = await page.evaluate((key) => {
