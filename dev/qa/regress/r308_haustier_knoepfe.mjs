@@ -70,7 +70,17 @@ const grounds = () => window.__pierce('ha-entity-marker', window.casoraPopup.sur
 await page.waitForFunction(`(() => { const bg = (${grounds})(); return bg.length > 0 && bg.every((c) => c && c.startsWith('rgb(')); })()`,
   null, { timeout: 20000 }).catch(() => {});
 const bg = await page.evaluate(grounds);
-await check('map marker has a round ground', bg.length > 0 && bg.every((c) => c && c.startsWith('rgb(')), bg);
+// A red run says what to look at: was HA's map ready (loaded, canvas drawn), and were the pet's coordinates in hass.states.
+const mapInfo = await page.evaluate((id) => {
+  const surf = window.casoraPopup && window.casoraPopup.surface;
+  const maps = surf ? window.__pierce('ha-map', surf) : [];
+  const h = document.querySelector('home-assistant').hass.states[id];
+  const mapStates = maps.map((m) => `loaded ${m._loaded === true}, canvas ${!!(m.shadowRoot && window.__pierce('canvas', m.shadowRoot)[0])}`);
+  return `HA map: ${maps.length ? mapStates.join('; ') : 'not in the popup'}; pet in hass.states: ${h ? `lat ${h.attributes.latitude}, lon ${h.attributes.longitude}` : 'no'}`;
+}, ID);
+const hasMarker = bg.length > 0;
+await check('the map has the pet marker', hasMarker, mapInfo);
+if (hasMarker) await check('map marker has a round ground', bg.every((c) => c && c.startsWith('rgb(')), bg);
 
 await sw('turn_on', LED);
 r = await keys();
