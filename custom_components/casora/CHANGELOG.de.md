@@ -4,6 +4,14 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.43 – 25.12.2026
+
+### Neu
+- **Player-Popup (#440):** Tasten für Zufall und Wiederholen, bei Playern, die das können. Eine aktive Taste ist farbig gefüllt. Danke an @ejetzass.
+
+### Behoben
+- **Läuft gerade (#462):** Ein Tipp auf einen Player öffnet überall dessen eigenes Popup, mit Mediathek. Auf Home kam bisher die Medienliste, am Handy und im Wiedergabe-Menü ein Popup ohne Mediathek. Danke an @ejetzass.
+
 ## 26.12.42 – 25.12.2026
 
 ### Verbessert
