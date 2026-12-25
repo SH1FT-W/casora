@@ -118,4 +118,4 @@ Randfälle maschinell: `dev/qa/randfaelle.mjs` (siehe [test-und-release.md](test
 - [ ] Unit-Test `dev/unit/<name>.mjs` (erfundene Geräte und Namen), alle `dev/unit/*.mjs` grün
 - [ ] Bilder Desktop/Handy, hell/dunkel, de/en im Theme „Casora“ angesehen; `popup-raender --geo` für das Popup
 - [ ] Keine persönlichen Daten (pre-commit `tools/privacy-check.py`)
-- [ ] Vorlagenänderung = Karten-Update oder Release (siehe [test-und-release.md](test-und-release.md))
+- [ ] Vorlagenänderung = Release (siehe [test-und-release.md](test-und-release.md))

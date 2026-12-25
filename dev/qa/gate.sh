@@ -1,5 +1,5 @@
 #!/bin/bash
-# Qualitäts-Gate vor jedem Release und jedem Karten-Update (siehe dev/qa/README.md).
+# Qualitäts-Gate vor jedem Release (siehe dev/qa/README.md).
 #
 #   dev/qa/gate.sh                 Standard: Umfang nach Version (--umfang auto), Zustände gleichzeitig
 #                                  auf eigenen Wegwerf-Test-HAs (Ports 8301–8307), 1 Test je HA

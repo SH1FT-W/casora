@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prüft, ob das Qualitäts-Gate (dev/qa/gate.sh) für den aktuellen Commit grün ist.
 
-Gebraucht von tools/release.sh und tools/build-card-update.py:
+Gebraucht von tools/release.sh:
   - Arbeitsstand sauber (keine geänderten Dateien unter Versionskontrolle),
   - .qa/gate-<HEAD>.json vorhanden, alle Schritte ok,
   - vollständiger Lauf: nicht --quick, nicht --only/--no-switch, nicht auf geändertem Stand,
