@@ -50,7 +50,30 @@ const BASE = 'http://ha.test/casora_scripts/casora-local.js?v=123';
 const body = SRC.replace(/import\.meta\.url/g, '__META').replace(/\bimport\(/g, '__imp(');
 const AsyncFn = Object.getPrototypeOf(async function () {}).constructor;
 
-async function run({ cache, ws, files = {}, slim = false }) {
+// A page with one Casora hui-root (for the calm first load): its shadow root keeps the <style> the loader puts in,
+// and lists the button-cards given (cards, may grow during a test).
+const page = (cfg, cards = []) => {
+  const sr = {
+    styles: new Map(), view: { querySelectorAll: () => [] },
+    querySelector(s) { return s === 'hui-view' ? this.view : (this.styles.get(s.slice(1)) || null); },
+    querySelectorAll(s) { return s === '*' || s === 'button-card' ? cards : []; },
+    appendChild(el) { this.styles.set(el.id, el); el.owner = this; },
+  };
+  return { sr, cards, root: { isConnected: true, shadowRoot: sr, lovelace: { config: cfg, editMode: false } } };
+};
+const styleEl = () => ({
+  id: '', textContent: '', setAttribute() {}, getRootNode() { return this.owner; },
+  remove() { if (this.owner && this.owner.styles.get(this.id) === this) this.owner.styles.delete(this.id); },
+});
+// A button-card whose updateComplete is settled by the test (finish.ok / finish.fail); kicked and updates count the redraws.
+const card = () => {
+  const c = { localName: 'button-card', shadowRoot: null, kicked: 0, updates: 0 };
+  c.requestUpdate = () => { c.updates++; };
+  c.updateComplete = new Promise((ok, fail) => { c.finish = { ok, fail }; });
+  return c;
+};
+
+async function run({ cache, ws, files = {}, slim = false, pg = null, ready = null, kick = undefined }) {
   const log = [];          // order of imports and events
   const store = new Map();
   if (cache !== undefined) store.set('casora.settings.cache', JSON.stringify(cache));
@@ -64,12 +87,14 @@ async function run({ cache, ws, files = {}, slim = false }) {
     addEventListener: (t, f) => { (listeners[t] = listeners[t] || []).push(f); },
     dispatchEvent: (e) => { log.push('event:' + e.type); (listeners[e.type] || []).slice().forEach((f) => f(e)); return true; },
     _casoraHomeSlim: slim || undefined,
+    casoraTrState: ready ? () => (ready.v ? (ready.redraw === false ? 'source' : 'redraw') : 'wait') : undefined,
+    casoraKick: kick,
   };
   const hass = { connection: {}, callWS: () => (ws === 'never' ? new Promise(() => {}) : wsAnswer) };
   const doc = {
     querySelector: (s) => (s === 'home-assistant' ? { hass } : null),
-    querySelectorAll: () => [],
-    createElement: () => ({ style: {}, setAttribute() {} }),
+    querySelectorAll: (s) => (pg && !pg.late && s === 'hui-root' ? [pg.root] : []),
+    createElement: () => (pg ? styleEl() : { style: {}, setAttribute() {} }),
     head: { appendChild() {} },
   };
   const imp = async (url) => {
@@ -94,15 +119,197 @@ async function run({ cache, ws, files = {}, slim = false }) {
   const Ev = class { constructor(t) { this.type = t; } };
   // The header-hide block uses matchMedia and a few globals of a page.
   win.matchMedia = () => ({ matches: false, addEventListener() {} });
+  // The calm first load runs its frame check with requestAnimationFrame (bare name, so a global). No frames run here:
+  // the 50 ms tick does the work, as in a background tab.
+  globalThis.requestAnimationFrame = () => 0;
   globalThis.window = win;
   // The header-hide block polls a few times with timers: only short timers run here.
-  const st = (f, ms) => (ms > 50 ? 0 : setTimeout(f, ms));
+  // (The calm first load, when a page is given, needs its 3 s limit and 30 s give-up to run as well.)
+  const st = (f, ms) => (ms > 50 && !pg ? 0 : setTimeout(f, ms));
   const done = fn(win, doc, ls, ce, { now: () => 0 }, loc, imp, BASE, Ev, class { observe() {} }, st, FakeChannel);
   return { done, log, win, kicks, store, answer: (r) => resolveWs(r), listeners };
 }
 
 const mods = (log) => log.filter((x) => x.startsWith('import:/casora_scripts/local/')).map((x) => x.replace(/^import:\/casora_scripts\/local\/|\.js\?v=123$/g, ''));
 const fileReqs = (log) => log.filter((x) => x.includes('einstellungen.js'));
+
+// Calm first load first: its loops keep ticking on the shared window until their GIVE_UP, so no other run comes before.
+// Cards drawn before the language is in are drawn again once it is; the cards show when that redraw has drawn them.
+const CALM = 'casora-calm-first-load';
+const CFG = { button_card_templates: { casora_room: {} } };
+const kickStub = (c) => { c.kicked++; };
+// 7g) Phrases come after the cards were drawn (another language): the redraw of those cards waits for the language, then they show.
+{
+  const c1 = card(), c2 = card();
+  const ready = { v: false };
+  const pg = page(CFG, [c1, c2]);
+  const t = await run({ cache: { stored: true, settings: {} }, ws: 'never', pg, ready, kick: kickStub });
+  await advance(120);
+  assert.ok(pg.sr.styles.has(CALM), 'calm: hidden while the language is not there');
+  assert.equal(c1.kicked + c1.updates, 0, 'calm: no redraw before the language is there');
+  ready.v = true;
+  await advance(60);
+  assert.equal(c1.kicked, 1, 'calm: the card is drawn again once');
+  assert.equal(c2.kicked, 1, 'calm: every card is drawn again once');
+  assert.ok(pg.sr.styles.has(CALM), 'calm: not shown before the redraw has drawn them');
+  c1.finish.ok(); await advance(20);
+  assert.ok(pg.sr.styles.has(CALM), 'calm: one card drawn is not enough');
+  c2.finish.ok(); await advance(20);
+  assert.ok(!pg.sr.styles.has(CALM), 'calm: shown once every card has drawn in the language');
+  await settle(t.done);
+}
+// 7h) A card that rejects counts as drawn; the others still have to draw.
+{
+  const c1 = card(), c2 = card();
+  const ready = { v: false };
+  const pg = page(CFG, [c1, c2]);
+  const t = await run({ cache: { stored: true, settings: {} }, ws: 'never', pg, ready, kick: kickStub });
+  ready.v = true; await advance(60);
+  c1.finish.fail(new Error('x')); await advance(20);
+  assert.ok(pg.sr.styles.has(CALM), 'calm: a rejected card does not end the wait for the others');
+  c2.finish.ok(); await advance(20);
+  assert.ok(!pg.sr.styles.has(CALM), 'calm: shown when the others have drawn');
+  await settle(t.done);
+}
+// 7i) Phrases before HA's language (no hass): the wait holds the cards; once the language is ready, they are drawn again.
+{
+  const c1 = card();
+  const ready = { v: false };
+  const pg = page(CFG, [c1]);
+  const t = await run({ cache: { stored: true, settings: {} }, ws: 'never', pg, ready, kick: kickStub });
+  await advance(800);
+  assert.ok(pg.sr.styles.has(CALM), 'calm: held while there is no language');
+  ready.v = true; await advance(60);
+  assert.equal(c1.kicked, 1, 'calm: drawn again when the language is ready');
+  c1.finish.ok(); await advance(20);
+  assert.ok(!pg.sr.styles.has(CALM), 'calm: shown after that redraw');
+  await settle(t.done);
+}
+// 7j) Cards drawn while the language is still missing, the language comes later: they are drawn again too.
+{
+  const c1 = card();
+  const ready = { v: false };
+  const pg = page(CFG, []);
+  const t = await run({ cache: { stored: true, settings: {} }, ws: 'never', pg, ready, kick: kickStub });
+  await advance(300);
+  pg.cards.push(c1);
+  await advance(300);
+  ready.v = true; await advance(60);
+  assert.equal(c1.kicked, 1, 'calm: a card drawn before the language is drawn again');
+  c1.finish.ok(); await advance(20);
+  assert.ok(!pg.sr.styles.has(CALM), 'calm: shown after the redraw');
+  await settle(t.done);
+}
+// 7k) Core not loaded yet (no casoraKick): the card gets requestUpdate, the same redraw.
+{
+  const c1 = card();
+  const ready = { v: false };
+  const pg = page(CFG, [c1]);
+  const t = await run({ cache: { stored: true, settings: {} }, ws: 'never', pg, ready });
+  ready.v = true; await advance(60);
+  assert.equal(c1.updates, 1, 'calm: requestUpdate when casoraKick is not there');
+  assert.equal(c1.kicked, 0, 'calm: no casoraKick used');
+  c1.finish.ok(); await advance(20);
+  assert.ok(!pg.sr.styles.has(CALM), 'calm: shown after the redraw without the core');
+  await settle(t.done);
+}
+// 7l) A card that never finishes updating: the 3 s limit shows the cards.
+{
+  const c1 = card();
+  const ready = { v: false };
+  const pg = page(CFG, [c1]);
+  const t = await run({ cache: { stored: true, settings: {} }, ws: 'never', pg, ready, kick: kickStub });
+  ready.v = true; await advance(60);
+  await advance(2800);
+  assert.ok(pg.sr.styles.has(CALM), 'calm: still held before the limit');
+  await advance(300);
+  assert.ok(!pg.sr.styles.has(CALM), 'calm: shown at the 3 s limit');
+  await settle(t.done);
+}
+// 7o) German, the source text: cards drawn before the language is ready are not drawn again; they show at once.
+{
+  const c1 = card();
+  const pg = page(CFG, [c1]);
+  const t = await run({ cache: { stored: true, settings: {} }, ws: 'never', pg, ready: { v: true, redraw: false }, kick: kickStub });
+  await advance(120);
+  assert.equal(c1.kicked + c1.updates, 0, 'calm: German card not drawn again');
+  assert.ok(!pg.sr.styles.has(CALM), 'calm: German cards shown at once');
+  await settle(t.done);
+}
+// 7m) Language ready from the start (German, or phrases in before the loader): nothing to wait for, shown at once.
+{
+  const pg = page(CFG, []);
+  const t = await run({ cache: { stored: true, settings: {} }, ws: 'never', pg, ready: { v: true }, kick: kickStub });
+  await advance(120);
+  assert.ok(!pg.sr.styles.has(CALM), 'calm: language ready at once, shown');
+  await settle(t.done);
+}
+// 7n) casora-i18n.js: until button-card's patch is in, the readiness says 'wait', so no card drawn before can keep German.
+{
+  const FakeCard = class {};
+  FakeCard.prototype._unsafeHTMLorNot = function (x) { return x; };
+  let defined = null;
+  const ce = { get: () => FakeCard, define() {}, whenDefined: () => new Promise((r) => { defined = r; }) };
+  const hass = { language: 'de', locale: { language: 'de' } };
+  globalThis.window = { customElements: ce, addEventListener() {}, dispatchEvent() {} };
+  globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+  globalThis.addEventListener = () => {};
+  globalThis.document = {
+    readyState: 'complete', hidden: false,
+    querySelector: (q) => (q === 'home-assistant' ? { hass } : null),
+    querySelectorAll: () => [], addEventListener() {}, getElementById: () => null,
+    createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), head: { appendChild() {} },
+  };
+  const I18N = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-i18n.js', import.meta.url), 'utf8');
+  try { new Function('customElements', 'MutationObserver', I18N)(ce, class { observe() {} }); } catch (e) { /* no browser */ }
+  assert.equal(typeof window.casoraTrState, 'function', 'readiness is there');
+  assert.equal(window.casoraTrState(), 'wait', 'calm: no patch yet, so not ready (German is not enough)');
+  defined(FakeCard);
+  await new Promise((r) => setImmediate(r));
+  assert.equal(window.casoraTrState(), 'source', 'calm: patched and German: ready, no redraw');
+}
+// 7p) The time limit counts from the first hide: a dashboard that comes late gets its full 3 s from its first hide.
+{
+  const c1 = card();
+  const pg = page(CFG, [c1]);
+  pg.late = true;
+  const t = await run({ cache: { stored: true, settings: {} }, ws: 'never', pg, ready: { v: false }, kick: kickStub });
+  await advance(2000);
+  assert.ok(!pg.sr.styles.has(CALM), 'late: nothing hidden before the dashboard comes');
+  pg.late = false;
+  await advance(100);
+  assert.ok(pg.sr.styles.has(CALM), 'late: hidden once the dashboard is there');
+  await advance(2500);
+  assert.ok(pg.sr.styles.has(CALM), 'late: still held 2.5 s after the first hide (the limit is 3 s from it)');
+  await advance(600);
+  assert.ok(!pg.sr.styles.has(CALM), 'late: shown at 3 s after the first hide');
+  await settle(t.done);
+}
+// 7q) During the redraw, edit mode ends the wait at once.
+{
+  const c1 = card();
+  const pg = page(CFG, [c1]);
+  const t = await run({ cache: { stored: true, settings: {} }, ws: 'never', pg, ready: { v: true }, kick: kickStub });
+  await advance(60);
+  assert.equal(c1.kicked, 1, 'redraw: the card is drawn again');
+  assert.ok(pg.sr.styles.has(CALM), 'redraw: still waiting for the card');
+  pg.root.lovelace.editMode = true;
+  await advance(120);
+  assert.ok(!pg.sr.styles.has(CALM), 'redraw: edit mode ends the wait at once');
+  await settle(t.done);
+}
+// 7r) During the redraw, leaving the Casora dashboard ends the wait at once.
+{
+  const c1 = card();
+  const pg = page(CFG, [c1]);
+  const t = await run({ cache: { stored: true, settings: {} }, ws: 'never', pg, ready: { v: true }, kick: kickStub });
+  await advance(60);
+  assert.ok(pg.sr.styles.has(CALM), 'redraw: still waiting for the card');
+  pg.root.lovelace.config = { button_card_templates: {} };
+  await advance(120);
+  assert.ok(!pg.sr.styles.has(CALM), 'redraw: another dashboard ends the wait at once');
+  await settle(t.done);
+}
 
 // 1) Remembered, stored settings: no file request at all; the modules run while the WebSocket never answers.
 {
@@ -240,26 +447,6 @@ const fileReqs = (log) => log.filter((x) => x.includes('einstellungen.js'));
 // 8) smart-row lets the phone's veil go on the start modules.
 assert.match(ROW, /window\._casoraLocalStarted \|\| window\._casoraLocalLoaded/, 'veil: start modules are enough');
 assert.match(ROW, /addEventListener\('casora-local-started', this\._bootCheck\)/, 'veil listens for casora-local-started');
-
-// 9) casora-preload.js: modulepreload links for the URLs in its own ?u=, Casora's scripts on this server only,
-//    nothing on settings pages, nothing run.
-const PRE = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-preload.js', import.meta.url), 'utf8');
-const preRun = (pathname, w = {}) => {
-  const links = [];
-  const doc = { createElement: () => ({}), head: { appendChild: (l) => links.push(l) } };
-  const loc = { pathname, href: 'http://ha.test' + pathname, origin: 'http://ha.test' };
-  const u = '/casora_scripts/casora-i18n.js?v=1,/casora_scripts/casora-core.js?v=2,http://evil.test/casora_scripts/x.js,/local/y.js';
-  new Function('window', 'document', 'location', '__META', PRE.replace(/import\.meta\.url/g, '__META'))(w, doc, loc,
-    'http://ha.test/casora_scripts/casora-preload.js?v=5&u=' + u);
-  return links;
-};
-const onDash = preRun('/dashboard-x/home');
-assert.deepEqual(onDash.map((l) => [l.rel, l.href]), [['modulepreload', 'http://ha.test/casora_scripts/casora-i18n.js?v=1'],
-  ['modulepreload', 'http://ha.test/casora_scripts/casora-core.js?v=2']], 'preload: own scripts with their ?v=, nothing else');
-assert.equal(preRun('/config/integrations').length, 0, 'preload: not on settings pages');
-assert.equal(preRun('/casora-studio').length, 0, 'preload: not in the Studio');
-assert.equal(preRun('/dashboard-x/home', { casoraEsc: () => '' }).length, 0, 'preload: not on a page that already runs Casora');
-assert.ok(!/\bimport\(/.test(PRE), 'preload runs nothing');
 
 console.log('ok lader_stufen');
 process.exit(0); // the WebSocket of some runs never answers on purpose

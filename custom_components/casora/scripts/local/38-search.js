@@ -1091,7 +1091,9 @@
     var st = h && h.isConnected && h.style && h.style.setProperty ? h.style : null;
     if (!st) return;
     st.setProperty('--casora-search-title-o', open ? '0' : '1');
-    st.setProperty('--casora-search-field-v', open ? 'hidden' : 'visible');
+    // Closed: the property goes, so the Home's field inherits (an explicit 'visible' would show it through a hidden view).
+    if (open) st.setProperty('--casora-search-field-v', 'hidden');
+    else st.removeProperty('--casora-search-field-v');
   }
   function still() {
     try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
