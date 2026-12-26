@@ -117,8 +117,9 @@ await need('observed real ring timestamp and visible popup output', await page.e
    v.dot && v.header.includes(words[0]) && ringRow(v)?.mark === words[6])
    && await page.evaluate(() => Number.isFinite(window.__doorbellTime.rangAt)));
 let previousRows = (await page.evaluate(read)).rows;
-for (const [minutes, tileWord, ago, hot] of [[2.5, words[1], words[3], true],
-  [9.5, words[2], words[4], true], [10.5, null, words[5], false]]) {
+// Not at half minutes: casoraAgo rounds, so 2.5 min reads "3 min ago".
+for (const [minutes, tileWord, ago, hot] of [[2.2, words[1], words[3], true],
+  [9.2, words[2], words[4], true], [10.2, null, words[5], false]]) {
   await page.evaluate((m) => {
     const q = window.__doorbellTime; q.offset = q.rangAt + m * 60000 - q.realNow();
   }, minutes);
