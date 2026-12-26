@@ -185,6 +185,30 @@ step('primary tap with src null: nothing happens', () => {
   assert.equal(more.length, 0, 'no HA dialog');
 });
 
+// (5) The phone's carousel (designs without the Casora look): a tap on a card that is cut off at the edge scrolls it into
+// view, and the card does not get the tap. When the row cannot move any further (one card, a few px wider
+// than the row's inner edges, or the last card with the row at its end), the card gets the tap. The code is the real block from the template.
+const RAIL = /const scroller = [^\n]*\n([\s\S]*?)\n\s*\/\* ── NP PROBE/.exec(JSON.stringify(TPL.casora_mobile_now_playing).replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\\\/g, '\\'));
+assert.ok(RAIL, 'the carousel tap code is in casora_mobile_now_playing');
+const railTap = (type, { scrollWidth, left, right, at = 0 }) => {
+  const on = {}; let stopped = 0, scrolled = 0;
+  const slot = { id: 'media1', getBoundingClientRect: () => ({ left, right, width: right - left }) };
+  const scroller = { scrollWidth, clientWidth: 385, scrollLeft: at, scrollTo: () => { scrolled++; }, addEventListener: (t, f) => { on[t] = f; },
+    getBoundingClientRect: () => ({ left: 4, right: 389 }) };
+  new Function('scroller', 'getComputedStyle', RAIL[1])(scroller, () => ({ paddingLeft: '16px', paddingRight: '16px' }));
+  on.touchstart({ touches: [{ clientX: 100, clientY: 300 }] });
+  on[type]({ type, composedPath: () => [slot, scroller], changedTouches: [{ clientX: 100, clientY: 300 }], cancelable: true, preventDefault: noop, stopPropagation: () => { stopped++; } });
+  return { stopped, scrolled };
+};
+for (const type of ['touchend', 'click']) {
+  step('carousel: the only card, wider than the row\'s inner edges, gets the ' + type, () =>
+    assert.deepEqual(railTap(type, { scrollWidth: 385, left: 20, right: 381 }), { stopped: 0, scrolled: 0 }));
+  step('carousel: a card cut off at the edge of a row that scrolls still comes into view first (' + type + ')', () =>
+    assert.deepEqual(railTap(type, { scrollWidth: 730, left: 363, right: 698 }), { stopped: 1, scrolled: 1 }));
+  step('carousel: the last card with the row at its end gets the ' + type, () =>
+    assert.deepEqual(railTap(type, { scrollWidth: 706, left: 44, right: 379, at: 321 }), { stopped: 0, scrolled: 0 }));
+}
+
 // ── Part 2: the real openViaCard and guard ──────────────────────────────────────────────────────────────────────────
 // The dashboard scripts load into this process. The guard reads the dashboard config through hass.callWS, the card
 // that openViaCard builds is a fake that keeps its config and fires its tap, and casoraPopup.open records the popup.
