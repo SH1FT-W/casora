@@ -48,8 +48,14 @@ const QUIET_MS = 2000;
 const SETTLE_MS = 10000;
 // The page load also ends SETTLE_MS after the loader is done, so a wall tablet that stays on one path gets the
 // normal build steps and entrance for later rows. The event may have come before this module ran: then the flag is set.
-if (window._casoraLocalLoaded) setTimeout(() => { pageLoad = false; }, SETTLE_MS);
-else window.addEventListener('casora-local-loaded', () => setTimeout(() => { pageLoad = false; }, SETTLE_MS), { once: true });
+function endPageLoad() {
+  pageLoad = false;
+  (window._casoraSmartRows || []).forEach((r) => r._endPageLoad());
+}
+if (window._casoraLocalLoaded) setTimeout(endPageLoad, SETTLE_MS);
+else window.addEventListener('casora-local-loaded', () => setTimeout(endPageLoad, SETTLE_MS), { once: true });
+// A tile's ha-card (the button-card's shadow root), where the page load's inline transition goes.
+const tileHaCard = (w) => w.firstElementChild?.shadowRoot?.querySelector('ha-card') || null;
 // A state change no tile of the row watches: one look at the row this long after the first one (#227).
 const UNWATCHED_MS = 5000;
 // Module fertig (casora-local-loaded): nach den beiden Neuzeichnungen (06: sofort, nach 1,5 s) jede
@@ -804,6 +810,14 @@ class CasoraSmartRow extends HTMLElement {
       this._noEntrance = false;
       this._wrappers.forEach((w) => w.style.removeProperty('--casora-anim-name'));
     }
+  }
+
+  // The page load is over (endPageLoad): HA's transition comes back, unless something else set one meanwhile.
+  _endPageLoad() {
+    this._wrappers.forEach((w) => {
+      const hc = tileHaCard(w);
+      if (hc && hc.style.transition === 'none') hc.style.removeProperty('transition');
+    });
   }
 
   static getConfigElement() { return document.createElement('div'); }
@@ -1706,7 +1720,12 @@ class CasoraSmartRow extends HTMLElement {
 
       if (pageLoad) {
         this._noEntrance = true;
-        this._wrappers.forEach((w) => w.style.setProperty('--casora-anim-name', 'none'));
+        this._wrappers.forEach((w) => {
+          w.style.setProperty('--casora-anim-name', 'none');
+          // The theme may land after the tile showed: its height must jump, not glide ("transition: all" of ha-card).
+          const hc = tileHaCard(w);
+          if (hc) hc.style.transition = 'none';
+        });
         release();
       } else if (window.requestIdleCallback) window.requestIdleCallback(release, { timeout: 500 });
       else requestAnimationFrame(() => requestAnimationFrame(release));
