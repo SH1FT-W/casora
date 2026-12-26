@@ -34,11 +34,13 @@ const configuredTiles = (x) => (!x || typeof x !== 'object' ? 0 : (/smart-row/.t
 
 // The tiles in view of every row: shown (no opacity 0 above them), still paused, entrance seen since the last reset.
 // unsorted: a tile of a sorted row whose wrapper has no style.order yet, i.e. it was shown before the first sort.
+// shownFrames: frames the sampler saw with every tile in view shown. The counters only hold what it has sampled, and a
+// wait that polls on a timer can see the shown tiles before the next frame does.
 const init = () => {
   const idle = window.requestIdleCallback;
   window.requestIdleCallback = () => 0;
   window.__idleBack = () => { window.requestIdleCallback = idle; };
-  window.__entrance = 0; window.__unsorted = 0; window.__sortedShown = 0;
+  window.__entrance = 0; window.__unsorted = 0; window.__sortedShown = 0; window.__shownFrames = 0;
   const rows = () => [...(window._casoraSmartRows || [])].filter((r) => r.isConnected);
   window.__tiles = () => rows().flatMap((r) => (r._wrappers || []).map((w) => {
     const ha = window.__haOf(w);
@@ -49,7 +51,9 @@ const init = () => {
       moving: an.some((a) => a.playState === 'running'), unsorted: !!r._sortEnabled && w.style.order === '' };
   }).filter(Boolean));
   const frame = () => {
-    for (const t of window.__tiles()) {
+    const tiles = window.__tiles();
+    if (tiles.length >= 2 && tiles.every((t) => t.shown)) window.__shownFrames++;
+    for (const t of tiles) {
       if (t.moving) window.__entrance++;
       if (t.shown && t.unsorted) window.__unsorted++;
       if (t.shown && !t.unsorted) window.__sortedShown++;
@@ -84,9 +88,11 @@ for (const c of cases) {
   const shown = await page.waitForFunction(() => { const t = window.__tiles && window.__tiles(); return t && t.length >= 2 && t.every((x) => x.shown); },
     null, { timeout: 60000, polling: 100 }).then(() => true, () => false);
   await check(`${c.name}: the tiles show although the browser is never idle`, shown, await page.evaluate(() => window.__tiles().map((t) => t.shown)));
-  const r = await page.evaluate(() => ({ entrance: window.__entrance, unsorted: window.__unsorted, sortedShown: window.__sortedShown }));
-  await check(`${c.name}: no entrance on a page load`, r.entrance === 0, r);
-  await check(`${c.name}: no tile of a sorted row was shown before its first sort`, r.unsorted === 0 && r.sortedShown > 0, r);
+  // Read the counters only after the sampler has watched the shown tiles for some frames.
+  const sampled = shown && await waitOk(page, () => window.__shownFrames >= 5, null, 15000);
+  const r = await page.evaluate(() => ({ entrance: window.__entrance, unsorted: window.__unsorted, sortedShown: window.__sortedShown, shownFrames: window.__shownFrames }));
+  await check(`${c.name}: no entrance on a page load`, sampled && r.entrance === 0, r);
+  await check(`${c.name}: no tile of a sorted row was shown before its first sort`, sampled && r.unsorted === 0 && r.sortedShown > 0, r);
   if (!c.room) continue;
   const room = (dash.config.views || []).slice(1).find((v) => v.path && configuredTiles(v) > 1);
   await need('a room with tiles', room);
