@@ -38,6 +38,19 @@
     if (how) data.enqueue = how;
     return { domain: 'media_player', service: 'play_media', data: data, target: { entity_id: id } };
   };
+  // Music Assistant's own play action starts an album or playlist at one song (start_item, Home Assistant 2026.11 on).
+  // Only for a player of that integration whose action offers the field; the rest keeps L.play.
+  L.isMA = function (hass, id) { var e = ((hass || {}).entities || {})[id]; return !!e && e.platform === 'music_assistant'; };
+  L.canPlayOn = function (hass, id) {
+    var f = ((((hass || {}).services || {}).music_assistant || {}).play_media || {}).fields || {};
+    return L.isMA(hass, id) && !!f.start_item;
+  };
+  // An opened album or playlist: its songs are listed, and a song tapped in it plays on from there.
+  var songList = function (n) { return !!n && /^(album|playlist)$/.test(String(n.media_class || '')); };
+  L.playOn = function (id, list, song) {
+    var data = { media_id: list.media_content_id, media_type: list.media_content_type, enqueue: 'replace', start_item: song.media_content_id };
+    return { domain: 'music_assistant', service: 'play_media', data: data, target: { entity_id: id } };
+  };
   // Symbol of an item without a picture.
   var ICONS = { album: 'mdi:album', artist: 'mdi:account-music', playlist: 'mdi:playlist-music', track: 'mdi:music-note', music: 'mdi:music', genre: 'mdi:guitar-acoustic',
     podcast: 'mdi:podcast', episode: 'mdi:podcast', channel: 'mdi:radio', url: 'mdi:radio', app: 'mdi:apps', movie: 'mdi:movie-open', tv_show: 'mdi:television-classic',
@@ -242,7 +255,7 @@
       var found = list === this._found;
       var covers = !found && L.kind({ children: list }) === 'covers', host = el('div', covers ? 'covers' : 'list');
       box.appendChild(host);
-      var numbered = !covers && node && /^(album|playlist)$/.test(String(node.media_class || '')) && !this._q, at = 0;
+      var numbered = !covers && songList(node) && !this._q, at = 0;
       var more = () => {
         var to = Math.max(at + STEP, min || 0);
         list.slice(at, to).forEach((n, i) => host.appendChild(covers ? this._cover(n) : this._line(n, numbered ? at + i + 1 : 0, found)));
@@ -260,7 +273,13 @@
       if (src) { var im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.onerror = function () { im.remove(); }; im.src = src; p.appendChild(im); }
       return p;
     }
-    _tap(n, b) { return () => (n.can_expand ? this._go(n) : n.can_play ? this._play(n, '', b) : undefined); }
+    _tap(n, b) { return () => (n.can_expand ? this._go(n) : n.can_play ? this._play(n, '', b, this._level()) : undefined); }
+    // The opened album or playlist, when a song tapped in it plays on from there; null for search results and other levels.
+    _level() {
+      var top = this._path[this._path.length - 1];
+      var list = !this._found && songList(top) && top.media_content_id;
+      return list && L.canPlayOn(this._hass, this._id) ? top : null;
+    }
     _cover(n) {
       var b = el('button', 'cv'); b.type = 'button'; b._node = n;
       b.appendChild(this._pic(n)); b.appendChild(el('span', 'nm', n.title || ''));
@@ -282,13 +301,13 @@
       if (n.can_play && has(this._st, ENQUEUE)) act('mdi:playlist-plus', 'Zur Warteschlange', () => this._play(n, 'add', r));
       return r;
     }
-    _play(n, how, node) {
-      var s = L.play(this._id, n, how);
+    _play(n, how, node, list) {
+      var s = list ? L.playOn(this._id, list, n) : L.play(this._id, n, how);
       if (window.casoraHaptic) window.casoraHaptic('light');
       node.classList.add('busy');
       this._hass.callService(s.domain, s.service, s.data, s.target).then(() => {
         node.classList.remove('busy');
-        if (!how) { this._last = n.media_content_id; this._mark(); }
+        if (!how) { this._last = list ? null : n.media_content_id; this._mark(); }
         if (how) this._say('Zur Warteschlange hinzugefügt', n.title);  // playing shows by itself: marked, and in the head
       }, () => { node.classList.remove('busy'); this._say('Konnte nicht abgespielt werden', n.title); });
     }
