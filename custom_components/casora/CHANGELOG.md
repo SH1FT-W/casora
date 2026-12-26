@@ -4,6 +4,14 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## Unreleased
+
+### New
+- **Details on running tiles (#425):** Washing machine, dryer and dishwasher now show state, program, time left and end taking turns in one line, on small phone tiles too. Under Studio › Settings › Tapping & tablet you can choose several lines or only the state instead, for the whole dashboard or per tile.
+
+### Fixed
+- **Dishwasher:** When it is paused or needs your help, the tile says exactly that, no longer the phase it stopped in.
+
 ## 26.12.43 – 25.12.2026
 
 ### New

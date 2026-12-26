@@ -2617,11 +2617,28 @@
         + 'font-size:.93em;line-height:1.35;font-variant-numeric:tabular-nums">' + esc(x) + '</span>';
     }).join('');
   };
-  L.more = function (entity, V, states, hass) {
+  L.moreLines = function (entity, V, states, hass) {
     var id = (V && V.appliance_state) || (entity && entity.entity_id), s = L.state(states, id);
-    if (!s[2]) return '';
+    if (!s[2]) return [];
     var c = L.resolve(entity, V, states, hass);
-    return L.linesHtml(L.runLines(progOf(c, states), phaseOf(c, states), remOf(c, states), s[0]));
+    return L.runLines(progOf(c, states), phaseOf(c, states), remOf(c, states), s[0]);
+  };
+  L.more = function (entity, V, states, hass) { return L.linesHtml(L.moreLines(entity, V, states, hass)); };
+  /* The state (html, already fitted) with its lines the way the Studio says (tile_info: one | lines | turn). Paused or
+     in need of help, a line that takes turns would hide just that: the state stands still. */
+  L.face = function (html, lines, s, V) {
+    var how = lines.length ? (window.casoraTileInfo ? window.casoraTileInfo(V && V.tile_info) : 'lines') : 'one';
+    if (how === 'lines') return html + L.linesHtml(lines);
+    if (how === 'one' || !window.casoraTurnHtml || s[1] === 'warn' || s[1] === 'bad') return html;
+    // Narrow tile: "1:20 Std." and "bis 12:08" instead of a cut-off line.
+    return window.casoraTurnHtml([html].concat(lines.map(function (x) {
+      var short = x.replace(/ übrig$/, '').replace(/^Fertig um /, 'bis ');
+      return short !== x && window.casoraStateFit ? window.casoraStateFit(x, undefined, short) : esc(x);
+    })));
+  };
+  L.tileHtml = function (entity, V, states, hass, fit) {
+    return L.face(fit(L.tile(entity, V, states)), L.moreLines(entity, V, states, hass),
+      L.state(states, (V && V.appliance_state) || (entity && entity.entity_id)), V);
   };
   /* Highlight the tile: running, paused, waiting to start – or laundry still inside.
      Language-independent via L.state so Home Connect ("run") and Miele ("in_use") light up too. */
@@ -3544,6 +3561,8 @@
     var c = D.resolve(entity, V, states, hass);
     var s = L.state(states, c.st);
     if (s[2]) {
+      // Paused or in need of help: that word, not the phase it stopped in.
+      if (s[1] === 'warn' || s[1] === 'bad') return s[0];
       // No time left on the tile (23.09.) – it is in the popup.
       return PHASE[U.str(states, c.phase)] || s[0];
     }
@@ -3551,11 +3570,16 @@
     return todo.length ? s[0] + ' · ' + todo[0][0] + (todo.length > 1 ? ' +' + (todo.length - 1) : '') : s[0];
   };
   // Programme, time left and end on a large running tile, like the washing machine's (#425).
-  D.more = function (entity, V, states, hass) {
+  D.moreLines = function (entity, V, states, hass) {
     var c = D.resolve(entity, V, states, hass), s = L.state(states, c.st), OV = window._casoraOven;
-    if (!s[2] || (OV && OV.is(hass, c.st))) return '';
+    if (!s[2] || (OV && OV.is(hass, c.st))) return [];
     var prog = progName(U.str(states, c.program), states[c.program]) || progName(U.str(states, c.sel), states[c.sel]);
-    return L.linesHtml(L.runLines(prog, null, minutes(states, c.remaining), s[0]));
+    return L.runLines(prog, null, minutes(states, c.remaining), s[0]);
+  };
+  D.more = function (entity, V, states, hass) { return L.linesHtml(D.moreLines(entity, V, states, hass)); };
+  D.tileHtml = function (entity, V, states, hass, fit) {
+    var s = L.state(states, D.resolve(entity, V, states, hass).st);
+    return L.face(fit(D.tile(entity, V, states, hass)), D.moreLines(entity, V, states, hass), s, V);
   };
   D.level = function (entity, V, states, hass) {
     var c = D.resolve(entity, V, states, hass);

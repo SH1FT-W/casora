@@ -3396,7 +3396,15 @@
 "Date size":"Grootte van de datum",
 "Show room bar":"Kamerbalk tonen",
 "Off for a tablet that belongs to one room. Swiping between rooms still works when it is switched on.":"Uit voor een tablet die bij één kamer hoort. Vegen tussen kamers werkt nog als het is ingeschakeld.",
-"Tampering with a doorbell, sensor or keypad comes as an ordinary message.":"Sabotage aan een deurbel, sensor of toetsenpaneel komt als gewoon bericht."
+"Tampering with a doorbell, sensor or keypad comes as an ordinary message.":"Sabotage aan een deurbel, sensor of toetsenpaneel komt als gewoon bericht.",
+"Details on running tiles":"Details op actieve tegels",
+"Taking turns in one line":"Om de beurt op één regel",
+"Several lines":"Meerdere regels",
+"Only the state":"Alleen de status",
+"Program, time left and end while the washer, dryer or dishwasher runs. A single tile can differ: open it and choose there.":"Programma, resterende tijd en einde terwijl de wasmachine, droger of vaatwasser draait. Eén tegel kan afwijken: open die en kies daar.",
+"One line, several lines, or taking turns.":"Eén regel, meerdere regels of om de beurt.",
+"Details while running":"Details tijdens gebruik",
+"Like the dashboard":"Zoals het dashboard"
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Telefoon wijkt af bij {1} instellingen"],

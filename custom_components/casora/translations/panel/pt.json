@@ -3397,7 +3397,15 @@
     "Date size": "Tamanho da data",
     "Show room bar": "Mostrar barra de divisões",
     "Off for a tablet that belongs to one room. Swiping between rooms still works when it is switched on.": "Desligada para um tablet que pertence a uma só divisão. Deslizar entre divisões continua a funcionar se estiver ligado.",
-    "Tampering with a doorbell, sensor or keypad comes as an ordinary message.": "A adulteração de uma campainha, sensor ou teclado chega como mensagem normal."
+    "Tampering with a doorbell, sensor or keypad comes as an ordinary message.": "A adulteração de uma campainha, sensor ou teclado chega como mensagem normal.",
+    "Details on running tiles": "Detalhes nos cartões em funcionamento",
+    "Taking turns in one line": "À vez numa linha",
+    "Several lines": "Várias linhas",
+    "Only the state": "Só o estado",
+    "Program, time left and end while the washer, dryer or dishwasher runs. A single tile can differ: open it and choose there.": "Programa, tempo restante e fim enquanto a máquina de lavar, a de secar ou a de loiça funciona. Um cartão pode ser diferente: abra-o e escolha lá.",
+    "One line, several lines, or taking turns.": "Uma linha, várias linhas ou à vez.",
+    "Details while running": "Detalhes em funcionamento",
+    "Like the dashboard": "Como o painel"
   },
   "patterns": [
     [

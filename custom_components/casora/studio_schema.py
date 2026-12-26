@@ -926,6 +926,28 @@ FIELDS: list[dict] = json.loads(r"""
   "default": false
  },
  {
+  "key": "tile_info",
+  "label": "Details on running tiles",
+  "section": "General",
+  "where": "Tapping & tablet › Details on running tiles",
+  "hint": "Program, time left and end while the washer, dryer or dishwasher runs. A single tile can differ: open it and choose there.",
+  "type": "select",
+  "options": [
+   {
+    "value": "",
+    "label": "Taking turns in one line"
+   },
+   {
+    "value": "lines",
+    "label": "Several lines"
+   },
+   {
+    "value": "one",
+    "label": "Only the state"
+   }
+  ]
+ },
+ {
   "key": "tile_sort",
   "label": "Sort tiles",
   "section": "General",

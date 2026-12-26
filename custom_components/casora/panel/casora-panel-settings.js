@@ -79,6 +79,9 @@
         { k: "laundry", sec: "General", sub: "chrome", keys: ["laundry_inside"], title: "Washer and dryer",
           plain: "How long the reminder that laundry is still inside stays.",
           kw: "wäsche ausgeräumt waschmaschine trockner noch drin erinnerung laundry unloaded washer dryer reminder" },
+        { k: "tileinfo", sec: "General", sub: "chrome", keys: ["tile_info"], title: "Details on running tiles",
+          plain: "One line, several lines, or taking turns.",
+          kw: "zeile zeilen mehrzeilig eine zeile wechsel wechselnd abwechselnd status restzeit programm fertig um geschirrspüler waschmaschine trockner lines rotate details dishwasher washer dryer" },
         { k: "swipe", sec: "General", sub: "chrome", keys: ["swipe_rooms"], title: "Swipe between rooms",
           // #217: not the hint of the switch again, only what the title does not say.
           plain: "On phone and tablet, in the order of the room menu.",

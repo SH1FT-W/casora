@@ -4,6 +4,14 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## Unreleased
+
+### Neu
+- **Details auf laufenden Kacheln (#425):** Waschmaschine, Trockner und Geschirrspüler zeigen Status, Programm, Restzeit und Ende jetzt im Wechsel in einer Zeile, auch auf kleinen Handy-Kacheln. Unter Studio › Einstellungen › Bedienen kannst du stattdessen mehrere Zeilen oder nur den Status wählen, für das ganze Dashboard oder je Kachel.
+
+### Behoben
+- **Geschirrspüler:** Bei „Pausiert“ oder „Eingriff nötig“ steht genau das auf der Kachel, nicht mehr die Phase, in der er stehen blieb.
+
 ## 26.12.43 – 25.12.2026
 
 ### Neu

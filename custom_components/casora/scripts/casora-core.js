@@ -3976,6 +3976,34 @@ window.casoraMenuGlass = {
         }
       });
     }
+    // One line that takes turns (tile_info "turn"): all lines are in the HTML, one above the other, so casora-i18n
+    // translates them; the element only shows one. The wall clock picks it: a re-rendered tile goes on where it was, and
+    // all tiles change together. A timer instead of an endless CSS animation: nothing is drawn between two changes.
+    window.casoraTurnHtml = function (itemsHtml) {   // each one already escaped
+      return '<casora-turn style="display:grid;max-width:calc(100cqi - var(--casora-tile-state-inset, 0px));text-align:left">'
+        + itemsHtml.map((itemHtml) => '<span class="casora-turn-i" style="grid-area:1/1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'
+          + 'opacity:0;font-variant-numeric:tabular-nums">' + itemHtml + '</span>').join('') + '</casora-turn>';
+    };
+    if (!customElements.get('casora-turn')) {
+      const EVERY = 4000;
+      customElements.define('casora-turn', class extends HTMLElement {
+        connectedCallback() { this._show(true); }
+        disconnectedCallback() { clearTimeout(this._t); }
+        _show(first) {
+          clearTimeout(this._t);
+          const now = Date.now(), n = (this.children || []).length;
+          if (!n) return;
+          const at = Math.floor(now / EVERY) % n;
+          const still = first || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+          [...this.children].forEach((el, i) => {
+            // The old line goes first, then the new one comes: two texts are never readable at once.
+            el.style.transition = still ? 'none' : i === at ? 'opacity .25s ease .2s' : 'opacity .2s ease';
+            el.style.opacity = i === at ? '1' : '0';
+          });
+          if (n > 1) this._t = setTimeout(() => this._show(false), EVERY - (now % EVERY) + 20);
+        }
+      });
+    }
     /* alt: the tile's own short form for narrow tiles ("22,2° · Heizt" instead of "22,2° +1"); without it the
        first part and a counter as below. alt equal to text: no counter, the text itself ends with "…" (thermostat). */
     window.casoraStateFit = function (text, weight, alt) {
@@ -20454,6 +20482,8 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
 // null for the default of the quick menu (22-halten.js).
 // And for "Laundry still inside" (variable laundry_inside): window._casoraLaundryInside = null (until unloaded), minutes
 // after which the reminder goes (120/240/480), or 0 (never); 02-devices.js L.state reads it.
+// And for "Details on running tiles" (issue 425, variable tile_info): window._casoraTileInfo = 'turn' (default: one line
+// that takes turns) | 'lines' (below each other) | 'one' (the state only); tiles ask window.casoraTileInfo(own).
 // And for "Swipe between rooms" (issue 114, variable swipe_rooms): window._casoraSwipeRooms = true | false for
 // scripts/local/40-swipe-rooms.js on tablets (the phone reads swipe_rooms from its bottom bar card).
 (function () {
@@ -20514,6 +20544,10 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   };
   var laundryOf = function (cfg) { return pick(cfg, 'laundry_inside', normLaundry); };
 
+  // "Details on running tiles" (variable tile_info): 'turn' (default) | 'lines' | 'one'.
+  var normInfo = function (v) { return v === 'one' || v === 'lines' ? v : 'turn'; };
+  var infoOf = function (cfg) { return pick(cfg, 'tile_info', normInfo); };
+
   var deep = function (root, tag, depth) {
     if (!root || depth > 10 || !root.querySelector) return null;
     var hit = root.querySelector(tag);
@@ -20543,27 +20577,33 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     var cfg = root && root.lovelace && root.lovelace.config;
     if (!cfg) return window._casoraHoldMode;
     var m = memo && memo.get(cfg);
-    if (!m) { m = { hold: fromConfig(cfg), sort: sortOf(cfg), tap: tapOf(cfg), swipe: swipeOf(cfg), timers: timersOf(cfg), laundry: laundryOf(cfg) }; if (memo) memo.set(cfg, m); }
+    if (!m) { m = { hold: fromConfig(cfg), sort: sortOf(cfg), tap: tapOf(cfg), swipe: swipeOf(cfg), timers: timersOf(cfg), laundry: laundryOf(cfg), info: infoOf(cfg) }; if (memo) memo.set(cfg, m); }
     window._casoraHoldMode = m.hold;
     window._casoraSortMode = m.sort;
     window._casoraBadgeTap = m.tap;
     window._casoraSwipeRooms = m.swipe;
     window._casoraHoldTimers = m.timers;
     window._casoraLaundryInside = m.laundry;
+    window._casoraTileInfo = m.info;
     return m.hold;
   };
   window._casoraHoldModeOf = fromConfig;
   window._casoraHoldTimersOf = timersOf;
   window._casoraLaundryInsideOf = laundryOf;
+  window._casoraTileInfoOf = infoOf;
   window._casoraHoldModeRefresh = refresh;
   window._casoraSortModeOf = sortOf;
   window._casoraSortModeRefresh = function () { refresh(); return window._casoraSortMode; };
   window._casoraBadgeTapOf = tapOf;
   // Asked while a card renders (a phone badge's tap_action is fixed when its row renders): look for the dashboard
   // again even within the 5 s pause of a lookup that found none (the first one runs before the dashboard is there).
-  window.casoraBadgeTapToggle = function () {
-    try { if (!root || !root.isConnected) lookedAt = 0; refresh(); } catch (e) { /* the last value stands */ }
-    return window._casoraBadgeTap === 'toggle';
+  var lookNow = function () { try { if (!root || !root.isConnected) lookedAt = 0; refresh(); } catch (e) { /* the last value stands */ } };
+  window.casoraBadgeTapToggle = function () { lookNow(); return window._casoraBadgeTap === 'toggle'; };
+  // How a tile shows its details; the tile's own choice wins over the dashboard's.
+  window.casoraTileInfo = function (own) {
+    if (own === 'one' || own === 'lines' || own === 'turn') return own;
+    lookNow();
+    return window._casoraTileInfo || 'turn';
   };
 
   ['pointerdown', 'keydown'].forEach(function (t) {

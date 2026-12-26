@@ -58,7 +58,7 @@ await put(page, [...WM, ...NET, ...LOW, [DISH, 'run'], ['sensor.geschirrspueler_
 await page.waitForTimeout(1200);
 
 // #425
-const V = { appliance_state: 'sensor.r9754_wm', appliance_remaining: 'sensor.r9754_wm_rest', appliance_progress: 'sensor.r9754_wm_pct', show_progress: true, progress_entity: 'sensor.r9754_wm_pct' };
+const V = { appliance_state: 'sensor.r9754_wm', appliance_remaining: 'sensor.r9754_wm_rest', appliance_progress: 'sensor.r9754_wm_pct', show_progress: true, progress_entity: 'sensor.r9754_wm_pct', tile_info: 'lines' };
 await tile(page, 'qa-r9754-wm', { template: 'casora_waschmaschine', entity: 'sensor.r9754_wm', name: 'Waschmaschine', variables: V }, 200, 200);
 await page.waitForTimeout(1500);
 const w = await seen(page, 'qa-r9754-wm');
@@ -68,7 +68,7 @@ await put(page, [['sensor.r9754_wm', 'off']]); await page.waitForTimeout(900);
 const w0 = await seen(page, 'qa-r9754-wm');
 await check('washing machine at rest: nothing added', w0.text.length === 0, w0);
 await gone(page, 'qa-r9754-wm');
-await tile(page, 'qa-r9754-d', { template: 'casora_geschirrspueler', entity: DISH, name: 'Geschirrspüler' }, 200, 200);
+await tile(page, 'qa-r9754-d', { template: 'casora_geschirrspueler', entity: DISH, name: 'Geschirrspüler', variables: { tile_info: 'lines' } }, 200, 200);
 await page.waitForTimeout(1500);
 const d = await seen(page, 'qa-r9754-d');
 if (SHOTS) await page.screenshot({ path: SHOTS + '/dish.png', clip: { x: 400, y: 280, width: 260, height: 240 } });

@@ -3397,7 +3397,15 @@
     "Date size": "Rozmiar daty",
     "Show room bar": "Pokaż pasek pokoi",
     "Off for a tablet that belongs to one room. Swiping between rooms still works when it is switched on.": "Wyłącz na tablecie należącym do jednego pokoju. Przesuwanie między pokojami nadal działa, jeśli jest włączone.",
-    "Tampering with a doorbell, sensor or keypad comes as an ordinary message.": "Sabotaż dzwonka, czujnika lub klawiatury przychodzi jako zwykła wiadomość."
+    "Tampering with a doorbell, sensor or keypad comes as an ordinary message.": "Sabotaż dzwonka, czujnika lub klawiatury przychodzi jako zwykła wiadomość.",
+    "Details on running tiles": "Szczegóły na działających kafelkach",
+    "Taking turns in one line": "Na zmianę w jednym wierszu",
+    "Several lines": "Kilka wierszy",
+    "Only the state": "Tylko stan",
+    "Program, time left and end while the washer, dryer or dishwasher runs. A single tile can differ: open it and choose there.": "Program, pozostały czas i koniec, gdy działa pralka, suszarka lub zmywarka. Pojedynczy kafelek może się różnić: otwórz go i wybierz tam.",
+    "One line, several lines, or taking turns.": "Jeden wiersz, kilka wierszy lub na zmianę.",
+    "Details while running": "Szczegóły podczas pracy",
+    "Like the dashboard": "Jak pulpit"
   },
   "patterns": [
     [

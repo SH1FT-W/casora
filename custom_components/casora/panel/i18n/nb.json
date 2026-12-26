@@ -3396,7 +3396,15 @@
 "Date size":"Datostørrelse",
 "Show room bar":"Vis romlinjen",
 "Off for a tablet that belongs to one room. Swiping between rooms still works when it is switched on.":"Av for et nettbrett som hører til ett rom. Sveiping mellom rom virker fortsatt når det er slått på.",
-"Tampering with a doorbell, sensor or keypad comes as an ordinary message.":"Sabotasje mot ringeklokke, sensor eller tastatur kommer som en vanlig melding."
+"Tampering with a doorbell, sensor or keypad comes as an ordinary message.":"Sabotasje mot ringeklokke, sensor eller tastatur kommer som en vanlig melding.",
+"Details on running tiles":"Detaljer på fliser i gang",
+"Taking turns in one line":"Etter tur på én linje",
+"Several lines":"Flere linjer",
+"Only the state":"Bare statusen",
+"Program, time left and end while the washer, dryer or dishwasher runs. A single tile can differ: open it and choose there.":"Program, gjenstående tid og slutt mens vaskemaskinen, tørketrommelen eller oppvaskmaskinen går. En enkelt flis kan avvike: Åpne den og velg der.",
+"One line, several lines, or taking turns.":"Én linje, flere linjer eller etter tur.",
+"Details while running":"Detaljer under drift",
+"Like the dashboard":"Som dashbordet"
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Mobil avviker i {1} innstillinger"],

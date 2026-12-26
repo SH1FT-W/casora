@@ -2722,6 +2722,12 @@ const SECTIONS = [
         options: ["", "2h", "4h", "8h", "off"],
         optionLabels: { "": "Until unloaded", "2h": "Hide after 2 hours", "4h": "Hide after 4 hours", "8h": "Hide after 8 hours", off: "Never show" },
         hint: "After a cycle the washer or dryer tile reminds you that laundry is still inside, until you press Unloaded. Here it can also go away on its own, or never show." },
+      // Details on running tiles (casora-core.js window.casoraTileInfo, 02-devices.js L.face): "" = one line that takes
+      // turns, "lines" = below each other (as in 26.12.41), "one" = the state only. A tile's own tile_info wins.
+      { key: "tile_info", sub: "chrome", label: "Details on running tiles", type: "select", auto: true, scope: "dashboard",
+        options: ["", "lines", "one"],
+        optionLabels: { "": "Taking turns in one line", lines: "Several lines", one: "Only the state" },
+        hint: "Program, time left and end while the washer, dryer or dishwasher runs. A single tile can differ: open it and choose there." },
       { key: "swipe_rooms", sub: "chrome", label: "Swipe between rooms", type: "bool",
         boolDefault: false, auto: true, scope: "dashboard",
         hint: "On a phone or tablet, swipe left or right on Home or an open room to get to the next or previous room, in the order of the room menu." },

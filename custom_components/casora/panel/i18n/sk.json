@@ -3396,7 +3396,15 @@
 "Date size":"Veľkosť dátumu",
 "Show room bar":"Zobraziť lištu miestností",
 "Off for a tablet that belongs to one room. Swiping between rooms still works when it is switched on.":"Vypnuté pre tablet, ktorý patrí jednej miestnosti. Potiahnutie medzi miestnosťami funguje ďalej, ak je zapnuté.",
-"Tampering with a doorbell, sensor or keypad comes as an ordinary message.":"Manipulácia so zvončekom, snímačom alebo klávesnicou príde ako bežná správa."
+"Tampering with a doorbell, sensor or keypad comes as an ordinary message.":"Manipulácia so zvončekom, snímačom alebo klávesnicou príde ako bežná správa.",
+"Details on running tiles":"Podrobnosti na bežiacich dlaždiciach",
+"Taking turns in one line":"Striedavo v jednom riadku",
+"Several lines":"Viac riadkov",
+"Only the state":"Len stav",
+"Program, time left and end while the washer, dryer or dishwasher runs. A single tile can differ: open it and choose there.":"Program, zostávajúci čas a koniec, keď beží práčka, sušička alebo umývačka riadu. Jedna dlaždica sa môže líšiť: otvorte ju a vyberte tam.",
+"One line, several lines, or taking turns.":"Jeden riadok, viac riadkov alebo striedavo.",
+"Details while running":"Podrobnosti počas chodu",
+"Like the dashboard":"Ako dashboard"
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Telefón sa líši v nastaveniach: {1}"],

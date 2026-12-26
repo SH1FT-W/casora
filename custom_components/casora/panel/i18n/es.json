@@ -3396,7 +3396,15 @@
 "Date size":"Tamaño de la fecha",
 "Show room bar":"Mostrar barra de habitaciones",
 "Off for a tablet that belongs to one room. Swiping between rooms still works when it is switched on.":"Desactivada para una tableta que pertenece a una sola habitación. Deslizar entre habitaciones sigue funcionando si está activado.",
-"Tampering with a doorbell, sensor or keypad comes as an ordinary message.":"La manipulación de un timbre, sensor o teclado llega como un mensaje normal."
+"Tampering with a doorbell, sensor or keypad comes as an ordinary message.":"La manipulación de un timbre, sensor o teclado llega como un mensaje normal.",
+"Details on running tiles":"Detalles en tarjetas en marcha",
+"Taking turns in one line":"Por turnos en una línea",
+"Several lines":"Varias líneas",
+"Only the state":"Solo el estado",
+"Program, time left and end while the washer, dryer or dishwasher runs. A single tile can differ: open it and choose there.":"Programa, tiempo restante y final mientras funciona la lavadora, la secadora o el lavavajillas. Una tarjeta puede ser distinta: ábrela y elige allí.",
+"One line, several lines, or taking turns.":"Una línea, varias líneas o por turnos.",
+"Details while running":"Detalles en marcha",
+"Like the dashboard":"Como el panel"
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","El móvil difiere en {1} ajustes"],

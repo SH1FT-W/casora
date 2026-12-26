@@ -71,9 +71,13 @@ const PLUG = { key: "plug_entity", label: "Smart plug", domains: ["switch"], fin
 // Hex, because the charts write the color straight into the SVG.
 const CHART = (ph) => ({ key: "chart_color", label: "Chart color", type: "text", placeholder: ph || "#00C3D0",
   advanced: true, hint: "A hex color, e.g. #30D158." });
+// How the tile shows program, time left and end while it runs (02-devices.js L.face); empty = the dashboard's setting.
+const TILE_INFO = { key: "tile_info", label: "Details while running", type: "select", options: ["", "turn", "lines", "one"],
+  optionLabels: { "": "Like the dashboard", turn: "Taking turns in one line", lines: "Several lines", one: "Only the state" } };
 const LAUNDRY = [
   ICON,
   PLUG,
+  TILE_INFO,
   // find.laundry: the card's own source fields (casoraLaundryFind.forEntity in 00-finder.js, every integration).
   { key: "appliance_progress", label: "Progress", domains: ["sensor"], classes: ["progress"], find: { laundry: "progress" }, advanced: true },
   { key: "appliance_remaining", label: "Time remaining", domains: ["sensor"], classes: ["duration", "timestamp"], find: { laundry: "remaining" }, advanced: true },
@@ -162,6 +166,7 @@ window.CASORA_TILE_TYPES = [
     entityLabel: "Operation state", entityPlaceholder: "State of the dishwasher (e.g. Home Connect)", icon: "dishwasher", fields: [
       ICON,
       PLUG,
+      TILE_INFO,
       // find.dish: the card's own lookup (00-finder.js casoraLaundryFind.dish: keys per integration, German names last).
       // Home Connect in HA core: program as select (active_program), door as enum sensor (open/closed/locked).
       { key: "entity_program", label: "Active program", domains: ["sensor", "select"], find: { dish: "program" }, advanced: true },
