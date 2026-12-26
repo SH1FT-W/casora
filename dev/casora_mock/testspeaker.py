@@ -35,6 +35,6 @@ def extra(now) -> dict:
         ],
         "entities": [
             _ent(f"media_player.{BASE}_sonos", "Testbox Sonos", sonos),
-            _ent(f"media_player.{BASE}_music_assistant", "Testbox", ma),
+            _ent(f"media_player.{BASE}_music_assistant", "Testbox Music Assistant", ma),
         ],
     }
