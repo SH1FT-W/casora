@@ -169,7 +169,8 @@ class CasoraMock:
         for d in self.fixture["devices"]:
             dev = devices.async_get_or_create(
                 config_entry_id=self.entry.entry_id,
-                identifiers={(DOMAIN, d["key"])},
+                # Extra identifiers of a fixture device (testspeaker.py: Sonos and Music Assistant player of one speaker).
+                identifiers={(DOMAIN, d["key"]), *(tuple(i) for i in d.get("identifiers", []))},
                 name=d.get("name") or d["key"],
                 manufacturer=d.get("manufacturer"),
                 model=d.get("model"),

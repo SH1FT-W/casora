@@ -4342,6 +4342,39 @@ window.casoraMenuGlass = {
     .some((n) => typeof window[n] === 'function' && !window[n]._casoraCore);
 
   if (window._casoraNPOwn('_casoraNPSources')) {
+    // One speaker, one player: a Sonos player and its Music Assistant twin share the speaker's RINCON_ id. Now Playing
+    // and the media badge both keep one of the two (playing, else paused last, else the first of the list). A new
+    // Music Assistant player has a random pl… id that matches no speaker, so it always stays.
+    window._casoraSpeakerId = function (id) {
+      try {
+        const hass = (document.querySelector('home-assistant') || {}).hass || {};
+        const e = (hass.entities || {})[id];
+        const d = e && (hass.devices || {})[e.device_id];
+        const hit = ((d && d.identifiers) || []).find((i) => (i[0] === 'sonos' || i[0] === 'music_assistant')
+          && /^RINCON_/.test(String(i[1] || '')));
+        return hit ? String(hit[1]) : '';
+      } catch (err) { return ''; }
+    };
+    window._casoraOneSpeaker = function (ids, states) {
+      const score = (id) => {
+        const s = states && states[id];
+        const st = String(s?.state || '').trim().toLowerCase();
+        if (st === 'playing' || st === 'buffering') return Infinity;
+        const a = s?.attributes || {};
+        const titled = !!String(a.media_title || a.media_artist || a.artist || a.media_album_artist || '').trim();
+        return st === 'paused' && titled ? Date.parse(window._casoraPausedSince(s, states)) || 0 : 0;
+      };
+      const best = {};
+      (ids || []).forEach((id) => {
+        const sid = window._casoraSpeakerId(id);
+        if (sid && (!(sid in best) || score(id) > score(best[sid]))) best[sid] = id;
+      });
+      return (ids || []).filter((id) => {
+        const sid = window._casoraSpeakerId(id);
+        return !sid || best[sid] === id;
+      });
+    };
+
     window._casoraNPSources = function (states, V) {
       const norm = (x) => String(x ?? '').trim();
       const low  = (x) => norm(x).toLowerCase();
@@ -4455,6 +4488,10 @@ window.casoraMenuGlass = {
           posAt: ms(a.media_position_updated_at),
         });
       }
+
+      // One speaker, one row (_casoraOneSpeaker): the second player of a speaker goes here.
+      const kept = window._casoraOneSpeaker(out.map((r) => r.entity), states);
+      out.splice(0, out.length, ...out.filter((r) => kept.includes(r.entity)));
 
       for (let i = 1; i <= 2; i++) {
         if (!V['show_psn_' + i]) continue;
@@ -4686,7 +4723,7 @@ window.casoraMenuGlass = {
           const ps = pausedMap && pausedMap[e];
           // Position and duration belong in the signature too: a player that restarts the same title
           // may report position 0 without a new timestamp, and the bars must not keep the old one.
-          parts.push(e + s?.state + (a.media_title || '') + '\u0001' + (a.media_artist || a.artist || '') +
+          parts.push(e + window._casoraSpeakerId(e) + s?.state + (a.media_title || '') + '\u0001' + (a.media_artist || a.artist || '') +
             (a.media_position_updated_at || '') + '\u0001' + (a.media_position ?? '') + '\u0001' + (a.media_duration ?? '') +
             (ps ?'\u0001' + (ps.since || '') + (ps.title ?? '') : '') +
             artSig(a.entity_picture || a.media_image_url || a.media_album_cover_url || a.image_url));
