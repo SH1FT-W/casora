@@ -437,6 +437,37 @@
   });
 })();
 
+// button-card template dictionary: button-card deep-copied the whole dashboard dictionary (~2.4 MB on a phone dashboard)
+// for every card. Now the template dictionary as a whole is no longer copied per card: the merge is a shallow
+// Object.assign, button-card still copies the templates a card uses, and the finished config is copied once, because
+// button-card writes into it in place. The original runs for cards without a template, for a button-card without these
+// methods, and for a config structuredClone cannot copy (a function); it also throws a missing template's own error.
+(function () {
+  if (!window.customElements || window.__casoraTemplateMerge || typeof structuredClone !== 'function') return;
+  window.__casoraTemplateMerge = true;
+  customElements.whenDefined('button-card').then(function () {
+    var C = customElements.get('button-card');
+    var P = C && C.prototype;
+    if (!P || P.__casoraTemplateMerge || typeof P._configFromTemplates !== 'function' || typeof P._configFromLLTemplates !== 'function') return;
+    P.__casoraTemplateMerge = true;
+    var orig = P._configFromTemplates;
+    P._configFromTemplates = function (dashboard, cardConfig, templateFiles) {
+      var dict = dashboard && dashboard.config && dashboard.config.button_card_templates;
+      if (!cardConfig || !cardConfig.template || !Array.isArray(templateFiles)) return orig.apply(this, arguments);
+      // Template files first, the dashboard's templates win (as in button-card).
+      var merged = Object.assign.apply(Object, [{}].concat(templateFiles, [dict || {}]));
+      var styles = this._extraStyles, mark = styles ? styles.length : 0;
+      try {
+        // _configFromLLTemplates already moves extra_styles into this._extraStyles.
+        return structuredClone(this._configFromLLTemplates(merged, cardConfig));
+      } catch (err) {
+        if (styles) styles.length = mark;
+        return orig.apply(this, arguments);
+      }
+    };
+  });
+})();
+
 // Room card lazy fields (w02-03): every desktop room card (casora_room) carried its own hidden „Now playing“ (~38
 // cards) and all collapsed sub-badge rows (lights, climate, security, energy, media, people, scenes), and Home Assistant
 // keeps every visited view: 31 rooms grew to 640,000 nodes and 230 MB. Such a field now holds an empty stand-in
