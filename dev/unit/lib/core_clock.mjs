@@ -85,3 +85,11 @@ export const loadBattery = (window) => {
   new Function('window', coreCut('// casora-battery:start', '// casora-battery:end'))(window);
   return window;
 };
+
+// window.casoraSinceWord („seit …“) out of core, over casora-time.js, for a module that asks it. Loads into the
+// global `window`; the word reads the global Date.
+export const loadSinceWord = (window, { document = { querySelector: () => null } } = {}) => {
+  loadSaverClock(window, { document });
+  new Function('window', coreCut('// casora-offline:start', '// casora-offline:end'))(window);
+  return window;
+};

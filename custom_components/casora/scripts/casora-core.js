@@ -1992,16 +1992,22 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     var t = all ? infos.map(function (x) { return x.since; }).filter(function (x) { return x != null && isFinite(x); }) : [];
     return { all: all, n: list.length, info: all ? { since: t.length ? Math.max.apply(null, t) : null } : null };
   };
-  // „seit 5 Min.“, „seit 3 Std.“, „seit 1 Tag“, „seit 2 Tagen“; under a minute „gerade eben“ (casoraAgoMin).
+  // „seit 5 Min.“, „seit 3 Std.“, „seit 1 Tag“, „seit 2 Tagen“; under a minute „gerade eben“. Minutes and hours as
+  // casoraAgo counts them; days are whole 24-hour days, rounded down: what began 25 hours ago has lasted one day,
+  // also when the calendar already says the day before yesterday.
   window.casoraSinceWord = function (ms) {
-    var d = Date.now() - Number(ms);
-    var m = typeof window.casoraAgoMin === 'function' ? window.casoraAgoMin(d) : Math.max(0, Math.round(d / 60000));
-    if (m < 1) return 'gerade eben';
-    if (m < 60) return 'seit ' + m + ' Min.';
-    var h = Math.round(m / 60);
-    if (h < 24) return 'seit ' + h + ' Std.';
-    var days = Math.round(h / 24);
+    var at = Number(ms), c = window.casoraAgoCount(at);
+    if (c.unit === 'now') return 'gerade eben';
+    if (c.unit === 'min') return 'seit ' + c.n + ' Min.';
+    if (c.unit === 'h' && c.n < 24) return 'seit ' + c.n + ' Std.';
+    var days = Math.max(1, Math.floor((Date.now() - at) / 86400000));
     return 'seit ' + days + (days === 1 ? ' Tag' : ' Tagen');
+  };
+  // For what is running or silent now (network devices, Pulse), from a time string: under a minute „seit 1 Min.“, as
+  // „gerade eben“ reads wrong after „Online“ or „Still“. null without a time.
+  window.casoraSinceMinute = function (ts) {
+    var at = Date.parse(ts);
+    return isFinite(at) ? window.casoraSinceWord(Math.min(at, Date.now() - 60000)) : null;
   };
   // The tile's state line: „Offline · seit 2 Std.“ (ticks every minute, casora-ago), where it does not fit only „Offline“.
   window.casoraOfflineHtml = function (info) {

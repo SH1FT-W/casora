@@ -3,7 +3,9 @@
 //   node dev/unit/relative_zeit.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadCoreAgo, loadSaverClock } from './lib/core_clock.mjs';
+import { loadCoreAgo, loadSaverClock, loadSinceWord } from './lib/core_clock.mjs';
+import { loadLocal } from './lib/local_env.mjs';
+import { uptimeLine } from './lib/since_places.mjs';
 const read = (p) => fs.readFileSync(new URL('../../custom_components/casora/scripts/' + p, import.meta.url), 'utf8');
 const NOW = new Date(2026, 9, 6, 21, 0, 0).getTime();   // heute 21:00 Ortszeit
 const RealDate = Date;
@@ -21,9 +23,12 @@ assert.equal(core(NOW - 60 * H), 'vor 2 Tagen', 'vorgestern 9 Uhr → vor 2 Tage
 
 assert.equal(core(NOW - 50 * H), 'vor 2 Tagen', 'the day before yesterday, 19:00 → vor 2 Tagen');
 
-const wm = read('local/05-weich-mehr.js');
 assert.equal(core(NOW - 36 * H, true), 'vor 1 T.', 'short form: 36 h → vor 1 T.');
-const since = new Function('Date', pick(wm, /  var since = function \(ts\) \{[\s\S]*?\n  \};/) + ' return since;')(FakeDate);
+// The network devices' uptime, without „Online seit “: the module's row, on the same clock.
+RealDate.now = () => NOW;
+loadLocal('05-weich-mehr.js');
+loadSinceWord(window);
+const since = (ts) => uptimeLine(window, ts).replace(/^Online seit /, '');
 assert.equal(since(new RealDate(NOW - 20 * 60000).toISOString()), '20 Min.', 'unter 1 Std.: Minuten');
 assert.equal(since(new RealDate(NOW - 23.6 * H).toISOString()), '1 Tag', '23,6 Std. → 1 Tag statt 24 Std.');
 assert.equal(since(new RealDate(NOW - 36 * H).toISOString()), '1 Tag', 'Dauer 36 Std. → 1 Tag');

@@ -42,15 +42,6 @@
     return v == null ? '—' : (Math.abs(v) >= 1000 ? (Math.round(v / 100) / 10).toLocaleString(LANG(hass)) + ' kW' : Math.round(v) + ' W');
   };
   var ago = function (ts) { var t = Date.parse(ts); return isNaN(t) ? null : window.casoraAgo(t, true); };
-  var since = function (ts) {
-    var t = Date.parse(ts); if (isNaN(t)) return null;
-    var h = Math.max(0, (Date.now() - t) / 3600000);
-    // Dauer: unter 1 Std. in Minuten (nicht „0 Std.“), ab gerundet 24 Std. ganze Tage (nicht „24 Std.“).
-    if (h < 1) return Math.max(1, Math.round(h * 60)) + ' Min.';
-    if (Math.round(h) < 24) return Math.round(h) + ' Std.';
-    var days = Math.max(1, Math.floor(h / 24));
-    return days + (days === 1 ? ' Tag' : ' Tagen');
-  };
 
   // ── Gemeinsame Karten ─────────────────────────────────────────────────────
   var CARD_CSS = ':host { --ha-card-box-shadow: none !important; --button-card-box-shadow: none !important; --button-card-box-shadow-hover: none !important; }'
@@ -487,8 +478,8 @@
       var grows = (C.devices || []).filter(function (d) { return states[d.state] || states[d.pulse] || states[d.restart]; }).map(function (d) {
         var i = devInfo(states, d);
         var cpu = num(states, d.cpu), mem = num(states, d.mem), tmp = num(states, d.temp);
-        var up = ok(raw(states, d.uptime)) ? since(raw(states, d.uptime)) : null;
-        var line1 = i.text + (i.online && up && i.source !== 'pulse' ? ' seit ' + up : '');
+        var up = ok(raw(states, d.uptime)) ? window.casoraSinceMinute(raw(states, d.uptime)) : null;
+        var line1 = i.text + (i.online && up && i.source !== 'pulse' ? ' ' + up : '');
         var line2 = [i.upd ? 'Firmware-Update verfügbar' : null, cpu != null ? 'CPU ' + Math.round(cpu) + ' %' : null,
           mem != null ? 'RAM ' + Math.round(mem) + ' %' : null,
           tmp != null ? Math.round(tmp) + ' ' + (((states[d.temp] || {}).attributes || {}).unit_of_measurement || '°C') : null].filter(Boolean).join(' · ');
