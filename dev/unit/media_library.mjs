@@ -774,11 +774,38 @@ assert.equal(L.volume({}, null), null, 'no entity: nothing');
   assert.equal(mv.shadowRoot.querySelectorAll('.np-vol').length, 0, 'no own level and no Studio entity: no volume, as before');
 }
 
-// ── The rule lives once: the Player popup's template calls it, it does not carry its own copy ──────────────────────────
+// ── The Player popup's volume: the library's rule when it is loaded, the same rule inline when it is not ─────────────────
+// The popup can open before 59-media-library.js has run, or after it failed: then the body must not throw and must show
+// the same volume row as with the library.
 {
-  const tpl = fs.readFileSync(new URL('../../dashboards/casora/button_card_templates.json', import.meta.url), 'utf8');
-  assert.match(tpl, /_casoraMediaLibrary\.volume\(/, 'the popup asks the library for the volume');
-  assert.doesNotMatch(tpl, /parseFloat\(vEnt\.state\)/, 'no second copy of the mirror rule in the template');
+  const T = JSON.parse(fs.readFileSync(new URL('../../dashboards/casora/button_card_templates.json', import.meta.url), 'utf8'));
+  assert.match(T.casora_media.tap_action.casora_popup.content, /_casoraMediaLibrary/, 'the popup asks the library for the volume');
+  const lit = T.casora_media.tap_action.casora_popup.content.match(/custom_fields: \{ body: ("\[\[\[\\n  const UI = window\._casoraUI;[\s\S]*?\]\]\]") \}/);
+  const src = (0, eval)(lit[1]).trim().replace(/^\[\[\[/, '').replace(/\]\]\]$/, '');
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const body = (lib, entity, states, vars = {}) => {
+    const UI = new Proxy({ soft: () => false, esc, tokens: {} }, { get: (o, k) => (k in o ? o[k] : () => '') });
+    const w = { _casoraUI: UI };
+    if (lib) w._casoraMediaLibrary = L;
+    return new Function('window', 'states', 'hass', 'variables', 'entity', 'user', src)(w, states, {}, vars, entity, {});
+  };
+  // The levels the row's two buttons send (one step down, one up): the row is absent when there is no level.
+  const volRow = (html) => [...html.matchAll(/data-casora-svc="([^"]*)"/g)].map((m) => JSON.parse(unesc(m[1])))
+    .filter((s) => s.service === 'volume_set').map((s) => s.data.volume_level);
+  const PLAYING = (attrs) => ({ entity_id: PLAYER, state: 'playing', attributes: { supported_features: 4 | 512 | 131072, ...attrs } });
+  const VOL = 'number.popup_volume';
+  const cases = [
+    ['own level', PLAYING({ volume_level: 0.35 }), {}, {}, [0.3, 0.4]],
+    ['mirror of the Volume from entity', PLAYING({}), { [VOL]: { state: '42', attributes: { max: 100 } } }, { volume_entity: VOL }, [0.37, 0.47]],
+    ['neither', PLAYING({}), {}, {}, []],
+  ];
+  for (const [name, entity, states, vars, want] of cases) {
+    const without = body(false, entity, states, vars), withLib = body(true, entity, states, vars);
+    assert.deepEqual(volRow(without), want, 'no library: ' + name);
+    assert.deepEqual(volRow(withLib), want, 'library: ' + name);
+    assert.equal(without, withLib, 'no library and library give the same popup: ' + name);
+  }
 }
 
 console.log('media_library: ok');

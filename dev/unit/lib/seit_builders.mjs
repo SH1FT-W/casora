@@ -1,5 +1,3 @@
-import { mediaLibrary } from './media_library_load.mjs';
-const LIB = mediaLibrary();
 // Runs every builder of an absolute "Seit HH:MM" text (and its date form for an older day) on its own, so one table can
 // drive them all: the alarm status line, person, pet, lock, smart meter, goals (measure page), heating, and the
 // media, switch and contacts popup templates. Shared by the Display zone tests (ADR 0019: run the modules, no new regex).
@@ -10,6 +8,8 @@ const LIB = mediaLibrary();
 //
 // seit.<name>(ms) returns the text of an event at ms as the screen says it with the clock standing at clock.now, or
 // null when the builder says nothing. clock.locale is the UI language (default de-DE). clock.hass is what the root element's hass answers (the Display zone is read from it).
+import { mediaLibrary } from './media_library_load.mjs';
+const LIB = mediaLibrary();
 import fs from 'node:fs';
 import { loadCoreAgo, loadClockTexts } from './core_clock.mjs';
 import { loadSaver } from './saver_box.mjs';

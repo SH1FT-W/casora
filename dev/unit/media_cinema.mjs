@@ -1,9 +1,9 @@
-import { mediaLibrary } from './lib/media_library_load.mjs';
-const LIB = mediaLibrary();
 // Cinema stage (owner 13.12.2026): what plays shows its cover large behind the head of the media popup (films,
 // series, music, games); players without a cover keep the volume wheel. Wheel body evaluated with stand-ins.
 //   node dev/unit/media_cinema.mjs
 // @deckt: custom_components/casora/scripts/casora-core.js#cinema,cinemaOn, dashboards/casora/button_card_templates.json#casora_media
+import { mediaLibrary } from './lib/media_library_load.mjs';
+const LIB = mediaLibrary();
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 

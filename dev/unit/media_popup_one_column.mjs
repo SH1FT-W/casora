@@ -1,5 +1,3 @@
-import { mediaLibrary } from './lib/media_library_load.mjs';
-const LIB = mediaLibrary();
 // V3 (optimisation round 14.11.2026, owner's go): the media popup of a player without sources beside the device and
 // without speakers to group was 900 wide with one column of content – empty space left and right. Expected: one
 // column is 552 (casora_cols: 1, read by the frame, §2); with sources (> 4, a column of their own) it stays as it was.
@@ -8,6 +6,8 @@ const LIB = mediaLibrary();
 // Popup and its body evaluated with stand-ins.
 //   node dev/unit/media_popup_one_column.mjs
 // @deckt: dashboards/casora/button_card_templates.json#casora_media
+import { mediaLibrary } from './lib/media_library_load.mjs';
+const LIB = mediaLibrary();
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 

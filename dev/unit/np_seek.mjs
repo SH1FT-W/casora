@@ -1,5 +1,3 @@
-import { mediaLibrary } from './lib/media_library_load.mjs';
-const LIB = mediaLibrary();
 // Seekable progress bar in the media popup (owner 01.11.2026): a knob at the position, drag / tap / keys call
 // media_player.media_seek, and the bar keeps the target until HA reports it; one accent from the cover for ring, bar,
 // knob glow and play button.
@@ -9,6 +7,8 @@ const LIB = mediaLibrary();
 // body draws the slider with knob only with SEEK (bit 2) and a duration; (3) the seek block (casora-np-seek) calls
 // media_seek with seek_position from the keys (End, arrows) and paints the target; (4) the soft media CSS gives ring,
 // bar and play button the same cover colour.
+import { mediaLibrary } from './lib/media_library_load.mjs';
+const LIB = mediaLibrary();
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 

@@ -1,9 +1,9 @@
-import { mediaLibrary } from './lib/media_library_load.mjs';
-const LIB = mediaLibrary();
 // Shuffle and repeat in the media popup: left of ⏮ and right of ⏭, only when the player supports them; a player with
 // neither keeps its popup unchanged. The popup body is evaluated with the real helper and stand-ins.
 //   node dev/unit/media_modes.mjs
 // @deckt: custom_components/casora/scripts/casora-core.js#mediaMode, dashboards/casora/button_card_templates.json#casora_media, custom_components/casora/scripts/local/58-keyboard.js
+import { mediaLibrary } from './lib/media_library_load.mjs';
+const LIB = mediaLibrary();
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 

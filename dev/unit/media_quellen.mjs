@@ -1,5 +1,3 @@
-import { mediaLibrary } from './lib/media_library_load.mjs';
-const LIB = mediaLibrary();
 // Prüfrunde u07-06 / u07-12 / u07-13 (media tile and popup):
 //  - u07-06: after switching the TV to „YouTube“ (source) the popup still marked „Mediathek“, because it read app_name
 //    first. The selected source counts when it is in the source list; app_name only otherwise.
@@ -7,6 +5,8 @@ const LIB = mediaLibrary();
 //  - u07-13: video apps (YouTube, Mediathek) on a TV had a speaker icon.
 //   node dev/unit/media_quellen.mjs
 // @deckt: dashboards/casora/button_card_templates.json#casora_media
+import { mediaLibrary } from './lib/media_library_load.mjs';
+const LIB = mediaLibrary();
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 

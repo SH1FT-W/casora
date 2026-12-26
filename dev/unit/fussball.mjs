@@ -1,9 +1,9 @@
-import { mediaLibrary } from './lib/media_library_load.mjs';
-const LIB = mediaLibrary();
 // Fußball-Kachel (07.10.2026): Team-Tracker-Sensor → Kachel, Sichtbarkeit, Tabelle und Form aus
 // ESPN (Liga-Tabelle und Gruppe aus der Spielübersicht), Popup-Aufbau, Studio-Erkennung.
 // Ohne Browser und ohne Netz – die ESPN-Antworten sind gekürzte echte Antworten.
 //   node dev/unit/fussball.mjs
+import { mediaLibrary } from './lib/media_library_load.mjs';
+const LIB = mediaLibrary();
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadDayWord } from './lib/day_word.mjs';
