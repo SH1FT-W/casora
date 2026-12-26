@@ -437,6 +437,31 @@
   });
 })();
 
+// Android's font size (and a browser's text zoom) enlarges text, not the boxes around it. --casora-text-zoom on <html> is
+// that factor, only when it is there, for text that must fit a fixed shape (the centre of the dial, .hui-dl-c). Measured:
+// the same words in the page and on a canvas, which is never enlarged.
+(function () {
+  if (window._casoraTextZoom || typeof document === 'undefined' || !document.createRange) return;
+  window._casoraTextZoom = function () {
+    try {
+      var root = document.documentElement, t = 'Temperature 68', el = document.createElement('span');
+      el.textContent = t;
+      el.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font:400 100px sans-serif;letter-spacing:0;';
+      (document.body || root).appendChild(el);
+      var seen = el.getBoundingClientRect().width;
+      el.remove();
+      var c = document.createElement('canvas').getContext('2d');
+      c.font = '400 100px sans-serif';
+      var z = seen / c.measureText(t).width;
+      if (z > 1.03 && z < 4) root.style.setProperty('--casora-text-zoom', z.toFixed(2));
+      else root.style.removeProperty('--casora-text-zoom');
+    } catch (e) { /* no measure: text as before */ }
+  };
+  window._casoraTextZoom();
+  // The setting can change while the app is in the background.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) window._casoraTextZoom(); });
+})();
+
 // button-card template dictionary: button-card deep-copied the whole dashboard dictionary (~2.4 MB on a phone dashboard)
 // for every card. Now the template dictionary as a whole is no longer copied per card: the merge is a shallow
 // Object.assign, button-card still copies the templates a card uses, and the finished config is copied once, because
@@ -15234,6 +15259,8 @@ window.casoraMenuGlass = {
     // white-space: the button-card field (.ellipsis) keeps text on one line – the centre wraps between facts.
     // The centre is a safe inner circle: its square sits inside the ring's inner edge (radius 137 of 420), every line keeps
     // to it and long words break (hyphens) – text must never run into the ring (popup-geo.mjs „rad“).
+    // The centre's room is fixed, so its text leaves out the enlarged font of Android (window._casoraTextZoom): with it the
+    // full column cut the caption ("Target temperature") or the last line in half (#461).
     + '.hui-dl-c{position:absolute;left:20%;right:20%;top:20cqw;height:60cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;white-space:normal;'
     +   'hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:10 4 4;overflow-wrap:break-word;}'
     + '.hui-dl-c > *{max-width:100%;text-wrap:balance;}'
@@ -15243,22 +15270,22 @@ window.casoraMenuGlass = {
     // A long value breaks between its words, not inside one („Ems-land“); an over-long word still breaks (overflow-wrap).
     + '.hui-dl-c .hui-dl-w2 b{-webkit-hyphens:manual;hyphens:manual;}'
     + '.hui-dl-c .hui-st-val{justify-content:center;}'
-    + '.hui-dl-c .hui-st-n{font-size:clamp(46px, 18cqw, 80px);letter-spacing:-0.04em;line-height:1;}'
-    + '.hui-dl-c .hui-st-u{font-size:clamp(20px, 6.7cqw, 28px);}'
+    + '.hui-dl-c .hui-st-n{font-size:calc(clamp(46px, 18cqw, 80px) / var(--casora-text-zoom, 1));letter-spacing:-0.04em;line-height:1;}'
+    + '.hui-dl-c .hui-st-u{font-size:calc(clamp(20px, 6.7cqw, 28px) / var(--casora-text-zoom, 1));}'
     + '.hui-dl-c .hui-st-val.us{flex-direction:column;align-items:center;gap:4px;}'
-    + '.hui-dl-c .hui-st-val.us .hui-st-u{font-size:clamp(15px, 5.2cqw, 22px);white-space:nowrap;line-height:1.1;}'
+    + '.hui-dl-c .hui-st-val.us .hui-st-u{font-size:calc(clamp(15px, 5.2cqw, 22px) / var(--casora-text-zoom, 1));white-space:nowrap;line-height:1.1;}'
     // A state word as the value („Bereit“, „Trocknet Mopp“): at most two lines; a sentence („Parkt bis zum nächsten Zeitplan“)
     // takes the size of the S7 sentence and three lines.
     + '.hui-dl-c .hui-st-val.wd{max-width:92%;}'
-    + '.hui-dl-c .hui-st-val.wd .hui-st-n{font-size:clamp(26px, 8.6cqw, 36px);letter-spacing:-0.02em;line-height:1.08;'
+    + '.hui-dl-c .hui-st-val.wd .hui-st-n{font-size:calc(clamp(26px, 8.6cqw, 36px) / var(--casora-text-zoom, 1));letter-spacing:-0.02em;line-height:1.08;'
     +   'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}'
-    + '.hui-dl-c .hui-st-val.wd.wl .hui-st-n{font-size:clamp(19px, 6.2cqw, 26px);line-height:1.15;-webkit-line-clamp:3;}'
+    + '.hui-dl-c .hui-st-val.wd.wl .hui-st-n{font-size:calc(clamp(19px, 6.2cqw, 26px) / var(--casora-text-zoom, 1));line-height:1.15;-webkit-line-clamp:3;}'
     + '.hui-dl-c .hui-st-w{margin-top:8px;text-align:center;max-width:80%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}'
     // The caption sits where the circle is narrow: shorter lines, two at most, never cut with „…“ (review 2, DH-08).
-    + '.hui-dl-c .hui-dl-cap{font-size:clamp(13px, 4.4cqw, 15px);font-weight:600;line-height:1.2;color:' + S.sub + ';margin-bottom:4px;max-width:62%;'
+    + '.hui-dl-c .hui-dl-cap{font-size:calc(clamp(13px, 4.4cqw, 15px) / var(--casora-text-zoom, 1));font-weight:600;line-height:1.2;color:' + S.sub + ';margin-bottom:4px;max-width:62%;'
     +   'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}'
     // Facts sit low in the circle where it narrows: shorter lines, at most three.
-    + '.hui-dl-c .hui-dl-w2{font-size:13px;font-weight:600;color:' + S.sub + ';margin-top:4px;font-variant-numeric:tabular-nums;max-width:76%;'
+    + '.hui-dl-c .hui-dl-w2{font-size:calc(13px / var(--casora-text-zoom, 1));font-weight:600;color:' + S.sub + ';margin-top:4px;font-variant-numeric:tabular-nums;max-width:76%;'
     +   'display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}'
     + '.hui-dl-c .hui-dl-w2 b{font-weight:700;color:' + T.ink + ';}'
     // Two facts may take two lines each („Kilometerstand / 1.192 km“, „Letzte Fahrt / vor 86 Tagen“): three lines cut the
