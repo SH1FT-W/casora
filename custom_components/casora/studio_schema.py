@@ -6,6 +6,15 @@ import json
 FIELDS: list[dict] = json.loads(r"""
 [
  {
+  "key": "animate_rooms",
+  "label": "Animate room changes",
+  "section": "General",
+  "where": "Tapping & tablet › Animate room changes",
+  "hint": "Photo, title and tiles move when you change rooms. Off: the room is there at once.",
+  "type": "bool",
+  "default": true
+ },
+ {
   "key": "assist_popups",
   "label": "Assist shows the matching popup",
   "section": "General",

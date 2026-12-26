@@ -20516,6 +20516,8 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
 // that takes turns) | 'lines' (below each other) | 'one' (the state only); tiles ask window.casoraTileInfo(own).
 // And for "Swipe between rooms" (issue 114, variable swipe_rooms): window._casoraSwipeRooms = true | false for
 // scripts/local/40-swipe-rooms.js on tablets (the phone reads swipe_rooms from its bottom bar card).
+// And for "Animate room changes" (variable animate_rooms, default on): window._casoraRoomAtOnce = true when a room
+// change shows the room at once. Every place that moves something on a room change asks window.casoraRoomAtOnce().
 (function () {
   if (window._casoraHoldWatch) return;
   window._casoraHoldWatch = true;
@@ -20564,6 +20566,8 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   var sortOf = function (cfg) { return pick(cfg, 'tile_sort', normSort); };
   var tapOf = function (cfg) { return pick(cfg, 'badge_tap', normTap); };
   var swipeOf = function (cfg) { return pick(cfg, 'swipe_rooms', function (v) { return v === true || v === 'true'; }); };
+  // Returns a string, not false: pick() falls back to its default for a falsy hit, so "off" must be truthy here.
+  var atOnceOf = function (cfg) { return pick(cfg, 'animate_rooms', function (v) { return v === false || v === 'false' ? 'at_once' : 'animated'; }) === 'at_once'; };
 
   var timersOf = function (cfg) { return pick(cfg, 'hold_timers', normTimers); };
   // "off" → 0, "2h" → 120; anything else (empty, unknown) → null = until unloaded.
@@ -20607,7 +20611,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     var cfg = root && root.lovelace && root.lovelace.config;
     if (!cfg) return window._casoraHoldMode;
     var m = memo && memo.get(cfg);
-    if (!m) { m = { hold: fromConfig(cfg), sort: sortOf(cfg), tap: tapOf(cfg), swipe: swipeOf(cfg), timers: timersOf(cfg), laundry: laundryOf(cfg), info: infoOf(cfg) }; if (memo) memo.set(cfg, m); }
+    if (!m) { m = { hold: fromConfig(cfg), sort: sortOf(cfg), tap: tapOf(cfg), swipe: swipeOf(cfg), timers: timersOf(cfg), laundry: laundryOf(cfg), info: infoOf(cfg), atOnce: atOnceOf(cfg) }; if (memo) memo.set(cfg, m); }
     window._casoraHoldMode = m.hold;
     window._casoraSortMode = m.sort;
     window._casoraBadgeTap = m.tap;
@@ -20615,6 +20619,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     window._casoraHoldTimers = m.timers;
     window._casoraLaundryInside = m.laundry;
     window._casoraTileInfo = m.info;
+    window._casoraRoomAtOnce = m.atOnce;
     return m.hold;
   };
   window._casoraHoldModeOf = fromConfig;
@@ -20625,16 +20630,21 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   window._casoraSortModeOf = sortOf;
   window._casoraSortModeRefresh = function () { refresh(); return window._casoraSortMode; };
   window._casoraBadgeTapOf = tapOf;
-  // Asked while a card renders (a phone badge's tap_action is fixed when its row renders): look for the dashboard
-  // again even within the 5 s pause of a lookup that found none (the first one runs before the dashboard is there).
-  var lookNow = function () { try { if (!root || !root.isConnected) lookedAt = 0; refresh(); } catch (e) { /* the last value stands */ } };
-  window.casoraBadgeTapToggle = function () { lookNow(); return window._casoraBadgeTap === 'toggle'; };
+  // Asked when the answer is needed at once: look for the dashboard again even within the 5 s pause of a lookup that
+  // found none (the first one runs before the dashboard is there).
+  var lookAgain = function () {
+    try { if (!root || !root.isConnected) lookedAt = 0; refresh(); } catch (e) { /* the last value stands */ }
+  };
+  // Asked while a card renders: a phone badge's tap_action is fixed when its row renders.
+  window.casoraBadgeTapToggle = function () { lookAgain(); return window._casoraBadgeTap === 'toggle'; };
   // How a tile shows its details; the tile's own choice wins over the dashboard's.
+  // Asked on a room change, which can come before any tap or right after the load (layout-offsets.js, filter-overlay.js).
   window.casoraTileInfo = function (own) {
     if (own === 'one' || own === 'lines' || own === 'turn') return own;
-    lookNow();
+    lookAgain();
     return window._casoraTileInfo || 'turn';
   };
+  window.casoraRoomAtOnce = function () { lookAgain(); return window._casoraRoomAtOnce === true; };
 
   ['pointerdown', 'keydown'].forEach(function (t) {
     window.addEventListener(t, function () { try { refresh(); } catch (e) { /* bleibt beim letzten Wert */ } }, { capture: true, passive: true });
