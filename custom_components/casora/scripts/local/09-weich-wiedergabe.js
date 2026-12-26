@@ -216,7 +216,8 @@
       })(document, 0);
     } catch (err) { /* nur Nachfassen */ }
   }
-  // Two passes are enough (each walks the whole page; four cost ~6 600 querySelectorAll('*'), Prüfung 2 DH-17).
+  discover();
+  // Three passes: now, then after 600 ms and 5 s (each walks the whole page; four cost ~6 600 querySelectorAll('*'), Prüfung 2 DH-17).
   [600, 5000].forEach(function (t) { setTimeout(discover, t); });
 
   function teardown(e) {
@@ -341,6 +342,11 @@
           // um 19 px ausgleichen – nur solange ein Player steht. Der Schatten der Zeilen ragt frei darüber hinaus.
           : 'display:block;width:100%;box-sizing:border-box;margin-bottom:-19px;padding:0 max(env(safe-area-inset-right), var(--casora-rail-left, 16px)) 0 max(var(--casora-measured-safe-left, 0px), var(--casora-rail-left, 16px))';
       }
+    }
+    // First phone render done, also for an empty list: smart-row may open its cover now (casora-np-phone-drawn).
+    if (e.kind === 'phone' && !window._casoraNPPhoneDrawn) {
+      window._casoraNPPhoneDrawn = true;
+      try { window.dispatchEvent(new Event('casora-np-phone-drawn')); } catch (err) { /* alt */ }
     }
   }
 

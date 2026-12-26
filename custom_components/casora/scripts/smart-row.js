@@ -28,6 +28,17 @@ const NO_CARD_INSIDE = new Set(['ha-card', 'ha-ripple', 'ha-svg-icon', 'ha-state
 })();
 
 const PAGE_ANIM_MS  = 900;  // time for the card entrance animation to finish
+// Page load: until the page goes to another path, tiles show as soon as they are built and sorted, without an
+// entrance. The browser is never idle while the modules start, so a row that waited for that kept finished tiles
+// invisible for up to a second. Later rows (a room change) keep their entrance.
+// The path is stored when the first row starts to build: HA may rewrite the URL (/my-dash -> /my-dash/home) before that.
+let loadPath = null;
+let pageLoad = true;
+['location-changed', 'popstate'].forEach((t) => window.addEventListener(t, () => {
+  if (loadPath && window.location?.pathname !== loadPath) pageLoad = false;
+}, true));
+// How long a row builds tiles before it lets the browser paint: on a page load there is nothing to keep smooth yet.
+const BUILD_MS = 8, BUILD_LOAD_MS = 50;
 const SORT_DELAY_MS = 2500; // hold time before a state change triggers a sort
 // P-V2 (1.3): erst nach Ruhe umsortieren – nie unter dem Finger. Jede Bedienung irgendwo auf der Seite
 // (Tippen, Tasten, Mausrad) schiebt das Umsortieren, bis QUIET_MS lang nichts passiert ist; solange ein
@@ -35,6 +46,16 @@ const SORT_DELAY_MS = 2500; // hold time before a state change triggers a sort
 const QUIET_MS = 2000;
 // Load phase of a row: until then late colours (modules, sensors) still sort; afterwards the order holds.
 const SETTLE_MS = 10000;
+// The page load also ends SETTLE_MS after the loader is done, so a wall tablet that stays on one path gets the
+// normal build steps and entrance for later rows. The event may have come before this module ran: then the flag is set.
+function endPageLoad() {
+  pageLoad = false;
+  (window._casoraSmartRows || []).forEach((r) => r._endPageLoad());
+}
+if (window._casoraLocalLoaded) setTimeout(endPageLoad, SETTLE_MS);
+else window.addEventListener('casora-local-loaded', () => setTimeout(endPageLoad, SETTLE_MS), { once: true });
+// A tile's ha-card (the button-card's shadow root), where the page load's inline transition goes.
+const tileHaCard = (w) => w.firstElementChild?.shadowRoot?.querySelector('ha-card') || null;
 // A state change no tile of the row watches: one look at the row this long after the first one (#227).
 const UNWATCHED_MS = 5000;
 // Module fertig (casora-local-loaded): nach den beiden Neuzeichnungen (06: sofort, nach 1,5 s) jede
@@ -283,8 +304,24 @@ function isDesktop() {
 // Nur wenn die Ansicht eine casora-mobile-nav mit Aufräumen hat – Desktop,
 // Tablet und die Studio-Vorschau bleiben unberührt.
 const BOOT_MAX_MS = 8000;
-// Ladezeit stage 3.1: the loader's start modules are enough (casora-local-started); the others follow idle.
-const bootPending = () => !(window._casoraHomeSlim && (window._casoraLocalStarted || window._casoraLocalLoaded));
+// Weich: the cover also waits for the list "Aktuelle Wiedergabe" (09-weich-wiedergabe.js) while it is not drawn yet.
+// The template casora_mobile_now_playing marks its card: data-casora-np once rendered, data-casora-np-empty when
+// nothing plays. A card not built or not rendered yet counts as pending; 09 reports its first phone render with
+// window._casoraNPPhoneDrawn and casora-np-phone-drawn, also for an empty list.
+const npPending = (row) => {
+  if (window._casoraNPPhoneDrawn || !(typeof window._casoraSoft === 'function' && window._casoraSoft())) return false;
+  // All modules are loaded and 09 is not among them: the list can never come, so do not wait for it.
+  if (window._casoraLocalLoaded && !window._casoraNPSoft) return false;
+  const i = ((row._config && row._config.cards) || []).findIndex((c) => tplList(c).includes('casora_mobile_now_playing'));
+  if (i < 0) return false;
+  // row._cards is index-aligned with config.cards; it is still the old build (or empty) while _bootSetup runs.
+  const el = row._cards && row._cards[i];
+  if (el === null) return false;
+  if (!el || !el.isConnected) return true;
+  return !el.hasAttribute('data-casora-np') || !el.hasAttribute('data-casora-np-empty');
+};
+const bootPending = (row) => !(window._casoraHomeSlim && (window._casoraLocalStarted || window._casoraLocalLoaded))
+  || npPending(row);
 
 function tplList(cfg) {
   const t = cfg && cfg.template;
@@ -770,6 +807,21 @@ class CasoraSmartRow extends HTMLElement {
     if (this._calmT)     { clearTimeout(this._calmT);     this._calmT     = null; }
     if (this._casoraEdgesFn) window.removeEventListener('resize', this._casoraEdgesFn);
     if (this._casoraRo) this._casoraRo.disconnect();
+    // Left before the page load ended: window._casoraSmartRows no longer holds this row, so endPageLoad would not reach
+    // it. Its tiles get HA's transition and entrance back now; coming back to this view plays them as usual.
+    if (this._noEntrance) {
+      this._noEntrance = false;
+      this._endPageLoad();
+      this._wrappers.forEach((w) => w.style.removeProperty('--casora-anim-name'));
+    }
+  }
+
+  // The page load is over (endPageLoad): HA's transition comes back, unless something else set one meanwhile.
+  _endPageLoad() {
+    this._wrappers.forEach((w) => {
+      const hc = tileHaCard(w);
+      if (hc && hc.style.transition === 'none') hc.style.removeProperty('transition');
+    });
   }
 
   static getConfigElement() { return document.createElement('div'); }
@@ -1359,16 +1411,17 @@ class CasoraSmartRow extends HTMLElement {
     this._bootRelease();
     const cards = (this._config && this._config.cards) || [];
     this._bootFrom = -1;
-    if (!bootPending()) return;
+    if (!bootPending(this)) return;
     if (!cards.some((c) => c && c.type === 'custom:casora-filter-overlay')) return;
     const first = cards.findIndex((c) => tplList(c).includes('casora_mobile_header'));
     if (first < 0 || !slimNavConfig(this)) return;
     this._bootFrom = first;
     this.setAttribute('casora-boot', '');
-    this._bootCheck = () => { if (!bootPending()) this._bootRelease(); };
+    this._bootCheck = () => { if (!bootPending(this)) this._bootRelease(); };
     window.addEventListener('casora-home-slim', this._bootCheck);
     window.addEventListener('casora-local-started', this._bootCheck);
     window.addEventListener('casora-local-loaded', this._bootCheck);
+    window.addEventListener('casora-np-phone-drawn', this._bootCheck);
     this._bootTimer = setTimeout(() => this._bootRelease(), BOOT_MAX_MS);
   }
 
@@ -1391,21 +1444,17 @@ class CasoraSmartRow extends HTMLElement {
       window.removeEventListener('casora-home-slim', this._bootCheck);
       window.removeEventListener('casora-local-started', this._bootCheck);
       window.removeEventListener('casora-local-loaded', this._bootCheck);
+      window.removeEventListener('casora-np-phone-drawn', this._bootCheck);
       this._bootCheck = null;
     }
     if (!this.hasAttribute('casora-boot')) return;
-    this.setAttribute('casora-boot-out', '');
     this.removeAttribute('casora-boot');
-    const sr = this.shadowRoot;
-    setTimeout(() => {
-      if (this.hasAttribute('casora-boot')) return;
-      this.removeAttribute('casora-boot-out');
-      sr.querySelectorAll('.casora-boot-wait').forEach((d) => d.remove());
-    }, 400);
+    this.shadowRoot.querySelectorAll('.casora-boot-wait').forEach((d) => d.remove());
   }
 
   async _init() {
     this._initializing = true;
+    if (loadPath === null && window.location?.pathname) loadPath = window.location.pathname;
 
     if (!this._helpers) this._helpers = await window.loadCardHelpers();
     // Abgebrochener Aufbau (Zeile war zwischendurch nicht im DOM): neu beginnen.
@@ -1595,7 +1644,7 @@ class CasoraSmartRow extends HTMLElement {
 
       if (card) card.hass = this._hass;
 
-      if (i < this._config.cards.length - 1 && performance.now() - budget > 8) {
+      if (i < this._config.cards.length - 1 && performance.now() - budget > (pageLoad ? BUILD_LOAD_MS : BUILD_MS)) {
         await yieldFrame();
         budget = performance.now();
         // Weggeräumt (z. B. Weiterleitung Handy ↔ Desktop): nicht weiterbauen –
@@ -1670,10 +1719,19 @@ class CasoraSmartRow extends HTMLElement {
           this._updateWrapperVisibility();
           setTimeout(() => this._settleSort(), 2000);
           setTimeout(() => this._settleSort(), 5000);
-        }, PAGE_ANIM_MS);
+        }, pageLoad ? 0 : PAGE_ANIM_MS);  // a page load has no entrance to wait for
       };
 
-      if (window.requestIdleCallback) window.requestIdleCallback(release, { timeout: 500 });
+      if (pageLoad) {
+        this._noEntrance = true;
+        this._wrappers.forEach((w) => {
+          w.style.setProperty('--casora-anim-name', 'none');
+          // The theme may land after the tile showed: its height must jump, not glide ("transition: all" of ha-card).
+          const hc = tileHaCard(w);
+          if (hc) hc.style.transition = 'none';
+        });
+        release();
+      } else if (window.requestIdleCallback) window.requestIdleCallback(release, { timeout: 500 });
       else requestAnimationFrame(() => requestAnimationFrame(release));
 
     }, 100);
@@ -2390,8 +2448,6 @@ class CasoraSmartRow extends HTMLElement {
       /* Die Punkte sitzen in der ersten Überschrift: dort nur deren Karte ausblenden. */
       :host([casora-boot]) #container > .card-wrapper[data-boot-veil]:not([data-boot-first]),
       :host([casora-boot]) #container > .card-wrapper[data-boot-first] > :not(.casora-boot-wait) { opacity: 0; }
-      :host([casora-boot-out]) #container > .card-wrapper[data-boot-veil],
-      :host([casora-boot-out]) #container > .card-wrapper[data-boot-first] > * { transition: opacity 0.35s ease; }
       :host([casora-boot]) #container > .card-wrapper[data-boot-first] { position: relative; }
       #container > .card-wrapper > .casora-boot-wait {
         position: absolute; left: 0; right: 0; top: 30px; height: auto !important;
