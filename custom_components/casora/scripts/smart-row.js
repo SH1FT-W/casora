@@ -298,8 +298,18 @@ function isDesktop() {
 // Nur wenn die Ansicht eine casora-mobile-nav mit Aufräumen hat – Desktop,
 // Tablet und die Studio-Vorschau bleiben unberührt.
 const BOOT_MAX_MS = 8000;
+// Weich with something playing: the cover also waits for the list "Aktuelle Wiedergabe" (09-weich-wiedergabe.js),
+// which reports its first phone render with window._casoraNPPhoneDrawn and casora-np-phone-drawn.
+const npPending = (row) => {
+  if (window._casoraNPPhoneDrawn || !(typeof window._casoraSoft === 'function' && window._casoraSoft())) return false;
+  const np = ((row._config && row._config.cards) || []).find((c) => tplList(c).includes('casora_mobile_now_playing'));
+  const states = row._hass && row._hass.states;
+  if (!np || !states || typeof window._casoraNP !== 'function') return false;
+  return window._casoraNP(states, (np.variables && np.variables.cfg) || {}).length > 0;
+};
 // Ladezeit stage 3.1: the loader's start modules are enough (casora-local-started); the others follow idle.
-const bootPending = () => !(window._casoraHomeSlim && (window._casoraLocalStarted || window._casoraLocalLoaded));
+const bootPending = (row) => !(window._casoraHomeSlim && (window._casoraLocalStarted || window._casoraLocalLoaded))
+  || npPending(row);
 
 function tplList(cfg) {
   const t = cfg && cfg.template;
@@ -1379,16 +1389,17 @@ class CasoraSmartRow extends HTMLElement {
     this._bootRelease();
     const cards = (this._config && this._config.cards) || [];
     this._bootFrom = -1;
-    if (!bootPending()) return;
+    if (!bootPending(this)) return;
     if (!cards.some((c) => c && c.type === 'custom:casora-filter-overlay')) return;
     const first = cards.findIndex((c) => tplList(c).includes('casora_mobile_header'));
     if (first < 0 || !slimNavConfig(this)) return;
     this._bootFrom = first;
     this.setAttribute('casora-boot', '');
-    this._bootCheck = () => { if (!bootPending()) this._bootRelease(); };
+    this._bootCheck = () => { if (!bootPending(this)) this._bootRelease(); };
     window.addEventListener('casora-home-slim', this._bootCheck);
     window.addEventListener('casora-local-started', this._bootCheck);
     window.addEventListener('casora-local-loaded', this._bootCheck);
+    window.addEventListener('casora-np-phone-drawn', this._bootCheck);
     this._bootTimer = setTimeout(() => this._bootRelease(), BOOT_MAX_MS);
   }
 
@@ -1411,17 +1422,12 @@ class CasoraSmartRow extends HTMLElement {
       window.removeEventListener('casora-home-slim', this._bootCheck);
       window.removeEventListener('casora-local-started', this._bootCheck);
       window.removeEventListener('casora-local-loaded', this._bootCheck);
+      window.removeEventListener('casora-np-phone-drawn', this._bootCheck);
       this._bootCheck = null;
     }
     if (!this.hasAttribute('casora-boot')) return;
-    this.setAttribute('casora-boot-out', '');
     this.removeAttribute('casora-boot');
-    const sr = this.shadowRoot;
-    setTimeout(() => {
-      if (this.hasAttribute('casora-boot')) return;
-      this.removeAttribute('casora-boot-out');
-      sr.querySelectorAll('.casora-boot-wait').forEach((d) => d.remove());
-    }, 400);
+    this.shadowRoot.querySelectorAll('.casora-boot-wait').forEach((d) => d.remove());
   }
 
   async _init() {
@@ -2415,8 +2421,6 @@ class CasoraSmartRow extends HTMLElement {
       /* Die Punkte sitzen in der ersten Überschrift: dort nur deren Karte ausblenden. */
       :host([casora-boot]) #container > .card-wrapper[data-boot-veil]:not([data-boot-first]),
       :host([casora-boot]) #container > .card-wrapper[data-boot-first] > :not(.casora-boot-wait) { opacity: 0; }
-      :host([casora-boot-out]) #container > .card-wrapper[data-boot-veil],
-      :host([casora-boot-out]) #container > .card-wrapper[data-boot-first] > * { transition: opacity 0.35s ease; }
       :host([casora-boot]) #container > .card-wrapper[data-boot-first] { position: relative; }
       #container > .card-wrapper > .casora-boot-wait {
         position: absolute; left: 0; right: 0; top: 30px; height: auto !important;
