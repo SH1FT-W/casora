@@ -4,7 +4,7 @@
 import { phrases } from './lib/i18n_phrases.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadBattery, loadSaverClock } from './lib/core_clock.mjs';
+import { loadBattery, loadSaverClock, assertTimeList } from './lib/core_clock.mjs';
 
 globalThis.window = globalThis;
 globalThis.document = { querySelector: () => null, addEventListener: () => {} };
@@ -163,4 +163,22 @@ assert.deepEqual(warns(25, 30), [2, 'bad', 'bad'], '25 % with the limit at 30');
 assert.deepEqual(warns(21), [0, 'warn', null], '21 % at the default limit');
 assert.deepEqual(warns(20), [2, 'bad', 'bad'], '20 % at the default limit');
 assert.equal(warns(25, 30, 'on')[0], 0, 'charging: no warning on the tile');
+// Pet history (place changes): the same timeline as for people; the list holds the time column once.
+const tick = async () => { for (let i = 0; i < 10; i++) await null; };
+const petHist = async (rows, stamp) => {
+  states[ID].last_changed = stamp;
+  const h = { ...hass, callApi: () => Promise.resolve([rows]) };
+  P.sec('hist', c, states, h, null);
+  await tick();
+  return P.sec('hist', c, states, h, null);
+};
+const at = (ms) => new Date(ms).toISOString();
+const t0 = Date.now();
+const trail = [{ state: 'home', last_changed: at(t0 - 5 * 3600000) }, { state: 'not_home', last_changed: at(t0 - 3 * 3600000) },
+  { state: 'home', last_changed: at(t0 - 3600000) }];
+assertTimeList(window, await petHist(trail, at(t0 - 3600000)), 3, 'pet');
+// Without a state the history is empty and the pet's section shows its note instead (a state adds the current place).
+states[ID].state = 'unavailable';
+assertTimeList(window, await petHist([], at(t0 - 7200000)), 0, 'pet without rows');
+states[ID].state = 'home';
 console.log('haustier: ok');

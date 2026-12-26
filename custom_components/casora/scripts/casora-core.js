@@ -155,8 +155,12 @@
   window.casoraHourText = function (h, use12) { return (use12 === undefined ? window.casoraUse12() : use12) ? ((h % 12) || 12) + ' ' + (h >= 12 ? 'PM' : 'AM') : h + ' Uhr'; };
   // The hour options for an Intl format that draws more than the time (a date, seconds).
   window.casoraHourCycle = function (hass) { var u = window.casoraUse12(hass); return { hour: u ? 'numeric' : '2-digit', hourCycle: u ? 'h12' : 'h23' }; };
-  // Width in px of a history row's time column: each row is its own grid, and "10:04 AM" is wider than the 24-hour "10:04".
-  window.casoraTimeColumn = function () { return window.casoraUse12() ? 64 : 46; };
+  // History rows of the person, pet, mower, lock, measurement and device popups: time | dot | text. The list is one grid
+  // that owns the three columns, and each row spans it with subgrid, so the widest time ("Yesterday" above it, "10:04 AM")
+  // sets the column for every row. Without subgrid, the browser ignores the second template and each row sizes its own columns.
+  var timeCols = 'minmax(46px,max-content) 22px minmax(0,1fr)';
+  window.casoraTimeList = 'display:grid;grid-template-columns:' + timeCols + ';column-gap:8px;';
+  window.casoraTimeRow = 'grid-column:1/-1;display:grid;grid-template-columns:' + timeCols + ';grid-template-columns:subgrid;column-gap:8px;align-items:start;';
 })();
 // casora-clock:end
 
@@ -18974,8 +18978,10 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     }).join('') + '</div>';
   }
   var TL_CSS = '.casora-ntl{margin:-2px 0 2px;padding:4px 6px 4px 4px;border-radius:var(--casora-notify-tl-radius, 18px);'
-    + 'background:var(--casora-soft-row-fill, rgba(140,115,90,0.07));font-family:var(--primary-font-family, system-ui);}'
-    + '.casora-ntl-e{display:grid;grid-template-columns:minmax(52px,max-content) 22px minmax(0,1fr);align-items:start;column-gap:6px;'
+    + 'background:var(--casora-soft-row-fill, rgba(140,115,90,0.07));font-family:var(--primary-font-family, system-ui);'
+    // One grid for the stack: its entries and day lines span it. 58 px = the 52 px column plus the entry's 6 px left padding.
+    + 'display:grid;grid-template-columns:minmax(58px,max-content) 22px minmax(0,1fr);column-gap:6px;}'
+    + '.casora-ntl-e{grid-column:1/-1;display:grid;grid-template-columns:minmax(52px,max-content) 22px minmax(0,1fr);grid-template-columns:subgrid;align-items:start;column-gap:6px;'
     // Compact (owner 13.11.2026): an entry without a second line is 36 px, the tap area of each row stays that high.
     +   'min-height:36px;box-sizing:border-box;padding:4px 6px;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .15s ease;}'
     + '.casora-ntl-e:active{background:var(--casora-menu-hover, rgba(140,115,90,0.10));}'
@@ -18992,7 +18998,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     + '.casora-ntl-x{min-width:0;font-size:15px;font-weight:600;line-height:1.3;}'
     + '.casora-ntl-x>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}'
     + '.casora-ntl-x small{display:block;font-size:13px;font-weight:500;margin-top:1px;}'
-    + '.casora-ntl-day{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:8px 6px 2px 12px;'
+    + '.casora-ntl-day{grid-column:1/-1;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:8px 6px 2px 12px;'
     +   'color:var(--casora-popup-tiles-text-secondary, var(--secondary-text-color));}'
     + '@media (prefers-reduced-motion:reduce){.casora-ntl-e{transition:none;}}';
   // Timelines of the open stacks, made with the list (sections) and put under their stack (paint).

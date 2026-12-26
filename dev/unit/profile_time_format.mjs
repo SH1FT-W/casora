@@ -8,11 +8,13 @@
 process.env.TZ = 'Europe/Berlin';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadSaverClock } from './lib/core_clock.mjs';
+import { loadSaverClock, assertTimeList } from './lib/core_clock.mjs';
 
 const read = (f) => fs.readFileSync(new URL('../../custom_components/casora/scripts/' + f, import.meta.url), 'utf8');
 let lang = 'en', fmt = 'language';
-const root = { get hass() { return { locale: { language: lang, time_format: fmt } }; } };
+// The lock's history (the popup's VERLAUF · Heute) reads this lock's state from hass.
+const LOCK = { 'lock.front': { entity_id: 'lock.front', state: 'locked', attributes: {}, last_changed: new Date(Date.now() - 3600000).toISOString() } };
+const root = { get hass() { return { locale: { language: lang, time_format: fmt }, states: LOCK }; } };
 const doc = { addEventListener() {}, querySelector: () => root };
 const win = globalThis.window = globalThis;
 win.casoraLocale = () => lang;
@@ -49,4 +51,10 @@ assert.equal(hm(), '19:00', 'German chart hour');
 assert.equal(lock(19, 5), '19:05', 'German lock time');
 lang = 'en-GB'; assert.equal(hm(), '19:00', 'en-GB chart hour stays 24 h');
 lang = 'de'; fmt = '12'; assert.equal(hm(), '7:00 PM', 'German profile 12 h');
+// The popup's history for today ("VERLAUF · Heute"): the list holds the time column once (casoraTimeList), each row is a subgrid row of it.
+win._casoraUI = { label: (t) => '<div>' + t + '</div>', group: () => '' };
+const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
+const todays = (n) => Array.from({ length: n }, (_, i) => ({ t: midnight.getTime() + (i + 1) * 600000, s: i % 2 ? 'unlocked' : 'locked', tr: null }));
+assertTimeList(win, L.html('lock.front', todays(3), false), 3, 'lock');
+assertTimeList(win, L.html('lock.front', [], false), 0, 'lock without rows');
 console.log('ok profile_time_format');

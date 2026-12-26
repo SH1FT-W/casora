@@ -5,7 +5,7 @@
 //   node dev/unit/history_on_off.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadSaverClock, clockDocument } from './lib/core_clock.mjs';
+import { loadSaverClock, clockDocument, assertTimeList } from './lib/core_clock.mjs';
 
 const MIN = 60000, now = Date.now();
 const states = {}, entities = {};
@@ -68,12 +68,11 @@ for (const id of ['light.kitchen', 'binary_sensor.door', 'person.someone', 'lock
   assert.ok(!/opacity:/.test(band), id + ': no alternating shades');
 }
 
-// The timeline's time column: 64 px with a 12-hour profile, 46 px with a 24-hour one (each row is its own grid).
-const columnsOf = (id) => [...Z.sec('m_tl', id, '24h', states, hass, null).matchAll(/minmax\((\d+)px,max-content\)/g)].map((m) => m[1]);
-clockDoc.hass.locale.time_format = '12';
-assert.deepEqual(columnsOf('light.kitchen'), ['64', '64', '64', '64'], '12 h: every row 64 px');
-clockDoc.hass.locale.time_format = '24';
-assert.deepEqual(columnsOf('light.kitchen'), ['46', '46', '46', '46'], '24 h: every row 46 px');
+// The timeline's time column: one list holds it (casoraTimeList), each of the four rows is a subgrid row of it.
+assertTimeList(window, Z.sec('m_tl', 'light.kitchen', '24h', states, hass, null), 4, 'timeline');
+Z.history = () => [];
+assertTimeList(window, Z.sec('m_tl', 'light.kitchen', '24h', states, hass, null), 0, 'timeline without rows');
+Z.history = (h, id) => H[id];
 
 // Active now: the ring is full.
 states['light.kitchen'].state = 'on';
