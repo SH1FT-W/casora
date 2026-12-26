@@ -61,22 +61,31 @@ const check = (name, f) => {
   console.log((ok ? 'ok   ' : 'FAIL ') + name + (ok ? '' : '\n       got  ' + JSON.stringify(got) + '\n       want ' + JSON.stringify(want)));
 };
 
+// The states of the cases, each with its list of players.
+const HOUSE = {
+  a: [{ [MA1]: media(MA1, 'playing', 9, 'x'), [SO1]: media(SO1, 'playing', 1, 'TV') }, [MA1, SO1]],
+  b: [{ [MA1]: media(MA1, 'paused', 300, 'old'), [SO1]: media(SO1, 'playing', 1, 'TV') }, [MA1, SO1]],
+  c: [{ [MA1]: media(MA1, 'paused', 90, 'Song A'), [SO1]: media(SO1, 'paused', 5, 'Song B') }, [MA1, SO1]],
+  d: [{ [MA1]: media(MA1, 'paused', 5), [SO1]: media(SO1, 'paused', 60, 'Song B') }, [MA1, SO1]],
+  f: [{ [MANEW]: media(MANEW, 'playing', 9, 'x'), [SO1]: media(SO1, 'playing', 1, 'TV') }, [MANEW, SO1]],
+};
+
 // ── (a) both play, titles differ
 check('a: both play, titles differ: one row, the first of the list (MA1 started first)', () => [
-  npRows({ [MA1]: media(MA1, 'playing', 9, 'x'), [SO1]: media(SO1, 'playing', 1, 'TV') }, [MA1, SO1]),
+  npRows(...HOUSE.a),
   ['media_player.ma_one:x']]);
 check('a: both play, titles differ, list reversed: the first of the list (SO1)', () => [
-  npRows({ [MA1]: media(MA1, 'playing', 9, 'x'), [SO1]: media(SO1, 'playing', 1, 'TV') }, [SO1, MA1]),
+  npRows(HOUSE.a[0], [SO1, MA1]),
   ['media_player.sonos_one:TV']]);
 
 // ── (b) the first one paused on an old song, the second one plays
 check('b: MA1 paused on an old song, SO1 plays: the playing one is the row', () => [
-  npRows({ [MA1]: media(MA1, 'paused', 300, 'old'), [SO1]: media(SO1, 'playing', 1, 'TV') }, [MA1, SO1]),
+  npRows(...HOUSE.b),
   ['media_player.sonos_one:TV']]);
 
 // ── (c) both paused
 check('c: both paused: the one paused last (SO1) wins', () => [
-  npRows({ [MA1]: media(MA1, 'paused', 90, 'Song A'), [SO1]: media(SO1, 'paused', 5, 'Song B') }, [MA1, SO1]),
+  npRows(...HOUSE.c),
   ['media_player.sonos_one:Song B']]);
 check('c: both paused, sensor.casora_media_paused has the real order (MA1 paused last): MA1 wins', () => {
   const st = { [MA1]: media(MA1, 'paused', 30, 'Song A'), [SO1]: media(SO1, 'paused', 120, 'Song B'),
@@ -84,10 +93,8 @@ check('c: both paused, sensor.casora_media_paused has the real order (MA1 paused
   return [npRows(st, [MA1, SO1]), ['media_player.ma_one:Song A']]; });
 
 // ── (d) the newest paused one has no title, the other paused one has
-check('d: newest paused has no title: the one with a title (SO1) stays, row and badge agree', () => {
-  const st = { [MA1]: media(MA1, 'paused', 5), [SO1]: media(SO1, 'paused', 60, 'Song B') };
-  return [[npRows(st, [MA1, SO1]), badgeRows(st, [MA1, SO1]).filter((r) => r.kind !== 'rest').map((r) => r.id), badgeRows(st, [MA1, SO1]).length],
-    [['media_player.sonos_one:Song B'], [SO1], 1]]; });
+check('d: newest paused has no title: the one with a title (SO1) stays, in the row and in the list', () => [
+  [npRows(...HOUSE.d), badgeRows(...HOUSE.d).map((r) => r.id)], [['media_player.sonos_one:Song B'], [SO1]]]);
 
 // ── (e) two real speakers
 check('e: two speakers, same song: one row with 2 records, badge "2 laufen"; hero keeps "2 Geräte"', () => {
@@ -103,30 +110,23 @@ check('e: two speakers, four players, same song: one row with 2 records', () => 
 
 // ── (f) a Music Assistant player with a pl… id next to a Sonos player: two rows (known limit)
 check('f: MA player with pl… id next to a Sonos player: two rows (known limit)', () => [
-  npRows({ [MANEW]: media(MANEW, 'playing', 9, 'x'), [SO1]: media(SO1, 'playing', 1, 'TV') }, [MANEW, SO1]),
+  npRows(...HOUSE.f),
   ['media_player.ma_new:x', 'media_player.sonos_one:TV']]);
 
-// ── (g) the same states of a, b, c, d and f: Now Playing, badge and rows agree
-const gStates = {
-  a: [{ [MA1]: media(MA1, 'playing', 9, 'x'), [SO1]: media(SO1, 'playing', 1, 'TV') }, [MA1, SO1]],
-  b: [{ [MA1]: media(MA1, 'paused', 300, 'old'), [SO1]: media(SO1, 'playing', 1, 'TV') }, [MA1, SO1]],
-  c: [{ [MA1]: media(MA1, 'paused', 90, 'Song A'), [SO1]: media(SO1, 'paused', 5, 'Song B') }, [MA1, SO1]],
-  d: [{ [MA1]: media(MA1, 'paused', 5), [SO1]: media(SO1, 'paused', 60, 'Song B') }, [MA1, SO1]],
-  f: [{ [MANEW]: media(MANEW, 'playing', 9, 'x'), [SO1]: media(SO1, 'playing', 1, 'TV') }, [MANEW, SO1]],
-};
+// ── (g) for the same states, Now Playing, badge and rows agree
 const counts = (st, ids) => ({ np: npPlayers(st, ids), active: badgeCount(st, ids).active,
   nonRest: badgeRows(st, ids).filter((r) => r.kind !== 'rest').length, rows: badgeRows(st, ids).length, twoDevices: /2 Geräte/.test(hero(st, ids)) });
 const one = { np: 1, active: 1, nonRest: 1, rows: 1, twoDevices: false };
-check('g: state a: records, badge and rows agree, one speaker, no "2 Geräte"', () => [counts(...gStates.a), one]);
-check('g: state b: records, badge and rows agree, one speaker, no "2 Geräte"', () => [counts(...gStates.b), one]);
-check('g: state c: records, badge and rows agree, one speaker, no "2 Geräte"', () => [counts(...gStates.c), one]);
-check('g: state d: records, badge and rows agree, one speaker, no "2 Geräte"', () => [counts(...gStates.d), one]);
-check('g: state f: records, badge and rows agree, two speakers, "2 Geräte"', () => [counts(...gStates.f),
+check('g: state a: records, badge and rows agree, one speaker, no "2 Geräte"', () => [counts(...HOUSE.a), one]);
+check('g: state b: records, badge and rows agree, one speaker, no "2 Geräte"', () => [counts(...HOUSE.b), one]);
+check('g: state c: records, badge and rows agree, one speaker, no "2 Geräte"', () => [counts(...HOUSE.c), one]);
+check('g: state d: records, badge and rows agree, one speaker, no "2 Geräte"', () => [counts(...HOUSE.d), one]);
+check('g: state f: records, badge and rows agree, two speakers, "2 Geräte"', () => [counts(...HOUSE.f),
   { np: 2, active: 2, nonRest: 2, rows: 2, twoDevices: true }]);
 
 // ── (h) the devices arrive after the first call: the speaker is one from then on
 check('h: devices {} at first gives two, the devices arrive with unchanged states: one', () => {
-  const st = { [MA1]: media(MA1, 'playing', 9, 'x'), [SO1]: media(SO1, 'playing', 1, 'TV') };
+  const [st] = HOUSE.a;
   hass.devices = {};
   const before = [npPlayers(st, [MA1, SO1]), badgeCount(st, [MA1, SO1]).active];
   hass.devices = Object.assign({}, FULL_DEVICES);
