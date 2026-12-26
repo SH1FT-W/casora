@@ -11,7 +11,7 @@
 //   4. every card template rendered like button-card 7 does (variables, fields, nested cards with and without
 //      do_not_eval, actions, popup content) against a house where every name, state, title and area is such a
 //      template: none of them runs, and no do_not_eval card holds a template it would have needed the parent for.
-// @deckt: casora-core.js#casoraNoEval,_casoraNPRef,_casoraNPRec, 09-weich-wiedergabe.js#open, 01-basis.js#openViaCard,casoraPopupTitle, 05-weich-mehr.js#own,layout, 02-devices.js#own, 23-frigate.js, 24-klingel.js, 28-free-tile.js, 29-eigene-badges.js#cardConfig, 30-fridge.js, casora-chart.js
+// @deckt: casora-core.js#casoraNoEval,_casoraNPRef,_casoraNPRec, 09-weich-wiedergabe.js#open,openRec, 01-basis.js#openViaCard,casoraPopupTitle, 05-weich-mehr.js#own,layout, 02-devices.js#own, 23-frigate.js, 24-klingel.js, 28-free-tile.js, 29-eigene-badges.js#cardConfig, 30-fridge.js, casora-chart.js
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as CHK from '../../tools/noeval-check.mjs';
@@ -312,7 +312,7 @@ const expectClean = (what, f) => {
   try { quiet(f); } catch (e) { failures.push(what + ': threw ' + e.message); return; }
   if (pwned()) failures.push(what + ': ran "' + PWN + '"');
 };
-// Now playing: records from the house, the cards that show them (phone row + rail, desktop stack, chip, controls).
+// Now playing: records from the house, the cards that show them (phone row + rail, desktop stack, controls).
 const NPV = { pause_timeout_minutes: 10, show_media_player_1: true, media_player_1: 'media_player.x' };
 expectClean('now playing: records hold the hostile title', () => {
   const list = window._casoraNP(states, NPV);
@@ -348,21 +348,22 @@ expectClean('now playing: phone tap on a player (09-weich-wiedergabe open, openV
   try { mountCard(made[0], 'np-tap', 0); } finally { cap.done(); }
   assert.ok(STATS.popups > 0, 'the popup content was rendered');
 });
-// The phone tap on an activity row (game, Discord, PSN) keeps its own path: the now-playing primary card of the record,
-// by a ref (src_ref). A record that reached a config would run here.
-expectClean('now playing: phone tap on an activity row (casora_now_playing_primary by src_ref)', () => {
+// The phone tap on an activity row (game, Discord, PSN) builds the casora_game card of the record: its title and picture
+// go in guarded (casoraNoEval), so a title shaped "[[[ … ]]]" does not run when the card renders.
+expectClean('now playing: phone tap on an activity row (casora_game, title and picture guarded)', () => {
   states['sensor.psn_1'] = { entity_id: 'sensor.psn_1', state: 'playing', attributes: { full_title: PWN, friendly_name: PWN },
     last_changed: '2026-11-04T08:00:00Z', last_updated: '2026-11-04T08:00:00Z', context: {} };
   try {
     const rec = window._casoraNP(states, { show_psn_1: true, psn_1: 'sensor.psn_1', pause_timeout_minutes: 10 })[0];
     assert.ok(rec && rec.kind !== 'player', 'the record is an activity row');
-    let cfg = null;
-    const prev = window._casoraNotifyOpenViaCard;
-    window._casoraNotifyOpenViaCard = (id, done, c) => { cfg = c; };
-    try { window._casoraNPSoft._open({ kind: 'phone', list: [rec], card: null }, rec.key); } finally { window._casoraNotifyOpenViaCard = prev; }
-    assert.equal(cfg && cfg.template, 'casora_now_playing_primary', 'the now-playing primary card');
+    const made = buildCards(() => window._casoraNPSoft._open({ kind: 'phone', list: [rec], card: null }, rec.key));
+    assert.equal(made.length, 1, 'one card built for the row');
+    assert.equal(made[0].template, 'casora_game', 'the game template');
+    assert.equal(made[0].entity, 'sensor.psn_1', 'with the row\'s entity');
+    assert.notEqual(made[0].variables.game, PWN, 'the title is not the raw "[[[ … ]]]" text');
+    assert.equal(made[0].variables.game.indexOf('\u200b'), 0, 'the title is guarded');
     const cap = capture();
-    try { mountCard(cfg, 'np-tap-activity', 0); } finally { cap.done(); }
+    try { mountCard(made[0], 'np-tap-activity', 0); } finally { cap.done(); }
   } finally { delete states['sensor.psn_1']; }
 });
 // A row's popup card takes the player's own icon and volume from the Studio (CASORA_SETTINGS.media.players). A value

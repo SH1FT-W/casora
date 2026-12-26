@@ -5,8 +5,9 @@
 // Part 1, through the seam window._casoraNPSoft._open (09-weich-wiedergabe.js) with the call stubbed: the arguments of
 // window._casoraNotifyOpenViaCard(entity, done, null, noTile, checked, popupOnly), and what a callback answer does.
 // Part 2, the real openViaCard and guard (01-basis.js, casora-core.js) with the dashboard scripts loaded: the popup
-// that opens, its _entity, a player hidden for this user, a tile whose tap switches. Part 3, the activity rows keep
-// what they opened before (their hidden tile on Home, the now-playing primary popup on the phone).
+// that opens, its _entity, a player hidden for this user, a tile whose tap switches. Part 3, the activity rows: their
+// hidden tile on Home, the casora_game popup elsewhere (openRec), the guard for a hidden entity. Part 4, the templates:
+// the Player popup body exists once (casora_media), and the primary's tap is openRec(variables.src).
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -34,6 +35,8 @@ const roomCard = (key) => ({ shadowRoot: { getElementById: (id) => (id === 'badg
 const noTile = { shadowRoot: { getElementById: () => null } };
 win._casoraNPRef = (rec) => 'np:' + rec.key;
 win._casoraNotifyOpenViaCard = (...args) => { calls.push(args); };
+// The same guard as casora-core.js (casoraNoEval): a text shaped "[[[ … ]]]" gets a zero-width space in front.
+win.casoraNoEval = (v) => (typeof v === 'string' && /^\s*\[\[\[/.test(v) ? '\u200b' + v : v);
 win.casoraPopup = { moreInfo: (id) => more.push(id) };
 const reset = () => { taps.length = 0; calls.length = 0; more.length = 0; };
 
@@ -100,13 +103,111 @@ step('home: a game row still taps its hidden tile', () => {
   assert.equal(calls.length, 0, 'openViaCard is not called');
 });
 
-step('phone: a game row opens the now-playing primary popup, as before', () => {
+step('phone: a game row opens its casora_game popup with the entity, the guard on', () => {
   NP._open({ kind: 'phone', card: noTile, list: [activity('psn1', 'sensor.psn_1')] }, 'psn1');
   assert.equal(calls.length, 1, 'one call');
-  assert.equal(calls[0][0], null, 'no entity in the call');
-  assert.equal(calls[0][2].template, 'casora_now_playing_primary', 'the now-playing primary template');
-  assert.equal(calls[0][4], true, 'checked: no guard, as before');
+  assert.equal(calls[0][0], 'sensor.psn_1', 'the row\'s entity');
+  assert.equal(calls[0][2].template, 'casora_game', 'the game template');
+  assert.equal(calls[0][2].entity, 'sensor.psn_1', 'with the entity');
+  assert.equal(calls[0][2].variables.game, 'Spiel', 'the title, guarded');
+  assert.equal(calls[0][2].variables.art_url, '', 'the picture, guarded (none here)');
+  assert.equal(calls[0][3], true, 'noTile');
+  assert.equal(calls[0][4], false, 'checked false: the guard for hidden devices runs');
+  assert.equal(calls[0][5], true, 'popupOnly: the popup carries its entity (openViaCard adds _entity only then), as from a tile');
 });
+
+step('phone: a game row whose title is shaped as a template gets it guarded, not run', () => {
+  NP._open({ kind: 'phone', card: noTile, list: [Object.assign(activity('psn2', 'sensor.psn_2'), { title: '[[[ window.__pwned = 1 ]]]', art: '[[[ 1 ]]]' })] }, 'psn2');
+  assert.equal(calls.length, 1, 'one call');
+  assert.equal(calls[0][2].variables.game, '\u200b[[[ window.__pwned = 1 ]]]', 'the title keeps a zero-width space in front');
+  assert.equal(calls[0][2].variables.art_url, '\u200b[[[ 1 ]]]', 'the picture too');
+});
+
+step('wave menu: a game row opens its casora_game popup (no hidden card of the wave needed)', () => {
+  NP._open({ kind: 'wave', card: null, list: [activity('psn1', 'sensor.psn_1')] }, 'psn1');
+  assert.equal(calls.length, 1, 'one call');
+  assert.equal(calls[0][2].template, 'casora_game', 'the game template');
+});
+
+// A record of kind 'player' whose entity is no media_player (media_player_1..10 is taken from the card config without a
+// domain check, casora-core.js) is not a Player popup: the call is not made, the HA dialog of the entity opens instead.
+step('openRec: a player record with a non-media entity opens the HA dialog, no player call', () => {
+  NP.openRec({ key: 'mp9', kind: 'player', entity: 'light.not_a_player', title: 'Lampe' });
+  assert.equal(calls.length, 0, 'openViaCard is not called');
+  assert.deepEqual(more, ['light.not_a_player'], 'the HA dialog of the entity');
+});
+
+// (4) The templates: the Player popup body exists once, in casora_media; the primary's tap calls openRec.
+const TPL = JSON.parse(fs.readFileSync(new URL('dashboards/casora/button_card_templates.json', ROOT), 'utf8'));
+const popupsOf = (node, out = []) => {
+  if (Array.isArray(node)) node.forEach((x) => popupsOf(x, out));
+  else if (node && typeof node === 'object') {
+    if (node.casora_popup && typeof node.casora_popup.content === 'string') out.push(node.casora_popup.content);
+    Object.values(node).forEach((x) => popupsOf(x, out));
+  }
+  return out;
+};
+// The marker "const _cine =" is in the Player popup body once and in no other popup: counted over every template (a
+// second copy anywhere, also inside casora_media, makes it 2), in the source and in the built bundle.
+const BODY_MARK = 'const _cine =';
+const countBody = (tpls) => Object.keys(tpls).reduce((n, k) => n + popupsOf(tpls[k]).reduce((m, c) => m + c.split(BODY_MARK).length - 1, 0), 0);
+const BUILT = JSON.parse(fs.readFileSync(new URL('custom_components/casora/panel/casora-templates.json', ROOT), 'utf8')).templates;
+step('templates: the Player popup body exists once, in casora_media (source and built bundle)', () => {
+  assert.equal(countBody(TPL), 1, 'the body occurs once in the source');
+  assert.equal(countBody(BUILT), 1, 'the body occurs once in the built bundle');
+  assert.ok(popupsOf(TPL.casora_media).some((c) => c.includes(BODY_MARK)), 'and that one is casora_media');
+});
+// The primary's tap is the real JavaScript from the JSON, run with variables.src as the card gives it.
+const tapBody = (name) => {
+  const js = TPL[name].tap_action.javascript;
+  const m = /^\s*\[\[\[([\s\S]*)\]\]\]\s*$/.exec(js || '');
+  assert.ok(m, name + ': the tap is one [[[ ]]] script');
+  return m[1];
+};
+const runPrimaryTap = (src) => new Function('window', 'variables', tapBody('casora_now_playing_primary'))(win, { src });
+step('primary tap: no popup copy of its own, it calls openRec', () => {
+  assert.equal(TPL.casora_now_playing_primary.tap_action.casora_popup, undefined, 'no casora_popup in the tap');
+  assert.equal(TPL.casora_now_playing_primary.tap_action.action, 'javascript', 'a javascript tap');
+  assert.match(tapBody('casora_now_playing_primary'), /_casoraNPSoft\?\.openRec\(variables\.src\)/, 'calls openRec');
+});
+step('primary tap with a player record: the openViaCard call of the player', () => {
+  runPrimaryTap(player('mp1', 'media_player.a'));
+  assert.equal(calls.length, 1, 'one call');
+  assert.equal(calls[0][0], 'media_player.a', 'the player entity');
+  assert.equal(calls[0][2], null, 'no config');
+  assert.equal(calls[0][3], true, 'noTile');
+  assert.equal(calls[0][5], true, 'popupOnly');
+});
+step('primary tap with src null: nothing happens', () => {
+  runPrimaryTap(null);
+  assert.equal(calls.length, 0, 'no call');
+  assert.equal(taps.length, 0, 'no tap');
+  assert.equal(more.length, 0, 'no HA dialog');
+});
+
+// (5) The phone's carousel (designs without the Casora look): a tap on a card that is cut off at the edge scrolls it into
+// view, and the card does not get the tap. When the row cannot move any further (one card, a few px wider
+// than the row's inner edges, or the last card with the row at its end), the card gets the tap. The code is the real block from the template.
+const RAIL = /const scroller = [^\n]*\n([\s\S]*?)\n\s*\/\* ── NP PROBE/.exec(JSON.stringify(TPL.casora_mobile_now_playing).replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\\\/g, '\\'));
+assert.ok(RAIL, 'the carousel tap code is in casora_mobile_now_playing');
+const railTap = (type, { scrollWidth, left, right, at = 0 }) => {
+  const on = {}; let stopped = 0, scrolled = 0;
+  const slot = { id: 'media1', getBoundingClientRect: () => ({ left, right, width: right - left }) };
+  const scroller = { scrollWidth, clientWidth: 385, scrollLeft: at, scrollTo: () => { scrolled++; }, addEventListener: (t, f) => { on[t] = f; },
+    getBoundingClientRect: () => ({ left: 4, right: 389 }) };
+  new Function('scroller', 'getComputedStyle', RAIL[1])(scroller, () => ({ paddingLeft: '16px', paddingRight: '16px' }));
+  on.touchstart({ touches: [{ clientX: 100, clientY: 300 }] });
+  on[type]({ type, composedPath: () => [slot, scroller], changedTouches: [{ clientX: 100, clientY: 300 }], cancelable: true, preventDefault: noop, stopPropagation: () => { stopped++; } });
+  return { stopped, scrolled };
+};
+for (const type of ['touchend', 'click']) {
+  step('carousel: the only card, wider than the row\'s inner edges, gets the ' + type, () =>
+    assert.deepEqual(railTap(type, { scrollWidth: 385, left: 20, right: 381 }), { stopped: 0, scrolled: 0 }));
+  step('carousel: a card cut off at the edge of a row that scrolls still comes into view first (' + type + ')', () =>
+    assert.deepEqual(railTap(type, { scrollWidth: 730, left: 363, right: 698 }), { stopped: 1, scrolled: 1 }));
+  step('carousel: the last card with the row at its end gets the ' + type, () =>
+    assert.deepEqual(railTap(type, { scrollWidth: 706, left: 44, right: 379, at: 321 }), { stopped: 0, scrolled: 0 }));
+}
 
 // ── Part 2: the real openViaCard and guard ──────────────────────────────────────────────────────────────────────────
 // The dashboard scripts load into this process. The guard reads the dashboard config through hass.callWS, the card
@@ -119,9 +220,12 @@ const DASH = { views: [{ path: 'home', cards: [
   { type: 'custom:button-card', template: 'casora_media', entity: 'media_player.qa_c', visibility: [{ condition: 'user', users: ['B'] }],
     tap_action: { action: 'fire-dom-event', casora_popup: { title: 'QA tile C', content: 'qa' } } },
   { type: 'custom:button-card', template: 'casora_media', entity: 'media_player.qa_d', tap_action: { action: 'fire-dom-event' } },
+  // A game sensor hidden for user B: a game row of it opens nothing for user A.
+  { type: 'custom:button-card', template: 'casora_game', entity: 'sensor.qa_game_b', visibility: [{ condition: 'user', users: ['B'] }] },
 ] }], button_card_templates: { casora_media: { tap_action: { action: 'fire-dom-event', casora_popup: { title: 'QA Media', content: 'qa' } } } } };
+const SENSOR = (n) => ({ entity_id: n, state: 'playing', attributes: { friendly_name: 'QA ' + n }, last_changed: '2026-11-04T08:00:00Z', context: {} });
 const PLAYER = (n) => ({ entity_id: n, state: 'playing', attributes: { friendly_name: 'QA ' + n.slice(13) }, last_changed: '2026-11-04T08:00:00Z', context: {} });
-const hass = { user: { id: 'A' }, states: { 'media_player.qa_e': PLAYER('media_player.qa_e'),  'media_player.qa_a': PLAYER('media_player.qa_a'), 'media_player.qa_b': PLAYER('media_player.qa_b'), 'media_player.qa_c': PLAYER('media_player.qa_c'), 'media_player.qa_d': PLAYER('media_player.qa_d') }, language: 'de', locale: { language: 'de' },
+const hass = { user: { id: 'A' }, states: { 'sensor.qa_game_a': SENSOR('sensor.qa_game_a'), 'sensor.qa_game_b': SENSOR('sensor.qa_game_b'), 'media_player.qa_e': PLAYER('media_player.qa_e'),  'media_player.qa_a': PLAYER('media_player.qa_a'), 'media_player.qa_b': PLAYER('media_player.qa_b'), 'media_player.qa_c': PLAYER('media_player.qa_c'), 'media_player.qa_d': PLAYER('media_player.qa_d') }, language: 'de', locale: { language: 'de' },
   config: { unit_system: { temperature: '°C' }, components: [] },
   connection: { subscribeEvents: () => Promise.resolve(noop), subscribeMessage: () => Promise.resolve(noop) },
   callWS: async (m) => (m.type === 'lovelace/config' ? DASH : []), callService: () => Promise.resolve() };
@@ -222,6 +326,22 @@ await realStep('setting: a player without one: its popup card is unchanged (no i
     const c = lastCard('media_player.qa_e');
     assert.ok(c, 'the popup card was built');
     assert.deepEqual(c.cfg, { type: 'custom:button-card', template: 'casora_media', entity: 'media_player.qa_e' });
+  });
+
+await realStep('real: a game row of a sensor hidden for this user opens nothing and no HA dialog',
+  () => NPR._open({ kind: 'phone', card: noTile, list: [activity('g2', 'sensor.qa_game_b')] }, 'g2'),
+  () => {
+    assert.equal(opened.length, 0, 'no popup');
+    assert.deepEqual(realMore, [], 'no HA dialog');
+    assert.equal(made.filter((c) => c.cfg && c.cfg.entity === 'sensor.qa_game_b').length, 0, 'no game card built');
+  });
+await realStep('real: a visible game row builds its casora_game card with the entity',
+  () => NPR._open({ kind: 'phone', card: noTile, list: [activity('g1', 'sensor.qa_game_a')] }, 'g1'),
+  () => {
+    const c = made.filter((x) => x.cfg && x.cfg.entity === 'sensor.qa_game_a').pop();
+    assert.ok(c, 'the game card was built');
+    assert.equal(c.cfg.template, 'casora_game', 'the game template');
+    assert.equal(c.cfg.variables.game, 'Spiel', 'the title');
   });
 
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }

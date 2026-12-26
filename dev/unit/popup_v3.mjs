@@ -41,7 +41,6 @@ const MIGRIERT = [
     from: 'window._casoraEntityPopup = function', to: '// ── Media popup', stages: 1 },
   // S1 dial with the record, and S5 (the game's picture) for a game account without a player (casora_game).
   { popup: 'Medien-Player', vorlagen: ['casora_media'], file: null, stages: 2 },
-  { popup: 'Now Playing (Kachel/Chip)', vorlagen: ['casora_now_playing_primary', 'casora_now_playing_chip'], file: null, stages: 2 },
   { popup: 'Medien-Badge', vorlagen: ['casora_popup_media'], file: '32-media-badge.js', from: '  B.stage = function', to: '  B.sec = function', stages: 2 },
   // S4: the generic appliance's stage, and the oven's (Home Connect, also on a dishwasher tile) with its unavailable branch.
   { popup: 'Gerät mit Ablauf / Backofen', vorlagen: ['casora_appliance', 'casora_popup_oven'], file: '02-devices.js', from: '/* Popup v3 of the generic appliance tile', to: null, stages: 3 },
@@ -279,7 +278,7 @@ for (const m of MIGRIERT) {
   const KNOWN = {
     breite: { re: /--popup-(?:min|max)-width:\s*(?:min\()?(?!(?:552|900|920)px)\d+px/,
       ok: { [LOCAL + '18-ziele.js']: 'camera full screen', [LOCAL + '23-frigate.js']: 'Frigate full screen',
-        'tpl:casora_now_playing_chip': 'browser_mod fallback', 'tpl:casora_popup_scenes': 'browser_mod fallback' } },
+        'tpl:casora_popup_scenes': 'browser_mod fallback' } },
     kopf: { re: /font-size:\s*28px\s*;\s*font-weight:\s*800/, ok: { [LOCAL + '03-popups.js']: 'light popup without the Casora theme' } },
     pfeil: { re: /M1 1L6 6L1 11|mdi:chevron-right/,
       ok: { [LOCAL + '06-kalender.js']: 'waste calendar month paging', [LOCAL + '13-schloss.js']: 'lock history pill', [LOCAL + '59-media-library.js']: 'library rows: names from outside, built as nodes instead of markup',

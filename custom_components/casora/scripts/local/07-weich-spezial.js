@@ -15,7 +15,7 @@
   var ROW = 'var(--casora-soft-row-fill, rgba(140,115,90,0.07))';
   var CTL = 'var(--casora-soft-control-fill, rgba(140,115,90,0.10))';
 
-  // ── Media (casora_media, casora_now_playing_chip/_primary) ─────────────────
+  // ── Media (casora_media) ─────────────────
   // Extra rules after the media popup's own <style> (soft only):
   // label, large round cover corner, round progress and volume bars,
   // sand circles for the buttons, play button in colour, sources as sand pills.

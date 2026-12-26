@@ -27,9 +27,9 @@ const html = M.cinema({ image: '/c.jpg?a=1&b="x', html: 'BODY', sources: [{ text
 assert.ok(html.includes('class="hui-cine" data-src="/c.jpg?a=1&amp;b=&quot;x"'), 'marker with the escaped cover');
 assert.ok(html.includes('BODY') && html.includes('A&lt;b&gt;') && html.includes('select_source'), 'body and source pill');
 
-// 3. All three media popups take it, with the volume as a bar; without a cover the wheel.
+// 3. The media popup takes it, with the volume as a bar; without a cover the wheel.
 const T = JSON.parse(rd('dashboards/casora/button_card_templates.json'));
-for (const n of ['casora_media', 'casora_now_playing_chip', 'casora_now_playing_primary']) {
+for (const n of ['casora_media']) {
   const lit = T[n].tap_action.casora_popup.content.match(/custom_fields: \{ body: ("\[\[\[\\n  const UI = window\._casoraUI;[\s\S]*?\]\]\]") \}/);
   assert.ok(lit, n + ': wheel body');
   const src = (0, eval)(lit[1]).trim().replace(/^\[\[\[/, '').replace(/\]\]\]$/, '');

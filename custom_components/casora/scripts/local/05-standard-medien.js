@@ -1326,7 +1326,7 @@ window._hpMultiTap = function (ev, kind) {
   if (window._casoraMediaHead) return;
   window._casoraMediaHead = function (src, hass) {
     var tpl = [].concat((src && src._config && src._config.template) || []).join(' ');
-    if (!/\bcasora_(media|now_playing_chip|now_playing_primary)\b/.test(tpl)) return null;
+    if (!/\bcasora_media\b/.test(tpl)) return null;
     var so = src._stateObj, id = so && so.entity_id;
     if (!id || !/^media_player\./.test(id)) return null;
     var cur = (hass && hass.states && hass.states[id]) || so;

@@ -52,7 +52,7 @@ near(P({ entity: E, pos: 11, dur: 129, posAt: at0, playing: false }, T0 + 500).p
 near(P({ entity: E, pos: 12, dur: 129, posAt: T0 + 400, playing: false }, T0 + 500).pos, 12, 'skip cleared by any report');
 Date.now = realNow;
 
-// ── (2) markup of the three media popups ─────────────────────────────────
+// ── (2) markup of the media popup ────────────────────────────────────────
 const tpl = JSON.parse(fs.readFileSync(new URL('../../dashboards/casora/button_card_templates.json', import.meta.url), 'utf8'));
 const bodyOf = (outer) => {
   const i = outer.indexOf('custom_fields: { body: "[[[');
@@ -68,7 +68,7 @@ const win = { _casoraUI: { tokens: { font: 'x', ink: '#000', ink2: '#111', ink3:
 const run = (code, attrs, st) => new Function('window', 'entity', 'states', 'hass', 'variables', 'user', code)(win,
   { entity_id: E, state: st || 'playing', attributes: attrs }, {}, { states: {} }, {}, {});
 const base = { media_title: 'T', media_artist: 'A', media_duration: 129, media_position: 11, media_position_updated_at: new Date().toISOString(), volume_level: 0.4 };
-for (const k of ['casora_media', 'casora_now_playing_chip', 'casora_now_playing_primary']) {
+for (const k of ['casora_media']) {
   const code = bodyOf(tpl[k].tap_action.casora_popup.content);
   const seek = run(code, Object.assign({}, base, { supported_features: 2 | 1 | 16 | 32 | 4 | 16384 }));
   assert.match(seek, /<div class="hm-prog seek"><div class="hm-seek" role="slider" tabindex="0" aria-label="Wiedergabeposition"/, k + ': slider');
