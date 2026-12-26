@@ -69,7 +69,7 @@
   // Which layout Casora picks from the screen: the same media queries the scripts and templates use.
   //   phone        casora-core MOBILE_MQ / isPhone(): phone look of popups, menus, badges
   //   phone_land   casora-core LANDSCAPE_MQ: phone turned sideways
-  //   wide_hero    layout-offsets isDesktopOrTablet(): the hero (title, weather, badges) is fitted above the tiles
+  //   wide_hero    layout-offsets isDesktopOrTablet(): desktop and tablet, where the hero (title, weather, badges) sits above the tiles
   //   touch_tablet templates' tablet rules (768–1400 wide, at least 501 high, coarse pointer or no hover)
   //   tablet_nav   the tablet navbar's test (hover none, coarse pointer, at least 600 wide); screensaver and idle
   //                return also need a screen short side of 480 px or more (casoraIsWallTablet)
@@ -117,8 +117,6 @@
       navVariant: ['desktop', 'tablet'].indexOf(L.nav) >= 0 ? L.nav : null,
       page: ['home', 'room'].indexOf(L.page) >= 0 ? L.page : '?',
       media: media,
-      heroFit: L.heroFit && typeof L.heroFit === 'object'
-        ? { shift: num(L.heroFit.shift), size: num(L.heroFit.size, 1), size0: num(L.heroFit.size0, 1), need: num(L.heroFit.need) } : null,
       heroTop: num(L.heroTop),
       // Phone: where the head capsule (bell, Assist, ⋯) sits, and the head's reserve above the title (#309).
       headPill: ['bar', 'top', 'hidden'].indexOf(L.headPill) >= 0 ? L.headPill : null,
@@ -165,8 +163,6 @@
     add('dashboard', d.dashboard + (d.navVariant ? ' · nav ' + d.navVariant : '') + ' · page ' + d.page);
     var on = D.QUERIES.map(function (q) { return q[0]; }).filter(function (k) { return d.media[k]; });
     add('layout_rules', on.length ? on.join(', ') : 'none');
-    add('hero_fit', d.heroFit ? 'shift ' + px(d.heroFit.shift) + (d.heroFit.size ? ' · title ' + px(d.heroFit.size0) + ' → ' + px(d.heroFit.size) : '')
-      + ' · short by ' + px(d.heroFit.need) : 'none');
     add('hero_top', px(d.heroTop));
     if (d.headPill) add('head_pill', d.headPill + ' · reserve ' + px(d.headReserve));
     add('viewport', d.viewport.w + 'x' + d.viewport.h);
@@ -316,13 +312,11 @@
     L.dashboard = mobile ? 'phone' : 'desktop';
     var navs = pierce('casora-nav-bar, casora-nav').filter(function (n) { return n._variant; });
     L.nav = navs.length ? navs[0]._variant : null;
-    var ht = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hero-top'));
-    L.heroTop = isFinite(ht) ? ht : null;
     var filt = W._casoraFilter && W._casoraFilter.get ? W._casoraFilter.get() : null;
 
     var title = null, headBoxes = [], badgeRows = [], tileBoxes = [];
     if (!mobile) {
-      // Desktop / tablet: the room card (layout-offsets.js findRoomHeaderStack) – #container holding the badge rows.
+      // Desktop / tablet: the room card – #container holding the badge rows.
       var media = pierce('#badges_media');
       var cont = null;
       for (var i = 0; i < media.length && !cont; i++) {
@@ -332,8 +326,9 @@
       var sr = cont && cont.getRootNode();
       var host = sr && sr.host;
       if (host) {
-        L.heroFit = host._casoraHeroFit || null;
-        var hv = parseFloat(getComputedStyle(host).getPropertyValue('--hero-top'));
+        // --hero-top is an unresolved max() on the host, so read the resolved padding of the room card instead.
+        var card = host.shadowRoot && host.shadowRoot.querySelector('ha-card');
+        var hv = card ? parseFloat(getComputedStyle(card).paddingTop) : NaN;
         if (isFinite(hv)) L.heroTop = hv;
         title = box(sr.querySelector('#name')) ? sr.querySelector('#name') : box(sr.querySelector('#n')) ? sr.querySelector('#n') : null;
         ['#temperature', '#weather', '#name', '#n'].forEach(function (s) { headBoxes.push(box(sr.querySelector(s))); });
@@ -347,7 +342,7 @@
           else badgeRows.push({ k: rows[j].id.replace(/^badges_/, ''), r: rb });
         }
       }
-      // First tile row: the visible smart row (layout-offsets findActiveEntityRow / tilesTop).
+      // First tile row: the visible smart row (layout-offsets findActiveEntityRow).
       var srows = pierce('casora-smart-row').filter(function (r) { return r._scrollMode === false && box(r); });
       if (!srows.length) srows = pierce('casora-smart-row').filter(function (r) { return box(r); });
       (srows[0] && srows[0]._wrappers || []).forEach(function (wr) {

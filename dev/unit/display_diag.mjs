@@ -1,7 +1,7 @@
 // Display diagnosis on the affected device (scripts/local/41-display-diag.js, issue #123): the pure collector and the
 // text it formats. Expected: viewport, visual viewport, screen, pixel ratio and media queries from a window-like
 // object; the text zoom factor from the 100px test box (Android font scale / Fully Kiosk text zoom); Fully Kiosk from
-// its user agent or window.fully, the Android WebView version; the hero fit and measured heights; overlap of badge
+// its user agent or window.fully, the Android WebView version; the hero's resolved top and measured heights; overlap of badge
 // rows and tiles named; nothing private (names, entity ids, URLs) in the text – unknown values become "?".
 //   node dev/unit/display_diag.mjs
 import fs from 'node:fs';
@@ -29,7 +29,7 @@ const probe = {
   date: '2026-11-04', casora: '26.11.12', stamp: '1762250000', ha: '2026.11.0', language: 'de', theme: 'Casora', dark: true,
   textPx: 130, adjustPx: 130, rootPx: 20.8, safe: { t: 0, r: 0, b: 0, l: 0 }, header: 'hidden', sidebar: 'hidden',
   layout: { dashboard: 'desktop', nav: 'tablet', page: 'home', heroTop: 140, titlePx: 64,
-    heroFit: { shift: 22, size: 52.5, size0: 64, need: 40 } },
+    },
   heights: { head: 190, title: 77, badges: 46, sub: [{ k: 'climate', h: 44 }, { k: 'sensor.secret_room', h: 1 }],
     tiles: 128, tileCount: 4, gap: -12, overlap: 12, overlapWhat: 'sub_badges_over_tiles' },
 };
@@ -72,8 +72,8 @@ assert.match(env('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/60
 assert.match(env('Mozilla/5.0 (X11; Linux x86_64; rv:132.0) Gecko/20100101 Firefox/132.0').browser, /^firefox 132/);
 assert.equal(env(UA_FULLY.replace('; wv', '')).webview, null, 'no "; wv)": not a WebView');
 
-// Hero fit and heights; a sub row key that is not a plain word is dropped.
-assert.deepEqual(d.heroFit, { shift: 22, size: 52.5, size0: 64, need: 40 });
+// Heights; a sub row key that is not a plain word is dropped.
+assert.equal(d.heroTop, 140, 'hero top from the room card');
 assert.deepEqual(d.heights.sub, [{ k: 'climate', h: 44 }]);
 assert.equal(d.heights.overlap, 12);
 
@@ -91,7 +91,7 @@ const text = D.format(d);
 const lines = text.split('\n');
 assert.ok(lines.every((l) => /^[a-z_]+: /.test(l)), 'every line is "key: value"');
 const keys = lines.map((l) => l.split(':')[0]);
-for (const k of ['casora_display_diagnosis', 'casora', 'home_assistant', 'language', 'dashboard', 'layout_rules', 'hero_fit',
+for (const k of ['casora_display_diagnosis', 'casora', 'home_assistant', 'language', 'dashboard', 'layout_rules',
   'viewport', 'visual_viewport', 'screen', 'device_pixel_ratio', 'orientation', 'pointer', 'text_zoom', 'root_font',
   'text_size_adjust', 'reduced_motion', 'color_scheme', 'theme', 'ha_header', 'safe_area', 'app', 'user_agent',
   'height_head', 'height_badges', 'height_sub_badges', 'height_tiles', 'gap_badges_tiles', 'overlap']) {
@@ -103,7 +103,7 @@ assert.equal(line('visual_viewport'), 'visual_viewport: 1280x800 · scale 1');
 assert.match(line('text_zoom'), /^text_zoom: 1\.30 \(100px test → 130px\) · ENLARGED TEXT$/);
 assert.match(line('dashboard'), /desktop · nav tablet · page home/);
 assert.match(line('layout_rules'), /touch_tablet/);
-assert.match(line('hero_fit'), /shift 22px · title 64px → 52\.5px/);
+assert.equal(line('hero_top'), 'hero_top: 140px');
 assert.match(line('app'), /Fully Kiosk · chrome 120.* · android 11 · Android WebView 120/);
 assert.equal(line('overlap'), 'overlap: sub_badges_over_tiles 12px');
 assert.equal(line('height_sub_badges'), 'height_sub_badges: climate 44px');
