@@ -103,8 +103,8 @@ for (const o of [{ width: 1280, height: 900, dark: false, theme: 'Casora', touch
   await page.keyboard.press('Enter');
   await page.waitForTimeout(800);
   await check(wo + 'Enter on the focused play key plays again', (await state()).s === 'playing', await state());
-  const keys = await page.evaluate(() => [...window.__pierce('casora-media-library', window.casoraPopup.surface)[0].shadowRoot.querySelectorAll('.np-k')].every((x) => x.getBoundingClientRect().height >= 44));
-  await check(wo + 'the bar’s keys are at least 44 high', keys);
+  const barKeysTall = await page.evaluate(() => [...window.__pierce('casora-media-library', window.casoraPopup.surface)[0].shadowRoot.querySelectorAll('.np-k')].every((x) => x.getBoundingClientRect().height >= 44));
+  await check(wo + 'the bar’s keys are at least 44 high', barKeysTall);
   await tap(lib().locator('.np-k.lg'));
   await page.waitForTimeout(800);
   await check(wo + 'the bar pauses', (await state()).s === 'paused', await state());
