@@ -573,7 +573,7 @@
       // "lädt" only when the state word does not say it already ("Lädt · Akku 87 % · lädt").
       if (s.battery != null) sub.push('Akku ' + Math.round(s.battery) + ' %' + (s.charging && s.label !== 'Lädt' ? ' · lädt' : ''));
       if (s.online === false) sub.push('Offline');
-      else if (s.nextStart && !s.run && !s.returning) sub.push('Nächster Start ' + s.nextStart);
+      else if (part === 'hero' && s.nextStart && !s.run && !s.returning) sub.push('Nächster Start ' + s.nextStart);
       else if (s.left != null && s.run) sub.push('noch ' + M.dur(s.left * 60000));
       // Dial (richtlinien §4.8): the ring is the battery, the keys are moons.
       if (part === 'stage') return UI.stage('progress', { value: s.label, unit: '', word: sub.join(' · ') || null, state: s.dead ? 'na' : null,
