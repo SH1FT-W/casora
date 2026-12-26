@@ -2,8 +2,8 @@
 // @parallel: ui
 // @deckt: dashboards/casora/button_card_templates.json#casora_room custom_components/casora/scripts/layout-offsets.js
 // Reported: on 1280x720 the hero (weather, room title, first badge row) sat up to 87 px higher in one room than in
-// another, and moved again when a badge row opened. Expected: on one screen size the hero has the same top in every
-// room and in every badge row state (closed, lights, climate, media), the badges clear the tiles at 100 % and 130 %
+// another, and moved again when a badge row opened. Expected: on one screen size the hero has the same top on Home, in
+// rooms with and without badges and in every badge row state (closed, lights, climate, media), the badges clear the tiles at 100 % and 130 %
 // text size, and on Home a long welcome text leaves the badge row where it was. Positions are read from the screen only.
 import { open, casoraDashboard, dashboard, fakeStates, check, need, finish, stable } from './lib.mjs';
 
@@ -18,11 +18,11 @@ const roomViews = cfgViews.slice(1).map((v, i) => ({ v, p: paths[i + 1] }))
   .filter((x) => /"casora_room"/.test(JSON.stringify(x.v))).map((x) => x.p);
 await need('Home view and at least two room views', homeView && roomViews.length >= 2);
 
-const TOL = 0.5, GAP_100 = 27.5, GAP_130 = 16;
+const TOL = 0.5, GAP_100 = 27.5, GAP_130 = 17;
 const LONG = 'Good afternoon, Sam, Alex and Robin', EVENT = 'Dentist tomorrow 10:30 · Bin day tomorrow';
 const SCREENS = [
   { id: '1280x800 touch', w: 1280, h: 800, touch: true, home: true },
-  { id: '1280x720 mouse', w: 1280, h: 720, tz: true },
+  { id: '1280x720 mouse', w: 1280, h: 720, tz: true, home: true },
   { id: '1024x768 touch', w: 1024, h: 768, touch: true },
   { id: '1006x528 touch', w: 1006, h: 528, touch: true },
   { id: '1006x528 mouse', w: 1006, h: 528 },
@@ -49,7 +49,8 @@ const measure = () => {
   const sr = host.shadowRoot, rows = {};
   sr.querySelectorAll('#container > [id^="badges"]').forEach((e) => { const s = seg(vis(e)); if (s && s.b - s.t > 8) rows[e.id] = s; });
   const bottoms = Object.values(rows).map((s) => s.b);
-  return { ...out, temp: seg(vis(sr.querySelector('#temperature'))),
+  const ti = vis(sr.querySelector('#name')) ? sr.querySelector('#name') : sr.querySelector('#n');
+  return { ...out, fs: ti ? parseFloat(getComputedStyle(ti).fontSize) : null, temp: seg(vis(sr.querySelector('#temperature'))),
     title: seg(vis(sr.querySelector('#name')) || vis(sr.querySelector('#n'))), welcome: !!vis(sr.querySelector('#n')), rows,
     low: bottoms.length ? Math.max(...bottoms) : null };
 };
@@ -76,6 +77,8 @@ const homeTexts = (pg, o) => pg.evaluate((o) => {
   w.__orig = w.__orig || { g: w.casoraGreeting, n: w.casoraHomeNext };
   w.casoraGreeting = () => o.greeting;
   w.casoraHomeNext = () => o.event;
+  // Same box as the warning line of 55-alerts.js: 34 px pill, 12 px above it.
+  w.casoraAlerts = { ...w.casoraAlerts, banner: () => (o.warn ? '<div style="margin-top:12px;height:34px"></div>' : '') };
   window.__pierce('button-card').filter((b) => [].concat((b._config && b._config.template) || []).includes('casora_room'))
     .forEach((b) => b.requestUpdate());
 }, o);
@@ -159,18 +162,27 @@ async function screen(sc) {
   // Case 4: Home with a long welcome text (and with an event line).
   if (sc.home) {
     await go(pg, homeView);
-    const cases = { name: { greeting: null, event: '' }, long: { greeting: LONG, event: '' }, event: { greeting: LONG, event: EVENT } };
+    const cases = { name: { greeting: null, event: '' }, long: { greeting: LONG, event: '' }, event: { greeting: LONG, event: EVENT },
+      warn: { greeting: null, event: '', warn: true } };
     const hs = {};
     for (const [k, t] of Object.entries(cases)) { await homeTexts(pg, t); await row(pg, 'none'); hs[k] = await settle(pg); }
     await check(L('Home, welcome text on screen (long and event cases), room name without it'),
       hs.long.welcome && hs.event.welcome && !hs.name.welcome, { name: hs.name.welcome, long: hs.long.welcome, event: hs.event.welcome });
     const bt = (s) => (s.rows.badges ? s.rows.badges.t : null);
+    await check(L('Home, room name: hero as in the rooms'), sameHero(heroOf(hs.name), ref), { home: heroOf(hs.name), ref });
+    await check(L('Home, long welcome text is printed smaller'), hs.long.fs < hs.name.fs - 1, { long: hs.long.fs, name: hs.name.fs });
     await check(L('Home, long welcome text: first badge row where the room name puts it'), same(bt(hs.long), bt(hs.name)),
       { long: bt(hs.long), name: bt(hs.name) });
     await check(L('Home, event line: only the badge row moves down, weather and title keep their top'),
       same(heroOf(hs.event).temp, heroOf(hs.long).temp) && same(heroOf(hs.event).title, heroOf(hs.long).title)
       && bt(hs.event) != null && bt(hs.event) > bt(hs.long) + 1,
       { event: heroOf(hs.event), long: heroOf(hs.long) });
+    for (const k of ['event', 'warn']) {
+      await homeTexts(pg, cases[k]);
+      await row(pg, 'media');
+      const s = await settle(pg);
+      if (s.rows.badges_media) await check(L(`Home, ${k} line and media open: badges clear the tiles by ${GAP_100} px`), s.tiles - s.low >= GAP_100, { tiles: s.tiles, low: s.low });
+    }
   }
   await o.browser.close();
 }
