@@ -31,10 +31,11 @@ const PAGE_ANIM_MS  = 900;  // time for the card entrance animation to finish
 // Page load: until the page goes to another path, tiles show as soon as they are built and sorted, without an
 // entrance. The browser is never idle while the modules start, so a row that waited for that kept finished tiles
 // invisible for up to a second. Later rows (a room change) keep their entrance.
-const LOAD_PATH = window.location?.pathname;
+// The path is stored when the first row starts to build: HA may rewrite the URL (/my-dash -> /my-dash/home) before that.
+let loadPath = null;
 let pageLoad = true;
 ['location-changed', 'popstate'].forEach((t) => window.addEventListener(t, () => {
-  if (window.location?.pathname !== LOAD_PATH) pageLoad = false;
+  if (loadPath && window.location?.pathname !== loadPath) pageLoad = false;
 }, true));
 // How long a row builds tiles before it lets the browser paint: on a page load there is nothing to keep smooth yet.
 const BUILD_MS = 8, BUILD_LOAD_MS = 50;
@@ -45,6 +46,10 @@ const SORT_DELAY_MS = 2500; // hold time before a state change triggers a sort
 const QUIET_MS = 2000;
 // Load phase of a row: until then late colours (modules, sensors) still sort; afterwards the order holds.
 const SETTLE_MS = 10000;
+// The page load also ends SETTLE_MS after the loader is done, so a wall tablet that stays on one path gets the
+// normal build steps and entrance for later rows. The event may have come before this module ran: then the flag is set.
+if (window._casoraLocalLoaded) setTimeout(() => { pageLoad = false; }, SETTLE_MS);
+else window.addEventListener('casora-local-loaded', () => setTimeout(() => { pageLoad = false; }, SETTLE_MS), { once: true });
 // A state change no tile of the row watches: one look at the row this long after the first one (#227).
 const UNWATCHED_MS = 5000;
 // Module fertig (casora-local-loaded): nach den beiden Neuzeichnungen (06: sofort, nach 1,5 s) jede
@@ -1421,6 +1426,7 @@ class CasoraSmartRow extends HTMLElement {
 
   async _init() {
     this._initializing = true;
+    if (loadPath === null && window.location?.pathname) loadPath = window.location.pathname;
 
     if (!this._helpers) this._helpers = await window.loadCardHelpers();
     // Abgebrochener Aufbau (Zeile war zwischendurch nicht im DOM): neu beginnen.
@@ -1685,7 +1691,7 @@ class CasoraSmartRow extends HTMLElement {
           this._updateWrapperVisibility();
           setTimeout(() => this._settleSort(), 2000);
           setTimeout(() => this._settleSort(), 5000);
-        }, PAGE_ANIM_MS);
+        }, pageLoad ? 0 : PAGE_ANIM_MS);  // a page load has no entrance to wait for
       };
 
       if (pageLoad) {
