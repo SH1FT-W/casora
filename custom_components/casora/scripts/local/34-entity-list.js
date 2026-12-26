@@ -182,8 +182,7 @@
   L.timeText = function (s) {
     var m = /^(\d{1,2}):(\d{2})/.exec(String(s || ''));
     if (!m) return '';
-    var d = new Date(Date.UTC(2000, 0, 1, +m[1], +m[2]));   // a clock value, no instant: written and read in UTC
-    try { return d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }); } catch (e) { return two(+m[1]) + ':' + m[2]; }
+    return window.casoraWallText(+m[1], +m[2]);   // a clock value, no instant
   };
   L.dateText = function (s) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));

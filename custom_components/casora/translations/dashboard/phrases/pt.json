@@ -3333,11 +3333,11 @@
       "Próximo início {1}"
     ],
     [
-      "^heute (\\d{1,2}:\\d\\d)$",
+      "^heute (\\d{1,2}:\\d\\d(?: [AP]M)?)$",
       "hoje {1}"
     ],
     [
-      "^morgen (\\d{1,2}:\\d\\d)$",
+      "^morgen (\\d{1,2}:\\d\\d(?: [AP]M)?)$",
       "amanhã {1}"
     ],
     [
@@ -4117,7 +4117,7 @@
       "às {1}:00"
     ],
     [
-      "^gestern (\\d{1,2}:\\d{2})$",
+      "^gestern (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
       "ontem {1}"
     ],
     [
@@ -5193,11 +5193,11 @@
       "{1} offline"
     ],
     [
-      "^seit (\\d{1,2}:\\d{2})$",
+      "^seit (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
       "desde as {1}"
     ],
     [
-      "^seit gestern (\\d{1,2}:\\d{2})$",
+      "^seit gestern (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
       "desde ontem às {1}"
     ],
     [
@@ -5213,11 +5213,11 @@
       "Mensagem para {1}"
     ],
     [
-      "^gestern (\\d{1,2}:\\d{2}) – (\\d{1,2}:\\d{2})$",
+      "^gestern (\\d{1,2}:\\d{2}(?: [AP]M)?) – (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
       "ontem {1} – {2}"
     ],
     [
-      "^bis (\\d{1,2}:\\d\\d)$",
+      "^bis (\\d{1,2}:\\d\\d(?: [AP]M)?)$",
       "até às {1}"
     ],
     [
@@ -5289,7 +5289,7 @@
       "{1}, {2}"
     ],
     [
-      "^(\\d{1,2}:\\d{2}) \\((.+)\\)$",
+      "^(\\d{1,2}:\\d{2}(?: [AP]M)?) \\((.+)\\)$",
       "{1} ({2})"
     ],
     [
@@ -5425,11 +5425,11 @@
       "Valor alvo {1}"
     ],
     [
-      "^Zeitplan pausiert bis (\\d{1,2}:\\d\\d)$",
+      "^Zeitplan pausiert bis (\\d{1,2}:\\d\\d(?: [AP]M)?)$",
       "Horário em pausa até às {1}"
     ],
     [
-      "^Boost bis (\\d{1,2}:\\d\\d)$",
+      "^Boost bis (\\d{1,2}:\\d\\d(?: [AP]M)?)$",
       "Boost até às {1}"
     ],
     [
@@ -5441,15 +5441,15 @@
       "Ventilador {1}"
     ],
     [
-      "^(.+) morgen ab (\\d{1,2}:\\d\\d)$",
+      "^(.+) morgen ab (\\d{1,2}:\\d\\d(?: [AP]M)?)$",
       "{1} amanhã a partir das {2}"
     ],
     [
-      "^(.+) am (Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag) ab (\\d{1,2}:\\d\\d)$",
+      "^(.+) am (Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag) ab (\\d{1,2}:\\d\\d(?: [AP]M)?)$",
       "{1} na {2} a partir das {3}"
     ],
     [
-      "^(.+) ab (\\d{1,2}:\\d\\d)$",
+      "^(.+) ab (\\d{1,2}:\\d\\d(?: [AP]M)?)$",
       "{1} a partir das {2}"
     ],
     [
@@ -5547,6 +5547,10 @@
     [
       "^Regen ab (\\d+) Uhr$",
       "Chuva a partir das {1}:00"
+    ],
+    [
+      "^Regen ab (\\d{1,2} [AP]M)$",
+      "Chuva a partir das {1}"
     ],
     [
       "^(.+) frei$",
@@ -5741,7 +5745,7 @@
       "Ainda {1} min até ao nascer do sol"
     ],
     [
-      "^(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag) (\\d{1,2}:\\d\\d)$",
+      "^(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag) (\\d{1,2}:\\d\\d(?: [AP]M)?)$",
       "{1} {2}"
     ],
     [

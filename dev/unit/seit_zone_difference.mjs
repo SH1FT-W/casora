@@ -18,15 +18,17 @@ assert.ok([tz, 'Asia/Calcutta'].includes(Intl.DateTimeFormat().resolvedOptions()
 const { loadSeitBuilders } = await import('./lib/seit_builders.mjs');
 const { seit, lists, clock } = loadSeitBuilders();
 
-// ---- the old functions, verbatim from before the Display zone (device clock) ----
+// ---- the old functions from before the Display zone (device clock); only their clock text follows the 12/24-hour rule ----
 let loc = 'de-DE';
 const two = (n) => (n < 10 ? '0' : '') + n;
-const hm24 = (ms) => { const d = new Date(ms); return two(d.getHours()) + ':' + two(d.getMinutes()); };
+// The clock text is the profile's rule (here: the language's 12 or 24 hours) since every builder asks casoraClockText.
+const hm24 = (ms) => { const d = new Date(ms), h = d.getHours(), m = two(d.getMinutes());
+  return loc === 'en-US' ? ((h % 12) || 12) + ':' + m + (h >= 12 ? ' PM' : ' AM') : two(h) + ':' + m; };
 const dayStart = (ms) => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
 // 07-weich-spezial.js AL.since
 const REF_ALARM = (iso, n) => { const t = new Date(iso);
   const same = t.toDateString() === n.toDateString();
-  return 'Seit ' + (same ? t.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }) : t.toLocaleDateString(loc, { day: 'numeric', month: 'short' })); };
+  return 'Seit ' + (same ? hm24(t) : t.toLocaleDateString(loc, { day: 'numeric', month: 'short' })); };
 // 15-person.js P.when
 const REF_PERSON = (ms, now) => { const dd = Math.round((dayStart(now) - dayStart(ms)) / 86400000);
   if (dd <= 0) return hm24(ms);
@@ -41,13 +43,10 @@ const REF_LOCK = (ms, now) => { const t = new Date(ms), d0 = lockDay(now).getTim
   if (t.getTime() >= d0) return lockHm(t);
   if (t.getTime() >= lockDay(d0 - 1).getTime()) return 'gestern ' + lockHm(t);
   return t.toLocaleDateString(loc, { day: 'numeric', month: 'short' }); };
-// 50-smart-meter.js ago, with casora-chart.js C.hm
-const chartHm = (t) => { const o = { hour: '2-digit', minute: '2-digit' };
-  try { if (new Intl.DateTimeFormat(loc, o).resolvedOptions().hour12) o.hour = 'numeric'; } catch (e) { /* 12 h */ }
-  return new Intl.DateTimeFormat(loc, o).format(t); };
+// 50-smart-meter.js ago
 const REF_METER = (t, now) => { const min = Math.max(0, Math.round((now - t) / 60000));
   if (min < 60) return min < 1 ? 'gerade eben' : 'vor ' + min + ' Min.';
-  return 'seit ' + chartHm(t); };
+  return 'seit ' + hm24(t); };
 // 18-ziele.js when
 const REF_GOALS = (ms, now) => { const dd = Math.round((dayStart(now) - dayStart(ms)) / 86400000);
   const w = 'seit ';
@@ -56,24 +55,22 @@ const REF_GOALS = (ms, now) => { const dd = Math.round((dayStart(now) - dayStart
   return w + new Date(ms).toLocaleDateString(loc, { weekday: 'short' }).replace(/\.$/, '') + ' ' + hm24(ms); };
 // 51-smart-heating.js S.when and S.until
 const LONG = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
-const hhmm = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; const h = Math.floor(m / 60), mm = m % 60; return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; };
 const dayDiff = (d, now) => { const day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - day0) / 86400000); };
-const heat = (pre, ms, now, tomorrow) => { const d = new Date(ms), t = hhmm(d.getHours() * 60 + d.getMinutes()), days = dayDiff(d, now);
+const heat = (pre, ms, now, tomorrow) => { const d = new Date(ms), t = hm24(ms), days = dayDiff(d, now);
   const wd = (d.getDay() + 6) % 7;
   if (pre === 'ab') return days <= 0 ? 'ab ' + t : days === 1 ? 'morgen ab ' + t : 'am ' + LONG[wd] + ' ab ' + t;
   return days <= 0 ? 'bis ' + t : days === 1 ? 'bis morgen ' + t : 'bis ' + LONG[wd] + ' ' + t; };
 // casora_media (game line): "seit hm" for today only
-const REF_MEDIA = (gT, now) => { const d0 = new Date(gT), today = new Date(now); today.setHours(0, 0, 0, 0);
-  const hm = String(d0.getHours()).padStart(2, '0') + ':' + String(d0.getMinutes()).padStart(2, '0');
-  return gT >= today.getTime() ? 'seit ' + hm : null; };
+const REF_MEDIA = (gT, now) => { const today = new Date(now); today.setHours(0, 0, 0, 0);
+  return gT >= today.getTime() ? 'seit ' + hm24(gT) : null; };
 // casora_switch (last change row), only the absolute forms (the relative ones come first and are not under test)
 const REF_SWITCH = (lc, now) => { const d = new Date(lc), today = new Date(now); today.setHours(0, 0, 0, 0);
-  const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const hm = hm24(lc);
   return lc >= today.getTime() ? 'seit ' + hm : 'seit ' + d.toLocaleDateString(loc, { day: 'numeric', month: 'short' }) + ' ' + hm; };
 // casora_popup_contacts _hm
 const REF_CONTACTS = (iso, now) => { const t = new Date(iso);
-  return 'seit ' + (t.toDateString() === new Date(now).toDateString() ? t.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }) : t.toLocaleDateString(loc, { day: 'numeric', month: 'short' })); };
+  return 'seit ' + (t.toDateString() === new Date(now).toDateString() ? hm24(t) : t.toLocaleDateString(loc, { day: 'numeric', month: 'short' })); };
 
 // 15-person.js visit list (P.lastHtml): time, day label of the first visit of a day, "bis" time
 const REF_VISITS = (starts, now) => { const today = dayStart(now);
@@ -107,7 +104,9 @@ for (const t of seitInstants()) {
   loc = locale; clock.locale = locale; clock.now = t; clock.hass = zoneHass(profile);
   const now = new Date(t);
   eq('lockStart', lists.lockFetchStart(), REF_LOCK_START(t), `${now.toISOString()} ${profile} ${locale}`);
+  clock.hass.locale.time_format = '24';   // the reference's slot labels are 24 hours
   assert.deepEqual(lists.heatToday(), REF_HEAT_TODAY(now), `heatToday ${now.toISOString()} ${profile} ${locale}`);
+  delete clock.hass.locale.time_format;
   const starts = [1, 3, 30, 31, 100].map((h) => t - h * HOUR);
   assert.deepEqual(lists.visits(starts.map((x) => [x, null])), REF_VISITS(starts, t), `visits ${now.toISOString()} ${profile} ${locale}`);
   for (const back of [3 * HOUR, 30 * HOUR, 100 * HOUR]) {

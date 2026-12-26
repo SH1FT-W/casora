@@ -2704,7 +2704,7 @@
         sub: window._casoraHH && window._casoraHH.on() ? null : 'Vom Hersteller, kommt verzögert', value: r.stamp ? ago(r.stamp) : '—' }];
       if (r.refresh) {
         /* Wie beim Aquarium: Tippen → Bestätigungsknopf fährt herein. Unterzeile zeigt den letzten Abruf (24.09.2026). */
-        var hhmm = function (t) { return new Date(t).toLocaleTimeString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { hour: '2-digit', minute: '2-digit', timeZone: window.casoraTimeZone() }); };
+        var hhmm = function (t) { return window.casoraClockAt(t); };
         var pr = Date.parse((states[r.refresh] || {}).state), rsub = null;
         if (!isNaN(pr) && Date.now() - pr < 30 * 60000) {
           var rs = states[C.id(p, 'reichweite_kombiniert', 'sensor')];
@@ -3867,9 +3867,9 @@
   var SYS_EXTRA = [['update.hacs_update', 'Marketplace'], ['update.casora_update', 'Casora']];
   var fmtNext = function (ts) {
     var t = Date.parse(ts); if (isNaN(t)) return null;
-    var d = new Date(t), w = window.casoraWall(t);
+    var d = new Date(t);
     var dd = Math.round((window.casoraDayStart(t) - window.casoraDayStart(Date.now())) / 86400000);
-    var hm = String(w.hour).padStart(2, '0') + ':' + String(w.minute).padStart(2, '0');
+    var hm = window.casoraClockAt(t);
     return (dd === 0 ? 'heute' : dd === 1 ? 'morgen' : d.toLocaleDateString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: window.casoraTimeZone() })) + ' ' + hm;
   };
   // 26.09.2026: Verlauf so lang wie System (gleich hohe Spalten).

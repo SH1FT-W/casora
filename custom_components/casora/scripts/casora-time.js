@@ -3,7 +3,7 @@
 // This is the one place for that rule, and for the clock text and date drawn in it. casora-core.js loads this file and
 // waits for it; the Studio loads it before its first draw.
 (function () {
-  if (window.casoraClockText && window.casoraAgoCount) return;   // this file was loaded before: core's fallback has casoraAgoCount but never the clock text, an older file has the clock text but no casoraAgoCount
+  if (window.casoraClockDate && window.casoraAgoCount) return;   // this file was loaded before: core's fallback has casoraAgoCount and the clock text but never the clock date, an older file has the clock date but no casoraAgoCount
   // A zone name the browser knows, checked once per name (Intl throws a RangeError for an unknown one).
   var known = {};
   function isKnown(zone) {

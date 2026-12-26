@@ -35,10 +35,11 @@ export function loadCoreClock(window, document, { withElement = false, env = {} 
   return window;
 }
 
-// Loads casora-time.js and the relative time of core (window.casoraAgo) into `window`. Date: a test's own clock;
+// Loads casora-time.js, the clock texts and the relative time of core (window.casoraAgo) into `window`. Date: a test's own clock;
 // document: where casora-time.js reads the root hass from.
 export function loadCoreAgo(window, Date = globalThis.Date, document = { querySelector: () => null }) {
   new Function('window', 'document', 'Date', timeSource)(window, document, Date);
+  loadClockTexts(window);
   new Function('window', 'Date', coreCut('  function ago(', '  var ALARM_WORD = '))(window, Date);
   return window;
 }
@@ -48,6 +49,7 @@ export function loadCoreAgo(window, Date = globalThis.Date, document = { querySe
 // time: false when the test brings its own Display zone helpers (a failed casora-time.js).
 export function loadCoreSince(window, document, { time = true } = {}) {
   if (time) new Function('window', 'document', timeSource)(window, document);
+  loadClockTexts(window);
   new Function('window', 'document', coreCut('  var startC = ', '  window.casoraStateWord = '))(window, document);
   // Under an hour _sinceText says casoraAgo, the minutes counted by casoraAgoMin.
   new Function('window', coreCut('  window.casoraAgoMin = function', '  window.casoraDaysAgo = '))(window);
@@ -57,14 +59,26 @@ export function loadCoreSince(window, document, { time = true } = {}) {
   return new Function('window', 'return function (cur) {' + body + '\n};')(window);
 }
 
+// casoraClockAt & co., cut out of core: what a local module writes its clock times with.
+export const loadClockTexts = (window) => { new Function('window', coreCut('// casora-clock:begin', '// casora-clock:end'))(window); return window; };
+
 // For tests that run a local module (the screensaver, the popups, "Seit" builders) on its own: only the Display zone helpers
 // (casora-time.js: casoraWall, casoraDayStart, casoraTimeZone, casoraDayKey), no core; run it before the module.
 // No root hass unless `document` answers one (callers pass theirs).
 // intl: a stand-in for Intl (a test that counts formatter calls).
 export const loadSaverClock = (window, { intl = Intl, document = { querySelector: () => null } } = {}) => {
   new Function('window', 'document', 'Intl', timeSource)(window, document, intl);
+  loadClockTexts(window);
   return window;
 };
+
+// The document casoraUse12() reads the profile from (hass.locale.time_format, asked with no argument). Its hass is
+// doc.hass: a test sets doc.hass.locale.time_format to '12' or '24' (default '24') and passes doc to the loader.
+export function clockDocument() {
+  const doc = { hass: { locale: { time_format: '24' } } };
+  doc.querySelector = (q) => (q === 'home-assistant' ? { hass: doc.hass } : null);
+  return doc;
+}
 
 // casoraBattery (the Studio's low-battery limit), cut out of core, for a module that asks it.
 export const loadBattery = (window) => {

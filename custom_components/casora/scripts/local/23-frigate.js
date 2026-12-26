@@ -1432,16 +1432,17 @@
   // ── Zeit und Tage ─────────────────────────────────────────────────────────
   // Deutsch „09:05“ zweistellig, sonst hour 'numeric': Englisch „9:05 AM“ statt „09:05 AM“.
   var loc = function () { return window.casoraLocale ? window.casoraLocale() : undefined; };
-  var clockIn = function (ms, secs, tz) {
+  var clockIn = function (ms, secs, hass) {
     var l = loc();
-    var o = { hour: !l || /^de/i.test(String(l)) ? '2-digit' : 'numeric', minute: '2-digit' };
-    if (secs) o.second = '2-digit';
-    return new Date(ms).toLocaleTimeString(l, Object.assign(o, { timeZone: tz }));
+    var w = window.casoraWall(ms, hass), t = secs
+      ? new Date(ms).toLocaleTimeString(l, Object.assign(window.casoraHourCycle(), { minute: '2-digit', second: '2-digit', timeZone: window.casoraTimeZone(hass) }))
+      : window.casoraWallText(w.hour, w.minute);
+    return !l || /^de/i.test(String(l)) ? t : t.replace(/^0(?=\d:)/, '');
   };
   // Detections follow the Display zone. The recordings view stays in the browser's zone, on purpose (#356): Frigate's
   // summary is asked for in it, so its days, hours and the player's clock (recClock) belong together.
-  var clock = function (ms, secs) { return clockIn(ms, secs, window.casoraTimeZone()); };
-  var recClock = function (ms, secs) { return clockIn(ms, secs, window.casoraTimeZone(null)); };
+  var clock = function (ms, secs) { return clockIn(ms, secs); };
+  var recClock = function (ms, secs) { return clockIn(ms, secs, null); };
   F.clock = clock;
   var dayWord = function (ms, now) {
     var d = Math.round((window.casoraDayStart(now || Date.now()) - window.casoraDayStart(ms)) / 86400000);
@@ -1464,15 +1465,18 @@
   F.dayName = dayName;
   // Stunde ohne führende Null: „9 Uhr“, Englisch „9 AM“ (de-DE schriebe „09 Uhr“).
   var hourName = function (day, h) {
+    if (window.casoraUse12()) return window.casoraHourText(h, true);
     if (deUI()) return h + '\u00a0Uhr';
-    return new Date(dayStart(day, h)).toLocaleTimeString(loc(), { hour: 'numeric' });
+    return new Date(dayStart(day, h)).toLocaleTimeString(loc(), { hour: 'numeric', hourCycle: window.casoraHourCycle().hourCycle });
   };
   F.hourName = hourName;
   // Zeitraum einer Stunde für den Kopf: „10–11 Uhr“, Englisch „10–11 AM“ bzw. „11 AM–12 PM“.
   var hourRange = function (a, b) {
     var x = new Date(a * 1000), y = new Date(b * 1000);
-    if (deUI()) return x.getHours() + '–' + y.getHours() + '\u00a0Uhr';
-    var o = { hour: 'numeric' }, p = x.toLocaleTimeString(loc(), o), q = y.toLocaleTimeString(loc(), o);
+    var u = window.casoraUse12();
+    if (!u && deUI()) return x.getHours() + '–' + y.getHours() + '\u00a0Uhr';
+    var f = function (d) { return u ? window.casoraHourText(d.getHours(), true) : d.toLocaleTimeString(loc(), { hour: 'numeric', hourCycle: window.casoraHourCycle().hourCycle }); };
+    var p = f(x), q = f(y);
     var sx = p.replace(/^[\d\s\u202f\u00a0]+/, ''), sy = q.replace(/^[\d\s\u202f\u00a0]+/, '');
     return sx && sx === sy ? p.replace(sx, '').trim() + '–' + q : p + '–' + q;
   };

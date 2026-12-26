@@ -126,6 +126,13 @@ window.casoraImportScript = (path) => {
 };
 const ready = I.casoraTimeReady;
 assert.equal(typeof ready, 'function', 'casoraTimeReady is exported');
+// A failed dashboard load leaves core's stand-in clock text in the page: the Studio still loads the file.
+window.casoraClockText = () => '';
+mode = 'fail';
+await ready();
+assert.deepEqual(asked, ['casora-time.js'], 'core\'s stand-in does not count as loaded');
+asked.length = 0;
+clearTime();
 const seen = [];
 const loader = Object.assign(Object.create(P), {
   _dashUrl: 'casora', _loadSeq: 0, _state: null, _wireLeaveGuard() {},

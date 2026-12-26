@@ -359,7 +359,7 @@
   // Deutsch „09:05“ zweistellig, sonst hour 'numeric': Englisch „9:05 AM“ statt „09:05 AM“.
   var clock = function (ms) {
     var l = loc();
-    return new Date(ms).toLocaleTimeString(l, { hour: !l || /^de/i.test(String(l)) ? '2-digit' : 'numeric', minute: '2-digit', timeZone: window.casoraTimeZone() });
+    return window.casoraClockAt(ms, undefined, !!l && !/^de/i.test(String(l)));
   };
   var dayWord = function (ms, now) {
     var d = Math.round((window.casoraDayStart(now || Date.now()) - window.casoraDayStart(ms)) / 86400000);

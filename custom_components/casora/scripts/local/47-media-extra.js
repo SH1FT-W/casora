@@ -240,11 +240,7 @@
   C.dayStart = function (now) { return window.casoraDayStart(now || Date.now()); };
   var WORD = { motion: 'Bewegung', person: 'Person erkannt', ring: 'Hat geklingelt' };
   C.word = function (kind) { return WORD[kind] || WORD.motion; };
-  var clock = function (ms, hass) {
-    var w = window.casoraWall(ms, hass), h = w.hour, mm = String(w.minute).padStart(2, '0');
-    if (window.casoraUse12(hass)) return ((h % 12) || 12) + ':' + mm + ' ' + (h >= 12 ? 'PM' : 'AM');
-    return String(h).padStart(2, '0') + ':' + mm;
-  };
+  var clock = function (ms, hass) { return window.casoraClockAt(ms, hass); };
   C.ago = function (ms, now) { return window.casoraAgo(ms + Date.now() - (now || Date.now())); };
   C.head = function (n) { return n === 1 ? 'Heute · 1 Ereignis' : 'Heute · ' + n + ' Ereignisse'; };
 

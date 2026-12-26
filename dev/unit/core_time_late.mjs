@@ -1,7 +1,7 @@
 // casora-core.js loads casora-time.js itself (it is not a Lovelace resource) and defines nothing until it is there.
 // Here the file arrives late: until then the header clock does not exist yet (so nothing can draw it and throw),
 // and once the file is in, the clock draws with the Display zone. When the file fails to load, core defines three
-// device-zone helpers and the callers (saver, "Seit", popup timeline) still run.   node dev/unit/core_time_late.mjs
+// device-zone helpers and the callers (saver, "Seit", popup timeline, lock view) still run.   node dev/unit/core_time_late.mjs
 // @deckt: custom_components/casora/scripts/casora-core.js#casora-time,casoraClockText,casoraClockDate,_sinceText custom_components/casora/scripts/casora-time.js#casoraTimeZone,casoraDayStart custom_components/casora/scripts/local/01-basis.js#hhmm
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -42,7 +42,7 @@ assert.equal(window.casoraClockText(hass, false, at), '22:05', 'and uses the Dis
 assert.equal(window.casoraClockText(undefined, false, at), '22:05', 'no hass argument: the root hass decides');
 assert.equal(window.casoraClockText(null, false, at), '08:05', 'null: the device zone');
 
-// A failed load does not stop core: it logs once, defines the three device-zone helpers, and everything that calls
+// A failed load does not stop core: it logs once, defines its own device-zone helpers, and everything that calls
 // them still runs (the clock, the tile's "Seit", the screensaver, the popup timeline's hhmm).
 const w2 = { casoraLocale: () => 'de-DE', matchMedia: () => ({ matches: false }) };
 let logged = 0;
@@ -63,9 +63,9 @@ assert.equal(w3.casoraDayKey(0), 'mine', 'both of them');
 new Function('window', coreCut('  function ago(', '  var ALARM_WORD = '))(w2);
 assert.equal(w2.casoraAgo(Date.now() - 90 * 60000), 'vor 90 Min.', 'degraded relative time: whole minutes, no throw');
 
-// No second copy of the clock rule: after a failed load the clock helpers do not exist, and the header clock (the HTML for
+// The clock text has a short stand-in (24 hours, device zone); the clock date has none, so the header clock (the HTML for
 // the tile, the casora-clock element) stays empty without throwing and without a tick.
-assert.equal(w2.casoraClockText, undefined, 'no stand-in for the clock text');
+assert.equal(w2.casoraClockText(hass, false, at), '08:05', 'the stand-in: 24 hours in the device zone');
 assert.equal(w2.casoraClockDate, undefined, 'no stand-in for the clock date');
 {
   const ticks = [];
@@ -131,11 +131,16 @@ const b1 = fs.readFileSync(new URL('../../custom_components/casora/scripts/local
 const hs = b1.indexOf('  function hhmm(iso, hass) {'), he = b1.indexOf('\n  }\n', hs);
 assert.ok(hs > 0 && he > hs, 'hhmm in 01-basis.js');
 const hhmm = new Function('window', 'return ' + b1.slice(hs, he + 4).trim())(w2);
-assert.equal(hhmm('2026-11-11T13:05:00Z', { ...hass, locale: { ...hass.locale, time_format: '24' } }), '', 'the popup timeline time: empty without the clock text, no second copy of the rule');
+assert.equal(hhmm('2026-11-11T13:05:00Z', { ...hass, locale: { ...hass.locale, time_format: '24' } }), '08:05', 'the popup timeline time, from the stand-in');
 // The same for core's own timeline time (hmOf).
 const hmOf = new Function('window', 'hassOf', 'return ' + coreCut('  function hmOf(ms) {', '  function dayStartOf(ms)').trim())(w2, () => hass);
-assert.equal(hmOf(Date.UTC(2026, 10, 11, 13, 5)), '', 'core timeline time: empty without the clock text');
-assert.equal(hmOf.call(null, 0) === '', true, 'and no throw');
+assert.equal(hmOf(Date.UTC(2026, 10, 11, 13, 5)), '08:05', 'core timeline time, from the stand-in');
+// The lock view and the clock helpers of the modules call the clock text directly: a time, no throw.
+new Function('window', 'document', fs.readFileSync(new URL('../../custom_components/casora/scripts/local/13-schloss.js', import.meta.url), 'utf8'))(w2, document);
+globalThis.Date = FakeDate;
+try { assert.equal(w2._casoraLockView.when(NOW), '08:05', 'lock view time after a failed load'); } finally { globalThis.Date = RealDate; }
+assert.equal(w2.casoraClockAt(NOW, hass), '08:05');
+assert.equal(w2.casoraWallText(20, 15), '20:15');
 
 // Core's fallback was there first (the dashboard's load failed), then the Studio loads the real file in the same page:
 // the real helpers must win, or the Studio clock stays empty. casoraShortDate is not the sign of "real file loaded",

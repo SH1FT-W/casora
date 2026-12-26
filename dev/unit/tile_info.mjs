@@ -3,6 +3,7 @@
 // only; for the dashboard and per tile. Paused or in need of help, the state stands still.
 //   node dev/unit/tile_info.mjs
 import fs from 'node:fs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 import assert from 'node:assert/strict';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
@@ -13,6 +14,7 @@ const hass = { entities: {}, devices: {}, states: {}, areas: {} };
 globalThis.window = globalThis;
 globalThis.document = { querySelector: (s) => (s === 'home-assistant' ? { hass } : null), querySelectorAll: () => [], addEventListener() {}, head: { appendChild() {} }, createElement: () => ({ style: {} }) };
 globalThis.addEventListener = () => {};
+loadSaverClock(globalThis, { document });
 globalThis.casoraTimeZone = () => 'Europe/Berlin';
 globalThis.customElements = { whenDefined: () => new Promise(() => {}), get: () => null, define() {} };
 const block = (from, start) => { const a = from.indexOf(start), b = from.indexOf('\n})();', a); assert.ok(a > 0 && b > a, 'block found: ' + start); new Function('setTimeout', from.slice(a, b + 6))(() => {}); };

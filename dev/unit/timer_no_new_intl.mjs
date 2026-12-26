@@ -102,6 +102,7 @@ vm.createContext(win);
 // The Display zone helpers come first, as core loads them before any local module.
 cur = 'casora-time.js';
 vm.runInContext(timeSource, win, { filename: cur, timeout: 5000 });
+vm.runInContext(coreCut('// casora-clock:begin', '// casora-clock:end'), win, { filename: 'casora-core.js', timeout: 5000 });
 vm.runInContext('(function () {' + coreCut('  function ago(', '  var ALARM_WORD = ') + '})();', win, { filename: 'casora-core.js', timeout: 5000 });
 for (const f of files) {
   cur = f;

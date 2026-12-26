@@ -6,6 +6,7 @@
 // All devices and names are invented.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSaverClock } from './core_clock.mjs';
 
 const ROOT = new URL('../../../', import.meta.url);
 export const src = (p) => fs.readFileSync(new URL(p, ROOT), 'utf8');
@@ -17,6 +18,7 @@ export function freeTileEnv() {
   globalThis.addEventListener = () => {};
   globalThis.setTimeout = () => 0;
   globalThis.casoraLocale = () => 'de-DE';
+  loadSaverClock(window);   // casora-time.js and core's clock texts
   load('18-ziele.js');   // binWords / iconOf for value rows
   load('22-halten.js');  // controls model per domain
   // The core's state words (casora-core.js _casoraStateText), cut out of the bundle: the real "Geöffnet"/"An" path.

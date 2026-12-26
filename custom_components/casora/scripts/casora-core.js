@@ -127,6 +127,7 @@
     console.error('[casora-core] casora-time.js failed to load, the device zone is used:', e);
     if (!window.casoraTimeZone) window.casoraTimeZone = () => undefined;
     if (!window.casoraUse12) window.casoraUse12 = () => false;
+    if (!window.casoraClockText) window.casoraClockText = (hass, use12, d) => (d || new Date()).toTimeString().slice(0, 5);   // display-zone: fallback, degraded block when casora-time.js failed to load: device zone by design, 24 hours
     if (!window.casoraDayKey) {
       window.casoraDayKey = (t) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };   // display-zone: fallback, degraded block when casora-time.js failed to load: device zone by design
     }
@@ -141,6 +142,23 @@
   }
 }
 // casora-time:end
+
+// casora-clock:begin – shown clock times of the dashboard: 12 or 24 hours as the profile says. The text is casoraClockText's
+// (casora-time.js).
+(function () {
+  // An instant (Date or ms) in the Display zone. bare: "8:05" instead of "08:05", for the lines that always wrote it so.
+  window.casoraClockAt = function (t, hass, bare) { var s = window.casoraClockText(hass, window.casoraUse12(hass), new Date(t)); return bare ? s.replace(/^0(?=\d:)/, '') : s; };
+  // A clock value that is no instant (a schedule's "20:15", a wall clock already read off a zone). With no hass,
+  // casoraClockText reads the hours of this Date back as they were written.
+  window.casoraWallText = function (h, m) { return window.casoraClockText(null, window.casoraUse12(), new Date(2000, 0, 1, h, m)); };   // display-zone: device, written and read in the same zone
+  // A whole hour: "9 PM", or "21 Uhr" (the translation writes "21:00").
+  window.casoraHourText = function (h, use12) { return (use12 === undefined ? window.casoraUse12() : use12) ? ((h % 12) || 12) + ' ' + (h >= 12 ? 'PM' : 'AM') : h + ' Uhr'; };
+  // The hour options for an Intl format that draws more than the time (a date, seconds).
+  window.casoraHourCycle = function (hass) { var u = window.casoraUse12(hass); return { hour: u ? 'numeric' : '2-digit', hourCycle: u ? 'h12' : 'h23' }; };
+  // Width in px of a history row's time column: each row is its own grid, and "10:04 AM" is wider than the 24-hour "10:04".
+  window.casoraTimeColumn = function () { return window.casoraUse12() ? 64 : 46; };
+})();
+// casora-clock:end
 
 // Media metadata as plain text (#97): some integrations (WiiM/LinkPlay UPnP metadata, for one) send titles with
 // XML/HTML entities in them ("Livin&apos; on the edge"). Escaped once for the page, that showed as "&apos;".
@@ -1693,8 +1711,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     var mins = Math.max(1, Math.ceil(left / 60000));
     var h = Math.floor(mins / 60), m = mins % 60;
     var on = run.action === 'turn_on';
-    var loc = window.casoraLocale ? window.casoraLocale() : 'de-DE';
-    var clock = new Date(at).toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit', timeZone: window.casoraTimeZone() });
+    var clock = window.casoraClockAt(at, undefined, true);
     var word = on ? 'An um' : 'Aus um';
     return {
       action: on ? 'turn_on' : 'turn_off', at: at, left: left, minutes: mins,
@@ -4974,7 +4991,7 @@ window.casoraMenuGlass = {
       window._casoraNPPosTick = setInterval(function () {
         const P = window.casoraPopup, el = P && P.shown;
         if (!el || !el.hasAttribute || !el.hasAttribute('open')) return;
-        const mmss = (x) => { x = Math.round(x); const h = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60), r = x % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(r).padStart(2, '0'); };
+        const mmss = (x) => { x = Math.round(x); const h = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60), r = x % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(r).padStart(2, '0'); };   // display-zone: duration, a playback position
         (function walk(n, depth) {
           if (!n || depth > 12 || !n.querySelectorAll) return;
           n.querySelectorAll('.hm-pos[data-np-ent]').forEach((sp) => {
@@ -5004,7 +5021,7 @@ window.casoraMenuGlass = {
   if (typeof document !== 'undefined' && !window._casoraNPSeekUI) {
     window._casoraNPSeekUI = true;
     const KEY_MS = 400, SLOP = 6;
-    const mmss = (x) => { x = Math.max(0, Math.round(x)); const h = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60), r = x % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(r).padStart(2, '0'); };
+    const mmss = (x) => { x = Math.max(0, Math.round(x)); const h = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60), r = x % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(r).padStart(2, '0'); };   // display-zone: duration, a playback position
     const seekOf = (ev) => {
       const path = (ev.composedPath && ev.composedPath()) || [ev.target];
       for (let i = 0; i < path.length; i++) {
@@ -10308,12 +10325,11 @@ window.casoraMenuGlass = {
       var ms = window.casoraSinceMs(cur);
       if (ms == null) return '';
       var lc = new Date(ms);
-      var loc = window.casoraLocale ? window.casoraLocale() : 'de-DE', now = new Date();
+      var now = new Date();
       // §3: under an hour „vor 11 Min.“, else „Seit 14:42“.
       var mins = now - lc < 0 ? -1 : window.casoraAgoMin(now - lc);
       if (mins >= 0 && mins < 60) { var ago0 = window.casoraAgo(ms).replace(/^./, function (c) { return c.toUpperCase(); }); return window.casoraTr ? window.casoraTr(ago0) : ago0; }
-      var tz = window.casoraTimeZone();
-      var since = 'Seit ' + (window.casoraDayKey(lc) === window.casoraDayKey(now) ? lc.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', timeZone: tz })
+      var since = 'Seit ' + (window.casoraDayKey(lc) === window.casoraDayKey(now) ? window.casoraClockAt(lc)
         : window.casoraShortDate(lc));
       return window.casoraTr ? window.casoraTr(since) : since;
     }
@@ -17403,7 +17419,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     var n = _pn && _pn[k];
     if (!n || !window.casoraPopup) return;
     var when = Date.parse(n.created_at || '');
-    var stamp = when ? new Date(when).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: window.casoraTimeZone() }) : '';
+    var stamp = when ? new Date(when).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short', hourCycle: window.casoraHourCycle().hourCycle, timeZone: window.casoraTimeZone() }) : '';
     // Inline handlers do not survive the card's rendering: one listener on the page, found by the attribute.
     // touchend as well as click: the popup's button-card cancels touchend, so on a phone no click follows a finger
     // tap and „Löschen“ did nothing (owner, iPhone, 16.11.2026). Same pattern as the other popup rows.

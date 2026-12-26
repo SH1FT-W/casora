@@ -50,9 +50,8 @@
   };
 
   // ── Zeit ──────────────────────────────────────────────────────────────────
-  var two = function (n) { return (n < 10 ? '0' : '') + n; };
   // Clock time in the Display zone (casora-time.js).
-  var hm = function (ms) { var w = window.casoraWall(ms); return two(w.hour) + ':' + two(w.minute); };
+  var hm = function (ms) { return window.casoraClockAt(ms); };
   var dayStart = function (ms) { return window.casoraDayStart(ms); };
   // „19:18“ heute, „gestern 19:18“, sonst „Mo 19:18“, in the Display zone (casora-time.js), like the visit list.
   P.when = function (ms, now) {
@@ -267,7 +266,7 @@
     if (!list) body = note('Wird geladen …');
     else if (!list.length) body = note('Keine Änderung in den letzten drei Tagen');
     else {
-      var items = list.slice(0, 8), today = dayStart(now);
+      var items = list.slice(0, 8), today = dayStart(now), timeCol = window.casoraTimeColumn();
       body = items.map(function (s, i) {
         var d = dayStart(s.start), prev = items[i - 1], first = d !== today && (!prev || dayStart(prev.start) !== d);
         var dd = Math.round((today - d) / 86400000);
@@ -275,7 +274,7 @@
         var open = s.end == null, last = i === items.length - 1;
         // Teile einzeln, damit die Übersetzung sie erkennt („bis 16:42“, „8 Std. 21 Min.“).
         var info = '<span>' + esc(open ? T('jetzt hier') : T('bis ' + hm(s.end))) + '</span> · <span>' + esc(T(P.dur((s.end || now) - s.start))) + '</span>';
-        return '<div class="cpe-ev" style="display:grid;grid-template-columns:minmax(46px,max-content) 22px minmax(0,1fr);align-items:start;column-gap:8px;position:relative;padding:9px 0;">'
+        return '<div class="cpe-ev" style="display:grid;grid-template-columns:minmax(' + Number(timeCol) + 'px,max-content) 22px minmax(0,1fr);align-items:start;column-gap:8px;position:relative;padding:9px 0;">'
           + '<div style="font-size:13px;font-weight:600;color:' + sub + ';font-variant-numeric:tabular-nums;padding-top:2px;white-space:nowrap;">'
           + (day ? '<div style="font-size:11.5px;font-weight:700;margin:-1px 0 1px;">' + esc(day) + '</div>' : '') + esc(hm(s.start)) + '</div>'
           + '<div style="position:relative;height:100%;display:flex;justify-content:center;">'

@@ -44,4 +44,18 @@ for (const l of LANGS) {
     assert.equal(out, ref.replace('21:05', t.replace('\u202f', ' ')), `${l}: „${de} ${t}“ like the 24-hour form`);
   }
 }
+// Every sentence with a clock time reads the same in 12 hours as in 24: the dashboard writes both (profile setting).
+const SENTENCES = ['seit #', 'Seit #', 'seit # Uhr', 'heute #', 'morgen #', 'gestern #', 'seit gestern #', 'bis #', 'ab #', 'morgen ab #',
+  'am Montag ab #', 'Montag #', 'gestern # – #', '# (Gestern)', 'Heute #', 'Morgen #', 'Nächstes morgen #', 'um #', 'Fertig um #', 'Fertig gegen # Uhr',
+  'Aus um #', 'Zeitplan pausiert bis #', 'Boost bis #', 'Geklingelt #', 'Startet um # Uhr', 'Warte bis #', 'Heute bis #', 'Stand #'];
+const bad = [];
+for (const l of LANGS) {
+  const tr = await dash(l);
+  for (const s of SENTENCES) {
+    const h24 = tr(s.replaceAll('#', '20:15')), h12 = tr(s.replaceAll('#', '8:15 PM'));
+    if (h24 !== s.replaceAll('#', '20:15') && h12 !== h24.replaceAll('20:15', '8:15 PM')) bad.push(`${l}: ${s}: ${h24} / ${h12}`);
+  }
+  for (const s of ['9 PM', 'Regen ab 9 PM']) assert.ok(!/\bab\b|Uhr/.test(tr(s)), `${l}: ${s} → ${tr(s)}`);
+}
+assert.deepEqual(bad, []);
 console.log('i18n_last_ago_time: ok (' + LANGS.join(', ') + ')');

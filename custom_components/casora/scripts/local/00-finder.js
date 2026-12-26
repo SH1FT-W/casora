@@ -2068,7 +2068,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     });
     var parts = [];
     if (best) {
-      var bw0 = window.casoraWall(best.d, hass), hm = best.allDay ? '' : ' ' + String(bw0.hour).padStart(2, '0') + ':' + String(bw0.minute).padStart(2, '0');
+      var hm = best.allDay ? '' : ' ' + window.casoraClockAt(best.d, hass);
       parts.push((best.on && !best.allDay ? tr('Jetzt') : word(best.d) + hm) + ' ' + best.title);
     }
     // The line is no-i18n (the calendar title is the user's own): the bin name is translated here, as on the waste tile.
@@ -4627,7 +4627,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
   var bad = function (s) { return s == null || s === '' || s === 'unknown' || s === 'unavailable'; };
   var str = function (states, id) { var s = id && states[id] && states[id].state; return bad(s) ? null : String(s); };
   var num = function (states, id) { var s = str(states, id), n = s == null ? NaN : parseFloat(s); return isFinite(n) ? n : null; };
-  var clock = function (d) { return d.toLocaleTimeString(window.casoraLocale ? window.casoraLocale() : 'de-DE', { hour: '2-digit', minute: '2-digit', timeZone: window.casoraTimeZone() }); };
+  var clock = function (d) { return window.casoraClockAt(d); };
   // Operation state → [word, running]. Home Connect Alt writes the key (BSH.Common.EnumType.OperationState.Run).
   var STATES = { inactive: ['Aus', false], ready: ['Bereit', false], delayedstart: ['Startet später', true], run: ['Läuft', true],
     pause: ['Pausiert', true], actionrequired: ['Eingriff nötig', true], finished: ['Fertig', false], error: ['Fehler', false],

@@ -17,8 +17,8 @@ for (const code of ['d.getHours()', 'd.getMinutes()', 'd.getDay()', 'd.getDate()
   "new Intl.DateTimeFormat('de', { hour: 'numeric' })", "Intl.DateTimeFormat().resolvedOptions().timeZone", 'x?.getHours()', 'd . getHours ()']) {
   assert.equal(texts('var a = ' + code + ';').length, 1, 'is a place: ' + code);
 }
-for (const code of ["n.toLocaleString('de', { minimumFractionDigits: 2 })", "(1.5).toLocaleString()", "new Intl.DateTimeFormat('de', { timeZone: tz, hour: 'numeric' })",
-  "d.toLocaleTimeString('de', { timeZone: casoraTimeZone(h), hour: 'numeric' })", "d.toLocaleDateString('de', Object.assign({ day: 'numeric' }, { timeZone: tz }))",
+for (const code of ["n.toLocaleString('de', { minimumFractionDigits: 2 })", "(1.5).toLocaleString()", "new Intl.DateTimeFormat('de', { timeZone: tz, month: 'short' })",
+  "d.toLocaleDateString('de', { timeZone: casoraTimeZone(h), day: 'numeric' })", "d.toLocaleDateString('de', Object.assign({ day: 'numeric' }, { timeZone: tz }))",
   "new Intl.NumberFormat('de')", 'd.getUTCHours()', 'getHours()', 'x.getHoursLeft()', "var s = 'd.getHours()'", '// d.getHours()', '/* d.getHours() */ 1',
   'var re = /d.getHours()/;']) {
   assert.equal(texts('var a = ' + code + ';').length, 0, 'is no place: ' + code);
@@ -36,8 +36,8 @@ for (const code of ['new Date()', 'new Date(ms)', 'new Date(a + 1)', 'new Date(f
   assert.equal(texts('var a = ' + code + ';').length, 0, 'is no place: ' + code);
 }
 // The call's arguments may run over several lines; the place is the line of the call.
-assert.deepEqual(texts("var f = d.toLocaleTimeString(lang,\n  { hour: '2-digit', timeZone: tz });"), []);
-assert.deepEqual(texts("var f = d.toLocaleTimeString(lang,\n  { hour: '2-digit' });"), ["var f = d.toLocaleTimeString(lang,"]);
+assert.deepEqual(texts("var f = d.toLocaleDateString(lang,\n  { day: '2-digit', timeZone: tz });"), []);
+assert.deepEqual(texts("var f = d.toLocaleDateString(lang,\n  { day: '2-digit' });"), ["var f = d.toLocaleDateString(lang,"]);
 // Code inside ${…} of a template literal counts, the text around it does not.
 assert.deepEqual(texts('var s = `d.getHours() ${d.getHours()} getDay()`;'), ['var s = `d.getHours() ${d.getHours()} getDay()`;']);
 assert.deepEqual(texts('var s = `nothing ${a + `x ${b}`} getDay()`;'), []);
@@ -110,6 +110,33 @@ const A = 'var a = d.getHours();', B = 'var b = d.getDate();', N = 'var n = d.ge
   // A marker belongs to its own line only, and only where there is a place.
   assert.equal(check('// display-zone: duration, x\nvar h = d.getHours();', []).added.length, 1, 'marker on the line before does not count');
   assert.equal(check('var x = 1;   // display-zone: duration, x', []).bad.length, 1, 'a marker without a place is an error');
+}
+
+// ── 3c. A clock time asks the shared 12/24-hour rule ────────────────────────────────────────────────────────────
+{
+  const Z = 'timeZone: casoraTimeZone(h)';   // the zone is right in all of them: only the hour cycle is in question
+  for (const code of [`d.toLocaleTimeString(l, { hour: '2-digit', minute: '2-digit', ${Z} })`, `new Intl.DateTimeFormat(l, { hour: 'numeric', ${Z} })`,
+    `d.toLocaleString(l, { day: 'numeric', hour: "2-digit", ${Z} })`, `d.toLocaleString(l, { timeStyle: 'short', ${Z} })`,
+    "two(w.hour) + ':' + two(w.minute)", "String(w.hour).padStart(2, '0') + ':00'", "two(x.getUTCHours()) + ':' + two(x.getUTCMinutes())",
+    "w.hour + ' Uhr'", `new Date(t).toLocaleString(l, { ${Z} })`, "(h < 10 ? '0' : '') + h + ':' + mm", "String(h).padStart(2, '0') + ':' + mm", '`${w.hour}:${w.minute}`']) {
+    assert.equal(texts('var a = ' + code + ';').length, 1, 'skips the clock rule: ' + code);
+  }
+  for (const code of ['window.casoraClockText(hass, window.casoraUse12(hass), t)', 'window.casoraClockAt(t, hass)', 'window.casoraWallText(w.hour, w.minute)',
+    'window.casoraHourText(w.hour)', `d.toLocaleString(l, Object.assign({ day: 'numeric', ${Z} }, window.casoraHourCycle(hass)))`,
+    `d.toLocaleTimeString(l, { hour: h12 ? 'numeric' : '2-digit', ${Z} })`, 'advice({ hour: w.hour, tank: c })',
+    "'seit ' + window.casoraShortDate(t)", 'w.hour * 60 + w.minute']) {
+    assert.equal(texts('var a = ' + code + ';').length, 0, 'keeps the clock rule: ' + code);
+  }
+  // A call spread over lines: the rule may stand on another line than the hour option.
+  assert.equal(texts(`var a = d.toLocaleTimeString(l, {\n hour: 'numeric',\n hourCycle: casoraUse12() ? 'h12' : 'h23', ${Z} });`).length, 0, 'the rule elsewhere in the call');
+  assert.equal(texts(`var a = d.toLocaleTimeString(l, {\n hour: 'numeric',\n ${Z} });`).length, 2, 'no rule in the call');
+  const hand = "var a = two(w.hour) + ':' + two(w.minute);";
+  for (const kind of ['value', 'duration', 'fallback']) assert.equal(check(hand + '   // display-zone: ' + kind + ', why', []).added.length, 0, kind + ' opts out');
+  const r = check(hand + '   // display-zone: device, why', []);
+  assert.deepEqual([r.added.length, r.bad.length], [1, 0], 'a device-zone marker does not hide the clock rule');
+  assert.equal(DZ.scanFile('custom_components/casora/scripts/casora-time.js', hand).places.length, 0, 'casora-time.js is the rule itself');
+  const planted = JSON.stringify({ a: { name: "[[[ return d.toLocaleTimeString('de', { timeZone: tz }); ]]]" } });
+  assert.equal(DZ.scanFile(DZ.TEMPLATES, planted).places.length, 1, 'a template body too');
 }
 
 // ── 3a. The 12/24 language probe: one copy, in casora-time.js (casoraUse12) ─────────────────────────────────────────
