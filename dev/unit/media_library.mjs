@@ -1,7 +1,7 @@
 // The media library's own decisions (59-media-library.js): who gets it, how a folder is shown, the search of the open list,
 // the service call, and the text under the search field while the whole-service search runs (the element class on a small
 // DOM stand-in, the timer faked). The page in a browser: dev/qa/regress/r9750_media_library.mjs.
-// @deckt: custom_components/casora/scripts/local/59-media-library.js#can,kind,match,play,icon,_type,_hits
+// @deckt: custom_components/casora/scripts/local/59-media-library.js#can,kind,match,play,icon,_go,_type,_hits,_keep,up
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -9,7 +9,7 @@ const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/loca
 const win = { casoraTap: () => () => {} };
 // Just enough DOM: a tree with class names and texts, found by '.class'.
 class Node {
-  kids = []; className = ''; text = ''; style = { setProperty() {} };
+  kids = []; className = ''; text = ''; style = { setProperty() {} }; isConnected = true;
   classList = { add() {}, toggle() {} };
   set textContent(v) { this.text = v; this.kids = []; }
   get textContent() { return this.text; }
@@ -123,4 +123,102 @@ p = await open(0);
 p.type('xy');
 assert.equal(p.msg(), NONE);
 assert.equal(timers.size, 0);
+
+// Back from an opened folder: the words, the search results and the scroll position of the level come back, with no new search.
+const content = new Node(), surface = new Node();
+content.className = 'content'; content.scrollTop = 0; surface.appendChild(content);
+win.casoraPopup = { surface };
+p = await open();
+p.type('jaz'); fire(); p.asked[0].ok('Jazz Live'); await settle();
+assert.deepEqual(p.titles(), ['Jazz Live']);
+content.scrollTop = 240;
+await p.page._go(folder); await settle();
+assert.deepEqual(p.titles(), ['Abendlied']);
+assert.equal(content.scrollTop, 0, 'a new level starts at the top');
+assert.equal(p.page.up(), true);
+await settle();
+assert.equal(p.page.shadowRoot.querySelector('.find').value, 'jaz', 'the words are back');
+assert.deepEqual(p.titles(), ['Jazz Live'], 'and the results');
+assert.equal(content.scrollTop, 240, 'and the scroll position');
+assert.equal(p.asked.length, 1, 'without a new search');
+
+// A search that is still on its way when the folder opens changes nothing afterwards.
+p = await open();
+p.type('abc'); fire();
+await p.page._go(folder); await settle();
+p.asked[0].ok('Alt'); await settle();
+assert.deepEqual(p.titles(), ['Abendlied'], 'a late answer of the search left behind');
+// A search left while it waits, runs or has failed is asked again on the way back; a finished one (zero results too) is not.
+p = await open();
+p.type('jaz'); fire();
+await p.page._go(folder); await settle();
+p.page.up(); await settle();
+assert.equal(p.msg(), WAIT, 'a search left waiting');
+fire(); assert.equal(p.asked.length, 2, 'is asked again');
+p.asked[1].no(new Error('down')); await settle();
+await p.page._go(folder); await settle();
+p.page.up(); await settle();
+assert.equal(p.msg(), WAIT, 'a search left after it failed');
+fire(); assert.equal(p.asked.length, 3);
+p.asked[2].ok('Jazz Live'); await settle();
+assert.deepEqual(p.titles(), ['Jazz Live']);
+p = await open();
+p.type('jaz'); fire(); p.asked[0].ok(); await settle();
+await p.page._go(folder); await settle();
+p.page.up(); await settle();
+assert.equal(p.asked.length, 1, 'a finished search with zero results is not asked again');
+assert.equal(p.msg(), NONE);
+
+// Back with a search still on its way: it is asked again; the answer of the first ask, late, changes nothing.
+p = await open();
+p.type('jaz'); fire();
+await p.page._go(folder); await settle();
+p.page.up(); await settle();
+fire(); assert.equal(p.asked.length, 2, 'asked again on the way back');
+p.asked[0].ok('Alt'); await settle();
+assert.deepEqual(p.titles(), [], 'the old answer shows nothing');
+assert.equal(p.msg(), WAIT, 'the new search still runs');
+p.asked[1].ok('Jazz Live'); await settle();
+assert.deepEqual(p.titles(), ['Jazz Live']);
+
+// A folder answered after the library was left: the popup open now keeps its scroll position.
+p = await open();
+const wsLate = p.page._hass.callWS;
+let lateFolder;
+p.page._hass.callWS = (msg) => (msg.media_content_id === 'dir' ? new Promise((ok) => { lateFolder = ok; }) : wsLate(msg));
+const going = p.page._go(folder); await settle();
+p.page.isConnected = false;  // the library is left, another popup opens and is scrolled
+content.scrollTop = 240;
+lateFolder(tree.dir); await going; await settle();
+assert.equal(content.scrollTop, 240, 'the late answer does not scroll the popup that is open now');
+
+// A folder that fails: the position of the level before comes back, after one failed try and after the next.
+const broken = { title: 'Kaputt', can_expand: true, media_content_id: 'broken', media_content_type: 'directory' };
+p = await open();
+const ws = p.page._hass.callWS;
+p.page._hass.callWS = (msg) => (msg.media_content_id === 'broken' ? Promise.reject(new Error('down')) : ws(msg));
+content.scrollTop = 240;
+await p.page._go(broken); await settle();
+assert.equal(p.msg(), FAIL);
+content.scrollTop = 0;  // the short error page clamps the position
+await p.page._go(broken); await settle();  // the retry
+content.scrollTop = 0;
+assert.equal(p.page.up(), true); await settle();
+assert.equal(content.scrollTop, 240, 'the position is back after the failed folder and its retry');
+
+// A level longer than one step: the rows drawn on it come back, with its scroll position.
+class FakeIO { static made = []; constructor(cb) { this.cb = cb; FakeIO.made.push(this); } observe() {} disconnect() {} }
+globalThis.IntersectionObserver = FakeIO;
+const big = { title: 'Groß', can_expand: true, media_content_id: 'big', media_content_type: 'directory' };
+tree.big = { title: 'Groß', children: Array.from({ length: 150 }, (_, i) => ({ title: 'Lied ' + i })) };
+p = await open(0);
+await p.page._go(big); await settle();
+assert.equal(p.titles().length, 60);
+FakeIO.made.at(-1).cb([{ isIntersecting: true }]);
+assert.equal(p.titles().length, 120);
+content.scrollTop = 900;
+await p.page._go(folder); await settle();
+assert.equal(p.page.up(), true); await settle();
+assert.equal(p.titles().length, 120, 'the rows drawn come back');
+assert.equal(content.scrollTop, 900);
 console.log('media_library: ok');

@@ -82,7 +82,9 @@ for (const o of [{ width: 1280, height: 900, dark: false, theme: 'Casora' }, { w
   await page.waitForTimeout(1200);
   await check(wo + '„Zur Warteschlange“ adds and keeps playing', (await state()).q === 'track/9/5' && (await state()).id === 'track/9/3', await state());
   await shot('tracks ' + o.width);
-  await page.goBack(); await page.waitForTimeout(700); await page.goBack(); await page.waitForTimeout(700);
+  await page.goBack(); await page.waitForTimeout(700);
+  await check(wo + 'back from the tracks: the filter of the album list is still there', (await lib().locator('.find').inputValue()) === 'strassen' && (await lib().locator('.cv').count()) === 1);
+  await page.goBack(); await page.waitForTimeout(700);
   await check(wo + 'the browser’s back leads up level by level', (await lib().locator('.row').count()) === 4);
   await tap(lib().locator('.go', { hasText: 'Neu hinzugefügt' }));
   await lib().locator('.msg').waitFor({ timeout: 15000 });
