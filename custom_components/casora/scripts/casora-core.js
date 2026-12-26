@@ -20638,12 +20638,12 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   // Asked while a card renders: a phone badge's tap_action is fixed when its row renders.
   window.casoraBadgeTapToggle = function () { lookAgain(); return window._casoraBadgeTap === 'toggle'; };
   // How a tile shows its details; the tile's own choice wins over the dashboard's.
-  // Asked on a room change, which can come before any tap or right after the load (layout-offsets.js, filter-overlay.js).
   window.casoraTileInfo = function (own) {
     if (own === 'one' || own === 'lines' || own === 'turn') return own;
     lookAgain();
     return window._casoraTileInfo || 'turn';
   };
+  // Asked on a room change, which can come before any tap or right after the load (layout-offsets.js, filter-overlay.js).
   window.casoraRoomAtOnce = function () { lookAgain(); return window._casoraRoomAtOnce === true; };
 
   ['pointerdown', 'keydown'].forEach(function (t) {

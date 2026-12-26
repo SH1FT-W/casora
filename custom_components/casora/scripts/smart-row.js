@@ -2097,7 +2097,7 @@ class CasoraSmartRow extends HTMLElement {
       #arrows > .l::before { transform: rotate(180deg); }
       #arrows > .r { right: 16px; }
       :host([casora-more-l]) #arrows > .l,
-      :host([casora-more-r]) #arrows > .r { opacity: 1; visibility: visible; }
+      :host([casora-more-r]) #arrows > .r { opacity: 1; visibility: inherit; }
       /* Arrows only in the "arrows" look. "fade" shows no arrows, not even with a mouse (maintainer 07.11.2026,
          undoes E32): the faded edge and the dots are the hint. */
       :host([casora-row-mode]:not([casora-row-mode="arrows"])) #arrows { display: none; }
