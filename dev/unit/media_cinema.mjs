@@ -1,3 +1,5 @@
+import { mediaLibrary } from './lib/media_library_load.mjs';
+const LIB = mediaLibrary();
 // Cinema stage (owner 13.12.2026): what plays shows its cover large behind the head of the media popup (films,
 // series, music, games); players without a cover keep the volume wheel. Wheel body evaluated with stand-ins.
 //   node dev/unit/media_cinema.mjs
@@ -37,7 +39,7 @@ for (const n of ['casora_media']) {
     const UI = new Proxy({ soft: () => true, esc, tokens: {}, ...M, cinema: (o) => 'CINEMA' + o.image + o.html, stage: (k, o) => 'WHEEL' + (o.extra || '') },
       { get: (o, k) => (k in o ? o[k] : () => '') });
     const entity = { entity_id: 'media_player.box', state: 'playing', attributes: { supported_features: 1 | 4 | 16 | 32, volume_level: .35, media_title: 'T', entity_picture: '/c.jpg', ...attrs } };
-    return new Function('window', 'states', 'hass', 'variables', 'entity', 'user', src)({ _casoraUI: UI, innerWidth: 393 }, {}, {}, { v3: true, cine: true, ...vars }, entity, {});
+    return new Function('window', 'states', 'hass', 'variables', 'entity', 'user', src)({ _casoraUI: UI, _casoraMediaLibrary: LIB, innerWidth: 393 }, {}, {}, { v3: true, cine: true, ...vars }, entity, {});
   };
   const c = run(film);
   assert.ok(c.startsWith('CINEMA/c.jpg'), n + ': film');
@@ -51,7 +53,7 @@ for (const n of ['casora_media']) {
 // 4. Speakers to group on a wide popup: with a cover they stand under the cinema, without one beside the wheel.
 const popup = new Function('window', 'states', 'hass', 'variables', 'entity', 'user', T.casora_media.tap_action.casora_popup.content.trim().replace(/^\[\[\[/, '').replace(/\]\]\]$/, ''));
 globalThis.localStorage = { getItem: () => null };
-const wide = (pic, sources) => popup({ innerWidth: 1440, _casoraUI: { soft: () => true, stage: () => '', esc, tokens: {}, cinemaOn: M.cinemaOn },
+const wide = (pic, sources) => popup({ innerWidth: 1440, _casoraMediaLibrary: LIB, _casoraUI: { soft: () => true, stage: () => '', esc, tokens: {}, cinemaOn: M.cinemaOn },
   _casoraMediaExtra: { has: () => true, ids: () => [] } }, {}, { entities: {} }, {}, { entity_id: 'media_player.box', state: 'playing',
   attributes: { supported_features: 2048, source_list: sources, entity_picture: pic } }, {});
 const six = ['A', 'B', 'C', 'D', 'E', 'F'];

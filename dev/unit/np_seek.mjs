@@ -1,3 +1,5 @@
+import { mediaLibrary } from './lib/media_library_load.mjs';
+const LIB = mediaLibrary();
 // Seekable progress bar in the media popup (owner 01.11.2026): a knob at the position, drag / tap / keys call
 // media_player.media_seek, and the bar keeps the target until HA reports it; one accent from the cover for ring, bar,
 // knob glow and play button.
@@ -63,7 +65,7 @@ const bodyOf = (outer) => {
   return lit.replace(/^\[\[\[/, '').replace(/\]\]\]$/, '');
 };
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const win = { _casoraUI: { tokens: { font: 'x', ink: '#000', ink2: '#111', ink3: '#222', fill2: '#eee' }, esc: esc, soft: () => false },
+const win = { _casoraMediaLibrary: LIB, _casoraUI: { tokens: { font: 'x', ink: '#000', ink2: '#111', ink3: '#222', fill2: '#eee' }, esc: esc, soft: () => false },
   _casoraNPPos: P, _casoraNPSeekMark: () => {}, casoraTr: (x) => x };
 const run = (code, attrs, st) => new Function('window', 'entity', 'states', 'hass', 'variables', 'user', code)(win,
   { entity_id: E, state: st || 'playing', attributes: attrs }, {}, { states: {} }, {}, {});

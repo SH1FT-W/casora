@@ -1,3 +1,5 @@
+import { mediaLibrary } from './lib/media_library_load.mjs';
+const LIB = mediaLibrary();
 // Prüfrunde u07-06 / u07-12 / u07-13 (media tile and popup):
 //  - u07-06: after switching the TV to „YouTube“ (source) the popup still marked „Mediathek“, because it read app_name
 //    first. The selected source counts when it is in the source list; app_name only otherwise.
@@ -24,7 +26,7 @@ for (const name of ['casora_media']) {
   const UI = new Proxy({ stage: (k, o) => { moons = o.moons; return 'STAGE'; }, esc: (s) => String(s ?? ''), tokens: {} },
     { get: (o, k) => (k in o ? o[k] : () => '') });
   new Function('window', 'states', 'hass', 'variables', 'entity', 'user', strip(bodySrc))(
-    { _casoraUI: UI }, {}, {}, { v3: true }, tv({ source: 'YouTube', app_name: 'Mediathek' }), {});
+    { _casoraUI: UI, _casoraMediaLibrary: LIB }, {}, {}, { v3: true }, tv({ source: 'YouTube', app_name: 'Mediathek' }), {});
   assert.ok(Array.isArray(moons) && moons.length === 4, name + ': four sources as moons');
   assert.deepEqual(moons.filter((m) => m.active).map((m) => m.text), ['YouTube'], name + ': the selected source is marked');
   const ic = Object.fromEntries(moons.map((m) => [m.text, m.icon]));
@@ -33,7 +35,7 @@ for (const name of ['casora_media']) {
   assert.equal(ic['Live-TV'], 'mdi:television', name + ': TV stays');
   // A player that reports only app_name keeps marking it.
   new Function('window', 'states', 'hass', 'variables', 'entity', 'user', strip(bodySrc))(
-    { _casoraUI: UI }, {}, {}, { v3: true }, tv({ source: null, app_name: 'Mediathek' }), {});
+    { _casoraUI: UI, _casoraMediaLibrary: LIB }, {}, {}, { v3: true }, tv({ source: null, app_name: 'Mediathek' }), {});
   assert.deepEqual(moons.filter((m) => m.active).map((m) => m.text), ['Mediathek'], name + ': app_name alone still marks');
 }
 

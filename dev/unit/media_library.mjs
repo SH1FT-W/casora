@@ -1,7 +1,7 @@
 // The media library's own decisions (59-media-library.js): who gets it, how a folder is shown, the search of the open list,
 // the service call, and the text under the search field while the whole-service search runs (the element class on a small
 // DOM stand-in, the timer faked). The page in a browser: dev/qa/regress/r9750_media_library.mjs.
-// @deckt: custom_components/casora/scripts/local/59-media-library.js#can,kind,match,play,playOn,canPlayOn,isMA,icon,_go,_type,_hits,_line,_play,_mark,_keep,up,bar,_showView,_restore,_openPlayer,_npPaint
+// @deckt: custom_components/casora/scripts/local/59-media-library.js#can,kind,match,play,playOn,canPlayOn,isMA,icon,_go,_type,_hits,_line,_play,_mark,_keep,up,bar,volume,_showView,_restore,_openPlayer,_npPaint
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -714,6 +714,71 @@ assert.equal(keysOf(kb)[0].focused, undefined, 'no key had the focus: none gets 
   assert.equal(s2.getAttribute('aria-valuenow'), '40', 'the new slider shows the new volume');
   assert.equal(s2.focused, true, 'the focus stays on the slider');
   vp.shadowRoot.activeElement = null;
+}
+
+// ── The bar repaints when only its fallback texts change (app, source, album) ─────────────────────────────────────────
+{
+  const fb = new Page(); popSurface.el = fb;
+  const radio = { state: 'playing', attributes: { supported_features: ALL, app_name: 'Radio One', source: 'Kitchen', media_album_name: 'Album A', volume_level: 0.3, is_volume_muted: false } };
+  const txt = () => fb.shadowRoot.querySelector('.np-t').textContent + '|' + fb.shadowRoot.querySelector('.np-s').textContent;
+  fb.setConfig({ entity: PLAYER }); fb.hass = setHass({ [PLAYER]: radio }); await settle();
+  assert.equal(txt(), 'Radio One|Album A');
+  fb.hass = setHass({ [PLAYER]: { ...radio, attributes: { ...radio.attributes, app_name: 'Other App' } } }); await settle();
+  assert.equal(txt(), 'Other App|Album A', 'a new app name alone repaints the bar');
+  const noApp = { ...radio.attributes }; delete noApp.app_name;
+  fb.hass = setHass({ [PLAYER]: { ...radio, attributes: noApp } }); await settle();
+  assert.equal(txt(), 'Kitchen|Album A', 'without an app name the source shows');
+  fb.hass = setHass({ [PLAYER]: { ...radio, attributes: { ...noApp, source: 'Garden' } } }); await settle();
+  assert.equal(txt(), 'Garden|Album A', 'a new source alone repaints the bar');
+  fb.hass = setHass({ [PLAYER]: { ...radio, attributes: { ...noApp, source: 'Garden', media_album_name: 'Album B' } } }); await settle();
+  assert.equal(txt(), 'Garden|Album B', 'a new album alone repaints the bar');
+}
+
+// ── A tap on the cover or title opens the Player popup as Move here and Now Playing do: noTile, popupOnly ──────────────
+{
+  const tp = new Page(); popSurface.el = tp;
+  const opens = [];
+  win._casoraNotifyOpenViaCard = (...a) => { opens.push(a); };
+  tp.setConfig({ entity: PLAYER }); tp.hass = setHass({ [PLAYER]: SONG }); await settle();
+  const me = npOf(tp).querySelector('.np-me');
+  dispatch([win, sroot(tp), npOf(tp), me], 'touchend', { touches: [] });
+  assert.equal(opens.length, 1, 'a tap on the title opens the Player popup once');
+  assert.equal(opens[0][0], PLAYER, 'the player entity');
+  assert.equal(opens[0][3], true, 'noTile: the tile of the page is not searched');
+  assert.equal(opens[0][5], true, 'popupOnly: the Studio icon and Volume from apply, as the other callers pass it');
+}
+
+// ── The volume rule: the player's own level, else the Studio's Volume from entity; the slider sets the player ─────────
+assert.equal(L.volume({ volume_level: 0.3 }, { state: '80', attributes: { max: 100 } }), 0.3, 'the own level wins');
+assert.equal(L.volume({}, { state: '42', attributes: { max: 100 } }), 0.42, 'no own level: the Volume from entity, scaled by its max');
+assert.equal(L.volume({}, { state: '2', attributes: {} }), 0.02, 'no max: 100');
+assert.equal(L.volume({}, { state: 'unavailable', attributes: {} }), null, 'a state without a number: nothing');
+assert.equal(L.volume({}, null), null, 'no entity: nothing');
+
+// ── The bar follows the Studio's Volume from entity where the player reports no level, as the Player popup does ─────────
+{
+  const mv = new Page(); popSurface.el = mv;
+  const NOLEVEL = { state: 'playing', attributes: { ...SONG.attributes } }; delete NOLEVEL.attributes.volume_level;
+  const VOL = 'number.bar_volume';
+  const sliderOf = () => mv.shadowRoot.querySelector('.hui-sl');
+  win.CASORA_SETTINGS = { media: { players: { [PLAYER]: { volume_entity: VOL } } } };
+  mv.setConfig({ entity: PLAYER }); mv.hass = setHass({ [PLAYER]: NOLEVEL, [VOL]: { state: '42', attributes: { max: 100 } } }); await settle();
+  assert.equal(mv.shadowRoot.querySelectorAll('.np-vol').length, 1, 'the Studio volume entity gives the bar its volume');
+  assert.equal(sliderOf().getAttribute('aria-valuenow'), '42', 'the slider shows the mirrored volume');
+  assert.equal(sliderCalls.at(-1).value, 42);
+  assert.deepEqual(sliderCalls.at(-1).svc.target, { entity_id: PLAYER }, 'the slider sets the player, as the popup does');
+  mv.hass = setHass({ [PLAYER]: NOLEVEL, [VOL]: { state: '55', attributes: { max: 100 } } }); await settle();
+  assert.equal(sliderOf().getAttribute('aria-valuenow'), '55', 'the mirror follows the Studio entity');
+  win.CASORA_SETTINGS = undefined;
+  mv.hass = setHass({ [PLAYER]: NOLEVEL, [VOL]: { state: '55', attributes: { max: 100 } } }); await settle();
+  assert.equal(mv.shadowRoot.querySelectorAll('.np-vol').length, 0, 'no own level and no Studio entity: no volume, as before');
+}
+
+// ── The rule lives once: the Player popup's template calls it, it does not carry its own copy ──────────────────────────
+{
+  const tpl = fs.readFileSync(new URL('../../dashboards/casora/button_card_templates.json', import.meta.url), 'utf8');
+  assert.match(tpl, /_casoraMediaLibrary\.volume\(/, 'the popup asks the library for the volume');
+  assert.doesNotMatch(tpl, /parseFloat\(vEnt\.state\)/, 'no second copy of the mirror rule in the template');
 }
 
 console.log('media_library: ok');

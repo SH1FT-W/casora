@@ -39,7 +39,7 @@
   };
   // The bar: a player that is not playing or paused (off, idle, unavailable) has no song to show, so no bar. A View only
   // player (viewOnly) shows the song without controls. The volume only on wide screens.
-  L.bar = function (st, wide, viewOnly) {
+  L.bar = function (st, wide, viewOnly, vEnt) {
     var a = (st && st.attributes) || {}, show = !!st && /^(playing|paused|buffering)$/.test(st.state);
     var ctl = show && !viewOnly, playing = !!st && st.state === 'playing', dur = parseFloat(a.media_duration);
     return {
@@ -48,8 +48,15 @@
       knob: show && dur > 0 && !viewOnly && has(st, SEEK),
       playPause: ctl && (playing ? has(st, PAUSE) : has(st, RESUME)),
       next: ctl && has(st, NEXT),
-      volume: ctl && !!wide && has(st, VOLUME) && a.volume_level != null,
+      volume: ctl && !!wide && has(st, VOLUME) && L.volume(a, vEnt) != null,
     };
+  };
+  // The volume of a player as the Player popup shows it (casora_media in the templates calls this too): the player's own
+  // level, else the Studio's „Volume from“ entity vEnt (its state, scaled by its max, 100 when none). Null when neither
+  // gives a number. The slider writes to the player in both places.
+  L.volume = function (a, vEnt) {
+    if (a && a.volume_level != null) return a.volume_level;
+    return vEnt && !isNaN(parseFloat(vEnt.state)) ? parseFloat(vEnt.state) / (parseFloat((vEnt.attributes || {}).max) || 100) : null;
   };
   L.play = function (id, node, how) {
     var data = { media_content_id: node.media_content_id, media_content_type: node.media_content_type };
@@ -270,11 +277,12 @@
         // The player is unavailable now: the library cannot open; back to the popup it came from, else close.
         if (from) P.open(from); else P.close();
       } };
+      // The arguments of the player call (09-weich-wiedergabe.js, 47-media-extra.js): noTile and popupOnly.
       window._casoraNotifyOpenViaCard(id, function (ok) {
         if (ok) return;
         window._casoraBackNext = null;
         if (P) P.moreInfo(id);
-      }, null, true);
+      }, null, true, false, true);
     }
     // The bar under the page. Paints only what changed: a new bar when the song, the volume or the controls change, and
     // no repaint while a finger holds a slider (it is painted once the finger lifts). The position runs on its own.
@@ -283,14 +291,15 @@
       if (!np) return;
       var st = this._st, a = (st && st.attributes) || {}, UI = window._casoraUI;
       var wide = window.innerWidth > 760, viewOnly = !!(window.casoraViewOnly && window.casoraViewOnly(this._id));
-      var b = L.bar(st, wide, viewOnly);
+      var vEnt = this._volEnt();
+      var b = L.bar(st, wide, viewOnly, vEnt);
       this._npFade(!!b.show && !!UI);
       if (!b.show || !UI) { this._npKey = null; np.textContent = ''; return; }
       if (this._npDrag) { this._npDirty = true; return; }
       this._npDirty = false;
       var pic = a.entity_picture_local || a.entity_picture || '';
-      var muted = !!a.is_volume_muted, vol = Math.round((Number(a.volume_level) || 0) * 100);
-      var key = JSON.stringify([b, st.state, a.media_title, a.media_artist, pic, vol, muted, a.media_duration]);
+      var muted = !!a.is_volume_muted, vol = Math.round((Number(L.volume(a, vEnt)) || 0) * 100);
+      var key = JSON.stringify([b, st.state, a.media_title, a.media_artist, a.app_name, a.source, a.media_album_name, pic, vol, muted, a.media_duration]);
       if (key !== this._npKey) { this._npKey = key; this._npBuild(np, b, st, a, pic, muted, vol, UI); }
       this._npSync(st, a);
     }
@@ -299,6 +308,12 @@
       var P = window.casoraPopup, pop = P && P.element;
       if (!pop) return;
       if (on) pop.setAttribute('np-bar', ''); else pop.removeAttribute('np-bar');
+    }
+    // The Studio's „Volume from“ state of this player (the Player popup gets the same entity from the Studio settings).
+    _volEnt() {
+      var ps = ((((window.CASORA_SETTINGS || {}).media || {}).players || {})[this._id]) || {};
+      var states = (this._hass || {}).states || {};
+      return ps.volume_entity ? states[ps.volume_entity] || null : null;
     }
     _npBuild(np, b, st, a, pic, muted, vol, UI) {
       // The focus on a key of the old bar goes to the same key of the new one (the pause key is a play key then).

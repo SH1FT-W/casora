@@ -1,3 +1,5 @@
+import { mediaLibrary } from './lib/media_library_load.mjs';
+const LIB = mediaLibrary();
 // Fußball-Kachel (07.10.2026): Team-Tracker-Sensor → Kachel, Sichtbarkeit, Tabelle und Form aus
 // ESPN (Liga-Tabelle und Gruppe aus der Spielübersicht), Popup-Aufbau, Studio-Erkennung.
 // Ohne Browser und ohne Netz – die ESPN-Antworten sind gekürzte echte Antworten.
@@ -419,7 +421,7 @@ const popupLit = T.casora_media.tap_action.casora_popup.content.match(/custom_fi
 assert.ok(popupLit, 'wheel body found');
 const gameUI = { esc: (s) => String(s), tokens: {}, empty: (o) => '<p>' + o.text + '</p>', stage: (type, o) => o.html + o.controls };
 const idlePopup = run((0, eval)(popupLit[1]), {
-  window: { _casoraUI: gameUI, casoraWall: window.casoraWall, casoraDayStart: window.casoraDayStart, casoraAgo: window.casoraAgo, casoraClockAt: window.casoraClockAt }, states: {}, hass: {}, variables: { v3: true },
+  window: { _casoraMediaLibrary: LIB, _casoraUI: gameUI, casoraWall: window.casoraWall, casoraDayStart: window.casoraDayStart, casoraAgo: window.casoraAgo, casoraClockAt: window.casoraClockAt }, states: {}, hass: {}, variables: { v3: true },
   entity: { entity_id: 'sensor.game_account', state: 'online', last_changed: new Date().toISOString(), attributes: {} }, user: {},
 });
 for (const [lang, stage, line] of [
