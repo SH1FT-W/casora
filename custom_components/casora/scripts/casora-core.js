@@ -6020,7 +6020,7 @@ window.casoraMenuGlass = {
     getCardSize() { return 1; }
 
     connectedCallback() {
-      // Registry of connected bars: layout-offsets.js reads it instead of walking the page.
+      // Registry of connected bars: 01-basis.js reads it instead of walking the page.
       (window._casoraNavBars = window._casoraNavBars || new Set()).add(this);
       window.addEventListener('location-changed', this._onRoute, true);
       window.addEventListener('popstate', this._onRoute, true);
