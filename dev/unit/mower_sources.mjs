@@ -153,6 +153,7 @@ const CASES = {
 window._casoraUI = {
   esc: (t) => String(t), tokens: { ink: '#fff', ink3: '#aaa', font: 'x' },
   hero: (o) => '<hero>' + o.value + '|' + (o.sub || '') + '</hero>',
+  stage: (kind, o) => '<stage>' + o.value + '|' + (o.word || '') + '</stage>',
   group: (rows, label) => '<group ' + label + '>' + rows.map((r) => r.label + '=' + (r.value || '')).join(';') + '</group>',
   segments: (items, label) => '<seg ' + label + '>' + items.map((x) => x.label + (x.active ? '*' : '')).join(',') + '</seg>',
 };
@@ -248,6 +249,30 @@ for (const [platform, cs] of Object.entries(CASES)) {
   assert.equal(M.iconService(s), 'lawn_mower.start_mowing');
   const hero = M.sec('hero', c, h.states, h);
   assert.ok(!hero.includes('"service":"pause"'), 'no pause without the feature');
+}
+// Dial (stage) vs hero and info: the next start is on the hero and the info row, not on the dial. The clock is the real one
+// (M.sec reads it), so the next start is a day ahead of Date.now().
+{
+  const future = new Date(Date.now() + 26 * 3600000).toISOString();
+  const h = house('husqvarna_automower', CASES.husqvarna_automower.list);
+  h.states['sensor.rasenpilot_next_start'].state = future;
+  const c = M.find(h, 'lawn_mower.rasenpilot');
+  const next = M.whenText(future, Date.now());
+  assert.ok(next, 'next start is in the future');
+  const stage = M.sec('stage', c, h.states, h);
+  assert.ok(stage.includes('Akku 87 %') && !stage.includes('Nächster Start'), 'dial: battery, no next start: ' + stage);
+  const hero = M.sec('hero', c, h.states, h);
+  assert.ok(hero.includes('Nächster Start ' + next), 'hero keeps the next start: ' + hero);
+  const info = M.sec('info', c, h.states, h);
+  assert.ok(info.includes('Nächster Start=' + next), 'info row keeps the next start: ' + info);
+  // Mowing (Mammotion has left_time): the dial shows "noch …" and no next start, as before.
+  const m = house('mammotion', [...CASES.mammotion.list, ['sensor.luba_left_time', '12', { key: 'left_time', unit: 'min' }]]);
+  m.states['lawn_mower.luba'].state = 'mowing';
+  m.states['binary_sensor.luba_charging'].state = 'off';
+  const mc = M.find(m, 'lawn_mower.luba');
+  const label = M.status(mc, m.states).label;
+  const mowing = M.sec('stage', mc, m.states, m);
+  assert.equal(mowing, '<stage>' + label + '|Akku 40 % · noch ' + M.dur(12 * 60000) + '</stage>', 'mowing dial: ' + mowing);
 }
 // Pure helpers.
 assert.equal(M.errorText('no_error'), null); assert.equal(M.errorText('trapped'), 'Steckt fest');
