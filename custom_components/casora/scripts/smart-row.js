@@ -28,6 +28,16 @@ const NO_CARD_INSIDE = new Set(['ha-card', 'ha-ripple', 'ha-svg-icon', 'ha-state
 })();
 
 const PAGE_ANIM_MS  = 900;  // time for the card entrance animation to finish
+// Page load: until the page goes to another path, tiles show as soon as they are built and sorted, without an
+// entrance. The browser is never idle while the modules start, so a row that waited for that kept finished tiles
+// invisible for up to a second. Later rows (a room change) keep their entrance.
+const LOAD_PATH = window.location?.pathname;
+let pageLoad = true;
+['location-changed', 'popstate'].forEach((t) => window.addEventListener(t, () => {
+  if (window.location?.pathname !== LOAD_PATH) pageLoad = false;
+}, true));
+// How long a row builds tiles before it lets the browser paint: on a page load there is nothing to keep smooth yet.
+const BUILD_MS = 8, BUILD_LOAD_MS = 50;
 const SORT_DELAY_MS = 2500; // hold time before a state change triggers a sort
 // P-V2 (1.3): erst nach Ruhe umsortieren – nie unter dem Finger. Jede Bedienung irgendwo auf der Seite
 // (Tippen, Tasten, Mausrad) schiebt das Umsortieren, bis QUIET_MS lang nichts passiert ist; solange ein
@@ -770,6 +780,11 @@ class CasoraSmartRow extends HTMLElement {
     if (this._calmT)     { clearTimeout(this._calmT);     this._calmT     = null; }
     if (this._casoraEdgesFn) window.removeEventListener('resize', this._casoraEdgesFn);
     if (this._casoraRo) this._casoraRo.disconnect();
+    // Shown without an entrance on the page load: coming back to this view plays it as usual.
+    if (this._noEntrance && !pageLoad) {
+      this._noEntrance = false;
+      this._wrappers.forEach((w) => w.style.removeProperty('--casora-anim-name'));
+    }
   }
 
   static getConfigElement() { return document.createElement('div'); }
@@ -1595,7 +1610,7 @@ class CasoraSmartRow extends HTMLElement {
 
       if (card) card.hass = this._hass;
 
-      if (i < this._config.cards.length - 1 && performance.now() - budget > 8) {
+      if (i < this._config.cards.length - 1 && performance.now() - budget > (pageLoad ? BUILD_LOAD_MS : BUILD_MS)) {
         await yieldFrame();
         budget = performance.now();
         // Weggeräumt (z. B. Weiterleitung Handy ↔ Desktop): nicht weiterbauen –
@@ -1673,7 +1688,11 @@ class CasoraSmartRow extends HTMLElement {
         }, PAGE_ANIM_MS);
       };
 
-      if (window.requestIdleCallback) window.requestIdleCallback(release, { timeout: 500 });
+      if (pageLoad) {
+        this._noEntrance = true;
+        this._wrappers.forEach((w) => w.style.setProperty('--casora-anim-name', 'none'));
+        release();
+      } else if (window.requestIdleCallback) window.requestIdleCallback(release, { timeout: 500 });
       else requestAnimationFrame(() => requestAnimationFrame(release));
 
     }, 100);
