@@ -4,6 +4,15 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.45 – 26.12.2026
+
+### Improved
+- **Page load (#472):** The tiles show as soon as they are built and sorted. On the phone the page waits for Now playing, so nothing below it jumps down any more. Thanks to @ejetzass.
+- **Now playing (#470):** A speaker that is in Home Assistant through Sonos and through Music Assistant shows only once, in the media badge too. Thanks to @ejetzass.
+
+### Fixed
+- **Mower popup (#474):** Four texts at the dial are no longer cut off on the phone in French, Italian, Norwegian and Slovak. Thanks to @ejetzass.
+
 ## 26.12.44 – 26.12.2026
 
 ### New

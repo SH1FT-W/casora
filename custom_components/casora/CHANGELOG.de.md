@@ -4,6 +4,15 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.45 – 26.12.2026
+
+### Verbessert
+- **Seitenaufbau (#472):** Die Kacheln erscheinen beim Laden, sobald sie fertig und sortiert sind. Am Handy wartet die Seite dabei auf „Aktuelle Wiedergabe“, damit darunter nichts mehr nach unten springt. Danke an @ejetzass.
+- **Aktuelle Wiedergabe (#470):** Ein Lautsprecher, der über Sonos und über Music Assistant in Home Assistant ist, erscheint nur noch einmal, auch im Medien-Badge. Danke an @ejetzass.
+
+### Behoben
+- **Mäher-Popup (#474):** Vier Texte am Rad sind am Handy auf Französisch, Italienisch, Norwegisch und Slowakisch nicht mehr abgeschnitten. Danke an @ejetzass.
+
 ## 26.12.44 – 26.12.2026
 
 ### Neu
