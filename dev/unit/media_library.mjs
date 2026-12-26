@@ -304,7 +304,7 @@ assert.deepEqual(a.calls[0], ['media_player', 'play_media', { media_content_id: 
   'a player without the field sends the song alone, as today');
 
 // The mark: a play-on marks the playing song only; a single song sent with L.play keeps its mark when the player names it differently.
-const on = () => a.rows().filter((r) => r.className.split(' ').includes('on')).map((r) => r.kids[0].kids[1].textContent);
+const on = () => a.rows().filter((r) => r.className.split(' ').includes('on')).map((r) => r.querySelector('.nm').textContent);
 a = await onAlbum(ma);
 a.tap(2); await settle();
 a.states['media_player.ma'].attributes.media_content_id = 'track/4';
