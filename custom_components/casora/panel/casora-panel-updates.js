@@ -228,15 +228,8 @@
       return isNaN(d) ? "" : d.toLocaleDateString(lang(self), { day: "numeric", month: short ? "short" : "long", year: "numeric", timeZone });
     };
     const ago = (self, iso) => {
-      const d = iso ? new Date(iso) : null;
-      if (!d || isNaN(d)) return "";
-      // Uhr des Browsers etwas vor HA: nie „in 2 Minuten“.
-      const s = Math.min(0, Math.round((d - Date.now()) / 1000));
-      const rtf = new Intl.RelativeTimeFormat(lang(self), { numeric: "auto" });
-      if (Math.abs(s) < 60) return rtf.format(0, "second");
-      if (Math.abs(s) < 3600) return rtf.format(Math.round(s / 60), "minute");
-      if (Math.abs(s) < 86400) return rtf.format(Math.round(s / 3600), "hour");
-      return rtf.format(Math.round(s / 86400), "day");
+      const ms = Date.parse(iso);
+      return isFinite(ms) ? window.__casoraPanelInternals.studioAgo(ms, lang(self)) : "";
     };
 
     const css = (self) => {
@@ -266,7 +259,13 @@
     P._cuLoad = async function (force) {
       try {
         // Versionshinweise in der Sprache des Panels (Deutsch, sonst Englisch; updates.py).
-        this._cuData = await this._hass.callWS({ type: "casora/updates/list", force: !!force, language: lang(this) });
+        // A Studio without a dashboard has not loaded the time script yet; "Last checked" needs it, so the data is
+        // only taken over once both are in.
+        const [data] = await Promise.all([
+          this._hass.callWS({ type: "casora/updates/list", force: !!force, language: lang(this) }),
+          window.__casoraPanelInternals.casoraTimeReady(),
+        ]);
+        this._cuData = data;
         this._cuLoadErr = null;
       } catch (e) {
         this._cuLoadErr = e && e.message ? e.message : String(e);
