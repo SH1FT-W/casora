@@ -12,42 +12,42 @@ import assert from 'node:assert/strict';
 
 const read = (p) => fs.readFileSync(new URL('../../custom_components/casora/scripts/' + p, import.meta.url), 'utf8');
 
-// ── 1. layout-offsets: ein Durchlauf je Takt ──────────────────────────────────
+// ── 1. layout-offsets: Zeilen aus dem Register, sonst ein Durchlauf je Takt ──
 {
   const src = read('layout-offsets.js');
   let star = 0;
-  // Kleiner Baum: Dokument → 3 Hosts mit Shadow-Root, darin Kopf (#badges_media in #container),
-  // Kachelreihe und Navigationsleiste.
-  const el = (tag, extra = {}) => ({ localName: tag, id: '', shadowRoot: null, children: [], getBoundingClientRect: () => ({ width: 100, height: 40, bottom: 60 }),
-    closest() { return this._container || null; }, querySelectorAll(sel) { return root(this).querySelectorAll(sel); }, ...extra });
-  const root = (nodes) => ({ querySelectorAll(sel) {
-    if (sel === '*') { star++; return nodes.all; }
-    return nodes.all.filter((n) => (sel === '#badges_media' ? n.id === 'badges_media' : n.localName === sel));
-  } });
-  const container = el('div', { id: 'container' });
-  const badges = el('div', { id: 'badges_media', _container: container });
-  const row = el('casora-smart-row', { _scrollMode: false });
-  const bar = el('casora-nav-bar'); bar.shadowRoot = root({ all: [el('div')] }); bar.shadowRoot.querySelector = () => el('div');
-  const h1 = el('x-a'); h1.shadowRoot = root({ all: [container, badges] });
-  const h2 = el('x-b'); h2.shadowRoot = root({ all: [row] });
-  const docAll = [h1, h2, bar];
-  const timers = [];
-  const doc = { documentElement: { style: { setProperty() {} } }, querySelector: () => null, querySelectorAll: (sel) => (sel === '*' ? (star++, docAll) : docAll.filter((n) => n.localName === sel)) };
-  const win = { addEventListener() {}, innerHeight: 900, matchMedia: () => ({ matches: false }), ResizeObserver: class { observe() {} disconnect() {} },
-    requestAnimationFrame: (f) => f() };
+  // Kleiner Baum: Dokument → 3 Hosts mit Shadow-Root; in einem die Kachelreihe, darunter eine Karte (Spalte).
+  const row = { localName: 'casora-smart-row', id: '', _scrollMode: false, isConnected: true, shadowRoot: null, parentElement: null,
+    getBoundingClientRect: () => ({ width: 100, height: 40, top: 0, bottom: 40, left: 0, right: 100 }) };
+  const card = { localName: 'div', id: '', shadowRoot: null, isConnected: true, parentElement: null,
+    getBoundingClientRect: () => ({ width: 100, height: 30, top: 40, bottom: 70, left: 0, right: 100 }) };
+  const col = { localName: 'div', id: '', shadowRoot: null, children: [row, card], parentElement: null };
+  row.parentElement = col; card.parentElement = col;
+  const inner = (nodes) => ({ querySelectorAll: (sel) => (sel === '*' ? (star++, nodes) : []) });
+  const hosts = [0, 1, 2].map((i) => ({ localName: 'x-' + i, id: '', shadowRoot: inner([]) }));
+  hosts[1].shadowRoot = inner([row, col, card]);
+  const doc = { documentElement: { style: { setProperty() {} } }, querySelector: () => null, querySelectorAll: (sel) => (sel === '*' ? (star++, hosts) : []) };
+  const timers = [], ivs = [], frames = [], listeners = {};
+  const win = { addEventListener: (t, f) => { (listeners[t] = listeners[t] || []).push(f); }, innerHeight: 900, matchMedia: () => ({ matches: false }),
+    _casoraSmartRows: undefined };
+  class RO { observe() {} disconnect() {} }
   new Function('window', 'document', 'getComputedStyle', 'setTimeout', 'setInterval', 'clearInterval', 'clearTimeout', 'requestAnimationFrame', 'ResizeObserver', 'MutationObserver',
     src)(win, doc, () => ({ display: 'block', visibility: 'visible', getPropertyValue: () => '', marginTop: '0', marginBottom: '0' }),
-    (f, ms) => timers.push([f, ms]), (f) => { timers.push([f, 'iv']); return timers.length; }, () => {}, () => {}, win.requestAnimationFrame, win.ResizeObserver, class { observe() {} });
-  const initHeader = timers.find((t) => t[1] === 200 && /initHeader|computeAndApplyHeader/.test(String(t[0])) ) || timers.filter((t) => t[1] === 200)[1];
-  assert.ok(initHeader, 'initHeader geplant');
-  star = 0;
-  initHeader[0]();
-  // Ein Durchlauf = Dokument + 3 Shadow-Roots = 4 Aufrufe (vorher 6 Durchläufe = 24).
-  await Promise.resolve();
-  assert.equal(star, 4, `ein Voll-Durchlauf je Takt (querySelectorAll('*') ${star}×)`);
-  const tick = timers.find((t) => t[1] === 'iv');
-  star = 0; tick[0](); await Promise.resolve();
-  assert.equal(star, 4, `Intervall-Takt: ein Durchlauf (${star}×)`);
+    (f, ms) => timers.push([f, ms]), (f) => ivs.push(f), () => {}, () => {}, (f) => frames.push(f), RO, class { observe() {} });
+  const pass = async () => {
+    listeners.resize.forEach((f) => f());
+    while (frames.length) frames.shift()();
+    await new Promise((r) => setImmediate(r)); // the walk memo lasts until the next microtask
+  };
+  timers.filter(([, ms]) => ms === 200).forEach(([f]) => f());
+  await new Promise((r) => setImmediate(r));
+  // Ohne Register: ein Durchlauf je Takt = Dokument + 3 Shadow-Roots = 4 Aufrufe.
+  star = 0; await pass();
+  assert.equal(star, 4, `ohne Register ein Durchlauf je Takt (querySelectorAll('*') ${star}×)`);
+  // Mit Register: die Kachelreihen kommen aus dem Register, kein Durchlauf mehr.
+  win._casoraSmartRows = new Set([row]);
+  star = 0; await pass(); await pass();
+  assert.equal(star, 0, `mit Register kein Durchlauf (${star}×)`);
 }
 
 // ── 2. Partner-Konfiguration nur einmal holen ────────────────────────────────

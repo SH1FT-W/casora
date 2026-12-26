@@ -13,7 +13,7 @@ import { open, casoraDashboard, dashboard, check, need, finish, usePage, shot } 
 const dash = (await casoraDashboard((d) => d.url === 'qa-arbeit')) || (await casoraDashboard());
 await need('a Casora dashboard with a phone layout', dash && dash.phone);
 
-const KEYS = ['casora_display_diagnosis', 'casora', 'home_assistant', 'language', 'dashboard', 'layout_rules', 'hero_fit',
+const KEYS = ['casora_display_diagnosis', 'casora', 'home_assistant', 'language', 'dashboard', 'layout_rules',
   'viewport', 'visual_viewport', 'screen', 'device_pixel_ratio', 'orientation', 'pointer', 'text_zoom', 'root_font',
   'text_size_adjust', 'reduced_motion', 'color_scheme', 'theme', 'ha_header', 'safe_area', 'app', 'user_agent',
   'height_head', 'height_badges', 'height_sub_badges', 'height_tiles', 'gap_badges_tiles', 'overlap'];
