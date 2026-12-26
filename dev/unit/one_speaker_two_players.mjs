@@ -1,6 +1,6 @@
 // One speaker that is in Home Assistant twice (the Sonos player and the Music Assistant player, both with the RINCON_
 // id of the speaker) counts once: in Now Playing, in the media badge and in its popup list. The kept player: the
-// playing one, else the one paused last, else the first of the list. Made-up names and RINCON ids only.
+// playing one, else the one paused last, else the first of the list that is available. Made-up names and RINCON ids only.
 //   node dev/unit/one_speaker_two_players.mjs
 import fs from 'node:fs';
 import { loadDashboardScripts } from './lib/dashboard_scripts.mjs';
@@ -95,6 +95,10 @@ check('c: both paused, sensor.casora_media_paused has the real order (MA1 paused
 // ── (d) the newest paused one has no title, the other paused one has
 check('d: newest paused has no title: the one with a title (SO1) stays, in the row and in the list', () => [
   [npRows(...HOUSE.d), badgeRows(...HOUSE.d).map((r) => r.id)], [['media_player.sonos_one:Song B'], [SO1]]]);
+
+// ── (j) nothing plays and the first player is unavailable (the Music Assistant server is off)
+check('j: MA1 unavailable, SO1 idle: the list shows the player that works', () => [
+  badgeRows({ [MA1]: media(MA1, 'unavailable', 9), [SO1]: media(SO1, 'idle', 5) }, [MA1, SO1]).map((r) => r.id), [SO1]]);
 
 // ── (e) two real speakers
 check('e: two speakers, same song: one row with 2 records, badge "2 laufen"; hero keeps "2 Geräte"', () => {

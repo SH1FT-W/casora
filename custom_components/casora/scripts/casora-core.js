@@ -4343,7 +4343,7 @@ window.casoraMenuGlass = {
 
   if (window._casoraNPOwn('_casoraNPSources')) {
     // One speaker, one player: a Sonos player and its Music Assistant twin share the speaker's RINCON_ id. Now Playing
-    // and the media badge both keep one of the two (playing, else paused last, else the first of the list). A new
+    // and the media badge both keep one of the two (playing, else paused last, else the first of the list that is available). A new
     // Music Assistant player has a random pl… id that matches no speaker, so it always stays.
     window._casoraSpeakerId = function (id) {
       try {
@@ -4359,6 +4359,7 @@ window.casoraMenuGlass = {
       const score = (id) => {
         const s = states && states[id];
         const st = String(s?.state || '').trim().toLowerCase();
+        if (!s || st === 'unavailable') return -1;
         if (st === 'playing' || st === 'buffering') return Infinity;
         const a = s?.attributes || {};
         const titled = !!String(a.media_title || a.media_artist || a.artist || a.media_album_artist || '').trim();
