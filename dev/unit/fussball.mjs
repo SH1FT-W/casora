@@ -412,6 +412,24 @@ for (const [lang, match] of Object.entries({
 }
 LANG = 'en';
 assert.equal(window.casoraTr(T.casora_game.variables.casora_default_name), 'Game', 'Name der Gaming-Kachel');
+LANG = 'sk';
+assert.equal(window.casoraTr(T.casora_game.variables.casora_default_name), 'Hra', 'sk: Name der Gaming-Kachel');
+// Das Gaming-Popup ohne Spiel (Zweig „game account“ im Medien-Popup): Bühne und Zeile darunter.
+const popupLit = T.casora_media.tap_action.casora_popup.content.match(/custom_fields: \{ body: ("\[\[\[\\n  const UI = window\._casoraUI;[\s\S]*?\]\]\]") \}/);
+assert.ok(popupLit, 'wheel body found');
+const gameUI = { esc: (s) => String(s), tokens: {}, empty: (o) => '<p>' + o.text + '</p>', stage: (type, o) => o.html + o.controls };
+const idlePopup = run((0, eval)(popupLit[1]), {
+  window: { _casoraUI: gameUI, casoraWall: window.casoraWall, casoraDayStart: window.casoraDayStart, casoraAgo: window.casoraAgo }, states: {}, hass: {}, variables: { v3: true },
+  entity: { entity_id: 'sensor.game_account', state: 'online', last_changed: new Date().toISOString(), attributes: {} }, user: {},
+});
+for (const [lang, stage, line] of [
+  ['sk', 'Momentálne žiadna hra', 'Žiadna hra'],
+  ['nb', 'Ikke noe spill akkurat nå', 'Ikke noe spill'],
+]) {
+  LANG = lang;
+  const shown = window.casoraTr(idlePopup);
+  assert.deepEqual([/<p>([^<]*)</.exec(shown)[1], /font-size:17px[^>]*>([^<]*)</.exec(shown)[1]], [stage, line], lang + ': Gaming-Popup ohne Spiel');
+}
 LANG = 'de';
 
 console.log('fussball: ok');
