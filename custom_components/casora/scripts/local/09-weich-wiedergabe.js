@@ -217,7 +217,7 @@
     } catch (err) { /* nur Nachfassen */ }
   }
   discover();
-  // Two passes are enough (each walks the whole page; four cost ~6 600 querySelectorAll('*'), Prüfung 2 DH-17).
+  // Three passes: now, then after 600 ms and 5 s (each walks the whole page; four cost ~6 600 querySelectorAll('*'), Prüfung 2 DH-17).
   [600, 5000].forEach(function (t) { setTimeout(discover, t); });
 
   function teardown(e) {

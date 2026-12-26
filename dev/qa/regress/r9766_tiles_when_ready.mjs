@@ -1,15 +1,26 @@
 // @zustand: arbeit
 // @parallel: allein   (sets a player's state in Home Assistant for the phone case, restored at the end)
-// @deckt: custom_components/casora/scripts/smart-row.js#disconnectedCallback,_init,casora-smart-row
+// @deckt: custom_components/casora/scripts/smart-row.js#disconnectedCallback,_init,_endPageLoad,_bootSetup,_bootRelease,_bootCheck,npPending,casora-smart-row
+// @deckt: custom_components/casora/scripts/local/09-weich-wiedergabe.js#mount,render
 // Page load: the tiles of a row were built, but stayed paused at opacity 0 until the browser was idle (at most 0.5 s;
 // it never is while the modules start) and then faded in for 0.4 s: over a second of waiting for tiles that were there.
 // Expected: on a page load the tiles show as soon as they are built and sorted, without an entrance; a room change
-// keeps its entrance. Here the browser never reports idle, so a row that waits for it never shows. Nothing is saved.
+// keeps its entrance. Here the browser never reports idle, so a row that waits for it never shows. The player's state
+// is set for the phone case and restored at the end.
 // Phone with a player playing: the now-playing list used to be drawn after the cover had opened, so the tiles below
 // jumped down. Expected: the list is drawn before the tiles show, and no tile moves 8 px or more after it showed.
 // Also: no tile of a sorted row is visible before its first sort, and the dashboard URL works without a view path.
 import { open, casoraDashboard, check, need, finish, usePage, atFinish, BASE } from './lib.mjs';
 import { tokens } from '../ws.mjs';
+
+// The button-card's ha-card of a tile wrapper (its shadow root), or null. Shared by the page-side checks below.
+const haOf = (w) => {
+  const card = w && w.firstElementChild;
+  return card && card.localName === 'button-card' && card.shadowRoot ? card.shadowRoot.querySelector('ha-card') : null;
+};
+const HA_OF = `window.__haOf = ${haOf};`;
+// Waits for a condition in the page; false when it does not come in time (the check then fails, nothing is swallowed).
+const waitOk = (page, fn, arg = null, timeout = 60000) => page.waitForFunction(fn, arg, { timeout, polling: 100 }).then(() => true, () => false);
 
 const dash = await casoraDashboard((d) => d.url === (process.env.CASORA_QA_DASH || 'qa-arbeit')) || await casoraDashboard((d) => (d.config.views || []).length > 1);
 await need('Casora dashboard', dash);
@@ -30,8 +41,7 @@ const init = () => {
   window.__entrance = 0; window.__unsorted = 0; window.__sortedShown = 0;
   const rows = () => [...(window._casoraSmartRows || [])].filter((r) => r.isConnected);
   window.__tiles = () => rows().flatMap((r) => (r._wrappers || []).map((w) => {
-    const card = w.firstElementChild;
-    const ha = card && card.localName === 'button-card' && card.shadowRoot && card.shadowRoot.querySelector('ha-card');
+    const ha = window.__haOf(w);
     const b = w.getBoundingClientRect();
     if (!ha || !b.width || !b.height || b.right <= 0 || b.left >= innerWidth || b.bottom <= 0 || b.top >= innerHeight) return null;
     const an = ha.getAnimations().filter((a) => /^casoraFadeIn/.test(a.animationName || ''));
@@ -68,6 +78,7 @@ const cases = [
 for (const c of cases) {
   const { page, context } = await open(c.size);
   usePage(page);
+  await context.addInitScript(HA_OF);
   await context.addInitScript(init);
   await page.goto(c.url, { waitUntil: 'commit' });
   const shown = await page.waitForFunction(() => { const t = window.__tiles && window.__tiles(); return t && t.length >= 2 && t.every((x) => x.shown); },
@@ -112,17 +123,32 @@ await haState(npPlayer, 'POST', { state: 'playing', attributes: { ...(original &
   media_position_updated_at: new Date().toISOString(), media_content_type: 'music' } });
 
 const jumpsInit = () => {
-  window.__jumps = 0; window.__drawnLate = false;
+  window.__jumps = 0; window.__drawnLate = false; window.__drawnSeen = false;
   const base = new Map();
   window.__timeline = [];
   const at = (t) => window.__timeline.push(Math.round(performance.now()) + ' ' + t);
   window.addEventListener('casora-np-phone-drawn', () => {
     at('drawn');
+    window.__drawnSeen = true;
     window.__drawnLate = [...(window._casoraSmartRows || [])].some((r) => (r._wrappers || []).some((w) => w.dataset.bootVeil === '1' && w.dataset.shown === '1'));
   });
+  // The list as drawn by 09: its rows (class r) in the .cnp-host that the template put into the card's ha-card.
+  // Found through the shadow roots, so it is the list on the screen and not the template's attributes.
+  window.__drawnRows = () => {
+    const found = [];
+    const walk = (root, d) => {
+      if (!root || d > 14) return;
+      root.querySelectorAll('*').forEach((el) => {
+        if (el.classList && el.classList.contains('cnp-host')) found.push(el);
+        if (el.shadowRoot) walk(el.shadowRoot, d + 1);
+      });
+    };
+    walk(document, 0);
+    return found.filter((h) => h.style.display !== 'none' && h.shadowRoot)
+      .flatMap((h) => [...h.shadowRoot.querySelectorAll('.w .r')]).length;
+  };
   const shownOf = (w) => {
-    const card = w.firstElementChild;
-    const ha = card && card.localName === 'button-card' && card.shadowRoot && card.shadowRoot.querySelector('ha-card');
+    const ha = window.__haOf(w);
     return !!ha && ha.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   };
   let lastBoot = null;
@@ -153,20 +179,23 @@ const jumpsInit = () => {
 {
   const { page, context } = await open(phoneSize);
   usePage(page);
+  await context.addInitScript(HA_OF);
   await context.addInitScript(jumpsInit);
   const url = `${BASE}/${dash.phone.url}/${firstView(dash.phone)}`;
   const runs = [];
   for (let n = 0; n < 5; n++) {
     await page.goto(url, { waitUntil: 'commit' });
-    await page.waitForFunction(() => [...(window._casoraSmartRows || [])].some((r) => (r._wrappers || []).some((w) => w.dataset.shown === '1')),
-      null, { timeout: 60000, polling: 100 }).catch(() => {});
-    await page.waitForFunction(() => window._casoraNPPhoneDrawn === true, null, { timeout: 30000, polling: 100 }).catch(() => {});
+    // Each wait is a checked result: a load where the event never came or no covered tile showed fails below.
+    const drawnSeen = await waitOk(page, () => window.__drawnSeen === true, null, 30000);
+    const coveredShown = await waitOk(page, () => [...(window._casoraSmartRows || [])].some((r) => (r._wrappers || []).some((w) => w.dataset.bootVeil === '1' && w.dataset.shown === '1')));
     await page.waitForTimeout(1500);
-    runs.push(await page.evaluate(() => ({ jumps: window.__jumps, drawnLate: window.__drawnLate,
-      playing: [...(window._casoraSmartRows || [])].some((r) => (r._cards || []).some((c) => c && c.hasAttribute && c.hasAttribute('data-casora-np') && !c.hasAttribute('data-casora-np-empty'))),
-      timeline: window.__timeline.slice(0, 12) })));
+    runs.push({ drawnSeen, coveredShown, ...(await page.evaluate(() => ({ jumps: window.__jumps, drawnLate: window.__drawnLate,
+      listRows: window.__drawnRows(), covered: [...(window._casoraSmartRows || [])].reduce((k, r) => k + (r._wrappers || []).filter((w) => w.dataset.bootVeil === '1' && w.dataset.shown === '1').length, 0),
+      timeline: window.__timeline.slice(0, 12) }))) });
   }
-  await check('phone, player playing: the list is drawn and shows in every load', runs.every((r) => r.playing), runs);
+  await check('phone, player playing: the drawn event comes in every load', runs.every((r) => r.drawnSeen), runs);
+  await check('phone, player playing: a covered tile shows in every load', runs.every((r) => r.coveredShown && r.covered > 0), runs);
+  await check('phone, player playing: the drawn list has rows in every load', runs.every((r) => r.listRows > 0), runs);
   await check('phone, player playing: no tile moves 8 px or more after it showed', runs.every((r) => r.jumps === 0), runs);
   await check('phone, player playing: the list is drawn before the tiles show', runs.every((r) => !r.drawnLate), runs);
   await context.close();

@@ -139,4 +139,21 @@ console.log('ok page load: no transition, gone after the page load');
   for (const ha of has) assert.equal(computedTransition(ha), HA_DEFAULT, 'room change: HA default transition');
 }
 console.log('ok room change: never sets it');
+
+// The row leaves the page (room change) before the page load ended: window._casoraSmartRows no longer holds it, so
+// endPageLoad would never reach it. Its tiles keep no inline transition, and the cached view comes back with HA's.
+{
+  const p = page({ loaded: true });
+  const build = p.row._init();
+  await p.drive(9000);
+  await build;
+  const has = p.row._wrappers.map((w) => w.firstElementChild.shadowRoot.querySelector('ha-card'));
+  assert.equal(has[0].style.transition, 'none', 'page load: the tile has no transition when released');
+  p.row.disconnectedCallback();
+  for (const ha of has) assert.notEqual(ha.style.transition, 'none', 'left before the page load ended: no transition is left on the tile');
+  for (const ha of has) assert.equal(computedTransition(ha), HA_DEFAULT, 'left before the page load ended: HA default transition');
+  await p.drive(10000);
+  for (const ha of has) assert.equal(computedTransition(ha), HA_DEFAULT, 'still HA default transition after the page load ended');
+}
+console.log('ok left before the page load ended: transition back');
 console.log('tile_page_load_glide: ok');

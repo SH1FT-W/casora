@@ -310,6 +310,8 @@ const BOOT_MAX_MS = 8000;
 // window._casoraNPPhoneDrawn and casora-np-phone-drawn, also for an empty list.
 const npPending = (row) => {
   if (window._casoraNPPhoneDrawn || !(typeof window._casoraSoft === 'function' && window._casoraSoft())) return false;
+  // All modules are loaded and 09 is not among them: the list can never come, so do not wait for it.
+  if (window._casoraLocalLoaded && !window._casoraNPSoft) return false;
   const i = ((row._config && row._config.cards) || []).findIndex((c) => tplList(c).includes('casora_mobile_now_playing'));
   if (i < 0) return false;
   // row._cards is index-aligned with config.cards; it is still the old build (or empty) while _bootSetup runs.
@@ -805,9 +807,11 @@ class CasoraSmartRow extends HTMLElement {
     if (this._calmT)     { clearTimeout(this._calmT);     this._calmT     = null; }
     if (this._casoraEdgesFn) window.removeEventListener('resize', this._casoraEdgesFn);
     if (this._casoraRo) this._casoraRo.disconnect();
-    // Shown without an entrance on the page load: coming back to this view plays it as usual.
-    if (this._noEntrance && !pageLoad) {
+    // Left before the page load ended: window._casoraSmartRows no longer holds this row, so endPageLoad would not reach
+    // it. Its tiles get HA's transition and entrance back now; coming back to this view plays them as usual.
+    if (this._noEntrance) {
       this._noEntrance = false;
+      this._endPageLoad();
       this._wrappers.forEach((w) => w.style.removeProperty('--casora-anim-name'));
     }
   }
