@@ -40,7 +40,7 @@ try {
   await pg.waitForTimeout(800);
   const opt = await H(() => { const e = window.__pierce('.combo-opt').find((x) => x.getClientRects().length
     && /^(Raum hinzufügen …|Add Room…)$/.test(x.textContent.replace('✓', '').trim()));
-    if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
+    if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
   await need('Menu item "Add Room…"', opt);
   await pg.mouse.click(opt.x, opt.y);
   await pg.waitForTimeout(1200);
