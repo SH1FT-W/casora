@@ -4,13 +4,26 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
-## Unreleased
+## 26.12.44 – 26.12.2026
 
 ### Neu
 - **Details auf laufenden Kacheln (#425):** Waschmaschine, Trockner und Geschirrspüler zeigen Status, Programm, Restzeit und Ende jetzt im Wechsel in einer Zeile, auch auf kleinen Handy-Kacheln. Unter Studio › Einstellungen › Bedienen kannst du stattdessen mehrere Zeilen oder nur den Status wählen, für das ganze Dashboard oder je Kachel.
+- **Musik auf einen anderen Lautsprecher (#464):** „Hierher“ im Player-Popup schickt die laufende Musik an einen anderen Lautsprecher (Music Assistant). Danke an @ejetzass.
+- **Raumwechsel animieren (#455):** Neuer Schalter im Studio unter Bedienen. Ausgeschaltet ist der Raum sofort da. Danke an @ejetzass.
+
+### Verbessert
+- **Erstes Laden (#460):** Wer Casora nicht auf Deutsch nutzt, sieht beim Laden keine deutschen Texte mehr aufblitzen. Danke an @ejetzass.
+- **Schnellerer Seitenaufbau (#467):** Casora kopiert die Kartenvorlagen nicht mehr für jede Karte neu. Danke an @ejetzass.
+- **Mediathek (#463):** Beim Zurückgehen bleiben Suche, Ergebnisse und Position in der Liste erhalten. Danke an @ejetzass.
+- **Zeitangaben (#466):** „vor 5 Min.“, „gestern“ und Ähnliches folgen überall denselben Regeln. Danke an @ejetzass.
 
 ### Behoben
 - **Geschirrspüler:** Bei „Pausiert“ oder „Eingriff nötig“ steht genau das auf der Kachel, nicht mehr die Phase, in der er stehen blieb.
+- **Thermostat-Rad (#461):** Mit großer Schrift am Android-Handy ist „Zieltemperatur“ in anderen Sprachen nicht mehr abgeschnitten.
+- **Läuft gerade (#469):** In Designs ohne den Casora-Look öffnet ein Tipp auf die einzige oder letzte Karte am Handy wieder ihr Popup. Spiele und Discord öffnen am Handy und im Wellen-Menü jetzt das Spiele-Popup statt eines Players mit „Lautstärke 0 %“. Danke an @ejetzass.
+- **Mäher-Popup (#468):** Der nächste Start steht nicht mehr abgeschnitten im Rad, sondern nur noch vollständig in der Zeile darunter. Danke an @ejetzass.
+- **Haustier-Popup (#450):** Der Marker auf der Karte hat wieder seinen runden Hintergrund. Danke an @ejetzass.
+- **Gaming-Kachel (#465):** Auf Slowakisch und Norwegisch steht dort jetzt das richtige Wort für ein Videospiel. Danke an @ejetzass.
 
 ## 26.12.43 – 25.12.2026
 

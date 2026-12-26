@@ -1,6 +1,6 @@
 // @zustand: arbeit
 // @parallel: ui
-// @deckt: custom_components/casora/scripts/casora-core.js#_casoraTextZoom,hui-dl-cap
+// @deckt: custom_components/casora/scripts/casora-core.js#_casoraTextZoom
 // Issue #461 (picture of the reporter): in the thermostat's dial on a phone "Target temperature" takes two lines and the
 // second one was cut in half (the dial's column shrank the caption). Every line shows whole, inside the ring, above the
 // value. English and French, three phone widths; plain, and with Android's larger font (text zoom 120 and 130 %), where it was cut. CASORA_SHOTS=<dir>: writes pictures.

@@ -4,13 +4,26 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
-## Unreleased
+## 26.12.44 – 2026-12-26
 
 ### New
 - **Details on running tiles (#425):** Washing machine, dryer and dishwasher now show state, program, time left and end taking turns in one line, on small phone tiles too. Under Studio › Settings › Tapping & tablet you can choose several lines or only the state instead, for the whole dashboard or per tile.
+- **Move music to another speaker (#464):** "Move here" in the player popup sends the playing music to another speaker (Music Assistant). Thanks to @ejetzass.
+- **Animate room changes (#455):** A new switch in the Studio under Tapping & tablet. Switched off, the room is there at once. Thanks to @ejetzass.
+
+### Improved
+- **First load (#460):** If you use Casora in another language than German, no German text flashes up while it loads. Thanks to @ejetzass.
+- **Faster page load (#467):** Casora no longer copies the card templates again for every card. Thanks to @ejetzass.
+- **Media library (#463):** Going back keeps the search, its results and the place in the list. Thanks to @ejetzass.
+- **Relative times (#466):** "5 min ago", "yesterday" and the like follow the same rules everywhere. Thanks to @ejetzass.
 
 ### Fixed
 - **Dishwasher:** When it is paused or needs your help, the tile says exactly that, no longer the phase it stopped in.
+- **Thermostat dial (#461):** With a large font on an Android phone, "Target temperature" is no longer cut off.
+- **Now playing (#469):** In designs without the Casora look, a tap on the only or the last card on the phone opens its popup again. Games and Discord now open the game popup on the phone and in the wave menu, no longer a player with "Volume 0 %". Thanks to @ejetzass.
+- **Mower popup (#468):** The next start is no longer cut off in the dial; it stands in full in the row below. Thanks to @ejetzass.
+- **Pet popup (#450):** The marker on the map has its round background again. Thanks to @ejetzass.
+- **Gaming tile (#465):** Slovak and Norwegian now use the right word for a video game. Thanks to @ejetzass.
 
 ## 26.12.43 – 25.12.2026
 

@@ -67,8 +67,11 @@ const grounds = () => window.__pierce('ha-entity-marker', window.casoraPopup.sur
   const el = m.closest('.cluster-bubble') || (m.shadowRoot && m.shadowRoot.querySelector('.marker'));
   return el ? getComputedStyle(el).backgroundColor : null;
 });
-await page.waitForFunction(`(() => { const bg = (${grounds})(); return bg.length > 0 && bg.every((c) => c && c.startsWith('rgb(')); })()`,
-  null, { timeout: 20000 }).catch(() => {});
+// The popup draws its map anew about 1.5 s after opening: the same loaded map must show such a marker for 2.5 s.
+await page.waitForFunction(`(() => { const bg = (${grounds})(), map = window.__pierce('ha-map', window.casoraPopup.surface)[0];
+  const ok = !!map && map._loaded === true && bg.length > 0 && bg.every((c) => c && c.startsWith('rgb('));
+  if (!ok || window.__qaMap !== map) { window.__qaMap = map; window.__qaMapAt = performance.now(); }
+  return ok && performance.now() - window.__qaMapAt > 2500; })()`, null, { timeout: 20000 }).catch(() => {});
 const bg = await page.evaluate(grounds);
 // A red run says what to look at: was HA's map ready (loaded, canvas drawn), and were the pet's coordinates in hass.states.
 const mapInfo = await page.evaluate((id) => {
