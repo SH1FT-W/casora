@@ -6,8 +6,6 @@
 // Popup and its body evaluated with stand-ins.
 //   node dev/unit/media_popup_one_column.mjs
 // @deckt: dashboards/casora/button_card_templates.json#casora_media
-import { mediaLibrary } from './lib/media_library_load.mjs';
-const LIB = mediaLibrary();
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -21,7 +19,7 @@ const UI = new Proxy({ soft: () => true, stage: (k, o) => 'STAGE' + (o && o.extr
   quick: () => 'QUICK', empty: () => 'EMPTY' }, { get: (o, k) => (k in o ? o[k] : any) });
 globalThis.localStorage = { getItem: () => null };
 const run = (entity, width, MX) => {
-  const window = { _casoraUI: UI, _casoraMediaLibrary: LIB, innerWidth: width, _casoraMediaExtra: MX || null };
+  const window = { _casoraUI: UI, innerWidth: width, _casoraMediaExtra: MX || null };
   return new Function('window', 'states', 'hass', 'variables', 'entity', 'user', src)(window, { [entity.entity_id]: entity }, { entities: {} }, {}, entity, {});
 };
 const player = (attrs, state) => ({ entity_id: 'media_player.qa_speaker', state: state || 'idle',
@@ -46,7 +44,7 @@ const lit = tpl.casora_media.tap_action.casora_popup.content.match(/custom_field
 assert.ok(lit, 'wheel body found');
 const bodySrc = (0, eval)(lit[1]);
 const runBody = (e) => new Function('window', 'states', 'hass', 'variables', 'entity', 'user', strip(bodySrc))(
-  { _casoraUI: UI, _casoraMediaLibrary: LIB }, {}, {}, { v3: true }, e, {});
+  { _casoraUI: UI }, {}, {}, { v3: true }, e, {});
 const idle = runBody(player({}, 'idle'));
 assert.ok(/@media \(max-width:760px\)\{\.hm-idle\{display:none!important;\}\}/.test(idle), 'phone rule closes the idle slots');
 for (const cls of ['hm-t hm-idle', 'hm-s hm-idle', 'hm-prog hm-idle']) assert.ok(idle.includes('class="' + cls), 'idle: ' + cls);

@@ -8,8 +8,6 @@
 //
 // seit.<name>(ms) returns the text of an event at ms as the screen says it with the clock standing at clock.now, or
 // null when the builder says nothing. clock.locale is the UI language (default de-DE). clock.hass is what the root element's hass answers (the Display zone is read from it).
-import { mediaLibrary } from './media_library_load.mjs';
-const LIB = mediaLibrary();
 import fs from 'node:fs';
 import { loadCoreAgo, loadClockTexts } from './core_clock.mjs';
 import { loadSaver } from './saver_box.mjs';
@@ -29,7 +27,7 @@ export function loadSeitBuilders() {
   }
   const root = { querySelector: (q) => (q === 'home-assistant' ? { get hass() { return clock.hass; } } : null), addEventListener() {} };
   // casoraDayWord is core's ("Heute", "Morgen", else null: the caller falls back to the weekday name).
-  const win = { _casoraMediaLibrary: LIB, casoraLocale: () => clock.locale, casoraTr: (s) => s, casoraDayWord: (n) => (n === 0 ? 'Heute' : n === 1 ? 'Morgen' : null), addEventListener() {}, innerWidth: 1200 };
+  const win = { casoraLocale: () => clock.locale, casoraTr: (s) => s, casoraDayWord: (n) => (n === 0 ? 'Heute' : n === 1 ? 'Morgen' : null), addEventListener() {}, innerWidth: 1200 };
   loadCoreAgo(win, FakeDate, root);   // casora-time.js (root hass from clock.hass) and window.casoraAgo, on the test's clock
   loadClockTexts(win);   // casoraClockAt, casoraWallText & co. (the since-line builders write their clock times with them)
   const run = (file, ...extra) => new Function('window', 'document', 'Date', 'customElements', read(file))(win, root, FakeDate, undefined, ...extra);

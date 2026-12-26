@@ -1,7 +1,7 @@
 // The media library's own decisions (59-media-library.js): who gets it, how a folder is shown, the search of the open list,
 // the service call, and the text under the search field while the whole-service search runs (the element class on a small
 // DOM stand-in, the timer faked). The page in a browser: dev/qa/regress/r9750_media_library.mjs.
-// @deckt: custom_components/casora/scripts/local/59-media-library.js#can,kind,match,play,playOn,canPlayOn,isMA,icon,_go,_type,_hits,_line,_play,_mark,_keep,up,bar,volume,_showView,_restore,_openPlayer,_npPaint
+// @deckt: custom_components/casora/scripts/local/59-media-library.js#can,kind,match,play,playOn,canPlayOn,isMA,icon,_go,_type,_hits,_line,_play,_mark,_keep,up,bar,_showView,_restore,_openPlayer,_npPaint
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -745,67 +745,16 @@ assert.equal(keysOf(kb)[0].focused, undefined, 'no key had the focus: none gets 
   assert.equal(opens.length, 1, 'a tap on the title opens the Player popup once');
   assert.equal(opens[0][0], PLAYER, 'the player entity');
   assert.equal(opens[0][3], true, 'noTile: the tile of the page is not searched');
-  assert.equal(opens[0][5], true, 'popupOnly: the Studio icon and Volume from apply, as the other callers pass it');
+  assert.equal(opens[0][5], true, 'popupOnly: the Studio icon applies, as the other callers pass it');
 }
 
-// ── The volume rule: the player's own level, else the Studio's Volume from entity; the slider sets the player ─────────
-assert.equal(L.volume({ volume_level: 0.3 }, { state: '80', attributes: { max: 100 } }), 0.3, 'the own level wins');
-assert.equal(L.volume({}, { state: '42', attributes: { max: 100 } }), 0.42, 'no own level: the Volume from entity, scaled by its max');
-assert.equal(L.volume({}, { state: '2', attributes: {} }), 0.02, 'no max: 100');
-assert.equal(L.volume({}, { state: 'unavailable', attributes: {} }), null, 'a state without a number: nothing');
-assert.equal(L.volume({}, null), null, 'no entity: nothing');
-
-// ── The bar follows the Studio's Volume from entity where the player reports no level, as the Player popup does ─────────
+// ── A player without its own volume level gets no volume slider in the bar ──────────────────────────────────────────────
 {
-  const mv = new Page(); popSurface.el = mv;
+  const nv = new Page(); popSurface.el = nv;
   const NOLEVEL = { state: 'playing', attributes: { ...SONG.attributes } }; delete NOLEVEL.attributes.volume_level;
-  const VOL = 'number.bar_volume';
-  const sliderOf = () => mv.shadowRoot.querySelector('.hui-sl');
-  win.CASORA_SETTINGS = { media: { players: { [PLAYER]: { volume_entity: VOL } } } };
-  mv.setConfig({ entity: PLAYER }); mv.hass = setHass({ [PLAYER]: NOLEVEL, [VOL]: { state: '42', attributes: { max: 100 } } }); await settle();
-  assert.equal(mv.shadowRoot.querySelectorAll('.np-vol').length, 1, 'the Studio volume entity gives the bar its volume');
-  assert.equal(sliderOf().getAttribute('aria-valuenow'), '42', 'the slider shows the mirrored volume');
-  assert.equal(sliderCalls.at(-1).value, 42);
-  assert.deepEqual(sliderCalls.at(-1).svc.target, { entity_id: PLAYER }, 'the slider sets the player, as the popup does');
-  mv.hass = setHass({ [PLAYER]: NOLEVEL, [VOL]: { state: '55', attributes: { max: 100 } } }); await settle();
-  assert.equal(sliderOf().getAttribute('aria-valuenow'), '55', 'the mirror follows the Studio entity');
-  win.CASORA_SETTINGS = undefined;
-  mv.hass = setHass({ [PLAYER]: NOLEVEL, [VOL]: { state: '55', attributes: { max: 100 } } }); await settle();
-  assert.equal(mv.shadowRoot.querySelectorAll('.np-vol').length, 0, 'no own level and no Studio entity: no volume, as before');
-}
-
-// ── The Player popup's volume: the library's rule when it is loaded, the same rule inline when it is not ─────────────────
-// The popup can open before 59-media-library.js has run, or after it failed: then the body must not throw and must show
-// the same volume row as with the library.
-{
-  const T = JSON.parse(fs.readFileSync(new URL('../../dashboards/casora/button_card_templates.json', import.meta.url), 'utf8'));
-  assert.match(T.casora_media.tap_action.casora_popup.content, /_casoraMediaLibrary/, 'the popup asks the library for the volume');
-  const lit = T.casora_media.tap_action.casora_popup.content.match(/custom_fields: \{ body: ("\[\[\[\\n  const UI = window\._casoraUI;[\s\S]*?\]\]\]") \}/);
-  const src = (0, eval)(lit[1]).trim().replace(/^\[\[\[/, '').replace(/\]\]\]$/, '');
-  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-  const body = (lib, entity, states, vars = {}) => {
-    const UI = new Proxy({ soft: () => false, esc, tokens: {} }, { get: (o, k) => (k in o ? o[k] : () => '') });
-    const w = { _casoraUI: UI };
-    if (lib) w._casoraMediaLibrary = L;
-    return new Function('window', 'states', 'hass', 'variables', 'entity', 'user', src)(w, states, {}, vars, entity, {});
-  };
-  // The levels the row's two buttons send (one step down, one up): the row is absent when there is no level.
-  const volRow = (html) => [...html.matchAll(/data-casora-svc="([^"]*)"/g)].map((m) => JSON.parse(unesc(m[1])))
-    .filter((s) => s.service === 'volume_set').map((s) => s.data.volume_level);
-  const PLAYING = (attrs) => ({ entity_id: PLAYER, state: 'playing', attributes: { supported_features: 4 | 512 | 131072, ...attrs } });
-  const VOL = 'number.popup_volume';
-  const cases = [
-    ['own level', PLAYING({ volume_level: 0.35 }), {}, {}, [0.3, 0.4]],
-    ['mirror of the Volume from entity', PLAYING({}), { [VOL]: { state: '42', attributes: { max: 100 } } }, { volume_entity: VOL }, [0.37, 0.47]],
-    ['neither', PLAYING({}), {}, {}, []],
-  ];
-  for (const [name, entity, states, vars, want] of cases) {
-    const without = body(false, entity, states, vars), withLib = body(true, entity, states, vars);
-    assert.deepEqual(volRow(without), want, 'no library: ' + name);
-    assert.deepEqual(volRow(withLib), want, 'library: ' + name);
-    assert.equal(without, withLib, 'no library and library give the same popup: ' + name);
-  }
+  assert.equal(L.bar({ state: 'playing', attributes: { supported_features: ALL } }, true, false).volume, false, 'bar: no level, no volume');
+  nv.setConfig({ entity: PLAYER }); nv.hass = setHass({ [PLAYER]: NOLEVEL }); await settle();
+  assert.equal(nv.shadowRoot.querySelectorAll('.np-vol').length, 0, 'the bar shows no volume slider without the player level');
 }
 
 console.log('media_library: ok');

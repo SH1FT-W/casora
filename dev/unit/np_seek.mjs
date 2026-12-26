@@ -7,8 +7,6 @@
 // body draws the slider with knob only with SEEK (bit 2) and a duration; (3) the seek block (casora-np-seek) calls
 // media_seek with seek_position from the keys (End, arrows) and paints the target; (4) the soft media CSS gives ring,
 // bar and play button the same cover colour.
-import { mediaLibrary } from './lib/media_library_load.mjs';
-const LIB = mediaLibrary();
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -65,7 +63,7 @@ const bodyOf = (outer) => {
   return lit.replace(/^\[\[\[/, '').replace(/\]\]\]$/, '');
 };
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const win = { _casoraMediaLibrary: LIB, _casoraUI: { tokens: { font: 'x', ink: '#000', ink2: '#111', ink3: '#222', fill2: '#eee' }, esc: esc, soft: () => false },
+const win = { _casoraUI: { tokens: { font: 'x', ink: '#000', ink2: '#111', ink3: '#222', fill2: '#eee' }, esc: esc, soft: () => false },
   _casoraNPPos: P, _casoraNPSeekMark: () => {}, casoraTr: (x) => x };
 const run = (code, attrs, st) => new Function('window', 'entity', 'states', 'hass', 'variables', 'user', code)(win,
   { entity_id: E, state: st || 'playing', attributes: attrs }, {}, { states: {} }, {}, {});

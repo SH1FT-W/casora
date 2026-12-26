@@ -2,8 +2,6 @@
 // neither keeps its popup unchanged. The popup body is evaluated with the real helper and stand-ins.
 //   node dev/unit/media_modes.mjs
 // @deckt: custom_components/casora/scripts/casora-core.js#mediaMode, dashboards/casora/button_card_templates.json#casora_media, custom_components/casora/scripts/local/58-keyboard.js
-import { mediaLibrary } from './lib/media_library_load.mjs';
-const LIB = mediaLibrary();
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -31,7 +29,7 @@ for (const n of ['casora_media']) {
   const run = (features, attrs = {}, helper = mediaMode) => {
     const UI = new Proxy({ soft: () => false, esc, tokens: {}, mediaMode: helper }, { get: (o, k) => (k in o ? o[k] : () => '') });
     const entity = { entity_id: 'media_player.box', state: 'playing', attributes: { supported_features: features, volume_level: .35, ...attrs } };
-    return new Function('window', 'states', 'hass', 'variables', 'entity', 'user', src)({ _casoraUI: UI, _casoraMediaLibrary: LIB }, {}, {}, {}, entity, {});
+    return new Function('window', 'states', 'hass', 'variables', 'entity', 'user', src)({ _casoraUI: UI }, {}, {}, {}, entity, {});
   };
   const services = (html) => keys(html).map((k) => k.service);
   const base = ['media_previous_track', 'media_pause', 'media_next_track'];
