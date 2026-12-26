@@ -128,7 +128,7 @@ function load({ portrait = false, registry = true } = {}) {
   const p = load();
   p.runTimers(200);
   assert.equal(p.props['--casora-extras-h'], '80px');
-  p.listeners['location-changed'].forEach((f) => f());
+  p.listeners['location-changed'].forEach((f) => f({})); // a listener always gets an event
   p.window._casoraSmartRows.clear();
   p.runTimers(400);
   assert.equal(p.props['--casora-extras-h'], '0px', 'a room without tiles has no extras');
