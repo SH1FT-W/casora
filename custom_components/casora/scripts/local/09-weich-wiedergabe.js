@@ -12,11 +12,12 @@
 //   casora_mobile_now_playing  → 'phone' (ersetzt #media_row/#np_rail, Überschrift bleibt)
 //   casora_room                → 'room'  (ersetzt die Medien-Pillen in #badges_media; angemeldet wird
 //                                          die Raumkarte, die innere Karte wird hier gesucht)
-// Room card: its former media cards stay invisible in the DOM. A tap on an activity row (game, Discord,
-// PSN) fires exactly their action; a tap on a media player opens its own Player popup (open()). Phone
-// (since 31.10.2026): the former carousel (9 slots, about 85 hidden cards that re-rendered on every
-// state change) is not drawn at all in Casora designs; an activity row's tap builds one card of the
-// same template for that moment (open()), so its popup opens as before.
+// Room card: its former media cards stay invisible in the DOM. A tap on a row goes through open() and
+// openRec(): a media player opens its own Player popup (casora_media, through openViaCard); an activity
+// row (game, Discord, PSN, Steam) on Home fires the action of its hidden tile, and everywhere else
+// (phone, wave menu) opens the casora_game popup, built for that tap. Phone (since 31.10.2026): the former
+// carousel (9 slots, about 85 hidden cards that re-rendered on every state change) is not drawn at all in
+// Casora designs, so there is no hidden card to tap there. The casora_now_playing_primary tap calls openRec too.
 //
 // Seit 05.10.2026: Player mit gleichem Titel und Interpret stehen als EINE Zeile da
 // („Interpret · HomePod Küche + Büro“, Play/Pause steuert alle), und nach links gewischt gibt
@@ -178,6 +179,7 @@
   var entries = [];
   M._entries = function () { return entries; };
   M._open = function (e, key) { return open(e, key); };   // test seam: dev/unit/no_eval.mjs, np_player_popup_tap.mjs
+  M.openRec = openRec;   // the tap of casora_now_playing_primary: window._casoraNPSoft.openRec(variables.src)
   var timer = 0;
 
   M.mount = function (card, cfg, kind) {
@@ -592,62 +594,50 @@
     });
   }
 
-  // Die bisherige (unsichtbare) Karte zu einer Zeile – ihr Tipp öffnet das gewohnte Popup.
+  // The hidden tile of an activity row (game, Discord, PSN, Steam) on Home: its tap fires the row's action.
   function original(e, key) {
-    if (e.kind === 'wave') return e.original ? e.original(key) : null;
     var tg = target(e), root = tg && tg.shadowRoot;
     if (!root) return null;
-    if (e.kind === 'room') {
-      var id = key === 'discord' ? 'activity_discord' : key === 'steam' ? 'activity_steam'
-        : /^psn\d$/.test(key) ? 'activity' + key.slice(3) : key;
-      var fld = root.getElementById(id);
-      return fld && fld.querySelector('button-card');
+    var id = key === 'discord' ? 'activity_discord' : key === 'steam' ? 'activity_steam'
+      : /^psn\d$/.test(key) ? 'activity' + key.slice(3) : key;
+    var fld = root.getElementById(id);
+    return fld && fld.querySelector('button-card');
+  }
+
+  // Opens the popup of one now-playing record: a media player its Player popup (casora_media), an activity row its
+  // casora_game popup. Also the tap of casora_now_playing_primary (window._casoraNPSoft.openRec(variables.src)).
+  function openRec(rec) {
+    if (!rec || !rec.entity) return;
+    var viaCard = window._casoraNotifyOpenViaCard;
+    if (typeof viaCard !== 'function' || typeof window.casoraNoEval !== 'function') return more(rec);
+    if (rec.kind === 'player') {
+      // Exactly the player call: noTile and popupOnly, the guard still runs. A player the call cannot open falls back to
+      // the HA dialog; a hidden one opens nothing.
+      if (/^media_player\./.test(rec.entity)) viaCard(rec.entity, function (ok) { if (!ok) more(rec); }, null, true, false, true);
+      else more(rec);
+      return;
     }
-    var mr = root.getElementById('media_row');
-    var inner = mr && mr.querySelector('button-card');
-    var isr = inner && inner.shadowRoot;
-    var slots = window._casoraNPSlotState || {};
-    for (var i = 1; i <= 9 && isr; i++) {
-      var st = slots['media' + i];
-      if (st && st._npHoldSrc && st._npHoldSrc.key === key) {
-        var f2 = isr.getElementById('media' + i);
-        var bc = f2 && f2.querySelector('button-card');
-        if (bc) return bc;
-      }
-    }
-    return null;
+    // The title and picture come from Home Assistant or the cast app: casoraNoEval keeps a "[[[ … ]]]" text from
+    // running as a template (HACS review 5). The guard for hidden devices runs (checked false); popupOnly gives the popup its entity.
+    viaCard(rec.entity, function (ok) { if (!ok) more(rec); },
+      { type: 'custom:button-card', template: 'casora_game', entity: rec.entity,
+        variables: { game: window.casoraNoEval(rec.title), art_url: window.casoraNoEval(rec.art || '') } }, true, false, true);
   }
 
   function open(e, key) {
     var rec = (e.list || []).filter(function (r) { return r.key === key; })[0];
     if (e.onOpen) e.onOpen(key);
-    // A media player opens its Player popup as its tile does (Home, phone, wave menu): openViaCard with noTile and
-    // popupOnly, the guard still runs. A player the call cannot open falls back to the HA dialog; a hidden one opens nothing.
-    // Activity rows (game, Discord, PSN) skip this.
-    if (rec && rec.kind === 'player' && /^media_player\./.test(rec.entity || '') && typeof window._casoraNotifyOpenViaCard === 'function') {
-      window._casoraNotifyOpenViaCard(rec.entity, function (ok) { if (!ok) more(rec); }, null, true, false, true);
-      return;
-    }
-    var orig = original(e, key);
-    var hc = orig && orig.shadowRoot && orig.shadowRoot.querySelector('ha-card');
-    if (hc) {
-      window._casoraLastTile = { el: orig, at: Date.now() };
-      hc.dispatchEvent(new CustomEvent('action', { detail: { action: 'tap' } }));
-      return;
-    }
-    // Phone (31.10.2026): the old carousel cards are no longer drawn in Casora designs (casora_mobile_now_playing),
-    // so there is no hidden card to tap. A card of the same template, built for this tap, opens the same popup.
-    // The record (media title, artist, app – set by whoever casts) never goes into the config: button-card would
-    // evaluate a title shaped "[[[ … ]]]" (HACS review 5). The card gets a ref and looks the record up itself.
-    if (e.kind === 'phone' && rec && typeof window._casoraNotifyOpenViaCard === 'function' && typeof window._casoraNPRef === 'function') {
-      var ref = window._casoraNPRef(rec);
-      if (ref) {
-        window._casoraNotifyOpenViaCard(null, function (ok) { if (!ok) more(rec); },
-          { type: 'custom:button-card', template: 'casora_now_playing_primary', variables: { src_ref: ref } }, true, true);
+    // Home: an activity row fires the action of its hidden tile. Players and every other case open through openRec.
+    if (e.kind === 'room' && rec && rec.kind !== 'player') {
+      var orig = original(e, key);
+      var hc = orig && orig.shadowRoot && orig.shadowRoot.querySelector('ha-card');
+      if (hc) {
+        window._casoraLastTile = { el: orig, at: Date.now() };
+        hc.dispatchEvent(new CustomEvent('action', { detail: { action: 'tap' } }));
         return;
       }
     }
-    more(rec);
+    openRec(rec);
   }
 
   function more(rec) {
@@ -853,7 +843,7 @@
   });
 
   // Für das Panel hinter der Medien-Welle (10-weich-welle.js): dieselben Zeilen, dieselbe Bedienung.
-  // e: { kind: 'wave', card, original(key) → Kachel, onOpen(key) }.
+  // e: { kind: 'wave', card, onOpen(key) }.
   M.CSS = CSS;
   M.paint = paint;
   M.bind = bind;

@@ -2135,7 +2135,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   // The first call reads the cover (160 px, once per cover; HA's rotating token is not part of the key). The verdict
   // stays in sessionStorage, so a known cover is cut on first paint after a reload (css at once, src once the cut is
   // drawn). When a frame turns up later, covers already on screen are patched (img src, inline background, the
-  // --np-art / --np-chip-art / --bg-url variables of the Now Playing cards, also inside shadow roots) and the window
+  // --np-art / --bg-url variables of the Now Playing cards, also inside shadow roots) and the window
   // event casora-cover-trim fires. Pixels that cannot be read (a foreign cover without CORS headers) leave the cover.
   window.casoraCoverTrim = window.casoraCoverTrim || (function () {
     var N = 160, KEEP = 60, SKEY = 'casora.coverFrame';
@@ -2185,7 +2185,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
       var alias = {};
       try { var warm = window._casoraNPArtWarm; if (warm && warm.forEach) warm.forEach(function (w) { if (w && w.obj && w.tried && keyOf(w.tried) === k) alias[w.obj] = 1; }); } catch (e) { /* none */ }
       var same = function (u) { return !!u && u.indexOf('blob:') !== 0 ? keyOf(u) === k : !!alias[u]; };
-      var css = cssOf(r.box), VARS = ['--np-art', '--np-chip-art', '--bg-url'];
+      var css = cssOf(r.box), VARS = ['--np-art', '--bg-url'];
       var walk = function (root) {
         var all = root.querySelectorAll('*');
         for (var i = 0; i < all.length; i++) {

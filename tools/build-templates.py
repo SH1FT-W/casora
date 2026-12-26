@@ -46,7 +46,9 @@ REMOVED = ("casora_badge_plex", "casora_plex_recently_added", "casora_popup_plex
            "casora_popup_vacuum", "casora_popup_geschirrspueler",
            # Phone hub popup (26.10.63): its content moved into the group badges' tap action in the same
            # release, so no released template or card ever named it.
-           "casora_popup_phone_hub")
+           "casora_popup_phone_hub",
+           # Now-playing chip (one Player popup, in casora_media): nothing opens it.
+           "casora_now_playing_chip")
 for name in REMOVED:
     tpl.pop(name, None)
 # Leistung 1.3: das Bündel steckt in jeder Dashboard-Konfiguration (wird bei jedem Laden übertragen

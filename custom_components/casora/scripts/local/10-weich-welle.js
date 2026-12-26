@@ -191,21 +191,6 @@
     } catch (e) { return []; }
   }
 
-  // Die (ausgeblendete) Stapel-Kachel zu einer Zeile – ihr Tipp öffnet das gewohnte Medien-Popup.
-  function original(key) {
-    var c = pe.src, sr = c && c.card.shadowRoot;
-    var f = sr && sr.getElementById('np_main'), stack = f && f.querySelector('button-card');
-    var ssr = stack && stack.shadowRoot;
-    var l = Array.isArray(c.vars.settled) ? c.vars.settled : [];
-    for (var i = 0; i < l.length && ssr; i++) {
-      if (!l[i]) continue;
-      if (l[i].key !== key) continue;
-      var slot = ssr.getElementById('s' + (i + 1));
-      return (slot && slot.querySelector('button-card')) || null;
-    }
-    return null;
-  }
-
   // ── Panel ──
   var CSS = ''
     // 09.10.2026, Entwurf C „Cover-Bühne“: die erste Wiedergabe als vom Cover eingefärbte Bühne
@@ -226,7 +211,6 @@
   var menu = null, body = null, wrap = null, head = null;
   // Eintrag im Format von 09 (_casoraNPSoft.paint/bind): Zeilen, Signatur, Öffnen.
   var pe = { kind: 'wave', card: null, src: null, rows: {}, list: [], sig: null,
-    original: function (key) { return original(key); },
     onOpen: function () { close(); } };
 
   function place() {

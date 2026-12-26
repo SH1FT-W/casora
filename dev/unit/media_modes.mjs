@@ -1,5 +1,5 @@
 // Shuffle and repeat in the media popup: left of ⏮ and right of ⏭, only when the player supports them; a player with
-// neither keeps its popup unchanged. The three popup bodies are evaluated with the real helper and stand-ins.
+// neither keeps its popup unchanged. The popup body is evaluated with the real helper and stand-ins.
 //   node dev/unit/media_modes.mjs
 // @deckt: custom_components/casora/scripts/casora-core.js#mediaMode, dashboards/casora/button_card_templates.json#casora_media, custom_components/casora/scripts/local/58-keyboard.js
 import fs from 'node:fs';
@@ -23,7 +23,7 @@ const keys = (html) => {
 };
 const PLAIN = 1 | 4 | 16 | 32, SHUFFLE = 32768, REPEAT = 262144;
 
-for (const n of ['casora_media', 'casora_now_playing_chip', 'casora_now_playing_primary']) {
+for (const n of ['casora_media']) {
   const lit = T[n].tap_action.casora_popup.content.match(/custom_fields: \{ body: ("\[\[\[\\n  const UI = window\._casoraUI;[\s\S]*?\]\]\]") \}/);
   const src = (0, eval)(lit[1]).trim().replace(/^\[\[\[/, '').replace(/\]\]\]$/, '');
   const run = (features, attrs = {}, helper = mediaMode) => {

@@ -1,4 +1,4 @@
-// @deckt: custom_components/casora/scripts/local/22-halten.js#model,act custom_components/casora/scripts/local/00-finder.js#casoraVolumeStep dashboards/casora/button_card_templates.json#casora_media,casora_now_playing_chip,casora_now_playing_primary custom_components/casora/panel/casora-panel-personal.js
+// @deckt: custom_components/casora/scripts/local/22-halten.js#model,act custom_components/casora/scripts/local/00-finder.js#casoraVolumeStep dashboards/casora/button_card_templates.json#casora_media custom_components/casora/panel/casora-panel-personal.js
 // #194: „Leiser“/„Lauter“ always changed the volume by the player's fixed 10 % (volume_down/volume_up). A step set in
 // the Studio (Settings › Home & devices › Music and players, media.volume_step: 1, 2, 5 or 10 %) now counts in the
 // quick menu (hold) and the media popup's keys; without one everything stays as it was.
@@ -62,7 +62,7 @@ assert.equal(win.casoraVolumeStep(), null, 'an unknown step is ignored');
 
 // Media popup (Standard and Glass looks, older body): its keys use the same step, else 5 % as before.
 const T = JSON.parse(read('dashboards/casora/button_card_templates.json'));
-for (const name of ['casora_media', 'casora_now_playing_chip', 'casora_now_playing_primary']) {
+for (const name of ['casora_media']) {
   const c = T[name].tap_action.casora_popup.content;
   assert.ok(c.includes('const vStep = (window.casoraVolumeStep && window.casoraVolumeStep()) || 0.05;'), name + ': step from the settings');
   assert.ok(c.includes('clamp(volLvl - vStep)') && c.includes('clamp(volLvl + vStep)') && !/clamp\(volLvl [+-] 0\.05\)/.test(c), name + ': both keys');
