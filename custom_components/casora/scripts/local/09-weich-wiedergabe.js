@@ -343,7 +343,7 @@
           : 'display:block;width:100%;box-sizing:border-box;margin-bottom:-19px;padding:0 max(env(safe-area-inset-right), var(--casora-rail-left, 16px)) 0 max(var(--casora-measured-safe-left, 0px), var(--casora-rail-left, 16px))';
       }
     }
-    // Die Liste steht: smart-row lässt das Cover (Handy-Home) erst dann auf (casora-np-phone-drawn).
+    // First phone render done, also for an empty list: smart-row may open its cover now (casora-np-phone-drawn).
     if (e.kind === 'phone' && !window._casoraNPPhoneDrawn) {
       window._casoraNPPhoneDrawn = true;
       try { window.dispatchEvent(new Event('casora-np-phone-drawn')); } catch (err) { /* alt */ }

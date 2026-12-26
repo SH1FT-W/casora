@@ -298,16 +298,20 @@ function isDesktop() {
 // Nur wenn die Ansicht eine casora-mobile-nav mit Aufräumen hat – Desktop,
 // Tablet und die Studio-Vorschau bleiben unberührt.
 const BOOT_MAX_MS = 8000;
-// Weich with something playing: the cover also waits for the list "Aktuelle Wiedergabe" (09-weich-wiedergabe.js),
-// which reports its first phone render with window._casoraNPPhoneDrawn and casora-np-phone-drawn.
+// Weich: the cover also waits for the list "Aktuelle Wiedergabe" (09-weich-wiedergabe.js) while it is not drawn yet.
+// The template casora_mobile_now_playing marks its card: data-casora-np once rendered, data-casora-np-empty when
+// nothing plays. A card not built or not rendered yet counts as pending; 09 reports its first phone render with
+// window._casoraNPPhoneDrawn and casora-np-phone-drawn, also for an empty list.
 const npPending = (row) => {
   if (window._casoraNPPhoneDrawn || !(typeof window._casoraSoft === 'function' && window._casoraSoft())) return false;
-  const np = ((row._config && row._config.cards) || []).find((c) => tplList(c).includes('casora_mobile_now_playing'));
-  const states = row._hass && row._hass.states;
-  if (!np || !states || typeof window._casoraNP !== 'function') return false;
-  return window._casoraNP(states, (np.variables && np.variables.cfg) || {}).length > 0;
+  const i = ((row._config && row._config.cards) || []).findIndex((c) => tplList(c).includes('casora_mobile_now_playing'));
+  if (i < 0) return false;
+  // row._cards is index-aligned with config.cards; it is still the old build (or empty) while _bootSetup runs.
+  const el = row._cards && row._cards[i];
+  if (el === null) return false;
+  if (!el || !el.isConnected) return true;
+  return !el.hasAttribute('data-casora-np') || !el.hasAttribute('data-casora-np-empty');
 };
-// Ladezeit stage 3.1: the loader's start modules are enough (casora-local-started); the others follow idle.
 const bootPending = (row) => !(window._casoraHomeSlim && (window._casoraLocalStarted || window._casoraLocalLoaded))
   || npPending(row);
 

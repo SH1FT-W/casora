@@ -1,25 +1,40 @@
 // The phone's first load covers the Home row until the now-playing list is drawn (smart-row.js, _bootSetup).
 //   node dev/unit/boot_wait_now_playing.mjs
 // Before this, the cover opened before 09-weich-wiedergabe.js drew the list, so the tiles below jumped down ~141 px
-// in about one of three loads. Expected: the cover waits while the row holds a casora_mobile_now_playing card, the soft
-// design is on and something plays, until module 09 reports its first phone render (window._casoraNPPhoneDrawn and the
-// event casora-np-phone-drawn); no wait with nothing playing, another design or no such card; BOOT_MAX_MS stays the
-// upper limit. The cover opens without a fade: no casora-boot-out attribute, the dots go at once.
+// in about one of three loads. Expected: the cover waits while the row's casora_mobile_now_playing card is not drawn
+// yet or plays something, until module 09 reports its first phone render (window._casoraNPPhoneDrawn and the event
+// casora-np-phone-drawn); no wait with nothing playing, another design or no such card; BOOT_MAX_MS stays the upper
+// limit. The cover opens without a fade: no casora-boot-out attribute, the dots go at once.
+// The card is shaped like a dashboard card (template and media_player_1, no cfg). Its attributes are the ones the
+// template sets, read from the template source, so a rename there fails this test.
 // @deckt: custom_components/casora/scripts/smart-row.js#_bootSetup,_bootRelease,_bootCheck,casora-smart-row
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
-const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/smart-row.js', import.meta.url), 'utf8');
+const root = new URL('../../', import.meta.url);
+const src = fs.readFileSync(new URL('custom_components/casora/scripts/smart-row.js', root), 'utf8');
+const nps = fs.readFileSync(new URL('custom_components/casora/scripts/local/09-weich-wiedergabe.js', root), 'utf8');
+const tpl = JSON.parse(fs.readFileSync(new URL('dashboards/casora/button_card_templates.json', root), 'utf8'))
+  .casora_mobile_now_playing;
+const tplJs = JSON.stringify(tpl);
+// The template's own lines: its marker attribute and its empty-state toggle.
+const ATTR = /setAttribute\('([^']+)', ''\);\s*this\.toggleAttribute\('([^']+)', !shown\)/.exec(tplJs.replace(/\\n/g, '\n'));
+assert.ok(ATTR, 'template sets data-casora-np and toggles its empty attribute');
+const [, NP, NP_EMPTY] = ATTR;
 
-// A fresh page for each case: the module's top level runs against these stand-ins.
-function page({ soft = true, playing = true, nowPlaying = true, slim = true, loaded = true } = {}) {
+// Real-like stand-in for the list helper: it reads the card's own media_player flags, as the template's cfg does.
+const realNP = (states, V) => Object.keys(V).filter((k) => /^show_media_player_\d+$/.test(k) && V[k])
+  .map((k) => V[k.replace('show_', '')]).filter((e) => e && states[e] && states[e].state === 'playing')
+  .map((e) => ({ key: e }));
+
+// A page for each case. The NP card is built, rendered and playing unless the case says otherwise.
+function page({ soft = true, nowPlaying = true, slim = true, built = true, card = 'rendered', playing = true, cards = null } = {}) {
   const timers = [], listeners = {};
   const win = {
     addEventListener: (t, fn) => { (listeners[t] = listeners[t] || []).push(fn); }, removeEventListener() {},
     dispatchEvent() {}, matchMedia: () => ({ matches: false }), innerWidth: 393,
-    requestIdleCallback: () => 0, _casoraSoft: () => soft,
-    _casoraNP: (states, V) => { win._npCfg = V; return playing ? [{ key: 'p1' }] : []; },
-    _casoraHomeSlim: slim, _casoraLocalLoaded: loaded,
+    requestIdleCallback: () => 0, _casoraSoft: () => soft, _casoraNP: realNP,
+    _casoraHomeSlim: slim, _casoraLocalLoaded: true,
   };
   let RowClass = null;
   const sandbox = {
@@ -37,26 +52,39 @@ function page({ soft = true, playing = true, nowPlaying = true, slim = true, loa
   new Function(...Object.keys(sandbox), src)(...Object.values(sandbox));
   assert.ok(RowClass, 'casora-smart-row defined');
 
-  const cfg = { show_media_player_1: true, media_player_1: 'media_player.qa' };
-  const cards = [
+  const states = { 'media_player.qa': { state: playing ? 'playing' : 'idle' } };
+  const npCfg = { template: 'casora_mobile_now_playing', variables: { media_player_1: 'media_player.qa' } };
+  const cfgs = cards || [
     { type: 'custom:casora-filter-overlay' },
     { type: 'custom:button-card', template: 'casora_mobile_header' },
-    ...(nowPlaying ? [{ type: 'custom:button-card', template: 'casora_mobile_now_playing', variables: { cfg } }] : []),
+    ...(nowPlaying ? [{ type: 'custom:button-card', ...npCfg }] : []),
     { type: 'custom:casora-smart-row' },
   ];
+  // The element as the template leaves it: connected, rendered (data-casora-np) and, with nothing playing, empty.
+  const mkEl = (state) => {
+    const a = new Set();
+    const el = { isConnected: true, hasAttribute: (n) => a.has(n) };
+    if (state !== 'unbuilt') {
+      a.add(NP);
+      if (!playing && state === 'rendered') a.add(NP_EMPTY);
+    }
+    return el;
+  };
   const attrs = new Set();
   const row = Object.create(RowClass.prototype);
   const removed = [];
+  const npIdx = cfgs.findIndex((c) => c && c.template === 'casora_mobile_now_playing');
+  const cardsBuilt = built ? cfgs.map((c, i) => (i === npIdx && card !== 'null' ? mkEl(card === 'unbuilt' ? 'unbuilt' : 'rendered') : null)) : undefined;
   Object.assign(row, {
-    _config: { cards }, _hass: { states: { 'media_player.qa': { state: playing ? 'playing' : 'idle' } } },
+    _config: { cards: cfgs }, _hass: { states },
     hasAttribute: (a) => attrs.has(a), setAttribute: (a) => attrs.add(a), removeAttribute: (a) => attrs.delete(a),
     shadowRoot: { querySelectorAll: () => ({ forEach: (fn) => removed.push(fn) }) },
     parentNode: { localName: 'hui-root', lovelace: { config: { views: [{ cards: [{ type: 'custom:casora-mobile-nav' }] }] } } },
-    _rowAttrs: attrs,
   });
+  if (cardsBuilt) row._cards = cardsBuilt;
   const fire = (t) => (listeners[t] || []).forEach((fn) => fn());
   const booted = () => attrs.has('casora-boot');
-  return { win, row, timers, listeners, fire, booted, attrs, cfg, removed };
+  return { win, row, timers, fire, booted, attrs, removed };
 }
 const bootMax = (p) => p.timers.find((t) => t.ms === 8000);
 
@@ -65,7 +93,6 @@ const bootMax = (p) => p.timers.find((t) => t.ms === 8000);
   const p = page();
   p.row._bootSetup();
   assert.ok(p.booted(), 'playing and not drawn: the cover is up');
-  assert.equal(p.win._npCfg, p.cfg, 'the list is asked with the card\'s variables.cfg');
   p.fire('casora-local-loaded');
   assert.ok(p.booted(), 'the loader being done alone does not open the cover while the list is missing');
   p.win._casoraNPPhoneDrawn = true;
@@ -73,7 +100,7 @@ const bootMax = (p) => p.timers.find((t) => t.ms === 8000);
   assert.ok(!p.booted(), 'after the drawn signal the cover opens');
 }
 
-// 2) Nothing playing: no extra wait.
+// 2) Nothing playing (the card is rendered and empty): no extra wait.
 {
   const p = page({ playing: false });
   p.row._bootSetup();
@@ -124,8 +151,26 @@ const bootMax = (p) => p.timers.find((t) => t.ms === 8000);
   assert.equal(p.removed.length, 1, 'the dots are removed at once');
 }
 
-// 8) Module 09 reports its first phone render (the list is drawn) with the flag and the event.
-const nps = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/09-weich-wiedergabe.js', import.meta.url), 'utf8');
-assert.ok(nps.includes("window._casoraNPPhoneDrawn = true;") && nps.includes("new Event('casora-np-phone-drawn')"), '09 sets the flag and fires the event');
+// 8) The card is not built yet when the row sets up (the first build comes after _bootSetup): it counts as pending.
+{
+  const p = page({ built: false });
+  p.row._bootSetup();
+  assert.ok(p.booted(), 'not built yet: the cover waits for the list');
+  p.win._casoraNPPhoneDrawn = true;
+  p.fire('casora-np-phone-drawn');
+  assert.ok(!p.booted(), 'built later: opens on the drawn signal');
+}
+
+// 9) A card the row does not show (disabled or deferred, so null in _cards): no wait.
+{
+  const p = page({ card: 'null' });
+  p.row._bootSetup();
+  assert.ok(!p.booted(), 'card not on the page: no cover from the list');
+}
+
+// 10) Module 09 reports its first phone render, also for an empty list, with the flag and the event.
+assert.ok(nps.includes('window._casoraNPPhoneDrawn = true;') && nps.includes("new Event('casora-np-phone-drawn')"),
+  '09 sets the flag and fires the event');
+assert.ok(/\n\s*discover\(\);\n[\s\S]*\[600, 5000\]/.test(nps), '09 runs discover() at once, before the 600/5000 ms passes');
 
 console.log('boot_wait_now_playing: ok');
