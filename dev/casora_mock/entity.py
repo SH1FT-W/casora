@@ -524,6 +524,12 @@ def build_classes(hass: HomeAssistant) -> dict[str, type]:
                 return
             self.put("playing", media_content_id=media_id, media_content_type=media_type, media_title=f"Test {media_id}")
 
+        # Whole-service search (medien.py SEARCH): media_player/search_media answers with medien.search().
+        async def async_search_media(self, query):
+            from homeassistant.components.media_player import BrowseMedia, SearchMedia
+            from .medien import search
+            return SearchMedia(result=[BrowseMedia(**d) for d in search(query.search_query)])
+
     class MVacuum(MockEntity, StateVacuumEntity):
         async def async_start(self) -> None:
             self.put("cleaning")

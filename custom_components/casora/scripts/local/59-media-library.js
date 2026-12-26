@@ -43,6 +43,9 @@
     podcast: 'mdi:podcast', episode: 'mdi:podcast', channel: 'mdi:radio', url: 'mdi:radio', app: 'mdi:apps', movie: 'mdi:movie-open', tv_show: 'mdi:television-classic',
     season: 'mdi:television-classic', video: 'mdi:play-box', image: 'mdi:image', game: 'mdi:gamepad-variant' };
   L.icon = function (n) { return ICONS[n && n.media_class] || ICONS[n && n.children_media_class] || 'mdi:folder-music'; };
+  // The word under a result of a whole-service search. Radio (class music) and audiobook (class directory) get none: Music Assistant
+  // sends them with classes that say nothing about their kind.
+  var WORDS = { track: 'Song', album: 'Album', artist: 'Künstler', playlist: 'Playlist', podcast: 'Podcast' };
 
   // The row in the media popup (47-media-extra.js puts it above the speakers).
   L.rowHtml = function (id) {
@@ -70,7 +73,8 @@
     + '.row{display:flex;align-items:center;min-height:56px;}.row + .row{border-top:1px solid var(--ml-line);}'
     + '.go{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 6px 8px 14px;}'
     + '.go .pic{flex:none;width:40px;border-radius:9px;}.go .pic ha-icon{--mdc-icon-size:22px;}'
-    + '.go .nm{margin:0;font-size:15.5px;flex:1 1 auto;min-width:0;}.num{flex:none;width:26px;text-align:center;color:var(--ml-ink2);font-variant-numeric:tabular-nums;font-size:14px;}'
+    + '.go .nm{margin:0;font-size:15.5px;}.tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;}'
+    + '.ty{margin-top:2px;font-size:12.5px;line-height:1.3;color:var(--ml-ink2);}.num{flex:none;width:26px;text-align:center;color:var(--ml-ink2);font-variant-numeric:tabular-nums;font-size:14px;}'
     + '.act{flex:none;width:48px;height:48px;display:grid;place-items:center;color:var(--ml-ink2);}'
     + '.on .nm{color:var(--ml-acc);}.on .num{color:var(--ml-acc);}'
     + '.msg{padding:28px 8px;text-align:center;color:var(--ml-ink2);font-size:15px;line-height:1.45;}.msg button{display:inline-block;margin-top:14px;height:44px;padding:0 20px;border-radius:22px;background:var(--ml-fill);color:var(--ml-ink);font-weight:600;}'
@@ -234,12 +238,14 @@
         var none = el('div', 'msg', T(this._q ? this._note || 'Nichts gefunden' : 'Hier ist nichts zum Abspielen.')); none.setAttribute('role', 'status');
         box.appendChild(none); return;
       }
-      var covers = L.kind({ children: list }) === 'covers', host = el('div', covers ? 'covers' : 'list');
+      // Results of a whole-service search: always a list, each with its word.
+      var found = list === this._found;
+      var covers = !found && L.kind({ children: list }) === 'covers', host = el('div', covers ? 'covers' : 'list');
       box.appendChild(host);
       var numbered = !covers && node && /^(album|playlist)$/.test(String(node.media_class || '')) && !this._q, at = 0;
       var more = () => {
         var to = Math.max(at + STEP, min || 0);
-        list.slice(at, to).forEach((n, i) => host.appendChild(covers ? this._cover(n) : this._line(n, numbered ? at + i + 1 : 0)));
+        list.slice(at, to).forEach((n, i) => host.appendChild(covers ? this._cover(n) : this._line(n, numbered ? at + i + 1 : 0, found)));
         at = this._drawn = to;
         this._mark();
         if (at >= list.length || typeof IntersectionObserver !== 'function') return;
@@ -261,11 +267,13 @@
       b._do = this._tap(n, b);
       return b;
     }
-    _line(n, num) {
+    _line(n, num, found) {
       var r = el('div', 'row'); r._node = n;
       var b = el('button', 'go'); b.type = 'button';
       b.appendChild(num ? el('span', 'num', String(num)) : this._pic(n));
-      b.appendChild(el('span', 'nm', n.title || ''));
+      var tx = el('span', 'tx'); tx.appendChild(el('span', 'nm', n.title || ''));
+      if (found && WORDS[n.media_class]) tx.appendChild(el('span', 'ty', T(WORDS[n.media_class])));
+      b.appendChild(tx);
       if (n.can_expand) b.appendChild(icon('mdi:chevron-right'));
       b._do = this._tap(n, r);
       r.appendChild(b);

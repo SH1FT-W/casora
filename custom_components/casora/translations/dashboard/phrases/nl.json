@@ -3213,7 +3213,12 @@
     "Manipulation erkannt": "Sabotage gedetecteerd",
     "Erschütterung": "Trilling",
     "Erschütterung erkannt": "Trilling gedetecteerd",
-    "Manipulation": "Sabotage"
+    "Manipulation": "Sabotage",
+    "Song": "Nummer",
+    "Album": "Album",
+    "Künstler": "Artiest",
+    "Playlist": "Afspeellijst",
+    "Podcast": "Podcast"
   },
   "patterns": [
     [

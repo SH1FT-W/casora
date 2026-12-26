@@ -3206,7 +3206,12 @@
     "Manipulation erkannt": "Sabotasje oppdaget",
     "Erschütterung": "Vibrasjon",
     "Erschütterung erkannt": "Vibrasjon oppdaget",
-    "Manipulation": "Sabotasje"
+    "Manipulation": "Sabotasje",
+    "Song": "Låt",
+    "Album": "Album",
+    "Künstler": "Artist",
+    "Playlist": "Spilleliste",
+    "Podcast": "Podcast"
   },
   "patterns": [
     [

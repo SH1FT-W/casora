@@ -1,7 +1,7 @@
 // The media library's own decisions (59-media-library.js): who gets it, how a folder is shown, the search of the open list,
 // the service call, and the text under the search field while the whole-service search runs (the element class on a small
 // DOM stand-in, the timer faked). The page in a browser: dev/qa/regress/r9750_media_library.mjs.
-// @deckt: custom_components/casora/scripts/local/59-media-library.js#can,kind,match,play,icon,_go,_type,_hits,_keep,up
+// @deckt: custom_components/casora/scripts/local/59-media-library.js#can,kind,match,play,icon,_go,_type,_hits,_line,_keep,up
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -66,7 +66,7 @@ async function open(features = 4194304) {
   const asked = [], page = new Page();
   page.setConfig({ entity: 'media_player.x' });
   page.hass = { states: { 'media_player.x': st(features) }, callWS: (msg) => (msg.type === 'media_player/search_media'
-    ? new Promise((ok, no) => asked.push({ ok: (...titles) => ok({ result: titles.map((title) => ({ title })) }), no }))
+    ? new Promise((ok, no) => asked.push({ ok: (...items) => ok({ result: items.map((x) => (typeof x === 'string' ? { title: x } : x)) }), no }))
     : Promise.resolve(tree[msg.media_content_id || ''])) };
   await settle();
   const root = page.shadowRoot;
@@ -75,6 +75,8 @@ async function open(features = 4194304) {
     type: (v) => { const f = root.querySelector('.find'); f.value = v; f.oninput(); },
     msg: () => root.querySelector('.msg')?.textContent ?? null,
     titles: () => root.querySelectorAll('.nm').map((n) => n.textContent),
+    words: () => root.querySelectorAll('.row').map((r) => r.querySelector('.ty')?.textContent ?? ''),
+    root: () => root,
   };
 }
 
@@ -97,6 +99,7 @@ assert.equal(p.msg(), FAIL, 'failed search');
 
 p.type('ja');
 assert.deepEqual(p.titles(), ['Jazz'], 'matches of the open list show at once');
+assert.deepEqual(p.words(), [''], 'and without a type word');
 fire(); p.asked[3].no(new Error('down')); await settle();
 assert.deepEqual(p.titles(), ['Jazz'], 'and stay when the search fails');
 
@@ -221,4 +224,28 @@ await p.page._go(folder); await settle();
 assert.equal(p.page.up(), true); await settle();
 assert.equal(p.titles().length, 120, 'the rows drawn come back');
 assert.equal(content.scrollTop, 900);
+// The type word under each result of a whole-service search: one word for song, album, artist, playlist and podcast, none for
+// the radio and the audiobook (the classes Music Assistant sends). Results are always a list, also with pictures on most.
+const found = [
+  { title: 'Ruhige Räume', media_class: 'album', can_expand: true, can_play: true, thumbnail: '/a.jpg', media_content_type: 'music' },
+  { title: 'Ruhige Räume', media_class: 'track', can_play: true, media_content_type: 'music' },
+  { title: 'Ruhige Räume', media_class: 'artist', can_expand: true, thumbnail: '/b.jpg', media_content_type: 'music' },
+  { title: 'Morgenlicht', media_class: 'playlist', can_expand: true, thumbnail: '/c.jpg', media_content_type: 'music' },
+  { title: 'Testcast', media_class: 'podcast', media_content_type: 'music' },
+  { title: 'Testradio Eins', media_class: 'music', can_play: true, media_content_type: 'music' },
+  { title: 'Testhörbuch', media_class: 'directory', can_expand: true, media_content_type: 'music' },
+];
+const words = ['Album', 'Song', 'Künstler', 'Playlist', 'Podcast', '', ''];
+p = await open();
+p.type('ruhig'); fire(); p.asked[0].ok(...found); await settle();
+assert.deepEqual(p.words(), words, 'a word per kind; radio and audiobook none');
+assert.ok(p.root().querySelector('.list') && !p.root().querySelector('.covers'), 'results are a list, also with pictures');
+await p.page._go(folder); await settle();
+assert.equal(p.page.up(), true); await settle();
+assert.deepEqual(p.words(), words, 'the words come back with the results after going back');
+assert.equal(p.asked.length, 1, 'and no new search');
+p.type('ja'); fire(); p.asked[1].ok(...found); await settle();
+assert.deepEqual(p.words(), words, 'a new search shows its words');
+p.type('titel 1'); assert.deepEqual(p.titles(), ['Titel 1'], 'while a search runs, the match of the open list shows at once');
+assert.deepEqual(p.words(), [''], 'and without a word');
 console.log('media_library: ok');

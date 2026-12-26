@@ -9,7 +9,7 @@ import { open, usePage, dashboard, casoraDashboard, check, need, finish, shot } 
 
 const dash = await casoraDashboard();
 await need('a Casora dashboard', dash);
-const BAD = 'media_player.testlautsprecher_bad', KUE = 'media_player.testlautsprecher_kueche';
+const BAD = 'media_player.testlautsprecher_bad', KUE = 'media_player.testlautsprecher_kueche', BUERO = 'media_player.testlautsprecher_buero';
 for (const o of [{ width: 1280, height: 900, dark: false, theme: 'Casora' }, { width: 390, height: 844, dark: true, theme: 'Casora', touch: true, isMobile: true }]) {
   const wo = o.width + 'px: ';
   const { page } = await open(o);
@@ -99,5 +99,24 @@ for (const o of [{ width: 1280, height: 900, dark: false, theme: 'Casora' }, { w
   await page.waitForTimeout(2000);
   await check(wo + '‹ on the start page: the media popup again', !!(await row()));
   await page.evaluate((id) => document.querySelector('home-assistant').hass.callService('media_player', 'media_stop', {}, { entity_id: id }), BAD);
+  // Whole-service search (the office speaker, not the bathroom one: its search field is a list filter in the steps above).
+  // One word under each result of a search with all five types; radio and audiobook get none; the words come back after going back.
+  await popup(BUERO);
+  await check(wo + 'office speaker: row „Mediathek“', /Mediathek|Media library/.test((await row()) || ''), await row());
+  await tap(page.locator('[data-casora-library]').first());
+  await lib().locator('.find').waitFor({ timeout: 15000 });
+  await lib().locator('.find').fill('ruhig');
+  await lib().locator('.row').nth(6).waitFor({ timeout: 15000 });
+  await check(wo + 'search results: one list of seven, no pictures', (await lib().locator('.row').count()) === 7 && (await lib().locator('.cv').count()) === 0);
+  const words = await lib().locator('.row .ty').allTextContents();
+  await check(wo + 'a word under song, album, artist, playlist and podcast; none under radio and audiobook',
+    words.length === 5 && /^Album$/.test(words[0]) && /^Song$/.test(words[1]) && /^(Künstler|Artist)$/.test(words[2])
+    && /^Playlist$/.test(words[3]) && /^Podcast$/.test(words[4])
+    && (await lib().locator('.row').nth(5).locator('.ty').count()) === 0 && (await lib().locator('.row').nth(6).locator('.ty').count()) === 0, words);
+  await tap(lib().locator('.go').first());  // the album „Testensemble - Ruhige Räume“
+  await lib().locator('.num').first().waitFor({ timeout: 15000 });
+  await page.goBack(); await page.waitForTimeout(700);
+  await check(wo + 'back from the album: the search and its words are still there',
+    (await lib().locator('.find').inputValue()) === 'ruhig' && (await lib().locator('.row').count()) === 7 && (await lib().locator('.ty').count()) === 5);
 }
 await finish();

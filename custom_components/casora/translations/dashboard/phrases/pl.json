@@ -3213,7 +3213,12 @@
     "Manipulation erkannt": "Wykryto sabotaż",
     "Erschütterung": "Wibracje",
     "Erschütterung erkannt": "Wykryto wibracje",
-    "Manipulation": "Sabotaż"
+    "Manipulation": "Sabotaż",
+    "Song": "Utwór",
+    "Album": "Album",
+    "Künstler": "Wykonawca",
+    "Playlist": "Playlista",
+    "Podcast": "Podcast"
   },
   "patterns": [
     [

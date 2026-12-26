@@ -32,6 +32,10 @@ SPEAKER_FEATURES = 1 | 4 | 8 | 16 | 32 | 128 | 256 | 1024 | 4096 | 16384 | 52428
 # repeat: SHUFFLE_SET 32768, REPEAT_SET 262144.
 LIBRARY = "testlautsprecher_bad"
 LIBRARY_FEATURES = 512 | 32768 | 131072 | 262144 | 2097152
+# The office speaker has the library too and searches the whole service (SEARCH_MEDIA 4194304): its search field sends
+# the query to search() below. The bathroom speaker has no search bit, so its search field only filters the list it shows.
+SEARCH = "testlautsprecher_buero"
+SEARCH_MEDIA = 4194304
 
 
 def _svg(body: str, w: int, h: int) -> str:
@@ -58,11 +62,14 @@ ALBUMS = ["Ruhige Räume", "Morgenlicht", "Regen auf Glas", "Nordwind", "Kleine 
 STATIONS = ["Testradio Eins", "Testradio Jazz", "Testradio Klassik", "Testradio Nacht"]
 
 
+def node(cid, title, cls, play, expand, children=None, thumb=None, content_type=None) -> dict:
+    """One node as a plain dict; entity.py turns it into BrowseMedia. content_type defaults to the class."""
+    return {"media_content_id": cid, "title": title, "media_class": cls, "media_content_type": content_type or cls,
+            "can_play": play, "can_expand": expand, "thumbnail": thumb, "children": children}
+
+
 def library(content_id: str | None) -> dict | None:
-    """One node of the made-up library: plain dicts, entity.py turns them into BrowseMedia."""
-    def node(cid, title, cls, play, expand, children=None, thumb=None):
-        return {"media_content_id": cid, "title": title, "media_class": cls, "media_content_type": cls, "can_play": play,
-                "can_expand": expand, "thumbnail": thumb, "children": children}
+    """One node of the made-up library."""
     albums = [node(f"album/{i}", t, "album", True, True, None, _cover(i)) for i, t in enumerate(ALBUMS)]
     if content_id in (None, "", "root"):
         return node("root", "Testmusik", "directory", False, True, [
@@ -78,6 +85,23 @@ def library(content_id: str | None) -> dict | None:
         i = int(content_id.split("/")[1])
         return {**albums[i], "children": [node(f"track/{i}/{n}", f"{ALBUMS[i]} {n}", "track", True, False) for n in range(1, 13)]}
     return None
+
+
+# Results of a whole-service search, with the classes Music Assistant sends (HA music_assistant/media_browser.py):
+# song = track, album, artist, playlist, podcast; a radio station comes as class music, an audiobook as class directory;
+# every item has media_content_type music. Titles of songs and albums start with the artist ("Artist - Name").
+def search(query: str) -> list[dict]:
+    hits = [
+        node("album/0", "Testensemble - Ruhige Räume", "album", True, True, thumb=_cover(0), content_type="music"),
+        node("track/0/1", "Testensemble - Ruhige Räume 1", "track", True, False, thumb=_cover(3), content_type="music"),
+        node("artist/0", "Ruhige Räume", "artist", True, True, thumb=_cover(1), content_type="music"),
+        node("playlist/0", "Ruhige Abende", "playlist", True, True, thumb=_cover(2), content_type="music"),
+        node("podcast/0", "Ruhige Räume Podcast", "podcast", True, False, thumb=_cover(4), content_type="music"),
+        node("radio/9", "Testradio Ruhig", "music", True, False, content_type="music"),
+        node("audiobook/0", "Ruhige Räume (Hörbuch)", "directory", True, False, content_type="music"),
+    ]
+    words = query.casefold().split()
+    return [h for h in hits if all(w in h["title"].casefold() for w in words)]
 
 
 def _e(eid: str, state: str, dev: str, name: str, attrs: dict | None = None, area: str | None = None, **extra) -> dict:
@@ -111,6 +135,8 @@ def extra(now: datetime, demo: bool = False) -> dict:
         if key == LIBRARY:
             a["supported_features"] |= LIBRARY_FEATURES
             a.update({"shuffle": False, "repeat": "off"})
+        if key == SEARCH:
+            a["supported_features"] |= LIBRARY_FEATURES | SEARCH_MEDIA
         if playing:
             a.update({"media_content_type": "music", "media_title": "Morgenlicht", "media_artist": "Testensemble",
                       "media_album_name": "Ruhige Räume", "media_duration": 214, "media_position": 61,

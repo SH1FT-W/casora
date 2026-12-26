@@ -3213,7 +3213,12 @@
     "Manipulation erkannt": "Manipulación detectada",
     "Erschütterung": "Vibración",
     "Erschütterung erkannt": "Vibración detectada",
-    "Manipulation": "Manipulación"
+    "Manipulation": "Manipulación",
+    "Song": "Canción",
+    "Album": "Álbum",
+    "Künstler": "Artista",
+    "Playlist": "Lista de reproducción",
+    "Podcast": "Pódcast"
   },
   "patterns": [
     [

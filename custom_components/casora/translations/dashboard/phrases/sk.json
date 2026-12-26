@@ -3213,7 +3213,12 @@
     "Manipulation erkannt": "Zistená manipulácia",
     "Erschütterung": "Vibrácie",
     "Erschütterung erkannt": "Zistené vibrácie",
-    "Manipulation": "Manipulácia"
+    "Manipulation": "Manipulácia",
+    "Song": "Skladba",
+    "Album": "Album",
+    "Künstler": "Interpret",
+    "Playlist": "Playlist",
+    "Podcast": "Podcast"
   },
   "patterns": [
     [
