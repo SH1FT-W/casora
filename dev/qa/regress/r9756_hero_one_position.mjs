@@ -19,7 +19,7 @@ const roomViews = cfgViews.slice(1).map((v, i) => ({ v, p: paths[i + 1] }))
 await need('Home view and at least two room views', homeView && roomViews.length >= 2);
 
 const TOL = 0.5, GAP_100 = 27.5, GAP_130 = 17;
-const LONG = 'Good afternoon, Sam, Alex and Robin', EVENT = 'Dentist tomorrow 10:30 · Bin day tomorrow';
+const LONG = 'Good afternoon, Samantha, Alexander and Christina', EVENT = 'Dentist tomorrow 10:30 · Bin day tomorrow';
 const SCREENS = [
   { id: '1280x800 touch', w: 1280, h: 800, touch: true, home: true },
   { id: '1280x720 mouse', w: 1280, h: 720, tz: true, home: true },
