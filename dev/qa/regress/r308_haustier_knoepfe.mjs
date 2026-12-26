@@ -3,7 +3,8 @@
 // Pet popup keys (issue #25): with the popup open, the tracker's light switches on in HA (as from the Tractive app or
 // Casora) - the "Light" key must show on, like "Live tracking" does. The keys read their state from the states the
 // popup part is drawn with, not from another hass. Then the switches go unavailable (Tractive in power saving):
-// the keys stay, dimmed and without an action, with one line saying why.
+// the keys stay, dimmed and without an action, with one line saying why. The pet's marker on the map keeps its round
+// ground.
 // Test dog from dev/casora_mock/haustier.py; the light is switched off again at the end, unavailable only in the browser.
 import { open, casoraDashboard, dashboard, check, need, finish, atFinish, stable, fakeStates, call } from './lib.mjs';
 import { tokens } from '../ws.mjs';
@@ -58,6 +59,28 @@ const key = (r, re) => r && r.list.find((k) => re.test(k.l || ''));
 let r = await keys();
 await need('popup with light, sound and live tracking keys', r && key(r, /Licht|Light/) && key(r, /Ton|Sound/) && key(r, /Live/), r);
 await check('light off: key off, with an action', !key(r, /Licht|Light/).on && key(r, /Licht|Light/).svc, r.list);
+
+// The popup makes --card-background-color transparent; HA paints the map marker's ground with it: the circle, or the
+// bubble around it when HA clusters the marker (opaque = rgb(), not rgba()).
+// Wait for the drawn colour, not only the element; a marker without a drawn circle reads as null.
+const grounds = () => window.__pierce('ha-entity-marker', window.casoraPopup.surface).map((m) => {
+  const el = m.closest('.cluster-bubble') || (m.shadowRoot && m.shadowRoot.querySelector('.marker'));
+  return el ? getComputedStyle(el).backgroundColor : null;
+});
+await page.waitForFunction(`(() => { const bg = (${grounds})(); return bg.length > 0 && bg.every((c) => c && c.startsWith('rgb(')); })()`,
+  null, { timeout: 20000 }).catch(() => {});
+const bg = await page.evaluate(grounds);
+// A red run says what to look at: was HA's map ready (loaded, canvas drawn), and were the pet's coordinates in hass.states.
+const mapInfo = await page.evaluate((id) => {
+  const surf = window.casoraPopup && window.casoraPopup.surface;
+  const maps = surf ? window.__pierce('ha-map', surf) : [];
+  const h = document.querySelector('home-assistant').hass.states[id];
+  const mapStates = maps.map((m) => `loaded ${m._loaded === true}, canvas ${!!(m.shadowRoot && window.__pierce('canvas', m.shadowRoot)[0])}`);
+  return `HA map: ${maps.length ? mapStates.join('; ') : 'not in the popup'}; pet in hass.states: ${h ? `lat ${h.attributes.latitude}, lon ${h.attributes.longitude}` : 'no'}`;
+}, ID);
+const hasMarker = bg.length > 0;
+await check('the map has the pet marker', hasMarker, mapInfo);
+if (hasMarker) await check('map marker has a round ground', bg.every((c) => c && c.startsWith('rgb(')), bg);
 
 await sw('turn_on', LED);
 r = await keys();
