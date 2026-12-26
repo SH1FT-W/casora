@@ -14,11 +14,7 @@
   var esc = window.casoraEsc || function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var raw = function (states, id) { return (id && states[id]) ? states[id].state : null; };
   var ok = function (s) { return s != null && s !== 'unknown' && s !== 'unavailable'; };
-  var ago = function (ts) {
-    var t = Date.parse(ts); if (isNaN(t)) return null;
-    var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - t) : Math.max(0, Math.round((Date.now() - t) / 60000)));
-    return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440)) + ' T.';
-  };
+  var ago = function (ts) { var t = Date.parse(ts); return isNaN(t) ? null : window.casoraAgo(t, true); };
   var kit = function () { return window._casoraSoftKit; };
   var call = function (obj, part, C) {
     return 'return window.' + obj + ' ? window.' + obj + '.sec(' + JSON.stringify(part) + ', ' + JSON.stringify(C) + ', states, hass) : "";';

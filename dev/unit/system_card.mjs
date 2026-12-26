@@ -4,6 +4,7 @@
 // real templates without a browser; the house is invented.
 //   node dev/unit/system_card.mjs
 // @deckt: custom_components/casora/scripts/local/57-system.js custom_components/casora/scripts/local/08-weich-kompakt.js#_casoraSoftUpd,_casoraSoftBat custom_components/casora/scripts/local/03-popups.js#_casoraUpdX dashboards/casora/button_card_templates.json#casora_system,casora_popup_system,casora_badge_system,casora_room,casora_mobile_filter_badges custom_components/casora/panel/casora-panel-types.js#CASORA_TILE_TYPES custom_components/casora/panel/casora-panel.js#BADGE_ORDER_IDS
+import { loadCoreAgo } from './lib/core_clock.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -71,6 +72,7 @@ const hass = {
 const doc = { querySelector: (q) => (q === 'home-assistant' ? { hass } : null), addEventListener: () => {} };
 const w = { addEventListener: () => {}, document: doc, casoraLocale: () => 'de', innerWidth: 1400 };
 w.window = w;
+loadCoreAgo(w);
 const ls = { getItem: () => null, setItem: () => {} };
 const run = (code) => new Function('window', 'document', 'setTimeout', 'setInterval', 'clearInterval', 'localStorage', code)(w, doc, () => 0, () => 0, () => {}, ls);
 const between = (src, a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); assert.ok(i >= 0 && j > i, a); return src.slice(i, j); };

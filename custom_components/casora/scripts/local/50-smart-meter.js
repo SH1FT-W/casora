@@ -345,9 +345,9 @@
     var hm = c && c.hm ? c.hm(c.homeWall(Math.floor(Date.now() / 36e5) * 36e5), undefined, 'UTC') : '';
     return c && c.uhr && hm ? c.uhr(T('Heute bis') + ' ' + hm) : T('Heute');
   };
-  var ago = function (t, now) {
-    var min = Math.max(0, Math.round((now - t) / 60000));
-    if (min < 60) return min < 1 ? 'gerade eben' : 'vor ' + min + ' Min.';
+  var ago = function (t) {
+    var min = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (min < 60) return window.casoraAgo(t);
     var c = window.casoraChart || null;
     if (c && c.hm) return 'seit ' + c.hm(t, undefined, window.casoraTimeZone());
     var w = window.casoraWall(t);
@@ -384,7 +384,7 @@
         if (isFinite(t) && t > newest) newest = t;
       });
       if (dead) return UI.line('Nicht verfügbar', []);
-      return UI.line(word, newest ? [ago(newest, Date.now())] : []);
+      return UI.line(word, newest ? [ago(newest)] : []);
     }
     remember(el);
     var d = dataOf(h, m, el), metric = SM.metric(m), V = d.agg ? SM.view(d.agg, m, metric) : null;

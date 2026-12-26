@@ -10247,8 +10247,8 @@ window.casoraMenuGlass = {
       var lc = new Date(ms);
       var loc = window.casoraLocale ? window.casoraLocale() : 'de-DE', now = new Date();
       // §3: under an hour „vor 11 Min.“, else „Seit 14:42“.
-      var mins = now - lc < 0 ? -1 : window.casoraAgoMin ? window.casoraAgoMin(now - lc) : Math.round((now - lc) / 60000);
-      if (mins >= 0 && mins < 60) { var ago0 = mins < 1 ? 'Gerade eben' : 'Vor ' + mins + ' Min.'; return window.casoraTr ? window.casoraTr(ago0) : ago0; }
+      var mins = now - lc < 0 ? -1 : window.casoraAgoMin(now - lc);
+      if (mins >= 0 && mins < 60) { var ago0 = window.casoraAgo(ms).replace(/^./, function (c) { return c.toUpperCase(); }); return window.casoraTr ? window.casoraTr(ago0) : ago0; }
       var tz = window.casoraTimeZone();
       var since = 'Seit ' + (window.casoraDayKey(lc) === window.casoraDayKey(now) ? lc.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', timeZone: tz })
         : window.casoraShortDate(lc));
@@ -17546,14 +17546,13 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     return (st && st.attributes && st.attributes.device_class) || '';
   }
 
-  /* Kalendertage seit „vor m Minuten“ (#11): vor 36 Stunden ist gestern, nicht „vor 2 Tagen“.
-     Für alle „vor X T.“/„vor X Tagen“ der Module (statt Math.round(m / 1440)). */
   /* Whole minutes for a relative time („vor 2 Min.“): under one minute 0 – „gerade eben“ (owner, 01.11.2026), also
      where rounding said „vor 1 Min.“ from 30 s on; from one minute on rounded as before. ms: time since, in ms. */
   window.casoraAgoMin = function (ms) {
     var d = Number(ms);
     return d >= 60000 ? Math.round(d / 60000) : 0;
   };
+  /* Calendar days since „m minutes ago“. Casora's own code calls casoraAgo; this stays for card templates changed by hand. */
   window.casoraDaysAgo = function (m) {
     var now = Date.now(), then = now - Math.max(0, Number(m) || 0) * 60000;
     return Math.max(1, Math.round((window.casoraDayStart(now) - window.casoraDayStart(then)) / 86400000));

@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { runPerZone } from './lib/zone_runner.mjs';
-import { loadSaverClock } from './lib/core_clock.mjs';
+import { loadCoreAgo } from './lib/core_clock.mjs';
 
 if (await runPerZone(import.meta.url, ['America/New_York', 'Asia/Tokyo', 'Europe/Amsterdam'], 'display_zone_studio_templates', { parallel: true })) process.exit(0);
 
@@ -16,7 +16,7 @@ const RealDate = Date;
 globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [NOW])); } static now() { return NOW; } };
 const hass = { locale: { time_zone: 'server', language: 'de' }, language: 'de', config: { time_zone: 'Europe/Amsterdam' }, states: {} };
 const window = { casoraLocale: () => 'de-DE' };
-loadSaverClock(window, { document: { querySelector: (s) => (s === 'home-assistant' ? { hass } : null) } });
+loadCoreAgo(window, Date, { querySelector: (s) => (s === 'home-assistant' ? { hass } : null) });
 const cut = (src, from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a + 1); assert.ok(a >= 0 && b > a, 'found: ' + from); return src.slice(a, b); };
 const T = JSON.parse(read('dashboards/casora/button_card_templates.json'));
 

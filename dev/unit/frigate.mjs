@@ -4,7 +4,7 @@
 // Kameras, Geräte und Namen erfunden.   node dev/unit/frigate.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadSaverClock } from './lib/core_clock.mjs';
+import { loadCoreAgo } from './lib/core_clock.mjs';
 // Own small fake clock: setTimeout only collects the callbacks; advance(ms) runs the due ones in time order, so the
 // test does not sleep.
 const realClear = globalThis.clearTimeout;
@@ -38,7 +38,7 @@ const START = RealDate.now();
 const clock = () => FIX + (RealDate.now() - START) + fakeNow;
 globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [clock()])); } static now() { return clock(); } };
 globalThis.window = globalThis;
-loadSaverClock(window);
+loadCoreAgo(window);
 // Sprache wie im Dashboard aus HA (casoraLocale) – sonst nähme Intl die Systemsprache (CI: Englisch, 12-h-Uhr).
 globalThis.casoraLocale = () => 'de-DE';
 globalThis.document = { querySelector: () => null };

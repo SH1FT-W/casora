@@ -734,8 +734,7 @@
     const ready = window._casoraAiReady(states);
     if (!ready && !it) return '';
     const esc = window.casoraEsc || function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-    const ago = (ts) => { const t = Date.parse(ts); if (isNaN(t)) return ''; const m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - t) : Math.max(0, Math.round((Date.now() - t) / 60000)));
-      return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440)) + ' T.'; };
+    const ago = (ts) => { const t = Date.parse(ts); return isNaN(t) ? '' : window.casoraAgo(t, true); };
     const Z = { gut: ['Alles im grünen Bereich', 'var(--casora-popup-ui-good, #30D158)', 'mdi:check-circle'],
                 beobachten: ['Beobachten', 'var(--casora-popup-ui-warn, #FF9F0A)', 'mdi:eye-outline'],
                 handeln: ['Handeln', 'var(--casora-color-red-text, var(--casora-popup-ui-bad, #FF453A))', 'mdi:alert'] };
@@ -1648,16 +1647,7 @@
     if (diff === 1) return 'Gestern';
     return d.toLocaleDateString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: window.casoraTimeZone() });
   };
-  var ago = function (d) {
-    var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - d.getTime()) : Math.round((Date.now() - d.getTime()) / 60000));
-    if (m < 1) return 'gerade eben';
-    if (m < 60) return 'vor ' + m + ' Min.';
-    var h = Math.round(m / 60);
-    // Calendar days instead of 24 h blocks: 36 hours ago is still "gestern" (#11).
-    var dd = Math.round((window.casoraDayStart(Date.now()) - window.casoraDayStart(d)) / 86400000);
-    if (h < 24 || dd < 1) return 'vor ' + h + ' Std.';
-    return dd === 1 ? 'gestern' : 'vor ' + dd + ' Tagen';
-  };
+  var ago = function (d) { return window.casoraAgo(d.getTime() || Date.now()); };   // an unreadable time reads „gerade eben“
   var HASS = function () { var h = document.querySelector('home-assistant'); return (h && h.hass) || null; };
   /* State text as HA translates it (programs and phases of the manufacturer integrations). */
   var fmt = function (states, e) {

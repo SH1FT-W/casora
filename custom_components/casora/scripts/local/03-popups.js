@@ -18,11 +18,7 @@
   };
   var RANK = { breaking: 0, action: 1, running: 2, unknown: 3, error: 4, none: 5, info: 6 };
   var esc = window.casoraEsc || function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var ago = function (ts) {
-    var t = Date.parse(ts); if (isNaN(t)) return '';
-    var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - t) : Math.max(0, Math.round((Date.now() - t) / 60000)));
-    return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440)) + ' T.';
-  };
+  var ago = function (ts) { var t = Date.parse(ts); return isNaN(t) ? '' : window.casoraAgo(t, true); };
   var OPEN = window._casoraUpdAiOpen = window._casoraUpdAiOpen || {};
 
   /* Gesperrt: KI sagt breaking/action für genau diese Version und die
@@ -906,8 +902,7 @@
       // Trefferfläche 44 px: unsichtbarer Rand (3 px, Fläche nur im Innern), Lage unverändert.
       + 'border:3px solid transparent;background-clip:padding-box;margin-bottom:-3px;'
         + (has ? 'color:var(--casora-popup-ui-action, var(--casora-color-teal, #00C3D0));background:var(--casora-popup-ui-action-tint, rgba(0,195,208,0.14));' : 'color:#000;background:var(--casora-color-teal, #00C3D0);') + '">' + (has ? 'Neu auswerten' : 'Jetzt auswerten') + '</span>';
-      var ago = function (ts) { var t = Date.parse(ts); if (isNaN(t)) return ''; var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - t) : Math.max(0, Math.round((Date.now() - t) / 60000)));
-        return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440)) + ' T.'; };
+      var ago = function (ts) { var t = Date.parse(ts); return isNaN(t) ? '' : window.casoraAgo(t, true); };
       var hcHead = '<div style="font-size:var(--casora-h15-fs,15px);font-weight:var(--casora-h15-fw,600);letter-spacing:var(--casora-h15-ls,-0.01em);text-transform:var(--casora-h15-tt,none);color:var(--casora-h15-c, ' + T.ink + ');padding:0 4px 8px;display:flex;align-items:center;gap:6px;">'
         + ic('mdi:creation', 16, 'var(--casora-color-teal, #00C3D0)') + '<span style="flex:1 1 auto;text-align:left;">Heizungs-Coach</span>'
         + '<span style="font-size:13px;font-weight:500;color:' + T.ink3 + ';">' + (hrs ? esc(fmt(hrs).replace(',0', '') + ' Std. geheizt (7 T.)') : '') + '</span></div>';
@@ -2271,11 +2266,7 @@
   var num = function (v) { var n = parseFloat(v); return isNaN(n) ? null : n; };
   var ok = function (s) { return s && s.state !== 'unknown' && s.state !== 'unavailable'; };
   var fmtN = function (n, d) { return n.toLocaleString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
-  var ago = function (ts) {
-    var t = Date.parse(ts); if (isNaN(t)) return null;
-    var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - t) : Math.max(0, Math.round((Date.now() - t) / 60000)));
-    return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440)) + ' T.';
-  };
+  var ago = function (ts) { var t = Date.parse(ts); return isNaN(t) ? null : window.casoraAgo(t, true); };
   var DOORS = [['tur_vorne_links', 'Fahrertür'], ['tur_vorne_rechts', 'Beifahrertür'], ['tur_hinten_links', 'Tür hinten links'], ['tur_hinten_rechts', 'Tür hinten rechts'], ['heckklappe', 'Heckklappe'], ['motorhaube', 'Motorhaube']];
   var WINS = [['fenster_vorne_links', 'Fenster vorne links'], ['fenster_vorne_rechts', 'Fenster vorne rechts'], ['fenster_hinten_links', 'Fenster hinten links'], ['fenster_hinten_rechts', 'Fenster hinten rechts'], ['schiebedach', 'Schiebedach']];
   var LOCKS = ['turschloss_vorne_links', 'turschloss_vorne_rechts', 'turschloss_hinten_links', 'turschloss_hinten_rechts', 'heckklappenschloss'];
@@ -2818,11 +2809,7 @@
   var A = window._casoraCamAi = {};
   var SENSOR = 'sensor.casora_kamera_ki';
   var esc = window.casoraEsc || function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var ago = function (ts) {
-    var t = Date.parse(ts); if (isNaN(t)) return '';
-    var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - t) : Math.max(0, Math.round((Date.now() - t) / 60000)));
-    return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440)) + ' T.';
-  };
+  var ago = function (ts) { var t = Date.parse(ts); return isNaN(t) ? '' : window.casoraAgo(t, true); };
   var deep = function (root, sel, out) {
     out = out || [];
     if (!root || !root.querySelectorAll) return out;
@@ -2977,11 +2964,7 @@
   var PA = window._casoraPlantAi = {};
   var SENSOR = 'sensor.casora_pflanzen_ki';
   var esc = window.casoraEsc || function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var ago = function (ts) {
-    var t = Date.parse(ts); if (isNaN(t)) return '';
-    var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - t) : Math.max(0, Math.round((Date.now() - t) / 60000)));
-    return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440)) + ' T.';
-  };
+  var ago = function (ts) { var t = Date.parse(ts); return isNaN(t) ? '' : window.casoraAgo(t, true); };
   var deep = function (root, sel, out) {
     out = out || [];
     if (!root || !root.querySelectorAll) return out;
@@ -3077,11 +3060,7 @@
   if (window._casoraCoach) return;
   var SENSOR = 'sensor.casora_energie_coach';
   var esc = window.casoraEsc || function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var ago = function (ts) {
-    var t = Date.parse(ts); if (isNaN(t)) return '';
-    var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - t) : Math.max(0, Math.round((Date.now() - t) / 60000)));
-    return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440)) + ' T.';
-  };
+  var ago = function (ts) { var t = Date.parse(ts); return isNaN(t) ? '' : window.casoraAgo(t, true); };
   var deep = function (root, sel, out) {
     out = out || [];
     if (!root || !root.querySelectorAll) return out;
@@ -3426,10 +3405,7 @@
     if (!e || (e.failed && Date.now() - e.at > 600000)) { fetchLast(id, ids || [id]); e = LK[id]; }
     return e && e.v != null ? e : null;
   };
-  var agoMs = function (t) {
-    var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - t) : Math.max(0, Math.round((Date.now() - t) / 60000)));
-    return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440)) + ' T.';
-  };
+  var agoMs = function (t) { return window.casoraAgo(t, true); };
   B.ago = agoMs;
   /* Device name of the bike (popup title), null without a bike. */
   B.name = function (states, entity) { var F = B.find(states || {}, entity); return F.bike && F.bike.name ? F.bike.name : null; };
@@ -3676,7 +3652,7 @@
         + ((a.punkte || []).length ? li(a.punkte, T.ink2) : '')
         + ((a.tipps || []).length ? '<div style="font-size:var(--casora-fs-sub,13px);font-weight:700;color:' + T.ink + ';margin:12px 0 0;">Tipps</div>' + li(a.tipps, T.ink) : '');
       else body = '<div style="font-size:14.5px;line-height:1.45;color:' + T.ink2 + ';white-space:normal;">Claude prüft Service, Verschleißteile nach Kilometern und die Akku-Pflege passend zur Jahreszeit.</div>';
-      var ago = function (ts) { var q = Date.parse(ts); if (isNaN(q)) return ''; var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - q) : Math.max(0, Math.round((Date.now() - q) / 60000))); return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440)) + ' T.'; };
+      var ago = function (ts) { var q = Date.parse(ts); return isNaN(q) ? '' : window.casoraAgo(q, true); };
       var svc = ' data-casora-svc="' + esc(JSON.stringify(window.casoraSvc('casora_ebike_check', { entities: B.ids(states, entity) }))) + '"';
       /* Blueprint v2: the shared AI card (✦ heading, verdict, text, time, „Neu prüfen“ – main action in the device colour). */
       if (SF && UI.kiCard) {
@@ -3802,11 +3778,7 @@
   var INK3 = 'var(--casora-popup-ui-tertiary, rgba(255,255,255,0.42))';
   var RED = 'var(--casora-popup-ui-bad, #FF453A)', ORG = 'var(--casora-popup-ui-warn, #FF9F0A)';
   var esc = window.casoraEsc || function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var agoMs = function (t) {
-    var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - t) : Math.max(0, Math.round((Date.now() - t) / 60000)));
-    return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.'
-      : (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440)) === 1 ? 'gestern' : 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440)) + ' Tagen';
-  };
+  var agoMs = function (t) { return window.casoraAgo(t); };
   var nameOf = function (states, id) {
     var e = states[id]; if (!e) return id.replace(/^update\./, '');
     return String(e.attributes.title || (window.casoraEntityName ? window.casoraEntityName.of(null, id, e.attributes.friendly_name) : e.attributes.friendly_name) || id).replace(/\s+(Update|Firmware|Software-Aktualisierung)$/i, '').trim() || id;
@@ -4194,14 +4166,7 @@
   } catch (e) { /* ohne Speicher: erst nach der ersten Suche */ }
   var esc = window.casoraEsc || function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var tr = function (x) { return (window.casoraTr || function (y) { return y; })(x); };
-  var agoMs = function (t) {
-    var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - t) : Math.max(0, Math.round((Date.now() - t) / 60000)));
-    if (m < 1) return 'gerade eben';
-    if (m < 60) return 'vor ' + m + ' Min.';
-    if (m < 1440) return 'vor ' + Math.round(m / 60) + ' Std.';
-    var d = window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440);
-    return d === 1 ? 'gestern' : 'vor ' + d + ' Tagen';
-  };
+  var agoMs = function (t) { return window.casoraAgo(t); };
   var pendingOf = function (states) {
     return Object.keys(states || {}).filter(function (id) { return id.indexOf('update.') === 0 && states[id] && states[id].state === 'on'; });
   };

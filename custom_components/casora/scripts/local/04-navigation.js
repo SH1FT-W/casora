@@ -608,8 +608,7 @@
         return window.casoraGroupRoomItems ? window.casoraGroupRoomItems(h, rs) : rs;
       }
       /* Szenen: nur die Szenen aus window.casoraNavScenes (gemeinsame Liste oben), ohne "Alle Szenen" (24.09.2026). */
-      var ago = function (ts) { var q = Date.parse(ts); if (isNaN(q)) return ''; var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - q) : Math.max(0, Math.round((Date.now() - q) / 60000)));
-        return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440)) + ' T.'; };
+      var ago = function (ts) { var q = Date.parse(ts); return isNaN(q) ? '' : window.casoraAgo(q, true); };
       var list = [];
       /* Auswahl der Szenen-Badge (Desktop/Tablet), 1.0.5: das Studio schreibt sie beim Speichern an
          die Leiste; ältere Handy-Dashboards ohne sie lesen sie aus dem Desktop-Dashboard (_deskScenes). */
@@ -786,13 +785,7 @@
       /* Zuletzt aktiv inkl. Status-Schalter der Szene (#11), ohne neuen Szenen-Kern wie bisher. */
       var t = SC && SC.lastActive ? (SC.lastActive(id, S) || NaN) : Date.parse(st && st.state), tr = window.casoraTr || function (x) { return x; };
       if (!isFinite(t)) return tr('noch nie');
-      var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - t) : Math.round((Date.now() - t) / 60000));
-      if (m < 1) return tr('gerade eben');
-      if (m < 60) return tr('vor ' + m + ' Min.');
-      var h = Math.round(m / 60);
-      var d = Math.round((window.casoraDayStart(Date.now()) - window.casoraDayStart(t)) / 86400000);
-      if (h < 24 || d < 1) return tr('vor ' + h + ' Std.');
-      return tr(d === 1 ? 'gestern' : 'vor ' + d + ' Tagen');
+      return tr(window.casoraAgo(t));
     }
     /* Kreisfarbe einer Szene im Blatt: die Studio-Farbe wie überall am Desktop (Szenen-Badge, -Kacheln, -Reihe):
        eigene Farbe aus dem Studio, sonst die Standard-Szenenfarbe (--casora-scene-badge-color, im Casora-Design

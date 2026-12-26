@@ -14,11 +14,7 @@
   V.hint = function (states) { return V.sensor(states) === OLD ? 'binary_sensor.hemma_lueften_hinweis' : 'binary_sensor.casora_lueften_hinweis'; };
   var fmt = function (n, d) { return Number(n).toLocaleString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
   var esc = window.casoraEsc || function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var ago = function (ts) {
-    var t = Date.parse(ts); if (isNaN(t)) return '';
-    var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - t) : Math.max(0, Math.round((Date.now() - t) / 60000)));
-    return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440)) + ' T.';
-  };
+  var ago = function (ts) { var t = Date.parse(ts); return isNaN(t) ? '' : window.casoraAgo(t, true); };
   /* Status → Text, Ton, Rang (höher = dringender) */
   var ST = {
     schliessen: { t: 'Fenster schließen', tone: 'warn', r: 6 },

@@ -41,13 +41,7 @@
   var fW = function (v, hass) {
     return v == null ? '—' : (Math.abs(v) >= 1000 ? (Math.round(v / 100) / 10).toLocaleString(LANG(hass)) + ' kW' : Math.round(v) + ' W');
   };
-  var ago = function (ts) {
-    var t = Date.parse(ts); if (isNaN(t)) return null;
-    var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - t) : Math.max(0, Math.round((Date.now() - t) / 60000)));
-    // Kalendertage statt 24-h-Blöcke (#11): vor 36 Stunden ist „vor 1 T.“, nicht „vor 2 T.“.
-    var dd = Math.round((window.casoraDayStart(Date.now()) - window.casoraDayStart(t)) / 86400000);
-    return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 || dd < 1 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + dd + ' T.';
-  };
+  var ago = function (ts) { var t = Date.parse(ts); return isNaN(t) ? null : window.casoraAgo(t, true); };
   var since = function (ts) {
     var t = Date.parse(ts); if (isNaN(t)) return null;
     var h = Math.max(0, (Date.now() - t) / 3600000);

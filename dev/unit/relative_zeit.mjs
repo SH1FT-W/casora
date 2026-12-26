@@ -19,13 +19,10 @@ assert.equal(core(NOW - 36 * H), 'gestern', 'Statusmeldung: gestern 9 Uhr → ge
 assert.equal(core(NOW - 5 * H), 'vor 5 Std.');
 assert.equal(core(NOW - 60 * H), 'vor 2 Tagen', 'vorgestern 9 Uhr → vor 2 Tagen');
 
-const dev = new Function('Date', pick(read('local/02-devices.js'), /  var ago = function \(d\) \{[\s\S]*?\n  \};/) + ' return ago;')(FakeDate);
-assert.equal(dev(new RealDate(NOW - 36 * H)), 'gestern', 'Geräte-Popup: 36 h → gestern');
-assert.equal(dev(new RealDate(NOW - 50 * H)), 'vor 2 Tagen');
+assert.equal(core(NOW - 50 * H), 'vor 2 Tagen', 'the day before yesterday, 19:00 → vor 2 Tagen');
 
 const wm = read('local/05-weich-mehr.js');
-const ago = new Function('Date', pick(wm, /  var ago = function \(ts\) \{[\s\S]*?\n  \};/) + ' return ago;')(FakeDate);
-assert.equal(ago(new RealDate(NOW - 36 * H).toISOString()), 'vor 1 T.', 'Weich: 36 h → vor 1 T.');
+assert.equal(core(NOW - 36 * H, true), 'vor 1 T.', 'short form: 36 h → vor 1 T.');
 const since = new Function('Date', pick(wm, /  var since = function \(ts\) \{[\s\S]*?\n  \};/) + ' return since;')(FakeDate);
 assert.equal(since(new RealDate(NOW - 20 * 60000).toISOString()), '20 Min.', 'unter 1 Std.: Minuten');
 assert.equal(since(new RealDate(NOW - 23.6 * H).toISOString()), '1 Tag', '23,6 Std. → 1 Tag statt 24 Std.');
@@ -33,7 +30,7 @@ assert.equal(since(new RealDate(NOW - 36 * H).toISOString()), '1 Tag', 'Dauer 36
 assert.equal(since(new RealDate(NOW - 5 * H).toISOString()), '5 Std.');
 console.log('ok relative_zeit');
 
-// Alle übrigen „vor X T.“/„vor X Tagen“ der Module rechnen über window.casoraDaysAgo (Kalendertage).
+// Calendar days: casoraDaysAgo, and no module counts 24-hour blocks on its own.
 {
   const core = read('casora-core.js');
   const def = pick(core, /  window\.casoraDaysAgo = function \(m\) \{[\s\S]*?\n  \};/);
@@ -44,7 +41,7 @@ console.log('ok relative_zeit');
   assert.equal(w.casoraDaysAgo(60 * 60), 2, '60 Std. (vorgestern 9 Uhr) → 2');
   for (const f of ['04-navigation.js', '02-devices.js', '03-popups.js', '05-standard-medien.js', '08-weich-szenen.js', '08-weich-kompakt.js']) {
     const s = read('local/' + f);
-    assert.ok(!/[^:] Math\.round\(m \/ 1440\)/.test(s.replace(/window\.casoraDaysAgo \? window\.casoraDaysAgo\(m\) : Math\.round\(m \/ 1440\)/g, '')), f + ': noch 24-h-Rundung');
+    assert.ok(!/[^:] Math\.round\(m \/ 1440\)/.test(s), f + ': noch 24-h-Rundung');
   }
 }
 console.log('ok tage_ueberall');
