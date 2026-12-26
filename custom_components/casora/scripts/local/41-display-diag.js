@@ -326,7 +326,7 @@
       var sr = cont && cont.getRootNode();
       var host = sr && sr.host;
       if (host) {
-        // --hero-top is a calc() on the host, so read the resolved padding of the room card instead.
+        // --hero-top is an unresolved max() on the host, so read the resolved padding of the room card instead.
         var card = host.shadowRoot && host.shadowRoot.querySelector('ha-card');
         var hv = card ? parseFloat(getComputedStyle(card).paddingTop) : NaN;
         if (isFinite(hv)) L.heroTop = hv;

@@ -6,7 +6,7 @@
   var html = document.documentElement;
 
   // Tile rows register themselves (window._casoraSmartRows in smart-row.js). The page is walked
-  // only when that registry is missing (older scripts in the cache); one walk serves all
+  // only while that registry is missing (no tile row yet, or older scripts in the cache); one walk serves all
   // lookups until the next microtask.
   var scanned = null;
   function scan() {
