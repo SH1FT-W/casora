@@ -1,8 +1,9 @@
-// button-card deep-copies the whole dashboard template dictionary (and the template files) for every card, which on a
-// dashboard with ~190 templates (2.4 MB) is most of the time a card takes to build. casora-core.js merges them with a
-// shallow Object.assign and copies only the finished config, because button-card writes into that config in place.
-// Checked on a stand-in for button-card 7.1.1's template methods: the file is not in the repo (config/ is ignored), so
-// the steps of _configFromTemplates, _configFromLLTemplates, In, Mn and $n are written out here from its source.
+// button-card deep-copied the whole dashboard template dictionary (and the template files) for every card, which on a
+// dashboard with ~190 templates (2.4 MB) is most of the time a card takes to build. Now the template dictionary as a
+// whole is no longer copied per card: casora-core.js merges it with a shallow Object.assign, button-card still copies
+// the templates a card uses, and the finished config is copied once, because button-card writes into it in place.
+// Checked on a stand-in for button-card 7.1.1's template methods: button-card.js is not in the repo, so the steps of
+// _configFromTemplates, _configFromLLTemplates, In, Mn and $n are written out here from its source.
 // Seam: the finished config that button-card gets for each card.
 //   node dev/unit/templates_copied_once.mjs
 // @deckt: custom_components/casora/scripts/casora-core.js#__casoraTemplateMerge
@@ -100,12 +101,13 @@ function installPatch(Card, clone = structuredClone) {
 
 // ── Fixture: a dashboard with a template chain, a template with extra_styles, a template without `template`, state
 //    lists with ids, a key that both a template file and the dashboard define (the dashboard wins), and two template
-//    files. Names are generic.
+//    files, one key both files define (the later file wins). Names are generic.
 const FILE_A = {
   casora_file_base: { icon: 'mdi:base', styles: { card: [{ color: 'red' }] } },
   casora_shared: { icon: 'mdi:file', label: 'File' },
+  casora_both_files: { icon: 'mdi:first', label: 'First' },
 };
-const FILE_B = { casora_file_second: { icon: 'mdi:second', label: 'Second' } };
+const FILE_B = { casora_file_second: { icon: 'mdi:second', label: 'Second' }, casora_both_files: { icon: 'mdi:later', label: 'Later' } };
 const FILES = [FILE_A, FILE_B];
 const DASH = {
   casora_light: { template: ['casora_file_base'], label: 'Light', extra_styles: '.x { color: red }',
@@ -161,15 +163,36 @@ const run = (Cls, dashboard, cfg, files = FILES) => {
   assert.equal(run(Patched, dictionary(), CARDS[3]).out.icon, 'mdi:dash', 'the dashboard template wins over the file');
   assert.equal(run(Patched, dictionary(), CARDS[3]).out.label, undefined, 'the dashboard template replaces the file template as a whole (top-level merge)');
   assert.equal(run(Patched, dictionary(), CARDS[4]).out.icon, 'mdi:second', 'the second template file is merged');
+  // Key in both template files: the later file wins, as in button-card. Reversing the file order turns this red.
+  const both = { template: 'casora_both_files', entity: 'sensor.u' };
+  assert.equal(run(Patched, dictionary(), both).out.icon, 'mdi:later', 'the later template file wins');
+  assert.equal(run(Patched, dictionary(), both).out.label, 'Later');
+  assert.deepEqual(run(Patched, dictionary(), both).out, run(Orig, dictionary(), both).out, 'same as button-card');
 }
 
-// ── 2. Per card, the dictionary is not cloned: structuredClone sees only finished card configs ──
+// ── 2. Per card, the dictionary is not copied: structuredClone sees only finished card configs, and the template
+//    objects that reach _configFromLLTemplates are the source objects themselves (a JSON copy of the dictionary fails
+//    the identity check even though structuredClone would not see it) ──
 {
   cloned.length = 0;
   CARDS.forEach((cfg) => run(Patched, dictionary(), cfg));
   assert.equal(cloned.length, WITH_TEMPLATE, 'one structured copy per card with a template, and nothing else');
   const dictKeys = [...Object.keys(DASH), ...Object.keys(FILE_A), ...Object.keys(FILE_B)];
   cloned.forEach((v) => assert.ok(!Object.keys(v).some((k) => dictKeys.includes(k)), 'no copy of a template dictionary'));
+
+  const sources = [DASH, ...FILES];
+  const isSource = (o) => sources.some((src) => Object.values(src).includes(o));
+  const handed = [];
+  const Spy = makeCard();
+  const inner = Spy.prototype._configFromLLTemplates;
+  Spy.prototype._configFromLLTemplates = function (templates, cardConfig) {
+    handed.push(templates);
+    return inner.call(this, templates, cardConfig);
+  };
+  installPatch(Spy);
+  CARDS.forEach((cfg) => run(Spy, dictionary(), cfg));
+  assert.ok(handed.length >= WITH_TEMPLATE, 'the spy saw the template calls');
+  handed.forEach((t) => Object.entries(t).forEach(([k, v]) => assert.ok(isSource(v), `template '${k}' is the source object, not a copy`)));
 }
 
 // ── 3. An in-place write into one card's config reaches no other card and no template ──

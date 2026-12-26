@@ -437,10 +437,11 @@
   });
 })();
 
-// button-card template dictionary: button-card deep-copies the whole dashboard dictionary (~2.4 MB on a phone dashboard)
-// for every card. Here the merge is a shallow Object.assign and only the finished config is copied, because button-card
-// writes into it in place. The original runs for cards without a template, for a button-card without these methods,
-// and for a config structuredClone cannot copy (a function); it also throws a missing template's own error.
+// button-card template dictionary: button-card deep-copied the whole dashboard dictionary (~2.4 MB on a phone dashboard)
+// for every card. Now the template dictionary as a whole is no longer copied per card: the merge is a shallow
+// Object.assign, button-card still copies the templates a card uses, and the finished config is copied once, because
+// button-card writes into it in place. The original runs for cards without a template, for a button-card without these
+// methods, and for a config structuredClone cannot copy (a function); it also throws a missing template's own error.
 (function () {
   if (!window.customElements || window.__casoraTemplateMerge || typeof structuredClone !== 'function') return;
   window.__casoraTemplateMerge = true;
