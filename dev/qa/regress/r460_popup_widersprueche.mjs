@@ -13,7 +13,8 @@
 //             the same current state (words from window.casoraStateWord / the history's own word list); in any other
 //             popup head, stage and tile do not name two different Casora state words („Bereit“ vs „Fehlgeschlagen“)
 //   zeit      every „Seit …“/„vor N Min.“ in head and stage names the same moment, which is the entity's
-//             last_changed (after HA's start: no „Seit“ at all, the start is not a change)
+//             last_changed (after HA's start: no „Seit“ at all, the start is not a change; except an alarm, whose head
+//             would stand empty: dev/unit/alarm_head_since_start.mjs)
 //   doppelt   a reading (number + unit) of the head line is not repeated in the stage or a list of the same popup;
 //             the eyebrow is not the title
 //   verlauf   the entities are toggled via REST before (3 changes, ~1.5 s apart); the newest history row is the
@@ -305,7 +306,7 @@ const evaluate = (popup, view, s, rec) => {
   if (/^input_\w+\.casora_/.test(s.eid)) for (const [w, t] of parsed) add('zeit', `${w} „${t}“ ist die letzte Änderung des Bedien-Helfers ${s.eid}`);
   else if (isFinite(s.last) && !s.group && s.eid) {
     for (const [w, t, r] of parsed) {
-      if (atStart) add('zeit', `${w} „${t}“ nennt HAs Start (${hm(HA_START)}) als Änderung`);
+      if (atStart && !/^alarm_control_panel\./.test(s.eid)) add('zeit', `${w} „${t}“ nennt HAs Start (${hm(HA_START)}) als Änderung`);
       else if (r.hi < s.last - 60e3 || r.lo > s.last + 60e3) add('zeit', `${w} „${t}“, letzte Änderung war ${hm(s.last)}`);
     }
   }
