@@ -11,6 +11,7 @@
 //   window._casoraMediaBadge.rows(ids, states, hass, timeout, pcCfg) → popup rows, running first
 //   window._casoraMediaBadge.popup(states, hass, variables)  – popup casora_popup_media
 //   window._casoraMediaBadge.sec(part, C, states, hass)      – live parts (hero, list)
+// count and rows first keep one player per speaker (casora-core.js _casoraOneSpeaker), as Now Playing does.
 (function () {
   if (window._casoraMediaBadge && window._casoraMediaBadge.v === 1) return;
   var B = window._casoraMediaBadge = { v: 1 };
@@ -19,6 +20,10 @@
   var hasContent = function (a) {
     a = a || {};
     return !!(String(a.media_title || '').trim() || String(a.media_artist || a.artist || a.media_album_artist || '').trim());
+  };
+
+  var oneSpeaker = function (ids, states) {
+    return window._casoraOneSpeaker ? window._casoraOneSpeaker(ids || [], states) : (ids || []);
   };
 
   B.ids = function (v) {
@@ -55,7 +60,7 @@
 
   B.count = function (ids, states, timeout, pc) {
     var run = 0, paused = 0;
-    (ids || []).forEach(function (id) {
+    oneSpeaker(ids, states).forEach(function (id) {
       var k = B.kind(states && states[id], timeout, states);
       if (k === 'run') run++;
       else if (k === 'pause') paused++;
@@ -110,7 +115,7 @@
       var st = low(s && s.state);
       return st === 'idle' || st === 'on' ? 0 : st === 'paused' ? 1 : st === 'standby' || st === 'off' ? 2 : 3;
     };
-    var list = (ids || []).map(function (id, i) {
+    var list = oneSpeaker(ids, states).map(function (id, i) {
       var s = states ? states[id] : null;
       var kind = B.kind(s, timeout, states);
       var line = s ? mediaLine(s.attributes) : '';
@@ -215,7 +220,7 @@
     if (part === 'hero') {
       var pc = rows.filter(function (r) { return r.pc; }).length;
       var c = B.count(C.ids || [], states, C.timeout, pc);
-      var n = (C.ids || []).length;
+      var n = rows.filter(function (r) { return r.id; }).length;
       var line = UI.line(c.sub, n > 1 ? [n + ' Geräte'] : []);
       // v3: the line stays on top so the frame lifts it into the head (§3) – without it the head showed the tile
       // entity's raw state („Keine“) while two players ran.
