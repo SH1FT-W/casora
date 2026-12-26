@@ -128,8 +128,9 @@ const jumpsInit = () => {
   let lastBoot = null;
   const frame = () => {
     for (const r of [...(window._casoraSmartRows || [])].filter((x) => x.isConnected)) {
+      // Only the outer Home row has a cover; the inner rows would flip the timeline on every frame.
       const bootNow = r.hasAttribute('casora-boot');
-      if (bootNow !== lastBoot) { lastBoot = bootNow; at(bootNow ? 'cover up' : 'cover open'); }
+      if ((r._config?.cards || []).some((c) => c?.type === 'custom:casora-filter-overlay') && bootNow !== lastBoot) { lastBoot = bootNow; at(bootNow ? 'cover up' : 'cover open'); }
       for (const w of (r._wrappers || [])) {
         if (!w.isConnected || w.dataset.bootVeil !== '1') continue;
         const b = w.getBoundingClientRect();
@@ -157,7 +158,7 @@ const jumpsInit = () => {
   const runs = [];
   for (let n = 0; n < 5; n++) {
     await page.goto(url, { waitUntil: 'commit' });
-    await page.waitForFunction(() => { const t = window.__tiles && window.__tiles(); return t && t.length >= 2 && t.every((x) => x.shown); },
+    await page.waitForFunction(() => [...(window._casoraSmartRows || [])].some((r) => (r._wrappers || []).some((w) => w.dataset.shown === '1')),
       null, { timeout: 60000, polling: 100 }).catch(() => {});
     await page.waitForFunction(() => window._casoraNPPhoneDrawn === true, null, { timeout: 30000, polling: 100 }).catch(() => {});
     await page.waitForTimeout(1500);
