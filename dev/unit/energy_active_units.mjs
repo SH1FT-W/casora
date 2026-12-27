@@ -73,6 +73,43 @@ const energyDisplay = new Function('states', 'entity', 'variables', 'hass',
 assert.equal(energyDisplay({ 'sensor.power': reading(5000, 'mW') }, { entity_id: 'sensor.power' }, {},
   { locale: { language: 'de' } }), '5 W', 'display still rounds 5000 mW to 5 W');
 
+// Ordered Dashboard updates: inherited Offline can skip the Energy state expression.
+const runOrdered = (steps, { entityPower = false } = {}) => {
+  const card = { _casoraEnergyActive: false };
+  let active;
+  const reset = templates.casora_energy.styles?.card?.[0]?.['--casora-energy-reset'];
+  for (const [mainValue, powerValue, expected, callState = true] of steps) {
+    const main = reading(mainValue, 'W');
+    const power = reading(powerValue, 'W');
+    const states = { 'sensor.card': main, 'sensor.power': power };
+    const entity = { entity_id: 'sensor.card', ...main };
+    const variables = entityPower ? { ...defaultVars, entity_power: 'sensor.power' } : defaultVars;
+    if (reset) new Function('states', 'entity', 'variables', body(reset)).call(card, states, entity, variables);
+    if (callState) {
+      active = new Function('states', 'entity', 'variables', body(templates.casora_energy.state[0].value))
+        .call(card, states, entity, variables);
+    } else active = card._casoraEnergyActive;
+    assert.equal(active, expected, `ordered Dashboard state: main=${mainValue}, power=${powerValue}`);
+  }
+};
+runOrdered([
+  [1000, 1000, true], ['unavailable', 'unavailable', false, false],
+  [900, 900, false], [1200, 1200, true], ['unavailable', 'unavailable', false, false],
+  [900, 900, false], [1000, 1000, true], ['unknown', 'unknown', false],
+  [900, 900, false], [1000, 1000, true], ['not-a-number', 'not-a-number', false, false],
+  [900, 900, false],
+]);
+runOrdered([
+  [0, 0, false], ['unavailable', 'unavailable', false, false],
+  [900, 900, false], [1000, 1000, true],
+]);
+runOrdered([
+  [1000, 1000, true], ['unavailable', 900, true, false], [900, 900, true],
+], { entityPower: true });
+runOrdered([
+  [1000, 1000, true], [1000, 'unavailable', false], [900, 900, false],
+], { entityPower: true });
+
 // Studio uses the same selected sensor, but activation remains stateless.
 const panel = read('custom_components/casora/panel/casora-panel.js');
 const numStart = panel.indexOf('const numOf = (states, id) => {');

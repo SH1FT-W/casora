@@ -3943,6 +3943,11 @@
       }
     },
     "styles": {
+      "card": [
+        {
+          "--casora-energy-reset": "[[[\n  const power = variables.entity_power ? states[variables.entity_power] : entity;\n  const unit = String(power?.attributes?.unit_of_measurement || 'W');\n  const validOverride = !variables.entity_power || (power && (power.attributes?.device_class === 'power' || /^[kMG]?W$/.test(unit)));\n  if (!validOverride || !Number.isFinite(parseFloat(power?.state))) this._casoraEnergyActive = false;\n  return '0';\n]]]"
+        }
+      ],
       "custom_fields": {
         "spark": [
           {
