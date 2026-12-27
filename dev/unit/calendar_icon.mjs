@@ -78,6 +78,7 @@ assert.equal((dayHtml.match(/class="hcal-ri"/g) || []).length, 1, 'row: none for
 assert.ok(dayHtml.includes('<div class="hcal-bar" style="background:#112233;"></div>'), 'row: the colored bar stays');
 K.hide = { 'calendar.a': true };
 assert.match(K.html('month', vars), /hcal-c off"[^>]*><ha-icon/, 'a hidden calendar keeps its symbol (dimmed by CSS)');
+assert.match(K.html('month', vars), /class="hcal-c off" data-casora-open="" data-hcal="cal:calendar\.a"/, 'a legend chip is an opening row: it hides the calendar');
 popHass.states['calendar.a'] = state();
 assert.ok(!K.html('day', vars).includes('class="hcal-ri"'), 'row: no symbol, no change');
 assert.ok(K.html('month', vars).includes('<i style="background:#112233;"></i>Alpha'), 'legend: back to the dot');

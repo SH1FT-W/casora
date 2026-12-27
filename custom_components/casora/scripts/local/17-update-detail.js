@@ -287,7 +287,7 @@
       }
       var txt = D.notes(hass, id, el);
       var link = /^https:\/\//.test(a.release_url || '') ? a.release_url : '';
-      var head = UI.label('Was ist neu').replace(/<\/div>$/, link ? '<div data-casora-link="' + esc(link) + '" style="cursor:pointer;font-size:13px;font-weight:600;'
+      var head = UI.label('Was ist neu').replace(/<\/div>$/, link ? '<div data-casora-link="' + esc(link) + '" data-casora-open="" style="cursor:pointer;font-size:13px;font-weight:600;'
         + 'color:var(--casora-soft-sub, var(--secondary-text-color));">' + esc(T('Alle Hinweise')) + ' ›</div></div>' : '</div>');
       var body = txt == null ? '<p class="cud-sub">' + esc(T('Wird geladen …')) + '</p>'
         : txt ? D.md(txt) : '<p class="cud-sub">' + esc(T('Keine Versionshinweise')) + '</p>';

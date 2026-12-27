@@ -919,7 +919,7 @@
       // Blueprint v2 (rule 6): ↗ – this row leaves Casora.
       outI += '<div style="height:16px"></div>' + UI.group([{ icon: 'mdi:open-in-new', iconTone: 'rgba(0,0,0,0)', label: 'In Home Assistant öffnen',
         sub: 'Einstellungen, Umbenennen, Symbol', tappable: true, out: true }], null)
-        .replace('<div class="hui-row', '<div data-casora-native="' + esc(id) + '" class="hui-row');
+        .replace('<div class="hui-row', '<div data-casora-native="' + esc(id) + '" data-casora-open="" class="hui-row');
       return outI;
     }
     if (part === 'd_ents') {

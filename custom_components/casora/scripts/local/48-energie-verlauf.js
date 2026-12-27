@@ -479,7 +479,7 @@
   var segHtml = function (UI, range) {
     var k = 0;
     return UI.segments(RANGES.map(function (r) { return { label: LABEL[r], active: r === range }; }), null)
-      .replace(/<div class="hui-sg/g, function () { return '<div data-casora-evr="' + UI.esc(RANGES[k++]) + '" class="hui-sg'; });
+      .replace(/<div class="hui-sg/g, function () { return '<div data-casora-evr="' + UI.esc(RANGES[k++]) + '" data-casora-open="" class="hui-sg'; });
   };
   // Statistics come by the hour: every range says up to which hour it reads (asOf from the answer, else the clock),
   // so a week and a day loaded on two sides of a full hour say so.
@@ -579,7 +579,7 @@
         var k = 0;
         return UI.group(list).replace(/<div class="hui-row hui-srow/g, function () {
           var r = list[k++];
-          return r && r.tappable ? '<div data-casora-evd="' + UI.esc(r.id) + '" aria-pressed="' + (r.selected ? 'true' : 'false') + '" class="hui-row hui-srow' : '<div class="hui-row hui-srow';
+          return r && r.tappable ? '<div data-casora-evd="' + UI.esc(r.id) + '" data-casora-open="" aria-pressed="' + (r.selected ? 'true' : 'false') + '" class="hui-row hui-srow' : '<div class="hui-row hui-srow';
         });
       };
       // The first twelve, the rest behind „Alle n anzeigen“ (richtlinien §6). UI.group/UI.label escape their texts.

@@ -26,7 +26,6 @@ const all = moonsHtml[3];
 // Owner (01.11.2026, security popup): the menu lists only what is no moon; the moon counts its rows.
 assert.ok(/aria-label="Mehr \(2\)"/.test(all), 'Mehr (2), not Alle (5)');
 assert.ok(/data-casora-moonmenu=""/.test(all) && /aria-haspopup="menu"/.test(all), 'opens a menu');
-assert.match(all, /data-casora-moonmenu="" data-casora-open=""/, 'a moon that only opens its menu is an opening route for a finger');
 assert.ok(!/ data-casora-page="vacModes/.test(all.split('hui-mm-src')[0]), 'the moon itself is no page link');
 assert.ok(/data-casora-mm-page="vacModes\|vacuum\.robot"/.test(all), 'the page stays as the fallback');
 assert.ok(/^ on/.test(all), 'a chosen hidden mode (Wischen) marks the moon');

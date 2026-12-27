@@ -458,7 +458,7 @@
     }
     g += '</div>';
     var lg = '<div class="hcal-lg">' + legend.map(function (c) {
-      return '<span class="hcal-c' + (c.off ? ' off' : '') + '" data-hcal="' + esc(c.key) + '">' + (c.icon ? '<ha-icon icon="' + esc(c.icon) + '" style="color:' + esc(c.color) + ';"></ha-icon>' : '<i style="background:' + esc(c.color) + ';"></i>') + esc(c.name) + '</span>';
+      return '<span class="hcal-c' + (c.off ? ' off' : '') + '" data-casora-open="" data-hcal="' + esc(c.key) + '">' + (c.icon ? '<ha-icon icon="' + esc(c.icon) + '" style="color:' + esc(c.color) + ';"></ha-icon>' : '<i style="background:' + esc(c.color) + ';"></i>') + esc(c.name) + '</span>';
     }).join('') + '</div>';
     if (SOFT()) return CSS() + '<div class="hcal hs">' + sHead(esc(monthYear(m)), nav, true) + '<div class="hcal-pl">' + g + lg + '</div></div>';
     return CSS() + '<div class="hcal">' + head(esc(monthYear(m)), nav) + g + lg + '</div>';

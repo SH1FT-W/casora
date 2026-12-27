@@ -1781,7 +1781,7 @@
     if (!open.length) rows += '<div class="hrl-r" style="cursor:default;"><div class="hrl-i" style="background:' + (sf ? 'color-mix(in srgb, ' + okC + ' 22%, transparent)' : 'rgba(48,209,88,0.2)') + ';"><ha-icon icon="mdi:cart-check" style="--mdc-icon-size:19px;width:19px;height:19px;display:flex;color:' + okC + ';"></ha-icon></div>'
       + '<div class="hrl-t"><div class="hrl-n">Alles eingekauft</div>' + (done.length ? '' : '<div class="hrl-s">Einkaufsliste ist leer</div>') + '</div></div>';
     if (done.length) {
-      rows += '<div class="hrl-r" data-hr-done=""><div class="hrl-i" style="background:rgba(255,255,255,0.08);"><ha-icon icon="' + (T.showDone ? 'mdi:chevron-up' : 'mdi:chevron-down') + '" style="--mdc-icon-size:19px;width:19px;height:19px;display:flex;color:' + K.ink3 + ';"></ha-icon></div>'
+      rows += '<div class="hrl-r" data-hr-done="" data-casora-open=""><div class="hrl-i" style="background:rgba(255,255,255,0.08);"><ha-icon icon="' + (T.showDone ? 'mdi:chevron-up' : 'mdi:chevron-down') + '" style="--mdc-icon-size:19px;width:19px;height:19px;display:flex;color:' + K.ink3 + ';"></ha-icon></div>'
         + '<div class="hrl-t"><div class="hrl-n" style="color:' + K.ink3 + ';">' + done.length + ' erledigt</div></div>'
         + '<div class="hrl-s" style="flex:none;pointer-events:none;">' + (T.showDone ? 'Ausblenden' : 'Anzeigen') + '</div></div>';
       if (T.showDone) rows += done.map(function (i) { return row(i, true); }).join('');

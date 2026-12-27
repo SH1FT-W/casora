@@ -1312,7 +1312,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     'data-hp-metric', 'href'];
   // Controls. A control inside an opening row is blocked: the nearest marker wins,
   // so a service, confirm, arm, slider or act child is never taken as the row's opening tap.
-  var VIEW_CTL = ['data-casora-svc', 'data-casora-cf', 'data-casora-arm', 'data-casora-slider', 'data-casora-act'];
+  var VIEW_CTL = ['data-casora-svc', 'data-casora-cf', 'data-casora-arm', 'data-casora-slider', 'data-casora-act', 'data-casora-alarm'];
   var VIEW_OK_CLS = /(^|\s)(header-close|header-back|header-gear|grab|scrim)(\s|$)/;
   // HA's map (ha-map) and the map libraries of other cards (MapLibre, Leaflet) pan with one finger.
   var isMapNode = function (n) {
@@ -1476,7 +1476,6 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     if (e.type === 'click' || e.type === 'keydown') viewHint();
     return true;
   };
-  window._casoraViewPopupTap = viewGuard;
   window.addEventListener('touchstart', viewTouchStart, { capture: true, passive: true });
   window.addEventListener('touchmove', viewTouchMove, { capture: true, passive: false });
   window.addEventListener('touchend', viewTouchEnd, { capture: true, passive: false });
@@ -13621,7 +13620,6 @@ window.casoraMenuGlass = {
         if (mp.some(function (n) { return n && n.dataset && n.dataset.casoraStep != null; })) window._casoraTouchDbg('svc-step touchend ignored: finger moved > ' + STEP_SLOP + ' px');
       }
       if (moved) return;
-      if (window._casoraViewPopupTap && window._casoraViewPopupTap(ev)) return;
       fire(ev);
     }, true);
 
@@ -15635,7 +15633,7 @@ window.casoraMenuGlass = {
         + (x.page ? ' data-casora-page="' + esc(x.page) + '"' : '') + stAttrs(x.attrs) + '></i>';
     }).join('');
     return '<div class="hui-moon' + (it.active ? ' on' : '') + moonWordCls(it.text) + '" role="button" aria-haspopup="menu" aria-expanded="false"'
-      + ' aria-label="' + esc(it.text) + '" data-casora-moonmenu="" data-casora-open="" data-casora-mm="' + esc(JSON.stringify(rows)) + '"'
+      + ' aria-label="' + esc(it.text) + '" data-casora-moonmenu="" data-casora-mm="' + esc(JSON.stringify(rows)) + '"'
       + (it.page ? ' data-casora-mm-page="' + esc(it.page) + '"' : '') + ' style="' + esc(moonAt(deg)) + '">'
       + stGlyph(moonIcon(it.icon), 'ic') + '<span' + moonWordFit(it.text) + '>' + esc(it.text) + '</span>'
       + '<div class="hui-mm-src" style="display:none !important;">' + proxies + '</div></div>';

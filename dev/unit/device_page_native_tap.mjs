@@ -10,6 +10,8 @@ const a = src.indexOf('  var tp = null, tapAt = 0;');
 const b = src.indexOf("document.addEventListener('touchend'", a);
 assert.ok(a > 0 && b > a, 'tap handler found');
 const block = src.slice(a, src.indexOf('\n', b) + 1);
+// The row that opens HA's own dialog is an opening row (nothing is sent by Casora).
+assert.ok(src.includes("'<div data-casora-native=\"' + esc(id) + '\" data-casora-open=\"\" class=\"hui-row'"), 'the HA dialog row is an opening row');
 
 const L = {};
 const document = { addEventListener: (t, fn) => { L[t] = fn; } };

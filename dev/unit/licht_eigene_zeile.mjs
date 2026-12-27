@@ -56,6 +56,7 @@ const roomRowTags = [...houseList.matchAll(/<div class="lps-row[^"]*"[^>]*data-l
 assert.equal(roomRowTags.length, 2, 'both house rooms render a room row');
 roomRowTags.forEach((tag) => assert.match(tag, /^<div class="lps-row[^"]*" data-casora-open="" data-lps-tap=/,
   'a house room row is an opening route for a finger'));
+assert.equal([...one.matchAll(/<div class="lps-ic" data-casora-act="" data-lps-tap="/g)].length, 2, 'every lamp row icon of a room is a View-only control (own row too)');
 assert.equal([...houseList.matchAll(/<div class="lps-ic" data-casora-act="" data-lps-tap="/g)].length, 2,
   'the round icon of each house room switches the room: a View-only control');
 assert.equal([...houseList.matchAll(/<div class="lps-sw" role="switch"/g)].length, 2, 'the room switch keeps its switch role');

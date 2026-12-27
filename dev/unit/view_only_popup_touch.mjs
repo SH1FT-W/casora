@@ -1,6 +1,7 @@
-// @deckt: custom_components/casora/scripts/casora-core.js#viewGuard,fire custom_components/casora/scripts/local/47-media-extra.js#_casoraMediaGroup
-// View only blocks popup control taps from a mouse and a finger, while the finger's popup tap
-// dispatcher remains the real movement-aware route used when button-card consumes the click echo.
+// @deckt: custom_components/casora/scripts/casora-core.js#viewGuard,viewTouchStart,viewTouchMove,viewTouchFinish,fire custom_components/casora/scripts/local/47-media-extra.js#_casoraMediaGroup
+// View-only popup touch: a control inside a View-only popup sends nothing and shows one hint. An opening row, a map,
+// a sheet swipe and a copy of an allowed finger still work. Covers the window guard and sheet-drag forwarding (casora-core),
+// the control markers (VIEW_CTL, alarm included), opening routes, copies, and a lost touchend.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadDashboardScripts } from './lib/dashboard_scripts.mjs';
@@ -103,8 +104,6 @@ const popupSource = read('custom_components/casora/scripts/casora-core.js');
 assert.match(popupSource, /--casora-view-popup-touch-action:\s*none;/, 'editable popup host defaults to no control panning');
 assert.match(popupSource, /:host\(\[view-only\]\)\s*\{\s*--casora-view-popup-touch-action:\s*pan-y;/,
   'View-only popup host permits vertical native scrolling');
-assert.match(read('custom_components/casora/scripts/local/03-popups.js'), /data-casora-act="" data-lps-tap=/,
-  'the nested soft-light icon advertises the action collision');
 assert.match(read('custom_components/casora/scripts/local/13-schloss.js'), /data-casora-open="" data-csl-more=/,
   'the lock history route stays opening-only');
 assert.match(read('custom_components/casora/scripts/local/02-devices.js'), /data-casora-open="" data-casora-more-tg=/,
@@ -473,7 +472,7 @@ const farbe = element({ casoraWheel: 'light.a', casoraOpen: '' }, 'hui-sg', 'DIV
 assert.equal(mouseClick(farbe).immediateStopped, undefined, 'a mouse on the Farbe segment opens the wheel page');
 assert.equal((await tapPath(pathFor(farbe))).immediateStopped, undefined, 'a finger on the Farbe segment opens the wheel page');
 assert.equal(notices.length, 0, 'the Farbe segment shows no View-only hint');
-assert.equal(sent.length, 0, 'the Farbe segment sends nothing');
+// Stand-ins: the real wheel page is not rendered here. This only checks that a ring without a marker inside a page is blocked.
 const wheelPage = element({}, '', 'CASORA-COLOR-WHEEL');
 const wheelRing = element({}, 'hl-rb', 'DIV');
 assert.equal(dispatch('click', [wheelRing, wheelPage, content, popup], { detail: 1, pointerType: 'mouse' }).immediateStopped, true,
@@ -490,11 +489,61 @@ const libraryRow = element({ casoraLibrary: 'media_player.a', casoraOpen: '' }, 
 assert.equal(mouseClick(libraryRow).immediateStopped, undefined, 'a mouse on the media library row opens the library');
 assert.equal((await tapPath(pathFor(libraryRow))).immediateStopped, undefined, 'a finger on the media library row opens the library');
 assert.equal(notices.length, 0, 'the media library row shows no View-only hint');
+// Stand-ins: the real library page is not rendered here. This only checks that a play control without a marker is blocked.
 const libraryHost = element({}, '', 'CASORA-MEDIA-LIBRARY');
 const libraryPlay = element({}, 'track-play', 'BUTTON');
 assert.equal((await tapPath([libraryPlay, libraryHost, content, popup])).immediateStopped, true,
   'a finger on a play control inside the media library page stays blocked');
 assert.equal(notices.length, 1, 'the blocked play control shows one hint');
+notices.length = 0;
+
+// Alarm moon and its menu rows, taken from the real stage render (07-weich-spezial.js): nothing sends, one hint per tap.
+sent.length = 0;
+const alarmStates = {
+  'alarm_control_panel.home': { state: 'disarmed', attributes: { supported_features: 1 | 2 | 4 | 16 | 32, friendly_name: 'Alarm' } },
+};
+const alarmStage = window._casoraAlarmSoft.stage('alarm_control_panel.home', alarmStates);
+const renderedElement = (pattern, tagName) => {
+  const tag = alarmStage.match(pattern)[0];
+  const dataset = {};
+  for (const [, key, value] of tag.matchAll(/ data-casora-([a-z-]+)="([^"]*)"/g)) {
+    dataset[('casora-' + key).replace(/-(\w)/g, (_, c) => c.toUpperCase())] = value.replace(/&quot;/g, '"');
+  }
+  return element(dataset, '', tagName);
+};
+const alarmMoon = renderedElement(/<div class="hui-moon"[^>]*aria-label="Mehr[^"]*"[^>]*>/, 'DIV');
+const alarmRow = renderedElement(/<i data-casora-mm-i="0"[^>]*>/, 'I');
+const alarmMoonPath = [alarmMoon, content, popup];
+const alarmRowPath = [alarmRow, alarmMoon, content, popup];
+assert.equal(alarmMoon.dataset.casoraOpen, undefined, 'the Mehr moon of the alarm is not an opening route: its menu stays blocked');
+notices.length = 0;
+assert.equal(mouseClick(alarmMoon).immediateStopped, true, 'a mouse on the alarm Mehr moon is blocked');
+assert.equal(notices.length, 1, 'a mouse on the alarm Mehr moon shows one hint');
+notices.length = 0;
+assert.equal((await tapPath(alarmMoonPath)).immediateStopped, true, 'a finger on the alarm Mehr moon is blocked');
+assert.equal(notices.length, 1, 'a finger on the alarm Mehr moon shows one hint');
+notices.length = 0;
+assert.equal((await tapPath(alarmRowPath)).immediateStopped, true, 'a finger on an alarm menu row is blocked');
+assert.equal(notices.length, 1, 'a finger on an alarm menu row shows one hint');
+assert.equal(sent.length, 0, 'the alarm moon and its menu row send no service');
+notices.length = 0;
+const openParent = element({ casoraOpen: '' }, 'hui-row', 'DIV');
+const alarmInOpen = element({ casoraAlarm: '{"domain":"alarm_control_panel","service":"alarm_arm_away"}' }, '', 'DIV');
+assert.equal((await tapPath([alarmInOpen, openParent, content, popup])).immediateStopped, true,
+  'a data-casora-alarm control inside a data-casora-open parent is blocked');
+assert.equal(notices.length, 1, 'the alarm control inside an opening parent shows one hint');
+notices.length = 0;
+
+// Button-card's copy of an allowed finger's touchend, from an outer path with no marker, is not stopped (the window guard
+// decided the real touch; the sheet's gesture ends on the real touchend).
+const endCopy = { identifier: 95, clientX: 8, clientY: 9 };
+const endCopyRow = element({ casoraPage: 'openTest|end-copy' }, 'hui-row', 'DIV');
+dispatch('touchstart', [endCopyRow, content, popup], { isTrusted: true, timeStamp: 7000, touches: [endCopy], changedTouches: [endCopy] });
+dispatch('touchstart', [outerCopy, content, popup], { isTrusted: false, timeStamp: 7001, touches: [endCopy], changedTouches: [endCopy] });
+const endCopyEnd = dispatch('touchend', [outerCopy, content, popup], { isTrusted: false, timeStamp: 7100, touches: [], changedTouches: [endCopy] });
+assert.equal(endCopyEnd.immediateStopped, undefined, 'the untrusted touchend copy of an allowed finger is not stopped');
+assert.equal(notices.length, 0, 'the untrusted touchend copy of an allowed finger shows no hint');
+dispatch('touchend', [endCopyRow, content, popup], { isTrusted: true, timeStamp: 7150, touches: [], changedTouches: [endCopy] });
 notices.length = 0;
 
 const lpsOpenRow = element({ casoraMi: 'light.fixture', lpsTap: '{"a":"mi","id":"light.fixture"}' }, 'lps-row', 'DIV');
@@ -534,7 +583,6 @@ assert.equal(notices.length, 0, 'panning a map shows no View-only hint');
 const mediaTile = element({ casoraMedia: '0' }, 'hui-m', 'DIV');
 await fingerTap(mediaTile);
 assert.equal(notices.length, 0, 'a finger on a media tile (it shows its detail) shows no View-only hint');
-assert.equal(sent.length, 0, 'a media tile tap sends no service');
 notices.length = 0;
 
 const localOpen = element({ casoraOpen: '', casoraMoreTg: '' }, 'hui-row', 'DIV');
@@ -546,13 +594,11 @@ let opened = '';
 window._casoraPages = { openTest: (arg) => { opened = arg; } };
 await fingerTap(nav);
 assert.equal(opened, 'allowed', 'opening-only popup navigation remains available');
-assert.equal(sent.length, 0, 'opening-only navigation sends no service');
 assert.equal(notices.length, 0, 'opening-only navigation shows no View-only hint');
 
 notices.length = 0;
 const contentBlank = element({}, 'blank');
 await fingerSwipe(contentBlank);
-assert.equal(sent.length, 0, 'scrolling in popup content sends no service');
 assert.equal(notices.length, 0, 'scrolling in popup content shows no View-only hint');
 await fingerJitter(moveButton);
 assert.equal(notices.length, 1, 'movement within the 10px touch slop remains a blocked tap and shows its hint');

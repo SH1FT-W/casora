@@ -8,6 +8,8 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+// The sort segment (Nächste / Schnellste / Kostenlos): an opening row for a finger, nothing sent.
+assert.ok(read('custom_components/casora/scripts/local/45-charging.js').includes("attrs: { 'data-casora-charge-f': x[0], 'data-casora-open': '' }"), 'the charging sort segment is an opening row');
 const SRC = read('custom_components/casora/scripts/local/45-charging.js');
 const TIME = read('custom_components/casora/scripts/casora-time.js');
 const station = (n, d, kw) => ({ n, op: 'Testladenetz', a: 'Teststraße 1', lat: 50, lng: 8, d, x: d, y: 0, kw, ac: kw < 50, dc: kw >= 50, hpc: false, points: 2, free: false });

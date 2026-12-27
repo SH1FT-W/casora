@@ -95,9 +95,11 @@ await tick();
 html = EV.sec('flows', null, {}, hass, null);
 assert.ok(html.indexOf('[Energie · Diese Woche · Stand 15:00 Uhr:') === 0, 'heading names the range and the hour it reads: ' + html);
 assert.ok(html.indexOf('Netzbezug=') > -1 && html.indexOf('Solarerzeugung=') > -1 && html.indexOf('Einspeisung=') > -1);
-assert.ok(/data-casora-evr="day" class="hui-sg"/.test(html) && /data-casora-evr="week" class="hui-sg on"/.test(html)
+assert.ok(/data-casora-evr="day" data-casora-open="" class="hui-sg"/.test(html) && /data-casora-evr="week" data-casora-open="" class="hui-sg on"/.test(html)
   && /data-casora-evr="month"/.test(html), 'segment Tag / Woche / Monat on the shared range');
 assert.equal(calls.length, 1, 'cached, not on every state');
+// Device rows of the statistics (evd) are not rendered here: the exact markup, read from the source.
+assert.ok(read('custom_components/casora/scripts/local/48-energie-verlauf.js').includes("'<div data-casora-evd=\"' + UI.esc(r.id) + '\" data-casora-open=\"\" aria-pressed=\"'"), 'a device row of the statistics is an opening row');
 // Switching the range asks for that range once; the device page reads the same answer.
 EV.setRange('month');
 EV.sec('flows', null, {}, hass, null);
