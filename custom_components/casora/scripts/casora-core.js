@@ -4988,11 +4988,14 @@ window.casoraMenuGlass = {
       })(typeof document !== 'undefined' ? document : null, 0);
       return out;
     };
-    // A previous/next restart may sync every bar, but never move one under an active drag.
-    window._casoraNPSyncBarsUnlessDragging = function (entity) {
+    // A previous/next restart may sync every bar, but never move one under an active drag. after(seek) runs for each
+    // synced bar that has a .hm-seek (the seek block restores it).
+    window._casoraNPSyncBarsUnlessDragging = function (entity, after) {
       window._casoraNPBarsFor(entity).forEach(function (el) {
         const seek = el.closest && el.closest('.hm-seek');
-        if (!seek || !seek.classList.contains('drag')) window._casoraNPBarSync(el);
+        if (seek && seek.classList.contains('drag')) return;
+        window._casoraNPBarSync(el);
+        if (seek && after) after(seek);
       });
     };
   }
@@ -5100,6 +5103,8 @@ window.casoraMenuGlass = {
       input.mo = new MutationObserver(() => {
         const el = live(input.el);
         if (el === input.el) return;
+        // A new length keeps the place on the line: 50 % of 100 s is 30 s of 60 s.
+        if (input.drag && durOf(input.el) > 0 && durOf(el) > 0 && durOf(el) !== durOf(input.el)) input.sec = input.sec * durOf(el) / durOf(input.el);
         input.el = el;
         if (input.drag) { el.classList.add('drag'); paint(el, input.sec, true); }
       });
@@ -5123,14 +5128,9 @@ window.casoraMenuGlass = {
       if (window.casoraHaptic) window.casoraHaptic('selection');
       if (window._casoraNPSeekMark) window._casoraNPSeekMark(ent, sec, hass.states);
       hass.callService('media_player', 'media_seek', { seek_position: sec }, { entity_id: ent });
+      // A bar that a newer drag holds stays under the finger; this timer must not move it.
       const sync = () => {
-        (window._casoraNPBarsFor ? window._casoraNPBarsFor(ent) : []).forEach((f) => {
-          const sk = f.closest && f.closest('.hm-seek');
-          // A bar that a newer drag holds stays under the finger; this timer must not move it.
-          if (sk && sk.classList.contains('drag')) return;
-          window._casoraNPBarSync(f);
-          if (sk) restore(sk);
-        });
+        if (window._casoraNPSyncBarsUnlessDragging) window._casoraNPSyncBarsUnlessDragging(ent, restore);
       };
       sync();
       setTimeout(sync, (window._casoraNPSeekMs || 10000) + 100);
