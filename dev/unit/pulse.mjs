@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadTypes } from './lib/panel_env.mjs';
+import { loadSinceWord } from './lib/core_clock.mjs';
 
 globalThis.window = globalThis;
 globalThis.document = { querySelector: () => null };
@@ -13,10 +14,12 @@ globalThis.addEventListener = () => {};
 globalThis.customElements = { whenDefined: () => new Promise(() => {}), get: () => null };
 const src = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/00-finder.js', import.meta.url), 'utf8'))();
+loadSinceWord(window);   // „seit …“ is core's
 new Function(src('custom_components/casora/scripts/local/14-pulse.js'))();
 const P = window._casoraPulse;
 
 const NOW = Date.parse('2026-10-09T12:00:00Z');
+Date.now = () => NOW;   // the clock core's „seit …“ reads
 const ago = (h) => new Date(NOW - h * 3600000).toISOString();
 
 // Registry wie hass.entities (Anzeige-Einträge) – absichtlich „krumme“ Entity-IDs, gefunden wird über den Schlüssel.
@@ -107,13 +110,13 @@ assert.equal(P.icon({ reason: 'radio_only', status: 'watch' }), 'mdi:access-poin
 assert.equal(P.every(600), 'alle 10 Min.');
 assert.equal(P.every(86400), 'einmal am Tag');
 assert.equal(P.every(null), null);
-assert.equal(P.since(ago(50), NOW), 'seit 2 Tagen');
-assert.equal(P.since(ago(30), NOW), 'seit 1 Tag');
+assert.equal(P.since(ago(50)), 'seit 2 Tagen');
+assert.equal(P.since(ago(30)), 'seit 1 Tag');
 // The time goes into the sentence (popup row, 26.10.: right side only ›).
 assert.equal(P.reason(by['Rauchmelder Speicher'], 'seit 2 Tagen'), 'Antwortet seit 2 Tagen nicht · sonst alle 4 Std.');
 assert.equal(P.reason(by['Bewegung Treppe'], 'seit 9 Std.'), 'Still seit 9 Std. · sonst jede Stunde');
-assert.equal(P.since(ago(9), NOW), 'seit 9 Std.');
-assert.equal(P.since(new Date(NOW - 12 * 60000).toISOString(), NOW), 'seit 12 Min.');
+assert.equal(P.since(ago(9)), 'seit 9 Std.');
+assert.equal(P.since(new Date(NOW - 12 * 60000).toISOString()), 'seit 12 Min.');
 
 // Kachel: aktiv nur bei echten Problemen, „bald fällig“ nur als Zusatz.
 assert.equal(P.active(s), true);

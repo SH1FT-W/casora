@@ -79,10 +79,16 @@
         { k: "laundry", sec: "General", sub: "chrome", keys: ["laundry_inside"], title: "Washer and dryer",
           plain: "How long the reminder that laundry is still inside stays.",
           kw: "wäsche ausgeräumt waschmaschine trockner noch drin erinnerung laundry unloaded washer dryer reminder" },
+        { k: "tileinfo", sec: "General", sub: "chrome", keys: ["tile_info"], title: "Details on running tiles",
+          plain: "One line, several lines, or taking turns.",
+          kw: "zeile zeilen mehrzeilig eine zeile wechsel wechselnd abwechselnd status restzeit programm fertig um geschirrspüler waschmaschine trockner lines rotate details dishwasher washer dryer" },
         { k: "swipe", sec: "General", sub: "chrome", keys: ["swipe_rooms"], title: "Swipe between rooms",
           // #217: not the hint of the switch again, only what the title does not say.
           plain: "On phone and tablet, in the order of the room menu.",
           kw: "wischen swipe räume wechseln blättern tablet handy nächster raum" },
+        { k: "rooms_anim", sec: "General", sub: "chrome", keys: ["animate_rooms"], title: "Animate room changes",
+          plain: "On phone, tablet and desktop.",
+          kw: "raumwechsel animieren animation bewegung bewegen wechseln räume kamera foto titel kacheln sofort move animate room change rooms" },
         { k: "screen", sec: "General", sub: "chrome", keys: ["casora_idle_home", "casora_idle_close", "casora_tablet_battery", "casora_tablet_battery_entity"], title: "Wall tablet",
           plain: "Go back to Home and close popups after a while without use, and show the tablet's battery.",
           kw: "tablet inaktivität zurück zuhause idle kiosk wand popup popups schließen schliessen sluiten close akku batterie battery fully laden" },
@@ -872,7 +878,7 @@
       const g = self._flowGroup(host, { header: t("Automatic runs"),
         footer: t("Off: the AI only runs when you tap a button in a popup. Nothing runs automatically until you switch it on here.") });
       const times = [];
-      for (let h = 0; h < 24; h++) ["00", "30"].forEach((m) => times.push(String(h).padStart(2, "0") + ":" + m));
+      for (let h = 0; h < 24; h++) ["00", "30"].forEach((m) => times.push(String(h).padStart(2, "0") + ":" + m));   // display-zone: value, the option values of the plan time
       PLANS.forEach((f) => {
         const cur = O[f.key] || "off";
         const mode = cur === "off" || cur === "auto" ? cur : "custom";

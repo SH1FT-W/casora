@@ -4,7 +4,7 @@
 // Antwort-SDP fürs Sprechen. Geräte, Namen und Nachrichten erfunden.   node dev/unit/klingel.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadBattery, loadSaverClock } from './lib/core_clock.mjs';
+import { loadBattery, loadCoreAgo } from './lib/core_clock.mjs';
 
 // Feste Uhr (Mittag, Ortszeit): „Heute“, „vor 3 Min.“ und Uhrzeiten hängen sonst an der echten Tageszeit –
 // kurz nach Mitternacht oder in UTC (CI) fielen Testereignisse auf den Vortag.
@@ -15,7 +15,7 @@ const START = RealDate.now();
 const clock = () => FIX + (RealDate.now() - START);
 globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [clock()])); } static now() { return clock(); } };
 globalThis.window = globalThis;
-loadSaverClock(window);
+loadCoreAgo(window);
 // Sprache wie im Dashboard aus HA (casoraLocale) – sonst nähme Intl die Systemsprache (CI: Englisch, 12-h-Uhr).
 globalThis.casoraLocale = () => 'de-DE';
 globalThis.document = { querySelector: () => null, addEventListener: () => {} };

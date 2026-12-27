@@ -35,7 +35,7 @@ dashboards/casora/button_card_templates.json#casora_trash | re:^JSON\.stringify\
 dashboards/casora/button_card_templates.json | re:^return [A-Z] \? fit\([A-Z]\.(?:tile(?:State|Text)?|moreTile)\( | module tile()/tileState()/tileText()/moreTile() text through fit() = casoraStateFit (escapes) or casoraEsc; the fallback state through fit() too | 21
 dashboards/casora/button_card_templates.json#casora_entity | re:^return window\.casora(?:TimerRing|StateFit) \? | timer ring (casora-core, escapes its label) / casoraStateFit with casoraEsc fallback | 1
 dashboards/casora/button_card_templates.json#casora_football | re:^return window\._casoraFootball \? window\._casoraFootball\.(?:corner|state)\( | 11-fussball.js builders escape team names and texts | 2
-dashboards/casora/button_card_templates.json | (UI.soft && UI.soft() && window._casoraMediaSoft ? window._casoraMediaSoft.srcRules() : '') | fixed <style> rules of the soft media popup | 3
+dashboards/casora/button_card_templates.json | (UI.soft && UI.soft() && window._casoraMediaSoft ? window._casoraMediaSoft.srcRules() : '') | fixed <style> rules of the soft media popup | 1
 dashboards/casora/button_card_templates.json#casora_mobile_sensor_chips | sub | fixed words Erkannt/Nicht erkannt/Nicht verfügbar | 1
 dashboards/casora/button_card_templates.json#casora_thermostat | re:^return Number\.isInteger\(n\) \? | number with "°" | 1
 dashboards/casora/button_card_templates.json#casora_weather | re:^return map\[condKey\] \|\| \(window\.casoraEsc \|\| String\)\( | condition word from the fixed map, else the escaped raw state | 1

@@ -2998,6 +2998,7 @@
     "Dashboard": "Pulpit",
     "Bildschirmschoner starten": "Uruchom wygaszacz ekranu",
     "Zusammen abspielen": "Odtwarzaj razem",
+    "Hierher": "Przenieś tutaj",
     "Person erkannt": "Wykryto osobę",
     "Heute keine Bewegung": "Dziś bez ruchu",
     "Heute · 1 Ereignis": "Dziś · 1 zdarzenie",
@@ -3212,7 +3213,12 @@
     "Manipulation erkannt": "Wykryto sabotaż",
     "Erschütterung": "Wibracje",
     "Erschütterung erkannt": "Wykryto wibracje",
-    "Manipulation": "Sabotaż"
+    "Manipulation": "Sabotaż",
+    "Song": "Utwór",
+    "Album": "Album",
+    "Künstler": "Wykonawca",
+    "Playlist": "Playlista",
+    "Podcast": "Podcast"
   },
   "patterns": [
     [
@@ -3332,11 +3338,11 @@
       "Następny start {1}"
     ],
     [
-      "^heute (\\d{1,2}:\\d\\d)$",
+      "^heute (\\d{1,2}:\\d\\d(?: [AP]M)?)$",
       "dziś {1}"
     ],
     [
-      "^morgen (\\d{1,2}:\\d\\d)$",
+      "^morgen (\\d{1,2}:\\d\\d(?: [AP]M)?)$",
       "jutro {1}"
     ],
     [
@@ -4064,6 +4070,10 @@
       "{1} godz."
     ],
     [
+      "^(\\d+:\\d\\d) Std\\.$",
+      "{1} godz."
+    ],
+    [
       "^vor (\\d+) s$",
       "{1} s temu"
     ],
@@ -4112,7 +4122,7 @@
       "o {1}:00"
     ],
     [
-      "^gestern (\\d{1,2}:\\d{2})$",
+      "^gestern (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
       "wczoraj {1}"
     ],
     [
@@ -5188,11 +5198,11 @@
       "Offline: {1}"
     ],
     [
-      "^seit (\\d{1,2}:\\d{2})$",
+      "^seit (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
       "od {1}"
     ],
     [
-      "^seit gestern (\\d{1,2}:\\d{2})$",
+      "^seit gestern (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
       "od wczoraj {1}"
     ],
     [
@@ -5208,11 +5218,11 @@
       "Wiadomość – {1}"
     ],
     [
-      "^gestern (\\d{1,2}:\\d{2}) – (\\d{1,2}:\\d{2})$",
+      "^gestern (\\d{1,2}:\\d{2}(?: [AP]M)?) – (\\d{1,2}:\\d{2}(?: [AP]M)?)$",
       "wczoraj {1} – {2}"
     ],
     [
-      "^bis (\\d{1,2}:\\d\\d)$",
+      "^bis (\\d{1,2}:\\d\\d(?: [AP]M)?)$",
       "do {1}"
     ],
     [
@@ -5284,7 +5294,7 @@
       "{1}, {2}"
     ],
     [
-      "^(\\d{1,2}:\\d{2}) \\((.+)\\)$",
+      "^(\\d{1,2}:\\d{2}(?: [AP]M)?) \\((.+)\\)$",
       "{1} ({2})"
     ],
     [
@@ -5420,11 +5430,11 @@
       "Wartość zadana {1}"
     ],
     [
-      "^Zeitplan pausiert bis (\\d{1,2}:\\d\\d)$",
+      "^Zeitplan pausiert bis (\\d{1,2}:\\d\\d(?: [AP]M)?)$",
       "Harmonogram wstrzymany do {1}"
     ],
     [
-      "^Boost bis (\\d{1,2}:\\d\\d)$",
+      "^Boost bis (\\d{1,2}:\\d\\d(?: [AP]M)?)$",
       "Boost do {1}"
     ],
     [
@@ -5436,15 +5446,15 @@
       "Wentylator {1}"
     ],
     [
-      "^(.+) morgen ab (\\d{1,2}:\\d\\d)$",
+      "^(.+) morgen ab (\\d{1,2}:\\d\\d(?: [AP]M)?)$",
       "{1} jutro od {2}"
     ],
     [
-      "^(.+) am (Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag) ab (\\d{1,2}:\\d\\d)$",
+      "^(.+) am (Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag) ab (\\d{1,2}:\\d\\d(?: [AP]M)?)$",
       "{1} w {2} od {3}"
     ],
     [
-      "^(.+) ab (\\d{1,2}:\\d\\d)$",
+      "^(.+) ab (\\d{1,2}:\\d\\d(?: [AP]M)?)$",
       "{1} od {2}"
     ],
     [
@@ -5542,6 +5552,10 @@
     [
       "^Regen ab (\\d+) Uhr$",
       "Deszcz od {1}:00"
+    ],
+    [
+      "^Regen ab (\\d{1,2} [AP]M)$",
+      "Deszcz od {1}"
     ],
     [
       "^(.+) frei$",
@@ -5736,7 +5750,7 @@
       "Jeszcze {1} min do wschodu słońca"
     ],
     [
-      "^(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag) (\\d{1,2}:\\d\\d)$",
+      "^(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag) (\\d{1,2}:\\d\\d(?: [AP]M)?)$",
       "{1} {2}"
     ],
     [

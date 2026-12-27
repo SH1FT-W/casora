@@ -5,10 +5,12 @@
 //      battery, the popup a „Live“ group; the bridge is found by its fixed entity names (also the dual bridge).
 // #89: a car integration without door/lock values (BMW CarData): tile shows the tile's own entity.
 // All ids and names made up.   node dev/unit/studio_vs_dashboard_88_89.mjs
+import { loadCoreAgo } from './lib/core_clock.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 globalThis.window = globalThis;
+loadCoreAgo(window);
 let HASS = null;
 globalThis.document = { querySelector: () => ({ hass: HASS }) };
 const src = (p) => fs.readFileSync(new URL('../../custom_components/casora/scripts/local/' + p, import.meta.url), 'utf8');

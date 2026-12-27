@@ -128,14 +128,7 @@
   // ── State ─────────────────────────────────────────────────────────────────
   // Elapsed time since a door opened ("seit 5 Min.", "seit 2 Std.").
   var since = function (ts) {
-    var t = Date.parse(ts); if (!isFinite(t)) return null;
-    var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - t) : Math.max(0, Math.round((Date.now() - t) / 60000)));
-    if (m < 1) return 'gerade eben';
-    if (m < 60) return 'seit ' + m + ' Min.';
-    var h = Math.round(m / 60);
-    if (h < 24) return 'seit ' + h + ' Std.';
-    var d = Math.round(h / 24);
-    return 'seit ' + d + (d === 1 ? ' Tag' : ' Tagen');
+    var t = Date.parse(ts); return isFinite(t) ? window.casoraSinceWord(t) : null;
   };
   var openSince = function (st, states) {
     if (typeof window._casoraOpenSince === 'function') { try { return window._casoraOpenSince(st, states); } catch (e) { /* core not loaded */ } }

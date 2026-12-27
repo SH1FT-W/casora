@@ -19,7 +19,6 @@ const tv = head(card('casora_media', 'media_player.living_tv', { device_class: '
 assert.deepEqual(tv.entities, ['media_player.living_tv']);
 tv.toggle(true, tv.entities, hass); tv.toggle(false, tv.entities, hass);
 assert.deepEqual(calls, [['media_player', 'turn_off', 'media_player.living_tv'], ['media_player', 'turn_on', 'media_player.living_tv']]);
-assert.ok(head(card(['casora_now_playing_chip'], 'media_player.living_tv', { device_class: 'receiver', supported_features: 384 }), hass), 'chip too');
 // #239: the switch follows TURN_ON/TURN_OFF, not the device class (a MusicCast receiver has none, a speaker may switch).
 assert.ok(head(card('casora_media', 'media_player.kitchen_speaker', { device_class: 'speaker', supported_features: 384 }), hass), 'speaker with on/off: switch');
 assert.ok(head(card('casora_media', 'media_player.receiver', { supported_features: 384 }), hass), 'no device class: switch');
@@ -32,14 +31,14 @@ assert.equal(head(offCard, hass), null, 'off, TURN_OFF only: no switch');
 assert.equal(head(card('casora_switch', 'media_player.living_tv', { device_class: 'tv', supported_features: 384 }), hass), null, 'other template');
 
 const T = JSON.parse(rd('dashboards/casora/button_card_templates.json'));
-for (const n of ['casora_media', 'casora_now_playing_chip', 'casora_now_playing_primary']) {
+for (const n of ['casora_media']) {
   const c = T[n].tap_action.casora_popup.content;
   assert.ok(!/label: 'Einschalten'|label: 'Ausschalten'/.test(c), n + ': power row still there');
   assert.ok(/UI\.settings \? UI\.settings\(id, rows/.test(c), n + ': Einstellungen via UI.settings');
 }
 
 // Apple Music row: monochrome like the iOS 27.2 icon (glyph in the text colour on the page colour), no red.
-for (const n of ['casora_media', 'casora_now_playing_chip', 'casora_now_playing_primary']) {
+for (const n of ['casora_media']) {
   const c = T[n].tap_action.casora_popup.content;
   assert.ok(c.includes("icon: 'mdi:music', iconTone: 'mono'") && !/#FA2D48/i.test(c), n + ': Apple Music row not monochrome');
 }

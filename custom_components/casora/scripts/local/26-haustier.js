@@ -134,7 +134,9 @@
       info: { card: K.secCard(watch, call('info'), states) }, hist: { card: K.secCard(watch, call('hist'), states) } };
     if (c.active || c.rest || c.sleepDay || c.sleepNight) f.today = { card: K.secCard(watch, call('today'), states) };
     var mapStyle = [{ 'border-radius': 'var(--casora-popup-row-radius, 26px)' }, { overflow: 'hidden' }, { 'isolation': 'isolate' },
-      { background: 'var(--casora-soft-row-fill, rgba(140,115,90,0.07))' }];
+      { background: 'var(--casora-soft-row-fill, rgba(140,115,90,0.07))' },
+      // HA paints the pet marker's round ground with this; the popup sets it to transparent.
+      { '--card-background-color': 'var(--primary-background-color, #fff)' }];
     /* Popup v3 „Bühne“: place stage + switches as quick choice on the left, the map on top of the right column.
        Soft, no localStorage casora_popup_variant other than 'v3'. */
     var v3 = !!(UI.stage && UI.soft && UI.soft()) && (function () { try { var v = localStorage.getItem('casora_popup_variant'); return !v || v === 'v3'; } catch (e) { return true; } })();

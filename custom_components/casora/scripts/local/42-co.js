@@ -114,14 +114,8 @@
     }
     return end == null ? null : { t: end, max: max };
   };
-  var ago = function (t, now) {
-    var m = window.casoraAgoMin ? window.casoraAgoMin(now - t) : Math.round((now - t) / 60000);
-    if (m < 1) return 'Gerade eben';
-    if (m < 60) return 'vor ' + m + ' Min.';
-    if (m < 24 * 60) return 'vor ' + Math.round(m / 60) + ' Std.';
-    var d = window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440);
-    return d <= 1 ? 'Gestern' : 'vor ' + d + ' Tagen';
-  };
+  // It starts its line or value, so „Gerade eben“ and „Gestern“ get a capital.
+  var ago = function (t) { return window.casoraAgo(t).replace(/^g/, 'G'); };
 
   // What to do, short and plain (issue 124: ventilate, leave the room, from danger call 112).
   C.ADVICE = [
@@ -254,7 +248,7 @@
       if (m.test && S[m.test]) {
         var run = !!(m.testRun && S[m.testRun] && S[m.testRun].state === 'on');
         var pressed = Date.parse(S[m.test].state);
-        rows.push({ icon: 'mdi:bell-ring-outline', label: 'Selbsttest', sub: run ? 'Läuft …' : isFinite(pressed) ? 'Letzter Test ' + ago(pressed, now) : null,
+        rows.push({ icon: 'mdi:bell-ring-outline', label: 'Selbsttest', sub: run ? 'Läuft …' : isFinite(pressed) ? 'Letzter Test ' + ago(pressed) : null,
           action: run ? null : 'Starten', svc: run || !usable(S[m.test]) ? null : { domain: 'button', service: 'press', target: { entity_id: m.test }, done: 'Selbsttest gestartet' },
           confirm: 'Selbsttest starten? Der Melder piept laut.' });
       }
@@ -263,7 +257,7 @@
       if (rowsH) {
         var hi = C.lastHigh(rowsH, now);
         rows.push({ icon: 'mdi:history', label: 'Zuletzt erhöht',
-          value: !hi ? 'Nicht in 7 Tagen' : hi.now ? 'Jetzt' : ago(hi.t, now) + ' · max. ' + fmt(hi.max) + ' ' + m.unit });
+          value: !hi ? 'Nicht in 7 Tagen' : hi.now ? 'Jetzt' : ago(hi.t) + ' · max. ' + fmt(hi.max) + ' ' + m.unit });
       }
       return rows.length ? UI.group(rows, 'Melder') : '';
     }

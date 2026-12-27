@@ -79,10 +79,16 @@
     var m = /^(\d{1,2}):(\d{2})/.exec(String(s || ''));
     return m && +m[1] < 24 && +m[2] < 60 ? (+m[1]) * 60 + (+m[2]) : null;
   };
+  // The same as a shown text (12 or 24 hours), of minutes or a stored "HH:MM". The end of the day stays "24:00".
+  var shown = function (v) {
+    var m = typeof v === 'number' ? v : S.mins(v);
+    if (m >= 1440 && !window.casoraUse12()) return '24:00';
+    return window.casoraWallText(Math.floor(m / 60) % 24, m % 60);
+  };
   S.hhmm = function (m) {
     m = ((Math.round(m) % 1440) + 1440) % 1440;
     var h = Math.floor(m / 60), mm = m % 60;
-    return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;
+    return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;   // display-zone: value, the stored schedule time
   };
   // The weekday (0 = Monday) and the minute of the day of a moment in the Home zone (casora-time.js casoraHomeWall), for the
   // schedule screen's today tab, "now" mark and highlighted slot: Home Assistant runs the schedule in that zone, whatever the
@@ -217,7 +223,7 @@
     if (!d) return null;
     var w = window.casoraWall(d), n = window.casoraWall(now || new Date());
     var day = function (x) { return Date.UTC(x.year, x.month - 1, x.day); };
-    return { t: S.hhmm(w.hour * 60 + w.minute), days: Math.round((day(w) - day(n)) / 86400000), wd: (new Date(day(w)).getUTCDay() + 6) % 7 };
+    return { t: shown(w.hour * 60 + w.minute), days: Math.round((day(w) - day(n)) / 86400000), wd: (new Date(day(w)).getUTCDay() + 6) % 7 };
   };
   // „ab 22:00“, „morgen ab 06:00“, „am Montag ab 06:00“.
   S.when = function (iso, now) {
@@ -381,7 +387,7 @@
       var go = function () { save(hass, id, m, e.profile, e.i, null); };
       if (!window.casoraAsk) { go(); return true; }
       var pop = window.casoraPopup && window.casoraPopup.element;
-      window.casoraAsk({ title: T('Zeitfenster löschen?'), text: S.profileName(e.profile) + ' · ' + e.slot.time + ' · ' + T(S.levelName(m, e.slot.preset)), yes: T('Löschen'),
+      window.casoraAsk({ title: T('Zeitfenster löschen?'), text: S.profileName(e.profile) + ' · ' + shown(e.slot.time) + ' · ' + T(S.levelName(m, e.slot.preset)), yes: T('Löschen'),
         withPopup: !!(pop && pop.hasAttribute && pop.hasAttribute('open')) }).then(function (ok) { if (ok) go(); });
       return true;
     }
@@ -547,7 +553,7 @@
       var Tk = UI.tokens, b = e.slot, order = S.levelOrder(m), k = order.indexOf(b.preset);
       var fieldAttrHtml = function (field) { return function (dir) { return ' data-casora-mi="' + esc('shc-step:' + id + '|' + field + '|' + (dir < 0 ? '-' : '+')) + '"'; }; };
       var t = S.levelTemp(m, b.preset);
-      var html = stepCssHtml(Tk) + stepperHtml('Beginn', b.time, '', fieldAttrHtml('start'), S.mins(b.time) <= 0, S.mins(b.time) >= 1439 - STEP_MIN + 1)
+      var html = stepCssHtml(Tk) + stepperHtml('Beginn', shown(b.time), '', fieldAttrHtml('start'), S.mins(b.time) <= 0, S.mins(b.time) >= 1439 - STEP_MIN + 1)
         + stepperHtml('Stufe', T(S.levelName(m, b.preset)) + (t != null ? ' · ' + deg(t) : ''), '', fieldAttrHtml('level'), k <= 0, k >= order.length - 1);
       var only = (m.schedule[e.profile] || []).length <= 1;
       html += '<div style="display:flex;gap:8px;margin-top:12px;">'
@@ -563,7 +569,7 @@
     var slots = segs.map(function (s) {
       var t = s.preset === 'frost' ? null : S.levelTemp(m, s.preset);
       var r = { icon: LEVEL_ICON[s.preset] || 'mdi:thermometer', iconTone: s.preset === 'frost' ? OFF_PLATE : 'accent',
-        label: S.hhmm(s.from) + '–' + (s.to >= 1440 ? '24:00' : S.hhmm(s.to)), sub: s.carried ? 'Vom Vortag' : S.levelName(m, s.preset),
+        label: shown(s.from) + '–' + shown(s.to), sub: s.carried ? 'Vom Vortag' : S.levelName(m, s.preset),
         value: t != null ? deg(t) : S.levelName(m, s.preset) };
       if (s.carried && s.preset !== 'frost') r.sub = 'Vom Vortag · ' + S.levelName(m, s.preset);
       if (sel === today && s.from <= nowM && nowM < s.to) r.active = true;

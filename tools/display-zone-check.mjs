@@ -1,4 +1,5 @@
-// Ratchet: Casora adds no new browser-zone times (the Display zone, see GLOSSARY).
+// Ratchet: Casora adds no new browser-zone times (the Display zone, see GLOSSARY) and no clock time that skips the
+// shared 12/24-hour rule (casora-time.js).
 //   node tools/display-zone-check.mjs
 // Scans the dashboard scripts, the Studio panel and every [[[ … ]]] expression of the card-template source for date
 // and clock code that ignores the Display zone (METHOD below; also new Date(y, m, d, ...) from parts and new Date(string with a time
@@ -18,7 +19,11 @@ const BUILT = new Set(['custom_components/casora/scripts/casora-i18n.js']);
 // The 12/24 language probe lives in casoraUse12 (casora-time.js) only; the Studio panel is a separate module and keeps its own.
 const PROBE = /resolvedOptions\(\)\s*\.\s*hour12/;
 const PROBE_FILES = new Set(['custom_components/casora/scripts/casora-time.js', 'custom_components/casora/panel/casora-panel.js']);
-export const KINDS = ['duration', 'device', 'fallback'];
+export const KINDS = ['duration', 'device', 'fallback', 'value'];
+// The shared 12/24-hour rule lives here: no clock check inside.
+const CLOCK_HOME = 'custom_components/casora/scripts/casora-time.js';
+// Markers that also opt a line out of the clock rule: no clock time, or one that is not shown.
+const CLOCK_KINDS = new Set(['duration', 'value', 'fallback']);
 
 export const RULES = `Display zone ratchet: Casora shows times in the Display zone (casora-time.js: casoraWall, casoraDayStart, casoraDayKey,
 casoraTimeZone), never in the browser's. Date and clock code that ignores it is listed in tools/display-zone-allow.txt,
@@ -30,8 +35,12 @@ one line "file | trimmed line text" per place. The list can only get shorter:
   - moving code keeps it green; the same text twice is two entries;
   - rewording a listed line shows as one new place plus one stale entry: if it is still the same place and adds no date
     code, change its entry to the new text in the same commit (better: fix it while you are there).
+A shown clock time takes 12 or 24 hours from the profile: casoraClockText(hass, casoraUse12(hass), date), in the
+dashboard casoraClockAt, casoraWallText, casoraHourText or casoraHourCycle, or a use12 / h12 value on the same line. A place too: toLocaleTimeString, an hour or timeStyle option, and
+hours joined by hand (":" or "Uhr" next to .hour, getHours or h) without one of those on the line.
 A real duration or a deliberate device-zone use opts out on its own line, in a comment: // display-zone: <kind>, <why>
-(kind: ${KINDS.join(', ')}; the reason is required; the same text inside a string does not count; a marker on a line without such code fails).
+(kind: ${KINDS.join(', ')}; the reason is required; the same text inside a string does not count; a marker on a line without
+such code fails). For the clock rule duration, value (a time no one reads: input field, stored data) and fallback opt out, device does not.
 Limit: only the text of each [[[ ]]] body is scanned. A [[[ ]]] template nested inside a body (a card built by a template
 literal) is part of that body's text: its code is not scanned.`;
 
@@ -121,8 +130,41 @@ function isLocalDate(masked, raw, open) {
   return lits.some((t) => TIME_IN_TEXT.test(t) && !ZONE_END.test(t)) && !lits.some((t) => ZONE_ONLY.test(t));
 }
 
+// Clock times that skip the shared 12/24-hour rule: line numbers (1-based).
+const SHARED = /\bcasora(?:ClockText|ClockAt|WallText|HourText|HourCycle|Use12)\b|\buse12\b|\bh12\b/;
+const HOUR_READ = /\.hour\b|\bget(?:UTC)?Hours\s*\(/;
+const HOUR_JOINED = /(?<![\w$.])hh?\b\s*\)?(?:\s*\.padStart\([^()]*\))?\s*\+\s*(?=['"]:)/;
+const CLOCK_CALL = /\.\s*toLocaleTimeString\s*\(|\btimeStyle\s*:|\bhour\s*:(?=[^,}\n]*['"])/g;
+function clockLines(m, src) {
+  const out = new Set(), lineOf = (i) => m.slice(0, i).split('\n').length;
+  CLOCK_CALL.lastIndex = 0;
+  for (let r; (r = CLOCK_CALL.exec(m));) {
+    // hour: only as an Intl option, not a data field that happens to hold a text
+    if (r[0].startsWith('hour') && !/^hour\s*:[^,}\n]*['"](?:numeric|2-digit)['"]/.test(src.slice(r.index, r.index + 80))) continue;
+    out.add(lineOf(r.index));
+  }
+  // toLocaleString of a new Date without date or time options writes the time too
+  const bare = /\bnew\s+Date\s*\([^()]*\)\s*\.\s*toLocaleString\s*\(/g;
+  for (let r; (r = bare.exec(m));) if (!DATE_OPTION.test(argsOf(m, src, r.index + r[0].length - 1))) out.add(lineOf(r.index));
+  const lines = m.split('\n'), raw = src.split('\n');
+  let at = 0;
+  lines.forEach((l, k) => {
+    const lits = literalsOf(m, src, at, at + l.length);
+    const joins = lits.some((t) => t === ':' || /^:\d\d/.test(t) || /(?:^|\s|\u00a0|\\u00a0)Uhr$/.test(t));
+    // HOUR_JOINED needs the ':' itself, so it reads the source line, cut before a trailing comment
+    if (joins && (HOUR_READ.test(l) || HOUR_JOINED.test(raw[k].slice(0, l.trimEnd().length)))) out.add(k + 1);
+    at += l.length + 1;
+  });
+  // A call that names the rule anywhere in its arguments keeps it on all its lines.
+  for (const r of m.matchAll(/\.\s*toLocale(?:Time)?String\s*\(|\bDateTimeFormat\s*\(/g)) {
+    const end = r.index + r[0].length, args = argsOf(m, m, end - 1);
+    if (SHARED.test(args)) for (let n = lineOf(r.index); n <= lineOf(end + args.length); n++) out.delete(n);
+  }
+  return [...out].filter((n) => !SHARED.test(lines[n - 1]) && !PROBE.test(lines[n - 1]));   // the 12/24 probe is its own rule
+}
+
 // Every place in one source text: { line (1-based, informational), text (trimmed line), marker }.
-export function scan(src, probes = false) {
+export function scan(src, probes = false, clocks = true) {
   const comments = [], m = mask(src, comments), lines = src.split('\n'), found = new Map();
   METHOD.lastIndex = 0;
   for (let r; (r = METHOD.exec(m));) {
@@ -145,6 +187,8 @@ export function scan(src, probes = false) {
     const line = m.slice(0, r.index).split('\n').length;
     if (!found.has(line)) found.set(line, { line, text: lines[line - 1].trim() });
   }
+  const clock = new Set(clocks ? clockLines(m, src) : []);
+  for (const line of clock) if (!found.has(line)) found.set(line, { line, text: lines[line - 1].trim() });
   // Markers: only a real // comment counts (not the same text in a string), only on a line with a place; a valid one takes
   // the place out.
   const out = [], bad = [];
@@ -155,7 +199,8 @@ export function scan(src, probes = false) {
     const mk = marks[f.line - 1];
     if (!mk) { out.push(f); continue; }
     const mm = /^\s*([a-z-]+)\s*,\s*(\S.*?)\s*$/.exec(mk[1]);
-    if (!mm || !KINDS.includes(mm[1])) bad.push({ line: f.line, text: f.text, why: 'marker needs "// display-zone: <kind>, <why>", kind one of ' + KINDS.join(', ') });
+    if (mm && KINDS.includes(mm[1]) && clock.has(f.line) && !CLOCK_KINDS.has(mm[1])) out.push(f);
+    else if (!mm || !KINDS.includes(mm[1])) bad.push({ line: f.line, text: f.text, why: 'marker needs "// display-zone: <kind>, <why>", kind one of ' + KINDS.join(', ') });
   }
   // A probe copy is a place whatever its marker says, unless the line is one already.
   if (probes) m.split('\n').forEach((l, k) => { if (PROBE.test(l) && !out.some((f) => f.line === k + 1)) out.push({ line: k + 1, text: lines[k].trim() }); });
@@ -186,7 +231,7 @@ export function listSources() {
 }
 
 export function scanFile(file, text = fs.readFileSync(path.join(ROOT, file), 'utf8')) {   // text: a test plants its own
-  if (!file.endsWith('.json')) return scan(text, !PROBE_FILES.has(file));
+  if (!file.endsWith('.json')) return scan(text, !PROBE_FILES.has(file), file !== CLOCK_HOME);
   const r = { places: [], bad: [] };
   // In a template the line of the body says little: the place names its key path instead.
   const paths = [], bodies = templateBodies(text, paths);

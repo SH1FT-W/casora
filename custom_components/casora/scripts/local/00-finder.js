@@ -9,6 +9,12 @@
 // Devices without keys (e.g. Zigbee plugs) are helped by device_class.
 // Variables set in the dashboard always win – the finder only fills gaps.
 
+// Relative times are core's (window.casoraAgo, window.casoraSinceWord, window.casoraSinceMinute). With core late (casora-local.js starts the
+// modules after 15 s anyway) they stay empty instead of throwing; core puts its own over these when it arrives.
+if (typeof window.casoraAgo !== 'function') window.casoraAgo = function () { return ''; };
+if (typeof window.casoraSinceWord !== 'function') window.casoraSinceWord = function () { return ''; };
+if (typeof window.casoraSinceMinute !== 'function') window.casoraSinceMinute = function () { return ''; };
+
 // Entity ids of one device, sorted: an index built once per entity registry object instead of scanning every entity
 // for every device (fridge finder on a house with hundreds of devices: each device scanned all entities, and the
 // Studio asked that for every entity – the Studio hung). HA replaces hass.entities on every registry change, so the
@@ -2064,7 +2070,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     });
     var parts = [];
     if (best) {
-      var bw0 = window.casoraWall(best.d, hass), hm = best.allDay ? '' : ' ' + String(bw0.hour).padStart(2, '0') + ':' + String(bw0.minute).padStart(2, '0');
+      var hm = best.allDay ? '' : ' ' + window.casoraClockAt(best.d, hass);
       parts.push((best.on && !best.allDay ? tr('Jetzt') : word(best.d) + hm) + ' ' + best.title);
     }
     // The line is no-i18n (the calendar title is the user's own): the bin name is translated here, as on the waste tile.
@@ -4623,7 +4629,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
   var bad = function (s) { return s == null || s === '' || s === 'unknown' || s === 'unavailable'; };
   var str = function (states, id) { var s = id && states[id] && states[id].state; return bad(s) ? null : String(s); };
   var num = function (states, id) { var s = str(states, id), n = s == null ? NaN : parseFloat(s); return isFinite(n) ? n : null; };
-  var clock = function (d) { return d.toLocaleTimeString(window.casoraLocale ? window.casoraLocale() : 'de-DE', { hour: '2-digit', minute: '2-digit', timeZone: window.casoraTimeZone() }); };
+  var clock = function (d) { return window.casoraClockAt(d); };
   // Operation state → [word, running]. Home Connect Alt writes the key (BSH.Common.EnumType.OperationState.Run).
   var STATES = { inactive: ['Aus', false], ready: ['Bereit', false], delayedstart: ['Startet später', true], run: ['Läuft', true],
     pause: ['Pausiert', true], actionrequired: ['Eingriff nötig', true], finished: ['Fertig', false], error: ['Fehler', false],

@@ -78,7 +78,7 @@ assert.ok(!/\.hui-dl-cover\.video[^{]*\{[^}]*animation/.test(core), 'video: no a
 
 // 4. Every media dial passes the flag.
 const T = JSON.parse(rd('dashboards/casora/button_card_templates.json'));
-for (const n of ['casora_media', 'casora_now_playing_chip', 'casora_now_playing_primary'])
+for (const n of ['casora_media'])
   assert.ok(T[n].tap_action.casora_popup.content.includes('video: !!(UI.mediaVideo && UI.mediaVideo(a, id))'), n + ': video flag');
 assert.ok(rd('custom_components/casora/scripts/local/32-media-badge.js').includes('video: !!(UI.mediaVideo && UI.mediaVideo(a, top.id))'), 'media badge');
 console.log('media_video_cover: ok');

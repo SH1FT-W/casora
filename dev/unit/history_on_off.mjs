@@ -5,7 +5,7 @@
 //   node dev/unit/history_on_off.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadSaverClock } from './lib/core_clock.mjs';
+import { loadSaverClock, clockDocument } from './lib/core_clock.mjs';
 
 const MIN = 60000, now = Date.now();
 const states = {}, entities = {};
@@ -32,7 +32,8 @@ window._casoraUI = {
   stage: (kind, o) => '<stage tone="' + o.tone + '">' + (o.extra || '') + '</stage>',
   line: () => '', segments: () => '', label: (t) => '<h>' + t + '</h>', group: () => '',
 };
-loadSaverClock(globalThis);
+const clockDoc = clockDocument();   // the profile the time column reads (casoraUse12 with no argument)
+loadSaverClock(globalThis, { document: clockDoc });
 new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/18-ziele.js', import.meta.url), 'utf8'))();
 const Z = window._casoraZiele;
 
@@ -66,6 +67,13 @@ for (const id of ['light.kitchen', 'binary_sensor.door', 'person.someone', 'lock
   assert.equal((band.match(/<i class="on"/g) || []).length, 2, id + ': active spans marked');
   assert.ok(!/opacity:/.test(band), id + ': no alternating shades');
 }
+
+// The timeline's time column: 64 px with a 12-hour profile, 46 px with a 24-hour one (each row is its own grid).
+const columnsOf = (id) => [...Z.sec('m_tl', id, '24h', states, hass, null).matchAll(/minmax\((\d+)px,max-content\)/g)].map((m) => m[1]);
+clockDoc.hass.locale.time_format = '12';
+assert.deepEqual(columnsOf('light.kitchen'), ['64', '64', '64', '64'], '12 h: every row 64 px');
+clockDoc.hass.locale.time_format = '24';
+assert.deepEqual(columnsOf('light.kitchen'), ['46', '46', '46', '46'], '24 h: every row 46 px');
 
 // Active now: the ring is full.
 states['light.kitchen'].state = 'on';

@@ -1,4 +1,4 @@
-// @deckt: dashboards/casora/button_card_templates.json#casora_media,casora_now_playing_chip,casora_now_playing_primary
+// @deckt: dashboards/casora/button_card_templates.json#casora_media
 // Media popup: the device symbol name from the card config (variables.icon) goes into a style attribute as
 // url('/casora_assets/icons/<name>.svg'), so only plain symbol names are taken; anything else shows "media".
 //   node dev/unit/media_popup_icon_name.mjs
@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const tpl = JSON.parse(fs.readFileSync(new URL('../../dashboards/casora/button_card_templates.json', import.meta.url), 'utf8'));
-for (const name of ['casora_media', 'casora_now_playing_chip', 'casora_now_playing_primary']) {
+for (const name of ['casora_media']) {
   const src = JSON.stringify(tpl[name]);
   // The popup body is a JS string inside the template: undo that one level of string escaping.
   const m = src.match(/const devIcon = ((?:[^;]|;(?!\\\\n))*?);\\\\n/);

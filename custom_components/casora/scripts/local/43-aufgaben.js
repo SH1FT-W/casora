@@ -48,9 +48,8 @@
     var d = new Date(str);
     if (isNaN(d.getTime())) return null;
     var at = now || new Date(), start = dateOnly ? window.casoraHomeDayStart : window.casoraDayStart;
-    var days = Math.round((start(dateOnly ? str : d) - start(at)) / 86400000), w = dateOnly ? null : window.casoraWall(d);
-    var two = function (n) { return String(n).padStart(2, '0'); };
-    var clock = dateOnly ? '' : ' ' + two(w.hour) + ':' + two(w.minute);
+    var days = Math.round((start(dateOnly ? str : d) - start(at)) / 86400000);
+    var clock = dateOnly ? '' : ' ' + window.casoraClockAt(d);
     var over = dateOnly ? days < 0 : d.getTime() < at.getTime();
     var word = dateOnly ? window.casoraDayWord(days) || window.casoraDayMonth(window.casoraDayTime(str, 720)) : window.casoraDayWord(d, { now: at });
     return { text: over && days !== 0 ? 'Überfällig · ' + word : word + clock, over: over };

@@ -4,6 +4,7 @@
 //   node dev/unit/updates_suchen.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadCoreAgo } from './lib/core_clock.mjs';
 
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/03-popups.js', import.meta.url), 'utf8');
 const a = src.lastIndexOf('(function () {', src.indexOf('if (window._casoraUpdCheck) return;'));
@@ -13,6 +14,7 @@ assert.ok(a > 0 && b > a, 'Baustein gefunden');
 const store = {};
 let haHass = null;
 globalThis.window = { addEventListener: () => {} };
+loadCoreAgo(window);
 globalThis.document = { querySelector: () => (haHass ? { hass: haHass } : null) };
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };
 new Function('window', 'document', 'localStorage', src.slice(a, b))(window, document, localStorage);

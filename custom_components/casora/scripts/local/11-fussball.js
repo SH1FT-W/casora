@@ -21,7 +21,6 @@
   var diffDays = function (d, now) { return Math.round((window.casoraDayStart(d) - window.casoraDayStart(now || new Date())) / 86400000); };
   var homeDays = function (d, now) { return Math.round((window.casoraHomeDayStart(d) - window.casoraHomeDayStart(now)) / 86400000); };
   var wdOf = function (d) { var w = window.casoraWall(d); return DAYS[new Date(Date.UTC(w.year, w.month - 1, w.day)).getUTCDay()]; };
-  var two = function (n) { return String(n).padStart(2, '0'); };
   var dm = function (d) { return window.casoraDayMonth(d, undefined, { pad: true }); };
   var dmy = function (d) { return window.casoraDayMonth(d, undefined, { pad: true, year: true }); };
   // The weekday before a date. The translator knows "So 11.10." and "So 11 oct" as a whole, so a date that starts with a
@@ -32,12 +31,7 @@
     return (/^\d/.test(date) || !window.casoraTr ? wd : window.casoraTr(wd)) + ' ' + date;
   };
   /* T17 (test 2): the time in the UI's format, like the clock ("7:30 PM" in English, "19:30" in German). */
-  var hm = function (d) {
-    var loc = window.casoraLocale ? window.casoraLocale() : 'de-DE';
-    var w = window.casoraWall(d), plain = two(w.hour) + ':' + two(w.minute);
-    if (/^de/i.test(loc)) return plain;
-    try { return d.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit', timeZone: window.casoraTimeZone() }); } catch (e) { return plain; }
-  };
+  var hm = function (d) { return window.casoraClockAt(d, undefined, !/^de/i.test(window.casoraLocale ? window.casoraLocale() : 'de-DE')); };
 
   /* Team Tracker liefert ESPN-Namen auf Englisch. Bei deutscher Oberfläche Länder und Wettbewerbe auf
      Deutsch; sonst bleiben die ESPN-Namen (gekürzt). Datenlisten, kein UI-Text: Name=Name, durch | getrennt. */

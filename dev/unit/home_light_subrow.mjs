@@ -49,7 +49,8 @@ const st = room.styles.custom_fields.badges_lights;
 assert.equal(run(styleOf(st, 'display'), ctx), 'block', 'sub-row displayed');
 assert.notEqual(String(run(styleOf(st, 'max-height'), ctx)), '0', 'sub-row not collapsed');
 assert.notEqual(Number(run(styleOf(st, 'opacity'), ctx)), 0, 'sub-row not transparent');
-assert.equal(run(styleOf(st, 'visibility'), ctx), 'visible');
+// 'inherit': the row follows its card's visibility, so the calm first load's hidden view hides the row too.
+assert.equal(run(styleOf(st, 'visibility'), ctx), 'inherit');
 
 // Without lights at all, the row stays hidden.
 assert.equal(run(styleOf(st, 'display'), { variables: {}, states, hass, user: hass.user }), 'none');

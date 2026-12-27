@@ -51,10 +51,16 @@
     var m = /^(\d{1,2}):(\d{2})/.exec(String(s || ''));
     return m ? Math.min(1439, (+m[1]) * 60 + (+m[2])) : null;
   };
+  // The same as a shown text (12 or 24 hours), of minutes or a stored "HH:MM". The end of the day stays "24:00".
+  var shown = function (v) {
+    var m = typeof v === 'number' ? v : V.mins(v);
+    if (m >= 1440 && !window.casoraUse12()) return '24:00';
+    return window.casoraWallText(Math.floor(m / 60) % 24, m % 60);
+  };
   V.hhmm = function (m) {
     m = ((Math.round(m) % 1440) + 1440) % 1440;
     var h = Math.floor(m / 60), mm = m % 60;
-    return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;
+    return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;   // display-zone: value, the stored schedule time
   };
   // Velair runs its week on Home Assistant's clock: weekday and minute are the Home zone's, whatever the device or profile.
   V.weekday = function (date) { var w = window.casoraHomeWall(date || new Date()); return WD[(new Date(Date.UTC(w.year, w.month - 1, w.day)).getUTCDay() + 6) % 7]; };
@@ -181,7 +187,7 @@
   };
   V.when = function (n, now) {
     if (!n) return '';
-    var t = V.hhmm(n.start);
+    var t = shown(n.start);
     if (n.days === 0) return 'ab ' + t;
     if (n.days === 1) return 'morgen ab ' + t;
     return 'am ' + LONG[n.wd] + ' ab ' + t;
@@ -189,8 +195,7 @@
   var hhmmOf = function (iso) {
     var d = iso ? new Date(iso) : null;
     if (!d || isNaN(d.getTime())) return null;
-    var w = window.casoraWall(d);   // an instant („pausiert bis“), shown like every time: Display zone
-    return V.hhmm(w.hour * 60 + w.minute);
+    return window.casoraClockAt(d);   // an instant („pausiert bis“), shown like every time: Display zone
   };
   // Status of the schedule in one piece ("Zeitplan pausiert", "18° ab 18:00", "Manuell eingestellt").
   V.status = function (z, date) {
@@ -387,7 +392,7 @@
       var go = function () { save(hass, id, z, e.wd, e.i, null); };
       if (!window.casoraAsk) { go(); return true; }
       var pop = window.casoraPopup && window.casoraPopup.element;
-      window.casoraAsk({ title: T('Zeitfenster löschen?'), text: T(LONG[e.wd]) + ' · ' + e.b.start + ' · ' + T(V.label(e.b)), yes: T('Löschen'),
+      window.casoraAsk({ title: T('Zeitfenster löschen?'), text: T(LONG[e.wd]) + ' · ' + shown(e.b.start) + ' · ' + T(V.label(e.b)), yes: T('Löschen'),
         withPopup: !!(pop && pop.hasAttribute && pop.hasAttribute('open')) }).then(function (ok) { if (ok) go(); });
       return true;
     }
@@ -607,7 +612,7 @@
     if (e && z.editable) {
       var Tk = UI.tokens, b = e.b, L = limits(st, z), step = tempStep(st, z);
       var fieldAttrHtml = function (field) { return function (dir) { return ' data-casora-mi="' + esc('velair-step:' + id + '|' + field + '|' + (dir < 0 ? '-' : '+')) + '"'; }; };
-      var html = stepCssHtml(Tk) + stepperHtml('Beginn', b.start, '', fieldAttrHtml('start'), V.mins(b.start) <= 0, V.mins(b.start) >= 1439 - STEP_MIN + 1);
+      var html = stepCssHtml(Tk) + stepperHtml('Beginn', shown(b.start), '', fieldAttrHtml('start'), V.mins(b.start) <= 0, V.mins(b.start) >= 1439 - STEP_MIN + 1);
       var a = b.action || 'set_temperature';
       if (a === 'set_temperature' && b.temperature != null) {
         html += stepperHtml('Temperatur', nf1(num(b.temperature)), String(z.unit || '°C'), fieldAttrHtml('temperature'), num(b.temperature) <= L.lo, num(b.temperature) >= L.hi);
@@ -626,7 +631,7 @@
     var segsOf = V.daySegments(z.schedule, sel);
     var slots = segsOf.map(function (s) {
       var r = { icon: slotIcon(s.block), iconTone: (s.block.action || '') === 'turn_off' ? OFF_PLATE : 'accent',
-        label: V.hhmm(s.from) + '–' + (s.to >= 1440 ? '24:00' : V.hhmm(s.to)), sub: s.carried ? 'Vom Vortag' : (V.detail(s.block) || null),
+        label: shown(s.from) + '–' + shown(s.to), sub: s.carried ? 'Vom Vortag' : (V.detail(s.block) || null),
         value: V.label(s.block) };
       var nowM = minuteOf(date);
       if (sel === today && s.from <= nowM && nowM < s.to) r.active = true;

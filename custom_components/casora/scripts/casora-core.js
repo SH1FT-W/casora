@@ -127,6 +127,7 @@
     console.error('[casora-core] casora-time.js failed to load, the device zone is used:', e);
     if (!window.casoraTimeZone) window.casoraTimeZone = () => undefined;
     if (!window.casoraUse12) window.casoraUse12 = () => false;
+    if (!window.casoraClockText) window.casoraClockText = (hass, use12, d) => (d || new Date()).toTimeString().slice(0, 5);   // display-zone: fallback, degraded block when casora-time.js failed to load: device zone by design, 24 hours
     if (!window.casoraDayKey) {
       window.casoraDayKey = (t) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };   // display-zone: fallback, degraded block when casora-time.js failed to load: device zone by design
     }
@@ -141,6 +142,23 @@
   }
 }
 // casora-time:end
+
+// casora-clock:begin – shown clock times of the dashboard: 12 or 24 hours as the profile says. The text is casoraClockText's
+// (casora-time.js).
+(function () {
+  // An instant (Date or ms) in the Display zone. bare: "8:05" instead of "08:05", for the lines that always wrote it so.
+  window.casoraClockAt = function (t, hass, bare) { var s = window.casoraClockText(hass, window.casoraUse12(hass), new Date(t)); return bare ? s.replace(/^0(?=\d:)/, '') : s; };
+  // A clock value that is no instant (a schedule's "20:15", a wall clock already read off a zone). With no hass,
+  // casoraClockText reads the hours of this Date back as they were written.
+  window.casoraWallText = function (h, m) { return window.casoraClockText(null, window.casoraUse12(), new Date(2000, 0, 1, h, m)); };   // display-zone: device, written and read in the same zone
+  // A whole hour: "9 PM", or "21 Uhr" (the translation writes "21:00").
+  window.casoraHourText = function (h, use12) { return (use12 === undefined ? window.casoraUse12() : use12) ? ((h % 12) || 12) + ' ' + (h >= 12 ? 'PM' : 'AM') : h + ' Uhr'; };
+  // The hour options for an Intl format that draws more than the time (a date, seconds).
+  window.casoraHourCycle = function (hass) { var u = window.casoraUse12(hass); return { hour: u ? 'numeric' : '2-digit', hourCycle: u ? 'h12' : 'h23' }; };
+  // Width in px of a history row's time column: each row is its own grid, and "10:04 AM" is wider than the 24-hour "10:04".
+  window.casoraTimeColumn = function () { return window.casoraUse12() ? 64 : 46; };
+})();
+// casora-clock:end
 
 // Media metadata as plain text (#97): some integrations (WiiM/LinkPlay UPnP metadata, for one) send titles with
 // XML/HTML entities in them ("Livin&apos; on the edge"). Escaped once for the page, that showed as "&apos;".
@@ -434,6 +452,62 @@
         outer.set.call(this, h);
       },
     });
+  });
+})();
+
+// Android's font size (and a browser's text zoom) enlarges text, not the boxes around it. --casora-text-zoom on <html> is
+// that factor, only when it is there, for text that must fit a fixed shape (the centre of the dial, .hui-dl-c). Measured:
+// the same words in the page and on a canvas, which is never enlarged.
+(function () {
+  if (window._casoraTextZoom || typeof document === 'undefined' || !document.createRange) return;
+  window._casoraTextZoom = function () {
+    try {
+      var root = document.documentElement, t = 'Temperature 68', el = document.createElement('span');
+      el.textContent = t;
+      el.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font:400 100px sans-serif;letter-spacing:0;';
+      (document.body || root).appendChild(el);
+      var seen = el.getBoundingClientRect().width;
+      el.remove();
+      var c = document.createElement('canvas').getContext('2d');
+      c.font = '400 100px sans-serif';
+      var z = seen / c.measureText(t).width;
+      if (z > 1.03 && z < 4) root.style.setProperty('--casora-text-zoom', z.toFixed(2));
+      else root.style.removeProperty('--casora-text-zoom');
+    } catch (e) { /* no measure: text as before */ }
+  };
+  window._casoraTextZoom();
+  // The setting can change while the app is in the background.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) window._casoraTextZoom(); });
+})();
+
+// button-card template dictionary: button-card deep-copied the whole dashboard dictionary (~2.4 MB on a phone dashboard)
+// for every card. Now the template dictionary as a whole is no longer copied per card: the merge is a shallow
+// Object.assign, button-card still copies the templates a card uses, and the finished config is copied once, because
+// button-card writes into it in place. The original runs for cards without a template, for a button-card without these
+// methods, and for a config structuredClone cannot copy (a function); it also throws a missing template's own error.
+(function () {
+  if (!window.customElements || window.__casoraTemplateMerge || typeof structuredClone !== 'function') return;
+  window.__casoraTemplateMerge = true;
+  customElements.whenDefined('button-card').then(function () {
+    var C = customElements.get('button-card');
+    var P = C && C.prototype;
+    if (!P || P.__casoraTemplateMerge || typeof P._configFromTemplates !== 'function' || typeof P._configFromLLTemplates !== 'function') return;
+    P.__casoraTemplateMerge = true;
+    var orig = P._configFromTemplates;
+    P._configFromTemplates = function (dashboard, cardConfig, templateFiles) {
+      var dict = dashboard && dashboard.config && dashboard.config.button_card_templates;
+      if (!cardConfig || !cardConfig.template || !Array.isArray(templateFiles)) return orig.apply(this, arguments);
+      // Template files first, the dashboard's templates win (as in button-card).
+      var merged = Object.assign.apply(Object, [{}].concat(templateFiles, [dict || {}]));
+      var styles = this._extraStyles, mark = styles ? styles.length : 0;
+      try {
+        // _configFromLLTemplates already moves extra_styles into this._extraStyles.
+        return structuredClone(this._configFromLLTemplates(merged, cardConfig));
+      } catch (err) {
+        if (styles) styles.length = mark;
+        return orig.apply(this, arguments);
+      }
+    };
   });
 })();
 
@@ -1637,8 +1711,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     var mins = Math.max(1, Math.ceil(left / 60000));
     var h = Math.floor(mins / 60), m = mins % 60;
     var on = run.action === 'turn_on';
-    var loc = window.casoraLocale ? window.casoraLocale() : 'de-DE';
-    var clock = new Date(at).toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit', timeZone: window.casoraTimeZone() });
+    var clock = window.casoraClockAt(at, undefined, true);
     var word = on ? 'An um' : 'Aus um';
     return {
       action: on ? 'turn_on' : 'turn_off', at: at, left: left, minutes: mins,
@@ -1919,16 +1992,22 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     var t = all ? infos.map(function (x) { return x.since; }).filter(function (x) { return x != null && isFinite(x); }) : [];
     return { all: all, n: list.length, info: all ? { since: t.length ? Math.max.apply(null, t) : null } : null };
   };
-  // „seit 5 Min.“, „seit 3 Std.“, „seit 1 Tag“, „seit 2 Tagen“; under a minute „gerade eben“ (casoraAgoMin).
+  // „seit 5 Min.“, „seit 3 Std.“, „seit 1 Tag“, „seit 2 Tagen“; under a minute „gerade eben“. Minutes and hours as
+  // casoraAgo counts them; days are whole 24-hour days, rounded down: what began 25 hours ago has lasted one day,
+  // also when the calendar already says the day before yesterday.
   window.casoraSinceWord = function (ms) {
-    var d = Date.now() - Number(ms);
-    var m = typeof window.casoraAgoMin === 'function' ? window.casoraAgoMin(d) : Math.max(0, Math.round(d / 60000));
-    if (m < 1) return 'gerade eben';
-    if (m < 60) return 'seit ' + m + ' Min.';
-    var h = Math.round(m / 60);
-    if (h < 24) return 'seit ' + h + ' Std.';
-    var days = Math.round(h / 24);
+    var at = Number(ms), c = window.casoraAgoCount(at);
+    if (c.unit === 'now') return 'gerade eben';
+    if (c.unit === 'min') return 'seit ' + c.n + ' Min.';
+    if (c.unit === 'h' && c.n < 24) return 'seit ' + c.n + ' Std.';
+    var days = Math.max(1, Math.floor((Date.now() - at) / 86400000));
     return 'seit ' + days + (days === 1 ? ' Tag' : ' Tagen');
+  };
+  // For what is running or silent now (network devices, Pulse), from a time string: under a minute „seit 1 Min.“, as
+  // „gerade eben“ reads wrong after „Online“ or „Still“. null without a time.
+  window.casoraSinceMinute = function (ts) {
+    var at = Date.parse(ts);
+    return isFinite(at) ? window.casoraSinceWord(Math.min(at, Date.now() - 60000)) : null;
   };
   // The tile's state line: „Offline · seit 2 Std.“ (ticks every minute, casora-ago), where it does not fit only „Offline“.
   window.casoraOfflineHtml = function (info) {
@@ -2135,7 +2214,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   // The first call reads the cover (160 px, once per cover; HA's rotating token is not part of the key). The verdict
   // stays in sessionStorage, so a known cover is cut on first paint after a reload (css at once, src once the cut is
   // drawn). When a frame turns up later, covers already on screen are patched (img src, inline background, the
-  // --np-art / --np-chip-art / --bg-url variables of the Now Playing cards, also inside shadow roots) and the window
+  // --np-art / --bg-url variables of the Now Playing cards, also inside shadow roots) and the window
   // event casora-cover-trim fires. Pixels that cannot be read (a foreign cover without CORS headers) leave the cover.
   window.casoraCoverTrim = window.casoraCoverTrim || (function () {
     var N = 160, KEEP = 60, SKEY = 'casora.coverFrame';
@@ -2185,7 +2264,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
       var alias = {};
       try { var warm = window._casoraNPArtWarm; if (warm && warm.forEach) warm.forEach(function (w) { if (w && w.obj && w.tried && keyOf(w.tried) === k) alias[w.obj] = 1; }); } catch (e) { /* none */ }
       var same = function (u) { return !!u && u.indexOf('blob:') !== 0 ? keyOf(u) === k : !!alias[u]; };
-      var css = cssOf(r.box), VARS = ['--np-art', '--np-chip-art', '--bg-url'];
+      var css = cssOf(r.box), VARS = ['--np-art', '--bg-url'];
       var walk = function (root) {
         var all = root.querySelectorAll('*');
         for (var i = 0; i < all.length; i++) {
@@ -3976,6 +4055,34 @@ window.casoraMenuGlass = {
         }
       });
     }
+    // One line that takes turns (tile_info "turn"): all lines are in the HTML, one above the other, so casora-i18n
+    // translates them; the element only shows one. The wall clock picks it: a re-rendered tile goes on where it was, and
+    // all tiles change together. A timer instead of an endless CSS animation: nothing is drawn between two changes.
+    window.casoraTurnHtml = function (itemsHtml) {   // each one already escaped
+      return '<casora-turn style="display:grid;max-width:calc(100cqi - var(--casora-tile-state-inset, 0px));text-align:left">'
+        + itemsHtml.map((itemHtml) => '<span class="casora-turn-i" style="grid-area:1/1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'
+          + 'opacity:0;font-variant-numeric:tabular-nums">' + itemHtml + '</span>').join('') + '</casora-turn>';
+    };
+    if (!customElements.get('casora-turn')) {
+      const EVERY = 4000;
+      customElements.define('casora-turn', class extends HTMLElement {
+        connectedCallback() { this._show(true); }
+        disconnectedCallback() { clearTimeout(this._t); }
+        _show(first) {
+          clearTimeout(this._t);
+          const now = Date.now(), n = (this.children || []).length;
+          if (!n) return;
+          const at = Math.floor(now / EVERY) % n;
+          const still = first || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+          [...this.children].forEach((el, i) => {
+            // The old line goes first, then the new one comes: two texts are never readable at once.
+            el.style.transition = still ? 'none' : i === at ? 'opacity .25s ease .2s' : 'opacity .2s ease';
+            el.style.opacity = i === at ? '1' : '0';
+          });
+          if (n > 1) this._t = setTimeout(() => this._show(false), EVERY - (now % EVERY) + 20);
+        }
+      });
+    }
     /* alt: the tile's own short form for narrow tiles ("22,2° · Heizt" instead of "22,2° +1"); without it the
        first part and a counter as below. alt equal to text: no counter, the text itself ends with "…" (thermostat). */
     window.casoraStateFit = function (text, weight, alt) {
@@ -4342,6 +4449,40 @@ window.casoraMenuGlass = {
     .some((n) => typeof window[n] === 'function' && !window[n]._casoraCore);
 
   if (window._casoraNPOwn('_casoraNPSources')) {
+    // One speaker, one player: a Sonos player and its Music Assistant twin share the speaker's RINCON_ id. Now Playing
+    // and the media badge both keep one of the two (playing, else paused last, else the first of the list that is available). A new
+    // Music Assistant player has a random pl… id that matches no speaker, so it always stays.
+    window._casoraSpeakerId = function (id) {
+      try {
+        const hass = (document.querySelector('home-assistant') || {}).hass || {};
+        const e = (hass.entities || {})[id];
+        const d = e && (hass.devices || {})[e.device_id];
+        const hit = ((d && d.identifiers) || []).find((i) => (i[0] === 'sonos' || i[0] === 'music_assistant')
+          && /^RINCON_/.test(String(i[1] || '')));
+        return hit ? String(hit[1]) : '';
+      } catch (err) { return ''; }
+    };
+    window._casoraOneSpeaker = function (ids, states) {
+      const score = (id) => {
+        const s = states && states[id];
+        const st = String(s?.state || '').trim().toLowerCase();
+        if (!s || st === 'unavailable') return -1;
+        if (st === 'playing' || st === 'buffering') return Infinity;
+        const a = s?.attributes || {};
+        const titled = !!String(a.media_title || a.media_artist || a.artist || a.media_album_artist || '').trim();
+        return st === 'paused' && titled ? Date.parse(window._casoraPausedSince(s, states)) || 0 : 0;
+      };
+      const best = {};
+      (ids || []).forEach((id) => {
+        const sid = window._casoraSpeakerId(id);
+        if (sid && (!(sid in best) || score(id) > score(best[sid]))) best[sid] = id;
+      });
+      return (ids || []).filter((id) => {
+        const sid = window._casoraSpeakerId(id);
+        return !sid || best[sid] === id;
+      });
+    };
+
     window._casoraNPSources = function (states, V) {
       const norm = (x) => String(x ?? '').trim();
       const low  = (x) => norm(x).toLowerCase();
@@ -4455,6 +4596,10 @@ window.casoraMenuGlass = {
           posAt: ms(a.media_position_updated_at),
         });
       }
+
+      // One speaker, one row (_casoraOneSpeaker): the second player of a speaker goes here.
+      const kept = window._casoraOneSpeaker(out.map((r) => r.entity), states);
+      out.splice(0, out.length, ...out.filter((r) => kept.includes(r.entity)));
 
       for (let i = 1; i <= 2; i++) {
         if (!V['show_psn_' + i]) continue;
@@ -4686,7 +4831,7 @@ window.casoraMenuGlass = {
           const ps = pausedMap && pausedMap[e];
           // Position and duration belong in the signature too: a player that restarts the same title
           // may report position 0 without a new timestamp, and the bars must not keep the old one.
-          parts.push(e + s?.state + (a.media_title || '') + '\u0001' + (a.media_artist || a.artist || '') +
+          parts.push(e + window._casoraSpeakerId(e) + s?.state + (a.media_title || '') + '\u0001' + (a.media_artist || a.artist || '') +
             (a.media_position_updated_at || '') + '\u0001' + (a.media_position ?? '') + '\u0001' + (a.media_duration ?? '') +
             (ps ?'\u0001' + (ps.since || '') + (ps.title ?? '') : '') +
             artSig(a.entity_picture || a.media_image_url || a.media_album_cover_url || a.image_url));
@@ -4852,7 +4997,7 @@ window.casoraMenuGlass = {
       window._casoraNPPosTick = setInterval(function () {
         const P = window.casoraPopup, el = P && P.shown;
         if (!el || !el.hasAttribute || !el.hasAttribute('open')) return;
-        const mmss = (x) => { x = Math.round(x); const h = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60), r = x % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(r).padStart(2, '0'); };
+        const mmss = (x) => { x = Math.round(x); const h = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60), r = x % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(r).padStart(2, '0'); };   // display-zone: duration, a playback position
         (function walk(n, depth) {
           if (!n || depth > 12 || !n.querySelectorAll) return;
           n.querySelectorAll('.hm-pos[data-np-ent]').forEach((sp) => {
@@ -4882,7 +5027,7 @@ window.casoraMenuGlass = {
   if (typeof document !== 'undefined' && !window._casoraNPSeekUI) {
     window._casoraNPSeekUI = true;
     const KEY_MS = 400, SLOP = 6;
-    const mmss = (x) => { x = Math.max(0, Math.round(x)); const h = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60), r = x % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(r).padStart(2, '0'); };
+    const mmss = (x) => { x = Math.max(0, Math.round(x)); const h = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60), r = x % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(r).padStart(2, '0'); };   // display-zone: duration, a playback position
     const seekOf = (ev) => {
       const path = (ev.composedPath && ev.composedPath()) || [ev.target];
       for (let i = 0; i < path.length; i++) {
@@ -10186,12 +10331,11 @@ window.casoraMenuGlass = {
       var ms = window.casoraSinceMs(cur);
       if (ms == null) return '';
       var lc = new Date(ms);
-      var loc = window.casoraLocale ? window.casoraLocale() : 'de-DE', now = new Date();
+      var now = new Date();
       // §3: under an hour „vor 11 Min.“, else „Seit 14:42“.
-      var mins = now - lc < 0 ? -1 : window.casoraAgoMin ? window.casoraAgoMin(now - lc) : Math.round((now - lc) / 60000);
-      if (mins >= 0 && mins < 60) { var ago0 = mins < 1 ? 'Gerade eben' : 'Vor ' + mins + ' Min.'; return window.casoraTr ? window.casoraTr(ago0) : ago0; }
-      var tz = window.casoraTimeZone();
-      var since = 'Seit ' + (window.casoraDayKey(lc) === window.casoraDayKey(now) ? lc.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', timeZone: tz })
+      var mins = now - lc < 0 ? -1 : window.casoraAgoMin(now - lc);
+      if (mins >= 0 && mins < 60) { var ago0 = window.casoraAgo(ms).replace(/^./, function (c) { return c.toUpperCase(); }); return window.casoraTr ? window.casoraTr(ago0) : ago0; }
+      var since = 'Seit ' + (window.casoraDayKey(lc) === window.casoraDayKey(now) ? window.casoraClockAt(lc)
         : window.casoraShortDate(lc));
       return window.casoraTr ? window.casoraTr(since) : since;
     }
@@ -15175,6 +15319,8 @@ window.casoraMenuGlass = {
     // white-space: the button-card field (.ellipsis) keeps text on one line – the centre wraps between facts.
     // The centre is a safe inner circle: its square sits inside the ring's inner edge (radius 137 of 420), every line keeps
     // to it and long words break (hyphens) – text must never run into the ring (popup-geo.mjs „rad“).
+    // The centre's room is fixed, so its text leaves out the enlarged font of Android (window._casoraTextZoom): with it the
+    // full column cut the caption ("Target temperature") or the last line in half (#461).
     + '.hui-dl-c{position:absolute;left:20%;right:20%;top:20cqw;height:60cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;white-space:normal;'
     +   'hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:10 4 4;overflow-wrap:break-word;}'
     + '.hui-dl-c > *{max-width:100%;text-wrap:balance;}'
@@ -15184,22 +15330,22 @@ window.casoraMenuGlass = {
     // A long value breaks between its words, not inside one („Ems-land“); an over-long word still breaks (overflow-wrap).
     + '.hui-dl-c .hui-dl-w2 b{-webkit-hyphens:manual;hyphens:manual;}'
     + '.hui-dl-c .hui-st-val{justify-content:center;}'
-    + '.hui-dl-c .hui-st-n{font-size:clamp(46px, 18cqw, 80px);letter-spacing:-0.04em;line-height:1;}'
-    + '.hui-dl-c .hui-st-u{font-size:clamp(20px, 6.7cqw, 28px);}'
+    + '.hui-dl-c .hui-st-n{font-size:calc(clamp(46px, 18cqw, 80px) / var(--casora-text-zoom, 1));letter-spacing:-0.04em;line-height:1;}'
+    + '.hui-dl-c .hui-st-u{font-size:calc(clamp(20px, 6.7cqw, 28px) / var(--casora-text-zoom, 1));}'
     + '.hui-dl-c .hui-st-val.us{flex-direction:column;align-items:center;gap:4px;}'
-    + '.hui-dl-c .hui-st-val.us .hui-st-u{font-size:clamp(15px, 5.2cqw, 22px);white-space:nowrap;line-height:1.1;}'
+    + '.hui-dl-c .hui-st-val.us .hui-st-u{font-size:calc(clamp(15px, 5.2cqw, 22px) / var(--casora-text-zoom, 1));white-space:nowrap;line-height:1.1;}'
     // A state word as the value („Bereit“, „Trocknet Mopp“): at most two lines; a sentence („Parkt bis zum nächsten Zeitplan“)
     // takes the size of the S7 sentence and three lines.
     + '.hui-dl-c .hui-st-val.wd{max-width:92%;}'
-    + '.hui-dl-c .hui-st-val.wd .hui-st-n{font-size:clamp(26px, 8.6cqw, 36px);letter-spacing:-0.02em;line-height:1.08;'
+    + '.hui-dl-c .hui-st-val.wd .hui-st-n{font-size:calc(clamp(26px, 8.6cqw, 36px) / var(--casora-text-zoom, 1));letter-spacing:-0.02em;line-height:1.08;'
     +   'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}'
-    + '.hui-dl-c .hui-st-val.wd.wl .hui-st-n{font-size:clamp(19px, 6.2cqw, 26px);line-height:1.15;-webkit-line-clamp:3;}'
+    + '.hui-dl-c .hui-st-val.wd.wl .hui-st-n{font-size:calc(clamp(19px, 6.2cqw, 26px) / var(--casora-text-zoom, 1));line-height:1.15;-webkit-line-clamp:3;}'
     + '.hui-dl-c .hui-st-w{margin-top:8px;text-align:center;max-width:80%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}'
     // The caption sits where the circle is narrow: shorter lines, two at most, never cut with „…“ (review 2, DH-08).
-    + '.hui-dl-c .hui-dl-cap{font-size:clamp(13px, 4.4cqw, 15px);font-weight:600;line-height:1.2;color:' + S.sub + ';margin-bottom:4px;max-width:62%;'
+    + '.hui-dl-c .hui-dl-cap{font-size:calc(clamp(13px, 4.4cqw, 15px) / var(--casora-text-zoom, 1));font-weight:600;line-height:1.2;color:' + S.sub + ';margin-bottom:4px;max-width:62%;'
     +   'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}'
     // Facts sit low in the circle where it narrows: shorter lines, at most three.
-    + '.hui-dl-c .hui-dl-w2{font-size:13px;font-weight:600;color:' + S.sub + ';margin-top:4px;font-variant-numeric:tabular-nums;max-width:76%;'
+    + '.hui-dl-c .hui-dl-w2{font-size:calc(13px / var(--casora-text-zoom, 1));font-weight:600;color:' + S.sub + ';margin-top:4px;font-variant-numeric:tabular-nums;max-width:76%;'
     +   'display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}'
     + '.hui-dl-c .hui-dl-w2 b{font-weight:700;color:' + T.ink + ';}'
     // Two facts may take two lines each („Kilometerstand / 1.192 km“, „Letzte Fahrt / vor 86 Tagen“): three lines cut the
@@ -17279,7 +17425,7 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     var n = _pn && _pn[k];
     if (!n || !window.casoraPopup) return;
     var when = Date.parse(n.created_at || '');
-    var stamp = when ? new Date(when).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: window.casoraTimeZone() }) : '';
+    var stamp = when ? new Date(when).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short', hourCycle: window.casoraHourCycle().hourCycle, timeZone: window.casoraTimeZone() }) : '';
     // Inline handlers do not survive the card's rendering: one listener on the page, found by the attribute.
     // touchend as well as click: the popup's button-card cancels touchend, so on a phone no click follows a finger
     // tap and „Löschen“ did nothing (owner, iPhone, 16.11.2026). Same pattern as the other popup rows.
@@ -17487,14 +17633,13 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     return (st && st.attributes && st.attributes.device_class) || '';
   }
 
-  /* Kalendertage seit „vor m Minuten“ (#11): vor 36 Stunden ist gestern, nicht „vor 2 Tagen“.
-     Für alle „vor X T.“/„vor X Tagen“ der Module (statt Math.round(m / 1440)). */
   /* Whole minutes for a relative time („vor 2 Min.“): under one minute 0 – „gerade eben“ (owner, 01.11.2026), also
      where rounding said „vor 1 Min.“ from 30 s on; from one minute on rounded as before. ms: time since, in ms. */
   window.casoraAgoMin = function (ms) {
     var d = Number(ms);
     return d >= 60000 ? Math.round(d / 60000) : 0;
   };
+  /* Calendar days since „m minutes ago“. Casora's own code calls casoraAgo; this stays for card templates changed by hand. */
   window.casoraDaysAgo = function (m) {
     var now = Date.now(), then = now - Math.max(0, Number(m) || 0) * 60000;
     return Math.max(1, Math.round((window.casoraDayStart(now) - window.casoraDayStart(then)) / 86400000));
@@ -20454,8 +20599,12 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
 // null for the default of the quick menu (22-halten.js).
 // And for "Laundry still inside" (variable laundry_inside): window._casoraLaundryInside = null (until unloaded), minutes
 // after which the reminder goes (120/240/480), or 0 (never); 02-devices.js L.state reads it.
+// And for "Details on running tiles" (issue 425, variable tile_info): window._casoraTileInfo = 'turn' (default: one line
+// that takes turns) | 'lines' (below each other) | 'one' (the state only); tiles ask window.casoraTileInfo(own).
 // And for "Swipe between rooms" (issue 114, variable swipe_rooms): window._casoraSwipeRooms = true | false for
 // scripts/local/40-swipe-rooms.js on tablets (the phone reads swipe_rooms from its bottom bar card).
+// And for "Animate room changes" (variable animate_rooms, default on): window._casoraRoomAtOnce = true when a room
+// change shows the room at once. Every place that moves something on a room change asks window.casoraRoomAtOnce().
 (function () {
   if (window._casoraHoldWatch) return;
   window._casoraHoldWatch = true;
@@ -20504,6 +20653,8 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
   var sortOf = function (cfg) { return pick(cfg, 'tile_sort', normSort); };
   var tapOf = function (cfg) { return pick(cfg, 'badge_tap', normTap); };
   var swipeOf = function (cfg) { return pick(cfg, 'swipe_rooms', function (v) { return v === true || v === 'true'; }); };
+  // Returns a string, not false: pick() falls back to its default for a falsy hit, so "off" must be truthy here.
+  var atOnceOf = function (cfg) { return pick(cfg, 'animate_rooms', function (v) { return v === false || v === 'false' ? 'at_once' : 'animated'; }) === 'at_once'; };
 
   var timersOf = function (cfg) { return pick(cfg, 'hold_timers', normTimers); };
   // "off" → 0, "2h" → 120; anything else (empty, unknown) → null = until unloaded.
@@ -20513,6 +20664,10 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     return m && +m[1] >= 1 ? +m[1] * 60 : null;
   };
   var laundryOf = function (cfg) { return pick(cfg, 'laundry_inside', normLaundry); };
+
+  // "Details on running tiles" (variable tile_info): 'turn' (default) | 'lines' | 'one'.
+  var normInfo = function (v) { return v === 'one' || v === 'lines' ? v : 'turn'; };
+  var infoOf = function (cfg) { return pick(cfg, 'tile_info', normInfo); };
 
   var deep = function (root, tag, depth) {
     if (!root || depth > 10 || !root.querySelector) return null;
@@ -20543,28 +20698,40 @@ window.casoraSecurityIcon = window.casoraSecurityIcon || function (id, s, attrs)
     var cfg = root && root.lovelace && root.lovelace.config;
     if (!cfg) return window._casoraHoldMode;
     var m = memo && memo.get(cfg);
-    if (!m) { m = { hold: fromConfig(cfg), sort: sortOf(cfg), tap: tapOf(cfg), swipe: swipeOf(cfg), timers: timersOf(cfg), laundry: laundryOf(cfg) }; if (memo) memo.set(cfg, m); }
+    if (!m) { m = { hold: fromConfig(cfg), sort: sortOf(cfg), tap: tapOf(cfg), swipe: swipeOf(cfg), timers: timersOf(cfg), laundry: laundryOf(cfg), info: infoOf(cfg), atOnce: atOnceOf(cfg) }; if (memo) memo.set(cfg, m); }
     window._casoraHoldMode = m.hold;
     window._casoraSortMode = m.sort;
     window._casoraBadgeTap = m.tap;
     window._casoraSwipeRooms = m.swipe;
     window._casoraHoldTimers = m.timers;
     window._casoraLaundryInside = m.laundry;
+    window._casoraTileInfo = m.info;
+    window._casoraRoomAtOnce = m.atOnce;
     return m.hold;
   };
   window._casoraHoldModeOf = fromConfig;
   window._casoraHoldTimersOf = timersOf;
   window._casoraLaundryInsideOf = laundryOf;
+  window._casoraTileInfoOf = infoOf;
   window._casoraHoldModeRefresh = refresh;
   window._casoraSortModeOf = sortOf;
   window._casoraSortModeRefresh = function () { refresh(); return window._casoraSortMode; };
   window._casoraBadgeTapOf = tapOf;
-  // Asked while a card renders (a phone badge's tap_action is fixed when its row renders): look for the dashboard
-  // again even within the 5 s pause of a lookup that found none (the first one runs before the dashboard is there).
-  window.casoraBadgeTapToggle = function () {
+  // Asked when the answer is needed at once: look for the dashboard again even within the 5 s pause of a lookup that
+  // found none (the first one runs before the dashboard is there).
+  var lookAgain = function () {
     try { if (!root || !root.isConnected) lookedAt = 0; refresh(); } catch (e) { /* the last value stands */ }
-    return window._casoraBadgeTap === 'toggle';
   };
+  // Asked while a card renders: a phone badge's tap_action is fixed when its row renders.
+  window.casoraBadgeTapToggle = function () { lookAgain(); return window._casoraBadgeTap === 'toggle'; };
+  // How a tile shows its details; the tile's own choice wins over the dashboard's.
+  window.casoraTileInfo = function (own) {
+    if (own === 'one' || own === 'lines' || own === 'turn') return own;
+    lookAgain();
+    return window._casoraTileInfo || 'turn';
+  };
+  // Asked on a room change, which can come before any tap or right after the load (layout-offsets.js, filter-overlay.js).
+  window.casoraRoomAtOnce = function () { lookAgain(); return window._casoraRoomAtOnce === true; };
 
   ['pointerdown', 'keydown'].forEach(function (t) {
     window.addEventListener(t, function () { try { refresh(); } catch (e) { /* bleibt beim letzten Wert */ } }, { capture: true, passive: true });

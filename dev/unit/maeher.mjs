@@ -4,10 +4,12 @@
 //   node dev/unit/maeher.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadBattery, loadSaverClock } from './lib/core_clock.mjs';
+import { loadBattery, loadSaverClock, clockDocument } from './lib/core_clock.mjs';
 
 globalThis.window = globalThis;
-loadSaverClock(window);
+// casoraUse12() reads the profile from this document (hass.locale.time_format); the test switches it.
+const clockDoc = clockDocument();
+loadSaverClock(window, { document: clockDoc });
 globalThis.document = { querySelector: () => null };
 const src = (p) => fs.readFileSync(new URL('../../custom_components/casora/scripts/local/' + p, import.meta.url), 'utf8');
 loadBattery(window);
@@ -136,6 +138,24 @@ window._casoraUI.group = (rows) => rows.map((r) => '<row ' + r.label + (r.out ? 
 const hh = M.sec('hist', c, states, Object.assign({}, hass, { callApi: () => new Promise(() => {}) }), null);
 // „Ganzer Verlauf ↗“ is a row (blueprint rule 6) that goes to HA's history.
 assert.ok(/Wird geladen/.test(hh) && /<row Ganzer Verlauf go=\/history\?entity_id=lawn_mower\.gartenzwerg_lawn_mower&start_date=/.test(hh), hh);
+// Verlauf-Zeilen: die Zeitspalte ist 64 px breit im 12-Stunden-Profil, sonst 46 px (wie bisher).
+async function verlauf(fmt, last) {
+  clockDoc.hass.locale.time_format = fmt;
+  const now = Date.now(), H = 3600000, iso = (ms) => new Date(ms).toISOString();
+  const rows = [{ state: 'mowing', last_changed: iso(now - 5 * H) }, { state: 'docked', last_changed: iso(now - 4 * H) },
+    { state: 'mowing', last_changed: iso(now - 3 * H) }, { state: 'docked', last_changed: iso(now - 2 * H) }];
+  const st = { ...states, [ID]: { ...states[ID], last_changed: last } };
+  const h = { ...hass, states: st, callApi: () => Promise.resolve([rows]) };
+  M.sec('hist', c, st, h, null);
+  await new Promise((r) => setTimeout(r, 0));
+  return M.sec('hist', c, st, h, null);
+}
+const m12 = await verlauf('12', '2026-12-25T10:00:00Z');
+assert.equal((m12.match(/minmax\(64px,max-content\)/g) || []).length, 2, '12 h: jede Fahrt-Zeile 64 px: ' + m12);
+assert.ok(!m12.includes('minmax(46px'), '12 h: keine 46-px-Spalte');
+const m24 = await verlauf('24', '2026-12-25T11:00:00Z');
+assert.equal((m24.match(/minmax\(46px,max-content\)/g) || []).length, 2, '24 h: jede Fahrt-Zeile 46 px: ' + m24);
+assert.ok(!m24.includes('minmax(64px'), '24 h: keine 64-px-Spalte');
 // Low battery follows the Studio limit (casoraBattery, default 20 %).
 const warns = (pct, limit) => {
   window.CASORA_NOTIFY_BATTERY = limit;

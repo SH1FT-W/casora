@@ -734,8 +734,7 @@
     const ready = window._casoraAiReady(states);
     if (!ready && !it) return '';
     const esc = window.casoraEsc || function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-    const ago = (ts) => { const t = Date.parse(ts); if (isNaN(t)) return ''; const m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - t) : Math.max(0, Math.round((Date.now() - t) / 60000)));
-      return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + (window.casoraDaysAgo ? window.casoraDaysAgo(m) : Math.round(m / 1440)) + ' T.'; };
+    const ago = (ts) => { const t = Date.parse(ts); return isNaN(t) ? '' : window.casoraAgo(t, true); };
     const Z = { gut: ['Alles im grünen Bereich', 'var(--casora-popup-ui-good, #30D158)', 'mdi:check-circle'],
                 beobachten: ['Beobachten', 'var(--casora-popup-ui-warn, #FF9F0A)', 'mdi:eye-outline'],
                 handeln: ['Handeln', 'var(--casora-color-red-text, var(--casora-popup-ui-bad, #FF453A))', 'mdi:alert'] };
@@ -1641,23 +1640,14 @@
     var h = Math.floor(min / 60), m = min % 60;
     return h ? h + ' Std.' + (m ? ' ' + m + ' Min.' : '') : m + ' Min.';
   };
-  var clock = function (d) { return d.toLocaleTimeString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { hour: '2-digit', minute: '2-digit', timeZone: window.casoraTimeZone() }); };
+  var clock = function (d) { return window.casoraClockAt(d); };
   var day = function (d) {
     var diff = Math.round((window.casoraDayStart(Date.now()) - window.casoraDayStart(d)) / 86400000);
     if (diff === 0) return 'Heute';
     if (diff === 1) return 'Gestern';
     return d.toLocaleDateString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: window.casoraTimeZone() });
   };
-  var ago = function (d) {
-    var m = (window.casoraAgoMin ? window.casoraAgoMin(Date.now() - d.getTime()) : Math.round((Date.now() - d.getTime()) / 60000));
-    if (m < 1) return 'gerade eben';
-    if (m < 60) return 'vor ' + m + ' Min.';
-    var h = Math.round(m / 60);
-    // Calendar days instead of 24 h blocks: 36 hours ago is still "gestern" (#11).
-    var dd = Math.round((window.casoraDayStart(Date.now()) - window.casoraDayStart(d)) / 86400000);
-    if (h < 24 || dd < 1) return 'vor ' + h + ' Std.';
-    return dd === 1 ? 'gestern' : 'vor ' + dd + ' Tagen';
-  };
+  var ago = function (d) { return window.casoraAgo(d.getTime() || Date.now()); };   // an unreadable time reads „gerade eben“
   var HASS = function () { var h = document.querySelector('home-assistant'); return (h && h.hass) || null; };
   /* State text as HA translates it (programs and phases of the manufacturer integrations). */
   var fmt = function (states, e) {
@@ -2095,7 +2085,7 @@
         if (rem != null) {
           var h = Math.floor(rem / 60), m = Math.round(rem % 60);
           if (m === 60) { h++; m = 0; }
-          value = h ? h + ':' + (m < 10 ? '0' : '') + m : String(m);
+          value = h ? h + ':' + (m < 10 ? '0' : '') + m : String(m);   // display-zone: duration, time left
           unit = h ? 'Std. übrig' : 'Min. übrig';
           sub.push(s[0]);
         }
@@ -2604,7 +2594,7 @@
     var out = [[prog, phase].filter(function (x, i, l) { return x && x !== word && l.indexOf(x) === i; }).join(' · ')];
     if (rem != null && rem > 0) {
       var t = Math.max(1, Math.round(rem)), h = Math.floor(t / 60), m = t % 60;
-      out.push(h ? h + ':' + (m < 10 ? '0' : '') + m + ' Std. übrig' : m + ' Min. übrig', 'Fertig um ' + clock(new Date(Date.now() + rem * 60000)));
+      out.push(h ? h + ':' + (m < 10 ? '0' : '') + m + ' Std. übrig' : m + ' Min. übrig', 'Fertig um ' + clock(new Date(Date.now() + rem * 60000)));   // display-zone: duration, time left (the finish time comes from clock())
     }
     return out.filter(Boolean);
   };
@@ -2617,11 +2607,28 @@
         + 'font-size:.93em;line-height:1.35;font-variant-numeric:tabular-nums">' + esc(x) + '</span>';
     }).join('');
   };
-  L.more = function (entity, V, states, hass) {
+  L.moreLines = function (entity, V, states, hass) {
     var id = (V && V.appliance_state) || (entity && entity.entity_id), s = L.state(states, id);
-    if (!s[2]) return '';
+    if (!s[2]) return [];
     var c = L.resolve(entity, V, states, hass);
-    return L.linesHtml(L.runLines(progOf(c, states), phaseOf(c, states), remOf(c, states), s[0]));
+    return L.runLines(progOf(c, states), phaseOf(c, states), remOf(c, states), s[0]);
+  };
+  L.more = function (entity, V, states, hass) { return L.linesHtml(L.moreLines(entity, V, states, hass)); };
+  /* The state (html, already fitted) with its lines the way the Studio says (tile_info: one | lines | turn). Paused or
+     in need of help, a line that takes turns would hide just that: the state stands still. */
+  L.face = function (html, lines, s, V) {
+    var how = lines.length ? (window.casoraTileInfo ? window.casoraTileInfo(V && V.tile_info) : 'lines') : 'one';
+    if (how === 'lines') return html + L.linesHtml(lines);
+    if (how === 'one' || !window.casoraTurnHtml || s[1] === 'warn' || s[1] === 'bad') return html;
+    // Narrow tile: "1:20 Std." and "bis 12:08" instead of a cut-off line.
+    return window.casoraTurnHtml([html].concat(lines.map(function (x) {
+      var short = x.replace(/ übrig$/, '').replace(/^Fertig um /, 'bis ');
+      return short !== x && window.casoraStateFit ? window.casoraStateFit(x, undefined, short) : esc(x);
+    })));
+  };
+  L.tileHtml = function (entity, V, states, hass, fit) {
+    return L.face(fit(L.tile(entity, V, states)), L.moreLines(entity, V, states, hass),
+      L.state(states, (V && V.appliance_state) || (entity && entity.entity_id)), V);
   };
   /* Highlight the tile: running, paused, waiting to start – or laundry still inside.
      Language-independent via L.state so Home Connect ("run") and Miele ("in_use") light up too. */
@@ -3012,7 +3019,7 @@
   var hassNow = function () { var ha = document.querySelector('home-assistant'); return (ha && ha.hass) || null; };
   var two = function (n) { return (n < 10 ? '0' : '') + n; };
   // The start time is typed and shown in the Display zone: hhmm and delayFor read the same clock.
-  var hhmm = function (ms) { var w = window.casoraWall(ms); return two(w.hour) + ':' + two(w.minute); };
+  var hhmm = function (ms) { var w = window.casoraWall(ms); return two(w.hour) + ':' + two(w.minute); };   // display-zone: value, the input field of the start time
   var nextDay = function (ms) { return window.casoraDayKey(ms) !== window.casoraDayKey(Date.now()); };
   var fin = function (x) { var n = parseFloat(x); return isFinite(n) ? n : null; };
   D._c = {};      // last resolved card per operation state entity (start interceptor, time input)
@@ -3333,7 +3340,7 @@
       var sub = [], value = s[0], unit = null, tone = s[1];
       if (active && rem != null && rem > 0) {
         var h = Math.floor(rem / 60), m = Math.round(rem % 60);
-        value = h ? h + ':' + (m < 10 ? '0' : '') + m : String(m);
+        value = h ? h + ':' + (m < 10 ? '0' : '') + m : String(m);   // display-zone: duration, time left
         unit = h ? 'Std. übrig' : 'Min. übrig';
         sub.push(ph || s[0]);
         if (prog) sub.push(prog);
@@ -3544,6 +3551,8 @@
     var c = D.resolve(entity, V, states, hass);
     var s = L.state(states, c.st);
     if (s[2]) {
+      // Paused or in need of help: that word, not the phase it stopped in.
+      if (s[1] === 'warn' || s[1] === 'bad') return s[0];
       // No time left on the tile (23.09.) – it is in the popup.
       return PHASE[U.str(states, c.phase)] || s[0];
     }
@@ -3551,11 +3560,16 @@
     return todo.length ? s[0] + ' · ' + todo[0][0] + (todo.length > 1 ? ' +' + (todo.length - 1) : '') : s[0];
   };
   // Programme, time left and end on a large running tile, like the washing machine's (#425).
-  D.more = function (entity, V, states, hass) {
+  D.moreLines = function (entity, V, states, hass) {
     var c = D.resolve(entity, V, states, hass), s = L.state(states, c.st), OV = window._casoraOven;
-    if (!s[2] || (OV && OV.is(hass, c.st))) return '';
+    if (!s[2] || (OV && OV.is(hass, c.st))) return [];
     var prog = progName(U.str(states, c.program), states[c.program]) || progName(U.str(states, c.sel), states[c.sel]);
-    return L.linesHtml(L.runLines(prog, null, minutes(states, c.remaining), s[0]));
+    return L.runLines(prog, null, minutes(states, c.remaining), s[0]);
+  };
+  D.more = function (entity, V, states, hass) { return L.linesHtml(D.moreLines(entity, V, states, hass)); };
+  D.tileHtml = function (entity, V, states, hass, fit) {
+    var s = L.state(states, D.resolve(entity, V, states, hass).st);
+    return L.face(fit(D.tile(entity, V, states, hass)), D.moreLines(entity, V, states, hass), s, V);
   };
   D.level = function (entity, V, states, hass) {
     var c = D.resolve(entity, V, states, hass);
@@ -3950,7 +3964,7 @@
       var sub = [], value = s[0], unit = null, tone = s[1];
       if (active && rem != null && rem > 0) {
         var h = Math.floor(rem / 60), m = Math.round(rem % 60);
-        value = h ? h + ':' + (m < 10 ? '0' : '') + m : String(m);
+        value = h ? h + ':' + (m < 10 ? '0' : '') + m : String(m);   // display-zone: duration, time left
         unit = h ? 'Std. übrig' : 'Min. übrig';
         sub.push(step && step !== 'Druckt' ? step : s[0]);
       } else if (active && step) sub.push(step);
@@ -5296,7 +5310,7 @@
         var dOn = on(c.dnd);
         var ds = U.str(states, c.dndStart), de = U.str(states, c.dndEnd);
         rs.push(UI.row.toggle({ icon: 'mdi:moon-waning-crescent', label: 'Nicht stören',
-          sub: ds && de ? ds.slice(0, 5) + '–' + de.slice(0, 5) + ' Uhr' : null, on: dOn, entity: c.dnd }));
+          sub: ds && de ? [ds, de].map(function (s) { var p = s.split(':'); return window.casoraWallText(+p[0], +p[1]); }).join('–') + ' Uhr' : null, on: dOn, entity: c.dnd }));
       }
       if (ok(c.lock)) {
         var lOn = on(c.lock);
@@ -5571,7 +5585,7 @@
   var PHASE = { prerinse: 'Vorspülen', mainwash: 'Hauptwäsche', finalrinse: 'Klarspülen', drying: 'Trocknen' };
   var str = function (states, id) { var s = id && states[id] && states[id].state; return !s || s === 'unknown' || s === 'unavailable' ? null : s; };
   var num = function (states, id) { var s = str(states, id); var n = s == null ? NaN : parseFloat(s); return isNaN(n) ? null : n; };
-  var clock = function (d) { return d.toLocaleTimeString(window.casoraLocale ? window.casoraLocale() : 'de-DE', { hour: '2-digit', minute: '2-digit', timeZone: window.casoraTimeZone() }); };
+  var clock = function (d) { return window.casoraClockAt(d); };
   // ids: { st, progress, remaining, end, program, phase }
   window._casoraApplianceStage = function (ids, states) {
     var UI = window._casoraUI;
@@ -5593,7 +5607,7 @@
     var value = m[0], unit = '';
     if (active && left != null && left > 0) {
       var h = Math.floor(left / 60), mi = Math.round(left % 60);
-      value = h ? h + ':' + (mi < 10 ? '0' : '') + mi : String(mi);
+      value = h ? h + ':' + (mi < 10 ? '0' : '') + mi : String(mi);   // display-zone: duration, time left
       unit = h ? 'Std. übrig' : 'Min. übrig';
     }
     var word = [value !== m[0] ? m[0] : null, phase, prog].filter(Boolean).join(' · ') || null;
@@ -5626,8 +5640,7 @@
   var bad = function (s) { return s == null || s === '' || s === 'unknown' || s === 'unavailable'; };
   var str = function (states, id) { var s = id && states[id] && states[id].state; return bad(s) ? null : String(s); };
   var num = function (states, id) { var s = str(states, id), n = s == null ? NaN : parseFloat(s); return isFinite(n) ? n : null; };
-  var loc = function () { return window.casoraLocale ? window.casoraLocale() : 'de-DE'; };
-  var clock = function (d) { return d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit', timeZone: window.casoraTimeZone() }); };
+  var clock = function (d) { return window.casoraClockAt(d); };
   // Recognition and the field table: casoraOvenFind (00-finder.js, shared with the Studio and live_finder.py).
   var OF = function () { return window.casoraOvenFind; };
   var list = function (hass, id) {

@@ -109,6 +109,9 @@ guard({ type: 'click', composedPath: () => [el({}, 'header-close'), pop], preven
 assert.ok(!blocked, '✕ closes');
 guard({ type: 'click', composedPath: () => [el({}, 'header-switch'), pop], preventDefault() {}, stopImmediatePropagation() { blocked = true; } });
 assert.ok(blocked, 'the head switch: blocked (and hidden)');
+// A page button (Move here) is a view tap, but with the control mark (data-casora-act) the guard blocks it in a View only popup.
+assert.ok(!click(el({ 'data-casora-page': 'musicMove|a|b' })), 'a page button: allowed');
+assert.ok(click(el({ 'data-casora-page': 'musicMove|a|b', 'data-casora-act': '' }), el({}, 'hui-row')), 'a page button with the control mark: blocked');
 w.casoraPopup = { element: { hasAttribute: (a) => a === 'open' } };
 assert.ok(!click(el({ 'data-casora-svc': '{}' })), 'a normal popup is untouched');
 

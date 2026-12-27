@@ -99,11 +99,8 @@
     if (best != null && save >= 0.02) {
       var ct = Math.round(save * 100);
       var later = bh > h;
-      // Uhrzeit im Format der Sprache (1.2.1, E1): deutsch „19 Uhr“, englisch „7:00 PM“ (en-GB „19:00“).
-      var at = /^de/i.test(loc()) ? bh + ' Uhr' : (function () {
-        var u = window.casoraUse12();
-        return new Date(Date.UTC(2000, 0, 1, bh)).toLocaleTimeString(loc(), { hour: u ? 'numeric' : '2-digit', minute: '2-digit', hourCycle: u ? 'h12' : 'h23', timeZone: 'UTC' });   // bh is an hour of the house's clock, no instant
-      })();
+      // Uhrzeit nach dem Profil: deutsch „19 Uhr“, sonst „19:00“ bzw. „7:00 PM“.
+      var at = /^de/i.test(loc()) && !window.casoraUse12() ? bh + ' Uhr' : window.casoraWallText(bh, 0);   // bh is an hour of the house's clock, no instant
       var title = bh >= 17 ? (later ? 'Warte bis heute Abend' : 'Warte bis morgen Abend')
         : bh <= 10 ? (later ? 'Warte bis heute Vormittag' : 'Warte bis morgen früh')
           : (later ? 'Warte bis ' + at : 'Warte bis morgen ' + at);
@@ -320,7 +317,7 @@
     var t0 = Date.now(), now = window.casoraHomeWall(t0).hour;   // the curve's hours are Home Assistant's (tanken.py)
     for (h = 6; h <= 23; h++) {
       if (T[h] == null) continue;
-      out.push({ t: window.casoraHomeDayTime(t0, h * 60), v: T[h], tick: h % 3 === 0 ? h : null,
+      out.push({ t: window.casoraHomeDayTime(t0, h * 60), v: T[h], tick: h % 3 ? null : window.casoraUse12() ? window.casoraHourText(h, true) : h,
         color: h === now ? k.ACC : T[h] <= lo + span * 0.3 ? k.GOOD : null });
     }
     return out;
@@ -698,8 +695,7 @@
   var stamp = function (iso) {
     var t = Date.parse(iso || '');
     if (isNaN(t)) return null;
-    var u = window.casoraUse12();
-    return new Date(t).toLocaleTimeString(loc(), { hour: u ? 'numeric' : '2-digit', minute: '2-digit', hourCycle: u ? 'h12' : 'h23', timeZone: window.casoraTimeZone() });
+    return window.casoraClockAt(t);
   };
 
   // The view for one Tanken sensor id. car = { tank, range } or {}; it never looks up a car.

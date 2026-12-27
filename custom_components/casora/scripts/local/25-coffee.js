@@ -1612,7 +1612,7 @@
   K.preText = preText;
   // "Heute 07:12", "Gestern 18:34", else date with time.
   var whenTxt = function (ms) {
-    var d = new Date(ms), hm = d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit', timeZone: window.casoraTimeZone() }), days = Math.round((window.casoraDayStart(Date.now()) - window.casoraDayStart(ms)) / 86400000);
+    var d = new Date(ms), hm = window.casoraClockAt(ms), days = Math.round((window.casoraDayStart(Date.now()) - window.casoraDayStart(ms)) / 86400000);
     return days === 0 ? 'Heute ' + hm : days === 1 ? 'Gestern ' + hm : d.toLocaleDateString(loc(), { day: 'numeric', month: 'numeric', timeZone: window.casoraTimeZone() }) + ' ' + hm;
   };
   var fmtW = function (w) { return (w < 10 ? w.toLocaleString(loc(), { maximumFractionDigits: 1 }) : Math.round(w).toLocaleString(loc())) + ' W'; };

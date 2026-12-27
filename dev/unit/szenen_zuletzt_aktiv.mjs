@@ -7,7 +7,7 @@
 process.env.TZ = 'Europe/Berlin';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadSaverClock } from './lib/core_clock.mjs';
+import { loadCoreAgo } from './lib/core_clock.mjs';
 
 const root = new URL('../../', import.meta.url);
 const read = (p) => fs.readFileSync(new URL(p, root), 'utf8');
@@ -48,7 +48,7 @@ const hass = {
 };
 const store = {};
 const window = {};
-loadSaverClock(window);
+loadCoreAgo(window);
 const document = {
   querySelector: (q) => (q === 'home-assistant' ? { hass } : null),
   addEventListener() {}, createElement: () => ({ style: {} }), head: { appendChild() {} },
@@ -115,7 +115,7 @@ assert.ok(SC.activeList.toString().includes('lastActive'));
 
 // Desktop-Badge und Gruppen-Badge: „gerade eben“ bzw. „vor 8 Min.“ statt „vor 2 Tagen“.
 const badge = (id) => new Function('window', 'entity', 'states', 'variables', body(T.casora_badge_scene.name))(
-  loadSaverClock({ _casoraSC: { isActive: () => false, lastActive: SC.lastActive.bind(SC) } }), states[id], states, {});
+  loadCoreAgo({ _casoraSC: { isActive: () => false, lastActive: SC.lastActive.bind(SC) } }), states[id], states, {});
 assert.ok(badge('scene.stimmung').includes('vor 8 Min.'), badge('scene.stimmung'));
 assert.ok(badge('scene.ohne').includes('gestern'));
 // Handy-Zeile (Kern, chipHtml): gleiche Zeit.

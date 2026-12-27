@@ -15,7 +15,7 @@
   var ROW = 'var(--casora-soft-row-fill, rgba(140,115,90,0.07))';
   var CTL = 'var(--casora-soft-control-fill, rgba(140,115,90,0.10))';
 
-  // ── Media (casora_media, casora_now_playing_chip/_primary) ─────────────────
+  // ── Media (casora_media) ─────────────────
   // Extra rules after the media popup's own <style> (soft only):
   // label, large round cover corner, round progress and volume bars,
   // sand circles for the buttons, play button in colour, sources as sand pills.
@@ -269,9 +269,9 @@
   AL.since = function (iso, now) {
     var t = iso ? new Date(iso) : null;
     if (!t || isNaN(t.getTime())) return '';
-    var n = now || new Date(), loc = window.casoraLocale ? window.casoraLocale() : 'de-DE', timeZone = window.casoraTimeZone();
+    var n = now || new Date();
     var same = window.casoraDayKey(t) === window.casoraDayKey(n);
-    return 'Seit ' + (same ? t.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', timeZone: timeZone })
+    return 'Seit ' + (same ? window.casoraClockAt(t)
       : window.casoraShortDate(t));
   };
   AL.line = function (ent, states) {

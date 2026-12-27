@@ -61,7 +61,7 @@ for (const k of Object.keys(TPL).sort()) {
   add({ id: 'vorlage:' + k, familie, quelle: src, gruppe, vorlage: k, erbt: ch.slice(1), entitaet: ent,
     oeffnen: `button-card mit Vorlage ${k} (window.__pierce('button-card'), _config.template enthält ${k})`, zustaende: z, geraete });
   // Popup dieser Kachel/dieses Badges (eigene Popup-Vorlage oder Popup direkt in der Vorlage).
-  if (opensPopup(k) && !/^casora_(room|mobile_\w+|scene_row|menu_icon|time|now_playing_(chip|controls|header|primary))$/.test(k)) {
+  if (opensPopup(k) && !/^casora_(room|mobile_\w+|scene_row|menu_icon|time|now_playing_(controls|header|primary))$/.test(k)) {
     const pv = ch.find((c) => /^casora_popup_/.test(c) && c !== 'casora_popup_base') || ch.find((c) => c === 'casora_climate_popup') || null;
     const pz = ['standard'];
     if (ent && SCHALTBAR.test(k)) pz.push('an', 'aus');

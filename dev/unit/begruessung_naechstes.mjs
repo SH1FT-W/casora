@@ -80,7 +80,7 @@ assert.equal(picked(['calendar.arbeit'])(both), 'Heute 11:00 Meeting', 'a pick g
     assert.equal(en({}, { bins: [{ label: 'Bio', days: 0 }] }), 'Today Organic', 'English: „Bio“ too');
     assert.equal(en({}, { bins: [{ label: 'Bio + Restmüll', days: 3 }] }), 'Thursday Organic + General waste', 'English: a joined name part by part');
     assert.equal(en({}, { bins: [{ label: 'Tonne Hof', days: 1 }] }), 'Tomorrow Tonne Hof', 'English: an own name stays');
-    assert.equal(en({ 'calendar.a': cal('Zahnarzt', '2026-11-09 15:00:00') }, { bins: [] }), 'Today 15:00 Zahnarzt', 'English: the calendar title stays');
+    assert.equal(en({ 'calendar.a': cal('Zahnarzt', '2026-11-09 15:00:00') }, { bins: [] }), 'Today 3:00 PM Zahnarzt', 'English: the calendar title stays, the time in 12 hours');
   } finally { delete window.casoraTr; }
 }
 // #189: the line also stands under the room name (title „Room name“), still only when switched on; with the switch off

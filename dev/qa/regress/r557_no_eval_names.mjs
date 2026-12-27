@@ -156,7 +156,7 @@ if (dash.phone) {
   await fakeStates(ph.page, patch, { sticky: true });
   await ph.page.waitForTimeout(2500);
   await check('Phone home: nothing ran', !(await pwned(ph.page)));
-  // Tap on a now-playing row (09-weich-wiedergabe.js open): builds a casora_now_playing_primary card for the tap.
+  // Tap on a now-playing row (09-weich-wiedergabe.js open): opens the row's popup (openRec, a casora_media or casora_game card).
   const tapped = await ph.page.evaluate(() => {
     const M = window._casoraNPSoft;
     const e = M && M._entries && M._entries().find((x) => x.kind === 'phone' && (x.list || []).length);

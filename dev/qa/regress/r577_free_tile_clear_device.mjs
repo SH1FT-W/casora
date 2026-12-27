@@ -39,16 +39,21 @@ atFinish(async () => {
   usePage(o.page);
   const H = (fn, a) => o.page.evaluate(fn, a);
   await studio(o.page, desk.url);
-  await H(async ([sw, temp]) => {
+  // The wait sits here, not inside the page: Chromium sometimes garbage-collects a promise that page.evaluate awaits
+  // ("Promise was collected"), and Playwright reports that as "Execution context was destroyed … navigation".
+  await H(([sw, temp]) => {
     const p = window.__panel(), room = p._state.compact.rooms[0];
     const tile = { type: 'custom:button-card', template: 'casora_free', entity: sw, name: 'Universal-Kachel',
       variables: { qa_r577: true, size: 'auto', free_values: [temp] } };
     room.tiles.push(tile);
     p._room = 0; p._sel = null; p._renderTabs(); p._syncPreview();
-    await new Promise((r) => setTimeout(r, 600));
+  }, [sw.entity_id, temp.entity_id]);
+  await o.page.waitForTimeout(600);
+  await H(() => {
+    const p = window.__panel(), tile = p._state.compact.rooms[0].tiles.find((z) => (z.variables || {}).qa_r577);
     p._select({ group: 'tiles', key: p._tileKey(tile) });
     p._renderForm();
-  }, [sw.entity_id, temp.entity_id]);
+  });
   await o.page.waitForTimeout(1500);
   // The tile's device field: the combo that shows the switch (its title ends in "(<id>)").
   const x = await H((id) => {

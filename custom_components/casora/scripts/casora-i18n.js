@@ -410,6 +410,17 @@
   }
 
   window.casoraTr = tr;
+  // Readiness for casora-local.js's calm first load: 'wait' until button-card's _unsafeHTMLorNot is patched (so every
+  // card drawn from now on is translated) and HA's language with its phrases is in (phTable() asks for them, so the
+  // wait also starts the fetch). Then 'source' for German, whose cards drawn so far are right, or 'redraw' for any
+  // other language, whose cards drawn before must be drawn again.
+  window.casoraTrState = function () {
+    if (!patched || !hassOf()) return 'wait';
+    phTable();
+    var w = pick(lang());
+    if (!w || w === 'de') return 'source';
+    return w in PHRASES ? 'redraw' : 'wait';
+  };
 
   var patched = false;
   function redraw() {

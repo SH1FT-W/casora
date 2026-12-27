@@ -427,7 +427,6 @@ Casora:
   casora-np-backdrop: var(--casora-glass-backdrop)
   casora-np-rim: var(--ha-card-box-shadow)
   casora-np-ring: 0
-  casora-np-chip-rim: none
   casora-np-scrim: none
   casora-np-bloom: 0
   casora-np-art-fill: var(--casora-soft-control-fill)

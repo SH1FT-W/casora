@@ -119,7 +119,7 @@
       if (p[0] < starts[0]) { prev = +p[1]; return; }
       if (p[0] >= last) return;
       while (r < n - 1 && p[0] >= starts[r + 1]) r++;
-      var w = wall(p[0]), c = per === 'day' ? w.day - 1 : w.hour, k = r + ':' + c;
+      var w = wall(p[0]), c = per === 'day' ? w.day - 1 : w.hour, k = r + ':' + c;   // display-zone: value, a map key
       var a = acc[k] || (acc[k] = { s: 0, n: 0 });
       a.s += +p[1]; a.n++;
     });

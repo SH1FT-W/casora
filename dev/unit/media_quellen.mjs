@@ -4,7 +4,7 @@
 //  - u07-12: the tile wrote „Artist - Title“; Casora separates with „ · “.
 //  - u07-13: video apps (YouTube, Mediathek) on a TV had a speaker icon.
 //   node dev/unit/media_quellen.mjs
-// @deckt: dashboards/casora/button_card_templates.json#casora_media,casora_now_playing_chip,casora_now_playing_primary
+// @deckt: dashboards/casora/button_card_templates.json#casora_media
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -15,7 +15,7 @@ const tv = (attrs) => ({ entity_id: 'media_player.qa_fernseher', state: 'playing
   attributes: Object.assign({ device_class: 'tv', supported_features: 1 | 4 | 16 | 32 | 16384 | 2048, volume_level: 0.2,
     source_list: ['Live-TV', 'HDMI 1', 'YouTube', 'Mediathek'] }, attrs || {}) });
 
-for (const name of ['casora_media', 'casora_now_playing_chip', 'casora_now_playing_primary']) {
+for (const name of ['casora_media']) {
   const content = tpl[name].tap_action.casora_popup.content;
   const lit = content.match(/custom_fields: \{ body: ("\[\[\[\\n  const UI = window\._casoraUI;[\s\S]*?\]\]\]") \}/);
   assert.ok(lit, name + ': wheel body found');

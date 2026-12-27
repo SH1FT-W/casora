@@ -79,15 +79,8 @@
   };
   // Timestamp → „seit 12 Min.“, „seit 9 Std.“, „seit 1 Tag“, „seit 2 Tagen“ (days written out: it sits in the
   // row's subline now, not as a short value on the right).
-  P.since = function (ts, now) {
-    var t = Date.parse(ts);
-    if (isNaN(t)) return null;
-    var m = Math.max(1, Math.round(((now || Date.now()) - t) / 60000));
-    if (m < 60) return 'seit ' + m + ' Min.';
-    var h = Math.round(m / 60);
-    if (h < 24) return 'seit ' + h + ' Std.';
-    var days = Math.max(1, Math.floor(m / 1440));
-    return 'seit ' + days + (days === 1 ? ' Tag' : ' Tagen');
+  P.since = function (ts) {
+    return window.casoraSinceMinute(ts);
   };
   // Short reason per reason_key; the status tells silent (check) from failed. since (optional, P.since)
   // goes into the sentence: „Antwortet seit 2 Tagen nicht“, „Still seit 9 Std.“.

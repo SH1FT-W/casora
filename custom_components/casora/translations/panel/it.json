@@ -565,6 +565,9 @@
     "Group rooms by category on the phone": "Raggruppa le stanze per categoria sul telefono",
     "Swipe between rooms": "Scorri tra le stanze",
     "On a phone or tablet, swipe left or right on Home or an open room to get to the next or previous room, in the order of the room menu.": "Su telefono o tablet, scorri a sinistra o a destra sulla Home o su una stanza aperta per passare alla stanza successiva o precedente, nell'ordine del menu delle stanze.",
+    "Animate room changes": "Anima i cambi di stanza",
+    "On phone, tablet and desktop.": "Su telefono, tablet e computer.",
+    "Photo, title and tiles move when you change rooms. Off: the room is there at once.": "Foto, titolo e schede si muovono quando cambi stanza. Disattivato: la stanza è subito lì.",
     "On phone and tablet, in the order of the room menu.": "Su telefono e tablet, nell'ordine del menu delle stanze.",
     "Room bar": "Barra delle stanze",
     "The bar at the top with Home and your rooms, on desktop and tablet.": "La barra in alto con Casa e le tue stanze, su desktop e tablet.",
@@ -3397,7 +3400,15 @@
     "Date size": "Dimensione della data",
     "Show room bar": "Mostra barra delle stanze",
     "Off for a tablet that belongs to one room. Swiping between rooms still works when it is switched on.": "Disattivata per un tablet che appartiene a una sola stanza. Lo scorrimento tra le stanze funziona ancora se è attivo.",
-    "Tampering with a doorbell, sensor or keypad comes as an ordinary message.": "La manomissione di un campanello, sensore o tastierino arriva come messaggio normale."
+    "Tampering with a doorbell, sensor or keypad comes as an ordinary message.": "La manomissione di un campanello, sensore o tastierino arriva come messaggio normale.",
+    "Details on running tiles": "Dettagli sulle schede in funzione",
+    "Taking turns in one line": "A turno su una riga",
+    "Several lines": "Più righe",
+    "Only the state": "Solo lo stato",
+    "Program, time left and end while the washer, dryer or dishwasher runs. A single tile can differ: open it and choose there.": "Programma, tempo rimanente e fine mentre lavatrice, asciugatrice o lavastoviglie sono in funzione. Una singola scheda può essere diversa: aprila e scegli lì.",
+    "One line, several lines, or taking turns.": "Una riga, più righe o a turno.",
+    "Details while running": "Dettagli in funzione",
+    "Like the dashboard": "Come la dashboard"
   },
   "patterns": [
     [

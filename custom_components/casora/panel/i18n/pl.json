@@ -564,6 +564,9 @@
 "Group rooms by category on the phone":"Grupuj pokoje według kategorii na telefonie",
 "Swipe between rooms":"Przesuwanie między pokojami",
 "On a phone or tablet, swipe left or right on Home or an open room to get to the next or previous room, in the order of the room menu.":"Na telefonie lub tablecie przesuń w lewo lub w prawo na stronie głównej lub otwartym pokoju, aby przejść do następnego lub poprzedniego pokoju, w kolejności menu pokoi.",
+"Animate room changes":"Animuj zmiany pokoju",
+"On phone, tablet and desktop.":"Na telefonie, tablecie i komputerze.",
+"Photo, title and tiles move when you change rooms. Off: the room is there at once.":"Zdjęcie, tytuł i kafelki poruszają się przy zmianie pokoju. Wyłączone: pokój pojawia się od razu.",
 "On phone and tablet, in the order of the room menu.":"Na telefonie i tablecie, w kolejności menu pokoi.",
 "Room bar":"Pasek pomieszczeń",
 "The bar at the top with Home and your rooms, on desktop and tablet.":"Pasek u góry z Domem i Twoimi pomieszczeniami, na komputerze i tablecie.",
@@ -3396,7 +3399,15 @@
 "Date size":"Rozmiar daty",
 "Show room bar":"Pokaż pasek pokoi",
 "Off for a tablet that belongs to one room. Swiping between rooms still works when it is switched on.":"Wyłącz na tablecie należącym do jednego pokoju. Przesuwanie między pokojami nadal działa, jeśli jest włączone.",
-"Tampering with a doorbell, sensor or keypad comes as an ordinary message.":"Sabotaż dzwonka, czujnika lub klawiatury przychodzi jako zwykła wiadomość."
+"Tampering with a doorbell, sensor or keypad comes as an ordinary message.":"Sabotaż dzwonka, czujnika lub klawiatury przychodzi jako zwykła wiadomość.",
+"Details on running tiles":"Szczegóły na działających kafelkach",
+"Taking turns in one line":"Na zmianę w jednym wierszu",
+"Several lines":"Kilka wierszy",
+"Only the state":"Tylko stan",
+"Program, time left and end while the washer, dryer or dishwasher runs. A single tile can differ: open it and choose there.":"Program, pozostały czas i koniec, gdy działa pralka, suszarka lub zmywarka. Pojedynczy kafelek może się różnić: otwórz go i wybierz tam.",
+"One line, several lines, or taking turns.":"Jeden wiersz, kilka wierszy lub na zmianę.",
+"Details while running":"Szczegóły podczas pracy",
+"Like the dashboard":"Jak pulpit"
 },
 "patterns":[
 ["^Phone differs in (\\d+) settings$","Telefon różni się w ustawieniach: {1}"],

@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { calendarConnectionFromApi } from './lib/calendar_window.mjs';
+import { loadClockTexts } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const store = {};
@@ -14,6 +15,7 @@ globalThis.addEventListener = () => {};
 globalThis.dispatchEvent = () => {};
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };
 new Function(read('custom_components/casora/scripts/casora-time.js'))(window);
+loadClockTexts(window);
 new Function(read('custom_components/casora/scripts/local/00-finder.js'))();
 
 assert.equal(typeof window.casoraWasteContent, 'function', 'the content verdict is available');

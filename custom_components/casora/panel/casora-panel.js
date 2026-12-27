@@ -2722,9 +2722,19 @@ const SECTIONS = [
         options: ["", "2h", "4h", "8h", "off"],
         optionLabels: { "": "Until unloaded", "2h": "Hide after 2 hours", "4h": "Hide after 4 hours", "8h": "Hide after 8 hours", off: "Never show" },
         hint: "After a cycle the washer or dryer tile reminds you that laundry is still inside, until you press Unloaded. Here it can also go away on its own, or never show." },
+      // Details on running tiles (casora-core.js window.casoraTileInfo, 02-devices.js L.face): "" = one line that takes
+      // turns, "lines" = below each other (as in 26.12.41), "one" = the state only. A tile's own tile_info wins.
+      { key: "tile_info", sub: "chrome", label: "Details on running tiles", type: "select", auto: true, scope: "dashboard",
+        options: ["", "lines", "one"],
+        optionLabels: { "": "Taking turns in one line", lines: "Several lines", one: "Only the state" },
+        hint: "Program, time left and end while the washer, dryer or dishwasher runs. A single tile can differ: open it and choose there." },
       { key: "swipe_rooms", sub: "chrome", label: "Swipe between rooms", type: "bool",
         boolDefault: false, auto: true, scope: "dashboard",
         hint: "On a phone or tablet, swipe left or right on Home or an open room to get to the next or previous room, in the order of the room menu." },
+      // "Animate room changes" (casora-core.js window.casoraRoomAtOnce; the phone gets it through casora_mobile_bg). On by
+      // default = today's movement; off = a room is there at once. Swiping from Home keeps the room photo's fade either way.
+      { key: "animate_rooms", sub: "chrome", label: "Animate room changes", type: "bool", boolDefault: true, auto: true, scope: "dashboard",
+        hint: "Photo, title and tiles move when you change rooms. Off: the room is there at once." },
       // Room bar on desktop and tablet (casora-nav-bar, casora-core.js): "" = the first view (Home, whatever it is
       // called) only as its round house icon, the rooms keep their names (default since owner, 15.11.2026); "all" =
       // every name. "All" stays first as before; a stored "rooms" (beta b4) is not an option and so shows the default.
@@ -4758,11 +4768,11 @@ const casoraIconsReady = () => {
 };
 
 // The Display zone helper with the shared clock text and date (scripts/casora-time.js), loaded like the icon table:
-// _load waits for it before the first draw, the screensaver preview reuses it; a failed import is tried again on the
-// next load.
+// _load waits for it before the first draw, the screensaver preview and the updates page reuse it; a failed import is
+// tried again on the next load.
 let casoraTimeLoad = null;
 const casoraTimeReady = () => {
-  if (window.casoraClockText) return Promise.resolve();
+  if (window.casoraClockDate && window.casoraAgoCount) return Promise.resolve();   // not casoraClockText: casora-core.js has a stand-in for that one
   if (!casoraTimeLoad) {
     casoraTimeLoad = (window.casoraImportScript || ((p) => import("/casora_scripts/" + p)))("casora-time.js").catch(() => {
       casoraTimeLoad = null;
@@ -4771,6 +4781,7 @@ const casoraTimeReady = () => {
       window.casoraTimeZone ||= () => undefined;
       window.casoraDayStart ||= day;
       window.casoraDayKey ||= (t) => String(day(t));
+      window.casoraAgoCount ||= (ms) => ({ n: Math.max(0, Math.round((Date.now() - ms) / 60000)), unit: "min" });
     });
   }
   return casoraTimeLoad;
@@ -4780,6 +4791,15 @@ const casoraTimeReady = () => {
 window.casoraShortTime = (t, hass) => (window.casoraClockText && window.casoraUse12
   ? window.casoraClockText(hass, window.casoraUse12(hass), new Date(t))
   : new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));   // display-zone: fallback, casora-time.js failed to load: device time, as before
+
+// "How long ago" in the Studio: number and unit from the dashboard's rule (casoraAgoCount in casora-time.js), the words
+// from the browser in the given language.
+// A browser clock a little behind HA's must never read "in 2 minutes": casoraAgoCount counts a future time as now.
+const AGO_UNIT = { now: "second", min: "minute", h: "hour", d: "day" };
+function studioAgo(ms, language) {
+  const c = window.casoraAgoCount(ms);
+  return new Intl.RelativeTimeFormat(language, { numeric: "auto" }).format(-c.n, AGO_UNIT[c.unit]);
+}
 
 const ICON_FIELD = { key: "icon", label: "Icon", type: "icon" };
 const VACUUM_ROOMS_HINT = "To clean single rooms, assign the robot's rooms to your areas in Home Assistant (the vacuum's settings). Then you can pick them in the vacuum's popup.";
@@ -26026,17 +26046,9 @@ class CasoraPanel extends HTMLElement {
       // die übrigen; alle Szenen, die Reihe blättert seitwärts), Zeile darunter „zuletzt aktiviert“.
       const so = Array.isArray(V.scene_order) ? V.scene_order : [];
       const at = (x) => { const i = so.indexOf(x); return i < 0 ? 999 : i; };
-      let rtf = null;
-      try { rtf = new Intl.RelativeTimeFormat((H.locale && H.locale.language) || H.language || "en", { numeric: "auto" }); } catch (e) { rtf = null; }
       const ago = (iso) => {
         const t = Date.parse(iso);
-        if (!isFinite(t)) return "Never yet";
-        const m = Math.round((Date.now() - t) / 60000);
-        if (!rtf) return new Date(t).toLocaleDateString(undefined, { timeZone: window.casoraTimeZone(H) });
-        if (m < 60) return rtf.format(-Math.max(0, m), "minute");
-        const h = Math.round(m / 60);
-        if (h < 24) return rtf.format(-h, "hour");
-        return rtf.format(-Math.round(h / 24), "day");
+        return isFinite(t) ? studioAgo(t, (H.locale && H.locale.language) || H.language || "en") : "Never yet";
       };
       const subs = ids.filter((id) => H.states[id]).sort((a, b) => at(a) - at(b)).map((id) => {
         const s = H.states[id];
@@ -31593,7 +31605,7 @@ window.__casoraPanelInternals = {
   setupStep, hiddenFromAs,
   blankRoom, roomPhoto, slug, translit, expandConfig, expandAny, extractAny, retargetRoutes, mobileFromRooms,
   applyScenePick, confirmEntities, confirmNames, entityUsers, wrapCustomCard, hostCard, FINGERPRINT_KEY, fingerprintOf, refreshTemplates, templatePrint, TILE_TYPES, USER_TILE_TYPES,
-  fieldDefault, findType, tileTypeAny, newTile, previewHasError, casoraIconList, casoraIconsReady, casoraTimeReady, isIconPath, roomIconLabel, autoRoomGlyph, isPetTracker, petName, isStatSensor, isPlantEntity, listCategory, TILE_MAIN_FIND, tileMissingEntity, tileEntityGone, iconUrl, studioIcon, roomGlyph, roomIconSrc, titleCase, clone, FLOW_TINT, isMobileConfig, applyKiosk, studioTimeText, studioClockLine,
+  fieldDefault, findType, tileTypeAny, newTile, previewHasError, casoraIconList, casoraIconsReady, casoraTimeReady, studioAgo, isIconPath, roomIconLabel, autoRoomGlyph, isPetTracker, petName, isStatSensor, isPlantEntity, listCategory, TILE_MAIN_FIND, tileMissingEntity, tileEntityGone, iconUrl, studioIcon, roomGlyph, roomIconSrc, titleCase, clone, FLOW_TINT, isMobileConfig, applyKiosk, studioTimeText, studioClockLine,
   applyMotion, markPhoneManaged, applyFirstRun, CASORA_THEMES, ensureCustomFontCss, sceneBadgeOn, dropNavScenes,
   parseCardText, cardToText,
   isDefaultHomeName, homeRoomWord, shotLang, isHomeRoom, roomLabel, storedRoomName, HOME_ROOM_NAME, markAutoHome, isDefaultHome, setHomeName, badgeOrderOf, BADGE_ORDER_IDS,

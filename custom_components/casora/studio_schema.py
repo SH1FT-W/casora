@@ -6,6 +6,15 @@ import json
 FIELDS: list[dict] = json.loads(r"""
 [
  {
+  "key": "animate_rooms",
+  "label": "Animate room changes",
+  "section": "General",
+  "where": "Tapping & tablet › Animate room changes",
+  "hint": "Photo, title and tiles move when you change rooms. Off: the room is there at once.",
+  "type": "bool",
+  "default": true
+ },
+ {
   "key": "assist_popups",
   "label": "Assist shows the matching popup",
   "section": "General",
@@ -924,6 +933,28 @@ FIELDS: list[dict] = json.loads(r"""
   "where": "Tapping & tablet › Speed",
   "type": "bool",
   "default": false
+ },
+ {
+  "key": "tile_info",
+  "label": "Details on running tiles",
+  "section": "General",
+  "where": "Tapping & tablet › Details on running tiles",
+  "hint": "Program, time left and end while the washer, dryer or dishwasher runs. A single tile can differ: open it and choose there.",
+  "type": "select",
+  "options": [
+   {
+    "value": "",
+    "label": "Taking turns in one line"
+   },
+   {
+    "value": "lines",
+    "label": "Several lines"
+   },
+   {
+    "value": "one",
+    "label": "Only the state"
+   }
+  ]
  },
  {
   "key": "tile_sort",

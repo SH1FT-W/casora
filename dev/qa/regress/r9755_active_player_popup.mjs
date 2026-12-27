@@ -345,13 +345,13 @@ await setVolumeSetting(ph.page, false);
   await closePopup(ph.page);
 }
 await fakeStates(ph.page, bWith(null), { sticky: true });
-// The Discord row on the phone: the same title as on Home, and no entity (as on base).
+// The Discord row on the phone: the same title and entity as on Home (its casora_game popup, built for the tap).
 await fakeStates(ph.page, discordFake, { sticky: true });
 await need('Phone: the now-playing card takes the Discord variables', await setSlots(ph.page, 'casora_mobile_now_playing', [], DC));
 {
   const r = await rowTap(ph.page, true, 'discord');
-  await check('Phone: the Discord row opens the game popup as on base (title, no entity, no HA dialog)', !r.dlg && !!r.p
-    && r.p.title === 'QA Discord Game' && r.p.entity === null, r);
+  await check('Phone: the Discord row opens the game popup with its entity, as on Home (title, entity, no HA dialog)', !r.dlg && !!r.p
+    && r.p.title === 'QA Discord Game' && r.p.entity === 'sensor.qa_discord_game', r);
   await closePopup(ph.page);
 }
 

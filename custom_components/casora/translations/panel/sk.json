@@ -565,6 +565,9 @@
     "Group rooms by category on the phone": "Zoskupiť miestnosti podľa kategórie na telefóne",
     "Swipe between rooms": "Prechádzať medzi miestnosťami potiahnutím",
     "On a phone or tablet, swipe left or right on Home or an open room to get to the next or previous room, in the order of the room menu.": "Na telefóne alebo tablete potiahni na Domove alebo v otvorenej miestnosti doľava alebo doprava a dostaneš sa do ďalšej alebo predchádzajúcej miestnosti, v poradí ponuky miestností.",
+    "Animate room changes": "Animovať zmeny miestností",
+    "On phone, tablet and desktop.": "Na telefóne, tablete a počítači.",
+    "Photo, title and tiles move when you change rooms. Off: the room is there at once.": "Pri zmene miestnosti sa hýbu fotka, nadpis a dlaždice. Vypnuté: miestnosť je tam hneď.",
     "On phone and tablet, in the order of the room menu.": "Na telefóne a tablete, v poradí ponuky miestností.",
     "Room bar": "Lišta miestností",
     "The bar at the top with Home and your rooms, on desktop and tablet.": "Lišta hore s Domovom a tvojimi miestnosťami, na počítači a tablete.",
@@ -3397,7 +3400,15 @@
     "Date size": "Veľkosť dátumu",
     "Show room bar": "Zobraziť lištu miestností",
     "Off for a tablet that belongs to one room. Swiping between rooms still works when it is switched on.": "Vypnuté pre tablet, ktorý patrí jednej miestnosti. Potiahnutie medzi miestnosťami funguje ďalej, ak je zapnuté.",
-    "Tampering with a doorbell, sensor or keypad comes as an ordinary message.": "Manipulácia so zvončekom, snímačom alebo klávesnicou príde ako bežná správa."
+    "Tampering with a doorbell, sensor or keypad comes as an ordinary message.": "Manipulácia so zvončekom, snímačom alebo klávesnicou príde ako bežná správa.",
+    "Details on running tiles": "Podrobnosti na bežiacich dlaždiciach",
+    "Taking turns in one line": "Striedavo v jednom riadku",
+    "Several lines": "Viac riadkov",
+    "Only the state": "Len stav",
+    "Program, time left and end while the washer, dryer or dishwasher runs. A single tile can differ: open it and choose there.": "Program, zostávajúci čas a koniec, keď beží práčka, sušička alebo umývačka riadu. Jedna dlaždica sa môže líšiť: otvorte ju a vyberte tam.",
+    "One line, several lines, or taking turns.": "Jeden riadok, viac riadkov alebo striedavo.",
+    "Details while running": "Podrobnosti počas chodu",
+    "Like the dashboard": "Ako dashboard"
   },
   "patterns": [
     [

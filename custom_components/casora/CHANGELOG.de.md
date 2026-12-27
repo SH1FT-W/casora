@@ -4,6 +4,47 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.46 – 26.12.2026
+
+### Verbessert
+- **Mediathek (#481):** Tippst du in einem Album oder einer Playlist auf ein Lied, spielt die Musik von dort bis zum Ende weiter (Music Assistant, ab Home Assistant 2026.11). Danke an @ejetzass.
+- **Mediathek (#480):** Bei Suchergebnissen steht jetzt dabei, ob es ein Song, Album, Künstler, eine Playlist oder ein Podcast ist. Danke an @ejetzass.
+- **12 oder 24 Stunden (#476):** Auch die übrigen Uhrzeiten im Dashboard richten sich nach dem Zeitformat in deinem Home-Assistant-Profil. Danke an @ejetzass.
+
+### Behoben
+- **„Seit …“ (#477):** Nach 36 Stunden steht dort „seit 1 Tag“ statt „seit 2 Tagen“, und das Netzwerk-Popup zeigt in der ersten Stunde Minuten statt 0 Stunden. Danke an @ejetzass.
+- **Studio (#478):** „Zuletzt geprüft“ und die Szenen-Vorschau zählen Stunden und Tage wie das Dashboard. Danke an @ejetzass.
+
+## 26.12.45 – 26.12.2026
+
+### Verbessert
+- **Seitenaufbau (#472):** Die Kacheln erscheinen beim Laden, sobald sie fertig und sortiert sind. Am Handy wartet die Seite dabei auf „Aktuelle Wiedergabe“, damit darunter nichts mehr nach unten springt. Danke an @ejetzass.
+- **Aktuelle Wiedergabe (#470):** Ein Lautsprecher, der über Sonos und über Music Assistant in Home Assistant ist, erscheint nur noch einmal, auch im Medien-Badge. Danke an @ejetzass.
+
+### Behoben
+- **Mäher-Popup (#474):** Vier Texte am Rad sind am Handy auf Französisch, Italienisch, Norwegisch und Slowakisch nicht mehr abgeschnitten. Danke an @ejetzass.
+
+## 26.12.44 – 26.12.2026
+
+### Neu
+- **Details auf laufenden Kacheln (#425):** Waschmaschine, Trockner und Geschirrspüler zeigen Status, Programm, Restzeit und Ende jetzt im Wechsel in einer Zeile, auch auf kleinen Handy-Kacheln. Unter Studio › Einstellungen › Bedienen kannst du stattdessen mehrere Zeilen oder nur den Status wählen, für das ganze Dashboard oder je Kachel.
+- **Musik auf einen anderen Lautsprecher (#464):** „Hierher“ im Player-Popup schickt die laufende Musik an einen anderen Lautsprecher (Music Assistant). Danke an @ejetzass.
+- **Raumwechsel animieren (#455):** Neuer Schalter im Studio unter Bedienen. Ausgeschaltet ist der Raum sofort da. Danke an @ejetzass.
+
+### Verbessert
+- **Erstes Laden (#460):** Wer Casora nicht auf Deutsch nutzt, sieht beim Laden keine deutschen Texte mehr aufblitzen. Danke an @ejetzass.
+- **Schnellerer Seitenaufbau (#467):** Casora kopiert die Kartenvorlagen nicht mehr für jede Karte neu. Danke an @ejetzass.
+- **Mediathek (#463):** Beim Zurückgehen bleiben Suche, Ergebnisse und Position in der Liste erhalten. Danke an @ejetzass.
+- **Zeitangaben (#466):** „vor 5 Min.“, „gestern“ und Ähnliches folgen überall denselben Regeln. Danke an @ejetzass.
+
+### Behoben
+- **Geschirrspüler:** Bei „Pausiert“ oder „Eingriff nötig“ steht genau das auf der Kachel, nicht mehr die Phase, in der er stehen blieb.
+- **Thermostat-Rad (#461):** Mit großer Schrift am Android-Handy ist „Zieltemperatur“ in anderen Sprachen nicht mehr abgeschnitten.
+- **Läuft gerade (#469):** In Designs ohne den Casora-Look öffnet ein Tipp auf die einzige oder letzte Karte am Handy wieder ihr Popup. Spiele und Discord öffnen am Handy und im Wellen-Menü jetzt das Spiele-Popup statt eines Players mit „Lautstärke 0 %“. Danke an @ejetzass.
+- **Mäher-Popup (#468):** Der nächste Start steht nicht mehr abgeschnitten im Rad, sondern nur noch vollständig in der Zeile darunter. Danke an @ejetzass.
+- **Haustier-Popup (#450):** Der Marker auf der Karte hat wieder seinen runden Hintergrund. Danke an @ejetzass.
+- **Gaming-Kachel (#465):** Auf Slowakisch und Norwegisch steht dort jetzt das richtige Wort für ein Videospiel. Danke an @ejetzass.
+
 ## 26.12.43 – 25.12.2026
 
 ### Neu

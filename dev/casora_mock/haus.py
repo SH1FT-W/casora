@@ -62,7 +62,7 @@ def compose(fixture: dict, now: datetime, stress: dict | None = None, hacs: dict
     """Fixture plus the made-up devices, in the order async_setup_entry always used."""
     from . import (aquarium, befeuchter, co, coffee, dishwasher, ebike, energie, frigate, fussball, game_account, haustier,
                    halten, hubs, klingel, fridge, medien, kettle, live, maeher, mixed_lights, oven, shopping, smartmeter,
-                   smart_heating, testlimousine, testserver, testwagen, tumble, tv_remote, velair, waesche, wetter)
+                   smart_heating, testlimousine, testserver, testspeaker, testwagen, tumble, tv_remote, velair, waesche, wetter)
     if stress:
         merge(fixture, stress)
     # Demo house (dev/demo/demo_fixture.py sets "_demo"): without the German test devices (washers A/B with
@@ -142,6 +142,8 @@ def compose(fixture: dict, now: datetime, stress: dict | None = None, hacs: dict
         merge(fixture, testwagen.extra(now), "Testwagen")
         # A made-up electric car with a picture of the car (image entity, #89), see testlimousine.py.
         merge(fixture, testlimousine.extra(now), "Testlimousine")
+        # A made-up speaker in Home Assistant twice, as Sonos and as Music Assistant player, see testspeaker.py.
+        merge(fixture, testspeaker.extra(now), "Testbox")
     vacuum_map(fixture)
     # Only on request: HACS-like update entity for Casora (hacs_casora.py).
     if hacs:
