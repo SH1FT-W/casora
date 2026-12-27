@@ -320,8 +320,18 @@ const npPending = (row) => {
   if (!el || !el.isConnected) return true;
   return !el.hasAttribute('data-casora-np') || !el.hasAttribute('data-casora-np-empty');
 };
+function huiRoot(el) {
+  for (let n = el, i = 0; n && i < 80; i++, n = n.parentNode || n.host) {
+    if (n.localName === 'hui-root') return n;
+  }
+  return null;
+}
+function headerPending(row) {
+  const root = huiRoot(row);
+  return !!(root && typeof window._casoraHeaderReady === 'function' && !window._casoraHeaderReady(root));
+}
 const bootPending = (row) => !(window._casoraHomeSlim && (window._casoraLocalStarted || window._casoraLocalLoaded))
-  || npPending(row);
+  || npPending(row) || headerPending(row);
 
 function tplList(cfg) {
   const t = cfg && cfg.template;
@@ -331,11 +341,7 @@ function tplList(cfg) {
 // Konfiguration der casora-mobile-nav in der Ansicht, in der el steckt (über
 // hui-root nach oben gesucht), sonst null.
 function slimNavConfig(el) {
-  let n = el, root = null;
-  for (let i = 0; n && i < 80; i++) {
-    if (n.localName === 'hui-root') { root = n; break; }
-    n = n.parentNode || n.host;
-  }
+  const root = huiRoot(el);
   const views = root && root.lovelace && root.lovelace.config && root.lovelace.config.views;
   if (!Array.isArray(views)) return null;
   let found = null;
@@ -1422,6 +1428,7 @@ class CasoraSmartRow extends HTMLElement {
     window.addEventListener('casora-local-started', this._bootCheck);
     window.addEventListener('casora-local-loaded', this._bootCheck);
     window.addEventListener('casora-np-phone-drawn', this._bootCheck);
+    window.addEventListener('casora-header-readiness-changed', this._bootCheck);
     this._bootTimer = setTimeout(() => this._bootRelease(), BOOT_MAX_MS);
   }
 
@@ -1445,6 +1452,7 @@ class CasoraSmartRow extends HTMLElement {
       window.removeEventListener('casora-local-started', this._bootCheck);
       window.removeEventListener('casora-local-loaded', this._bootCheck);
       window.removeEventListener('casora-np-phone-drawn', this._bootCheck);
+      window.removeEventListener('casora-header-readiness-changed', this._bootCheck);
       this._bootCheck = null;
     }
     if (!this.hasAttribute('casora-boot')) return;

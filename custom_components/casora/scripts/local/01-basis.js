@@ -2813,16 +2813,32 @@ window._casoraColumn = window._casoraColumn || function (keys, o) {
     var ms = km.mobile_settings;
     return !!(phone && ms && ms.hide_header !== undefined ? ms.hide_header : km.hide_header);
   }
-  setInterval(function () {
+  // Readiness belongs here: tile loading asks for a result without knowing this style's ID or CSS.
+  window._casoraHeaderReady = function (hr) {
+    return !hr || !hr.shadowRoot || !want(hr) || !!hr.shadowRoot.getElementById(ID);
+  };
+  var lastOn;
+  function tick() {
     var hr = root();
     if (!hr || !hr.shadowRoot) return;
     var st = hr.shadowRoot.getElementById(ID);
     var on = want(hr);
+    var changed = lastOn !== undefined && on !== lastOn;
+    lastOn = on;
     if (on && !st) {
       st = document.createElement('style'); st.id = ID; st.textContent = CSS;
       hr.shadowRoot.appendChild(st);
-    } else if (!on && st) st.remove();
-  }, 300);
+      changed = true;
+    } else if (!on && st) {
+      st.remove();
+      changed = true;
+    }
+    if (changed && typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(new Event('casora-header-readiness-changed'));
+    }
+  }
+  window._casoraHeaderTick = tick;
+  setInterval(tick, 300);
 })();
 
 // ── Übersetzung für den Popup-Baukasten (27.09.2026) ──────────────────────────
