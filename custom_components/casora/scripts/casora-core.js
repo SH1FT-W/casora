@@ -1307,11 +1307,14 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
 
   // View only in the popup (Hemma round #12): while a View only tile's popup is open, a tap on anything that would
   // switch does nothing (says why once). Rows that only open (a device, a sub page, a link, a chart) and the
-  // head's ‹, ✕ and gear still work. Window capture: before the popup's own handlers on the document.
+  // head's ‹, ✕ and gear still work. The core registers first: shield later window-capture local handlers from touchstart.
   var VIEW_OK = ['data-casora-mi', 'data-casora-page', 'data-casora-go', 'data-casora-open', 'data-casora-esc', 'href'];
-  var VIEW_CTL = ['data-casora-svc', 'data-casora-cf', 'data-casora-arm', 'data-casora-slider', 'data-casora-act'];
+  var VIEW_CTL = ['data-casora-svc', 'data-casora-cf', 'data-casora-arm', 'data-casora-slider', 'data-casora-act',
+    'data-lps-tap', 'data-lps-bar', 'data-fb-bar', 'data-fb-step', 'data-cam-ai', 'data-huc', 'data-csl-svc',
+    'data-casora-alarm', 'data-dish-go', 'data-casora-wasteout', 'data-casora-wasteout-box',
+    'data-shop-add', 'data-tasks', 'data-casora-more-tg'];
   var VIEW_OK_CLS = /(^|\s)(header-close|header-back|header-gear|grab|scrim)(\s|$)/;
-  var viewGuard = function (e) {
+  var viewAction = function (e) {
     var pop = window.casoraPopup && window.casoraPopup.element;
     if (!pop || !pop.hasAttribute('view-only') || !pop.hasAttribute('open')) return false;
     if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return false;
@@ -1332,13 +1335,50 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
       }
       if (n.classList && (n.classList.contains('content') || n.classList.contains('header-switch'))) inside = true;
     }
-    if (!inside || (ok && !ctl)) return false;
+    return inside && !(ok && !ctl);
+  };
+  var viewTouch = null, viewTouchAt = 0, viewTouchTarget = null;
+  var viewTouchStart = function (e) {
+    viewTouch = null;
+    if (!viewAction(e)) return;
+    viewTouchTarget = e.target;
+    var t = e.touches && e.touches[0];
+    viewTouch = t ? { x: t.clientX, y: t.clientY, moved: e.touches.length > 1 } : { moved: false };
+    // Let the browser scroll natively, but keep later window-capture action routes from claiming this touch.
+    e.stopImmediatePropagation();
+  };
+  var viewTouchMove = function (e) {
+    if (!viewTouch) return;
+    var t = e.touches && e.touches[0];
+    if (t && (e.touches.length > 1 || Math.abs(t.clientX - viewTouch.x) > 10 || Math.abs(t.clientY - viewTouch.y) > 10)) viewTouch.moved = true;
+    e.stopImmediatePropagation();
+  };
+  var viewTouchEnd = function (e) {
+    if (!viewTouch) return;
+    var touch = viewTouch;
+    viewTouch = null;
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (e.type === 'click' || e.type === 'keydown' || e.type === 'touchend') viewHint();
+    viewTouchAt = Date.now();
+    if (!touch.moved) viewHint();
+  };
+  var viewGuard = function (e) {
+    if (e.type === 'click' && e.target === viewTouchTarget && Date.now() - viewTouchAt < 700 && viewAction(e)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return true;
+    }
+    if (!viewAction(e)) return false;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.type === 'click' || e.type === 'keydown') viewHint();
     return true;
   };
   window._casoraViewPopupTap = viewGuard;
+  window.addEventListener('touchstart', viewTouchStart, { capture: true, passive: true });
+  window.addEventListener('touchmove', viewTouchMove, { capture: true, passive: true });
+  window.addEventListener('touchend', viewTouchEnd, { capture: true, passive: false });
+  window.addEventListener('touchcancel', function () { viewTouch = null; }, { capture: true, passive: true });
   ['pointerdown', 'mousedown', 'pointerup', 'click', 'keydown'].forEach(function (t) { window.addEventListener(t, viewGuard, true); });
 
   // ── Alarm scharf schalten: Rückfrage, wenn etwas offen ist (07.10.2026) ──────────────

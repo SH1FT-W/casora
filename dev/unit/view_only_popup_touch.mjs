@@ -16,6 +16,7 @@ const add = (where) => (type, fn, options) => {
 };
 
 const sent = [], notices = [];
+const wasteSent = [];
 const hass = {
   states: {
     'media_player.source': {
@@ -43,6 +44,7 @@ const document = withStub({
 globalThis.document = document;
 globalThis.addEventListener = add('window');
 globalThis.removeEventListener = () => {};
+globalThis.dispatchEvent = () => true;
 globalThis.setTimeout = () => 0;
 globalThis.clearTimeout = () => {};
 globalThis.setInterval = () => 0;
@@ -51,6 +53,7 @@ globalThis.requestAnimationFrame = () => 0;
 
 const failedLoads = await loadDashboardScripts(read, ROOT);
 assert.deepEqual(failedLoads, [], 'dashboard scripts load through the shared unit runtime loader');
+hass.connection = { sendMessagePromise: (message) => { wasteSent.push(message); return Promise.resolve({}); } };
 window.casoraNotice = (notice) => notices.push(notice.message);
 window.casoraHaptic = () => {};
 window.casoraPopup = {
@@ -76,7 +79,8 @@ const element = (dataset = {}, className = '', tagName = 'BUTTON') => {
     nodeType: 1, tagName, dataset, className,
     classList: { contains: (name) => className.split(/\s+/).includes(name) },
     hasAttribute: (name) => attrs.has(name),
-    getAttribute: (name) => name === 'role' ? null : attrs.has(name) ? '' : null,
+    getAttribute: (name) => name === 'role' ? null : attrs.has(name)
+      ? dataset[name.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] ?? '' : null,
     querySelector: () => null,
     querySelectorAll: () => [],
     closest: () => null,
@@ -114,9 +118,8 @@ const fingerTap = async (target) => {
   window._casoraUILastTap = 0;
   window._casoraLastScrollTs = 0;
   dispatch('touchstart', pathFor(target));
-  const ended = dispatch('touchend', pathFor(target));
+  dispatch('touchend', pathFor(target));
   await tick();
-  return ended;
 };
 const fingerSwipe = async (target) => {
   window._casoraUILastTap = 0;
@@ -124,6 +127,14 @@ const fingerSwipe = async (target) => {
   dispatch('touchstart', pathFor(target));
   dispatch('touchmove', pathFor(target));
   return dispatch('touchend', pathFor(target));
+};
+const tapPath = async (path) => {
+  window._casoraUILastTap = 0;
+  window._casoraLastScrollTs = 0;
+  dispatch('touchstart', path);
+  const ended = dispatch('touchend', path);
+  await tick();
+  return ended;
 };
 
 const moveButton = element({ casoraPage: 'musicMove|media_player.source|media_player.target', casoraAct: '' });
@@ -146,10 +157,35 @@ assert.equal(sent.length, 0, 'View-only finger tap on Play together row sends no
 assert.equal(notices.length, 1, 'View-only finger tap on Play together row shows one hint');
 
 notices.length = 0;
-const slider = element({ casoraSlider: '{"domain":"light","service":"turn_on"}' }, 'slider');
-await fingerTap(slider);
+const sliderHtml = window._casoraUI.slider({
+  value: 40, bar: true, svc: { domain: 'light', service: 'turn_on', target: { entity_id: 'light.test' } },
+});
+const sliderPayload = sliderHtml.match(/data-casora-slider="([^"]+)"/)?.[1];
+assert.ok(sliderPayload, 'the real popup slider renderer emits a slider target');
+const slider = element({ casoraSlider: sliderPayload }, 'hui-sl', 'DIV');
+const sliderEnd = await tapPath(pathFor(slider));
 assert.equal(sent.length, 0, 'View-only finger tap on a slider sends no service');
 assert.equal(notices.length, 1, 'View-only finger tap on a slider shows one hint');
+assert.equal(sliderEnd.immediateStopped, true, 'the real popup slider touch is intercepted before its action route');
+notices.length = 0;
+const sliderSwipe = await fingerSwipe(slider);
+assert.equal(sliderSwipe.immediateStopped, true, 'movement on the real popup slider is intercepted before its drag route');
+assert.equal(sent.length, 0, 'View-only movement across the real popup slider sends no service');
+assert.equal(notices.length, 0, 'movement across the real popup slider shows no hint');
+
+notices.length = 0;
+const waste = { today: '2026-12-27', days: 0, next: { label: 'Collection' } };
+const wasteHtml = window._casoraWasteOut.rowHtml(hass, waste);
+const wasteKey = window._casoraWasteOut.key(waste);
+assert.match(wasteHtml, new RegExp(`data-casora-wasteout="${wasteKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
+const wasteBox = element({ casoraWasteoutBox: '', casoraWasteoutW: JSON.stringify({ label: 'Collection', days: 0 }) }, 'box', 'DIV');
+const wasteSwitch = element({ casoraWasteout: wasteKey }, '', 'DIV');
+const wasteEnd = await tapPath([wasteSwitch, wasteBox, content, popup]);
+assert.equal(wasteSent.length, 0, 'View-only touch on the actual local waste switch sends no write');
+assert.equal(notices.length, 1, 'the actual local waste switch shows one View-only hint');
+assert.equal(wasteEnd.immediateStopped, true, 'the actual local switch route is intercepted before casoraTap');
+mouseClick(wasteSwitch);
+assert.equal(notices.length, 1, 'a click echo after the actual local switch touch does not show a second hint');
 
 notices.length = 0;
 const nav = element({ casoraPage: 'openTest|allowed' });
