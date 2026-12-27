@@ -7,11 +7,13 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { testhaus, loadPanel } from './lib/testhaus.mjs';
+import { loadSinceWord } from './lib/core_clock.mjs';
 
 globalThis.window = globalThis;
 globalThis.document = { querySelector: () => null };
 const src = (p) => fs.readFileSync(new URL('../../custom_components/casora/scripts/local/' + p, import.meta.url), 'utf8');
 new Function(src('00-finder.js'))();
+loadSinceWord(window);   // „seit …“ is core's
 new Function(src('30-fridge.js'))();
 const FF = window.casoraFridgeFind, K = window._casoraFridge;
 assert.ok(FF && K && K.popup, 'modules loaded');

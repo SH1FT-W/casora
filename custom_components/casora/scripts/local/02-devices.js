@@ -1640,7 +1640,7 @@
     var h = Math.floor(min / 60), m = min % 60;
     return h ? h + ' Std.' + (m ? ' ' + m + ' Min.' : '') : m + ' Min.';
   };
-  var clock = function (d) { return d.toLocaleTimeString((window.casoraLocale ? window.casoraLocale() : 'de-DE'), { hour: '2-digit', minute: '2-digit', timeZone: window.casoraTimeZone() }); };
+  var clock = function (d) { return window.casoraClockAt(d); };
   var day = function (d) {
     var diff = Math.round((window.casoraDayStart(Date.now()) - window.casoraDayStart(d)) / 86400000);
     if (diff === 0) return 'Heute';
@@ -2085,7 +2085,7 @@
         if (rem != null) {
           var h = Math.floor(rem / 60), m = Math.round(rem % 60);
           if (m === 60) { h++; m = 0; }
-          value = h ? h + ':' + (m < 10 ? '0' : '') + m : String(m);
+          value = h ? h + ':' + (m < 10 ? '0' : '') + m : String(m);   // display-zone: duration, time left
           unit = h ? 'Std. übrig' : 'Min. übrig';
           sub.push(s[0]);
         }
@@ -2594,7 +2594,7 @@
     var out = [[prog, phase].filter(function (x, i, l) { return x && x !== word && l.indexOf(x) === i; }).join(' · ')];
     if (rem != null && rem > 0) {
       var t = Math.max(1, Math.round(rem)), h = Math.floor(t / 60), m = t % 60;
-      out.push(h ? h + ':' + (m < 10 ? '0' : '') + m + ' Std. übrig' : m + ' Min. übrig', 'Fertig um ' + clock(new Date(Date.now() + rem * 60000)));
+      out.push(h ? h + ':' + (m < 10 ? '0' : '') + m + ' Std. übrig' : m + ' Min. übrig', 'Fertig um ' + clock(new Date(Date.now() + rem * 60000)));   // display-zone: duration, time left (the finish time comes from clock())
     }
     return out.filter(Boolean);
   };
@@ -3019,7 +3019,7 @@
   var hassNow = function () { var ha = document.querySelector('home-assistant'); return (ha && ha.hass) || null; };
   var two = function (n) { return (n < 10 ? '0' : '') + n; };
   // The start time is typed and shown in the Display zone: hhmm and delayFor read the same clock.
-  var hhmm = function (ms) { var w = window.casoraWall(ms); return two(w.hour) + ':' + two(w.minute); };
+  var hhmm = function (ms) { var w = window.casoraWall(ms); return two(w.hour) + ':' + two(w.minute); };   // display-zone: value, the input field of the start time
   var nextDay = function (ms) { return window.casoraDayKey(ms) !== window.casoraDayKey(Date.now()); };
   var fin = function (x) { var n = parseFloat(x); return isFinite(n) ? n : null; };
   D._c = {};      // last resolved card per operation state entity (start interceptor, time input)
@@ -3340,7 +3340,7 @@
       var sub = [], value = s[0], unit = null, tone = s[1];
       if (active && rem != null && rem > 0) {
         var h = Math.floor(rem / 60), m = Math.round(rem % 60);
-        value = h ? h + ':' + (m < 10 ? '0' : '') + m : String(m);
+        value = h ? h + ':' + (m < 10 ? '0' : '') + m : String(m);   // display-zone: duration, time left
         unit = h ? 'Std. übrig' : 'Min. übrig';
         sub.push(ph || s[0]);
         if (prog) sub.push(prog);
@@ -3964,7 +3964,7 @@
       var sub = [], value = s[0], unit = null, tone = s[1];
       if (active && rem != null && rem > 0) {
         var h = Math.floor(rem / 60), m = Math.round(rem % 60);
-        value = h ? h + ':' + (m < 10 ? '0' : '') + m : String(m);
+        value = h ? h + ':' + (m < 10 ? '0' : '') + m : String(m);   // display-zone: duration, time left
         unit = h ? 'Std. übrig' : 'Min. übrig';
         sub.push(step && step !== 'Druckt' ? step : s[0]);
       } else if (active && step) sub.push(step);
@@ -5310,7 +5310,7 @@
         var dOn = on(c.dnd);
         var ds = U.str(states, c.dndStart), de = U.str(states, c.dndEnd);
         rs.push(UI.row.toggle({ icon: 'mdi:moon-waning-crescent', label: 'Nicht stören',
-          sub: ds && de ? ds.slice(0, 5) + '–' + de.slice(0, 5) + ' Uhr' : null, on: dOn, entity: c.dnd }));
+          sub: ds && de ? [ds, de].map(function (s) { var p = s.split(':'); return window.casoraWallText(+p[0], +p[1]); }).join('–') + ' Uhr' : null, on: dOn, entity: c.dnd }));
       }
       if (ok(c.lock)) {
         var lOn = on(c.lock);
@@ -5585,7 +5585,7 @@
   var PHASE = { prerinse: 'Vorspülen', mainwash: 'Hauptwäsche', finalrinse: 'Klarspülen', drying: 'Trocknen' };
   var str = function (states, id) { var s = id && states[id] && states[id].state; return !s || s === 'unknown' || s === 'unavailable' ? null : s; };
   var num = function (states, id) { var s = str(states, id); var n = s == null ? NaN : parseFloat(s); return isNaN(n) ? null : n; };
-  var clock = function (d) { return d.toLocaleTimeString(window.casoraLocale ? window.casoraLocale() : 'de-DE', { hour: '2-digit', minute: '2-digit', timeZone: window.casoraTimeZone() }); };
+  var clock = function (d) { return window.casoraClockAt(d); };
   // ids: { st, progress, remaining, end, program, phase }
   window._casoraApplianceStage = function (ids, states) {
     var UI = window._casoraUI;
@@ -5607,7 +5607,7 @@
     var value = m[0], unit = '';
     if (active && left != null && left > 0) {
       var h = Math.floor(left / 60), mi = Math.round(left % 60);
-      value = h ? h + ':' + (mi < 10 ? '0' : '') + mi : String(mi);
+      value = h ? h + ':' + (mi < 10 ? '0' : '') + mi : String(mi);   // display-zone: duration, time left
       unit = h ? 'Std. übrig' : 'Min. übrig';
     }
     var word = [value !== m[0] ? m[0] : null, phase, prog].filter(Boolean).join(' · ') || null;
@@ -5640,8 +5640,7 @@
   var bad = function (s) { return s == null || s === '' || s === 'unknown' || s === 'unavailable'; };
   var str = function (states, id) { var s = id && states[id] && states[id].state; return bad(s) ? null : String(s); };
   var num = function (states, id) { var s = str(states, id), n = s == null ? NaN : parseFloat(s); return isFinite(n) ? n : null; };
-  var loc = function () { return window.casoraLocale ? window.casoraLocale() : 'de-DE'; };
-  var clock = function (d) { return d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit', timeZone: window.casoraTimeZone() }); };
+  var clock = function (d) { return window.casoraClockAt(d); };
   // Recognition and the field table: casoraOvenFind (00-finder.js, shared with the Studio and live_finder.py).
   var OF = function () { return window.casoraOvenFind; };
   var list = function (hass, id) {

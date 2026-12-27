@@ -53,7 +53,7 @@
   K.fmt = function (ms) {
     var s = Math.max(0, Math.ceil((Number(ms) || 0) / 1000)), two = function (n) { return (n < 10 ? '0' : '') + n; };
     var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
-    return h ? h + ':' + two(m) + ':' + two(s % 60) : m + ':' + two(s % 60);
+    return h ? h + ':' + two(m) + ':' + two(s % 60) : m + ':' + two(s % 60);   // display-zone: duration, time left
   };
 
   // Last running duration per timer (an idle helper is back at its configured duration): „Nochmal“ starts that again.

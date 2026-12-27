@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { finderSrc } from './lib/calendars_block.mjs';
-import { timeSource } from './lib/core_clock.mjs';
+import { timeSource, loadClockTexts } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const now = new Date(2026, 10, 9, 10, 0, 0);
@@ -40,6 +40,7 @@ const box = { window: win, document: doc, console, Intl, Date, Math, parseFloat,
 vm.createContext(box);
 win.document = doc;
 vm.runInContext(timeSource, box);
+loadClockTexts(win);
 vm.runInContext(finderSrc, box);
 // The dashboard loads the shared rule (06a) before the calendar module; K.next ranks through it.
 vm.runInContext(read('custom_components/casora/scripts/local/06a-kalender-filter.js'), box);
@@ -59,14 +60,14 @@ assert.deepEqual(J(win.casoraCalendars(hass).map((c) => c.entity)), AUTO,
   'no Workday, no Holiday, no waste calendar (settings or Waste Collection Schedule), no hidden one');
 assert.deepEqual(tile(), AUTO, 'calendar tile: the same calendars');
 assert.deepEqual(saver([]), AUTO, 'screensaver: the same calendars');
-assert.match(greeting(), /^Morgen 15:00 Dentist/, 'greeting: the earliest of the same calendars (not Workday, holiday or bins today)');
+assert.match(greeting(), /^Morgen 3:00 PM Dentist/, 'greeting: the earliest of the same calendars (not Workday, holiday or bins today)');
 assert.ok(win._casoraCalendar.cals({}).every((c) => /^#[0-9A-F]{6}$/i.test(c.color) && c.name), 'automatic calendars get a name and colour');
 
 // The Studio pick counts for all three; a calendar only for the popup (tile: false) is no appointment.
 win.CASORA_SETTINGS = { waste: { calendar: 'calendar.bins' }, calendars: [{ entity: 'calendar.work', name: 'Work' }, { entity: 'calendar.family', tile: false }] };
 assert.deepEqual(tile(), ['calendar.work', 'calendar.family'], 'tile: the pick, in its order (popup-only one in the popup)');
 assert.deepEqual(saver([]), ['calendar.work'], 'screensaver: the pick without the popup-only one');
-assert.match(greeting(), /^Wednesday 09:00 Meeting/, 'greeting: the pick without the popup-only one');
+assert.match(greeting(), /^Wednesday 9:00 AM Meeting/, 'greeting: the pick without the popup-only one');
 // A pick may name a calendar the automatic rule leaves out: it is the user's choice.
 win.CASORA_SETTINGS = { calendars: ['calendar.workday_sensor'] };
 assert.deepEqual(saver([]), ['calendar.workday_sensor'], 'a picked Workday calendar counts');

@@ -348,10 +348,7 @@
   var ago = function (t) {
     var min = Math.max(0, Math.round((Date.now() - t) / 60000));
     if (min < 60) return window.casoraAgo(t);
-    var c = window.casoraChart || null;
-    if (c && c.hm) return 'seit ' + c.hm(t, undefined, window.casoraTimeZone());
-    var w = window.casoraWall(t);
-    return 'seit ' + String(w.hour).padStart(2, '0') + ':' + String(w.minute).padStart(2, '0');
+    return 'seit ' + window.casoraClockAt(t);
   };
   // The data for the parts: today's values for the day, else the statistics. → { agg, wait, error } (agg null while loading).
   var dataOf = function (hass, m, el) {

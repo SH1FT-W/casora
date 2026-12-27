@@ -4,6 +4,17 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.46 – 26.12.2026
+
+### Verbessert
+- **Mediathek (#481):** Tippst du in einem Album oder einer Playlist auf ein Lied, spielt die Musik von dort bis zum Ende weiter (Music Assistant, ab Home Assistant 2026.11). Danke an @ejetzass.
+- **Mediathek (#480):** Bei Suchergebnissen steht jetzt dabei, ob es ein Song, Album, Künstler, eine Playlist oder ein Podcast ist. Danke an @ejetzass.
+- **12 oder 24 Stunden (#476):** Auch die übrigen Uhrzeiten im Dashboard richten sich nach dem Zeitformat in deinem Home-Assistant-Profil. Danke an @ejetzass.
+
+### Behoben
+- **„Seit …“ (#477):** Nach 36 Stunden steht dort „seit 1 Tag“ statt „seit 2 Tagen“, und das Netzwerk-Popup zeigt in der ersten Stunde Minuten statt 0 Stunden. Danke an @ejetzass.
+- **Studio (#478):** „Zuletzt geprüft“ und die Szenen-Vorschau zählen Stunden und Tage wie das Dashboard. Danke an @ejetzass.
+
 ## 26.12.45 – 26.12.2026
 
 ### Verbessert

@@ -3,7 +3,8 @@
 //   node dev/unit/ago_late_core.mjs
 import assert from 'node:assert/strict';
 import { loadLocal } from './lib/local_env.mjs';
-import { loadCoreAgo } from './lib/core_clock.mjs';
+import { loadCoreAgo, loadSinceWord } from './lib/core_clock.mjs';
+import { fridgeDoorSince, uptimeLine } from './lib/since_places.mjs';
 
 const window = loadLocal('00-finder.js');   // the first module casora-local.js runs
 for (const f of ['15-person.js', '23-frigate.js', '24-klingel.js', '42-co.js', '47-media-extra.js', '50-smart-meter.js']) loadLocal(f);
@@ -32,4 +33,23 @@ const texts = () => [
 assert.deepEqual(texts(), ['', '', '', '', '', 'Letzter Test ', '']);
 loadCoreAgo(window);
 assert.deepEqual(texts(), ['vor 5 Min.', 'vor\u00a05\u00a0Min.', '5\u00a0Min.', 'vor\u00a05\u00a0Min.', 'vor 5 Min.', 'Letzter Test vor 5 Min.', 'vor 5 Min.']);
+
+// „seit …“ the same way: the free tile, the fridge door, Pulse and the network devices.
+for (const f of ['18-ziele.js', '22-halten.js', '28-free-tile.js', '30-fridge.js', '14-pulse.js', '05-weich-mehr.js']) loadLocal(f);
+const freeTile = (ts) => {
+  const states = { 'switch.x3': { entity_id: 'switch.x3', state: 'on', attributes: {}, last_changed: ts } };
+  const house = { states, entities: {}, formatEntityState: () => 'An' };
+  let text;
+  window._casoraUI = { line: (main, rest) => { text = rest.join(' · '); return ''; } };
+  const F = window._casoraFree;
+  F.sec('hero', F.plan(states['switch.x3'], states, house, {}), states, house);
+  return text;
+};
+const sinces = () => {
+  const ts = new Date(past()).toISOString();
+  return [freeTile(ts), fridgeDoorSince(window, ts), window._casoraPulse.since(ts), uptimeLine(window, ts)];
+};
+assert.deepEqual(sinces(), ['', null, '', 'Online']);   // the door row drops an empty sub line
+loadSinceWord(window);
+assert.deepEqual(sinces(), ['seit 5 Min.', 'seit 5 Min.', 'seit 5 Min.', 'Online seit 5 Min.']);
 console.log('ago_late_core: ok');

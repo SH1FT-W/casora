@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { phrases } from './lib/i18n_phrases.mjs';
 import { loadLightCount } from './lib/light_popup_env.mjs';
+import { loadSaverClock } from './lib/core_clock.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const noop = () => {};
@@ -160,6 +161,8 @@ assert.deepEqual(P._phoneRoomSceneList.call(fake, 'Shed', [bc('casora_light', 'l
 
 // Badges: scenes badge with the palette in the scene badge colour, never dimmed; light and scene texts in the
 // dashboard's German words for the dashboard translation.
+// The Studio loads the time script before its first draw; the scenes badge counts with it.
+loadSaverClock(window);
 const model = (V) => P._miniModel.call({ _hass: hass, _state: { compact: { rooms: [] } }, _sceneCatalog: () => [] },
   { name: 'Living room', path: 'living', variables: V }, { place: 'room' });
 const sc = model({ show_scenes: true, scene_entities: ['scene.cosy'] }).find((b) => b.id === 'scenes');

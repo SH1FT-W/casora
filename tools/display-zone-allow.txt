@@ -2,7 +2,9 @@ custom_components/casora/scripts/local/23-frigate.js | try { tz = Intl.DateTimeF
 custom_components/casora/scripts/local/23-frigate.js | var a = new Date(now || Date.now()); a.setHours(0, 0, 0, 0);
 custom_components/casora/scripts/local/23-frigate.js | var b = new Date(ms); b.setHours(0, 0, 0, 0);
 custom_components/casora/scripts/local/23-frigate.js | return b.toLocaleDateString(loc(), { weekday: 'short', day: 'numeric', month: 'numeric' });
-custom_components/casora/scripts/local/23-frigate.js | return new Date(dayStart(day, h)).toLocaleTimeString(loc(), { hour: 'numeric' });
-custom_components/casora/scripts/local/23-frigate.js | if (deUI()) return x.getHours() + '–' + y.getHours() + '\u00a0Uhr';
-custom_components/casora/scripts/local/23-frigate.js | var o = { hour: 'numeric' }, p = x.toLocaleTimeString(loc(), o), q = y.toLocaleTimeString(loc(), o);
+custom_components/casora/scripts/local/23-frigate.js | return new Date(dayStart(day, h)).toLocaleTimeString(loc(), { hour: 'numeric', hourCycle: window.casoraHourCycle().hourCycle });
+custom_components/casora/scripts/local/23-frigate.js | if (!u && deUI()) return x.getHours() + '–' + y.getHours() + '\u00a0Uhr';
+custom_components/casora/scripts/local/23-frigate.js | var f = function (d) { return u ? window.casoraHourText(d.getHours(), true) : d.toLocaleTimeString(loc(), { hour: 'numeric', hourCycle: window.casoraHourCycle().hourCycle }); };
 custom_components/casora/scripts/local/23-frigate.js | var dayStart = function (day, h) { var p = String(day).split('-'); return new Date(+p[0], +p[1] - 1, +p[2], h || 0, 0, 0, 0).getTime(); };
+# The Studio's "Automatic runs" times still follow the language, not the profile's 12/24-hour setting: still open.
+custom_components/casora/panel/casora-panel-settings.js | return new Intl.DateTimeFormat(planLang(self), { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 5, h, m)));

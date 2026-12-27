@@ -379,12 +379,7 @@
       if (chart.parentNode !== slot) slot.appendChild(chart);
     }, 0);
   };
-  var clock = function (t, hass) {
-    var C = window.casoraChart, tz = window.casoraTimeZone ? window.casoraTimeZone(hass) : undefined;
-    if (C && C.hm) return C.hm(t, window.casoraUse12 ? window.casoraUse12(hass) : undefined, tz);
-    var p = window.casoraWall(t, hass);
-    return (p.hour < 10 ? '0' : '') + p.hour + ':' + (p.minute < 10 ? '0' : '') + p.minute;
-  };
+  var clock = function (t, hass) { return window.casoraClockAt(t, hass); };
   // Labels under the columns: every sixth hour of the clock, the first column's own time when there is room, „Jetzt“.
   W.rainTicks = function (starts, hass) {
     var n = starts.length, out = [];

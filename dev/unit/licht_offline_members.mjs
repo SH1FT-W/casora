@@ -5,12 +5,11 @@
 // @deckt: custom_components/casora/scripts/casora-core.js#casoraTileOfflineMembers,casoraTileOffline dashboards/casora/button_card_templates.json#casora_entity,casora_light
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { loadSinceWord } from './lib/core_clock.mjs';
 
 globalThis.window = globalThis;
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
-const core = read('custom_components/casora/scripts/casora-core.js');
-const a = core.indexOf('// casora-offline:start'), b = core.indexOf('// casora-offline:end');
-new Function(core.slice(a, b))();
+loadSinceWord(window);   // the casora-offline block over casora-time.js
 const T = JSON.parse(read('custom_components/casora/panel/casora-templates.json')).templates;
 const body = (s) => s.replace(/^\s*\[\[\[/, '').replace(/\]\]\]\s*$/, '');
 const st = T.casora_entity.state.find((x) => x.id === 'casora_offline');

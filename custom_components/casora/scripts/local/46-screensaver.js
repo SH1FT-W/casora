@@ -1142,7 +1142,7 @@
   // AM/PM of the Display zone in the dashboard's language, for the 12-hour digits.
   var dayPeriod = function (now) {
     try {
-      var p = fmt(loc(), { hour: 'numeric', hour12: true, timeZone: window.casoraTimeZone(zoneHass) }).formatToParts(now).filter(function (x) { return x.type === 'dayPeriod'; })[0];
+      var p = fmt(loc(), { hour: 'numeric', hour12: true, timeZone: window.casoraTimeZone(zoneHass) }).formatToParts(now).filter(function (x) { return x.type === 'dayPeriod'; })[0];   // display-zone: value, reads only the language's AM/PM word
       if (p) return p.value;
     } catch (e) { /* below */ }
     return zoneHM(now)[0] < 12 ? 'AM' : 'PM';

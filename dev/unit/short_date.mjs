@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { phrases } from './lib/i18n_phrases.mjs';
+import { loadClockTexts } from './lib/core_clock.mjs';
 
 process.env.TZ = 'America/New_York';   // the device; the Display zone below is Amsterdam
 const dir = new URL('../../custom_components/casora/scripts/', import.meta.url);
@@ -42,6 +43,7 @@ Object.assign(globalThis, { window: globalThis, addEventListener() {}, setTimeou
   document: { querySelector: () => null }, customElements: { whenDefined: () => new Promise(() => {}), get: () => null } });
 const script = (p) => new Function(fs.readFileSync(new URL(p, dir), 'utf8'))();
 for (const p of ['casora-time.js', 'local/00-finder.js', 'local/11-fussball.js', 'local/43-aufgaben.js']) script(p);
+loadClockTexts(window);
 window.casoraTr = (x) => (lang !== 'de' && x === 'Do' ? 'Thu' : x);   // the translator's word for a weekday alone
 window._casoraUI = { tokens: {} };
 const due = new Date(2026, 11, 31, 20, 45), now = new Date(2026, 11, 20, 12);
@@ -60,7 +62,7 @@ assert.deepEqual(places(), { dayWord: '31.12.', greeting: '31.12. Bio', todo: '3
 // Football's weekday is translated here only before "Dec 31"; before a digit it stays German for the translator.
 for (const [loc, d, wd, old] of [['en-US', 'Dec 31', 'Thu', 'Jan 5 2025'], ['nl-NL', '31 dec', 'Do', '5 jan 2025']]) {
   lang = loc;
-  assert.deepEqual(places(), { dayWord: d, greeting: d + ' Bio', todo: d, todoTimed: d + ' 20:45', football: wd + ' ' + d + ' | ' + wd + ' ' + d, duel: old }, loc);
+  assert.deepEqual(places(), { dayWord: d, greeting: d + ' Bio', todo: d, todoTimed: d + (loc === 'en-US' ? ' 8:45 PM' : ' 20:45'), football: wd + ' ' + d + ' | ' + wd + ' ' + d, duel: old }, loc);
 }
 
 // Football's weekday before the date, through the real translator and phrase tables: the finished HTML is translated

@@ -38,6 +38,7 @@ export function loadAgoCallers(clock, root = HERE) {
   const window = {};
   const run = (code, ...names) => new Function('window', 'Date', ...names, code)(window, FakeDate);
   new Function('window', 'document', 'Date', script('casora-time.js'))(window, { querySelector: () => null }, FakeDate);
+  run(core.slice(core.indexOf('// casora-clock:begin'), core.indexOf('// casora-clock:end')));
   run(core.slice(core.indexOf('  function ago('), core.indexOf('  var ALARM_WORD = ')));
   run(statement(core, 'window.casoraAgoMin = function'));
   if (core.includes('window.casoraDaysAgo = function')) run(statement(core, 'window.casoraDaysAgo = function'));

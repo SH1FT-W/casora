@@ -2,12 +2,15 @@
 // Orte und Farben, Zeiten, Entfernung, Handy der Companion-App finden (Tracker → Gerät → Sensoren, Notify-Dienst).
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadCoreAgo } from './lib/core_clock.mjs';
+import { loadCoreAgo, loadClockTexts, clockDocument } from './lib/core_clock.mjs';
 
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/15-person.js', import.meta.url), 'utf8');
 const win = {};
 const doc = { addEventListener() {}, querySelector() { return null; } };
-loadCoreAgo(win);
+// casoraUse12() reads the profile from this document (hass.locale.time_format); the test switches it.
+const clockDoc = clockDocument();
+loadCoreAgo(win, globalThis.Date, clockDoc);
+loadClockTexts(win);
 new Function('window', 'document', src)(win, doc);
 const P = win._casoraPerson;
 assert.ok(P && P.popup && P.sec && P.phone, 'Bausteine fehlen');
@@ -95,4 +98,25 @@ win.dispatchEvent = () => { nav++; };
 doc.querySelector = (q) => (q === 'home-assistant' ? { hass: { states: {} } } : null);
 P.act('hist', 'person.anna', null);
 assert.ok(closed && nav === 1 && /^\/history\?entity_id=person\.anna&start_date=/.test(pushed || ''), 'Ganzer Verlauf: ' + pushed);
+// Verlauf: die Zeitspalte jeder Zeile ist 64 px breit im 12-Stunden-Profil, sonst 46 px (wie bisher).
+win._casoraUI = { label: (t) => '<div>' + t + '</div>' };
+async function verlauf(fmt, pid) {
+  clockDoc.hass.locale.time_format = fmt;
+  const now = Date.now(), H = 3600000, iso = (ms) => new Date(ms).toISOString();
+  const rows = [{ state: 'home', last_changed: iso(now - 5 * H) }, { state: 'not_home', last_changed: iso(now - 3 * H) },
+    { state: 'home', last_changed: iso(now - H) }];
+  const states = { [pid]: { state: 'home', last_changed: iso(now - H), attributes: {} } };
+  const hass = { states, callApi: () => Promise.resolve([rows]) };
+  P.sec('last', pid, states, hass, null);
+  await new Promise((r) => setTimeout(r, 0));
+  return P.sec('last', pid, states, hass, null);
+}
+const h12 = await verlauf('12', 'person.verlauf12');
+assert.equal((h12.match(/class="cpe-ev"/g) || []).length, 3, 'drei Verlauf-Zeilen');
+assert.equal((h12.match(/minmax\(64px,max-content\)/g) || []).length, 3, '12 h: jede Zeile 64 px');
+assert.ok(!h12.includes('minmax(46px'), '12 h: keine 46-px-Spalte');
+const h24 = await verlauf('24', 'person.verlauf24');
+assert.equal((h24.match(/class="cpe-ev"/g) || []).length, 3, 'drei Verlauf-Zeilen');
+assert.equal((h24.match(/minmax\(46px,max-content\)/g) || []).length, 3, '24 h: jede Zeile 46 px');
+assert.ok(!h24.includes('minmax(64px'), '24 h: keine 64-px-Spalte');
 console.log('ok person_popup');

@@ -48,10 +48,9 @@
   var esc = window.casoraEsc || function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var T = function (x) { return window.casoraTr ? window.casoraTr(x) : x; };
   var loc = function () { return window.casoraLocale ? window.casoraLocale() : 'de-DE'; };
-  var two = function (n) { return (n < 10 ? '0' : '') + n; };
   // Hours, days and months here are the buckets of Home Assistant's statistics: the Home zone. Their names are read off the
   // same wall clock, written as a UTC date (utcOf).
-  var hm = function (w) { return two(w.hour) + ':' + two(w.minute); };
+  var hm = function (w) { return window.casoraWallText(w.hour, w.minute); };
   var utcOf = function (w) { return new Date(Date.UTC(w.year, w.month - 1, w.day)); };
   var dayStart = function (ms, n) { return window.casoraHomeDayStart(ms, undefined, n); };
   var monthStart = function (ms, back) {

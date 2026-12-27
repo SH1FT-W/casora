@@ -38,11 +38,27 @@
     if (how) data.enqueue = how;
     return { domain: 'media_player', service: 'play_media', data: data, target: { entity_id: id } };
   };
+  // Music Assistant's own play action starts an album or playlist at one song (start_item, Home Assistant 2026.11 on).
+  // Only for a player of that integration whose action offers the field; the rest keeps L.play.
+  L.isMA = function (hass, id) { var e = ((hass || {}).entities || {})[id]; return !!e && e.platform === 'music_assistant'; };
+  L.canPlayOn = function (hass, id) {
+    var f = ((((hass || {}).services || {}).music_assistant || {}).play_media || {}).fields || {};
+    return L.isMA(hass, id) && !!f.start_item;
+  };
+  // An opened album or playlist: its songs are listed, and a song tapped in it plays on from there.
+  var songList = function (n) { return !!n && /^(album|playlist)$/.test(String(n.media_class || '')); };
+  L.playOn = function (id, list, song) {
+    var data = { media_id: list.media_content_id, media_type: list.media_content_type, enqueue: 'replace', start_item: song.media_content_id };
+    return { domain: 'music_assistant', service: 'play_media', data: data, target: { entity_id: id } };
+  };
   // Symbol of an item without a picture.
   var ICONS = { album: 'mdi:album', artist: 'mdi:account-music', playlist: 'mdi:playlist-music', track: 'mdi:music-note', music: 'mdi:music', genre: 'mdi:guitar-acoustic',
     podcast: 'mdi:podcast', episode: 'mdi:podcast', channel: 'mdi:radio', url: 'mdi:radio', app: 'mdi:apps', movie: 'mdi:movie-open', tv_show: 'mdi:television-classic',
     season: 'mdi:television-classic', video: 'mdi:play-box', image: 'mdi:image', game: 'mdi:gamepad-variant' };
   L.icon = function (n) { return ICONS[n && n.media_class] || ICONS[n && n.children_media_class] || 'mdi:folder-music'; };
+  // The word under a result of a whole-service search. Radio (class music) and audiobook (class directory) get none: Music Assistant
+  // sends them with classes that say nothing about their kind.
+  var WORDS = { track: 'Song', album: 'Album', artist: 'Künstler', playlist: 'Playlist', podcast: 'Podcast' };
 
   // The row in the media popup (47-media-extra.js puts it above the speakers).
   L.rowHtml = function (id) {
@@ -70,7 +86,8 @@
     + '.row{display:flex;align-items:center;min-height:56px;}.row + .row{border-top:1px solid var(--ml-line);}'
     + '.go{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 6px 8px 14px;}'
     + '.go .pic{flex:none;width:40px;border-radius:9px;}.go .pic ha-icon{--mdc-icon-size:22px;}'
-    + '.go .nm{margin:0;font-size:15.5px;flex:1 1 auto;min-width:0;}.num{flex:none;width:26px;text-align:center;color:var(--ml-ink2);font-variant-numeric:tabular-nums;font-size:14px;}'
+    + '.go .nm{margin:0;font-size:15.5px;}.tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;}'
+    + '.ty{margin-top:2px;font-size:12.5px;line-height:1.3;color:var(--ml-ink2);}.num{flex:none;width:26px;text-align:center;color:var(--ml-ink2);font-variant-numeric:tabular-nums;font-size:14px;}'
     + '.act{flex:none;width:48px;height:48px;display:grid;place-items:center;color:var(--ml-ink2);}'
     + '.on .nm{color:var(--ml-acc);}.on .num{color:var(--ml-acc);}'
     + '.msg{padding:28px 8px;text-align:center;color:var(--ml-ink2);font-size:15px;line-height:1.45;}.msg button{display:inline-block;margin-top:14px;height:44px;padding:0 20px;border-radius:22px;background:var(--ml-fill);color:var(--ml-ink);font-weight:600;}'
@@ -234,12 +251,14 @@
         var none = el('div', 'msg', T(this._q ? this._note || 'Nichts gefunden' : 'Hier ist nichts zum Abspielen.')); none.setAttribute('role', 'status');
         box.appendChild(none); return;
       }
-      var covers = L.kind({ children: list }) === 'covers', host = el('div', covers ? 'covers' : 'list');
+      // Results of a whole-service search: always a list, each with its word.
+      var found = list === this._found;
+      var covers = !found && L.kind({ children: list }) === 'covers', host = el('div', covers ? 'covers' : 'list');
       box.appendChild(host);
-      var numbered = !covers && node && /^(album|playlist)$/.test(String(node.media_class || '')) && !this._q, at = 0;
+      var numbered = !covers && songList(node) && !this._q, at = 0;
       var more = () => {
         var to = Math.max(at + STEP, min || 0);
-        list.slice(at, to).forEach((n, i) => host.appendChild(covers ? this._cover(n) : this._line(n, numbered ? at + i + 1 : 0)));
+        list.slice(at, to).forEach((n, i) => host.appendChild(covers ? this._cover(n) : this._line(n, numbered ? at + i + 1 : 0, found)));
         at = this._drawn = to;
         this._mark();
         if (at >= list.length || typeof IntersectionObserver !== 'function') return;
@@ -254,18 +273,26 @@
       if (src) { var im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.onerror = function () { im.remove(); }; im.src = src; p.appendChild(im); }
       return p;
     }
-    _tap(n, b) { return () => (n.can_expand ? this._go(n) : n.can_play ? this._play(n, '', b) : undefined); }
+    _tap(n, b) { return () => (n.can_expand ? this._go(n) : n.can_play ? this._play(n, '', b, this._level()) : undefined); }
+    // The opened album or playlist, when a song tapped in it plays on from there; null for search results and other levels.
+    _level() {
+      var top = this._path[this._path.length - 1];
+      var list = !this._found && songList(top) && top.media_content_id;
+      return list && L.canPlayOn(this._hass, this._id) ? top : null;
+    }
     _cover(n) {
       var b = el('button', 'cv'); b.type = 'button'; b._node = n;
       b.appendChild(this._pic(n)); b.appendChild(el('span', 'nm', n.title || ''));
       b._do = this._tap(n, b);
       return b;
     }
-    _line(n, num) {
+    _line(n, num, found) {
       var r = el('div', 'row'); r._node = n;
       var b = el('button', 'go'); b.type = 'button';
       b.appendChild(num ? el('span', 'num', String(num)) : this._pic(n));
-      b.appendChild(el('span', 'nm', n.title || ''));
+      var tx = el('span', 'tx'); tx.appendChild(el('span', 'nm', n.title || ''));
+      if (found && WORDS[n.media_class]) tx.appendChild(el('span', 'ty', T(WORDS[n.media_class])));
+      b.appendChild(tx);
       if (n.can_expand) b.appendChild(icon('mdi:chevron-right'));
       b._do = this._tap(n, r);
       r.appendChild(b);
@@ -274,13 +301,13 @@
       if (n.can_play && has(this._st, ENQUEUE)) act('mdi:playlist-plus', 'Zur Warteschlange', () => this._play(n, 'add', r));
       return r;
     }
-    _play(n, how, node) {
-      var s = L.play(this._id, n, how);
+    _play(n, how, node, list) {
+      var s = list ? L.playOn(this._id, list, n) : L.play(this._id, n, how);
       if (window.casoraHaptic) window.casoraHaptic('light');
       node.classList.add('busy');
       this._hass.callService(s.domain, s.service, s.data, s.target, false).then(() => {
         node.classList.remove('busy');
-        if (!how) { this._last = n.media_content_id; this._mark(); }
+        if (!how) { this._last = list ? null : n.media_content_id; this._mark(); }
         if (how) this._say('Zur Warteschlange hinzugefügt', n.title);  // playing shows by itself: marked, and in the head
       }, () => { node.classList.remove('busy'); this._say('Konnte nicht abgespielt werden', n.title); });
     }

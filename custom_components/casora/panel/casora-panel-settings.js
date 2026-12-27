@@ -878,7 +878,7 @@
       const g = self._flowGroup(host, { header: t("Automatic runs"),
         footer: t("Off: the AI only runs when you tap a button in a popup. Nothing runs automatically until you switch it on here.") });
       const times = [];
-      for (let h = 0; h < 24; h++) ["00", "30"].forEach((m) => times.push(String(h).padStart(2, "0") + ":" + m));
+      for (let h = 0; h < 24; h++) ["00", "30"].forEach((m) => times.push(String(h).padStart(2, "0") + ":" + m));   // display-zone: value, the option values of the plan time
       PLANS.forEach((f) => {
         const cur = O[f.key] || "off";
         const mode = cur === "off" || cur === "auto" ? cur : "custom";

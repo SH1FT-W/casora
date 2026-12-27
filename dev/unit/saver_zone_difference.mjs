@@ -29,7 +29,7 @@ const REF_SAMEDAY = (a, b) => { const x = new Date(a), y = new Date(b); return x
 const REF_TIME = (now) => { let h = now.getHours(); if (h12) h = ((h + 11) % 12) + 1; return (h12 ? String(h) : String(h).padStart(2, '0')) + ':' + String(now.getMinutes()).padStart(2, '0'); };
 const REF_DATE = (now) => { const d = fmt(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(now); return d.charAt(0).toUpperCase() + d.slice(1); };
 const REF_HM = (ts) => fmt(locale, h12 ? { hour: 'numeric', minute: '2-digit', hour12: true } : { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ts));
-const REF_SINCE = (lc, now, loc) => 'Seit ' + (lc.toDateString() === now.toDateString() ? lc.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })
+const REF_SINCE = (lc, now, loc, use12) => 'Seit ' + (lc.toDateString() === now.toDateString() ? lc.toLocaleTimeString(loc, { hour: use12 ? 'numeric' : '2-digit', minute: '2-digit', hourCycle: use12 ? 'h12' : 'h23' })
   : lc.toLocaleDateString(loc, { day: 'numeric', month: 'short' }));
 
 // The day math before it followed the Display zone (46-screensaver.js): the device's own days and hours.
@@ -131,7 +131,7 @@ for (const t of sampleInstants()) {
           const lc = t - ago;
           globalThis.Date = FakeDate;
           let got; try { got = since({ last_changed: new RealDate(lc).toISOString() }); } finally { globalThis.Date = RealDate; }
-          assert.equal(got, REF_SINCE(new RealDate(lc), now, loc), 'since ' + tag + ' ' + ago);
+          assert.equal(got, REF_SINCE(new RealDate(lc), now, loc, use12), 'since ' + tag + ' ' + ago);
         }
         if (!use12 && (isSixthHour(t) || nearClockChange(t))) {
           dayMath++;
