@@ -29,4 +29,10 @@ states['sensor.next'].state = '19.5';
 groups.length = 0;
 F.sec('det', { id: 'climate.bad', next: 'sensor.next' }, states, {});
 assert.ok(groups.flatMap((g) => g.rows).some((r) => r.label === 'Nächste Solltemperatur' && r.value === '19,5 °C'), 'Zahl: Zeile da');
+// A room row of the heating popup is an opening route (its tap opens the room's popup): data-casora-open, data-fbh-room.
+const groupStub = w._casoraUI.group;
+w._casoraUI.group = (rows) => rows.map((r) => `<div class="hui-row" data-casora-mi="${r.entity}"></div>`).join('');
+const roomHtml = F.sec('rooms', { id: 'climate.bad', rooms: [{ id: 'climate.bad', name: 'Bad' }] }, states, {});
+w._casoraUI.group = groupStub;
+assert.match(roomHtml, /data-casora-open="" data-fbh-room="/, 'a heating room row is an opening route for a finger');
 console.log('ok fbh_textwerte');

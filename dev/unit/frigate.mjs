@@ -476,6 +476,16 @@ assert.equal(F.tlKey('End', false, 100, 0, 3600), 3600); assert.equal(F.tlKey('a
 const recEl = new recDefs['casora-frigate-rec']();
 recEl.setConfig({ entity: ID, start: 0, len: 3600 }); recEl.hass = hass;
 assert.match(recHtml, /\.tl\{[^}]*touch-action:var\(--casora-view-popup-touch-action, none\)/, 'the timeline consumes the scoped popup touch policy');
+// The recording detail's picture takes a finger swipe to the newer or older event (navGo): a View-only opening route.
+const clipEl = new recDefs['casora-frigate-clip']();
+clipEl.setConfig({ entity: ID, nav: { newer: 'ev-newer', older: 'ev-older', rv: true, back: false } });
+clipEl.setAttribute = () => {};
+clipEl.hass = hass;
+assert.match(recHtml, /<div class="fr" data-frigate-swipe="[^"]*" data-casora-open="">/,
+  'the swipe picture of a recording detail is an opening route for a finger');
+// The live popup's stream fields pick a finger's tap in the touchend route (not a click): an opening route too.
+assert.match(src('23-frigate.js'), /segs\[i\]\.setAttribute\('data-casora-open', ''\);/,
+  'the stream fields of the live popup are opening routes for a finger (they only change the picture)');
 assert.equal(F.path(c, 'vod', 100, 200), '/api/frigate/frigate/vod/gartentor/start/100/end/200/master.m3u8');
 assert.equal(F.path(c, 'vodev', 'e1'), '/api/frigate/frigate/vod/event/e1/master.m3u8');
 assert.equal(F.path(c, 'rec', 100, 200), '/api/frigate/frigate/recording/gartentor/start/100/end/200');

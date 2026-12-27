@@ -144,6 +144,14 @@ eq('series: a room with a humidity sensor only: one line', V.series(V.read(st).r
 eq('series: a room without sensors in its area: none', V.series(V.read(st).rooms.find((x) => x.k === 'wohnzimmer'), hass), []);
 eq('chart config per range', ['24h', '7d', '30d'].map((sp) => { const c = V.chartCfg(ser, sp); return [c.kind, c.source, c.bucket, c.readout, c.series[1].guides]; }),
   [['line', 'history', '15min', 'own', [40, 65]], ['line', 'stats', '6h', 'own', [40, 65]], ['line', 'stats', '1d', 'own', [40, 65]]]);
+// A room row that picks the chart (data-casora-vroom) is an opening route for a finger.
+{
+  const groupStub = window._casoraUI.group;
+  window._casoraUI.group = (rows) => rows.map((r) => `<div class="hui-row" data-casora-mi="${r.id}"></div>`).join('');
+  const pickHtml = V.sec('rooms', st, { hide: [], chart: true }, hass);
+  window._casoraUI.group = groupStub;
+  assert.match(pickHtml, /data-casora-open="" data-casora-vroom="[^"]+"/, 'a room row that picks the chart is an opening route for a finger');
+}
 const C = { hide: [], scope: null, chart: true };
 eq('rows: rooms with sensors pick the chart, the first one lit', rowsOf2(st, C).map((r) => [r.label, r.entity || null, r.selected]),
   [['Küche', null, false], ['Bad EG', 'bad_eg', true], ['Bad OG', 'bad_og', false], ['Schlafzimmer', null, false], ['Wohnzimmer', null, false]]);

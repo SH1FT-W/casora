@@ -1308,11 +1308,18 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   // View only in the popup (Hemma round #12): while a View only tile's popup is open, a tap on anything that would
   // switch does nothing (says why once). Rows that only open (a device, a sub page, a link, a chart) and the
   // head's ‹, ✕ and gear still work. The core registers first: shield later window-capture local handlers from touchstart.
-  var VIEW_OK = ['data-casora-mi', 'data-casora-page', 'data-casora-go', 'data-casora-open', 'data-casora-esc', 'href'];
-  // Content is blocked by default. This generic marker resolves real nested collisions (media Move, the soft-light
-  // icon, and an armed row's confirmation): an opening parent must not make its action child look opening-only.
-  var VIEW_CTL = ['data-casora-act'];
+  var VIEW_OK = ['data-casora-mi', 'data-casora-page', 'data-casora-go', 'data-casora-open', 'data-casora-esc', 'data-casora-media',
+    'data-hp-metric', 'href'];
+  // Controls. A control inside an opening row is blocked: the nearest marker wins,
+  // so a service, confirm, arm, slider or act child is never taken as the row's opening tap.
+  var VIEW_CTL = ['data-casora-svc', 'data-casora-cf', 'data-casora-arm', 'data-casora-slider', 'data-casora-act'];
   var VIEW_OK_CLS = /(^|\s)(header-close|header-back|header-gear|grab|scrim)(\s|$)/;
+  // HA's map (ha-map) and the map libraries of other cards (MapLibre, Leaflet) pan with one finger.
+  var isMapNode = function (n) {
+    return !!n && (n.localName === 'ha-map' || (n.classList
+      && (n.classList.contains('maplibregl-map') || n.classList.contains('leaflet-container'))));
+  };
+  window._casoraIsMapNode = isMapNode;
   var viewAction = function (e) {
     var pop = window.casoraPopup && window.casoraPopup.element;
     if (!pop || !pop.hasAttribute('view-only') || !pop.hasAttribute('open')) return false;
@@ -1330,7 +1337,8 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
       if (!ctl && !ok) {
         if (VIEW_CTL.some(function (a) { return n.hasAttribute(a); }) || /^(switch|slider|spinbutton|checkbox|radio)$/.test(n.getAttribute('role') || '')
           || /^(input|select|textarea|ha-switch|ha-slider)$/.test(tag)) ctl = true;
-        else if (VIEW_OK.some(function (a) { return n.hasAttribute(a); }) || VIEW_OK_CLS.test(String(n.className || '')) || tag === 'casora-chart') ok = true;
+        else if (VIEW_OK.some(function (a) { return n.hasAttribute(a); }) || VIEW_OK_CLS.test(String(n.className || ''))
+          || tag === 'casora-chart' || tag === 'summary' || isMapNode(n)) ok = true;
       }
       if (n.classList && (n.classList.contains('content') || n.classList.contains('header-switch'))) inside = true;
     }
@@ -1342,7 +1350,24 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     if (e.cancelable !== false) e.preventDefault();
     e.stopImmediatePropagation();
   };
+  // A blocked finger never reaches the phone sheet's listeners on its surface (stopped at window capture), so the
+  // sheet's own drag handlers (_bindSheetDrag) get it here.
+  var viewSheetDrag = function () {
+    var pop = window.casoraPopup && window.casoraPopup.element;
+    return (pop && pop._sheetDrag) || null;
+  };
+  // One finger of the gesture: where it began, when, and whether the browser sent it (not a button-card copy).
+  var viewFinger = function (touch, blocked, stamp, e) {
+    return { blocked: blocked, x: touch.clientX, y: touch.clientY, at: stamp, trusted: e.isTrusted !== false };
+  };
   var viewTouchStart = function (e) {
+    // A touchend that never came (the popup redrew the element under the finger): forget fingers no longer down.
+    if (viewTouch && e.touches) {
+      var down = {};
+      for (var k = 0; k < e.touches.length; k++) down[e.touches[k].identifier] = true;
+      viewTouch.fingers.forEach(function (f, id) { if (!down[id]) viewTouch.fingers.delete(id); });
+      if (!viewTouch.fingers.size) viewTouch = null;
+    }
     if (!viewTouch) viewTouchEchoPending = false;
     var changed = e.changedTouches || [], stamp = e.timeStamp || Date.now();
     var copyTouch = e.touches && e.touches[0];
@@ -1362,22 +1387,18 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     if (viewTouch.fingers.size + added > 1 || (e.touches && e.touches.length > 1)) viewTouch.multi = true;
     for (var i = 0; i < changed.length; i++) {
       if (viewTouch.fingers.has(changed[i].identifier)) continue;
-      viewTouch.fingers.set(changed[i].identifier, {
-        blocked: blocked, x: changed[i].clientX, y: changed[i].clientY,
-        at: stamp, trusted: e.isTrusted !== false,
-      });
+      viewTouch.fingers.set(changed[i].identifier, viewFinger(changed[i], blocked, stamp, e));
     }
     if (!changed.length && e.touches && e.touches.length) {
       var first = e.touches[0];
-      if (!viewTouch.fingers.has(first.identifier)) {
-        viewTouch.fingers.set(first.identifier, {
-          blocked: blocked, x: first.clientX, y: first.clientY,
-          at: stamp, trusted: e.isTrusted !== false,
-        });
-      }
+      if (!viewTouch.fingers.has(first.identifier)) viewTouch.fingers.set(first.identifier, viewFinger(first, blocked, stamp, e));
     }
     // Let the browser scroll natively, but shield later local capture routes for every finger in this gesture.
-    if (blocked) e.stopImmediatePropagation();
+    if (blocked) {
+      var sheet = viewSheetDrag();
+      if (sheet && !(e.touches && e.touches.length > 1)) sheet.start(e);
+      e.stopImmediatePropagation();
+    }
   };
   var viewTouchMove = function (e) {
     if (!viewTouch) return;
@@ -1392,7 +1413,15 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
         viewTouch.moved = true;
       }
     }
-    if (blocked) e.stopImmediatePropagation();
+    if (blocked) {
+      var sheet = viewSheetDrag();
+      if (sheet) {
+        sheet.move(e);
+        // A drag under the touch slop still counts as movement: no View-only hint after a sheet drag.
+        if (sheet.dragging()) viewTouch.moved = true;
+      }
+      e.stopImmediatePropagation();
+    }
   };
   var viewTouchFinish = function (e, cancelled) {
     if (!viewTouch) return;
@@ -1410,7 +1439,11 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
       touch.fingers.forEach(function (finger) { if (finger.blocked) blockedChanged = true; });
       touch.fingers.clear();
     }
-    if (blockedChanged) stopViewEvent(e);
+    if (blockedChanged) {
+      var sheet = viewSheetDrag();
+      if (sheet) sheet.end(e);
+      stopViewEvent(e);
+    }
     if (touch.fingers.size) return;
     viewTouch = null;
     if (!cancelled && blockedChanged && !touch.moved && !touch.multi) {
@@ -1437,7 +1470,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   };
   window._casoraViewPopupTap = viewGuard;
   window.addEventListener('touchstart', viewTouchStart, { capture: true, passive: true });
-  window.addEventListener('touchmove', viewTouchMove, { capture: true, passive: true });
+  window.addEventListener('touchmove', viewTouchMove, { capture: true, passive: false });
   window.addEventListener('touchend', viewTouchEnd, { capture: true, passive: false });
   window.addEventListener('touchcancel', function (e) { viewTouchFinish(e, true); }, { capture: true, passive: true });
   ['pointerdown', 'mousedown', 'pointerup', 'click', 'keydown'].forEach(function (t) { window.addEventListener(t, viewGuard, true); });
@@ -11374,7 +11407,7 @@ window.casoraMenuGlass = {
         dragging = false;
         var path = e.composedPath ? e.composedPath() : [];
         // Issue 159: a touch that starts on a map moves the map (down too), it never drags the sheet.
-        if (path.some(isMapNode) || (onMap && onMap.id === t.identifier && onMap.x === t.clientX && onMap.y === t.clientY)) return;
+        if (path.some(window._casoraIsMapNode) || (onMap && onMap.id === t.identifier && onMap.x === t.clientX && onMap.y === t.clientY)) return;
         var onGrab = path.indexOf(grab) !== -1;
         tracking = onGrab || content.scrollTop <= 0;
       };
@@ -11417,22 +11450,21 @@ window.casoraMenuGlass = {
         }, 260);
       };
 
-      // HA's map (ha-map) and the map libraries of other cards (MapLibre, Leaflet) pan with one finger.
-      var isMapNode = (n) => !!n && (n.localName === 'ha-map' || (n.classList
-        && (n.classList.contains('maplibregl-map') || n.classList.contains('leaflet-container'))));
       // Noted on the way in: button-card stops a touchstart inside a card with actions and sends its own from the
       // card, so the one that arrives here no longer names the map it began on.
       var onMap = null;
       surface.addEventListener('touchstart', (e) => {
         var t = e.touches && e.touches.length === 1 && e.touches[0];
         if (onMap && t && onMap.id === t.identifier && onMap.x === t.clientX && onMap.y === t.clientY) return;
-        onMap = t && e.composedPath && e.composedPath().some(isMapNode) ? { id: t.identifier, x: t.clientX, y: t.clientY } : null;
+        onMap = t && e.composedPath && e.composedPath().some(window._casoraIsMapNode) ? { id: t.identifier, x: t.clientX, y: t.clientY } : null;
       }, { capture: true, passive: true });
 
       surface.addEventListener('touchstart', start, { passive: true });
       surface.addEventListener('touchmove', move, { passive: false });
       surface.addEventListener('touchend', end);
       surface.addEventListener('touchcancel', end);
+      // The View-only guard (viewTouch*) calls these for a blocked finger; see viewSheetDrag.
+      this._sheetDrag = { start: start, move: move, end: end, dragging: () => dragging };
     }
   }
   customElements.define('casora-popup', CasoraPopup);

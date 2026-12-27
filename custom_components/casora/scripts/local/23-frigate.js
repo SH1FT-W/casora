@@ -1688,7 +1688,7 @@
       var hasClip = F.clipSources(this._c(), cfg).length > 0;
       var n = 1 + (share ? 1 : 0) + (cfg.ev ? 1 : 0);
       r.innerHTML = '<style>' + PCSS + '</style>'
-        + '<div class="fr" data-frigate-swipe="' + esc(cfg.entity) + '"><img class="po" alt="" hidden><div class="mt"></div>'
+        + '<div class="fr" data-frigate-swipe="' + esc(cfg.entity) + '" data-casora-open=""><img class="po" alt="" hidden><div class="mt"></div>'
         + '<div class="ov frig-noclip" hidden>' + esc(tr('Kein Clip vorhanden')) + '</div>'
         + arrow('left', nav.newer, 'Neuere Erkennung') + arrow('right', nav.older, 'Ältere Erkennung') + '</div>'
         + '<div class="bar' + (n > 1 ? ' n' + n : '') + '" style="--n:' + n + ';"><button class="b dl" type="button"><ha-icon icon="mdi:download"></ha-icon><span>'
@@ -2123,6 +2123,7 @@
       var segs = box.querySelectorAll('.hui-sg');
       for (var i = 0; i < segs.length && i < items.length; i++) {
         segs[i].setAttribute('data-stream', items[i].n);
+        segs[i].setAttribute('data-casora-open', '');
         segs[i].setAttribute('role', 'button');
         segs[i].setAttribute('tabindex', '0');
         segs[i].setAttribute('aria-pressed', items[i].active ? 'true' : 'false');

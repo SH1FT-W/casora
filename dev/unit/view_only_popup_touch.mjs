@@ -51,6 +51,9 @@ globalThis.setInterval = () => 0;
 globalThis.clearInterval = () => {};
 globalThis.requestAnimationFrame = () => 0;
 
+// Keeps the real casora-popup class so the sheet drag handlers can be built below (see the real-handler block).
+const definedElements = {};
+globalThis.customElements = { ...globalThis.customElements, define: (name, cls) => { definedElements[name] = cls; } };
 const failedLoads = await loadDashboardScripts(read, ROOT);
 assert.deepEqual(failedLoads, [], 'dashboard scripts load through the shared unit runtime loader');
 hass.connection = { sendMessagePromise: (message) => { wasteSent.push(message); return Promise.resolve({}); } };
@@ -202,6 +205,26 @@ assert.equal(mouseClick(coffeeStart).immediateStopped, true, 'a routed pseudo-en
 const routedOpen = element({ casoraOpen: '', casoraVroom: 'room-fixture' });
 assert.equal(mouseClick(routedOpen).immediateStopped, undefined, 'an explicitly marked custom opening route remains available');
 notices.length = 0;
+const nestedRow = element({ casoraMi: 'coffee-start:fixture|espresso' }, 'hui-row', 'DIV');
+const nestedSvc = element({ casoraSvc: JSON.stringify(groupService) }, '', 'BUTTON');
+const nestedPath = [nestedSvc, nestedRow, content, popup];
+const nestedMouse = dispatch('click', nestedPath, { detail: 1, pointerType: 'mouse' });
+assert.equal(nestedMouse.immediateStopped, true, 'a data-casora-svc child inside an opening row is blocked for a mouse');
+assert.equal(notices.length, 1, 'the nested data-casora-svc mouse click shows one hint');
+notices.length = 0;
+const nestedFinger = await tapPath(nestedPath);
+assert.equal(nestedFinger.immediateStopped, true, 'a data-casora-svc child inside an opening row is blocked for a finger');
+assert.equal(sent.length, 0, 'a finger on the nested data-casora-svc child sends nothing');
+assert.equal(notices.length, 1, 'the nested data-casora-svc finger tap shows one hint');
+notices.length = 0;
+for (const marker of ['data-casora-cf', 'data-casora-arm', 'data-casora-slider', 'data-casora-act']) {
+  const child = element({}, '', 'BUTTON');
+  child.hasAttribute = (name) => name === marker;
+  child.getAttribute = (name) => name === marker ? '' : null;
+  assert.equal(dispatch('click', [child, nestedRow, content, popup], { detail: 1, pointerType: 'mouse' }).immediateStopped, true,
+    `a ${marker} child inside an opening row is blocked`);
+}
+notices.length = 0;
 await fingerTap(moveButton);
 assert.equal(sent.length, 0, 'View-only finger tap on Move here sends nothing');
 assert.equal(notices.length, 1, 'View-only finger tap on Move here shows one hint');
@@ -332,12 +355,54 @@ assert.equal(wasteSent.length, 0, 'a later single touch remains protected after 
 assert.equal(notices.length, 1, 'a later single touch produces exactly one hint');
 notices.length = 0;
 
+// A lost touchend (the popup redrew the element under the finger) must not leave a stale finger behind.
+notices.length = 0;
+const lostTouch = { identifier: 81, clientX: 8, clientY: 9 };
+multiTouchPath('touchstart', pathFor(moveButton), [lostTouch], [lostTouch]);
+await fingerTap(moveButton);
+assert.equal(notices.length, 1, 'a touchstart after a lost touchend starts a fresh gesture and shows exactly one hint');
+notices.length = 0;
+
 const lpsOpenRow = element({ casoraMi: 'light.fixture', lpsTap: '{"a":"mi","id":"light.fixture"}' }, 'lps-row', 'DIV');
 const lpsActIcon = element({ casoraAct: '', lpsTap: '{"a":"toggle","id":"light.fixture"}' }, 'lps-ic', 'DIV');
 assert.equal(mouseClick(lpsOpenRow).immediateStopped, undefined, 'an actual LPS opening row remains available');
 assert.equal(mouseClick(lpsActIcon).immediateStopped, true, 'the LPS action child colliding with an opening row is blocked');
 assert.equal(notices.length, 1, 'the colliding LPS action child shows one hint');
 notices.length = 0;
+// Rows and tiles that only open or show: a finger works as in Stable, and a control inside them stays blocked.
+notices.length = 0;
+const chartRow = element({ hpMetric: 'sensor.chart' }, 'hui-row', 'DIV');
+assert.equal(mouseClick(chartRow).immediateStopped, undefined, 'a mouse on a chart-switch row (data-hp-metric) is not blocked');
+await fingerTap(chartRow);
+assert.equal(notices.length, 0, 'a finger on a chart-switch row shows no View-only hint');
+const chartSwitch = element({}, '', 'HA-SWITCH');
+assert.equal(dispatch('click', [chartSwitch, chartRow, content, popup], { detail: 1, pointerType: 'mouse' }).immediateStopped, true,
+  'a switch inside a chart-switch row stays blocked');
+assert.equal(notices.length, 1, 'the mouse on the switch inside a chart-switch row shows one hint');
+notices.length = 0;
+assert.equal((await tapPath([chartSwitch, chartRow, content, popup])).immediateStopped, true,
+  'a finger on a switch inside a chart-switch row stays blocked');
+assert.equal(notices.length, 1, 'the finger on the switch inside a chart-switch row shows one hint');
+notices.length = 0;
+const summaryRow = element({}, '', 'SUMMARY');
+await fingerTap(summaryRow);
+assert.equal(notices.length, 0, 'a finger on a details summary shows no View-only hint');
+const haMap = element({}, '', 'HA-MAP');
+haMap.localName = 'ha-map';
+const maplibre = element({}, 'maplibregl-map', 'DIV');
+const leaflet = element({}, 'leaflet-container', 'DIV');
+for (const mapEl of [haMap, maplibre, leaflet]) {
+  const mapTouch = await tapPath(pathFor(mapEl));
+  assert.equal(mapTouch.immediateStopped, undefined, 'a finger on a map is not blocked, so the map pans');
+  await fingerSwipe(mapEl);
+}
+assert.equal(notices.length, 0, 'panning a map shows no View-only hint');
+const mediaTile = element({ casoraMedia: '0' }, 'hui-m', 'DIV');
+await fingerTap(mediaTile);
+assert.equal(notices.length, 0, 'a finger on a media tile (it shows its detail) shows no View-only hint');
+assert.equal(sent.length, 0, 'a media tile tap sends no service');
+notices.length = 0;
+
 const localOpen = element({ casoraOpen: '', casoraMoreTg: '' }, 'hui-row', 'DIV');
 assert.equal(mouseClick(localOpen).immediateStopped, undefined, 'local popup expansion remains available');
 
@@ -374,5 +439,106 @@ for (const { fn, options } of listeners.window.get('keydown') || []) {
 }
 assert.equal(keyboard.immediateStopped, true, 'keyboard activation remains blocked');
 assert.equal(notices.length, 1, 'keyboard activation shows one hint');
+
+// Swipe down to close the phone sheet from blocked content: the guard hands the finger to the sheet's own handlers.
+const sheetCalls = [];
+let sheetDragging = false;
+popup._sheetDrag = {
+  start: (e) => sheetCalls.push(['start', e.type]),
+  move: (e) => sheetCalls.push(['move', e.type]),
+  end: (e) => sheetCalls.push(['end', e.type]),
+  dragging: () => sheetDragging,
+};
+assert.match(popupSource, /addEventListener\('touchmove', viewTouchMove, \{ capture: true, passive: false \}\)/,
+  'the View-only touchmove guard is registered non-passive so the sheet drag can preventDefault');
+notices.length = 0;
+const sheetPath = pathFor(moveButton);
+const sheetStart = dispatch('touchstart', sheetPath);
+const sheetMove = dispatch('touchmove', sheetPath, {
+  touches: [{ identifier: 1, clientX: 8, clientY: 60 }],
+  changedTouches: [{ identifier: 1, clientX: 8, clientY: 60 }],
+});
+const sheetEnd = dispatch('touchend', sheetPath);
+assert.deepEqual(sheetCalls, [['start', 'touchstart'], ['move', 'touchmove'], ['end', 'touchend']],
+  'a finger swipe on blocked content reaches the sheet start, move and end once each');
+assert.equal(sheetStart.immediateStopped, true, 'the forwarded touchstart is still shielded from local routes');
+assert.equal(sheetMove.immediateStopped, true, 'the forwarded touchmove is still shielded from local routes');
+assert.equal(sheetMove.prevented, undefined, 'the guard itself never preventDefaults a touchmove');
+assert.equal(sheetEnd.immediateStopped, true, 'the forwarded touchend is still shielded from local routes');
+assert.equal(notices.length, 0, 'a swipe that moves the sheet shows no View-only hint');
+
+sheetCalls.length = 0;
+notices.length = 0;
+await fingerTap(moveButton);
+assert.deepEqual(sheetCalls, [['start', 'touchstart'], ['end', 'touchend']], 'a tap on blocked content ends the sheet gesture once');
+assert.equal(notices.length, 1, 'a tap on blocked content still shows its hint');
+
+sheetCalls.length = 0;
+notices.length = 0;
+sheetDragging = true;
+dispatch('touchstart', sheetPath);
+dispatch('touchmove', sheetPath, {
+  touches: [{ identifier: 1, clientX: 8, clientY: 17 }],
+  changedTouches: [{ identifier: 1, clientX: 8, clientY: 17 }],
+});
+dispatch('touchend', sheetPath);
+sheetDragging = false;
+assert.equal(notices.length, 0, 'a sheet drag under the touch slop still shows no hint');
+
+sheetCalls.length = 0;
+const cancelSheetTouch = { identifier: 61, clientX: 8, clientY: 9 };
+multiTouchPath('touchstart', sheetPath, [cancelSheetTouch], [cancelSheetTouch]);
+multiTouchPath('touchcancel', sheetPath, [], [cancelSheetTouch]);
+assert.deepEqual(sheetCalls, [['start', 'touchstart'], ['end', 'touchcancel']], 'a cancelled blocked finger ends the sheet gesture once');
+
+sheetCalls.length = 0;
+const twoA = { identifier: 71, clientX: 8, clientY: 9 }, twoB = { identifier: 72, clientX: 80, clientY: 9 };
+multiTouchPath('touchstart', sheetPath, [twoA], [twoA]);
+multiTouchPath('touchstart', sheetPath, [twoA, twoB], [twoB]);
+assert.deepEqual(sheetCalls, [['start', 'touchstart']], 'a second finger on blocked content does not start a sheet drag');
+multiTouchPath('touchend', sheetPath, [twoA], [twoB]);
+multiTouchPath('touchend', sheetPath, [], [twoA]);
+assert.deepEqual(sheetCalls, [['start', 'touchstart'], ['end', 'touchend'], ['end', 'touchend']],
+  'each ended blocked finger reaches the sheet end once');
+
+sheetCalls.length = 0;
+dispatch('click', sheetPath, { detail: 1, pointerType: 'mouse' });
+assert.deepEqual(sheetCalls, [], 'mouse clicks never reach the sheet drag handlers');
+popup._sheetDrag = null;
+
+// The real _bindSheetDrag handlers on a fake sheet: the same forwarding, with the real drag code behind it.
+const Popup = definedElements['casora-popup'];
+assert.equal(typeof Popup?.prototype?._bindSheetDrag, 'function', 'the real casora-popup class is loaded for the sheet test');
+const realPopup = {
+  attrs: new Set(['open', 'view-only']),
+  hasAttribute(name) { return this.attrs.has(name); },
+  setAttribute(name) { this.attrs.add(name); },
+  _isSheet: () => true, _dismissable: true, close() {},
+};
+const realSurface = { style: {}, offsetHeight: 400, addEventListener() {} };
+const realContent = element({}, 'content', 'DIV');
+realContent.scrollTop = 0;
+Popup.prototype._bindSheetDrag.call(realPopup, realSurface, element({}, 'grab', 'DIV'), realContent);
+const savedPopup = window.casoraPopup.element;
+window.casoraPopup.element = realPopup;
+const realPath = [moveButton, realContent, realPopup];
+const realMoveAt = (y) => ({
+  touches: [{ identifier: 1, clientX: 8, clientY: y }], changedTouches: [{ identifier: 1, clientX: 8, clientY: y }],
+});
+notices.length = 0;
+dispatch('touchstart', realPath);
+const realDragStep = dispatch('touchmove', realPath, realMoveAt(17));
+dispatch('touchmove', realPath, realMoveAt(150));
+assert.equal(realDragStep.prevented, true, 'the real sheet drag preventDefaults its own touchmove, from the guard route');
+dispatch('touchend', realPath);
+assert.equal(realPopup.attrs.has('swipe-out'), true, 'swiping down on blocked content closes the phone sheet');
+assert.equal(notices.length, 0, 'the closing swipe on blocked content shows no View-only hint');
+realPopup.attrs.delete('swipe-out');
+notices.length = 0;
+dispatch('touchstart', realPath);
+dispatch('touchend', realPath);
+assert.equal(realPopup.attrs.has('swipe-out'), false, 'a tap on blocked content does not close the sheet');
+assert.equal(notices.length, 1, 'a tap on blocked content on the real sheet still shows its hint');
+window.casoraPopup.element = savedPopup;
 
 console.log('view_only_popup_touch: ok');
