@@ -1313,11 +1313,11 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   var VIEW_OK_CLS = /(^|\s)(header-close|header-back|header-gear|grab|scrim)(\s|$)/;
   var viewGuard = function (e) {
     var pop = window.casoraPopup && window.casoraPopup.element;
-    if (!pop || !pop.hasAttribute('view-only') || !pop.hasAttribute('open')) return;
-    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+    if (!pop || !pop.hasAttribute('view-only') || !pop.hasAttribute('open')) return false;
+    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return false;
     var path = (e.composedPath && e.composedPath()) || [];
     var at = path.indexOf(pop);
-    if (at < 0) return;
+    if (at < 0) return false;
     // From the tapped element outwards: a control first (switch in a row) blocks, an opening row first lets it through;
     // anything else in the content blocks too (default: nothing switches).
     var inside = false, ctl = false, ok = false;
@@ -1332,11 +1332,13 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
       }
       if (n.classList && (n.classList.contains('content') || n.classList.contains('header-switch'))) inside = true;
     }
-    if (!inside || (ok && !ctl)) return;
+    if (!inside || (ok && !ctl)) return false;
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (e.type === 'click' || e.type === 'keydown') viewHint();
+    if (e.type === 'click' || e.type === 'keydown' || e.type === 'touchend') viewHint();
+    return true;
   };
+  window._casoraViewPopupTap = viewGuard;
   ['pointerdown', 'mousedown', 'pointerup', 'click', 'keydown'].forEach(function (t) { window.addEventListener(t, viewGuard, true); });
 
   // ── Alarm scharf schalten: Rückfrage, wenn etwas offen ist (07.10.2026) ──────────────
@@ -13473,6 +13475,7 @@ window.casoraMenuGlass = {
         if (mp.some(function (n) { return n && n.dataset && n.dataset.casoraStep != null; })) window._casoraTouchDbg('svc-step touchend ignored: finger moved > ' + STEP_SLOP + ' px');
       }
       if (moved) return;
+      if (window._casoraViewPopupTap && window._casoraViewPopupTap(ev)) return;
       fire(ev);
     }, true);
 
