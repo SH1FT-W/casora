@@ -270,14 +270,41 @@ const laterLongerBar = (kind) => {
 const barGoneNoSeek = (kind) => {
   const f = makeDragFixture();
   const g = f.seekThenHold(kind);
+  const oldLabel = f.cur().label;
+  assert.equal(oldLabel.dataset.npHold, '1', kind + ': the time label is held while dragging');
   const old = f.remove();
   const before = f.services.length;
   if (kind === 'touch') g.up();
   else f.dispatch('pointerup', f.other.bar, { pointerType: 'mouse', clientX: 50 });
   assert.equal(f.services.length, before, kind + ': no media_seek when no bar is left');
   assert.ok(!old.classList.contains('drag'), kind + ': the drag class is dropped');
+  assert.equal(oldLabel.dataset.npHold, undefined, kind + ': the held time label is released');
   assert.ok(!listening(old), kind + ': no touch listener left on the bar');
   assert.equal(f.activeObservers(), 0, kind + ': no observer left');
+};
+// Finger down at 40 %, the bar goes away, the first move past the slop comes in that gap, a 60 s bar appears and the
+// finger lifts without another move: one seek to the held place, 24 s (40 % of 60 s), and the line stays at 40 %.
+const touchDownThenGone = () => {
+  const f = makeDragFixture();
+  const g = f.finger('touch');
+  g.down(40);
+  f.remove();
+  g.move(50);
+  f.add(60);
+  const shown = f.cur().fill.style.width;
+  const before = f.services.length;
+  g.up();
+  assert.equal(f.services.length - before, 1, 'touch down then gone: one media_seek on release');
+  assert.deepEqual(f.services.at(-1), ['media_player', 'media_seek', { seek_position: 24 }, { entity_id: E }], 'touch down then gone: seeks to 24');
+  assert.equal(shown, '40.00%', 'touch down then gone: the line is at 40% of 60 s');
+};
+// A tap on a connected bar with no move seeks to where the finger went down: 30 s.
+const tapConnectedBar = () => {
+  const f = makeDragFixture();
+  const g = f.finger('touch');
+  g.down(30); g.up(30);
+  assert.equal(f.services.length, 1, 'tap: one media_seek');
+  assert.deepEqual(f.services[0], ['media_player', 'media_seek', { seek_position: 30 }, { entity_id: E }], 'tap: seeks to 30');
 };
 // The duration of the same bar changes during the hold (100 s to 60 s): the release seeks to the held place, 30 s.
 const durationChangesInHold = (kind) => {
@@ -345,6 +372,7 @@ const dragCases = [
   () => laterLongerBar('touch'), () => laterLongerBar('mouse'),
   () => barGoneNoSeek('touch'), () => barGoneNoSeek('mouse'),
   () => durationChangesInHold('touch'), () => durationChangesInHold('mouse'),
+  touchDownThenGone, tapConnectedBar,
   secondFingerCancels, lostMouseRelease, noLeftovers,
 ];
 for (const fn of dragCases) {

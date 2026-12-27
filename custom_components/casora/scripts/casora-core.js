@@ -5117,7 +5117,7 @@ window.casoraMenuGlass = {
     // Release of a drag: the bar that holds it now (a re-render may have replaced it). No bar left: nothing to seek.
     const release = (el, place) => {
       el = live(el);
-      if (!el.isConnected) { el.classList.remove('drag'); return; }
+      if (!el.isConnected) { restore(el); return; }
       commit(el, place * durOf(el));
     };
     const commit = (el, sec) => {
@@ -5184,7 +5184,7 @@ window.casoraMenuGlass = {
       // The sheet never takes a touch that began on the bar (_bindSheetDrag).
       ev._casoraDialRing = true;
       el._npRoot = el.getRootNode();
-      ts = { el: el, id: t0.identifier, x0: t0.clientX, y0: t0.clientY, x: t0.clientX, decided: false, drag: false, held: false, skip: false };
+      ts = { el: el, id: t0.identifier, x0: t0.clientX, y0: t0.clientY, x: t0.clientX, place: placeAt(el, t0.clientX, 0), decided: false, drag: false, held: false, skip: false };
       watch(ts);
       // Listeners on the first target too, for when the popup has replaced that bar: the document then gets no more
       // events from it. The document listeners stay, because iOS ignores preventDefault from a touchmove listener added
@@ -5235,10 +5235,9 @@ window.casoraMenuGlass = {
       const d = ts; ts = null; letGo(d);
       if (ev.type === 'touchcancel') { if (d.drag) restore(live(d.el)); return; }
       if (d.skip) return;
-      // A tap (no move beyond the slop) jumps to where the finger was.
-      const place = d.drag ? d.place : placeAt(live(d.el), d.x0, 0);
+      // A tap (no move beyond the slop) jumps to where the finger went down, the place from touchstart.
       if (ev.cancelable) ev.preventDefault();
-      release(d.el, place);
+      release(d.el, d.place);
     };
     document.addEventListener('touchend', tend, true);
     document.addEventListener('touchcancel', tend, true);
