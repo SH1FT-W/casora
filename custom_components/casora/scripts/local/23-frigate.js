@@ -2252,7 +2252,7 @@
     +   'padding:20px;background:rgba(0,0,0,0.45);color:rgba(255,255,255,0.88);font-size:15px;font-weight:600;}'
     + '.ld[hidden]{display:none;}.ld small{font-size:13px;font-weight:500;opacity:.8;}'
     + '.tlw{position:relative;margin-top:var(--casora-space-3, 12px);}'
-    + '.tl{position:relative;height:44px;cursor:pointer;touch-action:none;outline:none;'
+    + '.tl{position:relative;height:44px;cursor:pointer;touch-action:var(--casora-view-popup-touch-action, none);outline:none;'
     +   '-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}'
     + '.tl.off{cursor:default;}'
     + '.tl:focus-visible .trk{box-shadow:0 0 0 2px var(--casora-popup-accent, var(--casora-color-teal, #4E9E95));}'

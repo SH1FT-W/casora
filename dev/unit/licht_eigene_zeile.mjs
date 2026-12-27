@@ -29,6 +29,8 @@ assert.deepEqual(opens(one), [null, 'light.b'], 'own row does not open, the othe
 // The open lamp stays listed and is marked as the one in the dial (owner, 01.11.2026); the others are not.
 const rowsOf = (html) => [...html.matchAll(/<div class="lps-row( [^"]*)?"([^>]*)>/g)].map((m) => ({ cls: m[1] || "", attrs: m[2] }));
 const r1 = rowsOf(one);
+assert.ok(/data-casora-open=""/.test(r1[1].attrs) && /data-lps-tap=/.test(r1[1].attrs)
+  && !/data-casora-mi=/.test(r1[1].attrs), 'the other lamp opens through local navigation without a redundant more-info route');
 assert.ok(/\bsel\b/.test(r1[0].cls) && /aria-current="true"/.test(r1[0].attrs), 'open lamp row is marked selected');
 assert.ok(!/\bsel\b/.test(r1[1].cls) && !/aria-current/.test(r1[1].attrs), 'other rows are not marked');
 assert.ok(/\.lps-row\.sel[^{]*\{[^}]*background:var\(--casora-soft-seg-on/.test(one) && !/\.lps-row\.sel::after/.test(one), 'selected row filled like an active tile, no ring');

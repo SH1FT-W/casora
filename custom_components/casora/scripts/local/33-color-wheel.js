@@ -106,7 +106,7 @@
 
   var CSS = ':host{display:block;}'
     + '.w{position:relative;width:min(300px,100%);aspect-ratio:1/1;margin:8px auto 0;border-radius:50%;cursor:crosshair;'
-    +   'touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;'
+    +   'touch-action:var(--casora-view-popup-touch-action, none);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;'
     +   'background:radial-gradient(circle closest-side,#fff,rgba(255,255,255,0)),'
     +   'conic-gradient(from 90deg,hsl(0 100% 50%),hsl(60 100% 50%),hsl(120 100% 50%),hsl(180 100% 50%),hsl(240 100% 50%),hsl(300 100% 50%),hsl(360 100% 50%));}'
     + '.k{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;box-sizing:border-box;pointer-events:none;'

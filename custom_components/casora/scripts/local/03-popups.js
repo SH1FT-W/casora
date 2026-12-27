@@ -600,7 +600,7 @@
     var T = window._casoraUI.tokens;
     var k = ((value - lo) / (hi - lo) * 100).toFixed(1);
     return '<style>'
-        + '.fb-tb{margin-top:6px;padding:14px 4px 4px;cursor:pointer;touch-action:none;}'
+        + '.fb-tb{margin-top:6px;padding:14px 4px 4px;cursor:pointer;touch-action:var(--casora-view-popup-touch-action, none);}'
         + '.fb-tb-t{position:relative;height:8px;border-radius:999px;pointer-events:none;'
         +   'background:var(--casora-temp-gradient, linear-gradient(90deg,#0A84FF 0%,#64D2FF 30%,#FF9F0A 65%,#FF453A 100%));}'
         + '.fb-tb-k{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:999px;background:#fff;'
@@ -4758,7 +4758,7 @@
     var label = shown != null ? shown : short(nameOf(id, states), roomName);
     // The open lamp stays in its room's list, marked as the one in the dial (owner, 01.11.2026): ring + aria-current.
     return '<div class="lps-row' + (on ? ' on' : '') + (na ? ' na' : '') + (self ? ' sel' : '') + '"'
-      + (self ? ' aria-current="true"' : ' data-casora-open="" data-casora-mi="' + esc(id) + '" data-lps-tap="' + attr({ a: 'mi', id: id }) + '"') + '>'
+      + (self ? ' aria-current="true"' : ' data-casora-open="" data-lps-tap="' + attr({ a: 'mi', id: id }) + '"') + '>'
       + '<div class="lps-ic" data-casora-act="" data-lps-tap="' + tg + '"' + (na ? ' aria-disabled="true"' : '') + '>' + glyph('light') + '</div>'
       + '<div class="lps-tx"><b>' + esc(label) + '</b><small>' + esc(sub) + '</small></div>'
       + '<div class="lps-sw" role="switch" tabindex="0" aria-label="' + esc(label) + '" aria-checked="' + (on ? 'true' : 'false') + '" data-lps-tap="' + tg + '"' + (na ? ' aria-disabled="true"' : '') + '></div>'

@@ -9,10 +9,19 @@ import assert from 'node:assert/strict';
 const R = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 globalThis.window = globalThis;
 globalThis.document = { querySelector: () => null, addEventListener: () => {} };
-globalThis.HTMLElement = class {};
-globalThis.customElements = { get: () => null, define: () => {} };
+// The wheel's CSS is built in connectedCallback: a fake shadow root keeps the html, and any other member is a stub.
+const anyEl = () => new Proxy(function () {}, { get: () => anyEl(), apply: () => anyEl(), construct: () => anyEl() });
+let wheelCss = '';
+const defined = {};
+globalThis.HTMLElement = class { attachShadow() { return { set innerHTML(h) { wheelCss = h; }, querySelector: () => anyEl() }; } };
+globalThis.customElements = { get: () => null, define: (name, cls) => { defined[name] = cls; } };
 new Function(R('custom_components/casora/scripts/local/33-color-wheel.js'))();
 const CW = window._casoraColorWheel;
+const wheel = new defined['casora-color-wheel']();
+wheel.setConfig({ entity: 'light.x' });
+wheel.connectedCallback();
+assert.match(wheelCss, /\.w\{[^}]*touch-action:var\(--casora-view-popup-touch-action, none\)/,
+  'the wheel consumes the scoped popup touch policy');
 
 assert.deepEqual(CW.hsAt(1, 0), [0, 100], 'right edge = red, full');
 assert.deepEqual(CW.hsAt(0, 1), [90, 100], 'clockwise: below = 90°');

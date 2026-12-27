@@ -96,8 +96,10 @@ const renderedLiveActions = Object.values(renderedGroups).map((html) => {
 });
 assert.equal(renderedLiveActions[0], 1, 'legacy renderer emits only one action marker on a live armed action');
 assert.equal(renderedLiveActions[1], 1, 'soft renderer emits only one action marker on a live armed action');
-assert.match(read('custom_components/casora/scripts/local/03-popups.js'), /data-casora-mi=.*data-lps-tap=/,
-  'the soft-light row advertises its opening action');
+const popupSource = read('custom_components/casora/scripts/casora-core.js');
+assert.match(popupSource, /--casora-view-popup-touch-action:\s*none;/, 'editable popup host defaults to no control panning');
+assert.match(popupSource, /:host\(\[view-only\]\)\s*\{\s*--casora-view-popup-touch-action:\s*pan-y;/,
+  'View-only popup host permits vertical native scrolling');
 assert.match(read('custom_components/casora/scripts/local/03-popups.js'), /data-casora-act="" data-lps-tap=/,
   'the nested soft-light icon advertises the action collision');
 assert.match(read('custom_components/casora/scripts/local/13-schloss.js'), /data-casora-open="" data-csl-more=/,
@@ -188,8 +190,8 @@ const tapPath = async (path) => {
   await tick();
   return ended;
 };
-const multiTouchPath = (type, path, touches, changedTouches) =>
-  dispatch(type, path, { touches, changedTouches });
+const multiTouchPath = (type, path, touches, changedTouches, extra = {}) =>
+  dispatch(type, path, { touches, changedTouches, ...extra });
 
 const moveButton = element({ casoraPage: 'musicMove|media_player.source|media_player.target', casoraAct: '' });
 assert.equal(mouseClick(moveButton).immediateStopped, true, 'mouse Move here is blocked');
@@ -203,6 +205,19 @@ notices.length = 0;
 await fingerTap(moveButton);
 assert.equal(sent.length, 0, 'View-only finger tap on Move here sends nothing');
 assert.equal(notices.length, 1, 'View-only finger tap on Move here shows one hint');
+notices.length = 0;
+const copiedTouch = { identifier: 41, clientX: 8, clientY: 9 };
+multiTouchPath('touchstart', pathFor(moveButton), [copiedTouch], [copiedTouch], {
+  isTrusted: true, timeStamp: 1000,
+});
+const duplicateTouchStart = dispatch('touchstart', pathFor(moveButton), {
+  isTrusted: false, timeStamp: 1001,
+  touches: [copiedTouch], changedTouches: [copiedTouch],
+});
+assert.equal(duplicateTouchStart.immediateStopped, true, 'a button-card redispatch for a blocked finger stays shielded');
+const copiedTouchEnd = multiTouchPath('touchend', pathFor(moveButton), [], [copiedTouch]);
+assert.equal(copiedTouchEnd.immediateStopped, true, 'the original finger end stays shielded after the redispatch');
+assert.equal(notices.length, 1, 'a same-id untrusted redispatch does not become multi-touch or lose its tap hint');
 
 notices.length = 0;
 const groupButton = element({ casoraSvc: JSON.stringify(groupService) }, 'hui-row');
@@ -218,6 +233,19 @@ notices.length = 0;
 const sliderHtml = window._casoraUI.slider({
   value: 40, bar: true, svc: { domain: 'light', service: 'turn_on', target: { entity_id: 'light.test' } },
 });
+assert.match(sliderHtml, /touch-action:var\(--casora-view-popup-touch-action, none\)/,
+  'the production slider CSS uses the scoped host policy with the editable none fallback');
+const globalGetComputedStyle = globalThis.getComputedStyle;
+globalThis.getComputedStyle = () => ({ getPropertyValue: () => '' });
+window._casoraUI.soft(true);
+const verticalSliderHtml = window._casoraUI.slider({
+  value: 40, svc: { domain: 'light', service: 'turn_on', target: { entity_id: 'light.test' } },
+});
+if (globalGetComputedStyle) globalThis.getComputedStyle = globalGetComputedStyle;
+else delete globalThis.getComputedStyle;
+window._casoraUI.soft(true);
+assert.match(verticalSliderHtml, /cursor:ns-resize;touch-action:var\(--casora-view-popup-touch-action, none\)/,
+  'the production vertical slider CSS uses the scoped host policy with the editable none fallback');
 const sliderPayload = sliderHtml.match(/data-casora-slider="([^"]+)"/)?.[1];
 assert.ok(sliderPayload, 'the real popup slider renderer emits a slider target');
 const slider = element({ casoraSlider: sliderPayload }, 'hui-sl', 'DIV');
@@ -267,6 +295,15 @@ dispatch('touchstart', pathFor(wasteSwitch));
 const uncancelableEnd = dispatch('touchend', pathFor(wasteSwitch), { cancelable: false });
 assert.equal(uncancelableEnd.prevented, undefined, 'a non-cancelable touchend is not passed to preventDefault');
 assert.equal(uncancelableEnd.immediateStopped, true, 'a non-cancelable touchend still blocks action listeners');
+
+notices.length = 0;
+const cancelledTouch = { identifier: 52, clientX: 8, clientY: 9 };
+multiTouchPath('touchstart', pathFor(wasteSwitch), [cancelledTouch], [cancelledTouch]);
+const cancelEnd = multiTouchPath('touchcancel', pathFor(wasteSwitch), [], [cancelledTouch]);
+assert.equal(cancelEnd.immediateStopped, true, 'cancelling a blocked finger still shields its local route');
+assert.equal(notices.length, 0, 'touchcancel cleans up without announcing a tap');
+await fingerTap(wasteSwitch);
+assert.equal(notices.length, 1, 'a fresh touch after cancellation starts a clean gesture');
 
 notices.length = 0;
 const touchOne = { identifier: 11, clientX: 8, clientY: 9 };

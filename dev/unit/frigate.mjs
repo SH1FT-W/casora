@@ -43,6 +43,13 @@ loadCoreAgo(window);
 globalThis.casoraLocale = () => 'de-DE';
 globalThis.document = { querySelector: () => null };
 const src = (p) => fs.readFileSync(new URL('../../custom_components/casora/scripts/local/' + p, import.meta.url), 'utf8');
+// casora-frigate-rec draws its timeline CSS into a shadow root: keep the classes and the html it sets (a fake root;
+// any other member is a stub). Defined classes are fine here: the module checks customElements only before use.
+const recDefs = {};
+let recHtml = '';
+const anyEl = () => new Proxy(function () {}, { get: () => anyEl(), apply: () => anyEl(), construct: () => anyEl() });
+globalThis.HTMLElement = class { attachShadow() { return { set innerHTML(h) { recHtml = h; }, querySelector: () => anyEl(), querySelectorAll: () => [] }; } };
+globalThis.customElements = { get: () => null, define: (n, c) => { recDefs[n] = c; }, whenDefined: () => new Promise(() => {}) };
 new Function(src('23-frigate.js'))();
 const F = window._casoraFrigate;
 const n = (x) => (x == null ? x : String(x).replace(/\u00a0/g, ' '));
@@ -465,6 +472,10 @@ assert.equal(F.tlFrac(1800, 0, 3600), 0.5); assert.equal(F.tlTime(1.4, 0, 3600),
 assert.equal(F.tlKey('ArrowRight', false, 100, 0, 3600), 110); assert.equal(F.tlKey('ArrowLeft', true, 100, 0, 3600), 40);
 assert.equal(F.tlKey('ArrowLeft', false, 5, 0, 3600), 0, 'nicht vor den Anfang'); assert.equal(F.tlKey('PageUp', false, 100, 0, 3600), 400);
 assert.equal(F.tlKey('End', false, 100, 0, 3600), 3600); assert.equal(F.tlKey('a', false, 100, 0, 3600), null);
+// The timeline (.tl) is touchable only where the popup host allows it: view-only popups pass the finger through to scroll.
+const recEl = new recDefs['casora-frigate-rec']();
+recEl.setConfig({ entity: ID, start: 0, len: 3600 }); recEl.hass = hass;
+assert.match(recHtml, /\.tl\{[^}]*touch-action:var\(--casora-view-popup-touch-action, none\)/, 'the timeline consumes the scoped popup touch policy');
 assert.equal(F.path(c, 'vod', 100, 200), '/api/frigate/frigate/vod/gartentor/start/100/end/200/master.m3u8');
 assert.equal(F.path(c, 'vodev', 'e1'), '/api/frigate/frigate/vod/event/e1/master.m3u8');
 assert.equal(F.path(c, 'rec', 100, 200), '/api/frigate/frigate/recording/gartentor/start/100/end/200');

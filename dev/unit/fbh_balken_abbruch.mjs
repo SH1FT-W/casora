@@ -53,4 +53,6 @@ assert.deepEqual(calls[1][3], { entity_id: ['climate.a', 'climate.b'] }, 'Haus-B
 assert.doesNotMatch(src, /Räume unterschiedlich · Ø/, 'Haus: kein gemeinsamer Stepper mehr');
 // v3: the bar is built by F.bar from the stepper's target (all rooms of a house stepper).
 assert.match(src, /F\.bar\(tgt\.entity_id,/, 'Balken übernimmt alle Ziele des Steppers');
+assert.match(src, /\.fb-tb\{[^}]*touch-action:var\(--casora-view-popup-touch-action, none\)/,
+  'the target bar consumes the scoped popup touch policy');
 console.log('ok fbh_balken_abbruch');

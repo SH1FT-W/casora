@@ -1336,6 +1336,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     }
     return inside && !(ok && !ctl);
   };
+  var VIEW_TOUCH_SLOP = 10, VIEW_TOUCH_COPY_MS = 400, VIEW_TOUCH_COPY_PX = 2;
   var viewTouch = null, viewTouchEchoTarget = null, viewTouchEchoPending = false;
   var stopViewEvent = function (e) {
     if (e.cancelable !== false) e.preventDefault();
@@ -1343,20 +1344,37 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   };
   var viewTouchStart = function (e) {
     if (!viewTouch) viewTouchEchoPending = false;
+    var changed = e.changedTouches || [], stamp = e.timeStamp || Date.now();
+    var copyTouch = e.touches && e.touches[0];
+    var activeCopy = copyTouch && viewTouch && viewTouch.fingers.get(copyTouch.identifier);
+    if (e.isTrusted === false && activeCopy && activeCopy.trusted
+      && Math.abs(copyTouch.clientX - activeCopy.x) < VIEW_TOUCH_COPY_PX
+      && Math.abs(copyTouch.clientY - activeCopy.y) < VIEW_TOUCH_COPY_PX
+      && stamp - activeCopy.at >= 0 && stamp - activeCopy.at < VIEW_TOUCH_COPY_MS) {
+      if (activeCopy.blocked) e.stopImmediatePropagation();
+      return;
+    }
     var blocked = viewAction(e);
     if (!viewTouch && !blocked) return;
-    if (!viewTouch) viewTouch = { ids: new Set(), blocked: new Set(), points: new Map(), moved: false, multi: false, target: e.target };
-    var changed = e.changedTouches || [];
-    if (viewTouch.ids.size + changed.length > 1 || (e.touches && e.touches.length > 1)) viewTouch.multi = true;
+    if (!viewTouch) viewTouch = { fingers: new Map(), moved: false, multi: false, target: e.target };
+    var added = 0;
+    for (var j = 0; j < changed.length; j++) if (!viewTouch.fingers.has(changed[j].identifier)) added++;
+    if (viewTouch.fingers.size + added > 1 || (e.touches && e.touches.length > 1)) viewTouch.multi = true;
     for (var i = 0; i < changed.length; i++) {
-      viewTouch.ids.add(changed[i].identifier);
-      viewTouch.points.set(changed[i].identifier, { x: changed[i].clientX, y: changed[i].clientY });
-      if (blocked) viewTouch.blocked.add(changed[i].identifier);
+      if (viewTouch.fingers.has(changed[i].identifier)) continue;
+      viewTouch.fingers.set(changed[i].identifier, {
+        blocked: blocked, x: changed[i].clientX, y: changed[i].clientY,
+        at: stamp, trusted: e.isTrusted !== false,
+      });
     }
     if (!changed.length && e.touches && e.touches.length) {
-      viewTouch.ids.add(e.touches[0].identifier);
-      viewTouch.points.set(e.touches[0].identifier, { x: e.touches[0].clientX, y: e.touches[0].clientY });
-      if (blocked) viewTouch.blocked.add(e.touches[0].identifier);
+      var first = e.touches[0];
+      if (!viewTouch.fingers.has(first.identifier)) {
+        viewTouch.fingers.set(first.identifier, {
+          blocked: blocked, x: first.clientX, y: first.clientY,
+          at: stamp, trusted: e.isTrusted !== false,
+        });
+      }
     }
     // Let the browser scroll natively, but shield later local capture routes for every finger in this gesture.
     if (blocked) e.stopImmediatePropagation();
@@ -1366,43 +1384,42 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     var changed = e.changedTouches || [];
     var blocked = false;
     for (var i = 0; i < changed.length; i++) {
-      if (!viewTouch.blocked.has(changed[i].identifier)) continue;
+      var finger = viewTouch.fingers.get(changed[i].identifier);
+      if (!finger || !finger.blocked) continue;
       blocked = true;
-      var start = viewTouch.points.get(changed[i].identifier);
-      if (start && (Math.abs(changed[i].clientX - start.x) > 10 || Math.abs(changed[i].clientY - start.y) > 10)) {
+      if (Math.abs(changed[i].clientX - finger.x) > VIEW_TOUCH_SLOP
+        || Math.abs(changed[i].clientY - finger.y) > VIEW_TOUCH_SLOP) {
         viewTouch.moved = true;
       }
     }
     if (blocked) e.stopImmediatePropagation();
   };
-  var viewTouchEnd = function (e) {
+  var viewTouchFinish = function (e, cancelled) {
     if (!viewTouch) return;
     var touch = viewTouch;
     var changed = e.changedTouches || [];
     var blockedChanged = false;
     for (var i = 0; i < changed.length; i++) {
-      if (touch.ids.has(changed[i].identifier)) {
-        if (touch.blocked.has(changed[i].identifier)) blockedChanged = true;
-        touch.ids.delete(changed[i].identifier);
-        touch.blocked.delete(changed[i].identifier);
-        touch.points.delete(changed[i].identifier);
+      var finger = touch.fingers.get(changed[i].identifier);
+      if (finger) {
+        if (finger.blocked) blockedChanged = true;
+        touch.fingers.delete(changed[i].identifier);
       }
     }
     if (!changed.length && (!e.touches || !e.touches.length)) {
-      blockedChanged = touch.blocked.size > 0;
-      touch.ids.clear();
-      touch.blocked.clear();
-      touch.points.clear();
+      touch.fingers.forEach(function (finger) { if (finger.blocked) blockedChanged = true; });
+      touch.fingers.clear();
     }
     if (blockedChanged) stopViewEvent(e);
-    if (touch.ids.size) return;
+    if (touch.fingers.size) return;
     viewTouch = null;
-    if (blockedChanged && !touch.moved && !touch.multi) {
+    if (!cancelled && blockedChanged && !touch.moved && !touch.multi) {
       viewHint();
       viewTouchEchoTarget = touch.target;
       viewTouchEchoPending = true;
     }
   };
+  var viewTouchEnd = function (e) { viewTouchFinish(e, false); };
   var viewGuard = function (e) {
     if ((e.type === 'pointerdown' && e.pointerType !== 'touch') || e.type === 'mousedown') viewTouchEchoPending = false;
     if (e.type === 'click' && viewAction(e) && viewTouchEchoPending
@@ -1422,25 +1439,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   window.addEventListener('touchstart', viewTouchStart, { capture: true, passive: true });
   window.addEventListener('touchmove', viewTouchMove, { capture: true, passive: true });
   window.addEventListener('touchend', viewTouchEnd, { capture: true, passive: false });
-  window.addEventListener('touchcancel', function (e) {
-    if (!viewTouch) return;
-    var touch = viewTouch, changed = e.changedTouches || [], blocked = false;
-    for (var i = 0; i < changed.length; i++) {
-      if (!touch.ids.has(changed[i].identifier)) continue;
-      if (touch.blocked.has(changed[i].identifier)) blocked = true;
-      touch.ids.delete(changed[i].identifier);
-      touch.blocked.delete(changed[i].identifier);
-      touch.points.delete(changed[i].identifier);
-    }
-    if (!changed.length && (!e.touches || !e.touches.length)) {
-      blocked = touch.blocked.size > 0;
-      touch.ids.clear();
-      touch.blocked.clear();
-      touch.points.clear();
-    }
-    if (blocked) e.stopImmediatePropagation();
-    if (!touch.ids.size) viewTouch = null;
-  }, { capture: true, passive: true });
+  window.addEventListener('touchcancel', function (e) { viewTouchFinish(e, true); }, { capture: true, passive: true });
   ['pointerdown', 'mousedown', 'pointerup', 'click', 'keydown'].forEach(function (t) { window.addEventListener(t, viewGuard, true); });
 
   // ── Alarm scharf schalten: Rückfrage, wenn etwas offen ist (07.10.2026) ──────────────
@@ -7926,8 +7925,10 @@ window.casoraMenuGlass = {
       z-index: var(--casora-popup-z, 2147483000);
       display: none;
       color: var(--primary-text-color, #fff);
+      --casora-view-popup-touch-action: none;
       --casora-popup-grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
     }
+    :host([view-only]) { --casora-view-popup-touch-action: pan-y; }
     :host([open]) { display: block; }
 
     .scrim {
@@ -14564,7 +14565,7 @@ window.casoraMenuGlass = {
         + '.hui-sl{position:relative;width:100%;height:' + esc(hx) + 'px;box-sizing:border-box;'
         +   'border-radius:var(--casora-popup-row-radius, 24px);overflow:hidden;background:'
         +     (soft() ? S.ctl : 'var(--casora-popup-row-fill, rgba(255,255,255,0.10))') + ';'
-        +   'cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none;}'
+        +   'cursor:ew-resize;touch-action:var(--casora-view-popup-touch-action, none);user-select:none;-webkit-user-select:none;}'
         + '.hui-sl-fill{position:absolute;top:0;bottom:0;' + 'left:0;'
         +   'border-radius:inherit;'
         +   'background:linear-gradient(' + '90deg' + ','
@@ -14604,7 +14605,7 @@ window.casoraMenuGlass = {
       + '.hui-sl{position:relative;width:' + esc(w) + 'px;height:' + esc(h) + 'px;'
       +   'border-radius:var(--casora-popup-control-radius, 37px);overflow:hidden;'
       +   'background:var(--casora-popup-slider-track, rgba(0,0,0,0.34));'
-      +   'cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;}'
+      +   'cursor:ns-resize;touch-action:var(--casora-view-popup-touch-action, none);user-select:none;-webkit-user-select:none;}'
       + '.hui-sl-fill{position:absolute;left:0;right:0;'
       +   (inv ? 'top:0;' : 'bottom:0;')
       +   'background:var(--casora-popup-slider-fill, var(--casora-color-teal, #00C3D0));'
@@ -15170,7 +15171,7 @@ window.casoraMenuGlass = {
     + '.hui-st-side{flex:1;min-width:0;display:flex;flex-direction:column;}'
     + '.hui-st-side .hui-st-seg{margin-top:auto;padding-top:16px;}'
     + '.hui-stage .hui-vs{position:relative;flex:none;width:96px;height:236px;border-radius:30px;overflow:hidden;'
-    +   'background:var(--casora-lps-track, ' + S.ctl + ');cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;'
+    +   'background:var(--casora-lps-track, ' + S.ctl + ');cursor:ns-resize;touch-action:var(--casora-view-popup-touch-action, none);user-select:none;-webkit-user-select:none;'
     +   '-webkit-tap-highlight-color:transparent;outline:none;}'
     + '.hui-stage .hui-vs:focus-visible{outline:2px solid ' + T.ink + ';outline-offset:2px;}'
     + '.hui-stage .hui-vs .hui-sl-fill{position:absolute;left:0;right:0;bottom:0;border-radius:0;'

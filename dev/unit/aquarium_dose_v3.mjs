@@ -71,6 +71,8 @@ const html = W._casoraAqChanList([{ name: 'Blau', color: '#4C6FD8', value: 100, 
   { name: 'UV', color: '#8E5CC7', value: 0, svc: { domain: 'number' } }], true, UI);
 assert.equal((html.match(/role="slider"/g) || []).length, 2);
 assert.equal((html.match(/data-casora-axis="x"/g) || []).length, 2);
+assert.match(html, /\.aq-cr\{[^}]*touch-action:var\(--casora-view-popup-touch-action, none\)/,
+  'aquarium drag rows consume the scoped popup touch policy');
 assert.ok(!/linear-gradient/.test(html), 'no gradient pill any more');
 assert.ok(/\.aq-cr \.hui-sl-fill::after\{content:""/.test(html), 'knob on the fill');
 assert.ok(!/\.off\b/.test(html), 'no class to keep in step while dragging (0 % keeps its knob)');
