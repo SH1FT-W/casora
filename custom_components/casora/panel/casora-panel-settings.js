@@ -868,12 +868,17 @@
       .format(new Date(Date.UTC(2026, 0, 5 + PLAN_DAYS.indexOf(d))));  // 05.01.2026 was a Monday
     const timeName = (self, hm) => {
       const [h, m] = hm.split(":").map(Number);
+      const hass = self._hass || {};
+      const locale = hass.locale || {};
       const hasClock = typeof window.casoraUse12 === "function";
-      const use12 = hasClock ? window.casoraUse12(self._hass) : null;
-      const explicit = self._hass.locale && self._hass.locale.time_format;
-      const options = { hour: hasClock && explicit === "24" ? "2-digit" : "numeric", minute: "2-digit", timeZone: "UTC" }; // display-zone: value, these are planned wall times
-      if (hasClock && (explicit === "12" || explicit === "24")) options.hourCycle = use12 ? "h12" : "h23";
-      return new Intl.DateTimeFormat(planLang(self), options).format(new Date(Date.UTC(2026, 0, 5, h, m))); // display-zone: value, these are planned wall times
+      const use12 = hasClock ? window.casoraUse12(hass) : null;
+      const explicit = locale.time_format;
+      return new Intl.DateTimeFormat(planLang(self), {
+        hour: hasClock && explicit === "24" ? "2-digit" : "numeric",
+        minute: "2-digit",
+        ...(hasClock && (explicit === "12" || explicit === "24") ? { hourCycle: use12 ? "h12" : "h23" } : {}),
+        timeZone: "UTC"
+      }).format(new Date(Date.UTC(2026, 0, 5, h, m)));
     };
     const planText = (self, v) => {
       const p = planParse(v);

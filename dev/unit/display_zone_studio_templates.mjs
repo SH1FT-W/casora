@@ -2,11 +2,11 @@
 // clock in every browser), the weather popup's days are the house's days, and plain values (a weekday, a month, "06:00",
 // a release's date) read the same everywhere. Browser in New York, Tokyo and Amsterdam, Home zone Amsterdam.
 //   node dev/unit/display_zone_studio_templates.mjs
-// @deckt: dashboards/casora/button_card_templates.json#casora_weather,casora_popup_weather_warning,casora_badge_scene custom_components/casora/panel/casora-panel-versions.js#fmtDay,fmtTime,fmtFull custom_components/casora/panel/casora-panel-updates.js#fmtDate custom_components/casora/panel/casora-panel-settings.js#dayName,timeName
+// @deckt: dashboards/casora/button_card_templates.json#casora_weather,casora_popup_weather_warning,casora_badge_scene custom_components/casora/panel/casora-panel-versions.js#fmtDay,fmtTime,fmtFull custom_components/casora/panel/casora-panel-updates.js#fmtDate custom_components/casora/panel/casora-panel-settings.js#dayName,timeName,planText custom_components/casora/scripts/casora-time.js#casoraUse12
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { runPerZone } from './lib/zone_runner.mjs';
-import { loadCoreAgo } from './lib/core_clock.mjs';
+import { loadCoreAgo, loadSaverClock } from './lib/core_clock.mjs';
 
 if (await runPerZone(import.meta.url, ['America/New_York', 'Asia/Tokyo', 'Europe/Amsterdam'], 'display_zone_studio_templates', { parallel: true })) process.exit(0);
 
@@ -67,9 +67,7 @@ new Function('window', cut(panel(''), 'window.casoraShortTime = ', 'const ICON_F
   assert.equal(fmtDate(self, '2026-12-07T23:50:00+01:00'), '7. Dezember 2026', 'a moment, by the Display zone');
 }
 {
-  const clockWindow = {};
-  new Function('window', 'document', read('custom_components/casora/scripts/casora-time.js'))(
-    clockWindow, { querySelector: () => null });
+  const clockWindow = loadSaverClock({ casoraLocale: () => 'de-DE' });
   const S = new Function('PLAN_DAYS', 'window', cut(panel('-settings'), '    const planLang = ', '    const planGroup = ') + 'return { dayName, timeName, planText };')(
     ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], clockWindow);
   assert.equal(S.dayName(self, 'mon'), 'Montag');
@@ -85,7 +83,10 @@ new Function('window', cut(panel(''), 'window.casoraShortTime = ', 'const ICON_F
   self._hass.locale.language = 'de';
   assert.equal(S.timeName(self, '06:30'), '6:30 AM', 'explicit 12-hour profile overrides German');
   assert.equal(S.planText(self, 'mon 06:30'), 'Montag, 6:30 AM', 'the Automatic runs text uses the profile clock');
-  assert.equal(S.timeName(self, '06:30'), '6:30 AM', 'explicit 12-hour profile overrides English');
+  const noHassExpected = new Intl.DateTimeFormat('en', {
+    hour: 'numeric', minute: '2-digit', timeZone: 'UTC'
+  }).format(new Date(Date.UTC(2026, 0, 5, 6, 30)));
+  assert.equal(S.timeName({}, '06:30'), noHassExpected, 'missing hass uses the locale fallback');
   for (const language of ['de', 'nl']) {
     self._hass.locale.language = language;
     self._hass.locale.time_format = 'language';
