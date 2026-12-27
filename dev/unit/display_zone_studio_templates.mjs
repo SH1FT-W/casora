@@ -67,9 +67,22 @@ new Function('window', cut(panel(''), 'window.casoraShortTime = ', 'const ICON_F
   assert.equal(fmtDate(self, '2026-12-07T23:50:00+01:00'), '7. Dezember 2026', 'a moment, by the Display zone');
 }
 {
-  const S = new Function('PLAN_DAYS', cut(panel('-settings'), '    const planLang = ', '    const planText = ') + 'return { dayName, timeName };')(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']);
+  const S = new Function('PLAN_DAYS', 'window', cut(panel('-settings'), '    const planLang = ', '    const planText = ') + 'return { dayName, timeName };')(
+    ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], { casoraUse12: (h) => h.locale.time_format === '12' });
   assert.equal(S.dayName(self, 'mon'), 'Montag');
   assert.equal(S.dayName(self, 'sun'), 'Sonntag');
-  assert.equal(S.timeName(self, '06:30'), '6:30');
+  self._hass.locale.time_format = '24';
+  self._hass.locale.language = 'en';
+  self._hass.locale.time_zone = 'America/New_York';
+  assert.equal(S.timeName(self, '06:30'), '06:30', 'explicit 24-hour profile overrides English');
+  self._hass.locale.time_zone = 'server';
+  assert.equal(S.timeName(self, '06:30'), '06:30', 'the planned wall time does not move with the Display zone');
+  self._hass.locale.time_format = '12';
+  assert.equal(S.timeName(self, '06:30'), '6:30 AM', 'explicit 12-hour profile overrides English');
+  for (const language of ['de', 'nl']) {
+    self._hass.locale.language = language;
+    delete self._hass.locale.time_format;
+    assert.equal(S.timeName(self, '06:30'), '6:30', language + ' default stays unpadded');
+  }
 }
 console.log('ok display_zone_studio_templates ' + process.env.TZ);

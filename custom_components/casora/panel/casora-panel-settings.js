@@ -868,7 +868,7 @@
       .format(new Date(Date.UTC(2026, 0, 5 + PLAN_DAYS.indexOf(d))));  // 05.01.2026 was a Monday
     const timeName = (self, hm) => {
       const [h, m] = hm.split(":").map(Number);
-      return new Intl.DateTimeFormat(planLang(self), { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 5, h, m)));
+      return new Intl.DateTimeFormat(planLang(self), { hour: "numeric", minute: "2-digit", hourCycle: window.casoraUse12(self._hass) ? "h12" : "h23", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 5, h, m)));
     };
     const planText = (self, v) => {
       const p = planParse(v);
