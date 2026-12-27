@@ -3224,7 +3224,7 @@
     var open = !!reg[id];
     var headHtml = UI.group([{ icon: has ? progIcon(cur) : ((N && N.icon0) || 'mdi:dishwasher'), iconTone: has ? 'accent' : DIM,
       label: has ? progName(cur, sel) : 'Programm wählen', sub: has ? opts.length + ' Programme' : null, tappable: true }], 'Programm')
-      .replace('<div class="hui-row', '<div data-casora-more-tg="" data-casora-nodismiss="" role="button" aria-expanded="'
+      .replace('<div class="hui-row', '<div data-casora-open="" data-casora-more-tg="" data-casora-nodismiss="" role="button" aria-expanded="'
         + (open ? 'true' : 'false') + '" class="hui-row');
     return '<style>.dw-pick{text-align:left;}.dw-pick>.dw-pbd{display:none;padding-top:8px;}.dw-pick.open>.dw-pbd{display:block;}'
       + '.dw-pick>.dw-phd .hui-chev{transform:rotate(90deg);transition:transform .25s cubic-bezier(.36,0,.16,1);}'

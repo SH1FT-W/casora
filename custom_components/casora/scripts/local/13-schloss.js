@@ -292,7 +292,7 @@
         }).join('');
     }
     var ver = vl + '<div class="csl-verlauf" style="font-family:' + k.font + ';background:' + k.row + ';border-radius:var(--casora-popup-row-radius, 24px);padding:8px 16px 8px 12px;">' + body + '</div>'
-      + '<div class="csl-more" role="button" data-csl-more="" style="font-family:' + k.font + ';margin-top:10px;height:46px;min-height:46px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;'
+      + '<div class="csl-more" role="button" data-casora-open="" data-csl-more="" style="font-family:' + k.font + ';margin-top:10px;height:46px;min-height:46px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;'
       + 'font-size:14px;font-weight:700;cursor:pointer;background:var(--casora-soft-mehr-fill, ' + k.ctl + ');color:var(--casora-soft-mehr-ink, ' + k.ink + ');">'
       + '<span>Ganzer Verlauf</span><ha-icon icon="mdi:chevron-right" style="--mdc-icon-size:18px;display:flex;"></ha-icon></div>';
 

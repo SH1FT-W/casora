@@ -1309,10 +1309,9 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   // switch does nothing (says why once). Rows that only open (a device, a sub page, a link, a chart) and the
   // head's ‹, ✕ and gear still work. The core registers first: shield later window-capture local handlers from touchstart.
   var VIEW_OK = ['data-casora-mi', 'data-casora-page', 'data-casora-go', 'data-casora-open', 'data-casora-esc', 'href'];
-  var VIEW_CTL = ['data-casora-svc', 'data-casora-cf', 'data-casora-arm', 'data-casora-slider', 'data-casora-act',
-    'data-lps-tap', 'data-lps-bar', 'data-fb-bar', 'data-fb-step', 'data-cam-ai', 'data-huc', 'data-csl-svc',
-    'data-casora-alarm', 'data-dish-go', 'data-casora-wasteout', 'data-casora-wasteout-box',
-    'data-shop-add', 'data-tasks', 'data-casora-more-tg'];
+  // Content is blocked by default. This generic marker resolves real nested collisions (media Move, the soft-light
+  // icon, and an armed row's confirmation): an opening parent must not make its action child look opening-only.
+  var VIEW_CTL = ['data-casora-act'];
   var VIEW_OK_CLS = /(^|\s)(header-close|header-back|header-gear|grab|scrim)(\s|$)/;
   var viewAction = function (e) {
     var pop = window.casoraPopup && window.casoraPopup.element;
@@ -1337,40 +1336,54 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     }
     return inside && !(ok && !ctl);
   };
-  var viewTouch = null, viewTouchAt = 0, viewTouchTarget = null;
+  var viewTouch = null, viewTouchEchoTarget = null, viewTouchEchoPending = false;
+  var stopViewEvent = function (e) {
+    if (e.cancelable !== false) e.preventDefault();
+    e.stopImmediatePropagation();
+  };
   var viewTouchStart = function (e) {
-    viewTouch = null;
-    if (!viewAction(e)) return;
-    viewTouchTarget = e.target;
-    var t = e.touches && e.touches[0];
-    viewTouch = t ? { x: t.clientX, y: t.clientY, moved: e.touches.length > 1 } : { moved: false };
-    // Let the browser scroll natively, but keep later window-capture action routes from claiming this touch.
+    if (!viewTouch) viewTouchEchoPending = false;
+    if (!viewTouch && !viewAction(e)) return;
+    if (!viewTouch) viewTouch = { ids: new Set(), moved: false, multi: false, target: e.target };
+    var changed = e.changedTouches || [];
+    if (viewTouch.ids.size + changed.length > 1 || (e.touches && e.touches.length > 1)) viewTouch.multi = true;
+    for (var i = 0; i < changed.length; i++) viewTouch.ids.add(changed[i].identifier);
+    if (!changed.length && e.touches && e.touches.length) viewTouch.ids.add(e.touches[0].identifier);
+    // Let the browser scroll natively, but shield later local capture routes for every finger in this gesture.
     e.stopImmediatePropagation();
   };
   var viewTouchMove = function (e) {
     if (!viewTouch) return;
-    var t = e.touches && e.touches[0];
-    if (t && (e.touches.length > 1 || Math.abs(t.clientX - viewTouch.x) > 10 || Math.abs(t.clientY - viewTouch.y) > 10)) viewTouch.moved = true;
+    viewTouch.moved = true;
     e.stopImmediatePropagation();
   };
   var viewTouchEnd = function (e) {
     if (!viewTouch) return;
     var touch = viewTouch;
+    var changed = e.changedTouches || [];
+    for (var i = 0; i < changed.length; i++) touch.ids.delete(changed[i].identifier);
+    if (!changed.length && (!e.touches || !e.touches.length)) touch.ids.clear();
+    stopViewEvent(e);
+    if (touch.ids.size) return;
     viewTouch = null;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    viewTouchAt = Date.now();
-    if (!touch.moved) viewHint();
+    if (!touch.moved && !touch.multi) {
+      viewHint();
+      viewTouchEchoTarget = touch.target;
+      viewTouchEchoPending = true;
+    }
   };
   var viewGuard = function (e) {
-    if (e.type === 'click' && e.target === viewTouchTarget && Date.now() - viewTouchAt < 700 && viewAction(e)) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
+    if ((e.type === 'pointerdown' && e.pointerType !== 'touch') || e.type === 'mousedown') viewTouchEchoPending = false;
+    if (e.type === 'click' && viewAction(e)
+      && ((e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) || e.pointerType === 'touch'
+        || (viewTouchEchoPending && e.target === viewTouchEchoTarget && e.detail > 0))) {
+      stopViewEvent(e);
+      viewTouchEchoPending = false;
       return true;
     }
+    if (e.type === 'click') viewTouchEchoPending = false;
     if (!viewAction(e)) return false;
-    e.preventDefault();
-    e.stopImmediatePropagation();
+    stopViewEvent(e);
     if (e.type === 'click' || e.type === 'keydown') viewHint();
     return true;
   };
@@ -1378,7 +1391,11 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   window.addEventListener('touchstart', viewTouchStart, { capture: true, passive: true });
   window.addEventListener('touchmove', viewTouchMove, { capture: true, passive: true });
   window.addEventListener('touchend', viewTouchEnd, { capture: true, passive: false });
-  window.addEventListener('touchcancel', function () { viewTouch = null; }, { capture: true, passive: true });
+  window.addEventListener('touchcancel', function (e) {
+    if (!viewTouch) return;
+    viewTouch = null;
+    e.stopImmediatePropagation();
+  }, { capture: true, passive: true });
   ['pointerdown', 'mousedown', 'pointerup', 'click', 'keydown'].forEach(function (t) { window.addEventListener(t, viewGuard, true); });
 
   // ── Alarm scharf schalten: Rückfrage, wenn etwas offen ist (07.10.2026) ──────────────
@@ -12623,6 +12640,7 @@ window.casoraMenuGlass = {
         }
         var aCls = 'hui-end' + (r.actionBusy ? ' hui-busy' : '') + (r.actionIcon ? ' hui-actx' : '');
         out += '<div' + aLive + (armOnAction ? ' data-casora-arm=""' : '') + ' class="' + aCls + '"'
+          + (armOnAction ? ' data-casora-act=""' : '')
           + (r.actionIcon ? (armOnAction ? ' role="button"' : '') + actxLabel(r.action) : '')
           + ' style="font-size:14px;font-weight:700;color:'
           + esc(r.actionBusy ? S.sub : (tone(r.actionTone) || T.blue)) + ';white-space:nowrap;'
@@ -12666,7 +12684,8 @@ window.casoraMenuGlass = {
       }
       out += '</div>';   // .hui-inner
       if (arming) {
-        out += '<div class="hui-cf" data-casora-cf="' + esc(JSON.stringify(r.svc)) + '">'
+        out += '<div class="hui-cf"' + (armOnAction ? ' data-casora-act=""' : '')
+          + ' data-casora-cf="' + esc(JSON.stringify(r.svc)) + '">'
           + esc(r.confirm === true ? 'Bestätigen' : r.confirm) + '</div>';
       }
       out += '</div>';   // .hui-row
@@ -12946,7 +12965,7 @@ window.casoraMenuGlass = {
             + ' data-casora-act="' + esc(JSON.stringify(r.actionLive)) + '"';
         }
         var aCls = (r.actionBusy ? 'hui-busy' : '') + (r.actionIcon ? (r.actionBusy ? ' ' : '') + 'hui-actx' : '');
-        out += '<div' + aLive + (armOnAction ? ' data-casora-arm=""' : '') + (aCls ? ' class="' + aCls + '"' : '')
+        out += '<div' + aLive + (armOnAction ? ' data-casora-arm="" data-casora-act=""' : '') + (aCls ? ' class="' + aCls + '"' : '')
           + (r.actionIcon ? (armOnAction ? ' role="button"' : '') + actxLabel(r.action) : '')
           + ' style="font-size:var(--casora-popup-row-action-size, 16px);'
           + 'font-weight:500;color:'
@@ -12988,7 +13007,8 @@ window.casoraMenuGlass = {
       out += '</div>';   // .hui-inner
 
       if (arming) {
-        out += '<div class="hui-cf" data-casora-cf="' + esc(JSON.stringify(r.svc)) + '">'
+        out += '<div class="hui-cf"' + (armOnAction ? ' data-casora-act=""' : '')
+          + ' data-casora-cf="' + esc(JSON.stringify(r.svc)) + '">'
           + esc(r.confirm === true ? 'Bestätigen' : r.confirm) + '</div>';
       }
       out += '</div>';   // .hui-row

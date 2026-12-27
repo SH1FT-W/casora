@@ -72,6 +72,21 @@ const moveHtml = window._casoraMediaGroup.moveHtml('media_player.source', target
 assert.match(moveHtml, /data-casora-page="musicMove\|media_player\.source\|media_player\.target"/);
 assert.match(moveHtml, /data-casora-act=""/);
 const groupService = window._casoraMediaGroup.rowSvc('media_player.source', targetRow);
+const armedRowHtml = window._casoraUI.group([{
+  entity: 'light.fixture', svc: { domain: 'light', service: 'turn_on', target: { entity_id: 'light.fixture' } },
+  confirm: 'Confirm', action: 'On',
+}], 'Fixture');
+assert.match(armedRowHtml, /data-casora-mi="light\.fixture"/, 'the armed row is also an opening row');
+assert.match(armedRowHtml, /data-casora-arm="" data-casora-act=""/, 'the armed action child uses the generic collision marker');
+assert.match(armedRowHtml, /data-casora-act="" data-casora-cf=/, 'the nested confirm action uses the generic collision marker');
+assert.match(read('custom_components/casora/scripts/local/03-popups.js'), /data-casora-mi=.*data-lps-tap=/,
+  'the soft-light row advertises its opening action');
+assert.match(read('custom_components/casora/scripts/local/03-popups.js'), /data-casora-act="" data-lps-tap=/,
+  'the nested soft-light icon advertises the action collision');
+assert.match(read('custom_components/casora/scripts/local/13-schloss.js'), /data-casora-open="" data-csl-more=/,
+  'the lock history route stays opening-only');
+assert.match(read('custom_components/casora/scripts/local/02-devices.js'), /data-casora-open="" data-casora-more-tg=/,
+  'the dishwasher program expansion stays opening-only');
 
 const element = (dataset = {}, className = '', tagName = 'BUTTON') => {
   const attrs = new Set(Object.keys(dataset).map((key) => 'data-' + key.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())));
@@ -89,16 +104,18 @@ const element = (dataset = {}, className = '', tagName = 'BUTTON') => {
 const content = element({}, 'content', 'DIV');
 const popup = window.casoraPopup.element;
 const pathFor = (target) => [target, content, popup];
-const dispatch = (type, path) => {
+const dispatch = (type, path, extra = {}) => {
   const ev = {
     type, target: path[0], detail: 0,
-    touches: type === 'touchstart' ? [{ clientX: 8, clientY: 9 }]
-      : type === 'touchmove' ? [{ clientX: 40, clientY: 9 }] : [],
-    changedTouches: [{ clientX: 8, clientY: 9 }],
+    cancelable: true,
+    touches: type === 'touchstart' ? [{ identifier: 1, clientX: 8, clientY: 9 }]
+      : type === 'touchmove' ? [{ identifier: 1, clientX: 40, clientY: 9 }] : [],
+    changedTouches: [{ identifier: 1, clientX: 8, clientY: 9 }],
     composedPath: () => path,
     preventDefault() { this.prevented = true; },
     stopPropagation() { this.propagationStopped = true; },
     stopImmediatePropagation() { this.immediateStopped = true; },
+    ...extra,
   };
   for (const { fn, options } of listeners.window.get(type) || []) {
     if (options !== true && !options?.capture) continue;
@@ -112,7 +129,12 @@ const dispatch = (type, path) => {
   }
   return ev;
 };
-const mouseClick = (target) => dispatch('click', pathFor(target));
+const mouseClick = (target) => {
+  const path = pathFor(target);
+  dispatch('pointerdown', path, { pointerType: 'mouse' });
+  dispatch('mousedown', path, { button: 0 });
+  return dispatch('click', path, { detail: 1, pointerType: 'mouse' });
+};
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 const fingerTap = async (target) => {
   window._casoraUILastTap = 0;
@@ -136,6 +158,8 @@ const tapPath = async (path) => {
   await tick();
   return ended;
 };
+const multiTouchPath = (type, path, touches, changedTouches) =>
+  dispatch(type, path, { touches, changedTouches });
 
 const moveButton = element({ casoraPage: 'musicMove|media_player.source|media_player.target', casoraAct: '' });
 assert.equal(mouseClick(moveButton).immediateStopped, true, 'mouse Move here is blocked');
@@ -184,8 +208,41 @@ const wasteEnd = await tapPath([wasteSwitch, wasteBox, content, popup]);
 assert.equal(wasteSent.length, 0, 'View-only touch on the actual local waste switch sends no write');
 assert.equal(notices.length, 1, 'the actual local waste switch shows one View-only hint');
 assert.equal(wasteEnd.immediateStopped, true, 'the actual local switch route is intercepted before casoraTap');
+dispatch('click', pathFor(wasteSwitch), {
+  detail: 1, pointerType: 'touch', sourceCapabilities: { firesTouchEvents: true },
+});
+assert.equal(notices.length, 1, 'a touch-generated click echo does not show a second hint');
 mouseClick(wasteSwitch);
-assert.equal(notices.length, 1, 'a click echo after the actual local switch touch does not show a second hint');
+assert.equal(notices.length, 2, 'a real mouse click after touch is not swallowed as a stale click echo');
+notices.length = 0;
+dispatch('touchstart', pathFor(wasteSwitch));
+const uncancelableEnd = dispatch('touchend', pathFor(wasteSwitch), { cancelable: false });
+assert.equal(uncancelableEnd.prevented, undefined, 'a non-cancelable touchend is not passed to preventDefault');
+assert.equal(uncancelableEnd.immediateStopped, true, 'a non-cancelable touchend still blocks action listeners');
+
+notices.length = 0;
+const touchOne = { identifier: 11, clientX: 8, clientY: 9 };
+const touchTwo = { identifier: 22, clientX: 90, clientY: 90 };
+const mixedNav = element({ casoraPage: 'openTest|allowed' });
+multiTouchPath('touchstart', pathFor(wasteSwitch), [touchOne], [touchOne]);
+multiTouchPath('touchstart', pathFor(mixedNav), [touchOne, touchTwo], [touchTwo]);
+multiTouchPath('touchend', pathFor(wasteSwitch), [touchTwo], [touchOne]);
+multiTouchPath('touchend', pathFor(mixedNav), [], [touchTwo]);
+assert.equal(wasteSent.length, 0, 'a second allowed finger cannot release a blocked local switch route');
+assert.equal(notices.length, 0, 'a mixed two-finger gesture does not leave a stale switch hint');
+await fingerTap(wasteSwitch);
+assert.equal(wasteSent.length, 0, 'a later single touch remains protected after the mixed gesture');
+assert.equal(notices.length, 1, 'a later single touch produces exactly one hint');
+notices.length = 0;
+
+const lpsOpenRow = element({ casoraMi: 'light.fixture', lpsTap: '{"a":"mi","id":"light.fixture"}' }, 'lps-row', 'DIV');
+const lpsActIcon = element({ casoraAct: '', lpsTap: '{"a":"toggle","id":"light.fixture"}' }, 'lps-ic', 'DIV');
+assert.equal(mouseClick(lpsOpenRow).immediateStopped, undefined, 'an actual LPS opening row remains available');
+assert.equal(mouseClick(lpsActIcon).immediateStopped, true, 'the LPS action child colliding with an opening row is blocked');
+assert.equal(notices.length, 1, 'the colliding LPS action child shows one hint');
+notices.length = 0;
+const localOpen = element({ casoraOpen: '', casoraMoreTg: '' }, 'hui-row', 'DIV');
+assert.equal(mouseClick(localOpen).immediateStopped, undefined, 'local popup expansion remains available');
 
 notices.length = 0;
 const nav = element({ casoraPage: 'openTest|allowed' });
