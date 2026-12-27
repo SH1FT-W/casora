@@ -118,4 +118,14 @@ assert.equal(studio({ card: [2000, 'W'], highThreshold: 2000 }), true, 'Studio t
 assert.equal(runDashboard({ card: [3.5, 'kW'] }).result, true, 'Dashboard normalizes kW locally');
 assert.equal(studio({ card: [3.5, 'kW'] }), true, 'Studio normalizes kW locally');
 
+// 1.001 kW times 1000 is 1000.9999999999999 in floats, so a 1001 W limit must still see 1.001 kW as active.
+const limit1001 = { ...defaultVars, high_threshold: 1001 };
+assertDecisions((value, unit) => runDashboard({ card: [5, 'W'], power: [value, unit], entityPower: 'sensor.power',
+  variables: limit1001 }).result, [...unitsAt(1001, true), ...unitsAt(1000, false)], 'Dashboard 1001 W limit');
+assertDecisions((value, unit) => runDashboard({ card: [0, 'W'], power: [value, unit], entityPower: 'sensor.power',
+  variables: { high_threshold: 1200, release_threshold: 1001 }, active: true }).result,
+  [...unitsAt(1001, true), ...unitsAt(1000, false)], 'Dashboard 1001 W release hold');
+assertDecisions((value, unit) => studio({ card: [5, 'W'], power: [value, unit], entityPower: 'sensor.power',
+  highThreshold: 1001 }), [...unitsAt(1001, true), ...unitsAt(1000, false)], 'Studio 1001 W limit');
+
 console.log('ok energy_active_units');

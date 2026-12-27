@@ -6616,8 +6616,9 @@ const tileActive = (kind, ent, V, states) => {
       const raw = numOf(states, id);
       if (raw == null) return false;
       const unit = String(power?.attributes?.unit_of_measurement || "W");
-      const w = raw * ({ kW: 1000, MW: 1e6, GW: 1e9, mW: 0.001 }[unit] ?? 1);
-      return w != null && w >= Number(V.high_threshold ?? ENERGY_LIMITS.high);
+      // 1.001 * 1000 is 1000.9999999999999 in floats; round so a 1001 W limit still matches.
+      const w = Number((raw * ({ kW: 1000, MW: 1e6, GW: 1e9, mW: 0.001 }[unit] ?? 1)).toFixed(6));
+      return w >= Number(V.high_threshold ?? ENERGY_LIMITS.high);
     }
     case "network":
       return networkWan(V, ent, states).max >= Number(V.light_threshold ?? NET_LIMITS.light);
