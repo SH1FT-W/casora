@@ -5088,6 +5088,21 @@ window.casoraMenuGlass = {
       if (lb) lb.textContent = mmss(s);
       aria(el, s);
     };
+    // Follows a re-render: when the popup replaces the bar under a held drag, the drag moves to the new bar.
+    const watch = (input) => {
+      input.mo = new MutationObserver(() => {
+        const el = live(input.el);
+        if (el === input.el) return;
+        input.el = el;
+        if (input.drag) { el.classList.add('drag'); paint(el, input.sec, true); }
+      });
+      input.mo.observe(input.el._npRoot, { childList: true, subtree: true });
+    };
+    // Ends the watch of a drag and its touch listeners; call it on every path that drops the drag.
+    const letGo = (input) => {
+      if (input.mo) { input.mo.disconnect(); input.mo = null; }
+      if (input.unbind) input.unbind();
+    };
     const commit = (el, sec) => {
       el = live(el);
       const ent = el.dataset.npSeek, dur = durOf(el);
@@ -5103,8 +5118,10 @@ window.casoraMenuGlass = {
       hass.callService('media_player', 'media_seek', { seek_position: sec }, { entity_id: ent });
       const sync = () => {
         (window._casoraNPBarsFor ? window._casoraNPBarsFor(ent) : []).forEach((f) => {
-          window._casoraNPBarSync(f);
           const sk = f.closest && f.closest('.hm-seek');
+          // A bar that a newer drag holds stays under the finger; this timer must not move it.
+          if (sk && sk.classList.contains('drag')) return;
+          window._casoraNPBarSync(f);
           if (sk) restore(sk);
         });
       };
@@ -5115,10 +5132,13 @@ window.casoraMenuGlass = {
     let pdrag = null;
     document.addEventListener('pointerdown', (ev) => {
       if (ev.pointerType === 'touch' || ev.button > 0) return;
+      // A press whose release was lost is let go first: the new press always wins.
+      if (pdrag) { const old = pdrag; pdrag = null; letGo(old); restore(live(old.el)); }
       const el = seekOf(ev);
       if (!el) return;
       el._npRoot = el.getRootNode();
-      pdrag = { el: el, sec: secAt(el, ev.clientX) };
+      pdrag = { el: el, sec: secAt(el, ev.clientX), drag: true };
+      watch(pdrag);
       el.classList.add('drag');
       paint(el, pdrag.sec, true);
       try { el.focus({ preventScroll: true }); } catch (e) { /* old browser */ }
@@ -5133,12 +5153,12 @@ window.casoraMenuGlass = {
     }, true);
     document.addEventListener('pointerup', (ev) => {
       if (!pdrag || ev.pointerType === 'touch') return;
-      const d = pdrag; pdrag = null;
+      const d = pdrag; pdrag = null; letGo(d);
       commit(d.el, d.sec);
     }, true);
     document.addEventListener('pointercancel', (ev) => {
       if (!pdrag || ev.pointerType === 'touch') return;
-      const d = pdrag; pdrag = null;
+      const d = pdrag; pdrag = null; letGo(d);
       restore(live(d.el));
     }, true);
     // Finger.
@@ -5146,7 +5166,7 @@ window.casoraMenuGlass = {
     document.addEventListener('touchstart', (ev) => {
       const t0 = ev.touches && ev.touches[0];
       if (ts && t0 && t0.identifier === ts.id && t0.clientX === ts.x0 && t0.clientY === ts.y0 && !seekOf(ev)) return;
-      ts = null;
+      if (ts) { const old = ts; ts = null; letGo(old); if (old.drag) restore(live(old.el)); }
       if (!ev.touches || ev.touches.length !== 1) return;
       const el = seekOf(ev);
       if (!el) return;
@@ -5154,24 +5174,40 @@ window.casoraMenuGlass = {
       ev._casoraDialRing = true;
       el._npRoot = el.getRootNode();
       ts = { el: el, id: t0.identifier, x0: t0.clientX, y0: t0.clientY, x: t0.clientX, decided: false, drag: false, held: false, skip: false };
+      watch(ts);
+      // Listeners on the first target too, for when the popup has replaced that bar: the document then gets no more
+      // events from it. The document listeners stay, because iOS ignores preventDefault from a touchmove listener added
+      // during the touch. While the target is connected the document handles the event, so these stay quiet.
+      const origin = ev.composedPath()[0];
+      const onMove = (e) => { if (!origin.isConnected) touchMove(e); };
+      const onEnd = (e) => { if (!origin.isConnected) tend(e); };
+      origin.addEventListener('touchmove', onMove, { passive: false });
+      origin.addEventListener('touchend', onEnd);
+      origin.addEventListener('touchcancel', onEnd);
+      ts.unbind = () => {
+        origin.removeEventListener('touchmove', onMove);
+        origin.removeEventListener('touchend', onEnd);
+        origin.removeEventListener('touchcancel', onEnd);
+      };
     }, { capture: true, passive: true });
-    document.addEventListener('touchmove', (ev) => {
+    const touchMove = (ev) => {
       if (!ts) return;
       let t = null;
       for (let i = 0; i < ev.touches.length; i++) if (ev.touches[i].identifier === ts.id) t = ev.touches[i];
-      if (!t || ev.touches.length !== 1) { if (ts.drag) restore(live(ts.el)); ts = null; return; }
+      if (!t || ev.touches.length !== 1) { letGo(ts); if (ts.drag) restore(live(ts.el)); ts = null; return; }
       const dx = t.clientX - ts.x0, dy = t.clientY - ts.y0;
       ts.x = t.clientX;
       if (!ts.decided) {
-        if (!ev.cancelable) { ts = null; return; }
+        if (!ev.cancelable) { letGo(ts); ts = null; return; }
         if (Math.hypot(dx, dy) < SLOP) { ev.preventDefault(); ts.held = true; return; }
         ts.decided = true;
         if (Math.abs(dy) > Math.abs(dx) * 1.5) {
           // Mainly vertical: the sheet scrolls – unless the touch was already held for the bar (iOS cannot scroll now).
           if (ts.held) { ts.skip = true; ev.preventDefault(); return; }
-          ts = null; return;
+          letGo(ts); ts = null; return;
         }
         ts.drag = true;
+        ts.el = live(ts.el);
         ts.el.classList.add('drag');
         if (window.casoraHaptic) window.casoraHaptic('selection');
       }
@@ -5181,10 +5217,11 @@ window.casoraMenuGlass = {
       ts.el = live(ts.el);
       ts.sec = secAt(ts.el, t.clientX);
       paint(ts.el, ts.sec, true);
-    }, { capture: true, passive: false });
+    };
+    document.addEventListener('touchmove', touchMove, { capture: true, passive: false });
     const tend = (ev) => {
       if (!ts) return;
-      const d = ts; ts = null;
+      const d = ts; ts = null; letGo(d);
       if (ev.type === 'touchcancel') { if (d.drag) restore(live(d.el)); return; }
       if (d.skip) return;
       // A tap (no move beyond the slop) jumps to where the finger was.
