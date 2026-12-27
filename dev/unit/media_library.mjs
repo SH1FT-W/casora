@@ -1,7 +1,7 @@
 // The media library's own decisions (59-media-library.js): who gets it, how a folder is shown, the search of the open list,
 // the service call, and the text under the search field while the whole-service search runs (the element class on a small
 // DOM stand-in, the timer faked). The page in a browser: dev/qa/regress/r9750_media_library.mjs.
-// @deckt: custom_components/casora/scripts/local/59-media-library.js#can,kind,match,play,playOn,canPlayOn,isMA,icon,_go,_type,_hits,_line,_play,_mark,_keep,up,bar,_showView,_restore,_openPlayer,_npPaint
+// @deckt: custom_components/casora/scripts/local/59-media-library.js#can,kind,match,play,playOn,canPlayOn,isMA,icon,_go,_type,_hits,_line,_play,_mark,_keep,up,bar,_showView,_restore,_openPlayer,_npPaint,_npHeldLength,_npSeekAria
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -25,7 +25,7 @@ const winFire = (t, ev = {}) => (winHandlers[t] || []).slice().forEach((h) => h.
 // The events in the browser's order: capture from the window down to the target, then bubble back up. stopPropagation ends it.
 const dispatch = (path, type, ev = {}) => {
   let stopped = false;
-  Object.assign(ev, { type, path, target: path[path.length - 1], stopPropagation() { stopped = true; } });
+  Object.assign(ev, { type, path, target: path[path.length - 1], composedPath: () => path.slice().reverse(), stopPropagation() { stopped = true; } });
   const run = (n, capture) => {
     for (const h of ((n.handlers || {})[type] || []).slice()) { if (h.capture === capture) h.fn(ev); if (stopped) return; }
   };
@@ -34,18 +34,37 @@ const dispatch = (path, type, ev = {}) => {
 };
 // Just enough DOM: a tree with class names, texts and attributes, found by '.class'.
 class Node {
-  classList = { add: (c) => this._cls(c, true), remove: (c) => this._cls(c, false), toggle: (c, on) => this._cls(c, !!on) };
-  _cls(c, on) { const p = this.className.split(' ').filter((x) => x && x !== c); if (on) p.push(c); this.className = p.join(' '); }
   kids = []; className = ''; text = ''; style = { setProperty() {} }; isConnected = true; scrollTop = 0; attrs = {}; handlers = {};
-  set textContent(v) { this.kids.forEach((k) => k.detach()); this.text = v; this.kids = []; }
-  get textContent() { return this.text; }
-  detach() { this.isConnected = false; this.kids.forEach((k) => k.detach()); }
-  appendChild(n) { this.kids.push(n); return n; }
   querySelectorAll(sel) {
     const cs = sel.split(',').map((s) => s.trim().slice(1));
     const hit = (k) => cs.some((c) => k.className.split(' ').includes(c));
     return this.kids.flatMap((k) => [...(hit(k) ? [k] : []), ...k.querySelectorAll(sel)]);
   }
+  parent = null; rect = { left: 0, width: 0 };
+  // The class names as a set, on className (what querySelector reads).
+  get classList() {
+    const n = this, names = () => n.className.split(' ').filter(Boolean);
+    const put = (xs) => { n.className = [...new Set(xs)].join(' '); };
+    return {
+      add: (...c) => put([...names(), ...c]),
+      remove: (...c) => put(names().filter((x) => !c.includes(x))),
+      contains: (c) => names().includes(c),
+      toggle: (c, force) => { const on = force === undefined ? !names().includes(c) : !!force; n.classList[on ? 'add' : 'remove'](c); return on; },
+    };
+  }
+  // data-* attributes as dataset (camelCase keys), so the real seek code reads and deletes them as in a browser.
+  get dataset() {
+    const n = this, key = (k) => 'data-' + k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
+    return new Proxy({}, { get: (_, k) => n.attrs[key(k)], set: (_, k, v) => { n.setAttribute(key(k), v); return true; },
+      deleteProperty: (_, k) => { delete n.attrs[key(k)]; return true; } });
+  }
+  getBoundingClientRect() { return this.rect; }
+  getRootNode() { return null; }
+  closest(sel) { for (let n = this; n; n = n.parent) if (n.className.split(' ').includes(sel.slice(1))) return n; return null; }
+  set textContent(v) { this.kids.forEach((k) => k.detach()); this.text = v; this.kids = []; }
+  get textContent() { return this.text; }
+  detach() { this.isConnected = false; this.kids.forEach((k) => k.detach()); }
+  appendChild(n) { this.kids.push(n); n.parent = this; return n; }
   setAttribute(k, v) { this.attrs[k] = String(v); }
   getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
   hasAttribute(k) { return k in this.attrs; }
@@ -664,6 +683,119 @@ rowPress.setConfig({ entity: PLAYER }); rowPress.hass = setHass({ [PLAYER]: { ..
 dispatch([win, sroot(rowPress), sroot(rowPress).querySelectorAll('.go')[1]], 'pointerdown', { pointerType: 'touch' });
 rowPress.hass = setHass({ [PLAYER]: SONG }); await settle();
 assert.equal(sroot(rowPress).querySelectorAll('.np-row').length, 1, 'a press on a row does not hold the bar');
+
+// ── A finger holds the position line while the song changes: the real seek code of casora-core.js on the bar's elements ──
+// The seek block is cut out of casora-core.js as dev/unit/np_seek.mjs does. The finger holds the line at 50 % of 214 s, the
+// song changes to 120 s, and the finger moves again to the same 50 % before it lifts. On this branch that second move is
+// needed, because the seek code keeps the seconds of its last move; the newer seek code keeps the place and needs no move.
+const coreText = fs.readFileSync(new URL('../../custom_components/casora/scripts/casora-core.js', import.meta.url), 'utf8');
+const seekCut = (name) => {
+  const a = coreText.indexOf('// ' + name + ':start'), b = coreText.indexOf('// ' + name + ':end');
+  assert.ok(a > 0 && b > a, 'block ' + name + ' missing');
+  return coreText.slice(a, b);
+};
+const seekDoc = new Node();   // the document the seek code listens on
+seekDoc.querySelector = (q) => (q === 'home-assistant' ? { hass: testHass } : null);
+// The newer seek code watches the bar with a MutationObserver; this stand-in keeps those calls quiet.
+globalThis.MutationObserver = class { constructor(cb) { this.cb = cb; } observe() {} disconnect() {} };
+const seekWin = { _casoraNPPos: win._casoraNPPos, _casoraNPBarSync: () => {}, _casoraNPBarsFor: () => [], _casoraNPSeekMark: () => {}, casoraHaptic: () => {} };
+new Function('window', 'document', seekCut('casora-np-seek'))(seekWin, seekDoc);
+const LONG = (secs) => ({ state: 'playing', attributes: { ...SONG.attributes, media_duration: secs } });
+const touchAt = (x) => ({ touches: [{ identifier: 1, clientX: x, clientY: 20 }], cancelable: true, preventDefault() {} });
+const noTouch = { touches: [], cancelable: true, preventDefault() {} };
+// A finger goes down on the line at `from` px and moves to `to` px (the track is 200 px wide: 100 px is 50 %).
+const press = (h, from, to) => {
+  dispatch(h.path(), 'pointerdown', { pointerType: 'touch', clientX: from, clientY: 20, button: 0 });
+  dispatch(h.path(), 'touchstart', touchAt(from));
+  dispatch(h.path(), 'touchmove', touchAt(to));
+};
+// Each test below opens its own bar.
+const holdBar = async (fillWidth) => {
+  const hp = new Page(); popSurface.el = hp;
+  hp.setConfig({ entity: PLAYER }); hp.hass = setHass({ [PLAYER]: SONG }); await settle();
+  const sr = hp.shadowRoot, np = sr.querySelector('.np');
+  sr.querySelector('.hm-seek').querySelector('.hm-track').rect = { left: 0, width: 200 };
+  if (fillWidth) sr.querySelector('.hm-fill').style.width = fillWidth;
+  return { hp, sr, np, path: () => [win, seekDoc, sr, np, sr.querySelector('.hm-seek')] };
+};
+{
+  const h = await holdBar();
+  const sent = services.length;
+  press(h, 90, 100);   // the finger holds the line at 50 % of 214 s
+  assert.equal(h.sr.querySelector('.hm-seek').classList.contains('drag'), true);
+  h.hp.hass = setHass({ [PLAYER]: LONG(120) }); await settle();   // the song changes during the hold
+  dispatch(h.path(), 'touchmove', touchAt(100));   // the finger moves again to the same 50 % (see the block comment)
+  dispatch(h.path(), 'touchend', noTouch);
+  assert.deepEqual(services.slice(sent), [['media_player', 'media_seek', { seek_position: 60 }, { entity_id: PLAYER }]],
+    'release at 50 % of the 120 s song');
+  fire();
+}
+{
+  // The held bar is updated in place: the same nodes, the place under the still finger in the new length.
+  const h = await holdBar();
+  const q = (s) => h.sr.querySelector(s);
+  const before = { seek: q('.hm-seek'), fill: q('.hm-fill'), label: q('.hm-pos'), len: q('.hm-len') };
+  press(h, 90, 100);
+  h.hp.hass = setHass({ [PLAYER]: LONG(120) }); await settle();
+  assert.equal(q('.hm-seek'), before.seek, 'same seek node');
+  assert.equal(q('.hm-fill'), before.fill, 'same fill node');
+  assert.equal(q('.hm-pos'), before.label, 'same time label node');
+  assert.equal(q('.hm-len'), before.len, 'same length node');
+  assert.equal(before.fill.style.width, '50.00%', 'fill still 50 %');
+  assert.equal(before.label.textContent, '1:00', 'time label: 50 % of 120 s');
+  assert.equal(before.len.textContent, '2:00', 'length label');
+  assert.equal(before.seek.getAttribute('aria-valuemax'), '120');
+  assert.equal(before.seek.getAttribute('aria-valuenow'), '60');
+  assert.equal(before.seek.getAttribute('aria-valuetext'), '1:00 / 2:00');
+  for (const n of [before.seek, before.fill, before.label]) assert.equal(n.getAttribute('data-np-dur'), '120', 'the length the seek code reads');
+  dispatch(h.path(), 'touchend', noTouch);
+  fire();
+}
+{
+  // The same length again: nothing in the bar changes, and the release seeks to the place of the finger (107 of 214 s).
+  const h = await holdBar();
+  const q = (s) => h.sr.querySelector(s);
+  const sent = services.length;
+  const seekBefore = q('.hm-seek'), lenBefore = q('.hm-len').textContent, dur = q('.hm-seek').getAttribute('data-np-dur');
+  press(h, 90, 100);
+  h.hp.hass = setHass({ [PLAYER]: { ...SONG, attributes: { ...SONG.attributes, media_title: 'Other song' } } }); await settle();
+  assert.equal(q('.hm-seek'), seekBefore, 'same seek node');
+  assert.equal(q('.hm-seek').getAttribute('data-np-dur'), dur, 'length unchanged');
+  assert.equal(q('.hm-len').textContent, lenBefore, 'length label unchanged');
+  dispatch(h.path(), 'touchmove', touchAt(100));
+  dispatch(h.path(), 'touchend', noTouch);
+  assert.deepEqual(services.slice(sent), [['media_player', 'media_seek', { seek_position: 107 }, { entity_id: PLAYER }]]);
+  fire();
+}
+{
+  // A new song without a length (radio): the seek is sent nothing on release; the length label stays as it was.
+  const h = await holdBar();
+  const q = (s) => h.sr.querySelector(s);
+  const sent = services.length;
+  const seekBefore = q('.hm-seek'), lenBefore = q('.hm-len').textContent;
+  press(h, 90, 100);
+  h.hp.hass = setHass({ [PLAYER]: { ...SONG, attributes: { ...SONG.attributes, media_duration: null } } }); await settle();
+  assert.equal(q('.hm-seek').getAttribute('data-np-dur'), '', 'no length: the seek has no length');
+  assert.equal(q('.hm-len').textContent, lenBefore, 'the length label stays');
+  dispatch(h.path(), 'touchmove', touchAt(100));
+  dispatch(h.path(), 'touchend', noTouch);
+  assert.deepEqual(services.slice(sent), [], 'no seek sent');
+  fire();
+}
+{
+  // A held volume slider while the song changes: the time label takes no place from the fill (only the seek drag does that).
+  const h = await holdBar('50.00%');
+  const q = (s) => h.sr.querySelector(s);
+  const label = q('.hm-pos'), volume = q('.np-vol');
+  assert.equal(label.textContent, '1:01', 'the time before the change');
+  dispatch(h.path(), 'pointerdown', { pointerType: 'touch', clientX: 10, clientY: 20, button: 0 });
+  h.hp.hass = setHass({ [PLAYER]: LONG(120) }); await settle();
+  assert.equal(label.textContent, '1:01', 'the time label keeps its time');
+  assert.equal(q('.hm-seek').classList.contains('drag'), false);
+  assert.equal(q('.hm-len').textContent, '2:00', 'the length still follows');
+  dispatch([win, seekDoc, h.sr, h.np, volume], 'touchend', noTouch);
+  fire();
+}
 
 // ── The popup's bottom fade lies under the bar: np-bar on the popup while the bar shows ─────────────────────────────
 const popEl = new Node(); win.casoraPopup.element = popEl;

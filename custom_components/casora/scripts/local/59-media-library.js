@@ -287,13 +287,40 @@
       var b = L.bar(st, wide, viewOnly);
       this._npFade(!!b.show && !!UI);
       if (!b.show || !UI) { this._npKey = null; np.textContent = ''; return; }
-      if (this._npDrag) { this._npDirty = true; return; }
+      if (this._npDrag) { this._npHeldLength(a); this._npDirty = true; return; }
       this._npDirty = false;
       var pic = a.entity_picture_local || a.entity_picture || '';
       var muted = !!a.is_volume_muted, vol = Math.round((Number(a.volume_level) || 0) * 100);
       var key = JSON.stringify([b, st.state, a.media_title, a.media_artist, a.app_name, a.source, a.media_album_name, pic, vol, muted, a.media_duration]);
       if (key !== this._npKey) { this._npKey = key; this._npBuild(np, b, st, a, pic, muted, vol, UI); }
       this._npSync(st, a);
+    }
+    // A finger holds the bar: the held elements stay, so a new length is written into them in place. The seek code reads
+    // the length from data-np-dur; no valid length (radio) writes an empty one, so the seek sends nothing. A still finger
+    // shows its place in the new length (the fill keeps its width). On this branch the seek code keeps the seconds of the
+    // last finger move, so a finger that does not move after the change still releases at the old seconds, until the drag
+    // is held as a place on the line (the core change of another branch).
+    _npHeldLength(a) {
+      var f = this._npFill, s = this._npSeek;
+      if (!f || !s) return;
+      var dur = parseFloat(a.media_duration), ok = dur > 0 && isFinite(dur), v = ok ? String(dur) : '';
+      if (s.getAttribute('data-np-dur') === v) return;
+      [s, f, this._npPos].forEach(function (n) { if (n) n.setAttribute('data-np-dur', v); });
+      if (!ok) return;
+      var C = window._casoraNPClock, sec = dur * parseFloat(f.style.width) / 100;
+      s.setAttribute('aria-valuemax', String(Math.round(dur)));
+      if (this._npLen) this._npLen.textContent = C(dur);
+      if (s.classList.contains('drag')) {
+        if (this._npPos) this._npPos.textContent = C(sec);
+        this._npSeekAria(sec, dur);
+      }
+    }
+    // The seek's aria place: sec seconds of a song dur seconds long.
+    _npSeekAria(sec, dur) {
+      var s = this._npSeek;
+      if (!s) return;
+      s.setAttribute('aria-valuenow', String(Math.round(sec)));
+      s.setAttribute('aria-valuetext', window._casoraNPClock(sec) + ' / ' + window._casoraNPClock(dur));
     }
     // The popup's bottom fade (more-below) would lie over the bar: while the bar shows, the popup has np-bar.
     _npFade(on) {
@@ -305,7 +332,7 @@
       // The focus on a key of the old bar goes to the same key of the new one (the pause key is a play key then).
       var was = this.shadowRoot && this.shadowRoot.activeElement, wasKey = was && was._npKind, keys = {};
       np.textContent = '';
-      this._npFill = this._npPos = this._npSeek = null;
+      this._npFill = this._npPos = this._npSeek = this._npLen = null;
       var id = this._id, playing = st.state === 'playing';
       if (b.line) {
         var dur = parseFloat(a.media_duration);
@@ -322,7 +349,7 @@
           fill.appendChild(el('i', 'hm-knob'));
           track.appendChild(fill); seek.appendChild(track); prog.appendChild(seek);
         } else { track.appendChild(fill); prog.appendChild(track); }
-        prog.appendChild(el('span', 'hm-len', window._casoraNPClock(dur)));
+        prog.appendChild(this._npLen = el('span', 'hm-len', window._casoraNPClock(dur)));
         np.appendChild(prog);
         this._npFill = fill;
       }
@@ -380,10 +407,7 @@
       var p = window._casoraNPPos ? window._casoraNPPos({ entity: this._id, pos: a.media_position, dur: dur, posAt: a.media_position_updated_at, playing: playing }) : null;
       var now = p ? p.pos : 0;
       if (at) at.textContent = C(now);
-      if (this._npSeek) {
-        this._npSeek.setAttribute('aria-valuenow', String(Math.round(now)));
-        this._npSeek.setAttribute('aria-valuetext', C(now) + ' / ' + C(dur));
-      }
+      this._npSeekAria(now, dur);
       if (p && window._casoraNPBarSync) window._casoraNPBarSync(f);
       else f.style.width = '0%';
     }
