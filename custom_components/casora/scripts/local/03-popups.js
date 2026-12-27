@@ -861,7 +861,7 @@
         return nh ? 'Räume · ' + nh + ' heizen' : 'Räume';
       })());
       list.forEach(function (r) {
-        html = html.replace('data-casora-mi="' + esc(r.id) + '"', 'data-casora-open="" data-fbh-room="' + esc(JSON.stringify(c.roomTpl ? { id: r.id, name: r.name, tpl: c.roomTpl } : { id: r.id, name: r.name })) + '"');
+        html = html.replace('data-casora-mi="' + esc(r.id) + '"', 'data-fbh-room="' + esc(JSON.stringify(c.roomTpl ? { id: r.id, name: r.name, tpl: c.roomTpl } : { id: r.id, name: r.name })) + '"');
       });
       return html;
     }
@@ -4758,8 +4758,8 @@
     var label = shown != null ? shown : short(nameOf(id, states), roomName);
     // The open lamp stays in its room's list, marked as the one in the dial (owner, 01.11.2026): ring + aria-current.
     return '<div class="lps-row' + (on ? ' on' : '') + (na ? ' na' : '') + (self ? ' sel' : '') + '"'
-      + (self ? ' aria-current="true"' : ' data-casora-open="" data-lps-tap="' + attr({ a: 'mi', id: id }) + '"') + '>'
-      + '<div class="lps-ic" data-casora-act="" data-lps-tap="' + tg + '"' + (na ? ' aria-disabled="true"' : '') + '>' + glyph('light') + '</div>'
+      + (self ? ' aria-current="true"' : ' data-lps-tap="' + attr({ a: 'mi', id: id }) + '"') + '>'
+      + '<div class="lps-ic" data-lps-tap="' + tg + '"' + (na ? ' aria-disabled="true"' : '') + '>' + glyph('light') + '</div>'
       + '<div class="lps-tx"><b>' + esc(label) + '</b><small>' + esc(sub) + '</small></div>'
       + '<div class="lps-sw" role="switch" tabindex="0" aria-label="' + esc(label) + '" aria-checked="' + (on ? 'true' : 'false') + '" data-lps-tap="' + tg + '"' + (na ? ' aria-disabled="true"' : '') + '></div>'
       + '</div>';
@@ -5168,7 +5168,7 @@
       var best = ctNearest(pr, cur);
       left += '<div class="lps-lbl' + (left ? ' lps-gap' : '') + '">' + esc(tr('Lichtfarbe')) + '</div><div class="lps-seg">'
         + pr.map(function (p, i) {
-          return '<div class="lps-sg' + (i === best ? ' on' : '') + '" role="button" tabindex="0" data-casora-act="" data-lps-tap="'
+          return '<div class="lps-sg' + (i === best ? ' on' : '') + '" role="button" tabindex="0" data-lps-tap="'
             + attr({ a: 'ct', ids: ctT, k: p.k }) + '">'
             + '<i class="lps-dot" style="background:' + esc(p.d === 'cold' ? 'var(--casora-soft-dot-cold, var(--casora-lps-dot-cold))' : 'var(--casora-lps-dot-' + p.d + ')') + '"></i>' + esc(tr(p.l)) + '</div>';
         }).join('') + '</div>';
@@ -5267,8 +5267,8 @@
         var s = stat(r.lights, states);
         // A room without its own HA group (house list from the rooms, light_rooms_auto): its lamps switch together.
         var sc = r.rid && states[r.rid] ? { a: 'scope', id: r.rid } : { a: 'scope', ids: r.lights };
-        return '<div class="lps-row' + (s.on ? ' on' : '') + '" data-casora-open="" data-lps-tap="' + attr({ a: 'room', gid: cfg.gid, idx: i, name: r.name }) + '">'
-          + '<div class="lps-ic" data-casora-act="" data-lps-tap="' + attr(sc) + '">' + glyph('light') + '</div>'
+        return '<div class="lps-row' + (s.on ? ' on' : '') + '" data-lps-tap="' + attr({ a: 'room', gid: cfg.gid, idx: i, name: r.name }) + '">'
+          + '<div class="lps-ic" data-lps-tap="' + attr(sc) + '">' + glyph('light') + '</div>'
           + '<div class="lps-tx"><b>' + esc(r.name) + '</b><small>' + esc(subline(s, false)) + '</small></div>'
           + '<div class="lps-sw" role="switch" tabindex="0" aria-label="' + esc(r.name) + '" aria-checked="' + (s.on ? 'true' : 'false') + '" data-lps-tap="' + attr(sc) + '"></div>'
           + '</div>';

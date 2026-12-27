@@ -115,7 +115,7 @@ e('button.qa_zweite_pumpe_1_dosieren', 'dev_q', 'dose_1');
 hass.devices.dev_q = { name: 'QA Zweite', area_id: 'keller' };
 hass.devices.dev_p.area_id = 'flur';
 assert.equal(B.dosingSuggest(hass, 'sensor.qa_becken_temperatur'), null);
-// A dosing channel row of the tank popup is an opening route (data-aq-dose: its tap opens the channel's own popup).
+// A dosing channel row opens a popup of its own that is not View only: it is no opening row for a View-only popup.
 // The rendered template body (add('gdose', …) in 02-devices.js) is evaluated with the wrapper and a group stub.
 {
   const tplStart = src.indexOf("add('gdose', `[[[") + "add('gdose', `[[[".length;
@@ -130,6 +130,6 @@ assert.equal(B.dosingSuggest(hass, 'sensor.qa_becken_temperatur'), null);
     'number.qa_dose_total_1': { state: '90', attributes: {} },
   };
   const doseHtml = new Function('window', 'states', tplBody)(W, doseStates);
-  assert.match(doseHtml, /data-casora-open="" data-aq-dose="/, 'a dosing channel row is an opening route for a finger');
+  assert.match(doseHtml, /<div class="hui-row" data-aq-dose="/, 'a dosing channel row carries no View-only opening marker');
 }
 console.log('ok aquarium_dose_v3');

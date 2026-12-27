@@ -37,7 +37,7 @@ const toggles = (r) => (r.match(/data-lps-tap="[^"]*toggle/g) || []).length;
   const r = row(html, id);
   assert.equal(toggles(r), 0, id + ': no toggle tap on icon or switch');
   // The icon keeps a tap with the lamp's id (the row order S.rowOrder reads it), but a no-op action.
-  const tap = JSON.parse(r.match(/class="lps-ic"[^>]*data-lps-tap="([^"]*)"/)[1].replace(/&quot;/g, '"'));
+  const tap = JSON.parse(r.match(/class="lps-ic" data-lps-tap="([^"]*)"/)[1].replace(/&quot;/g, '"'));
   assert.deepEqual(tap, { a: 'na', id }, id + ': icon tap names the lamp, action na');
   assert.equal((r.match(/aria-disabled="true"/g) || []).length, 2, id + ': icon and switch aria-disabled');
   // Upstream's unavailable dial (thermostat): the value stage with "–", never the lamp slider with its "Aus".

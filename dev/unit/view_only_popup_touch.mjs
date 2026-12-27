@@ -426,25 +426,20 @@ assert.equal(reusedAllowedEnd.immediateStopped, undefined, 'its touchend is not 
 assert.equal(notices.length, 0, 'the lost blocked finger does not produce a hint for the new allowed finger');
 notices.length = 0;
 
-// House lights list (03-popups.js, room rows): the row opens the room, its round icon and switch stay blocked.
+// Lamp and room rows (03-popups.js, data-lps-tap) open a popup that is not View only: blocked, icon and switch too.
+for (const [name, tap] of [['lamp', '{"a":"mi","id":"light.fixture"}'], ['room', '{"a":"room","gid":"light.all","idx":0,"name":"Two"}']]) {
+  const row = element({ lpsTap: tap }, 'lps-row', 'DIV');
+  const icon = element({ lpsTap: '{"a":"toggle","id":"light.fixture"}' }, 'lps-ic', 'DIV');
+  for (const [part, path] of [['row', pathFor(row)], ['icon', [icon, row, content, popup]]]) {
+    notices.length = 0;
+    assert.equal(dispatch('click', path, { detail: 1, pointerType: 'mouse' }).immediateStopped, true, `a mouse on a ${name} ${part} stays blocked`);
+    assert.equal(notices.length, 1, `a mouse on a ${name} ${part} shows one hint`);
+    notices.length = 0;
+    assert.equal((await tapPath(path)).immediateStopped, true, `a finger on a ${name} ${part} stays blocked`);
+    assert.equal(notices.length, 1, `a finger on a ${name} ${part} shows one hint`);
+  }
+}
 notices.length = 0;
-const houseRoomRow = element({ casoraOpen: '', lpsTap: '{"a":"room","gid":"light.all","idx":0,"name":"Two"}' }, 'lps-row', 'DIV');
-const houseRoomIcon = element({ casoraAct: '', lpsTap: '{"a":"scope","ids":["light.a","light.b"]}' }, 'lps-ic', 'DIV');
-const houseRoomSwitch = element({ lpsTap: '{"a":"scope","ids":["light.a","light.b"]}' }, 'lps-sw', 'DIV');
-houseRoomSwitch.getAttribute = (name) => (name === 'role' ? 'switch' : null);
-assert.equal(mouseClick(houseRoomRow).immediateStopped, undefined, 'a mouse on a house room row opens it');
-assert.equal(mouseClick(houseRoomIcon).immediateStopped, true, 'a mouse on the round icon of a house room stays blocked');
-assert.equal(mouseClick(houseRoomSwitch).immediateStopped, true, 'a mouse on the switch of a house room stays blocked');
-assert.equal(notices.length, 2, 'the two blocked house room controls show one hint each');
-notices.length = 0;
-const houseRoomFinger = await tapPath(pathFor(houseRoomRow));
-assert.equal(houseRoomFinger.immediateStopped, undefined, 'a finger on a house room row opens it');
-assert.equal(notices.length, 0, 'a finger on a house room row shows no hint');
-const houseIconFinger = await tapPath(pathFor(houseRoomIcon));
-assert.equal(houseIconFinger.immediateStopped, true, 'a finger on the round icon of a house room stays blocked');
-const houseSwitchFinger = await tapPath(pathFor(houseRoomSwitch));
-assert.equal(houseSwitchFinger.immediateStopped, true, 'a finger on the switch of a house room stays blocked');
-assert.equal(notices.length, 2, 'the finger on the icon and the switch each show one hint');
 notices.length = 0;
 
 // Media detail (casora-core.js mediaRow): the overlay opens for a finger; its back button and its backdrop close it.
@@ -546,12 +541,6 @@ assert.equal(notices.length, 0, 'the untrusted touchend copy of an allowed finge
 dispatch('touchend', [endCopyRow, content, popup], { isTrusted: true, timeStamp: 7150, touches: [], changedTouches: [endCopy] });
 notices.length = 0;
 
-const lpsOpenRow = element({ casoraMi: 'light.fixture', lpsTap: '{"a":"mi","id":"light.fixture"}' }, 'lps-row', 'DIV');
-const lpsActIcon = element({ casoraAct: '', lpsTap: '{"a":"toggle","id":"light.fixture"}' }, 'lps-ic', 'DIV');
-assert.equal(mouseClick(lpsOpenRow).immediateStopped, undefined, 'an actual LPS opening row remains available');
-assert.equal(mouseClick(lpsActIcon).immediateStopped, true, 'the LPS action child colliding with an opening row is blocked');
-assert.equal(notices.length, 1, 'the colliding LPS action child shows one hint');
-notices.length = 0;
 // Rows and tiles that only open or show: a finger works as in Stable, and a control inside them stays blocked.
 notices.length = 0;
 const chartRow = element({ hpMetric: 'sensor.chart' }, 'hui-row', 'DIV');
