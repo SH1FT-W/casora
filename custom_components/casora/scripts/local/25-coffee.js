@@ -1465,7 +1465,7 @@
         }
         if (stopRecent) run += '<div class="cof-stop done" role="status"><ha-icon icon="mdi:check"></ha-icon><span>' + esc(T('Abgebrochen')) + '</span></div>';
         else if (c.stop && S[c.stop] && S[c.stop].state !== 'unavailable' && !s.aborting) {
-          run += '<div class="cof-stop" role="button" tabindex="0" data-casora-mi="' + esc('coffee-stop:' + a) + '"><ha-icon icon="mdi:stop"></ha-icon><span>'
+          run += '<div class="cof-stop" role="button" tabindex="0" data-casora-mi="' + esc('coffee-stop:' + a) + '" data-casora-act=""><ha-icon icon="mdi:stop"></ha-icon><span>'
             + esc(T('Abbrechen')) + '</span></div>';
         } else if (!c.stop && !s.aborting) {
           // Without a cancel button (De'Longhi and others): say where it works – instead of silently leaving the button out.
@@ -1515,7 +1515,7 @@
       html += '<div class="cof-grid">' + shown.map(function (x) {
         var on = x.raw === chosen, off = why || lock;
         return '<div class="cof-d' + (on ? ' on' : '') + (off ? ' dis' : '') + '" role="button" aria-pressed="' + (on ? 'true' : 'false') + '"'
-          + (off ? ' aria-disabled="true"' : ' tabindex="0" data-casora-mi="' + esc('coffee-pick:' + a + '|' + x.raw) + '"') + '>'
+          + (off ? ' aria-disabled="true"' : ' tabindex="0" data-casora-mi="' + esc('coffee-pick:' + a + '|' + x.raw) + '" data-casora-act=""') + '>'
           + iconHtml(x.icon) + '<div class="n">' + esc(T(x.label)) + '</div></div>';
       }).join('') + '</div>';
       if (bev.length > base) {
@@ -1532,11 +1532,11 @@
         var pend = pending[a];
         var go = pend === 'wait' ? 'Startet, sobald bereit' : pend === 'go' ? 'Startet …' : (s.power === false ? 'Einschalten und ' + nm + ' starten' : nm + ' starten');
         html += '<div class="cof-go">' + (HH && HH.pillCss ? HH.pillCss : '') + '<div class="hh-pills"><div class="hh-pill pri' + (pend ? ' wait' : '') + '" role="button"'
-          + (pend || lock ? ' aria-disabled="true"' : ' tabindex="0" data-casora-mi="' + esc('coffee-start:' + a + '|' + chosen) + '"') + '>'
+          + (pend || lock ? ' aria-disabled="true"' : ' tabindex="0" data-casora-mi="' + esc('coffee-start:' + a + '|' + chosen) + '" data-casora-act=""') + '>'
           + '<ha-icon icon="' + (pend ? 'mdi:timer-sand' : 'mdi:play') + '" style="--mdc-icon-size:20px;width:20px;height:20px;display:block;pointer-events:none;"></ha-icon>'
           + '<span style="pointer-events:none;">' + esc(T(go)) + '</span></div></div></div>';
         // Waiting for "bereit" (after switching on): cancelable – else the brew started minutes later.
-        if (pend === 'wait') html += '<div class="cof-stop cof-unwait" role="button" tabindex="0" style="margin-top:var(--casora-space-2, 8px);" data-casora-mi="'
+        if (pend === 'wait') html += '<div class="cof-stop cof-unwait" role="button" tabindex="0" style="margin-top:var(--casora-space-2, 8px);" data-casora-act="" data-casora-mi="'
           + esc('coffee-unwait:' + a) + '"><ha-icon icon="mdi:close"></ha-icon><span>' + esc(T('Start abbrechen')) + '</span></div>';
         var sw = function (id, items, label, svcOf) {
           if (!id || !S[id] || !items.length) return '';

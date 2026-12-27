@@ -507,7 +507,7 @@
       if (!rows.length) return '';
       var gh = UI.group(rows, mode === 'room' ? 'Raumluft' : 'Räume');
       // The row's tap target (data-casora-mi of UI.group) becomes the room pick, not HA's more-info.
-      return pickable && typeof gh === 'string' ? gh.replace(/data-casora-mi="/g, 'data-casora-vroom="') : gh;
+      return pickable && typeof gh === 'string' ? gh.replace(/data-casora-mi="/g, 'data-casora-open="" data-casora-vroom="') : gh;
     }
     if (name === 'chart') {
       if (mode !== 'house' && mode !== 'room' && mode !== 'outdoor') return '';

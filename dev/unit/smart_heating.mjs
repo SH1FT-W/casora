@@ -265,6 +265,7 @@ tap('shc-step:' + ID + '|level|+');
 html = sec('plan');
 assert.ok(/Zeitfenster bearbeiten · Werktag/.test(html), 'the editor');
 assert.ok(/05:45/.test(html) && /Komfort/.test(html), 'start and level in the editor');
+assert.match(html, /data-casora-mi="shc-save:[^"]+" data-casora-act=""/, 'rendered Save is marked as a mutation');
 calls.length = 0;
 tap('shc-save:' + ID);
 await new Promise((r) => r());
@@ -286,6 +287,8 @@ assert.deepEqual(calls[0].data.profiles.weekend, [{ time: '08:00', preset: 'comf
   'a new slot after the last one (home)');
 await Promise.resolve();
 tap('shc-edit:' + ID + '|workday|2');
+html = sec('plan');
+assert.match(html, /data-casora-mi="shc-del:[^"]+" data-casora-act=""/, 'rendered Delete is marked as a mutation');
 calls.length = 0; asks.length = 0;
 tap('shc-del:' + ID);
 await new Promise((r) => r());

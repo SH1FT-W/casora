@@ -996,7 +996,7 @@
     c.dose.forEach((d, i) => {
       const payload = encodeURIComponent(JSON.stringify({ vol: d.vol, today: d.today, total: d.total, btn: d.btn,
         label: c.labels[i] || ('Kanal ' + d.n) }));
-      if (d.vol) out = out.replace('data-casora-mi="' + (d.today || d.btn) + '"', 'data-aq-dose="' + payload + '"');
+      if (d.vol) out = out.replace('data-casora-mi="' + (d.today || d.btn) + '"', 'data-casora-open="" data-aq-dose="' + payload + '"');
     });
     return out;
   ]]]`);

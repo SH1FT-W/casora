@@ -600,10 +600,13 @@ assert.equal(hero.main, 'Cappuccino'); assert.match(hero.rest[0], /^noch\u00a01[
 const run = K.sec('drinks', c, states, hass());
 assert.match(run, /stroke-dasharray/, 'Ring bei den Getränken (nicht im Kopf-Feld, das der Rahmen ausblendet)');
 assert.match(run, /coffee-stop:/, 'Abbrechen einstufig direkt unter dem Ring');
+assert.match(run, /data-casora-mi="coffee-stop:[^"]+" data-casora-act=""/, 'rendered Abbrechen is marked as a mutation');
 assert.ok(!/Gerade/.test(run), 'keine „Gerade“-Zeile');
 set('sensor.bar_operation_state', 'ready'); set('select.bar_active_program', 'unknown'); set('sensor.bar_program_progress', 'unknown');
 const grid = K.sec('drinks', c, states, hass());
 assert.match(grid, /grid-auto-rows:1fr/);
+assert.match(grid, /data-casora-mi="coffee-pick:[^"]+" data-casora-act=""/, 'rendered drink choices are marked as mutations');
+assert.match(grid, /data-casora-mi="coffee-start:[^"]+" data-casora-act=""/, 'rendered Start is marked as a mutation');
 assert.ok(grid.indexOf('Cappuccino starten') < grid.indexOf('<s>Stärke'), 'Start direkt unter dem Raster, Optionen darunter');
 delete window._casoraUI;
 

@@ -1343,30 +1343,61 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   };
   var viewTouchStart = function (e) {
     if (!viewTouch) viewTouchEchoPending = false;
-    if (!viewTouch && !viewAction(e)) return;
-    if (!viewTouch) viewTouch = { ids: new Set(), moved: false, multi: false, target: e.target };
+    var blocked = viewAction(e);
+    if (!viewTouch && !blocked) return;
+    if (!viewTouch) viewTouch = { ids: new Set(), blocked: new Set(), points: new Map(), moved: false, multi: false, target: e.target };
     var changed = e.changedTouches || [];
     if (viewTouch.ids.size + changed.length > 1 || (e.touches && e.touches.length > 1)) viewTouch.multi = true;
-    for (var i = 0; i < changed.length; i++) viewTouch.ids.add(changed[i].identifier);
-    if (!changed.length && e.touches && e.touches.length) viewTouch.ids.add(e.touches[0].identifier);
+    for (var i = 0; i < changed.length; i++) {
+      viewTouch.ids.add(changed[i].identifier);
+      viewTouch.points.set(changed[i].identifier, { x: changed[i].clientX, y: changed[i].clientY });
+      if (blocked) viewTouch.blocked.add(changed[i].identifier);
+    }
+    if (!changed.length && e.touches && e.touches.length) {
+      viewTouch.ids.add(e.touches[0].identifier);
+      viewTouch.points.set(e.touches[0].identifier, { x: e.touches[0].clientX, y: e.touches[0].clientY });
+      if (blocked) viewTouch.blocked.add(e.touches[0].identifier);
+    }
     // Let the browser scroll natively, but shield later local capture routes for every finger in this gesture.
-    e.stopImmediatePropagation();
+    if (blocked) e.stopImmediatePropagation();
   };
   var viewTouchMove = function (e) {
     if (!viewTouch) return;
-    viewTouch.moved = true;
-    e.stopImmediatePropagation();
+    var changed = e.changedTouches || [];
+    var blocked = false;
+    for (var i = 0; i < changed.length; i++) {
+      if (!viewTouch.blocked.has(changed[i].identifier)) continue;
+      blocked = true;
+      var start = viewTouch.points.get(changed[i].identifier);
+      if (start && (Math.abs(changed[i].clientX - start.x) > 10 || Math.abs(changed[i].clientY - start.y) > 10)) {
+        viewTouch.moved = true;
+      }
+    }
+    if (blocked) e.stopImmediatePropagation();
   };
   var viewTouchEnd = function (e) {
     if (!viewTouch) return;
     var touch = viewTouch;
     var changed = e.changedTouches || [];
-    for (var i = 0; i < changed.length; i++) touch.ids.delete(changed[i].identifier);
-    if (!changed.length && (!e.touches || !e.touches.length)) touch.ids.clear();
-    stopViewEvent(e);
+    var blockedChanged = false;
+    for (var i = 0; i < changed.length; i++) {
+      if (touch.ids.has(changed[i].identifier)) {
+        if (touch.blocked.has(changed[i].identifier)) blockedChanged = true;
+        touch.ids.delete(changed[i].identifier);
+        touch.blocked.delete(changed[i].identifier);
+        touch.points.delete(changed[i].identifier);
+      }
+    }
+    if (!changed.length && (!e.touches || !e.touches.length)) {
+      blockedChanged = touch.blocked.size > 0;
+      touch.ids.clear();
+      touch.blocked.clear();
+      touch.points.clear();
+    }
+    if (blockedChanged) stopViewEvent(e);
     if (touch.ids.size) return;
     viewTouch = null;
-    if (!touch.moved && !touch.multi) {
+    if (blockedChanged && !touch.moved && !touch.multi) {
       viewHint();
       viewTouchEchoTarget = touch.target;
       viewTouchEchoPending = true;
@@ -1374,9 +1405,9 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   };
   var viewGuard = function (e) {
     if ((e.type === 'pointerdown' && e.pointerType !== 'touch') || e.type === 'mousedown') viewTouchEchoPending = false;
-    if (e.type === 'click' && viewAction(e)
+    if (e.type === 'click' && viewAction(e) && viewTouchEchoPending
       && ((e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) || e.pointerType === 'touch'
-        || (viewTouchEchoPending && e.target === viewTouchEchoTarget && e.detail > 0))) {
+        || (e.target === viewTouchEchoTarget && e.detail > 0))) {
       stopViewEvent(e);
       viewTouchEchoPending = false;
       return true;
@@ -1393,8 +1424,22 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   window.addEventListener('touchend', viewTouchEnd, { capture: true, passive: false });
   window.addEventListener('touchcancel', function (e) {
     if (!viewTouch) return;
-    viewTouch = null;
-    e.stopImmediatePropagation();
+    var touch = viewTouch, changed = e.changedTouches || [], blocked = false;
+    for (var i = 0; i < changed.length; i++) {
+      if (!touch.ids.has(changed[i].identifier)) continue;
+      if (touch.blocked.has(changed[i].identifier)) blocked = true;
+      touch.ids.delete(changed[i].identifier);
+      touch.blocked.delete(changed[i].identifier);
+      touch.points.delete(changed[i].identifier);
+    }
+    if (!changed.length && (!e.touches || !e.touches.length)) {
+      blocked = touch.blocked.size > 0;
+      touch.ids.clear();
+      touch.blocked.clear();
+      touch.points.clear();
+    }
+    if (blocked) e.stopImmediatePropagation();
+    if (!touch.ids.size) viewTouch = null;
   }, { capture: true, passive: true });
   ['pointerdown', 'mousedown', 'pointerup', 'click', 'keydown'].forEach(function (t) { window.addEventListener(t, viewGuard, true); });
 
@@ -12640,7 +12685,7 @@ window.casoraMenuGlass = {
         }
         var aCls = 'hui-end' + (r.actionBusy ? ' hui-busy' : '') + (r.actionIcon ? ' hui-actx' : '');
         out += '<div' + aLive + (armOnAction ? ' data-casora-arm=""' : '') + ' class="' + aCls + '"'
-          + (armOnAction ? ' data-casora-act=""' : '')
+          + (armOnAction && !r.actionLive ? ' data-casora-act=""' : '')
           + (r.actionIcon ? (armOnAction ? ' role="button"' : '') + actxLabel(r.action) : '')
           + ' style="font-size:14px;font-weight:700;color:'
           + esc(r.actionBusy ? S.sub : (tone(r.actionTone) || T.blue)) + ';white-space:nowrap;'
@@ -12965,7 +13010,7 @@ window.casoraMenuGlass = {
             + ' data-casora-act="' + esc(JSON.stringify(r.actionLive)) + '"';
         }
         var aCls = (r.actionBusy ? 'hui-busy' : '') + (r.actionIcon ? (r.actionBusy ? ' ' : '') + 'hui-actx' : '');
-        out += '<div' + aLive + (armOnAction ? ' data-casora-arm="" data-casora-act=""' : '') + (aCls ? ' class="' + aCls + '"' : '')
+        out += '<div' + aLive + (armOnAction ? ' data-casora-arm=""' + (!r.actionLive ? ' data-casora-act=""' : '') : '') + (aCls ? ' class="' + aCls + '"' : '')
           + (r.actionIcon ? (armOnAction ? ' role="button"' : '') + actxLabel(r.action) : '')
           + ' style="font-size:var(--casora-popup-row-action-size, 16px);'
           + 'font-weight:500;color:'
@@ -13120,7 +13165,7 @@ window.casoraMenuGlass = {
     return '<style>' + MORE_CSS + '</style>'
       + '<div class="hui-more' + (open ? ' open' : '') + (opts.sub ? ' sub' : '') + '" data-casora-more="' + esc(id) + '"'
       + (opts.remember ? ' data-casora-more-rem=""' : '') + '>'
-      + '<div class="hui-mhd" data-casora-more-tg="" data-casora-nodismiss="" role="button" aria-expanded="' + (open ? 'true' : 'false') + '">'
+      + '<div class="hui-mhd" data-casora-open="" data-casora-more-tg="" data-casora-nodismiss="" role="button" aria-expanded="' + (open ? 'true' : 'false') + '">'
       + '<span class="hui-mlb"><span class="m">' + esc(opts.label || 'Mehr') + '</span>'
       + '<span class="l">' + esc(opts.less || 'Weniger') + '</span>'
       // Blueprint v2 (rule 9): the sub line names what is inside („LED, Tag/Nacht, Akku …“).

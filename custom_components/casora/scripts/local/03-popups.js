@@ -861,7 +861,7 @@
         return nh ? 'Räume · ' + nh + ' heizen' : 'Räume';
       })());
       list.forEach(function (r) {
-        html = html.replace('data-casora-mi="' + esc(r.id) + '"', 'data-fbh-room="' + esc(JSON.stringify(c.roomTpl ? { id: r.id, name: r.name, tpl: c.roomTpl } : { id: r.id, name: r.name })) + '"');
+        html = html.replace('data-casora-mi="' + esc(r.id) + '"', 'data-casora-open="" data-fbh-room="' + esc(JSON.stringify(c.roomTpl ? { id: r.id, name: r.name, tpl: c.roomTpl } : { id: r.id, name: r.name })) + '"');
       });
       return html;
     }
@@ -4758,7 +4758,7 @@
     var label = shown != null ? shown : short(nameOf(id, states), roomName);
     // The open lamp stays in its room's list, marked as the one in the dial (owner, 01.11.2026): ring + aria-current.
     return '<div class="lps-row' + (on ? ' on' : '') + (na ? ' na' : '') + (self ? ' sel' : '') + '"'
-      + (self ? ' aria-current="true"' : ' data-casora-mi="' + esc(id) + '" data-lps-tap="' + attr({ a: 'mi', id: id }) + '"') + '>'
+      + (self ? ' aria-current="true"' : ' data-casora-open="" data-casora-mi="' + esc(id) + '" data-lps-tap="' + attr({ a: 'mi', id: id }) + '"') + '>'
       + '<div class="lps-ic" data-casora-act="" data-lps-tap="' + tg + '"' + (na ? ' aria-disabled="true"' : '') + '>' + glyph('light') + '</div>'
       + '<div class="lps-tx"><b>' + esc(label) + '</b><small>' + esc(sub) + '</small></div>'
       + '<div class="lps-sw" role="switch" tabindex="0" aria-label="' + esc(label) + '" aria-checked="' + (on ? 'true' : 'false') + '" data-lps-tap="' + tg + '"' + (na ? ' aria-disabled="true"' : '') + '></div>'

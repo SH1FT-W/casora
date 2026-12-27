@@ -355,6 +355,8 @@ F.sec('ev', c, states, rvWs);
 await advance(20);
 let rh = n(F.sec('ev', c, states, rvWs));
 assert.ok(/kind\|alert/.test(rh) && /kind\|detection/.test(rh) && /kind\|unseen/.test(rh) && /frigate-fx:/.test(rh), 'Review-Chips: eine Reihe Alle · Alarme · Erkennungen · Neu, dahinter „Filter“');
+assert.match(rh, /data-casora-mi="frigate-seenall:[^"]+" data-casora-act=""/,
+  'the rendered Alle als gesehen markieren pill carries the View-only mutation marker');
 // B10: „Neu“ zählt die ungesehenen Alarme – dieselbe Zahl wie Kachel und Kopf.
 assert.ok(/>Neu<\/span><span[^>]*>2<\/span>/.test(rh), 'Neu mit Anzahl 2');
 assert.equal(F.unseen(ID), 2, 'Chip = F.unseen');
@@ -694,12 +696,18 @@ delete window.casoraLocale;
   calls.length = 0;
   const lat = F.hold(rvWs, ID).find((x) => x.t === 'Letzte Erkennung');
   assert.ok(lat, 'Eintrag da');
+  const group = window._casoraUI.group;
+  window._casoraUI.group = (rows) => rows.map((r) => '<div class="hui-row" data-casora-mi="' + r.entity
+    + '"><svg class="hui-chev"></svg></div>').join('');
   lat.fn();
   assert.equal(opened[0].title, 'Letzte Erkennung', 'sofort ein Popup mit „Wird geladen …“ (A8)');
   for (let i = 0; i < 30 && opened.length < 2; i++) await advance(50);
+  window._casoraUI.group = group;
   const det = opened[opened.length - 1];
   assert.equal(det._frigView, 'detail', 'Detail geöffnet');
   assert.equal(det.content.fields.m.card.rv, 'r1', 'die neueste Review');
+  assert.match(det.content.fields.i, /<div class="hui-row[^>]*data-casora-act=""/,
+    'the rendered Als neu markieren row carries the View-only mutation marker');
   assert.ok(typeof det.back === 'function', 'Weg zurück zum Kamera-Popup');
   assert.equal(det.dismiss_on_background, false, 'Tippen ins Leere schließt nicht');
   assert.equal(det.eyebrow, 'Hofkamera', 'Name der Kachel über dem Titel (B13, fix3 #2)');

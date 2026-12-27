@@ -72,13 +72,30 @@ const moveHtml = window._casoraMediaGroup.moveHtml('media_player.source', target
 assert.match(moveHtml, /data-casora-page="musicMove\|media_player\.source\|media_player\.target"/);
 assert.match(moveHtml, /data-casora-act=""/);
 const groupService = window._casoraMediaGroup.rowSvc('media_player.source', targetRow);
-const armedRowHtml = window._casoraUI.group([{
+const moreHtml = window._casoraUI.more('view-only-test', '', { keep: true });
+assert.match(moreHtml, /data-casora-open=""/, 'the rendered expander header is an opening-only route');
+const armedRow = {
   entity: 'light.fixture', svc: { domain: 'light', service: 'turn_on', target: { entity_id: 'light.fixture' } },
   confirm: 'Confirm', action: 'On',
-}], 'Fixture');
-assert.match(armedRowHtml, /data-casora-mi="light\.fixture"/, 'the armed row is also an opening row');
-assert.match(armedRowHtml, /data-casora-arm="" data-casora-act=""/, 'the armed action child uses the generic collision marker');
-assert.match(armedRowHtml, /data-casora-act="" data-casora-cf=/, 'the nested confirm action uses the generic collision marker');
+  actionLive: { domain: 'light', service: 'turn_on', target: { entity_id: 'light.fixture' } },
+};
+const originalGetComputedStyle = globalThis.getComputedStyle;
+const renderedGroups = {};
+for (const layout of ['legacy', 'soft']) {
+  globalThis.getComputedStyle = () => ({ getPropertyValue: () => layout === 'soft' ? 'soft' : '' });
+  window._casoraUI.soft(true);
+  renderedGroups[layout] = window._casoraUI.group([armedRow], 'Fixture');
+}
+if (originalGetComputedStyle) globalThis.getComputedStyle = originalGetComputedStyle;
+else delete globalThis.getComputedStyle;
+window._casoraUI.soft(true);
+const renderedLiveActions = Object.values(renderedGroups).map((html) => {
+  const tags = [...html.matchAll(/<div\b[^>]*data-casora-live="act"[^>]*>/g)].map(([tag]) => tag);
+  assert.equal(tags.length, 1, 'each renderer emits one live armed action');
+  return tags[0].match(/(?:^|\s)data-casora-act(?==|\s|>)/g)?.length || 0;
+});
+assert.equal(renderedLiveActions[0], 1, 'legacy renderer emits only one action marker on a live armed action');
+assert.equal(renderedLiveActions[1], 1, 'soft renderer emits only one action marker on a live armed action');
 assert.match(read('custom_components/casora/scripts/local/03-popups.js'), /data-casora-mi=.*data-lps-tap=/,
   'the soft-light row advertises its opening action');
 assert.match(read('custom_components/casora/scripts/local/03-popups.js'), /data-casora-act="" data-lps-tap=/,
@@ -147,7 +164,20 @@ const fingerSwipe = async (target) => {
   window._casoraUILastTap = 0;
   window._casoraLastScrollTs = 0;
   dispatch('touchstart', pathFor(target));
-  dispatch('touchmove', pathFor(target));
+  dispatch('touchmove', pathFor(target), {
+    touches: [{ identifier: 1, clientX: 40, clientY: 9 }],
+    changedTouches: [{ identifier: 1, clientX: 40, clientY: 9 }],
+  });
+  return dispatch('touchend', pathFor(target));
+};
+const fingerJitter = async (target) => {
+  window._casoraUILastTap = 0;
+  window._casoraLastScrollTs = 0;
+  dispatch('touchstart', pathFor(target));
+  dispatch('touchmove', pathFor(target), {
+    touches: [{ identifier: 1, clientX: 18, clientY: 9 }],
+    changedTouches: [{ identifier: 1, clientX: 18, clientY: 9 }],
+  });
   return dispatch('touchend', pathFor(target));
 };
 const tapPath = async (path) => {
@@ -165,6 +195,10 @@ const moveButton = element({ casoraPage: 'musicMove|media_player.source|media_pl
 assert.equal(mouseClick(moveButton).immediateStopped, true, 'mouse Move here is blocked');
 assert.equal(sent.length, 0, 'mouse Move here sends nothing');
 assert.equal(notices.length, 1, 'mouse Move here shows one hint');
+const coffeeStart = element({ casoraMi: 'coffee-start:fixture|espresso', casoraAct: '' });
+assert.equal(mouseClick(coffeeStart).immediateStopped, true, 'a routed pseudo-entity mutation is blocked by its action marker');
+const routedOpen = element({ casoraOpen: '', casoraVroom: 'room-fixture' });
+assert.equal(mouseClick(routedOpen).immediateStopped, undefined, 'an explicitly marked custom opening route remains available');
 notices.length = 0;
 await fingerTap(moveButton);
 assert.equal(sent.length, 0, 'View-only finger tap on Move here sends nothing');
@@ -196,6 +230,14 @@ const sliderSwipe = await fingerSwipe(slider);
 assert.equal(sliderSwipe.immediateStopped, true, 'movement on the real popup slider is intercepted before its drag route');
 assert.equal(sent.length, 0, 'View-only movement across the real popup slider sends no service');
 assert.equal(notices.length, 0, 'movement across the real popup slider shows no hint');
+dispatch('touchstart', pathFor(slider));
+const sliderScroll = dispatch('touchmove', pathFor(slider), {
+  touches: [{ identifier: 1, clientX: 8, clientY: 80 }],
+  changedTouches: [{ identifier: 1, clientX: 8, clientY: 80 }],
+});
+assert.equal(sliderScroll.prevented, undefined, 'a vertical slider gesture does not cancel native sheet scrolling');
+assert.equal(sliderScroll.immediateStopped, true, 'a vertical slider gesture still cannot reach the slider action route');
+dispatch('touchend', pathFor(slider));
 
 notices.length = 0;
 const waste = { today: '2026-12-27', days: 0, next: { label: 'Collection' } };
@@ -215,6 +257,12 @@ assert.equal(notices.length, 1, 'a touch-generated click echo does not show a se
 mouseClick(wasteSwitch);
 assert.equal(notices.length, 2, 'a real mouse click after touch is not swallowed as a stale click echo');
 notices.length = 0;
+const standaloneTouchClick = dispatch('click', pathFor(moveButton), {
+  detail: 1, pointerType: 'touch', sourceCapabilities: { firesTouchEvents: true },
+});
+assert.equal(standaloneTouchClick.immediateStopped, true, 'a standalone touch click remains blocked');
+assert.equal(notices.length, 1, 'a standalone blocked touch click shows its View-only hint');
+notices.length = 0;
 dispatch('touchstart', pathFor(wasteSwitch));
 const uncancelableEnd = dispatch('touchend', pathFor(wasteSwitch), { cancelable: false });
 assert.equal(uncancelableEnd.prevented, undefined, 'a non-cancelable touchend is not passed to preventDefault');
@@ -227,9 +275,21 @@ const mixedNav = element({ casoraPage: 'openTest|allowed' });
 multiTouchPath('touchstart', pathFor(wasteSwitch), [touchOne], [touchOne]);
 multiTouchPath('touchstart', pathFor(mixedNav), [touchOne, touchTwo], [touchTwo]);
 multiTouchPath('touchend', pathFor(wasteSwitch), [touchTwo], [touchOne]);
-multiTouchPath('touchend', pathFor(mixedNav), [], [touchTwo]);
+const allowedSecondEnd = multiTouchPath('touchend', pathFor(mixedNav), [], [touchTwo]);
+assert.equal(allowedSecondEnd.immediateStopped, undefined, 'ending an allowed second finger preserves its opening route');
 assert.equal(wasteSent.length, 0, 'a second allowed finger cannot release a blocked local switch route');
 assert.equal(notices.length, 0, 'a mixed two-finger gesture does not leave a stale switch hint');
+const allowedFirst = element({ casoraPage: 'openTest|allowed-first' });
+const firstAllowedTouch = { identifier: 31, clientX: 20, clientY: 20 };
+const secondBlockedTouch = { identifier: 32, clientX: 30, clientY: 30 };
+multiTouchPath('touchstart', pathFor(allowedFirst), [firstAllowedTouch], [firstAllowedTouch]);
+multiTouchPath('touchstart', pathFor(wasteSwitch), [firstAllowedTouch, secondBlockedTouch], [secondBlockedTouch]);
+const allowedEnd = multiTouchPath('touchend', pathFor(allowedFirst), [secondBlockedTouch], [firstAllowedTouch]);
+assert.equal(allowedEnd.immediateStopped, undefined, 'ending an allowed finger does not cancel its unrelated touchend');
+const blockedEnd = multiTouchPath('touchend', pathFor(wasteSwitch), [], [secondBlockedTouch]);
+assert.equal(blockedEnd.immediateStopped, true, 'the blocked finger still cannot reach its local action');
+assert.equal(wasteSent.length, 0, 'a blocked second finger cannot invoke its local action');
+assert.equal(notices.length, 0, 'a reversed mixed two-finger gesture does not leave a stale hint');
 await fingerTap(wasteSwitch);
 assert.equal(wasteSent.length, 0, 'a later single touch remains protected after the mixed gesture');
 assert.equal(notices.length, 1, 'a later single touch produces exactly one hint');
@@ -258,6 +318,9 @@ const contentBlank = element({}, 'blank');
 await fingerSwipe(contentBlank);
 assert.equal(sent.length, 0, 'scrolling in popup content sends no service');
 assert.equal(notices.length, 0, 'scrolling in popup content shows no View-only hint');
+await fingerJitter(moveButton);
+assert.equal(notices.length, 1, 'movement within the 10px touch slop remains a blocked tap and shows its hint');
+notices.length = 0;
 await fingerSwipe(moveButton);
 assert.equal(sent.length, 0, 'moving a finger across Move here does not activate it');
 assert.equal(notices.length, 0, 'moving a finger across Move here shows no View-only hint');
