@@ -33,7 +33,12 @@ class MediaSeekTest(unittest.TestCase):
         self.assertEqual(attrs["media_duration"], medien.LIBRARY_SONG_LENGTH)
         self.assertEqual(attrs["media_position"], 0)
         self.assertEqual(datetime.fromisoformat(attrs["media_position_updated_at"]), NOW)
-        self.assertTrue(medien.LIBRARY_FEATURES & SEEK)
+
+    def test_only_the_speaker_with_a_song_position_advertises_seek(self):
+        players = {e["entity_id"]: e["attributes"]["supported_features"]
+                   for e in medien.extra(NOW)["entities"] if e["entity_id"].startswith("media_player.")}
+        self.assertTrue(players[f"media_player.{medien.LIBRARY}"] & SEEK)
+        self.assertFalse(players[f"media_player.{medien.SEARCH}"] & SEEK)
 
     def test_seek_sets_position_and_its_stamp(self):
         later = NOW + timedelta(seconds=5)

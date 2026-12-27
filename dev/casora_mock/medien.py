@@ -36,7 +36,7 @@ LIBRARY = "testlautsprecher_bad"
 # the query to search() below. The bathroom speaker has no search bit, so its search field only filters the list it shows.
 SEARCH = "testlautsprecher_buero"
 SEARCH_MEDIA = 4194304
-LIBRARY_FEATURES = 512 | 32768 | 131072 | 262144 | 2097152 | 2
+LIBRARY_FEATURES = 512 | 32768 | 131072 | 262144 | 2097152
 LIBRARY_SONG_LENGTH = 214  # seconds; a song played there starts at 0:00
 
 
@@ -173,7 +173,7 @@ def extra(now: datetime, demo: bool = False) -> dict:
         a = {"device_class": "speaker", "supported_features": SPEAKER_FEATURES, "volume_level": 0.3 if playing else 0.2,
              "is_volume_muted": False, "group_members": group}
         if key == LIBRARY:
-            a["supported_features"] |= LIBRARY_FEATURES
+            a["supported_features"] |= LIBRARY_FEATURES | 2  # SEEK: only this speaker tracks song position
             a.update({"shuffle": False, "repeat": "off"})
         if key == SEARCH:
             a["supported_features"] |= LIBRARY_FEATURES | SEARCH_MEDIA
