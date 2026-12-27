@@ -307,7 +307,7 @@ async function onAlbum(hass, attrs = { media_content_id: 'track/1' }, level = al
 }
 let a = await onAlbum(ma);
 a.tap(2); await settle();
-assert.deepEqual(a.calls, [['music_assistant', 'play_media', { media_id: 'album/1', media_type: 'album', enqueue: 'replace', start_item: 'track/3' }, { entity_id: 'media_player.ma' }]],
+assert.deepEqual(a.calls, [['music_assistant', 'play_media', { media_id: 'album/1', media_type: 'album', enqueue: 'replace', start_item: 'track/3' }, { entity_id: 'media_player.ma' }, false]],
   'song 3 starts the album and replaces the queue');
 
 a = await onAlbum(ma);
@@ -321,12 +321,12 @@ assert.equal(a.calls[0][2].start_item, 'track/3');
 a = await onAlbum(ma);
 a.page._found = [song(3)]; a.page._paint();
 a.rows()[0].kids[0]._do(); await settle();
-assert.deepEqual(a.calls[0], ['media_player', 'play_media', { media_content_id: 'track/3', media_content_type: 'music' }, { entity_id: 'media_player.ma' }],
+assert.deepEqual(a.calls[0], ['media_player', 'play_media', { media_content_id: 'track/3', media_content_type: 'music' }, { entity_id: 'media_player.ma' }, false],
   'a song in the search results plays alone, as today');
 
 a = await onAlbum({ entities: {}, services: {} });
 a.tap(2); await settle();
-assert.deepEqual(a.calls[0], ['media_player', 'play_media', { media_content_id: 'track/3', media_content_type: 'music' }, { entity_id: 'media_player.ma' }],
+assert.deepEqual(a.calls[0], ['media_player', 'play_media', { media_content_id: 'track/3', media_content_type: 'music' }, { entity_id: 'media_player.ma' }, false],
   'a player without the field sends the song alone, as today');
 
 // The mark: a play-on marks the playing song only; a single song sent with L.play keeps its mark when the player names it differently.
