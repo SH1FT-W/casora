@@ -1320,13 +1320,18 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
       && (n.classList.contains('maplibregl-map') || n.classList.contains('leaflet-container'))));
   };
   window._casoraIsMapNode = isMapNode;
-  var viewAction = function (e) {
+  // The composed path of e while a View-only popup is open and e passes through it; null otherwise.
+  var viewPath = function (e) {
     var pop = window.casoraPopup && window.casoraPopup.element;
-    if (!pop || !pop.hasAttribute('view-only') || !pop.hasAttribute('open')) return false;
-    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return false;
+    if (!pop || !pop.hasAttribute('view-only') || !pop.hasAttribute('open')) return null;
     var path = (e.composedPath && e.composedPath()) || [];
-    var at = path.indexOf(pop);
-    if (at < 0) return false;
+    return path.indexOf(pop) < 0 ? null : path;
+  };
+  var viewAction = function (e) {
+    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return false;
+    var path = viewPath(e);
+    if (!path) return false;
+    var at = path.indexOf(window.casoraPopup.element);
     // From the tapped element outwards: a control first (switch in a row) blocks, an opening row first lets it through;
     // anything else in the content blocks too (default: nothing switches).
     var inside = false, ctl = false, ok = false;
@@ -1372,6 +1377,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     var changed = e.changedTouches || [], stamp = e.timeStamp || Date.now();
     var copyTouch = e.touches && e.touches[0];
     var activeCopy = copyTouch && viewTouch && viewTouch.fingers.get(copyTouch.identifier);
+    // A button-card copy of a recorded finger (2 px, 400 ms, the original trusted) reuses that finger's decision.
     if (e.isTrusted === false && activeCopy && activeCopy.trusted
       && Math.abs(copyTouch.clientX - activeCopy.x) < VIEW_TOUCH_COPY_PX
       && Math.abs(copyTouch.clientY - activeCopy.y) < VIEW_TOUCH_COPY_PX
@@ -1379,14 +1385,16 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
       if (activeCopy.blocked) e.stopImmediatePropagation();
       return;
     }
+    // No View-only popup under this touch: record nothing.
+    if (!viewPath(e)) return;
     var blocked = viewAction(e);
-    if (!viewTouch && !blocked) return;
     if (!viewTouch) viewTouch = { fingers: new Map(), moved: false, multi: false, target: e.target };
     var added = 0;
     for (var j = 0; j < changed.length; j++) if (!viewTouch.fingers.has(changed[j].identifier)) added++;
     if (viewTouch.fingers.size + added > 1 || (e.touches && e.touches.length > 1)) viewTouch.multi = true;
     for (var i = 0; i < changed.length; i++) {
-      if (viewTouch.fingers.has(changed[i].identifier)) continue;
+      // A trusted touchstart with a known identifier is a new finger (its touchend was lost): it gets its own decision.
+      if (viewTouch.fingers.has(changed[i].identifier) && e.isTrusted === false) continue;
       viewTouch.fingers.set(changed[i].identifier, viewFinger(changed[i], blocked, stamp, e));
     }
     if (!changed.length && e.touches && e.touches.length) {
@@ -14405,7 +14413,7 @@ window.casoraMenuGlass = {
           + '</div></div></div>';
       });
       out += '</div>';
-      out += '<div class="hui-mov" hidden><div class="hui-movin">'
+      out += '<div class="hui-mov" data-casora-open="" hidden><div class="hui-movin">'
         + '<div class="hui-mback" role="button" aria-label="Back">'
         +   '<svg width="14" height="24" viewBox="0 0 14 24" fill="none"'
         +   ' style="margin-right:2px;pointer-events:none;">'
@@ -15627,7 +15635,7 @@ window.casoraMenuGlass = {
         + (x.page ? ' data-casora-page="' + esc(x.page) + '"' : '') + stAttrs(x.attrs) + '></i>';
     }).join('');
     return '<div class="hui-moon' + (it.active ? ' on' : '') + moonWordCls(it.text) + '" role="button" aria-haspopup="menu" aria-expanded="false"'
-      + ' aria-label="' + esc(it.text) + '" data-casora-moonmenu="" data-casora-mm="' + esc(JSON.stringify(rows)) + '"'
+      + ' aria-label="' + esc(it.text) + '" data-casora-moonmenu="" data-casora-open="" data-casora-mm="' + esc(JSON.stringify(rows)) + '"'
       + (it.page ? ' data-casora-mm-page="' + esc(it.page) + '"' : '') + ' style="' + esc(moonAt(deg)) + '">'
       + stGlyph(moonIcon(it.icon), 'ic') + '<span' + moonWordFit(it.text) + '>' + esc(it.text) + '</span>'
       + '<div class="hui-mm-src" style="display:none !important;">' + proxies + '</div></div>';

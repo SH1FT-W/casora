@@ -363,6 +363,140 @@ await fingerTap(moveButton);
 assert.equal(notices.length, 1, 'a touchstart after a lost touchend starts a fresh gesture and shows exactly one hint');
 notices.length = 0;
 
+// Button-card copies: a finger that starts on an opening row, then an untrusted same-id copy from an outer path
+// without a marker, then the trusted touchend. The copy reuses the allowed decision: nothing stopped, no hint.
+notices.length = 0;
+sent.length = 0;
+const copyPages = [];
+window._casoraPages = { ...(window._casoraPages || {}), openTest: (arg) => copyPages.push(arg) };
+const copyRow = element({ casoraPage: 'openTest|copy-row' }, 'hui-row', 'DIV');
+const outerCopy = element({}, '', 'DIV');
+const copyA = { identifier: 91, clientX: 8, clientY: 9 };
+const startA = dispatch('touchstart', [copyRow, content, popup], { isTrusted: true, timeStamp: 3000, touches: [copyA], changedTouches: [copyA] });
+const copyStartA = dispatch('touchstart', [outerCopy, content, popup], { isTrusted: false, timeStamp: 3001, touches: [copyA], changedTouches: [copyA] });
+const endA = dispatch('touchend', [copyRow, content, popup], { isTrusted: true, timeStamp: 3100, touches: [], changedTouches: [copyA] });
+assert.equal(startA.immediateStopped, undefined, 'a trusted finger on an opening row is not stopped');
+assert.equal(copyStartA.immediateStopped, undefined, 'the button-card copy of an allowed finger is not stopped');
+assert.equal(copyStartA.prevented, undefined, 'the button-card copy of an allowed finger is not prevented');
+assert.equal(endA.immediateStopped, undefined, 'the trusted touchend of an allowed finger is not stopped');
+assert.equal(notices.length, 0, 'an allowed finger shows no View-only hint');
+assert.deepEqual(copyPages, ['copy-row'], 'the opening row opens for a finger behind a button-card copy');
+
+notices.length = 0;
+copyPages.length = 0;
+const copyCtl = element({ casoraSvc: JSON.stringify(groupService) }, '', 'BUTTON');
+const copyCtlRow = element({ casoraPage: 'openTest|copy-ctl' }, 'hui-row', 'DIV');
+const copyB = { identifier: 92, clientX: 8, clientY: 9 };
+const startB = dispatch('touchstart', [copyCtl, copyCtlRow, content, popup], { isTrusted: true, timeStamp: 4000, touches: [copyB], changedTouches: [copyB] });
+const copyStartB = dispatch('touchstart', [outerCopy, content, popup], { isTrusted: false, timeStamp: 4001, touches: [copyB], changedTouches: [copyB] });
+const endB = dispatch('touchend', [copyCtl, copyCtlRow, content, popup], { isTrusted: true, timeStamp: 4100, touches: [], changedTouches: [copyB] });
+assert.equal(startB.immediateStopped, true, 'a control inside an opening row is blocked for a finger');
+assert.equal(copyStartB.immediateStopped, true, 'the button-card copy of a blocked control finger stays blocked');
+assert.equal(endB.immediateStopped, true, 'the touchend of a blocked control finger stays blocked');
+assert.equal(notices.length, 1, 'a control inside an opening row shows exactly one hint');
+assert.equal(sent.length, 0, 'a control inside an opening row sends nothing');
+assert.deepEqual(copyPages, [], 'the control inside the row does not open the row');
+
+// A new finger never inherits the decision of an old one: a finished gesture, and a lost touchend whose identifier comes back.
+notices.length = 0;
+const reuse = { identifier: 93, clientX: 8, clientY: 9 };
+dispatch('touchstart', [copyRow, content, popup], { isTrusted: true, timeStamp: 5000, touches: [reuse], changedTouches: [reuse] });
+dispatch('touchend', [copyRow, content, popup], { isTrusted: true, timeStamp: 5050, touches: [], changedTouches: [reuse] });
+const blockedAfter = dispatch('touchstart', pathFor(moveButton), { isTrusted: true, timeStamp: 5100, touches: [reuse], changedTouches: [reuse] });
+const blockedAfterEnd = dispatch('touchend', pathFor(moveButton), { isTrusted: true, timeStamp: 5150, touches: [], changedTouches: [reuse] });
+assert.equal(blockedAfter.immediateStopped, true, 'a new finger after an allowed gesture is judged on its own: blocked here');
+assert.equal(blockedAfterEnd.immediateStopped, true, 'the touchend of that new blocked finger is stopped');
+assert.equal(notices.length, 1, 'the new blocked finger shows its own hint');
+notices.length = 0;
+copyPages.length = 0;
+window._casoraUILastTap = 0;
+const allowedAfter = dispatch('touchstart', [copyRow, content, popup], { isTrusted: true, timeStamp: 5200, touches: [reuse], changedTouches: [reuse] });
+const allowedAfterEnd = dispatch('touchend', [copyRow, content, popup], { isTrusted: true, timeStamp: 5250, touches: [], changedTouches: [reuse] });
+assert.equal(allowedAfter.immediateStopped, undefined, 'a new finger after a blocked gesture is judged on its own: allowed here');
+assert.equal(allowedAfterEnd.immediateStopped, undefined, 'the touchend of that new allowed finger is not stopped');
+assert.deepEqual(copyPages, ['copy-row'], 'the new allowed finger opens its row');
+assert.equal(notices.length, 0, 'the new allowed finger shows no hint');
+
+notices.length = 0;
+const lostId = { identifier: 94, clientX: 8, clientY: 9 };
+dispatch('touchstart', pathFor(moveButton), { isTrusted: true, timeStamp: 6000, touches: [lostId], changedTouches: [lostId] });
+const reusedAllowed = dispatch('touchstart', [copyRow, content, popup], { isTrusted: true, timeStamp: 6100, touches: [lostId], changedTouches: [lostId] });
+const reusedAllowedEnd = dispatch('touchend', [copyRow, content, popup], { isTrusted: true, timeStamp: 6150, touches: [], changedTouches: [lostId] });
+assert.equal(reusedAllowed.immediateStopped, undefined, 'a trusted touchstart with a reused identifier replaces a lost blocked finger');
+assert.equal(reusedAllowedEnd.immediateStopped, undefined, 'its touchend is not judged by the lost finger');
+assert.equal(notices.length, 0, 'the lost blocked finger does not produce a hint for the new allowed finger');
+notices.length = 0;
+
+// House lights list (03-popups.js, room rows): the row opens the room, its round icon and switch stay blocked.
+notices.length = 0;
+const houseRoomRow = element({ casoraOpen: '', lpsTap: '{"a":"room","gid":"light.all","idx":0,"name":"Two"}' }, 'lps-row', 'DIV');
+const houseRoomIcon = element({ casoraAct: '', lpsTap: '{"a":"scope","ids":["light.a","light.b"]}' }, 'lps-ic', 'DIV');
+const houseRoomSwitch = element({ lpsTap: '{"a":"scope","ids":["light.a","light.b"]}' }, 'lps-sw', 'DIV');
+houseRoomSwitch.getAttribute = (name) => (name === 'role' ? 'switch' : null);
+assert.equal(mouseClick(houseRoomRow).immediateStopped, undefined, 'a mouse on a house room row opens it');
+assert.equal(mouseClick(houseRoomIcon).immediateStopped, true, 'a mouse on the round icon of a house room stays blocked');
+assert.equal(mouseClick(houseRoomSwitch).immediateStopped, true, 'a mouse on the switch of a house room stays blocked');
+assert.equal(notices.length, 2, 'the two blocked house room controls show one hint each');
+notices.length = 0;
+const houseRoomFinger = await tapPath(pathFor(houseRoomRow));
+assert.equal(houseRoomFinger.immediateStopped, undefined, 'a finger on a house room row opens it');
+assert.equal(notices.length, 0, 'a finger on a house room row shows no hint');
+const houseIconFinger = await tapPath(pathFor(houseRoomIcon));
+assert.equal(houseIconFinger.immediateStopped, true, 'a finger on the round icon of a house room stays blocked');
+const houseSwitchFinger = await tapPath(pathFor(houseRoomSwitch));
+assert.equal(houseSwitchFinger.immediateStopped, true, 'a finger on the switch of a house room stays blocked');
+assert.equal(notices.length, 2, 'the finger on the icon and the switch each show one hint');
+notices.length = 0;
+
+// Media detail (casora-core.js mediaRow): the overlay opens for a finger; its back button and its backdrop close it.
+const mediaHtml = window._casoraUI.mediaRow([{ title: 'Film', image: null }], 'Medien', { tiles: true });
+assert.match(mediaHtml, /<div class="hui-mov" data-casora-open="" hidden>/, 'the media detail overlay is an opening route for a finger');
+notices.length = 0;
+const mediaOverlay = element({ casoraOpen: '' }, 'hui-mov', 'DIV');
+mediaOverlay.classList = { contains: (name) => name === 'hui-mov', add() {}, remove() {}, toggle() {} };
+const mediaBack = element({}, 'hui-mback', 'DIV');
+const mediaBackClick = dispatch('click', [mediaBack, mediaOverlay, content, popup], { detail: 1, pointerType: 'mouse' });
+assert.equal(mediaBackClick.immediateStopped, undefined, 'a mouse on the media detail back button is not blocked');
+const mediaBackTap = await tapPath([mediaBack, mediaOverlay, content, popup]);
+assert.equal(mediaBackTap.immediateStopped, undefined, 'a finger on the media detail back button is not blocked');
+const mediaBackdropClick = dispatch('click', [mediaOverlay, content, popup], { detail: 1, pointerType: 'mouse' });
+assert.equal(mediaBackdropClick.immediateStopped, undefined, 'a mouse on the media detail backdrop is not blocked');
+const mediaBackdropTap = await tapPath([mediaOverlay, content, popup]);
+assert.equal(mediaBackdropTap.immediateStopped, undefined, 'a finger on the media detail backdrop is not blocked');
+assert.equal(notices.length, 0, 'closing the media detail shows no View-only hint');
+notices.length = 0;
+
+// Light popup colour segment „Farbe“ (03-popups.js) opens the colour wheel page and sends nothing; the wheel's own ring
+// and the library page's own taps stay blocked (they carry no marker).
+notices.length = 0;
+const farbe = element({ casoraWheel: 'light.a', casoraOpen: '' }, 'hui-sg', 'DIV');
+assert.equal(mouseClick(farbe).immediateStopped, undefined, 'a mouse on the Farbe segment opens the wheel page');
+assert.equal((await tapPath(pathFor(farbe))).immediateStopped, undefined, 'a finger on the Farbe segment opens the wheel page');
+assert.equal(notices.length, 0, 'the Farbe segment shows no View-only hint');
+assert.equal(sent.length, 0, 'the Farbe segment sends nothing');
+const wheelPage = element({}, '', 'CASORA-COLOR-WHEEL');
+const wheelRing = element({}, 'hl-rb', 'DIV');
+assert.equal(dispatch('click', [wheelRing, wheelPage, content, popup], { detail: 1, pointerType: 'mouse' }).immediateStopped, true,
+  'a mouse on the colour wheel ring stays blocked');
+assert.equal((await tapPath([wheelRing, wheelPage, content, popup])).immediateStopped, true,
+  'a finger on the colour wheel ring stays blocked');
+notices.length = 0;
+
+// Media library row (59-media-library.js) opens the library page; a control in that page stays blocked.
+const libraryHtml = window._casoraMediaLibrary.rowHtml('media_player.a');
+assert.match(libraryHtml, /^<div data-casora-library="[^"]*" data-casora-open="" role="button"/,
+  'the media library row is an opening route for a finger');
+const libraryRow = element({ casoraLibrary: 'media_player.a', casoraOpen: '' }, '', 'DIV');
+assert.equal(mouseClick(libraryRow).immediateStopped, undefined, 'a mouse on the media library row opens the library');
+assert.equal((await tapPath(pathFor(libraryRow))).immediateStopped, undefined, 'a finger on the media library row opens the library');
+assert.equal(notices.length, 0, 'the media library row shows no View-only hint');
+const libraryHost = element({}, '', 'CASORA-MEDIA-LIBRARY');
+const libraryPlay = element({}, 'track-play', 'BUTTON');
+assert.equal((await tapPath([libraryPlay, libraryHost, content, popup])).immediateStopped, true,
+  'a finger on a play control inside the media library page stays blocked');
+assert.equal(notices.length, 1, 'the blocked play control shows one hint');
+notices.length = 0;
+
 const lpsOpenRow = element({ casoraMi: 'light.fixture', lpsTap: '{"a":"mi","id":"light.fixture"}' }, 'lps-row', 'DIV');
 const lpsActIcon = element({ casoraAct: '', lpsTap: '{"a":"toggle","id":"light.fixture"}' }, 'lps-ic', 'DIV');
 assert.equal(mouseClick(lpsOpenRow).immediateStopped, undefined, 'an actual LPS opening row remains available');

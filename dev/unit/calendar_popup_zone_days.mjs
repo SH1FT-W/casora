@@ -78,12 +78,18 @@ for (const [name, profile, now, events, days] of cases) {
   for (const [day, expected] of Object.entries(days)) assert.deepEqual(p.rows(day), expected, `${name}: ${day}`);
 }
 console.log(`ok popup days and times follow the Display zone (${cases.length} cases)`);
+// Calendar navigation and day cells only show another day: opening routes for a finger.
+{
+  const cal = (await popup('server', Date.UTC(2027, 0, 1, 1), [])).K.html('month', { calendars: [{ entity: CALENDAR }] });
+  assert.match(cal, /data-casora-open="" data-hcal="day:/, 'a calendar day cell opens its day');
+  assert.match(cal, /data-casora-open="" data-hcal="[^"]*nav:1"/, 'the calendar navigation opens the next period');
+}
 
 // "Today" is the Display zone's day: 20:00 on 31 Dec in New York is 02:00 on 1 Jan in Amsterdam.
 {
   const now = Date.UTC(2027, 0, 1, 1);   // 31 Dec 20:00 New York, 1 Jan 02:00 Amsterdam
   const mark = async (profile) => (await popup(profile, now, [])).K.html('month', { calendars: [{ entity: CALENDAR }] })
-    .match(/class="hcal-d[^"]*\bt\b[^"]*" data-hcal="day:([\d-]+)"/)[1];
+    .match(/class="hcal-d[^"]*\bt\b[^"]*" (?:data-casora-open="" )?data-hcal="day:([\d-]+)"/)[1];
   assert.equal(await mark('server'), '2027-01-01', 'server: today is 1 Jan');
   assert.equal(await mark('local'), '2026-12-31', 'device: today is 31 Dec');
 }

@@ -48,7 +48,7 @@ const renderLegacy = (ids) => {
   return html;
 };
 const legacyTone = (html, label = 'Warm') => {
-  const row = [...html.matchAll(/<div class="lps-sg(?: [^"]*)?" role="button"(?: tabindex="0")? data-lps-tap="([^"]+)">([\s\S]*?)<\/div>/g)]
+  const row = [...html.matchAll(/<div class="lps-sg(?: [^"]*)?" role="button"(?: tabindex="0")?(?: data-casora-act="")? data-lps-tap="([^"]+)">([\s\S]*?)<\/div>/g)]
     .find((m) => m[2].includes(label));
   return row ? JSON.parse(row[1].replace(/&quot;/g, '"')) : null;
 };
@@ -129,6 +129,8 @@ states['light.bulb'].state = 'on';
 
 // Older popup path: an on colour-only lamp is targeted instead of off two-tone lamps.
 states['light.spots'].state = 'off';
+assert.match(renderLegacy(['light.spots', 'light.bulb']), /<div class="lps-sg[^"]*" role="button" tabindex="0" data-casora-act="" data-lps-tap=/,
+  'a colour temperature swatch writes: it is a View-only control');
 assert.deepEqual(legacyTone(renderLegacy(['light.spots', 'light.bulb'])).ids, ['light.bulb'], 'legacy tone targets the lit colour-only lamp');
 states['light.spots'].state = 'on';
 assert.deepEqual(legacyTone(renderLegacy(['light.spots', 'light.bulb'])).ids, ['light.spots', 'light.bulb'], 'legacy tone targets both lit lamps');
