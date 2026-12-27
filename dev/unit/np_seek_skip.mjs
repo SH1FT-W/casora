@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { withStub } from './lib/dom_env.mjs';
 import { loadDashboardScripts } from './lib/dashboard_scripts.mjs';
-import { ENT, makeBar, makeDispatch, makeDocL, makeFinger, makeRoot } from './lib/seek_drag.mjs';
+import { ENT, heldDrag, makeBar, makeDispatch, makeDocL, makeFinger, makeRoot } from './lib/seek_drag.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const read = (file) => fs.readFileSync(new URL(file, ROOT), 'utf8');
@@ -54,10 +54,7 @@ async function heldThenTap(kind, name, service) {
   delete window._casoraNPSkips[ENT];
   ha.hass.states[ENT] = { state: 'paused', attributes: { media_position: 20, media_position_updated_at: new Date(start).toISOString() } };
   const cur = makeBar(root, { at: start }), other = makeBar(root, { at: start });
-  const f = makeFinger(dispatch, cur.bar, kind);
-  f.down(10); f.move(40); f.up(40);            // seek to 40 s is pending
-  now = start + 5000;
-  f.down(10); f.move(50);                      // held at 50 s
+  const f = heldDrag(makeFinger(dispatch, cur.bar, kind), (ms) => { now = start + ms; });   // held at 50 s
   now = start + 6000;
   timers.length = 0;
   dispatch('click', tapOn(service));

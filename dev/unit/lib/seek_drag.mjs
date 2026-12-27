@@ -27,7 +27,7 @@ export function makeBar(root, { dur = 100, pos = 20, at, playing = '0' } = {}) {
     addEventListener(t, fn) { (listeners[t] ||= []).push(fn); },
     removeEventListener(t, fn) { listeners[t] = (listeners[t] || []).filter((x) => x !== fn); },
     setAttribute(k, v) { this[k] = v; }, getAttribute: () => null, hasAttribute: () => false, focus() {}, getRootNode: () => root,
-    getBoundingClientRect: () => ({ left: 0, width: 100 }),
+    getBoundingClientRect: () => ({ left: 0, width: bar.isConnected ? 100 : 0 }),
     querySelector: (q) => (q.startsWith('.hm-fill') ? fill : bar),
     closest: (q) => (q === '.hm-prog' ? prog : bar),
   };
@@ -71,6 +71,15 @@ export function makeFinger(dispatch, bar, kind) {
     move: (x) => dispatch('pointermove', bar, { pointerType: 'mouse', clientX: x }),
     up: (x) => dispatch('pointerup', bar, { pointerType: 'mouse', clientX: x }),
   };
+}
+
+// The gesture of the seek tests: a first drag seeks to 40 s; 5 s later a second drag starts at 10 s and is held at 50 s.
+// at(ms) sets the clock to ms after the first press.
+export function heldDrag(finger, at) {
+  finger.down(10); finger.move(40); finger.up(40);
+  at(5000);
+  finger.down(10); finger.move(50);
+  return finger;
 }
 
 // MutationObserver stand-in: notify(root) runs the observers that observe that root.
