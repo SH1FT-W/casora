@@ -4988,6 +4988,13 @@ window.casoraMenuGlass = {
       })(typeof document !== 'undefined' ? document : null, 0);
       return out;
     };
+    // A previous/next restart may sync every bar, but never move one under an active drag.
+    window._casoraNPSyncBarsUnlessDragging = function (entity) {
+      window._casoraNPBarsFor(entity).forEach(function (el) {
+        const seek = el.closest && el.closest('.hm-seek');
+        if (!seek || !seek.classList.contains('drag')) window._casoraNPBarSync(el);
+      });
+    };
   }
   // casora-np-progress:end
   {
@@ -13388,8 +13395,8 @@ window.casoraMenuGlass = {
                   && ((spec.target && spec.target.entity_id) || (spec.data && spec.data.entity_id));
                 if (skEnt && typeof skEnt === 'string' && window._casoraNPSkipMark) {
                   window._casoraNPSkipMark(skEnt, ha2.hass.states);
-                  window._casoraNPBarsFor(skEnt).forEach(window._casoraNPBarSync);
-                  setTimeout(function () { window._casoraNPBarsFor(skEnt).forEach(window._casoraNPBarSync); }, 5100);
+                  window._casoraNPSyncBarsUnlessDragging(skEnt);
+                  setTimeout(function () { window._casoraNPSyncBarsUnlessDragging(skEnt); }, 5100);
                 }
               };
               if (window.casoraConfirmSpec) window.casoraConfirmSpec(spec).then(function (ok) { if (ok) go2(); });

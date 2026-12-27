@@ -18,6 +18,10 @@ const block = (name) => {
   assert.ok(a > 0 && b > a, 'block ' + name + ' missing');
   return core.slice(a, b);
 };
+const skipTimer = core.match(/setTimeout\(function \(\) \{([^}]*)\}, 5100\);/);
+assert.ok(skipTimer, 'previous/next progress timer exists');
+assert.match(skipTimer[1], /window\._casoraNPSyncBarsUnlessDragging\(skEnt\)/, 'previous/next timer skips bars being dragged');
+assert.equal((core.match(/window\._casoraNPSyncBarsUnlessDragging\(skEnt\)/g) || []).length, 2, 'immediate and delayed previous/next syncs use the drag-aware path');
 
 // ── (1) pending seek ───────────────────────────────────────────────────────
 const w = { dispatchEvent: () => {} };
@@ -198,6 +202,9 @@ function makeDragFixture() {
   const f = {
     cur: () => cur, other: other, services: services, timers: timers, dispatch: dispatch, finger: finger,
     at: (ms) => { now = N0 + ms; },
+    skipMark: () => ww._casoraNPSkipMark(E, hass.states),
+    skipSync: () => ww._casoraNPSyncBarsUnlessDragging(E),
+    hass: hass,
     activeObservers: () => observers.filter((o) => o.roots.length).length,
     // The popup re-renders: the old bar leaves the DOM and a new one is put in the same root.
     replace() { const old = cur.bar; old.isConnected = false; cur = makeBar(popup); notify(popup); return old; },
@@ -223,6 +230,29 @@ const oldTimerDuringHeldDrag = (kind) => {
 };
 // The popup replaces the bar under a still finger: the new bar shows the drag; a move and a release that reach only
 // the detached bar still paint and seek once.
+const skipTimerDuringHeldDrag = (kind) => {
+  const f = makeDragFixture();
+  const g = f.seekThenHold(kind);
+  f.skipMark();
+  f.skipSync();
+  assert.equal(f.cur().fill.style.width, '50.00%', kind + ': immediate track restart keeps held line');
+  assert.equal(f.other.fill.style.width, '0.00%', kind + ': another bar follows track restart');
+  f.at(10100);
+  f.skipSync();
+  assert.equal(f.cur().fill.style.width, '50.00%', kind + ': 5.1 s timer keeps held line');
+  assert.equal(f.other.fill.style.width, '20.00%', kind + ': another bar resumes player position');
+  f.at(10200);
+  g.up(50);
+  assert.deepEqual(f.services.at(-1), ['media_player', 'media_seek', { seek_position: 50 }, { entity_id: E }], kind + ': release seeks to held position once');
+  f.hass.states[E].attributes.media_position = 50;
+  f.hass.states[E].attributes.media_position_updated_at = new Date(T0 + 10200).toISOString();
+  f.cur().fill.dataset.npPos = '50';
+  f.cur().fill.dataset.npAt = String(T0 + 10200);
+  f.cur().fill.dataset.npPlay = '1';
+  f.at(11200);
+  f.skipSync();
+  assert.equal(f.cur().fill.style.width, '51.00%', kind + ': after release the line follows playback');
+};
 const replacedUnderFinger = () => {
   const f = makeDragFixture();
   f.seekThenHold('touch');
@@ -286,6 +316,7 @@ const noLeftovers = () => {
 };
 const dragCases = [
   () => oldTimerDuringHeldDrag('touch'), () => oldTimerDuringHeldDrag('mouse'),
+  () => skipTimerDuringHeldDrag('touch'), () => skipTimerDuringHeldDrag('mouse'),
   replacedUnderFinger, replacedUnderMouse, secondFingerCancels, lostMouseRelease, noLeftovers,
 ];
 for (const fn of dragCases) {
