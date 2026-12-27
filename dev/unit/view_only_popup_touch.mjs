@@ -569,6 +569,13 @@ for (const mapEl of [haMap, maplibre, leaflet]) {
   await fingerSwipe(mapEl);
 }
 assert.equal(notices.length, 0, 'panning a map shows no View-only hint');
+// A marker on HA's map opens the page of its person or tracker, which is not View only.
+const mapMarker = element({}, '', 'HA-ENTITY-MARKER');
+const markerPath = [mapMarker, leaflet, haMap, content, popup];
+assert.equal(dispatch('click', markerPath, { detail: 1, pointerType: 'mouse' }).immediateStopped, true, 'a mouse on a map marker stays blocked');
+assert.equal((await tapPath(markerPath)).immediateStopped, true, 'a finger on a map marker stays blocked');
+assert.equal(notices.length, 2, 'a map marker shows one hint per tap');
+notices.length = 0;
 const mediaTile = element({ casoraMedia: '0' }, 'hui-m', 'DIV');
 await fingerTap(mediaTile);
 assert.equal(notices.length, 0, 'a finger on a media tile (it shows its detail) shows no View-only hint');

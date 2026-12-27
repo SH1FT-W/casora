@@ -1341,7 +1341,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
       var tag = String(n.tagName).toLowerCase();
       if (!ctl && !ok) {
         if (VIEW_CTL.some(function (a) { return n.hasAttribute(a); }) || /^(switch|slider|spinbutton|checkbox|radio)$/.test(n.getAttribute('role') || '')
-          || /^(input|select|textarea|ha-switch|ha-slider)$/.test(tag)) ctl = true;
+          || /^(input|select|textarea|ha-switch|ha-slider|ha-entity-marker)$/.test(tag)) ctl = true;
         else if (VIEW_OK.some(function (a) { return n.hasAttribute(a); }) || VIEW_OK_CLS.test(String(n.className || ''))
           || tag === 'casora-chart' || tag === 'summary' || isMapNode(n)) ok = true;
       }
