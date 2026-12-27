@@ -10,7 +10,7 @@ const win = { casoraTap: () => () => {} };
 // Just enough DOM: a tree with class names and texts, found by '.class'.
 class Node {
   kids = []; className = ''; text = ''; style = { setProperty() {} }; isConnected = true;
-  classList = { add() {}, toggle() {} };
+  classList = { add() {}, remove() {}, toggle() {} };
   set textContent(v) { this.text = v; this.kids = []; }
   get textContent() { return this.text; }
   appendChild(n) { this.kids.push(n); return n; }
@@ -221,4 +221,29 @@ await p.page._go(folder); await settle();
 assert.equal(p.page.up(), true); await settle();
 assert.equal(p.titles().length, 120, 'the rows drawn come back');
 assert.equal(content.scrollTop, 900);
+
+// Failed row actions: Home Assistant must not show its own error as well as Casora's named message.
+globalThis.CustomEvent = class { constructor(type, options) { this.type = type; Object.assign(this, options); } };
+async function failedAction(how) {
+  const calls = [], notices = [], page = new Page();
+  page.setConfig({ entity: 'media_player.x' });
+  page._hass = {
+    states: { 'media_player.x': st(512 | 2097152) },
+    callService: (...args) => { calls.push(args); return Promise.reject(new Error('service failed')); },
+  };
+  page._path = [{ children: [{ title: 'Song Name', can_play: true, can_expand: false,
+    media_content_id: 'song/1', media_content_type: 'music' }] }];
+  page.dispatchEvent = (event) => notices.push(event.detail.message);
+  page._paint();
+  const row = page.shadowRoot.querySelector('.row');
+  (how === 'add' ? row.kids[1] : row.kids[0])._do();
+  await settle();
+  return { calls, notices };
+}
+for (const how of ['', 'add']) {
+  const result = await failedAction(how);
+  assert.equal(result.calls.length, 1, `${how || 'play'} makes one service call`);
+  assert.equal(result.calls[0][4], false, `${how || 'play'} suppresses Home Assistant's error notification`);
+  assert.deepEqual(result.notices, ['Konnte nicht abgespielt werden: Song Name'], `${how || 'play'} keeps Casora's named failure`);
+}
 console.log('media_library: ok');

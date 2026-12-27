@@ -278,7 +278,7 @@
       var s = L.play(this._id, n, how);
       if (window.casoraHaptic) window.casoraHaptic('light');
       node.classList.add('busy');
-      this._hass.callService(s.domain, s.service, s.data, s.target).then(() => {
+      this._hass.callService(s.domain, s.service, s.data, s.target, false).then(() => {
         node.classList.remove('busy');
         if (!how) { this._last = n.media_content_id; this._mark(); }
         if (how) this._say('Zur Warteschlange hinzugefügt', n.title);  // playing shows by itself: marked, and in the head
