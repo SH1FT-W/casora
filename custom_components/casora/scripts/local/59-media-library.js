@@ -286,7 +286,8 @@
       var wide = window.innerWidth > 760, viewOnly = !!(window.casoraViewOnly && window.casoraViewOnly(this._id));
       var b = L.bar(st, wide, viewOnly);
       this._npFade(!!b.show && !!UI);
-      if (!b.show || !UI) { this._npKey = null; np.textContent = ''; return; }
+      // A bar that leaves ends its hold too: the touchend of that finger lands on the removed bar and never reaches the window.
+      if (!b.show || !UI) { this._npKey = null; this._npDrag = this._npDirty = false; np.textContent = ''; return; }
       if (this._npDrag) { this._npHeldLength(a); this._npDirty = true; return; }
       this._npDirty = false;
       var pic = a.entity_picture_local || a.entity_picture || '';

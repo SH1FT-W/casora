@@ -797,6 +797,28 @@ const holdBar = async (fillWidth) => {
   fire();
 }
 
+{
+  // A finger holds the bar and the player goes idle: the bar is emptied while the finger is still down, so the touchend
+  // reaches a removed element and never the window. The hold has to end with the bar, or the bar stays empty after the
+  // player plays again. A later touchend and a new hold on the redrawn bar must be harmless.
+  const h = await holdBar();
+  press(h, 90, 100);
+  h.hp.hass = setHass({ [PLAYER]: { ...SONG, state: 'idle' } }); await settle();
+  assert.equal(h.sr.querySelectorAll('.np-row').length, 0, 'idle: the bar is emptied');
+  h.hp.hass = setHass({ [PLAYER]: SONG }); await settle();
+  assert.equal(h.sr.querySelectorAll('.np-row').length, 1, 'playing again: the bar is drawn without a touchend');
+  dispatch([win, seekDoc, h.sr, h.np], 'touchend', noTouch);   // a later touchend reaches the window: no harm
+  h.hp.hass = setHass({ [PLAYER]: { ...SONG, attributes: { ...SONG.attributes, media_title: 'Next song' } } }); await settle();
+  assert.equal(h.sr.querySelector('.np-t').textContent, 'Next song', 'after the touchend the bar follows the state');
+  press(h, 90, 100);   // a finger goes down on the redrawn bar and holds it
+  h.hp.hass = setHass({ [PLAYER]: { ...SONG, attributes: { ...SONG.attributes, media_title: 'Third song' } } }); await settle();
+  assert.equal(h.sr.querySelector('.np-t').textContent, 'Next song', 'a held redrawn bar waits for its touchend');
+  dispatch(h.path(), 'touchend', noTouch);
+  fire();   // the repaint waits one tick after the gesture
+  assert.equal(h.sr.querySelector('.np-t').textContent, 'Third song', 'the touchend ends that hold');
+  fire();
+}
+
 // ── The popup's bottom fade lies under the bar: np-bar on the popup while the bar shows ─────────────────────────────
 const popEl = new Node(); win.casoraPopup.element = popEl;
 const fade = new Page(); popSurface.el = fade;
