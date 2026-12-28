@@ -453,6 +453,10 @@ class CasoraSmartRow extends HTMLElement {
     // Aufbau wurde abgebrochen oder kam vor dem Einhängen: jetzt nachholen.
     if (!this._cardsCreated && !this._initializing && this._hass && this._config) this._init();
     this._casoraMouseScroll();
+    // A cached row reconnects without rebuilding. Resume at the interrupted step.
+    const resume = this._resumeEntrance;
+    this._resumeEntrance = null;
+    resume?.();
     if (!this._initialized || !this._wrappers.length) return;
     if (isDesktop()) this.scrollTo({ left: 0, behavior: 'instant' });
     if (!this._probed) { this._probed = true; setTimeout(() => this._probe(), 900); }
@@ -812,8 +816,7 @@ class CasoraSmartRow extends HTMLElement {
   }
 
   disconnectedCallback() {
-    // A cached row reconnects without rebuilding. Never leave its entrance paused.
-    this._finishTabletWait?.();
+    this._cancelTabletWait?.();
     window._casoraSmartRows?.delete(this);
     if (this._sortTimer) { clearTimeout(this._sortTimer); this._sortTimer = null; }
     if (this._rafId)     { cancelAnimationFrame(this._rafId); this._rafId = null; }
@@ -1422,13 +1425,20 @@ class CasoraSmartRow extends HTMLElement {
     else window.addEventListener('casora-local-loaded', start, { once: true });
   }
 
-  _whenTabletReady(reveal) {
+  _whenTabletReady(reveal, resume) {
     if (this._scrollMode || !tabletPending(this)) return reveal();
     let frame;
-    const show = this._finishTabletWait = () => {
+    const stop = () => {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
-      this._finishTabletWait = null;
+      this._cancelTabletWait = null;
+    };
+    this._cancelTabletWait = () => {
+      stop();
+      this._resumeEntrance = resume;
+    };
+    const show = () => {
+      stop();
       reveal();
     };
     const wait = () => {
@@ -1704,7 +1714,11 @@ class CasoraSmartRow extends HTMLElement {
       if (this._sortTimer !== null) this._scheduleSort();
     }, { passive: true });
 
-    setTimeout(() => {
+    const sortAndReveal = () => {
+      if (!this.isConnected) {
+        this._resumeEntrance = sortAndReveal;
+        return;
+      }
       const hiddenNow = this._hiddenFlags();
       this._wrappers.forEach((wrapper, i) => {
         if (!hiddenNow[i]) return;
@@ -1755,7 +1769,15 @@ class CasoraSmartRow extends HTMLElement {
         }, pageLoad ? 0 : PAGE_ANIM_MS);  // a page load has no entrance to wait for
       };
 
-      if (pageLoad) this._whenTabletReady(() => {
+      const startEntrance = () => {
+        if (!pageLoad) {
+          if (window.requestIdleCallback) window.requestIdleCallback(release, { timeout: 500 });
+          else requestAnimationFrame(() => requestAnimationFrame(release));
+          return;
+        }
+        this._whenTabletReady(reveal, startEntrance);
+      };
+      const reveal = () => {
         this._noEntrance = true;
         this._wrappers.forEach((w) => {
           w.style.setProperty('--casora-anim-name', 'none');
@@ -1764,11 +1786,11 @@ class CasoraSmartRow extends HTMLElement {
           if (hc) hc.style.transition = 'none';
         });
         release();
-      });
-      else if (window.requestIdleCallback) window.requestIdleCallback(release, { timeout: 500 });
-      else requestAnimationFrame(() => requestAnimationFrame(release));
+      };
+      startEntrance();
 
-    }, 100);
+    };
+    setTimeout(sortAndReveal, 100);
   }
 
   // ── Active detection ────────────────────────────────────────────────────────
