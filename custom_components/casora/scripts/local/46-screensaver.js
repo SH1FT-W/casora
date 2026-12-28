@@ -2145,6 +2145,9 @@
     + '.cs-sv-cam .cs-sv-cn{left:24px;top:20px;}'
     + '.cs-sv-cam .cs-sv-back{left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding-left:12px;white-space:nowrap;pointer-events:none;}'
     + '.cs-sv-back ha-icon{--mdc-icon-size:22px;display:flex;}';
+  // Home Assistant's ha-camera-stream and its players read hass from HA's Lit context. This layer hangs on
+  // document.body, outside <home-assistant>'s context tree, so answer the context requests they fire with hass.
+  var HASS_CONTEXT = { hassApi: 1, hassConnection: 1, hassConfig: 1, hassFormatters: 1, hassInternationalization: 1 };
   var openCam = function (id) {
     var hass = hassOf(), st = hass && hass.states && hass.states[id];
     if (!st || !layer) return;
@@ -2152,8 +2155,15 @@
     box.className = 'cs-sv-over cs-sv-cam';
     box.setAttribute('data-sv-act', 'close');
     var stream = ((Number((st.attributes || {}).supported_features) || 0) & 2) && customElements.get('ha-camera-stream');
-    var timer = 0;
+    var timer = 0, onCtx = null;
     if (stream) {
+      onCtx = function (ev) {
+        var h = hassOf() || hass, name = String(ev.context || '');
+        if (HASS_CONTEXT[name] !== 1 || !h || typeof ev.callback !== 'function') return;
+        ev.callback(h);
+        ev.stopPropagation();
+      };
+      box.addEventListener('context-request', onCtx);
       // Home Assistant's own player, as everywhere in Casora (bell, cameras): muted, no controls.
       var el = document.createElement('ha-camera-stream');
       el.controls = false; el.muted = true; el.allowExoPlayer = false;
@@ -2178,7 +2188,7 @@
     back.innerHTML = '<ha-icon icon="mdi:chevron-left"></ha-icon><span>Zurück zu den Kameras</span>';
     box.appendChild(back);
     S.camHold(true);
-    box._close = function () { S.camHold(false); clearInterval(timer); box.remove(); if (layer && layer._close === box._close) layer._close = null; };
+    box._close = function () { S.camHold(false); clearInterval(timer); if (onCtx) box.removeEventListener('context-request', onCtx); box.remove(); if (layer && layer._close === box._close) layer._close = null; };
     box.addEventListener('click', function () { haptic('light'); box._close(); });
     layer._close = box._close;
     layer.appendChild(box);
