@@ -7,7 +7,7 @@
 // Abgefangen wird button-cards internes „action“-Ereignis (action: hold) einer casora_-Kachel, deren Halten
 // bisher ein Popup bzw. HAs Dialog öffnete (button-card macht daraus erst danach ein „hass-action“ mit
 // der Halten-Konfiguration); „Popup öffnen“ schickt genau dieses Halten weiter.
-//   window._casoraHold.model(stateObj, o) → { main, quick[], timer, rows[] } (ohne DOM, für Tests)
+//   window._casoraHold.model(stateObj, o) → { main, quick[], timer, acts[], rows[], info, viewOnly? } (ohne DOM, für Tests)
 //   window._casoraHold.open(tile, detail)  – Menü zur Kachel öffnen
 //   window._casoraHold.close()
 (function () {
@@ -31,7 +31,8 @@
   var TOGGLE = /^(light|switch|input_boolean|fan|humidifier)$/;
 
   // ── Modell: was das Menü für eine Entität zeigt (ohne DOM) ────────────────
-  // o: { admin, device, timers (Attribut timers von sensor.casora_timers oder null), unit,
+  // o: { config (tile config; it or the entity can set viewOnly on the result),
+  //      admin, device, timers (Attribut timers von sensor.casora_timers oder null), unit,
   //      tapPopup (Tippen öffnet schon das Popup – dann keine Zeile „Details“),
   //      printer {st, pause, resume, light, cam} (Kachel 3D-Drucker), aqLight (Licht der Aquarium-Kachel),
   //      states (für Zusatz-Entitäten) }
@@ -40,8 +41,8 @@
   H.model = function (st, o) {
     o = o || {};
     var m = buildMenu(st, o);
-    var view = window.casoraViewOnly;
-    if (view && (view(o.config) || view(st && st.entity_id))) {
+    var isViewOnly = window.casoraViewOnly;
+    if (isViewOnly && (isViewOnly(o.config) || isViewOnly(st && st.entity_id))) {
       m.viewOnly = true;
       if (m.main && !m.main.open) m.main = null;
       m.quick = [];

@@ -1,5 +1,5 @@
 // Halten-Schnellmenü (22-halten.js) ohne HA: Hauptaktion, Schnellbedienung, Zeitschalter, Zeilen je Gerät.
-// @deckt: custom_components/casora/scripts/local/22-halten.js#H.model custom_components/casora/scripts/local/03-popups.js#ctPresets,ctNearest
+// @deckt: custom_components/casora/scripts/local/22-halten.js#H.model,buildMenu,modelFor,onHold,extras custom_components/casora/scripts/local/03-popups.js#ctPresets,ctNearest custom_components/casora/scripts/local/23-frigate.js#F.hold custom_components/casora/scripts/local/24-klingel.js#KL.hold
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadLightPopup } from './lib/light_popup_env.mjs';
