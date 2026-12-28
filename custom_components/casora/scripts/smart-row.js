@@ -427,6 +427,11 @@ class CasoraSmartRow extends HTMLElement {
     this._activeSet       = new Set();
     this._activationOrder = [];
     this._sortTimer       = null;
+    this._entranceTimer   = null;
+    this._sortAndReveal   = null;
+    this._resumeEntrance  = null;
+    this._cancelTabletWait = null;
+    this._tabletDeadline  = null;
     this._rafId           = null;
     this._sortEnabled     = true;
     this._lastKnownFilter = undefined;
@@ -817,6 +822,11 @@ class CasoraSmartRow extends HTMLElement {
 
   disconnectedCallback() {
     this._cancelTabletWait?.();
+    if (this._entranceTimer !== null) {
+      clearTimeout(this._entranceTimer);
+      this._entranceTimer = null;
+      this._resumeEntrance = this._sortAndReveal;
+    }
     window._casoraSmartRows?.delete(this);
     if (this._sortTimer) { clearTimeout(this._sortTimer); this._sortTimer = null; }
     if (this._rafId)     { cancelAnimationFrame(this._rafId); this._rafId = null; }
@@ -1426,7 +1436,11 @@ class CasoraSmartRow extends HTMLElement {
   }
 
   _whenTabletReady(reveal, resume) {
-    if (this._scrollMode || !tabletPending(this)) return reveal();
+    if (this._scrollMode || !tabletPending(this)) {
+      this._tabletDeadline = null;
+      return reveal();
+    }
+    const deadline = this._tabletDeadline ??= performance.now() + BOOT_MAX_MS;
     let frame;
     const stop = () => {
       cancelAnimationFrame(frame);
@@ -1439,13 +1453,14 @@ class CasoraSmartRow extends HTMLElement {
     };
     const show = () => {
       stop();
+      this._tabletDeadline = null;
       reveal();
     };
     const wait = () => {
       if (pageLoad && tabletPending(this)) frame = requestAnimationFrame(wait);
       else show();
     };
-    const timer = setTimeout(show, BOOT_MAX_MS);
+    const timer = setTimeout(show, Math.max(0, deadline - performance.now()));
     frame = requestAnimationFrame(wait);
   }
 
@@ -1715,6 +1730,8 @@ class CasoraSmartRow extends HTMLElement {
     }, { passive: true });
 
     const sortAndReveal = () => {
+      this._entranceTimer = null;
+      this._sortAndReveal = null;
       if (!this.isConnected) {
         this._resumeEntrance = sortAndReveal;
         return;
@@ -1790,7 +1807,8 @@ class CasoraSmartRow extends HTMLElement {
       startEntrance();
 
     };
-    setTimeout(sortAndReveal, 100);
+    this._sortAndReveal = sortAndReveal;
+    this._entranceTimer = setTimeout(sortAndReveal, 100);
   }
 
   // ── Active detection ────────────────────────────────────────────────────────

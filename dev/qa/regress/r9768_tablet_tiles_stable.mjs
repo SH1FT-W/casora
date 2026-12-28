@@ -3,16 +3,25 @@
 // @deckt: custom_components/casora/scripts/smart-row.js#connectedCallback,disconnectedCallback,_init,tabletPending,_whenTabletReady,casora-smart-row
 // Reported: tablet tiles jump when the theme or drawer arrives late.
 // Expected: even a cached row reconnected during startup first appears in its final position.
+// Replay late tablet theme and drawer startup independently, without setting tile geometry.
 import { open, casoraDashboard, check, need, finish, usePage, BASE } from './lib.mjs';
 
 const dash = await casoraDashboard(d => d.url === (process.env.CASORA_QA_DASH || 'qa-arbeit'));
 await need('Casora dashboard', dash);
-for (const late of ['theme', 'drawer', 'theme (detach before sort)', 'theme (detach after sort)']) {
+const cases = [
+  { label: 'late theme', late: 'theme' },
+  { label: 'late drawer', late: 'drawer' },
+  { label: 'late theme (detach before sort)', late: 'theme', detachAt: 'before' },
+  { label: 'late theme (detach after sort)', late: 'theme', detachAt: 'after' },
+  { label: 'late drawer (detach before sort)', late: 'drawer', detachAt: 'before' },
+  { label: 'late drawer (detach after sort)', late: 'drawer', detachAt: 'after' },
+];
+for (const { label, late, detachAt } of cases) {
   const { page, context } = await open({ width: 1280, height: 800, touch: true, mobile: false });
   usePage(page);
-  await context.addInitScript((late) => {
-    let resume, sortedAt;
-    const trace = window.__tablet = { released: false, early: 0, shown: 0, moves: 0 };
+  await context.addInitScript(({ late, detachAt }) => {
+    let resume, sortedAt, marker, detachedRow;
+    const trace = window.__tablet = { released: false, early: 0, shown: 0, moves: 0, detached: false, reconnected: false };
     if (late === 'drawer') {
       const define = customElements.define.bind(customElements);
       customElements.define = (name, ...args) => {
@@ -39,20 +48,27 @@ for (const late of ['theme', 'drawer', 'theme (detach before sort)', 'theme (det
       };
     }
     function detach(row) {
-      const marker = document.createComment('cached row');
-      trace.detached = true;
+      marker = document.createComment('cached row');
       row.replaceWith(marker);
-      setTimeout(() => {
-        marker.replaceWith(row);
-        trace.reconnected = row.isConnected;
-      }, 200);
+      trace.detached = !row.isConnected;
+      if (trace.detached) detachedRow = row;
+    }
+    function reconnectWhenResumed() {
+      if (!detachedRow) return;
+      // The old build only sorts detached after its timer; the fixed row cancels and stores the resume step.
+      if (!detachedRow._resumeEntrance && !detachedRow._wrappers?.some(w => w.style.order)) return;
+      const row = detachedRow;
+      detachedRow = null;
+      marker.replaceWith(row);
+      trace.reconnected = row.isConnected;
     }
     const positions = new Map();
     function sample(now) {
+      reconnectWhenResumed();
       let shown = 0;
       for (const row of window._casoraSmartRows || []) {
-        if (late.includes('detach') && !trace.armed && getComputedStyle(row).position === 'fixed') {
-          if (late.includes('before')) {
+        if (detachAt && !trace.armed && getComputedStyle(row).position === 'fixed') {
+          if (detachAt === 'before') {
             trace.armed = true;
             row.whenBuilt().then(() => {
               if (row.isConnected && !row._wrappers.some(w => w.style.order)) detach(row);
@@ -91,12 +107,12 @@ for (const late of ['theme', 'drawer', 'theme (detach before sort)', 'theme (det
       requestAnimationFrame(sample);
     }
     requestAnimationFrame(sample);
-  }, late);
+  }, { late, detachAt });
   await page.goto(`${BASE}/${dash.url}/${dash.config.views[0].path || '0'}`, { waitUntil: 'commit' });
   await page.waitForFunction(() => window.__tablet?.done, null, { timeout: 60000 });
   const trace = await page.evaluate(() => window.__tablet);
-  if (late.includes('detach')) await need('row detached and reconnected', trace.reconnected);
-  await check(`late ${late}: tablet tiles appear in place and stay there`,
+  if (detachAt) await need('row detached and reconnected', trace.detached && trace.reconnected);
+  await check(`${label}: tablet tiles appear in place and stay there`,
     trace.early === 0 && trace.shown >= 2 && trace.moves === 0, trace);
   await context.close();
 }
