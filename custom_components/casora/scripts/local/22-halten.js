@@ -795,7 +795,7 @@
     var open = window._casoraNotifyOpenViaCard;
     if (!open) return;
     var card = { type: 'custom:button-card', template: cfg.template, entity: id,
-      variables: Object.assign({}, cfg.variables, { view_only: true }) };
+      variables: window.casoraNoEval ? window.casoraNoEval(Object.assign({}, cfg.variables, { view_only: true })) : { view_only: true } };
     open(id, function () {}, card, true, false, true);
   };
   var choose = function (n) {
