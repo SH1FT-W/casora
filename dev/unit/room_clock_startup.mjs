@@ -23,7 +23,7 @@ for (const [format, choice, expected] of [
   const variables = Object.fromEntries(Object.entries(room.variables).map(([key, value]) => [key, evaluate(value, window, hass, settings)]));
   const render = () => evaluate(time.name, window, hass, variables);
   const first = render();
-  assert.ok(first === '' || first === expected, 'no flash of the wrong clock format');
+  assert.equal(first, choice === undefined ? '' : expected, `before core, profile ${format}, choice ${choice}`);
   const standalone = evaluate(time.variables.use_12h, window, hass, {});
   loadCoreClock(window, { querySelector: () => ({ hass }) });
   assert.equal(render(), expected, `profile ${format}, choice ${choice}`);
