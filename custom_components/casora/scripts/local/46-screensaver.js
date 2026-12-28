@@ -2230,8 +2230,14 @@
     var ending = null;
     var mine = layer, endSoon = function (ms) { clearTimeout(ending); ending = setTimeout(function () { if (layer === mine) hide(); }, ms); };
     var wake = function (ev) {
-      var t = ev.composedPath ? ev.composedPath()[0] : ev.target;
-      var act = t && t.closest ? t.closest('[data-sv-act]') : null;
+      // The path also crosses shadow roots (the Live picture is Home Assistant's ha-camera-stream), which closest()
+      // on the deepest target does not; the tap target may sit inside it while [data-sv-act] is on the box outside.
+      var path = (ev.composedPath && ev.composedPath()) || [ev.target];
+      var act = null;
+      for (var i = 0; i < path.length && !act; i++) {
+        var n = path[i];
+        if (n && n.nodeType === 1 && n.matches && n.matches('[data-sv-act]')) act = n;
+      }
       if (act) {
         ev.stopPropagation();
         if (ev.type === 'contextmenu') ev.preventDefault();
