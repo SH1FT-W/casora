@@ -41,13 +41,15 @@
   H.model = function (st, o) {
     o = o || {};
     var m = buildMenu(st, o);
-    var isViewOnly = window.casoraViewOnly;
-    if (isViewOnly && (isViewOnly(o.config) || isViewOnly(st && st.entity_id))) {
+    if (isViewOnly(o.config, st && st.entity_id)) {
       m.viewOnly = true;
       if (m.main && !m.main.open) m.main = null;
       m.quick = [];
       m.timer = null;
-      m.acts = m.acts.filter(function (x) { return x.key === 'live' || x.key === 'nav'; });
+      var openView = function (id) { viewPopup(id, o.config); };
+      m.acts = m.acts.filter(function (x) { return x.key === 'live' || x.key === 'nav'; }).map(function (x) {
+        return x.viewFn ? Object.assign({}, x, { fn: x.viewFn.bind(null, openView) }) : x;
+      });
     }
     return m;
   };
@@ -784,11 +786,29 @@
     window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
   };
 
+  var isViewOnly = function (cfg, id) {
+    var view = window.casoraViewOnly;
+    return view && (view(cfg) || view(id));
+  };
+  // Use the template's popup, never a custom tap or a native dialog with unguarded controls.
+  var viewPopup = function (id, cfg) {
+    var open = window._casoraNotifyOpenViaCard;
+    if (!open) return;
+    var card = { type: 'custom:button-card', template: cfg.template, entity: id,
+      variables: Object.assign({}, cfg.variables, { view_only: true }) };
+    open(id, function () {}, card, true, false, true);
+  };
   var choose = function (n) {
     if (!cur || !n) return;
     var k = n.getAttribute('data-k'), id = cur.id, m = cur.m, Z = window._casoraZiele;
     // Rückmeldung wie beim Tippen auf Kacheln (haptic light; die HA-App vibriert).
     if (window.casoraHaptic) window.casoraHaptic('light');
+    if (m.viewOnly && (k === 'popup' || (k === 'main' && m.main && m.main.open && popupish(cur.tile._config.tap_action)))) {
+      var cfg = cur.tile._config;
+      H.close();
+      viewPopup(id, cfg);
+      return;
+    }
     if (k === 'main' && m.main && m.main.open) {
       // „Öffnen“: dasselbe wie Tippen (Popup der Kachel).
       var t0 = cur.tile, src0 = (cur.detail && cur.detail.src) || t0;
@@ -1069,6 +1089,10 @@
     // Nur Halten, das bisher ein Popup/HAs Dialog war (bzw. Jalousie) – eigene Halten-Aktionen (Licht-Badge: Smart-Toggle) bleiben.
     if (!h || !H.wants(cfg)) return false;
     var mode = modeOf(cfg);
+    if (mode !== 'menu' && isViewOnly(cfg, id)) {
+      viewPopup(id, cfg);
+      return true;
+    }
     if (mode === 'ha') {
       if (!id || !h.states[id]) return false;
       window.casoraPopup.nativeMoreInfo(id);

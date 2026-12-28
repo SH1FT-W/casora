@@ -1,5 +1,5 @@
 // Halten-Schnellmenü (22-halten.js) ohne HA: Hauptaktion, Schnellbedienung, Zeitschalter, Zeilen je Gerät.
-// @deckt: custom_components/casora/scripts/local/22-halten.js#H.model,buildMenu,modelFor,onHold,extras custom_components/casora/scripts/local/03-popups.js#ctPresets,ctNearest custom_components/casora/scripts/local/23-frigate.js#F.hold custom_components/casora/scripts/local/24-klingel.js#KL.hold
+// @deckt: custom_components/casora/scripts/local/22-halten.js#H.model,buildMenu,modelFor,onHold,extras,isViewOnly,viewPopup custom_components/casora/scripts/local/03-popups.js#ctPresets,ctNearest custom_components/casora/scripts/local/23-frigate.js#F.hold custom_components/casora/scripts/local/24-klingel.js#KL.hold,KL.listen
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadLightPopup } from './lib/light_popup_env.mjs';
@@ -34,9 +34,14 @@ for (const device of [
   assert.equal(keys(menu), 'popup,history,device,edit');
 }
 for (const variables of [{}, { confirm_toggle: true }]) {
-  const options = { config: { variables }, timers: {} };
-  assert.equal(H.model(st('light.shared', 'off'), options).main, null);
-  assert.equal(H.model(st('light.other', 'off'), options).main.svc, 'homeassistant.turn_on');
+  const options = { ...view, config: { variables }, extra: [{ key: 'act', svc: 'button.press' }] };
+  const attrs = { supported_color_modes: ['brightness'] };
+  const shared = H.model(st('light.shared', 'off', attrs), options);
+  assert.deepEqual([shared.main, shared.quick, shared.timer, shared.acts, keys(shared)],
+    [null, [], null, [], 'popup,history,device,edit']);
+  const other = H.model(st('light.other', 'off', attrs), options);
+  assert.deepEqual([other.main.svc, other.quick.map(q => q.label), other.timer.mode, other.acts, keys(other)],
+    ['homeassistant.turn_on', ['Helligkeit'], 'on', options.extra, 'popup,history,device,edit']);
 }
 
 // Licht an, dimmbar mit Farbtemperatur: Ausschalten, Helligkeit (50 % gewählt), Lichtfarbe, Zeitschalter „Aus in“.
@@ -193,6 +198,10 @@ window.casoraSvc = (n) => ({ domain: 'casora', service: 'rezept_auf_liste', data
 ex = H.extras(hx, 'sensor.casora_rezept_der_woche', 'casora_recipe', {});
 assert.deepEqual(ex.map((x) => x.t), ['Auf die Einkaufsliste', 'Rezept öffnen']);
 assert.deepEqual(H.model(null, { ...view, extra: ex }).acts.map(x => x.t), ['Rezept öffnen']);
+const links = [];
+window.open = url => links.push(url);
+H.model(null, { ...view, extra: ex }).acts[0].fn();
+assert.deepEqual(links, ['https://cookidoo.de/x']);
 m = H.model(st('sensor.casora_rezept_der_woche', 'ok'), { tapPopup: true, extra: ex });
 assert.equal(m.main.t, 'Öffnen', 'Öffnen bleibt oben, auch mit Zusatz-Einträgen');
 assert.equal(m.acts.length, 2);
@@ -213,6 +222,29 @@ const tile = { tagName: 'BUTTON-CARD', _config: { ...view.config, template: 'cas
   dispatchEvent: ev => taps.push(ev.detail.action) };
 action({ detail: { action: 'hold' }, composedPath: () => [tile], stopPropagation() {}, stopImmediatePropagation() {} });
 assert.deepEqual(taps, ['tap']);
+const opened = [];
+window.casoraPopup.nativeMoreInfo = id => opened.push(['native', id]);
+window._casoraNotifyOpenViaCard = (id, done, config, noTile, checked, popupOnly) => {
+  opened.push([id, config?.variables?.view_only, noTile, popupOnly, config?.tap_action?.service]);
+  done(false); // Missing popup must never fall back to native controls.
+};
+function hold(device, variables) {
+  document.querySelector = () => ({ hass: { states: { [device.entity_id]: device } } });
+  const card = { ...tile, _stateObj: device, _config: { template: 'casora_' + device.entity_id.split('.')[0],
+    entity: device.entity_id, variables, hold_action: { action: 'more-info' },
+    tap_action: { action: 'call-service', service: 'lock.unlock' } } };
+  let stopped = false;
+  action({ detail: { action: 'hold' }, composedPath: () => [card], stopPropagation() { stopped = true; }, stopImmediatePropagation() {} });
+  assert.ok(stopped);
+  return opened.splice(0);
+}
+for (const hold_mode of ['ha', 'popup']) {
+  assert.deepEqual(hold(st('lock.a', 'locked'), { hold_mode, view_only: true }), [['lock.a', true, true, true, undefined]]);
+  assert.deepEqual(hold(st('light.shared', 'off'), { hold_mode }), [['light.shared', true, true, true, undefined]]);
+}
+for (const confirm_toggle of [false, true]) {
+  assert.deepEqual(hold(st('lock.a', 'locked'), { hold_mode: 'ha', confirm_toggle }), [['native', 'lock.a']]);
+}
 // Restzeit lesen und einzeilig zeigen.
 const now0 = Date.parse('2026-10-15T20:00:00Z');
 assert.equal(H.minutesLeft(st('sensor.r', '35', { unit_of_measurement: 'min' })), 35);
@@ -260,6 +292,11 @@ assert.ok(ex[1].ask && ex[1].svc === 'select.select_option' && ex[1].data.option
 m = H.model(KS['camera.pforte_sub'], { tapPopup: true, extra: ex, states: KS });
 assert.deepEqual(m.acts.map((x) => x.t), ['Live ansehen', 'Mithören', 'Komme sofort']);
 assert.deepEqual(H.model(KS['camera.pforte_sub'], { ...view, extra: ex }).acts.map(x => x.t), ['Live ansehen', 'Mithören']);
+const bellConfig = { template: 'casora_reolink_doorbell', variables: { view_only: true },
+  tap_action: { action: 'call-service', service: 'switch.turn_on' } };
+const bell = H.model(KS['camera.pforte_sub'], { config: bellConfig, extra: ex });
+bell.acts.find(x => x.t === 'Mithören').fn();
+assert.deepEqual(opened.splice(0), [['camera.pforte_sub', true, true, true, undefined]]);
 assert.equal(m.main.t, 'Öffnen', 'ohne Kachelart: Öffnen wie Tippen');
 // 16.10.: ein Wort für alle Info-Kacheln (Frigate, Kaffee, Klingel) – „Öffnen“ mit Pfeil, nicht mehr „Details“.
 const km = H.model(KS['camera.pforte_sub'], { tapPopup: true, extra: ex, states: KS, kind: 'doorbell' }).main;
