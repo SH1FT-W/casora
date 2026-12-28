@@ -245,6 +245,16 @@ for (const hold_mode of ['ha', 'popup']) {
 for (const confirm_toggle of [false, true]) {
   assert.deepEqual(hold(st('lock.a', 'locked'), { hold_mode: 'ha', confirm_toggle }), [['native', 'lock.a']]);
 }
+// A custom card's own Details popup lives on hold, not on the template's empty tap.
+const custom = { ...tile, _stateObj: st('light.shared', 'off'), _config: {
+  template: 'casora_custom', entity: 'light.shared', variables: { hold_mode: 'popup' },
+  custom_fields: { card: { type: 'markdown', content: 'Room' } },
+  tap_action: { action: 'call-service', service: 'light.turn_on' },
+  hold_action: { action: 'fire-dom-event', casora_popup: { title: 'Details', content: { type: 'markdown', content: 'Room' } } }
+} };
+window.casoraPopup.open = popup => opened.push([popup.src === custom, popup.title, popup.content, popup.service]);
+action({ detail: { action: 'hold' }, composedPath: () => [custom], stopPropagation() {}, stopImmediatePropagation() {} });
+assert.deepEqual(opened.splice(0), [[true, 'Details', custom._config.custom_fields.card, undefined]]);
 // Restzeit lesen und einzeilig zeigen.
 const now0 = Date.parse('2026-10-15T20:00:00Z');
 assert.equal(H.minutesLeft(st('sensor.r', '35', { unit_of_measurement: 'min' })), 35);

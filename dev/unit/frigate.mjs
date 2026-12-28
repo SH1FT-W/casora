@@ -2,6 +2,7 @@
 // translation_key, über ID-Ende, Einheit „objects“, Symbol; umbenannte IDs über den Namen), Zustand und
 // Kachel-Text, Ereignisliste der Integration (JSON-Text), Popup-Bereiche, Halten-Einträge, Wege nach Frigate.
 // Kameras, Geräte und Namen erfunden.   node dev/unit/frigate.mjs
+// @deckt: custom_components/casora/scripts/local/23-frigate.js#F.hold,F.latest,F.detail,F.recView,loading
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadCoreAgo } from './lib/core_clock.mjs';
@@ -707,6 +708,29 @@ delete window.casoraLocale;
   assert.equal(det.content.fields.m.card.camName, undefined, 'no camera name in the clip config');
   assert.equal(F.camName(hass, det.content.fields.m.card.entity), 'Hofkamera', 'file name from the tile name, looked up by entity');
   assert.ok(calls.some((m) => m.type === 'frigate/reviews/viewed' && m.ids[0] === 'r1'), 'als gesehen markiert');
+  // The same direct hold route on a View only tile must not mark the review seen.
+  const tile = { _config: { entity: ID, variables: { view_only: true } } };
+  const view = { tile, open: () => opened.push('camera') };
+  F.forget(ID); opened.length = 0; calls.length = 0;
+  F.hold(rvWs, ID).find(x => x.t === 'Letzte Erkennung').fn(view);
+  for (let i = 0; i < 30 && opened.length < 2; i++) await advance(50);
+  assert.equal(opened[1]._frigView, 'detail');
+  assert.equal(calls.some(m => m.type === 'frigate/reviews/viewed'), false);
+  assert.equal(opened[0].src, tile);
+  assert.equal(opened[1].src, tile);
+  assert.doesNotMatch(opened[1].content.fields.i || '', /frigate-new:/);
+  opened[1].back();
+  assert.equal(opened.pop(), 'camera');
+  // Aufnahmen keeps the same guarded source and back path.
+  F.forget(ID); opened.length = 0; calls.length = 0;
+  F.hold(rvWs, ID).find(x => x.t === 'Aufnahmen').fn(view);
+  for (let i = 0; i < 30 && !opened.some(x => x._frigView === 'rec'); i++) await advance(50);
+  assert.ok(opened.every(x => x.src === tile), 'loading and recording popups use the source tile');
+  const rec = opened.find(x => x._frigView === 'rec');
+  assert.ok(rec, 'recording view opened');
+  assert.equal(rec._frigViewOnly, true);
+  rec.back();
+  assert.equal(opened.pop(), 'camera');
   // Geschlossen, bevor die Daten da sind: nichts öffnet sich später (A8).
   F.forget(ID); opened.length = 0;
   F.hold(rvWs, ID).find((x) => x.t === 'Letzte Erkennung').fn();

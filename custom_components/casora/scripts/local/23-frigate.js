@@ -1904,30 +1904,50 @@
     keys.forEach(function (k) { f[k] = fields[k]; });
     return K.layout({ fields: f, top: keys, left: [], right: [] });
   };
+  // A View only hold opens the same sub pages with the tile as their source, so the popup guard stays in force.
+  var viewState = function (view) {
+    var P = window.casoraPopup, cur = P && P.current, el = P && P.element;
+    var tile = (view && view.tile) || (cur && cur._frigSrc) || null;
+    var viewOnly = !!((view && view.tile) || (cur && cur._frigViewOnly));
+    if (!viewOnly && el && el.hasAttribute && el.hasAttribute('view-only')) {
+      viewOnly = true;
+      if (!tile) tile = el._ringSrc || null;
+    }
+    return { tile: tile, viewOnly: viewOnly };
+  };
+  var applyView = function (cfg, vs) {
+    if (vs && vs.tile) cfg.src = vs.tile;
+    if (vs && vs.viewOnly) {
+      cfg._frigViewOnly = true;
+      if (vs.tile) cfg._frigSrc = vs.tile;
+    }
+    return cfg;
+  };
   // Sofort öffnen mit „Wird geladen …“; der echte Inhalt ersetzt es nur, solange genau dieses Popup noch offen ist.
-  var loading = function (title, back, eyebrow) {
+  var loading = function (title, back, eyebrow, vs) {
     var P = window.casoraPopup, UI = window._casoraUI, K = window._casoraSoftKit;
     if (!P || !UI || !K) return null;
     var tok = { at: Date.now() };
-    P.open(subPage({ title: title, eyebrow: eyebrow || '', back: back || null, _frigLoad: tok,
-      content: oneCol(K, { l: UI.group([{ icon: 'mdi:timer-sand', label: 'Wird geladen …' }], null) }) }));
+    P.open(applyView(subPage({ title: title, eyebrow: eyebrow || '', back: back || null, _frigLoad: tok,
+      content: oneCol(K, { l: UI.group([{ icon: 'mdi:timer-sand', label: 'Wird geladen …' }], null) }) }), vs));
     return tok;
   };
   var still = function (tok) { var cur = window.casoraPopup && window.casoraPopup.current; return !tok || !!(cur && cur._frigLoad === tok); };
   F.still = still;
-  F.detail = function (cam, ref, back) {
+  F.detail = function (cam, ref, back, view) {
     var ha = document.querySelector('home-assistant'), hass = ha && ha.hass;
     var P = window.casoraPopup, UI = window._casoraUI, K = window._casoraSoftKit;
     if (!hass || !P || !UI || !K || !F.is(hass, cam)) return false;
     var c = F.find(hass, cam);
     var it = typeof ref === 'object' && ref ? (ref.kind ? ref : evItem(ref)) : itemById(cam, ref);
     if (!it) return false;
-    if (!back) back = camBack(cam);
+    var vs = viewState(view);
+    if (!back) back = view && view.open ? function () { return view.open(cam); } : camBack(cam);
     // Blättern wie in Frigate: neuere/ältere Erkennung derselben Liste (Filter gelten mit).
     var all = shown(cam), at = -1;
     for (var k = 0; k < all.length; k++) if (all[k].id === it.id) at = k;
     var isRv = it.kind === 'review';
-    if (isRv) F.seen(hass, c, it.id);
+    if (isRv && !vs.viewOnly) F.seen(hass, c, it.id);
     var evId = isRv ? (it.dets[0] || null) : it.id;
     var e0 = evId ? F.eventById(cam, evId) : null;
     var score = it.score != null ? it.score : e0 ? e0.score : null;
@@ -1941,7 +1961,7 @@
     if (faces.length) rows.push({ icon: 'mdi:face-recognition', iconTone: 'accent', label: 'Gesicht', value: faces.join(', '), valueLit: true });
     // Für Laien: „Sicher erkannt“ statt „Treffer 86 %“; der Wert klein rechts.
     if (score != null) rows.push({ icon: 'mdi:check-decagram-outline', iconTone: 'accent', label: score >= 0.8 ? 'Sicher erkannt' : 'Erkannt', value: Math.round(score * 100) + ' %' });
-    if (isRv) rows.push({ icon: 'mdi:email-mark-as-unread', iconTone: 'accent', label: 'Als neu markieren', entity: 'frigate-new:' + cam + '|' + it.id });
+    if (isRv && !vs.viewOnly) rows.push({ icon: 'mdi:email-mark-as-unread', iconTone: 'accent', label: 'Als neu markieren', entity: 'frigate-new:' + cam + '|' + it.id });
     var nb = at > 0 ? all[at - 1] : null, ob = at >= 0 && at < all.length - 1 ? all[at + 1] : null;
     var navRow = function (x, label) {
       return { image: x.thumb || '', imageFit: 'cover', label: label, sub: objLabel(x) + ' · ' + stamp(x.start),
@@ -1965,8 +1985,8 @@
     };
     var infoHtml = (rows.length ? noChev(UI.group(rows, null)) : '') + (nav.length ? (rows.length ? '<div style="height:8px"></div>' : '') + UI.group(nav, null) : '');
     lastBack = back || null;
-    var cfg = subPage({ title: objLabel(it) + (it.sub ? ' · ' + it.sub : ''), eyebrow: nm, back: back || null, _frigView: 'detail',
-      content: oneCol(K, { h: line, m: { card: media }, i: infoHtml }) });
+    var cfg = applyView(subPage({ title: objLabel(it) + (it.sub ? ' · ' + it.sub : ''), eyebrow: nm, back: back || null, _frigView: 'detail',
+      content: oneCol(K, { h: line, m: { card: media }, i: infoHtml }) }), vs);
     P.open(cfg);
     navNow = { cfg: P.current || cfg, nav: { cam: cam, newer: nb ? nb.id : null, older: ob ? ob.id : null, back: !!back } };
     return true;
@@ -2233,13 +2253,13 @@
   };
 
   // Letzter Schnappschuss eines Objekts (Bild-Entität), wenn es keine Ereignisliste gibt.
-  F.snapshot = function (imgId, back, title, cam) {
+  F.snapshot = function (imgId, back, title, cam, vs) {
     var ha = document.querySelector('home-assistant'), hass = ha && ha.hass, P = window.casoraPopup, K = window._casoraSoftKit;
     var st = hass && hass.states[imgId];
     if (!st || !P || !K || !st.attributes.entity_picture) return false;
     var m = '<div style="width:100%;aspect-ratio:16/9;max-height:56vh;border-radius:var(--casora-popup-row-radius, 24px);overflow:hidden;background:#000;">'
       + '<img src="' + esc(st.attributes.entity_picture) + '" alt="" style="width:100%;height:100%;object-fit:contain;display:block;"></div>';
-    P.open(subPage({ title: title || 'Schnappschuss', eyebrow: cam ? camName(hass, cam) : '', back: back || null, content: oneCol(K, { m: m }) }));
+    P.open(applyView(subPage({ title: title || 'Schnappschuss', eyebrow: cam ? camName(hass, cam) : '', back: back || null, content: oneCol(K, { m: m }) }), vs));
     return true;
   };
 
@@ -2642,12 +2662,13 @@
     var P = window.casoraPopup, UI = window._casoraUI, K = window._casoraSoftKit;
     if (!hass || !P || !UI || !K || !F.is(hass, cam)) return false;
     o = o || {};
+    var vs = viewState(o.view);
     var c = F.find(hass, cam);
     var nm = camName(hass, cam);
     var sum = recc[cam] && recc[cam].list;
     // Warten wie der Lader (15 s, dann fragt er neu): 60 × 250 ms.
     if (!Array.isArray(sum) && !(recc[cam] && recc[cam].list === false && !recc[cam].busy) && (tries || 0) <= 60) {
-      if (!tries) o.tok = loading('Aufnahmen', back, nm);
+      if (!tries) o.tok = loading('Aufnahmen', back, nm, vs);
       else if (!still(o.tok)) return false;
       F.recSummary(hass, c, null);
       setTimeout(function () { F.recView(cam, day, hour, back, (tries || 0) + 1, o); }, 250);
@@ -2700,7 +2721,7 @@
         + (UI.label ? UI.label(deUI() ? 'Stunde' : 'Hour') : '') + strip + chipRow([hourChips], 'rec-hour');
     }
     recBack = back || null;
-    P.open(subPage({ title: 'Aufnahmen', eyebrow: nm, back: back || null, _frigView: 'rec', content: oneCol(K, f) }));
+    P.open(applyView(subPage({ title: 'Aufnahmen', eyebrow: nm, back: back || null, _frigView: 'rec', content: oneCol(K, f) }), vs));
     fixSoon();
     return true;
   };
@@ -3109,15 +3130,16 @@
       look();
     });
   };
-  F.latest = function (hass, c, o, img, at) {
-    var back = camBack(c.cam);
-    var fall = function () { if (!(img && F.snapshot(img, back, F.label(o) + ' · ' + stamp(at), c.cam)) && window.casoraPopup) window.casoraPopup.close(); };
+  F.latest = function (hass, c, o, img, at, view) {
+    var vs = viewState(view);
+    var back = view && view.open ? function () { return view.open(c.cam); } : camBack(c.cam);
+    var fall = function () { if (!(img && F.snapshot(img, back, F.label(o) + ' · ' + stamp(at), c.cam, vs)) && window.casoraPopup) window.casoraPopup.close(); };
     if (!hass || !hass.callWS) { fall(); return; }
-    var tok = loading('Letzte Erkennung', back, camName(hass, c.cam));
+    var tok = loading('Letzte Erkennung', back, camName(hass, c.cam), vs);
     F.whenLoaded(hass, c).then(function () {
       if (!still(tok)) return;
       var it = (o && newest(c.cam, o)) || newest(c.cam);
-      if (!it || !F.detail(c.cam, it.kind === 'review' ? it.id : it, back)) fall();
+      if (!it || !F.detail(c.cam, it.kind === 'review' ? it.id : it, back, view)) fall();
     });
   };
 
@@ -3140,10 +3162,13 @@
     if (nw || (s.last && c.objs[s.last.o] && c.objs[s.last.o].img && S[c.objs[s.last.o].img])) {
       var lo = s.last ? s.last.o : nw.o, lat = s.last ? s.last.at : nw.start;
       var img = s.last && c.objs[s.last.o] ? c.objs[s.last.o].img : null;
-      out.push({ key: 'nav', t: 'Letzte Erkennung', ic: 'mdi:image-outline', fn: function () { F.latest(hass, c, lo, img, lat); } });
+      out.push({ key: 'nav', t: 'Letzte Erkennung', ic: 'mdi:image-outline', fn: function (view) { F.latest(hass, c, lo, img, lat, view); } });
     }
     // Aufnahmen ab jetzt (Ende der Aufnahme − 1 Min.) – nur, wenn die Kamera aufnehmen kann.
-    if (c.sw.recordings && S[c.sw.recordings]) out.push({ key: 'nav', t: 'Aufnahmen', ic: 'mdi:filmstrip-box-multiple', fn: function () { F.recView(id, null, null, camBack(id), 0, { now: true }); } });
+    if (c.sw.recordings && S[c.sw.recordings]) out.push({ key: 'nav', t: 'Aufnahmen', ic: 'mdi:filmstrip-box-multiple', fn: function (view) {
+      var back = view && view.open ? function () { return view.open(id); } : camBack(id);
+      F.recView(id, null, null, back, 0, { now: true, view: view });
+    } });
     var ui = F.ui(hass, c);
     if (ui) out.push({ key: 'nav', t: 'In Frigate öffnen', ic: 'mdi:open-in-new', fn: function () { go(ui); } });
     return out;

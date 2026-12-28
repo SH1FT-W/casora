@@ -31,7 +31,7 @@
   var TOGGLE = /^(light|switch|input_boolean|fan|humidifier)$/;
 
   // ── Modell: was das Menü für eine Entität zeigt (ohne DOM) ────────────────
-  // o: { config (tile config; it or the entity can set viewOnly on the result),
+  // o: { config (tile config; it or the entity can set viewOnly on the result), tile (source card for guarded popups),
   //      admin, device, timers (Attribut timers von sensor.casora_timers oder null), unit,
   //      tapPopup (Tippen öffnet schon das Popup – dann keine Zeile „Details“),
   //      printer {st, pause, resume, light, cam} (Kachel 3D-Drucker), aqLight (Licht der Aquarium-Kachel),
@@ -46,9 +46,9 @@
       if (m.main && !m.main.open) m.main = null;
       m.quick = [];
       m.timer = null;
-      var openView = function (id) { viewPopup(id, o.config); };
+      var view = { tile: o.tile, open: function (id) { viewPopup(id, o.config, o.tile); } };
       m.acts = m.acts.filter(function (x) { return x.key === 'live' || x.key === 'nav'; }).map(function (x) {
-        return x.viewFn ? Object.assign({}, x, { fn: x.viewFn.bind(null, openView) }) : x;
+        return x.fn ? Object.assign({}, x, { fn: function () { return x.fn(view); } }) : x;
       });
     }
     return m;
@@ -726,6 +726,7 @@
     var cfg = (tile && tile._config) || {}, tpl = [].concat(cfg.template || []).join(' '), V = cfg.variables || {};
     var o = {
       config: cfg,
+      tile: tile,
       admin: window.casoraIsAdmin ? window.casoraIsAdmin() : !!(h.user && h.user.is_admin),
       device: !!e.device_id,
       timers: ts ? ((ts.attributes || {}).timers || {}) : null,
@@ -790,8 +791,19 @@
     var view = window.casoraViewOnly;
     return view && (view(cfg) || view(id));
   };
-  // Use the template's popup, never a custom tap or a native dialog with unguarded controls.
-  var viewPopup = function (id, cfg) {
+  // Resolve only the popup on the original card, where custom fields and variables are available.
+  // Never dispatch the action itself: it may also switch a device.
+  var viewPopup = function (id, cfg, tile) {
+    var popup = (cfg.hold_action || {}).casora_popup || (cfg.tap_action || {}).casora_popup;
+    if (tile && popup && popup.content) {
+      var show = function () {
+        var data = tile._objectEvalTemplate ? tile._objectEvalTemplate(tile._stateObj, popup) : popup;
+        if (data && data.content) window.casoraPopup.open(Object.assign({}, data, { src: tile }));
+      };
+      if (id && window.casoraUserGuard) window.casoraUserGuard(id, show, function () {});
+      else show();
+      return;
+    }
     var open = window._casoraNotifyOpenViaCard;
     if (!open) return;
     var card = { type: 'custom:button-card', template: cfg.template, entity: id,
@@ -804,9 +816,9 @@
     // Rückmeldung wie beim Tippen auf Kacheln (haptic light; die HA-App vibriert).
     if (window.casoraHaptic) window.casoraHaptic('light');
     if (m.viewOnly && (k === 'popup' || (k === 'main' && m.main && m.main.open && popupish(cur.tile._config.tap_action)))) {
-      var cfg = cur.tile._config;
+      var source = cur.tile;
       H.close();
-      viewPopup(id, cfg);
+      viewPopup(id, source._config, source);
       return;
     }
     if (k === 'main' && m.main && m.main.open) {
@@ -1090,7 +1102,7 @@
     if (!h || !H.wants(cfg)) return false;
     var mode = modeOf(cfg);
     if (mode !== 'menu' && isViewOnly(cfg, id)) {
-      viewPopup(id, cfg);
+      viewPopup(id, cfg, tile);
       return true;
     }
     if (mode === 'ha') {
