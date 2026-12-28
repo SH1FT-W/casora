@@ -28,7 +28,7 @@ const dashDocument = { querySelector: () => dashRoot };
 loadCoreClock(dashWin, dashDocument);
 const tpl = JSON.parse(read('dashboards/casora/button_card_templates.json')).casora_time;
 const js = (s) => s.trim().replace(/^\[\[\[/, '').replace(/\]\]\]$/, '');
-const tplText = (states, variables) => new Function('window', 'states', 'hass', 'variables', js(tpl.name))(dashWin, states, {}, variables);
+const tplText = (states, variables) => new Function('window', 'states', 'hass', 'variables', js(tpl.name))(dashWin, states, dashRoot.hass, variables);
 // The text the Dashboard shows: the device clock comes as a casora-clock element, whose text is the time.
 const dashboardText = (hass, states, variables) => {
   dashRoot.hass = hass;
@@ -118,9 +118,6 @@ const CASES = [
     vars: { time_entity: 'sensor.time', use_12h: false }, expect: 'DEVICE' },
   { name: 'Studio-chosen sensor with 00:05, 12-hour: 12:05 AM', states: { [KITCHEN]: { state: '00:05' } },
     vars: { time_entity: KITCHEN, use_12h: true }, expect: '12:05 AM' },
-  // use_12h never stored (undefined): the template reads only use_12h === true, so it shows 24-hour. The preview
-  // takes the profile's setting instead. This 24-hour profile ('nl') makes both agree; the 12-hour profile below
-  // shows where they part.
   { name: 'Automatic, sensor.time with a value, use_12h not stored: 24-hour', states: { 'sensor.time': { state: '08:13' } },
     vars: {}, expect: '08:13' },
 ];
@@ -149,11 +146,10 @@ instant = new RealDate('2026-01-15T05:05:00Z');
 assert.equal(previewText(hassFor('local', { 'sensor.time': { state: '08:13' } }), { use_12h: false }), '08:13',
   'the sensor time, not the device clock (00:05 in New York)');
 
-// Known gap, asserted as it is today (not changed here): use_12h never stored. The template shows 24-hour; the
-// preview follows the profile (clock12: time_format "12" means 12-hour). Here the Dashboard and the preview differ.
+// Without a stored choice both clocks follow the profile.
 instant = new RealDate('2026-01-15T05:05:00Z');
 const hass12 = { states: { 'sensor.time': { state: '08:13' } }, locale: { language: 'nl', time_zone: 'local', time_format: '12' }, config: { time_zone: 'Europe/Amsterdam' } };
-assert.equal(dashboardText(hass12, hass12.states, {}), '08:13', 'use_12h not stored: the Dashboard shows 24-hour');
+assert.equal(dashboardText(hass12, hass12.states, {}), '8:13 AM', 'use_12h not stored: the Dashboard follows the profile');
 assert.equal(previewText(hass12, {}), '8:13 AM', 'use_12h not stored, profile 12-hour: the preview follows the profile');
 
 // The hass path: sensor.time coming back must redraw the preview at once. _liveRelevant skips sensors the room
