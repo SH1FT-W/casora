@@ -12,10 +12,32 @@ globalThis.casoraLocale = () => 'de-DE'; // Uhrzeit nicht von der Systemsprache 
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => 'soft' });
 // The light popup's presets (the hold menu's Lichtfarbe), then the hold menu.
 loadLightPopup();
+let action;
+globalThis.addEventListener = (type, fn) => { if (type === 'action') action = fn; };
 new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/22-halten.js', import.meta.url), 'utf8'))();
 const H = window._casoraHold;
 const st = (id, state, attributes) => ({ entity_id: id, state, attributes: attributes || {} });
 const keys = (m) => m.rows.map((r) => r.key).join(',');
+
+// The popup policy can match the tile itself or another tile for the same device.
+window.casoraViewOnly = x => x?.variables?.view_only === true || x === 'light.shared';
+const view = { config: { variables: { view_only: true } }, timers: {}, admin: true, device: true };
+for (const device of [
+  st('light.a', 'on', { supported_color_modes: ['brightness'] }),
+  st('cover.a', 'closed', { supported_features: 15 }),
+  st('climate.a', 'heat', { temperature: 20, supported_features: 385 }),
+  st('media_player.a', 'playing', { supported_features: 269 }),
+  st('lock.a', 'locked', { supported_features: 1 }),
+]) {
+  const menu = H.model(device, view);
+  assert.deepEqual([menu.main, menu.quick, menu.timer, menu.acts], [null, [], null, []], device.entity_id);
+  assert.equal(keys(menu), 'popup,history,device,edit');
+}
+for (const variables of [{}, { confirm_toggle: true }]) {
+  const options = { config: { variables }, timers: {} };
+  assert.equal(H.model(st('light.shared', 'off'), options).main, null);
+  assert.equal(H.model(st('light.other', 'off'), options).main.svc, 'homeassistant.turn_on');
+}
 
 // Licht an, dimmbar mit Farbtemperatur: Ausschalten, Helligkeit (50 % gewählt), Lichtfarbe, Zeitschalter „Aus in“.
 let m = H.model(st('light.a', 'on', { supported_color_modes: ['color_temp'], brightness: 128, color_mode: 'color_temp',
@@ -162,9 +184,15 @@ let ex = H.extras(hx, '', 'casora_entity_actions', { action_1_action: 'toggle', 
   action_3_action: '[[[ return 1 ]]]', action_3_entity: 'switch.lampe' });
 assert.deepEqual(ex.map((x) => [x.t, x.svc]), [['Lampe', 'homeassistant.toggle'], ['Skript', 'script.turn_on']]);
 assert.equal(ex[1].noEntity, true);
+assert.equal(H.worth(H.model(null, { config: view.config, extra: ex })), false);
+window._casoraPerson = { phone: () => ({ notify: 'notify.phone' }) };
+const messages = H.extras(hx, 'person.a', 'casora_presence', {});
+assert.equal(messages.length, 2);
+assert.deepEqual(H.model(st('person.a', 'home'), { ...view, extra: messages }).acts, []);
 window.casoraSvc = (n) => ({ domain: 'casora', service: 'rezept_auf_liste', data: {} });
 ex = H.extras(hx, 'sensor.casora_rezept_der_woche', 'casora_recipe', {});
 assert.deepEqual(ex.map((x) => x.t), ['Auf die Einkaufsliste', 'Rezept öffnen']);
+assert.deepEqual(H.model(null, { ...view, extra: ex }).acts.map(x => x.t), ['Rezept öffnen']);
 m = H.model(st('sensor.casora_rezept_der_woche', 'ok'), { tapPopup: true, extra: ex });
 assert.equal(m.main.t, 'Öffnen', 'Öffnen bleibt oben, auch mit Zusatz-Einträgen');
 assert.equal(m.acts.length, 2);
@@ -173,6 +201,18 @@ assert.equal(H.model(st('sensor.p_stage', 'paused_user'), { printer: PR, states:
 m = H.model(null, { tapPopup: true, kind: 'updates', admin: true, updCheck: true });
 assert.equal(m.main.t, 'Alle Updates');
 assert.deepEqual(m.acts.map((x) => x.t), ['Nach Updates suchen'], 'Updates-Sammelkachel ohne Gerät');
+assert.equal(H.worth(H.model(null, { config: view.config, kind: 'updates', updCheck: true })), false);
+// With only the update check removed, a non-admin's hold becomes a tap.
+globalThis.location = { pathname: '/dashboard' };
+window.casoraPopup = { enabled: true };
+window._casoraUpdCheck = { run() {} };
+document.querySelector = () => ({ hass: { states: {} } });
+const taps = [];
+const tile = { tagName: 'BUTTON-CARD', _config: { ...view.config, template: 'casora_updates',
+  hold_action: { action: 'more-info' }, tap_action: { action: 'none' } },
+  dispatchEvent: ev => taps.push(ev.detail.action) };
+action({ detail: { action: 'hold' }, composedPath: () => [tile], stopPropagation() {}, stopImmediatePropagation() {} });
+assert.deepEqual(taps, ['tap']);
 // Restzeit lesen und einzeilig zeigen.
 const now0 = Date.parse('2026-10-15T20:00:00Z');
 assert.equal(H.minutesLeft(st('sensor.r', '35', { unit_of_measurement: 'min' })), 35);
@@ -200,6 +240,8 @@ assert.ok(ex[0].ask && ex[0].svc === 'switch.turn_off' && ex[0].entity === 'swit
 assert.ok(!ex[1].ask && ex[1].svc === 'switch.turn_on', 'Aufnahme an ohne Rückfrage');
 m = H.model(FS['camera.hof'], { tapPopup: true, extra: ex, states: FS });
 assert.deepEqual(m.acts.map((x) => x.t), ['Live ansehen', 'Erkennung aus', 'Aufnahme an', 'Letzte Erkennung', 'Aufnahmen', 'In Frigate öffnen']);
+assert.deepEqual(H.model(FS['camera.hof'], { ...view, extra: ex }).acts.map(x => x.t),
+  ['Live ansehen', 'Letzte Erkennung', 'Aufnahmen', 'In Frigate öffnen']);
 assert.deepEqual(H.extras(fh, 'camera.hof', 'casora_camera', {}), [], 'normale Kamera-Kachel: keine Frigate-Einträge');
 // Reolink-Türklingel (24-klingel.js): Live (Kamera), Mithören, Schnellantworten (Nachricht als Beschriftung) mit Rückfrage; oben „Öffnen“.
 new Function(fs.readFileSync(new URL('../../custom_components/casora/scripts/local/24-klingel.js', import.meta.url), 'utf8'))();
@@ -217,6 +259,7 @@ assert.deepEqual(ex.map((x) => x.t + (x.sub ? ':' + x.sub : '')), ['Mithören', 
 assert.ok(ex[1].ask && ex[1].svc === 'select.select_option' && ex[1].data.option === 'Komme sofort', 'Schnellantwort fragt nach');
 m = H.model(KS['camera.pforte_sub'], { tapPopup: true, extra: ex, states: KS });
 assert.deepEqual(m.acts.map((x) => x.t), ['Live ansehen', 'Mithören', 'Komme sofort']);
+assert.deepEqual(H.model(KS['camera.pforte_sub'], { ...view, extra: ex }).acts.map(x => x.t), ['Live ansehen', 'Mithören']);
 assert.equal(m.main.t, 'Öffnen', 'ohne Kachelart: Öffnen wie Tippen');
 // 16.10.: ein Wort für alle Info-Kacheln (Frigate, Kaffee, Klingel) – „Öffnen“ mit Pfeil, nicht mehr „Details“.
 const km = H.model(KS['camera.pforte_sub'], { tapPopup: true, extra: ex, states: KS, kind: 'doorbell' }).main;

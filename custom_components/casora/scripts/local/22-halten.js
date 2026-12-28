@@ -39,6 +39,18 @@
   // mit Rückfrage; nur, was das Gerät wirklich kann; ohne Bedienung kein Menü (H.worth) – dann wie Tippen.
   H.model = function (st, o) {
     o = o || {};
+    var m = buildMenu(st, o);
+    var view = window.casoraViewOnly;
+    if (view && (view(o.config) || view(st && st.entity_id))) {
+      m.viewOnly = true;
+      if (m.main && !m.main.open) m.main = null;
+      m.quick = [];
+      m.timer = null;
+      m.acts = m.acts.filter(function (x) { return x.key === 'live' || x.key === 'nav'; });
+    }
+    return m;
+  };
+  var buildMenu = function (st, o) {
     var m = { main: null, quick: [], timer: null, acts: [], rows: [], info: o.info || null };
     // Kachel ohne Gerät (Müll, Lüften, Rezept …): Öffnen wie Tippen und Bearbeiten.
     if (!st) {
@@ -587,7 +599,7 @@
         }
         if (/^https:\/\/cookidoo\./.test(String(ra.link || ''))) {
           var link = String(ra.link);
-          out.push({ key: 'fn', t: 'Rezept öffnen', ic: 'mdi:open-in-new', fn: function () { window.open(link, '_blank', 'noopener'); } });
+          out.push({ key: 'nav', t: 'Rezept öffnen', ic: 'mdi:open-in-new', fn: function () { window.open(link, '_blank', 'noopener'); } });
         }
       }
       // Pulse: Panel; „Batterie gewechselt“, wenn genau ein Gerät einen Batterie-Grund hat (mit Rückfrage).
@@ -710,6 +722,7 @@
     var ts = h.states[TIMERS];
     var cfg = (tile && tile._config) || {}, tpl = [].concat(cfg.template || []).join(' '), V = cfg.variables || {};
     var o = {
+      config: cfg,
       admin: window.casoraIsAdmin ? window.casoraIsAdmin() : !!(h.user && h.user.is_admin),
       device: !!e.device_id,
       timers: ts ? ((ts.attributes || {}).timers || {}) : null,
@@ -1060,7 +1073,8 @@
       window.casoraPopup.nativeMoreInfo(id);
       return true;
     }
-    if (mode !== 'popup' && (!id || h.states[id]) && H.worth(modelFor(h, id, tile))) {
+    var menu = mode !== 'popup' && (!id || h.states[id]) && modelFor(h, id, tile);
+    if (H.worth(menu)) {
       if (H.open(tile, { src: src, via: H.via(cfg) })) {
         // button-card vibriert beim Halten erst in seiner Aktion – die fangen wir ab, also hier (wie hold_action haptic: medium).
         if (window.casoraHaptic) window.casoraHaptic('medium');
@@ -1069,7 +1083,7 @@
       return false;
     }
     // Nichts zu bedienen bzw. „Popup öffnen“ eingestellt: Halten tut dasselbe wie Tippen, wenn Tippen das Popup öffnet.
-    if (popupish(cfg.tap_action) || tapOpens(cfg.tap_action)) { tapLike(tile, src); return true; }
+    if ((menu && menu.viewOnly) || tapOpens(cfg.tap_action)) { tapLike(tile, src); return true; }
     return false;
   };
   window.addEventListener('action', function (ev) {

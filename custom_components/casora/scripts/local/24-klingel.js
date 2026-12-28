@@ -739,7 +739,7 @@
     var S = hass.states || {}, c = KL.find(hass, id), s = KL.status(c, S), out = [];
     // Mithören nur mit Live-Bild (Standbild-Kamera hat keinen Ton).
     if (!s.dead && !s.privacy && s.audio !== false && streamOf(S[id])) {
-      out.push({ key: 'fn', t: 'Mithören', ic: 'mdi:volume-high', fn: function () { KL.listen(id); } });
+      out.push({ key: 'nav', t: 'Mithören', ic: 'mdi:volume-high', fn: function () { KL.listen(id); } });
     }
     // Schnellantworten: die Nachricht selbst ist die Beschriftung (vorher „Schnellantwort“ + abgeschnittene Nachricht),
     // Rückfrage und Meldung nennen sie; selbst gewählter Text – nicht übersetzen (lit). Bei Privatsphäre keine.

@@ -3140,12 +3140,12 @@
     if (nw || (s.last && c.objs[s.last.o] && c.objs[s.last.o].img && S[c.objs[s.last.o].img])) {
       var lo = s.last ? s.last.o : nw.o, lat = s.last ? s.last.at : nw.start;
       var img = s.last && c.objs[s.last.o] ? c.objs[s.last.o].img : null;
-      out.push({ key: 'fn', t: 'Letzte Erkennung', ic: 'mdi:image-outline', fn: function () { F.latest(hass, c, lo, img, lat); } });
+      out.push({ key: 'nav', t: 'Letzte Erkennung', ic: 'mdi:image-outline', fn: function () { F.latest(hass, c, lo, img, lat); } });
     }
     // Aufnahmen ab jetzt (Ende der Aufnahme − 1 Min.) – nur, wenn die Kamera aufnehmen kann.
-    if (c.sw.recordings && S[c.sw.recordings]) out.push({ key: 'fn', t: 'Aufnahmen', ic: 'mdi:filmstrip-box-multiple', fn: function () { F.recView(id, null, null, camBack(id), 0, { now: true }); } });
+    if (c.sw.recordings && S[c.sw.recordings]) out.push({ key: 'nav', t: 'Aufnahmen', ic: 'mdi:filmstrip-box-multiple', fn: function () { F.recView(id, null, null, camBack(id), 0, { now: true }); } });
     var ui = F.ui(hass, c);
-    if (ui) out.push({ key: 'fn', t: 'In Frigate öffnen', ic: 'mdi:open-in-new', fn: function () { go(ui); } });
+    if (ui) out.push({ key: 'nav', t: 'In Frigate öffnen', ic: 'mdi:open-in-new', fn: function () { go(ui); } });
     return out;
   };
 })();
