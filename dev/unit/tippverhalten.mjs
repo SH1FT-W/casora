@@ -41,9 +41,10 @@ const w = {
   casoraHaptic() {}, casoraNotice: (d) => notices.push(d.message), location: { pathname: '/x' },
 };
 const calls = [];
+let serviceResult;
 const documentListeners = {};
 const doc = {
-  querySelector: () => ({ hass: { states, callService: (...args) => calls.push(args) } }),
+  querySelector: () => ({ hass: { states, callService: (...args) => { calls.push(args); return serviceResult; } } }),
   addEventListener(type, fn) { (documentListeners[type] ||= []).push(fn); },
   removeEventListener() {},
 };
@@ -128,7 +129,7 @@ delete w.casoraConfirmSpec;
 const dispatch = (type, path, x = 0, isTrusted = true) => {
   let stopped = false;
   const event = {
-    type, detail: type === 'click' ? 1 : 0, isTrusted, touches: [{ clientX: x, clientY: 0 }],
+    type, detail: type === 'click' ? 1 : 0, isTrusted, clientX: x, clientY: 0, touches: [{ clientX: x, clientY: 0 }],
     composedPath: () => path,
     preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() { stopped = true; },
   };
@@ -184,6 +185,41 @@ touch(normalPath);
 dispatch('click', normalPath);
 assert.deepEqual(calls, [['number', 'set_value', { value: 15 }, { entity_id: 'number.chime_silent_time' }]],
   'Normal: one write for the touch and its click echo');
+
+// Drag the number slider through the shared action listeners, and reject the write.
+const volSpec = JSON.stringify({ domain: 'number', service: 'set_value', field: 'value',
+  scale: [0, 4, 1], target: { entity_id: 'number.chime_volume' }, numberValue: true });
+const fill = { style: { width: '75%' } };
+const valueLabel = {};
+const volume = {
+  ...el({ 'data-casora-slider': volSpec }), dataset: { casoraSlider: volSpec, casoraAxis: 'x', casoraLabel: 'Lautstärke' },
+  isConnected: true, classList: { add() {}, remove() {}, contains: () => false }, setAttribute() {},
+  getBoundingClientRect: () => ({ left: 0, width: 100 }),
+  getRootNode: () => doc,
+  querySelector: (q) => q === '.hui-sl-fill' ? fill : null,
+  querySelectorAll: (q) => q === '.hui-sl-number' ? [valueLabel] : [],
+};
+globalThis.requestAnimationFrame = () => 1;
+const volumePath = [volume, content, normal];
+w.casoraPopup.element = pop;
+const keyGuard = listeners.keydown.find((l) => l.cap).fn;
+let blockedVolumeKey = false;
+keyGuard({ type: 'keydown', key: 'ArrowRight', composedPath: () => [volume, content, pop],
+  preventDefault() {}, stopImmediatePropagation() { blockedVolumeKey = true; } });
+assert.ok(blockedVolumeKey, 'View only also blocks slider adjustment keys');
+w.casoraPopup.element = normal;
+let failVolume;
+serviceResult = new Promise((_, reject) => { failVolume = reject; });
+dispatch('pointerdown', volumePath, 38);
+dispatch('pointerup', volumePath);
+assert.deepEqual(calls.at(-1), ['number', 'set_value', { value: 2 }, { entity_id: 'number.chime_volume' }]);
+assert.equal(Number(valueLabel.textContent), 2);
+failVolume(new Error('Unavailable'));
+await serviceResult.catch(() => {});
+assert.equal(fill.style.width, '75%', 'a failed write restores the previous volume');
+serviceResult = undefined;
+delete globalThis.requestAnimationFrame;
+calls.pop();
 
 // Use the document touch dispatcher for confirm controls and sub-page navigation too.
 w.casoraPopup.element = pop;

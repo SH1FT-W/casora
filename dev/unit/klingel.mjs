@@ -316,7 +316,7 @@ assert.deepEqual(KL.candidate({ candidate: 'candidate:2' }), { candidate: 'candi
 assert.deepEqual(KL.candidate({ candidate: 'candidate:3', sdpMLineIndex: 1 }), { candidate: 'candidate:3', sdpMLineIndex: 1 }, 'vorhandene Angabe bleibt');
 
 // Popup-Aufbau: Schnellantworten nur mit Nachrichten, Einstellungen als „Mehr“.
-window._casoraSoftKit = { secCard: (w, code) => ({ code }), layout: (o) => o };
+window._casoraSoftKit = { secCard: (watch, code) => ({ watch, code }), layout: (o) => o };
 let p = KL.popup(states[ID], states, hass, { talk: true });
 assert.deepEqual(Object.keys(p.fields), ['hero', 'live', 'hist', 'say', 'more']);
 assert.equal(p.fields.live.card.type, 'custom:casora-klingel-live'); assert.equal(p.fields.live.card.talk, true);
@@ -422,7 +422,6 @@ assert.ok(!p.fields.say, 'ohne Nachrichten und Sirene kein Abschnitt'); assert.e
   register('number.elsewhere_silent', 'elsewhere');
   register('number.decoy_silent', 'decoy');
   register('number.unrelated_silent', 'unrelated');
-  register('select.visitor_tone', 'upstairs', 'visitor_tone');
   register('sensor.not_a_control', 'upstairs');
   register('number.wrong_platform', 'upstairs', 'silent_time', 'other');
   const reopened = openSound();
@@ -446,6 +445,73 @@ assert.ok(!p.fields.say, 'ohne Nachrichten und Sirene kein Abschnitt'); assert.e
   openSound()(chimeHass.states, chimeHass);
   assert.equal(chimeRows[0].value, '30 Min.', 'a mocked doorbell can use a linked Reolink control');
   assert.ok(presets.every(({ svc }) => svc.target.entity_id === second), 'a mock control cannot replace the Reolink control');
+  const volume = 'number.entry_volume';
+  register(volume, 'indoor', 'volume');
+  chimeHass.entities = { ...chimeHass.entities };
+  delete chimeHass.entities[indoor];
+  chimeHass.states[volume] = { state: '3', attributes: { min: 0, max: 4, step: 1 } };
+  const volumeSliders = [];
+  const originalSlider = UIx.slider;
+  UIx.slider = (o) => { volumeSliders.push(o); return originalSlider(o); };
+  const renderVolume = openSound();
+  renderVolume(chimeHass.states, chimeHass);
+  assert.ok(sub.content.fields.v.card.watch.includes(volume), 'Sound updates when the chime volume changes');
+  assert.equal(volumeSliders.length, 1, 'a volume-only chime has a slider');
+  assert.equal(volumeSliders[0].label, 'Lautstärke');
+  assert.equal(volumeSliders[0].value, 75);
+  assert.deepEqual(volumeSliders[0].svc, {
+    domain: 'number', service: 'set_value', field: 'value', scale: [0, 4, 1], target: { entity_id: volume }, numberValue: true,
+  });
+  const tone = 'select.visitor_tone';
+  chimeHass.entities = { ...chimeHass.entities };
+  delete chimeHass.entities[second];
+  register(tone, 'upstairs', 'visitor_tone');
+  register('select.motion_tone', 'upstairs', 'motion_tone');
+  chimeHass.states[tone] = { entity_id: tone, state: 'off', attributes: { options: ['off', 'tone_2'] } };
+  chimeHass.formatEntityState = (_st, option) => ({ tone_2: 'Melodie 2' })[option];
+  const renderControls = openSound();
+  assert.ok(sub.content.fields.v.card.watch.includes(tone));
+  assert.match(renderControls(chimeHass.states, chimeHass), /<group Klingelton für Besucher>/);
+  assert.deepEqual(chimeRows.map(({ label, svc }) => [label, svc]), [
+    ['Aus', undefined],
+    ['Melodie 2', { domain: 'select', service: 'select_option', data: { option: 'tone_2' }, target: { entity_id: tone } }],
+  ]);
+  chimeHass.states[tone].state = 'unavailable';
+  renderControls(chimeHass.states, chimeHass);
+  assert.deepEqual(chimeRows.map(({ sub, svc }) => [sub, svc]), [['Nicht verfügbar', undefined]]);
+
+  register(indoor, 'indoor');
+  chimeHass.entities = { ...chimeHass.entities, [tone]: { ...chimeHass.entities[tone], device_id: 'indoor' } };
+  const groups = [];
+  UIx.group = (rows, label) => { chimeRows = rows; groups.push({ rows, label }); return g0(rows, label); };
+  const renderCauses = openSound();
+  for (const timer of [false, true]) {
+    for (const zero of [false, true]) {
+      for (const off of [false, true]) {
+        chimeHass.states[indoor].state = timer ? '30' : '0';
+        chimeHass.states[volume].state = zero ? '0' : '3';
+        chimeHass.states[tone].state = off ? 'off' : 'tone_2';
+        groups.length = 0;
+        volumeSliders.length = 0;
+        renderCauses(chimeHass.states, chimeHass);
+        const end = groups[0].rows.find(({ label }) => label === 'Stummschaltung beenden');
+        assert.equal(!!end, timer);
+        if (end) assert.equal(end.svc.target.entity_id, indoor);
+        assert.equal(volumeSliders[0].icon === 'mdi:alert-circle-outline', zero);
+        const toneRows = groups.find(({ label }) => label === 'Klingelton für Besucher').rows;
+        assert.deepEqual(toneRows.filter(({ iconTone }) => iconTone === 'warn').map(({ label }) => label), off ? ['Aus'] : []);
+      }
+    }
+  }
+  chimeHass.states[indoor].state = 'unknown';
+  chimeHass.states[volume].state = 'unavailable';
+  chimeHass.states[tone].state = 'unknown';
+  groups.length = 0;
+  volumeSliders.length = 0;
+  renderCauses(chimeHass.states, chimeHass);
+  assert.equal(volumeSliders.length, 0);
+  assert.ok(groups.slice(0, 3).every(({ rows }) => rows.length === 1 && rows[0].sub === 'Nicht verfügbar' && !rows[0].svc));
+  UIx.slider = originalSlider;
   UIx.segments = originalSegments; UIx.group = g0; delete UIx.section;
   globalThis.document.querySelector = q0; delete window.casoraPopup; delete UIx.v3; delete UIx.stage;
 }
