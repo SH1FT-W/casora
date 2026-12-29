@@ -119,7 +119,7 @@ assert.ok(blocked, 'the head switch: blocked (and hidden)');
 // A page button (Move here) is a view tap, but with the control mark (data-casora-act) the guard blocks it in a View only popup.
 assert.ok(!click(el({ 'data-casora-page': 'musicMove|a|b' })), 'a page button: allowed');
 assert.ok(click(el({ 'data-casora-page': 'musicMove|a|b', 'data-casora-act': '' }), el({}, 'hui-row')), 'a page button with the control mark: blocked');
-assert.ok(!click(el({ 'data-casora-more-tg': '', 'data-casora-pick': '' })), 'View only allows opening the ringtone choices');
+assert.ok(!click(el({ 'data-casora-more-tg': '', 'data-kl-tone-disclosure': '' })), 'View only allows opening the ringtone choices');
 w.casoraPopup = { element: { hasAttribute: (a) => a === 'open' } };
 assert.ok(!click(el({ 'data-casora-svc': '{}' })), 'a normal popup is untouched');
 
@@ -133,6 +133,11 @@ assert.match(volumeMarkup, /aria-label="Entry · Lautstärke"/);
 assert.match(volumeMarkup, /class="hui-sl-number">1<\/span> \/ 4/);
 assert.doesNotMatch(volumeMarkup, /class="hui-sl-ink"/, 'numeric slider has one visible label');
 assert.match(volumeMarkup, /\/casora_assets\/icons\/attention2\.svg/);
+const legacyVolumeMarkup = w._casoraUI.slider({ bar: true, label: 'Sprechen', ariaLabel: 'Sprechen',
+  value: 50, svc: { scale: [0, 20, 2] } });
+assert.match(legacyVolumeMarkup,
+  /role="slider" tabindex="0" aria-label="Sprechen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"/);
+assert.match(legacyVolumeMarkup, /Sprechen · 50 %/);
 assert.match(w._casoraUI.segments([{ label: '15 Min.', keyboard: true, pressed: true }]),
   /data-casora-key="" role="button" tabindex="0" aria-pressed="true"/);
 assert.match(w._casoraUI.group([{ label: 'Aus', keyboard: true, expanded: false }]),
@@ -237,8 +242,8 @@ const disclosureBox = {
   hasAttribute: () => false,
 };
 const disclosure = {
-  ...el({ 'data-casora-key': '', 'data-casora-more-tg': '', 'data-casora-pick': '' }, 'hui-row'),
-  dataset: { casoraMoreTg: '', casoraPick: '' },
+  ...el({ 'data-casora-key': '', 'data-casora-more-tg': '', 'data-kl-tone-disclosure': '' }, 'hui-row'),
+  dataset: { casoraMoreTg: '' },
   closest: () => disclosureBox,
   setAttribute: (name, value) => { if (name === 'aria-expanded') expanded = value; },
   click() { dispatch('click', [this, content, pop], 0, false); },
@@ -250,7 +255,16 @@ for (const [key, expected] of [['Enter', true], [' ', false]]) {
   assert.equal(disclosureOpen, expected, 'View only allows toggling the ringtone choices');
   assert.equal(expanded, String(expected), 'the disclosure exposes its new state');
 }
-assert.equal(calls.length, 1, 'opening or closing the list does not send a service call');
+delete w._casoraUILastTap;
+touch([disclosure, content, pop]);
+assert.equal(disclosureOpen, true, 'View only also allows disclosure by touch');
+assert.equal(w.casoraBlockViewTouch([el({ 'data-casora-pick': 'station' }), content, pop], false), true,
+  'Tanken pick rows no longer inherit the chime disclosure exception');
+assert.equal(w.casoraBlockViewTouch([el({ 'data-kl-tone-disclosure': '', 'data-casora-svc': toneSpec }), content, pop], false), true,
+  'a service attribute takes precedence over the disclosure exception');
+touch([keyboardTone, content, pop]);
+dispatch('click', [keyboardTone, content, pop]);
+assert.equal(calls.length, 1, 'opening the list and tapping a choice in View only sends no service call');
 w.casoraPopup.element = normal;
 
 // Drag the number slider through the shared action listeners, and reject the write.
@@ -288,19 +302,23 @@ serviceResult = undefined;
 delete globalThis.requestAnimationFrame;
 calls.pop();
 const speakerSpec = JSON.stringify({ domain: 'number', service: 'set_value', field: 'value',
-  scale: [0, 100, 1], target: { entity_id: 'number.doorbell_speaker' } });
+  scale: [0, 20, 2], target: { entity_id: 'number.doorbell_speaker' } });
 const speakerFill = { style: { width: '50%' } };
+const speakerAttrs = { 'data-casora-slider': speakerSpec, role: 'slider', 'aria-valuenow': '50' };
 const speaker = {
-  ...volume, dataset: { casoraSlider: speakerSpec, casoraAxis: 'x' },
+  ...volume, ...el(speakerAttrs), classList: volume.classList,
+  dataset: { casoraSlider: speakerSpec, casoraAxis: 'x' },
+  setAttribute: (name, value) => { speakerAttrs[name] = value; },
   querySelector: (q) => q === '.hui-sl-fill' ? speakerFill : null,
   querySelectorAll: () => [],
 };
 dispatch('keydown', volumePath, 0, true, 'ArrowLeft');
 dispatch('keydown', [speaker, content, normal], 0, true, 'ArrowRight');
+assert.equal(speakerAttrs['aria-valuenow'], '60', 'the legacy slider still announces a percentage after a device step');
 await new Promise((resolve) => setTimeout(resolve, 450));
 assert.deepEqual(calls.splice(-2), [
   ['number', 'set_value', { value: 2 }, { entity_id: 'number.chime_volume' }],
-  ['number', 'set_value', { value: 51 }, { entity_id: 'number.doorbell_speaker' }],
+  ['number', 'set_value', { value: 12 }, { entity_id: 'number.doorbell_speaker' }],
 ], 'using the keyboard on adjacent sliders preserves both independent writes');
 
 // Use the document touch dispatcher for confirm controls and sub-page navigation too.

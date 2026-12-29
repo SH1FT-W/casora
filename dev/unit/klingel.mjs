@@ -351,6 +351,20 @@ assert.ok(!p.fields.say, 'ohne Nachrichten und Sirene kein Abschnitt'); assert.e
   assert.match(sub.content.fields.v.card.code, /sec\("vol"/);
   const vol = n(KL.sec('vol', c3, states, h3));
   assert.ok(/<label Lautstärke>.*<slider Klingelton=40 \[0,100,1\]>.*<slider Sprechen=50.*<slider Lautsprecher=80/.test(vol), 'v3: the volume sliders: ' + vol);
+  const doorbellSliders = [];
+  const renderSlider = UIx.slider;
+  UIx.slider = (o) => { doorbellSliders.push(o); return renderSlider(o); };
+  for (const part of ['vol', 'more']) {
+    doorbellSliders.length = 0;
+    KL.sec(part, c3, states, h3);
+    assert.deepEqual(doorbellSliders.map(({ ariaLabel, value, svc, singleLabel }) =>
+      [ariaLabel, value, svc.scale, svc.numberValue, singleLabel]), [
+      ['Klingelton', 40, [0, 100, 1], undefined, part === 'vol'],
+      ['Sprechen', 50, [0, 100, 1], undefined, part === 'vol'],
+      ['Lautsprecher', 80, [0, 100, 1], undefined, part === 'vol'],
+    ], part + ' exposes all three legacy percentage sliders by name');
+  }
+  UIx.slider = renderSlider;
   // Without any volume entity: no row.
   const cNo = Object.assign({}, c3, { vol: {} });
   assert.equal(KL.sec('tonrow', cNo, states, h3), '', 'no volume, no row');
@@ -473,10 +487,11 @@ assert.ok(!p.fields.say, 'ohne Nachrichten und Sirene kein Abschnitt'); assert.e
   register('select.motion_tone', 'upstairs', 'motion_tone');
   chimeHass.states[tone] = { entity_id: tone, state: 'off', attributes: { options: ['off', 'tone_2'] } };
   chimeHass.formatEntityState = (_st, option) => ({ tone_2: 'Melodie 2' })[option];
-  let visitorToneRows;
+  let visitorToneRows, toneOptions;
   UIx.group = (rows, label) => {
     chimeRows = rows;
     if (label === 'Klingelton für Besucher') visitorToneRows = rows;
+    if (!label && rows.some((row) => row.svc?.service === 'select_option')) toneOptions = rows;
     return g0(rows, label);
   };
   const renderControls = openSound();
@@ -491,11 +506,22 @@ assert.ok(!p.fields.say, 'ohne Nachrichten und Sirene kein Abschnitt'); assert.e
   const compact = renderControls(chimeHass.states, chimeHass);
   assert.match(compact, /<div class="hui-more kl-tone" data-casora-more="[^"]+">/);
   assert.match(compact, /<div class="kl-tone-head"><group Klingelton für Besucher>Aus=/, 'the collapsed picker shows the reported choice');
+  assert.deepEqual(visitorToneRows[0].attrs,
+    { 'data-casora-more-tg': '', 'data-kl-tone-disclosure': '', 'data-casora-nodismiss': '', 'data-kl-warning': '' });
+  assert.equal(visitorToneRows[0].svc, undefined, 'the disclosure is independent of the write actions');
   const pickerId = compact.match(/data-casora-more="([^"]+)"/)[1];
   window._casoraMoreOpen[pickerId] = true;
   assert.match(renderControls(chimeHass.states, chimeHass), /class="hui-more kl-tone open"/);
+  assert.equal(visitorToneRows[0].iconTone, 'warn', 'the expanded picker keeps the Off warning in its header');
+  assert.equal(toneOptions.filter(({ iconTone }) => iconTone === 'warn').length, 0,
+    'the options do not repeat the header warning');
+  assert.equal(toneOptions.find(({ label }) => label === 'Aus').current, true, 'Off remains the current choice');
   chimeHass.states[tone].state = 'tone_2';
   assert.doesNotMatch(renderControls(chimeHass.states, chimeHass), /class="hui-more kl-tone open"/);
+  chimeHass.states[tone].state = 'unlisted_tone';
+  assert.doesNotMatch(renderControls(chimeHass.states, chimeHass), /unlisted_tone/);
+  assert.equal(visitorToneRows[0].label, 'Unbekannt', 'an unlisted state uses a generic fallback');
+  assert.ok(toneOptions.every(({ current, svc }) => !current && svc), 'only reported options are selectable');
   chimeHass.states[tone].attributes.options.splice(2);
   chimeHass.states[tone].state = 'unavailable';
   renderControls(chimeHass.states, chimeHass);

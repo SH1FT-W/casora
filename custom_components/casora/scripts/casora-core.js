@@ -1330,7 +1330,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   // View only in the popup (Hemma round #12): while a View only tile's popup is open, a tap on anything that would
   // switch does nothing (says why once). Rows that only open (a device, a sub page, a link, a chart) and the
   // head's ‹, ✕ and gear still work. Window capture: before the popup's own handlers on the document.
-  var VIEW_OK = ['data-casora-mi', 'data-casora-page', 'data-casora-go', 'data-casora-open', 'data-casora-esc', 'data-casora-pick', 'href'];
+  var VIEW_OK = ['data-casora-mi', 'data-casora-page', 'data-casora-go', 'data-casora-open', 'data-casora-esc', 'data-kl-tone-disclosure', 'href'];
   var VIEW_CTL = ['data-casora-svc', 'data-casora-cf', 'data-casora-arm', 'data-casora-slider', 'data-casora-act'];
   var VIEW_OK_CLS = /(^|\s)(header-close|header-back|header-gear|grab|scrim)(\s|$)/;
   var viewBlockedTarget = function (path) {

@@ -560,7 +560,7 @@
     var pct = v == null ? 0 : (v - mn) / (mx - mn) * 100;
     var svc = { domain: 'number', service: 'set_value', field: 'value', scale: [mn, mx, stp || 1], target: { entity_id: id } };
     if (chimeVolume) svc.numberValue = true;
-    var ariaLabel = opts.name ? opts.name + ' · ' + tr(label) : null;
+    var ariaLabel = opts.name ? opts.name + ' · ' + tr(label) : tr(label);
     var html = UI.slider({ value: chimeVolume ? pct : Math.round(pct), softHeight: 46, bar: true, small: true,
       label: label, ariaLabel: ariaLabel, singleLabel: !!opts.singleLabel, icon: chimeVolume ? 'attention2' : null, svc: svc });
     return opts.singleLabel ? html : '<div style="margin-top:8px;">' + html + '</div>';
@@ -610,8 +610,9 @@
     var st = S[id], opts = st && st.attributes && st.attributes.options;
     var label = 'Klingelton für Besucher';
     if (!st || bad(st.state) || !Array.isArray(opts) || !opts.length) return '';
-    var toneRow = function (option) {
-      var selected = option === st.state, warn = selected && muted, name = option === 'off' ? 'Aus' : option;
+    var compact = opts.length > 3;
+    var toneRow = function (option, warn) {
+      var selected = option === st.state, name = option === 'off' ? 'Aus' : option;
       if (option !== 'off') {
         try { if (hass && hass.formatEntityState) name = hass.formatEntityState(st, option) || option; } catch (e) { /* raw */ }
       }
@@ -623,14 +624,14 @@
       };
     };
     var rows = opts.map(function (option) {
-      var row = toneRow(option);
+      var row = toneRow(option, !compact && muted && option === st.state);
       if (row.selected) return Object.assign(row, { current: true });
       return Object.assign(row, {
         keyboard: true,
         svc: { domain: 'select', service: 'select_option', data: { option: option }, target: { entity_id: id } },
       });
     });
-    if (rows.length <= 3) return '<div class="kl-tone">' + UI.group(rows, label) + '</div>';
+    if (!compact) return '<div class="kl-tone">' + UI.group(rows, label) + '</div>';
 
     // Same inline disclosure as the appliance program picker; close when HA reports a different selection.
     var key = 'kl-tone:' + id;
@@ -638,11 +639,11 @@
     if (previousChimeTone[id] !== st.state) openPicks[key] = false;
     previousChimeTone[id] = st.state;
     var open = !!openPicks[key];
-    var current = toneRow(st.state);
+    var current = opts.indexOf(st.state) >= 0 ? toneRow(st.state, muted) : { label: 'Unbekannt' };
     var headHtml = UI.group([Object.assign(current, {
       selected: false, noChev: false, tappable: true, keyboard: true, expanded: open,
       ariaLabel: tr(label) + ' · ' + (current.labelLit ? current.label : tr(current.label)),
-      attrs: Object.assign({ 'data-casora-more-tg': '', 'data-casora-pick': '', 'data-casora-nodismiss': '' }, current.attrs),
+      attrs: Object.assign({ 'data-casora-more-tg': '', 'data-kl-tone-disclosure': '', 'data-casora-nodismiss': '' }, current.attrs),
     })], label);
     return '<div class="hui-more kl-tone' + (open ? ' open' : '') + '" data-casora-more="' + esc(key) + '">'
       + '<div class="kl-tone-head">' + headHtml + '</div><div class="kl-tone-options">' + UI.group(rows) + '</div></div>';
@@ -804,11 +805,13 @@
         + slider(UI, S, c.vol.spk, 'Lautsprecher', compactVolume);
       var chimesHtml = c.chimes.map(function (chime) { return chimeSection(UI, S, chime, hass); }).join('');
       return '<style>'
-        + '.kl-sound,.kl-sound-controls{display:flex;flex-direction:column;gap:8px;text-align:left;}'
+        + '.kl-sound,.kl-sound-controls{display:flex;flex-direction:column;text-align:left;}'
         + '.kl-sound{gap:var(--casora-popup-sec-gap,18px);}'
-        + '.kl-sound-controls .hui-seg,.kl-sound-controls .hui-seg.grid{gap:8px;}'
-        + '.kl-sound-controls > .kl-tone:not(:first-child){margin-top:10px;}'
-        + '.kl-tone-options{display:none;margin-top:8px;}.kl-tone.open > .kl-tone-options{display:block;}'
+        // Shared sliders emit a style tag before the control; space only the visible siblings.
+        + '.kl-sound-controls > :not(style) ~ :not(style){margin-top:var(--casora-space-2,8px);}'
+        + '.kl-sound-controls > :not(style) ~ .kl-tone{margin-top:18px;}'
+        + '.kl-sound-controls .hui-seg,.kl-sound-controls .hui-seg.grid{gap:var(--casora-space-2,8px);}'
+        + '.kl-tone-options{display:none;margin-top:var(--casora-space-2,8px);}.kl-tone.open > .kl-tone-options{display:block;}'
         + '.kl-tone-head .hui-chev{transform:rotate(90deg);}.kl-tone.open .kl-tone-head .hui-chev{transform:rotate(-90deg);}'
         + '.kl-sound [data-casora-key]:focus-visible,.kl-sound [role=slider]:focus-visible{'
         + 'outline:2px solid var(--casora-popup-tiles-text-primary,var(--primary-text-color));outline-offset:-2px;}'
