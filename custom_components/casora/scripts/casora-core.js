@@ -14589,7 +14589,7 @@ window.casoraMenuGlass = {
     if (soft() || o.bar) {
       var numberScale = o.svc && o.svc.numberValue && o.svc.scale;
       var number = numberScale ? scaledSliderValue(numberScale, v) : null;
-      var valueText = numberScale ? '<span>' + esc(o.label || '') + '</span> · <span class="hui-sl-number">' + number + '</span>' : lab + v + ' %';
+      var valueHtml = numberScale ? '<span>' + esc(o.label || '') + '</span> · <span class="hui-sl-number">' + esc(number) + '</span>' : lab + v + ' %';
       // Breiter, runder Balken mit Verlaufsfüllung; der Wert steht in der Füllung.
       // Gleiche Daten-Attribute wie senkrecht, data-casora-axis="x" schaltet Ziehen und
       // Live-Füllung auf die Breite um. Die Füllung zeigt immer den Wert (bei Jalousien die
@@ -14629,10 +14629,10 @@ window.casoraMenuGlass = {
         +   (o.label ? ' data-casora-label="' + esc(o.label) + '"' : '') + '>'
         +   '<div class="hui-sl-fill"' + live.replace(' data-casora-invert="1"', '')
         +     (live ? ' data-casora-axis="x"' : '') + ' style="width:' + v + '%"></div>'
-        +   '<div class="hui-sl-val">' + valueText + '</div>'
+        +   '<div class="hui-sl-val">' + valueHtml + '</div>'
         +   glyph
         +   '<div class="hui-sl-ink" aria-hidden="true" style="clip-path:inset(0 ' + (100 - v) + '% 0 0)">'
-        +     '<div class="hui-sl-val">' + valueText + '</div>' + glyph + '</div>'
+        +     '<div class="hui-sl-val">' + valueHtml + '</div>' + glyph + '</div>'
         + '</div>';
       return '<div style="font-family:' + T.font + ';">' + sOut + '</div>';
     }
