@@ -354,6 +354,84 @@ assert.ok(!p.fields.say, 'ohne Nachrichten und Sirene kein Abschnitt'); assert.e
   // Without any volume entity: no row.
   const cNo = Object.assign({}, c3, { vol: {} });
   assert.equal(KL.sec('tonrow', cNo, states, h3), '', 'no volume, no row');
+  const indoor = 'number.entry_silent';
+  const chimeHass = {
+    ...h3,
+    devices: { ...h3.devices, indoor: {
+      id: 'indoor', via_device_id: 'd_bell', manufacturer: 'Reolink',
+      name: 'Entry', model: 'Reolink Chime', identifiers: [['reolink', 'host_chime123']],
+    } },
+    entities: Object.fromEntries(Object.entries(h3.entities).filter(([id]) => !id.startsWith('number.'))),
+    states: { ...states, [indoor]: { state: '107', attributes: { min: 0, max: 720, step: 1 } } },
+  };
+  chimeHass.entities[indoor] = {
+    entity_id: indoor, device_id: 'indoor', platform: 'reolink', translation_key: 'silent_time', entity_category: 'config',
+  };
+  const chimePopup = KL.popup(chimeHass.states[ID], chimeHass.states, chimeHass, {});
+  assert.ok(chimePopup.fields.ton, 'Sound is reachable with an Indoor chime and no doorbell volume sliders');
+  let presets;
+  let chimeRows;
+  const originalSegments = UIx.segments;
+  UIx.segments = (items) => { presets = items; return '<presets>'; };
+  UIx.section = (_kind, body, title) => `<section ${title}>${body}</section>`;
+  UIx.group = (rows, label) => { chimeRows = rows; return g0(rows, label); };
+  globalThis.document.querySelector = (q) => (q === 'home-assistant' ? { hass: chimeHass } : null);
+  const openSound = () => {
+    const rowCode = chimePopup.fields.ton.card.code;
+    new Function('states', 'hass', rowCode)(chimeHass.states, chimeHass);
+    const [page, arg] = chimeRows[0].page.split('|');
+    window._casoraPages[page](arg);
+    return new Function('states', 'hass', sub.content.fields.v.card.code);
+  };
+  const renderSound = openSound();
+  assert.match(renderSound(chimeHass.states, chimeHass), /<section Innenklingel>/);
+  assert.deepEqual(presets.map(({ svc }) => svc), [15, 30, 60, 120, 240, 480].map((value) => ({
+    domain: 'number', service: 'set_value', data: { value }, target: { entity_id: indoor },
+  })));
+  assert.equal(chimeRows[0].value, '107 Min.', 'report the actual value without promising a countdown');
+  assert.equal(chimeRows[1].label, 'Stummschaltung beenden');
+  assert.deepEqual(chimeRows[1].svc, {
+    domain: 'number', service: 'set_value', data: { value: 0 }, target: { entity_id: indoor },
+  });
+  chimeHass.states[indoor] = { state: '0', attributes: { min: 0, max: 120, step: 30 } };
+  renderSound(chimeHass.states, chimeHass);
+  assert.deepEqual(presets.map(({ svc }) => svc.data.value), [30, 60, 120], 'filter by advertised range and step');
+  assert.equal(chimeRows[0].value, '0 Min.');
+  assert.equal(chimeRows.length, 1, 'external cancellation removes the end action');
+  chimeHass.states[indoor] = { state: 'unavailable', attributes: {} };
+  presets = null;
+  renderSound(chimeHass.states, chimeHass);
+  assert.equal(chimeRows.length, 1);
+  assert.equal(chimeRows[0].sub, 'Nicht verfügbar');
+  assert.equal(presets, null, 'no actions when the control is unavailable');
+  const second = 'number.upstairs_silent';
+  const register = (id, did, key = 'silent_time', platform = 'reolink') => {
+    chimeHass.entities[id] = { entity_id: id, device_id: did, platform, translation_key: key };
+    chimeHass.states[id] = { state: '30', attributes: { min: 0, max: 720, step: 1 } };
+  };
+  chimeHass.devices = {
+    ...chimeHass.devices,
+    upstairs: { ...chimeHass.devices.indoor, id: 'upstairs', name_by_user: 'Upstairs',
+      identifiers: [['reolink', 'host_chime456']] },
+    elsewhere: { ...chimeHass.devices.indoor, id: 'elsewhere', via_device_id: 'd_cam',
+      identifiers: [['reolink', 'other_chime123']] },
+    decoy: { ...chimeHass.devices.indoor, id: 'decoy', model: 'Other model' },
+    unrelated: { ...chimeHass.devices.indoor, id: 'unrelated', identifiers: [['other', 'host_chime123']] },
+  };
+  register(second, 'upstairs');
+  register('number.elsewhere_silent', 'elsewhere');
+  register('number.decoy_silent', 'decoy');
+  register('number.unrelated_silent', 'unrelated');
+  register('select.visitor_tone', 'upstairs', 'visitor_tone');
+  register('sensor.not_a_control', 'upstairs');
+  register('number.wrong_platform', 'upstairs', 'silent_time', 'other');
+  const reopened = openSound();
+  assert.equal((reopened(chimeHass.states, chimeHass).match(/<section Innenklingel>/g) || []).length, 2);
+  assert.equal(chimeRows[0].label, 'Upstairs');
+  assert.equal(chimeRows[0].value, '30 Min.', 'reopening uses the reported state');
+  assert.ok(presets.every(({ svc }) => svc.target.entity_id === second), 'the second section only targets its own number');
+  assert.equal(chimeRows[1].svc.target.entity_id, second);
+  UIx.segments = originalSegments; UIx.group = g0; delete UIx.section;
   globalThis.document.querySelector = q0; delete window.casoraPopup; delete UIx.v3; delete UIx.stage;
 }
 

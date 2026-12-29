@@ -104,7 +104,7 @@
     var me = R[id] || {}, dev = me.device_id ? D[me.device_id] : null;
     var c = { cam: id, device: me.device_id || null, name: dev ? String(dev.name_by_user || dev.name || '') : '',
       visitor: null, motion: null, det: {}, order: [], snap: null, quick: null, autoReply: null, autoTime: null,
-      vol: {}, sw: {}, led: null, ledLight: null, dayMode: null, siren: null, battery: null, wifi: null, dayNight: null, reolink: me.platform === 'reolink' };
+      vol: {}, chimes: [], sw: {}, led: null, ledLight: null, dayMode: null, siren: null, battery: null, wifi: null, dayNight: null, reolink: me.platform === 'reolink' };
     if (me.device_id) {
       Object.keys(R).forEach(function (eid) {
         var e = R[eid];
@@ -139,6 +139,21 @@
           else if (at.device_class === 'battery' && !c.battery) c.battery = eid;
         }
       });
+    }
+    if (me.device_id && (c.reolink || me.platform === 'casora_mock')) {
+      var chimes = {};
+      Object.keys(D).forEach(function (did) {
+        var d = D[did];
+        if (d.via_device_id !== me.device_id || d.model !== 'Reolink Chime'
+          || !(d.identifiers || []).some(function (ident) { return ident[0] === 'reolink'; })) return;
+        chimes[did] = { name: d.name_by_user || d.name || '' };
+      });
+      Object.keys(R).forEach(function (eid) {
+        var e = R[eid], chime = e && chimes[e.device_id];
+        if (!chime || e.disabled_by || e.platform !== me.platform) return;
+        if (eid.indexOf('number.') === 0 && e.translation_key === 'silent_time') chime.silentTime = eid;
+      });
+      c.chimes = Object.values(chimes).filter(function (chime) { return chime.silentTime; });
     }
     c.order.sort(function (x, y) { return ORDER.indexOf(x) - ORDER.indexOf(y); });
     // Nur merken, wenn die Zustände schon da sind: beim HA-Start kommt die Registry vor den Zuständen –
@@ -475,8 +490,9 @@
     }
     // Live-Bild links über den Schnellantworten (volle Breite wäre 16:9 über 850 px), rechts der Verlauf,
     // darunter über beide Spalten die Einstellungen („Mehr“).
-    return K.layout({ fields: f, top: ['hero'], left: ['live', 'say'], right: ['hist', 'more'],
-      narrowOrder: ['live', 'say', 'hist', 'more'], settings: id });
+    if (c.chimes.length) f.ton = { card: K.secCard(watch, call('tonrow'), states) };
+    return K.layout({ fields: f, top: ['hero'], left: ['live', 'say', 'ton'], right: ['hist', 'more'],
+      narrowOrder: ['live', 'say', 'ton', 'hist', 'more'], settings: id });
   };
   KL.stage = function (live, el) {
     if (window._casoraStageCard) window._casoraStageCard(el, live);
@@ -498,7 +514,8 @@
     if (!K || !h || !window.casoraPopup || !window.casoraPopup.sub) return;
     var c = KL.find(h, camId);
     var code = 'return window._casoraKlingel ? window._casoraKlingel.sec("vol", ' + JSON.stringify(c) + ', states, hass, this) : "";';
-    window.casoraPopup.sub({ title: 'Ton', content: K.layout({ fields: { v: { card: K.secCard(KL.watch(c), code, h.states) } }, top: [], left: ['v'], right: [] }) });
+    var watch = KL.watch(c).concat(c.chimes.map(function (chime) { return chime.silentTime; }));
+    window.casoraPopup.sub({ title: 'Ton', content: K.layout({ fields: { v: { card: K.secCard(watch, code, h.states) } }, top: [], left: ['v'], right: [] }) });
   };
 
   var pill = function (text, mid) {
@@ -529,6 +546,37 @@
     return '<div style="margin-top:8px;">' + UI.slider({ value: pct, softHeight: 46, bar: true, small: true, label: label,
       svc: { domain: 'number', service: 'set_value', field: 'value', scale: [mn, mx, stp || 1], target: { entity_id: id } } }) + '</div>';
   };
+
+  function chimeSection(UI, S, chime) {
+    var id = chime.silentTime, st = S[id], a = (st && st.attributes) || {};
+    var minutes = st && num(st.state);
+    var row = { icon: 'mdi:bell-sleep-outline', label: chime.name || 'Stummschaltung',
+      labelLit: !!chime.name, labelWrap: true, sub: chime.name ? 'Stummschaltung' : null };
+    if (minutes == null || minutes < 0) {
+      row.icon = 'mdi:alert-circle-outline';
+      row.sub = 'Nicht verfügbar';
+      return UI.section('control', UI.group([row]), 'Innenklingel');
+    }
+
+    var min = num(a.min), max = num(a.max), step = num(a.step);
+    var supports = function (value) {
+      if (min == null || max == null || value < min || value > max) return false;
+      if (!(step > 0)) return true;
+      var steps = (value - min) / step;
+      return Math.abs(steps - Math.round(steps)) < 1e-8;
+    };
+    var svc = function (value) {
+      return { domain: 'number', service: 'set_value', data: { value: value }, target: { entity_id: id } };
+    };
+    var presets = [15, 30, 60, 120, 240, 480].filter(supports).map(function (value) {
+      return { label: value < 60 ? value + ' Min.' : value / 60 + ' Std.', svc: svc(value), active: minutes === value };
+    });
+    row.value = minutes + ' Min.';
+    var rows = [row];
+    if (minutes > 0 && supports(0)) rows.push({ icon: 'mdi:bell-ring-outline', label: 'Stummschaltung beenden', svc: svc(0), noChev: true });
+    if (!presets.length && rows.length === 1) row.sub = 'Nicht verfügbar';
+    return UI.section('control', UI.group(rows) + (presets.length ? UI.segments(presets) : ''), 'Innenklingel');
+  }
 
   KL.sec = function (part, c, states, hass, el) {
     var out = KL.drawSec(part, c, states, hass, el);
@@ -653,12 +701,13 @@
     }
     if (part === 'vol') {
       var vs = slider(UI, S, c.vol.bell, 'Klingelton') + slider(UI, S, c.vol.speak, 'Sprechen') + slider(UI, S, c.vol.spk, 'Lautsprecher');
-      return vs ? UI.label('Lautstärke') + vs.replace('<div style="margin-top:8px;">', '<div>') : '';
+      var sections = c.chimes.map(function (chime) { return chimeSection(UI, S, chime); }).join('');
+      return sections + (vs ? UI.label('Lautstärke') + vs.replace('<div style="margin-top:8px;">', '<div>') : '');
     }
     if (part === 'tonrow') {
-      // v3 (#23): one row onto the sliders; only when the doorbell has a volume the popup can set.
-      var any = ['bell', 'speak', 'spk'].some(function (k) { return c.vol[k] && S[c.vol[k]] && !bad(S[c.vol[k]].state); });
-      return any ? UI.group([{ icon: 'mdi:volume-high', iconTone: 'accent', label: 'Ton', sub: 'Lautstärke', page: 'klingel-ton|' + c.cam }], null) : '';
+      // Sound is available for linked Indoor chimes or usable doorbell volume controls.
+      var any = c.chimes.length || ['bell', 'speak', 'spk'].some(function (k) { return c.vol[k] && S[c.vol[k]] && !bad(S[c.vol[k]].state); });
+      return any ? UI.group([{ icon: 'mdi:volume-high', iconTone: 'accent', label: 'Ton', sub: c.chimes.length ? 'Innenklingel' : 'Lautstärke', page: 'klingel-ton|' + c.cam }], null) : '';
     }
     if (part === 'more') {
       var secs = [];
