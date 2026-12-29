@@ -1333,11 +1333,9 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   var VIEW_OK = ['data-casora-mi', 'data-casora-page', 'data-casora-go', 'data-casora-open', 'data-casora-esc', 'href'];
   var VIEW_CTL = ['data-casora-svc', 'data-casora-cf', 'data-casora-arm', 'data-casora-slider', 'data-casora-act'];
   var VIEW_OK_CLS = /(^|\s)(header-close|header-back|header-gear|grab|scrim)(\s|$)/;
-  var viewGuard = window.casoraPopupViewGuard = function (e) {
+  var viewBlocks = function (path) {
     var pop = window.casoraPopup && window.casoraPopup.element;
     if (!pop || !pop.hasAttribute('view-only') || !pop.hasAttribute('open')) return;
-    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
-    var path = (e.composedPath && e.composedPath()) || [];
     var at = path.indexOf(pop);
     if (at < 0) return;
     // From the tapped element outwards: a control first (switch in a row) blocks, an opening row first lets it through;
@@ -1354,11 +1352,29 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
       }
       if (n.classList && (n.classList.contains('content') || n.classList.contains('header-switch'))) inside = true;
     }
-    if (!inside || (ok && !ctl)) return;
+    return inside && (!ok || ctl);
+  };
+  var viewServiceTouch;
+  window.casoraBlockViewServiceTouch = function (path, control) {
+    if (!viewBlocks(path)) return false;
+    viewServiceTouch = { control: control, at: Date.now() };
+    viewHint();
+    return true;
+  };
+  var viewGuard = function (e) {
+    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+    var path = (e.composedPath && e.composedPath()) || [];
+    if (!viewBlocks(path)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (e.type === 'click' || e.type === 'keydown' || e.type === 'touchend') viewHint();
-    return true;
+    if (e.type === 'click') {
+      var touch = viewServiceTouch;
+      viewServiceTouch = null;
+      // A compatibility click can follow a blocked service tap; the touch already showed the notice.
+      if (touch && e.detail > 0 && (!e.sourceCapabilities || e.sourceCapabilities.firesTouchEvents)
+        && Date.now() - touch.at < 400 && path.indexOf(touch.control) >= 0) return;
+      viewHint();
+    } else if (e.type === 'keydown') viewHint();
   };
   ['pointerdown', 'mousedown', 'pointerup', 'click', 'keydown'].forEach(function (t) { window.addEventListener(t, viewGuard, true); });
 
@@ -13202,8 +13218,6 @@ window.casoraMenuGlass = {
     };
     var fire = function (ev) {
       if (Date.now() - (window._casoraLastScrollTs || 0) < 400) return;
-      // A touch-only tap can dispatch a popup action without any of the window guard's events.
-      if (ev.type === 'touchend' && window.casoraPopupViewGuard && window.casoraPopupViewGuard(ev)) return;
       var path = (ev.composedPath && ev.composedPath()) || [ev.target];
       for (var i = 0; i < path.length; i++) {
         var t = path[i];
@@ -13381,6 +13395,8 @@ window.casoraMenuGlass = {
           return;
         }
         if (t && t.dataset && t.dataset.casoraSvc) {
+          // Block the service on a touch-only tap while leaving the event available for other touch handlers.
+          if (ev.type === 'touchend' && window.casoraBlockViewServiceTouch && window.casoraBlockViewServiceTouch(path, t)) return;
           // per-02 (10.10.2026): Plus/Minus (data-casora-step) – jeder Tipp zählt. Die 400-ms-Sperre
           // schluckte schnelle Tipps, und bis zum Neuzeichnen trug die Taste noch das alte Ziel.
           // Hier nur das Klick-Echo eines Fingertipps auslassen und vom zuletzt gesendeten Ziel weiterzählen.
@@ -13554,7 +13570,7 @@ window.casoraMenuGlass = {
       }
       if (moved) return;
       fire(ev);
-    }, { capture: true, passive: false });
+    }, true);
 
     var drag = null;
     // Weich: waagerechter Balken (data-casora-axis="x") misst von links.

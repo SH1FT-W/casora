@@ -128,7 +128,7 @@ delete w.casoraConfirmSpec;
 const dispatch = (type, path, x = 0) => {
   let stopped = false;
   const event = {
-    type, isTrusted: true, touches: [{ clientX: x, clientY: 0 }],
+    type, detail: type === 'click' ? 1 : 0, isTrusted: true, touches: [{ clientX: x, clientY: 0 }],
     composedPath: () => path,
     preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() { stopped = true; },
   };
@@ -156,13 +156,21 @@ const preset = chime(15, 'hui-sg');
 const end = chime(0, 'hui-row');
 const presetPath = [preset, content, pop];
 const endPath = [end, content, pop];
+let touchEnds = 0;
+doc.addEventListener('touchend', () => { touchEnds++; });
 notices.length = 0;
 touch(presetPath);
 assert.deepEqual(calls, [], 'View only: a touch-only preset sends no service');
-assert.equal(notices.length, 1, 'a blocked touch says why');
+assert.deepEqual(notices, ['Nur ansehen – hier wird nichts geschaltet'], 'a blocked touch says why immediately');
+assert.equal(touchEnds, 1, 'blocking a service leaves later touch cleanup listeners running');
+dispatch('click', presetPath);
+assert.deepEqual(calls, [], 'View only: the click echo still sends no service');
+assert.equal(notices.length, 1, 'the click echo does not repeat the notice');
 touch(endPath);
 assert.deepEqual(calls, [], 'View only: touch-only End sends no service');
+assert.equal(notices.length, 2, 'blocked End says why immediately');
 touch(presetPath, true);
+assert.deepEqual(calls, [], 'scrolling over the control sends no service');
 assert.equal(notices.length, 2, 'scrolling over the control adds no notice');
 
 const normal = w.casoraPopup.element = { hasAttribute: (a) => a === 'open' };
