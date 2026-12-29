@@ -486,6 +486,17 @@ assert.ok(!p.fields.say, 'ohne Nachrichten und Sirene kein Abschnitt'); assert.e
     ['Aus', undefined],
     ['Melodie 2', { domain: 'select', service: 'select_option', data: { option: 'tone_2' }, target: { entity_id: tone } }],
   ]);
+  chimeHass.states[tone].attributes.options.push('tone_3', 'tone_4');
+  window._casoraMoreOpen = {};
+  const compact = renderControls(chimeHass.states, chimeHass);
+  assert.match(compact, /<div class="hui-more kl-tone" data-casora-more="[^"]+">/);
+  assert.match(compact, /<div class="kl-tone-head"><group Klingelton für Besucher>Aus=/, 'the collapsed picker shows the reported choice');
+  const pickerId = compact.match(/data-casora-more="([^"]+)"/)[1];
+  window._casoraMoreOpen[pickerId] = true;
+  assert.match(renderControls(chimeHass.states, chimeHass), /class="hui-more kl-tone open"/);
+  chimeHass.states[tone].state = 'tone_2';
+  assert.doesNotMatch(renderControls(chimeHass.states, chimeHass), /class="hui-more kl-tone open"/);
+  chimeHass.states[tone].attributes.options.splice(2);
   chimeHass.states[tone].state = 'unavailable';
   renderControls(chimeHass.states, chimeHass);
   assert.deepEqual(chimeRows.map(({ sub, svc }) => [sub, svc]), [['Nicht verfügbar', undefined]]);
@@ -507,7 +518,7 @@ assert.ok(!p.fields.say, 'ohne Nachrichten und Sirene kein Abschnitt'); assert.e
         const end = groups[0].rows.find(({ label }) => label === 'Stummschaltung beenden');
         assert.equal(!!end, timer);
         if (end) assert.equal(end.svc.target.entity_id, indoor);
-        assert.equal(volumeSliders[0].icon === 'mdi:alert-circle-outline', zero);
+        assert.equal(volumeSliders[0].icon, 'attention2', 'use a shipped warning mask at volume zero');
         const toneRows = groups.find(({ label }) => label === 'Klingelton für Besucher').rows;
         assert.deepEqual(toneRows.filter(({ iconTone }) => iconTone === 'warn').map(({ label }) => label), off ? ['Aus'] : []);
       }

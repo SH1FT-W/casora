@@ -119,17 +119,28 @@ assert.ok(blocked, 'the head switch: blocked (and hidden)');
 // A page button (Move here) is a view tap, but with the control mark (data-casora-act) the guard blocks it in a View only popup.
 assert.ok(!click(el({ 'data-casora-page': 'musicMove|a|b' })), 'a page button: allowed');
 assert.ok(click(el({ 'data-casora-page': 'musicMove|a|b', 'data-casora-act': '' }), el({}, 'hui-row')), 'a page button with the control mark: blocked');
+assert.ok(!click(el({ 'data-casora-more-tg': '', 'data-casora-pick': '' })), 'View only allows opening the ringtone choices');
 w.casoraPopup = { element: { hasAttribute: (a) => a === 'open' } };
 assert.ok(!click(el({ 'data-casora-svc': '{}' })), 'a normal popup is untouched');
 
 // Dispatch the same touch sequence as the Sound popup, including its document action listener.
 const uiStart = core.indexOf('(function () {\n  if (window._casoraUI)');
 new Function('window', 'document', core.slice(uiStart, core.indexOf('\n})();', uiStart) + 6))(w, doc);
+const volumeMarkup = w._casoraUI.slider({ bar: true, label: 'Lautstärke', ariaLabel: 'Entry · Lautstärke',
+  value: 25, icon: 'attention2', svc: { numberValue: true, scale: [0, 4, 1] } });
+assert.match(volumeMarkup, /aria-label="Entry · Lautstärke"/);
+assert.match(volumeMarkup, /class="hui-sl-number">1<\/span> \/ 4/);
+assert.doesNotMatch(volumeMarkup, /class="hui-sl-ink"/, 'numeric slider has one visible label');
+assert.match(volumeMarkup, /\/casora_assets\/icons\/attention2\.svg/);
+assert.match(w._casoraUI.segments([{ label: '15 Min.', keyboard: true, pressed: true }]),
+  /role="button" tabindex="0" aria-pressed="true"/);
+assert.match(w._casoraUI.group([{ label: 'Aus', keyboard: true, expanded: false }]),
+  /role="button" tabindex="0" aria-expanded="false"/);
 delete w.casoraConfirmSpec;
-const dispatch = (type, path, x = 0, isTrusted = true) => {
+const dispatch = (type, path, x = 0, isTrusted = true, key) => {
   let stopped = false;
   const event = {
-    type, detail: type === 'click' ? 1 : 0, isTrusted, clientX: x, clientY: 0, touches: [{ clientX: x, clientY: 0 }],
+    type, key, detail: type === 'click' ? 1 : 0, isTrusted, clientX: x, clientY: 0, touches: [{ clientX: x, clientY: 0 }],
     composedPath: () => path,
     preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() { stopped = true; },
   };
@@ -185,6 +196,20 @@ touch(normalPath);
 dispatch('click', normalPath);
 assert.deepEqual(calls, [['number', 'set_value', { value: 15 }, { entity_id: 'number.chime_silent_time' }]],
   'Normal: one write for the touch and its click echo');
+const toneSpec = JSON.stringify({ domain: 'select', service: 'select_option',
+  data: { option: 'tone_2' }, target: { entity_id: 'select.visitor_tone' } });
+const keyboardTone = {
+  ...el({ 'data-casora-key': '', 'data-casora-svc': toneSpec }, 'hui-row'),
+  dataset: { casoraSvc: toneSpec },
+  click() { dispatch('click', [this, content, w.casoraPopup.element]); },
+};
+w.casoraPopup.element = pop;
+dispatch('keydown', [keyboardTone, content, pop], 0, true, 'Enter');
+assert.equal(calls.length, 1, 'View only blocks a ringtone choice from the keyboard');
+w.casoraPopup.element = normal;
+delete w._casoraUILastTap;
+dispatch('keydown', [keyboardTone, content, normal], 0, true, ' ');
+assert.deepEqual(calls.pop(), ['select', 'select_option', { option: 'tone_2' }, { entity_id: 'select.visitor_tone' }]);
 
 // Drag the number slider through the shared action listeners, and reject the write.
 const volSpec = JSON.stringify({ domain: 'number', service: 'set_value', field: 'value',
@@ -192,7 +217,7 @@ const volSpec = JSON.stringify({ domain: 'number', service: 'set_value', field: 
 const fill = { style: { width: '75%' } };
 const valueLabel = {};
 const volume = {
-  ...el({ 'data-casora-slider': volSpec }), dataset: { casoraSlider: volSpec, casoraAxis: 'x', casoraLabel: 'Lautstärke' },
+  ...el({ 'data-casora-slider': volSpec, role: 'slider' }), dataset: { casoraSlider: volSpec, casoraAxis: 'x', casoraLabel: 'Lautstärke' },
   isConnected: true, classList: { add() {}, remove() {}, contains: () => false }, setAttribute() {},
   getBoundingClientRect: () => ({ left: 0, width: 100 }),
   getRootNode: () => doc,
@@ -220,6 +245,21 @@ assert.equal(fill.style.width, '75%', 'a failed write restores the previous volu
 serviceResult = undefined;
 delete globalThis.requestAnimationFrame;
 calls.pop();
+const speakerSpec = JSON.stringify({ domain: 'number', service: 'set_value', field: 'value',
+  scale: [0, 100, 1], target: { entity_id: 'number.doorbell_speaker' } });
+const speakerFill = { style: { width: '50%' } };
+const speaker = {
+  ...volume, dataset: { casoraSlider: speakerSpec, casoraAxis: 'x' },
+  querySelector: (q) => q === '.hui-sl-fill' ? speakerFill : null,
+  querySelectorAll: () => [],
+};
+dispatch('keydown', volumePath, 0, true, 'ArrowLeft');
+dispatch('keydown', [speaker, content, normal], 0, true, 'ArrowRight');
+await new Promise((resolve) => setTimeout(resolve, 450));
+assert.deepEqual(calls.splice(-2), [
+  ['number', 'set_value', { value: 2 }, { entity_id: 'number.chime_volume' }],
+  ['number', 'set_value', { value: 51 }, { entity_id: 'number.doorbell_speaker' }],
+], 'using the keyboard on adjacent sliders preserves both independent writes');
 
 // Use the document touch dispatcher for confirm controls and sub-page navigation too.
 w.casoraPopup.element = pop;

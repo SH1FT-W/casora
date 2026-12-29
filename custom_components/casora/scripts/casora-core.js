@@ -1330,7 +1330,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   // View only in the popup (Hemma round #12): while a View only tile's popup is open, a tap on anything that would
   // switch does nothing (says why once). Rows that only open (a device, a sub page, a link, a chart) and the
   // head's ‹, ✕ and gear still work. Window capture: before the popup's own handlers on the document.
-  var VIEW_OK = ['data-casora-mi', 'data-casora-page', 'data-casora-go', 'data-casora-open', 'data-casora-esc', 'href'];
+  var VIEW_OK = ['data-casora-mi', 'data-casora-page', 'data-casora-go', 'data-casora-open', 'data-casora-esc', 'data-casora-pick', 'href'];
   var VIEW_CTL = ['data-casora-svc', 'data-casora-cf', 'data-casora-arm', 'data-casora-slider', 'data-casora-act'];
   var VIEW_OK_CLS = /(^|\s)(header-close|header-back|header-gear|grab|scrim)(\s|$)/;
   var viewBlockedTarget = function (path) {
@@ -12622,7 +12622,7 @@ window.casoraMenuGlass = {
         lead = icon(r.icon, r.iconTone);
       }
 
-      out += '<div class="hui-row hui-srow' + (tappable ? ' hui-tap' : '') + (r.selected ? ' hui-sel' : '') + (r.active ? ' hui-act' : '') + '"' + tap
+      out += '<div class="hui-row hui-srow' + (tappable ? ' hui-tap' : '') + (r.selected ? ' hui-sel' : '') + (r.active ? ' hui-act' : '') + '"' + tap + rowAttrsHtml(r)
         // The name the row shows (after the list's cut): the sub page it opens can carry it (r487, casoraSubTitle).
         + (r.entity && typeof r.label === 'string' && r.label.trim() ? ' data-casora-rn="' + esc(r.label.trim()) + '"' : '')
         + (r.bp ? ' data-casora-bp="' + esc(r.bp) + '"' : '')
@@ -12942,7 +12942,7 @@ window.casoraMenuGlass = {
         lead = icon(r.icon, r.iconTone);
       }
 
-      out += '<div class="hui-row' + (tappable ? ' hui-tap' : '') + '"' + tap
+      out += '<div class="hui-row' + (tappable ? ' hui-tap' : '') + '"' + tap + rowAttrsHtml(r)
         // The name the row shows (after the list's cut): the sub page it opens can carry it (r487, casoraSubTitle).
         + (r.entity && typeof r.label === 'string' && r.label.trim() ? ' data-casora-rn="' + esc(r.label.trim()) + '"' : '')
         + ' style="' + (tappable ? 'cursor:pointer;' : '')
@@ -13568,6 +13568,13 @@ window.casoraMenuGlass = {
     document.addEventListener('touchcancel', function () { tp = null; },
       { capture: true, passive: true });
     document.addEventListener('click', fire, true);
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      var el = ev.composedPath ? ev.composedPath()[0] : ev.target;
+      if (!el || !el.hasAttribute || !el.hasAttribute('data-casora-key')) return;
+      ev.preventDefault(); ev.stopPropagation();
+      if (!ev.repeat) el.click();
+    }, true);
     document.addEventListener('touchend', function (ev) {
       var moved = !!(tp && tp.moved);
       tp = null;
@@ -13657,6 +13664,7 @@ window.casoraMenuGlass = {
           el.setAttribute('aria-valuenow', String(value));
           el.querySelectorAll('.hui-sl-number').forEach(function (n) { n.textContent = value; });
         } else {
+          if (el.getAttribute('role') === 'slider') el.setAttribute('aria-valuenow', String(Math.round(pct)));
           el.querySelectorAll('.hui-sl-val').forEach(function (n) { n.textContent = lb + Math.round(Number(pct) || 0) + '\u202F%'; });
         }
         var ink = el.querySelector('.hui-sl-ink');
@@ -14038,7 +14046,17 @@ window.casoraMenuGlass = {
     document.addEventListener('touchcancel', tdialEnd, true);
     // Keys on a stage slider (role="slider"): arrows ±1, page up/down ±10, home/end; the service follows
     // 400 ms after the last key (one call for a held key).
-    var keyT = null;
+    var pendingSliderKeys = new WeakMap();
+    var adjustSlider = function (el, pct, cur) {
+      var pending = pendingSliderKeys.get(el);
+      var from = pending ? pending.from : cur;
+      paint(el, pct);
+      if (pending) clearTimeout(pending.timer);
+      pendingSliderKeys.set(el, { from: from, timer: setTimeout(function () {
+        pendingSliderKeys.delete(el);
+        commit({ el: el, pct: pct, from: from });
+      }, 400) });
+    };
     document.addEventListener('keydown', function (ev) {
       var el = ev.composedPath ? ev.composedPath()[0] : ev.target;
       if (!el || !el.dataset || el.dataset.casoraSlider === undefined || el.getAttribute('role') !== 'slider') return;
@@ -14046,7 +14064,7 @@ window.casoraMenuGlass = {
       var dl = el.dataset.casoraAxis === 'dial';
       // A dial steps by the device's step (0,5° …); page up/down by ten of them.
       var spec = dialSpec(el);
-      if ((dl || spec.numberValue) && by != null) by = by * dialStep(el);
+      if ((dl || spec.numberValue || (el.dataset.casoraAxis === 'x' && spec.scale)) && by != null) by = by * dialStep(el);
       var cur = shown(el);
       if (cur == null) cur = Number(el.getAttribute('aria-valuenow')) || 0;
       var pct = ev.key === 'Home' ? 0 : ev.key === 'End' ? 100 : by != null ? cur + by : null;
@@ -14054,10 +14072,7 @@ window.casoraMenuGlass = {
       ev.preventDefault(); ev.stopPropagation();
       pct = dl ? dialSnap(el, pct) : snapSlider(spec, pct);
       if (dl && spec.numberValue) pct = snapSlider(spec, pct);
-      var from = keyT ? keyT.from : cur;
-      paint(el, pct);
-      if (keyT) clearTimeout(keyT.t);
-      keyT = { from: from, t: setTimeout(function () { keyT = null; commit({ el: el, pct: pct, from: from }); }, 400) };
+      adjustSlider(el, pct, cur);
     }, true);
     // Mouse wheel over a dial: one step per notch, the service 400 ms after the last one (like the keys).
     document.addEventListener('wheel', function (ev) {
@@ -14070,10 +14085,7 @@ window.casoraMenuGlass = {
       var cur = shown(el);
       if (cur == null) cur = 0;
       var pct = dialSnap(el, cur + (ev.deltaY < 0 ? 1 : -1) * dialStep(el));
-      var from = keyT ? keyT.from : cur;
-      paint(el, pct);
-      if (keyT) clearTimeout(keyT.t);
-      keyT = { from: from, t: setTimeout(function () { keyT = null; commit({ el: el, pct: pct, from: from }); }, 400) };
+      adjustSlider(el, pct, cur);
     }, { capture: true, passive: false });
     window._casoraDialSet = function (el, pct) { if (!el.classList.contains('drag')) paint(el, pct); };
   }
@@ -14460,6 +14472,16 @@ window.casoraMenuGlass = {
   // A row of preset pills. items: [{ label, svc, active }]
   // opts.live = { entities: [...], attr: 'current_position' } (nur Weich): das aktive Feld
   // folgt dem Mittelwert live – Felder mit value, z. B. Jalousie auf 30 % → keins aktiv.
+  function rowAttrsHtml(r) {
+    return keyAttrsHtml(r) + stAttrs(r.attrs);
+  }
+  function keyAttrsHtml(r) {
+    return (r.keyboard ? ' data-casora-key="" role="button" tabindex="0"' : '')
+      + (r.pressed == null ? '' : ' aria-pressed="' + !!r.pressed + '"')
+      + (r.expanded == null ? '' : ' aria-expanded="' + !!r.expanded + '"')
+      + (r.current ? ' aria-current="true"' : '')
+      + (r.ariaLabel ? ' aria-label="' + esc(r.ariaLabel) + '"' : '');
+  }
   function segments(items, label, opts) {
     items = items || [];
     var out = '';
@@ -14507,7 +14529,7 @@ window.casoraMenuGlass = {
           + (lv && it.value != null ? ' data-v="' + esc(it.value) + '"' : '')
           + (it.svc ? ' data-casora-svc="' + esc(JSON.stringify(it.svc)) + '"' : '')
           // it.attrs: the popup's own data-* (the light's „Farbe“ field opens the colour wheel, data-casora-wheel).
-          + stAttrs(it.attrs)
+          + stAttrs(it.attrs) + keyAttrsHtml(it)
           + '>' + esc(it.label) + '</div>';
       });
       return '<div style="font-family:' + T.font + ';text-align:left;">' + out + '</div></div>';
@@ -14537,6 +14559,7 @@ window.casoraMenuGlass = {
     items.forEach(function (it) {
       out += '<div class="hui-sg' + (it.active ? ' on' : '') + '"'
         + (it.svc ? ' data-casora-svc="' + esc(JSON.stringify(it.svc)) + '"' : '')
+        + keyAttrsHtml(it)
         + '>' + esc(it.label) + '</div>';
     });
     out += '</div>';
@@ -14592,7 +14615,9 @@ window.casoraMenuGlass = {
     if (soft() || o.bar) {
       var numberScale = o.svc && o.svc.numberValue && o.svc.scale;
       var number = numberScale ? scaledSliderValue(o.svc, v) : null;
-      var valueHtml = numberScale ? '<span>' + esc(o.label || '') + '</span> · <span class="hui-sl-number">' + esc(number) + '</span>' : lab + v + ' %';
+      var singleLabel = numberScale || o.singleLabel;
+      var valueHtml = numberScale ? '<span>' + esc(o.label || '') + '</span> · <span class="hui-sl-number">' + esc(number) + '</span> / ' + esc(numberScale[1]) : lab + v + ' %';
+      var ariaLabel = o.ariaLabel || (numberScale && (window.casoraTr ? window.casoraTr(o.label) : o.label));
       // Breiter, runder Balken mit Verlaufsfüllung; der Wert steht in der Füllung.
       // Gleiche Daten-Attribute wie senkrecht, data-casora-axis="x" schaltet Ziehen und
       // Live-Füllung auf die Breite um. Die Füllung zeigt immer den Wert (bei Jalousien die
@@ -14626,16 +14651,17 @@ window.casoraMenuGlass = {
         + (o.small ? '.hui-sl.sm .hui-sl-val{left:18px;font-size:15px;white-space:nowrap;}' : '')
         + '</style>'
         // Höhe auch am Element: mehrere Regler einer Karte teilen sich die .hui-sl-Regel (letzte gewinnt).
-        + '<div class="hui-sl' + (o.small ? ' sm' : '') + '" style="height:' + esc(hx) + 'px" data-casora-axis="x" data-casora-slider="' + payload + '"'
-        +   (numberScale ? ' role="slider" tabindex="0" aria-label="' + esc(window.casoraTr ? window.casoraTr(o.label) : o.label)
-            + '" aria-valuemin="' + esc(numberScale[0]) + '" aria-valuemax="' + esc(numberScale[1]) + '" aria-valuenow="' + esc(number) + '"' : '')
+        + '<div class="hui-sl' + (o.small ? ' sm' : '') + (singleLabel ? ' hui-sl-single' : '') + '" style="height:' + esc(hx) + 'px" data-casora-axis="x" data-casora-slider="' + payload + '"'
+        +   (ariaLabel ? ' role="slider" tabindex="0" aria-label="' + esc(ariaLabel)
+            + '" aria-valuemin="' + (numberScale ? esc(numberScale[0]) : '0') + '" aria-valuemax="' + (numberScale ? esc(numberScale[1]) : '100')
+            + '" aria-valuenow="' + esc(numberScale ? number : v) + '"' : '')
         +   (o.label ? ' data-casora-label="' + esc(o.label) + '"' : '') + '>'
         +   '<div class="hui-sl-fill"' + live.replace(' data-casora-invert="1"', '')
         +     (live ? ' data-casora-axis="x"' : '') + ' style="width:' + v + '%"></div>'
         +   '<div class="hui-sl-val">' + valueHtml + '</div>'
         +   glyph
-        +   '<div class="hui-sl-ink" aria-hidden="true" style="clip-path:inset(0 ' + (100 - v) + '% 0 0)">'
-        +     '<div class="hui-sl-val">' + valueHtml + '</div>' + glyph + '</div>'
+        +   (singleLabel ? '' : '<div class="hui-sl-ink" aria-hidden="true" style="clip-path:inset(0 ' + (100 - v) + '% 0 0)">'
+        +     '<div class="hui-sl-val">' + valueHtml + '</div>' + glyph + '</div>')
         + '</div>';
       return '<div style="font-family:' + T.font + ';">' + sOut + '</div>';
     }
