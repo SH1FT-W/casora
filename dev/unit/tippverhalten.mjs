@@ -40,7 +40,13 @@ const w = {
   addEventListener(type, fn, cap) { (listeners[type] = listeners[type] || []).push({ fn, cap }); },
   casoraHaptic() {}, casoraNotice: (d) => notices.push(d.message), location: { pathname: '/x' },
 };
-const doc = { querySelector: () => ({ hass: { states } }), addEventListener() {}, removeEventListener() {} };
+const calls = [];
+const documentListeners = {};
+const doc = {
+  querySelector: () => ({ hass: { states, callService: (...args) => calls.push(args) } }),
+  addEventListener(type, fn) { (documentListeners[type] ||= []).push(fn); },
+  removeEventListener() {},
+};
 class CE { constructor(type, init) { this.type = type; this.detail = init.detail; } }
 new Function('window', 'document', 'WeakSet', 'CustomEvent', 'setTimeout', blk)(w, doc, WeakSet, CE, () => {});
 
@@ -114,6 +120,58 @@ assert.ok(!click(el({ 'data-casora-page': 'musicMove|a|b' })), 'a page button: a
 assert.ok(click(el({ 'data-casora-page': 'musicMove|a|b', 'data-casora-act': '' }), el({}, 'hui-row')), 'a page button with the control mark: blocked');
 w.casoraPopup = { element: { hasAttribute: (a) => a === 'open' } };
 assert.ok(!click(el({ 'data-casora-svc': '{}' })), 'a normal popup is untouched');
+
+// Dispatch the same touch sequence as the Sound popup, including its document action listener.
+const uiStart = core.indexOf('(function () {\n  if (window._casoraUI)');
+new Function('window', 'document', core.slice(uiStart, core.indexOf('\n})();', uiStart) + 6))(w, doc);
+delete w.casoraConfirmSpec;
+const dispatch = (type, path, x = 0) => {
+  let stopped = false;
+  const event = {
+    type, isTrusted: true, touches: [{ clientX: x, clientY: 0 }],
+    composedPath: () => path,
+    preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() { stopped = true; },
+  };
+  for (const { fn } of listeners[type] || []) {
+    fn(event);
+    if (stopped) return;
+  }
+  for (const fn of documentListeners[type] || []) {
+    fn(event);
+    if (stopped) return;
+  }
+};
+const chime = (value, cls) => {
+  const spec = { domain: 'number', service: 'set_value', data: { value }, target: { entity_id: 'number.chime_silent_time' } };
+  const encoded = JSON.stringify(spec);
+  return { ...el({ 'data-casora-svc': encoded }, cls), dataset: { casoraSvc: encoded } };
+};
+const touch = (path, move = false) => {
+  dispatch('touchstart', path);
+  if (move) dispatch('touchmove', path, 30);
+  dispatch('touchend', path);
+};
+w.casoraPopup.element = pop;
+const preset = chime(15, 'hui-sg');
+const end = chime(0, 'hui-row');
+const presetPath = [preset, content, pop];
+const endPath = [end, content, pop];
+notices.length = 0;
+touch(presetPath);
+assert.deepEqual(calls, [], 'View only: a touch-only preset sends no service');
+assert.equal(notices.length, 1, 'a blocked touch says why');
+touch(endPath);
+assert.deepEqual(calls, [], 'View only: touch-only End sends no service');
+touch(presetPath, true);
+assert.equal(notices.length, 2, 'scrolling over the control adds no notice');
+
+const normal = w.casoraPopup.element = { hasAttribute: (a) => a === 'open' };
+const normalPath = [preset, content, normal];
+delete w._casoraLastScrollTs;
+touch(normalPath);
+dispatch('click', normalPath);
+assert.deepEqual(calls, [['number', 'set_value', { value: 15 }, { entity_id: 'number.chime_silent_time' }]],
+  'Normal: one write for the touch and its click echo');
 
 // The popup knows from its tile.
 assert.ok(/this\.toggleAttribute\('view-only', on\)/.test(core) && /tr\('Nur ansehen'\)/.test(core), 'popup marks itself and says „Nur ansehen“');

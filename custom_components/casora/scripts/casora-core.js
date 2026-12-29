@@ -1333,7 +1333,7 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
   var VIEW_OK = ['data-casora-mi', 'data-casora-page', 'data-casora-go', 'data-casora-open', 'data-casora-esc', 'href'];
   var VIEW_CTL = ['data-casora-svc', 'data-casora-cf', 'data-casora-arm', 'data-casora-slider', 'data-casora-act'];
   var VIEW_OK_CLS = /(^|\s)(header-close|header-back|header-gear|grab|scrim)(\s|$)/;
-  var viewGuard = function (e) {
+  var viewGuard = window.casoraPopupViewGuard = function (e) {
     var pop = window.casoraPopup && window.casoraPopup.element;
     if (!pop || !pop.hasAttribute('view-only') || !pop.hasAttribute('open')) return;
     if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
@@ -1357,7 +1357,8 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     if (!inside || (ok && !ctl)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (e.type === 'click' || e.type === 'keydown') viewHint();
+    if (e.type === 'click' || e.type === 'keydown' || e.type === 'touchend') viewHint();
+    return true;
   };
   ['pointerdown', 'mousedown', 'pointerup', 'click', 'keydown'].forEach(function (t) { window.addEventListener(t, viewGuard, true); });
 
@@ -13201,6 +13202,8 @@ window.casoraMenuGlass = {
     };
     var fire = function (ev) {
       if (Date.now() - (window._casoraLastScrollTs || 0) < 400) return;
+      // A touch-only tap can dispatch a popup action without any of the window guard's events.
+      if (ev.type === 'touchend' && window.casoraPopupViewGuard && window.casoraPopupViewGuard(ev)) return;
       var path = (ev.composedPath && ev.composedPath()) || [ev.target];
       for (var i = 0; i < path.length; i++) {
         var t = path[i];
@@ -13551,7 +13554,7 @@ window.casoraMenuGlass = {
       }
       if (moved) return;
       fire(ev);
-    }, true);
+    }, { capture: true, passive: false });
 
     var drag = null;
     // Weich: waagerechter Balken (data-casora-axis="x") misst von links.
