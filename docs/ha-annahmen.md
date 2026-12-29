@@ -230,10 +230,11 @@ Kern-Integrationen (Schlüssel im Test geprüft):
   In [HA 2026.12](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/reolink/entity.py),
   Indoor chimes have registry model `Reolink Chime`, a `reolink` identifier and `via_device_id`.
   The [`number` with `translation_key: silent_time`](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/reolink/number.py)
-  reports device seconds rounded down to whole minutes (0–720; writing 0 ends silence).
+  is a `reolink` config entity and reports device seconds rounded down to whole minutes (0–720; writing 0 ends silence).
   The [device coordinator](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/reolink/coordinator.py)
-  polls at intervals of at least 60 seconds. Whether and how often the reported value decreases still needs
-  hardware verification. Sound shows the reported value without a countdown (`dev/unit/klingel.mjs`).
+  normally polls at intervals of at least 60 seconds. Whether and how often the device and firmware report
+  decreasing values still needs hardware verification. Sound shows the reported value without a countdown
+  (`dev/unit/klingel.mjs`).
 - `roborock`: Status, Raum, Verbrauchsteile, Nicht-stören, Modi, Karte (`02-devices.js`, `00-finder.js`,
   `live_finder.py`)
 - `home_connect`, `miele`, `smartthings`, `lg_thinq`, `whirlpool`: Wäsche/Spüler (`00-finder.js`

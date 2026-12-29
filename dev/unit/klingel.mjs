@@ -436,7 +436,16 @@ assert.ok(!p.fields.say, 'ohne Nachrichten und Sirene kein Abschnitt'); assert.e
   assert.equal((openSound()(chimeHass.states, chimeHass).match(/<section Innenklingel>/g) || []).length, 2);
   assert.equal(chimeRows[0].label, 'Upstairs');
   assert.equal(chimeRows[0].sub, 'Nicht verfügbar', 'a known chime without an enabled duration control stays visible');
+  assert.equal(chimeRows[0].iconTone, 'warn');
   assert.equal(presets, null);
+  chimeHass.entities = { ...chimeHass.entities,
+    [ID]: { ...chimeHass.entities[ID], platform: 'casora_mock' },
+    [second]: { ...chimeHass.entities[second], disabled_by: null },
+    'number.wrong_platform': { ...chimeHass.entities['number.wrong_platform'], platform: 'casora_mock' },
+  };
+  openSound()(chimeHass.states, chimeHass);
+  assert.equal(chimeRows[0].value, '30 Min.', 'a mocked doorbell can use a linked Reolink control');
+  assert.ok(presets.every(({ svc }) => svc.target.entity_id === second), 'a mock control cannot replace the Reolink control');
   UIx.segments = originalSegments; UIx.group = g0; delete UIx.section;
   globalThis.document.querySelector = q0; delete window.casoraPopup; delete UIx.v3; delete UIx.stage;
 }

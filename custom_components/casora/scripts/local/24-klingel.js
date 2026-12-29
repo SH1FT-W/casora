@@ -150,7 +150,7 @@
       });
       Object.keys(R).forEach(function (eid) {
         var e = R[eid], chime = e && chimes[e.device_id];
-        if (!chime || e.disabled_by || e.platform !== me.platform) return;
+        if (!chime || e.disabled_by || e.platform !== 'reolink') return;
         if (eid.indexOf('number.') === 0 && e.translation_key === 'silent_time') chime.silentTime = eid;
       });
       c.chimes = Object.values(chimes);
@@ -490,6 +490,7 @@
     }
     // Live-Bild links über den Schnellantworten (volle Breite wäre 16:9 über 850 px), rechts der Verlauf,
     // darunter über beide Spalten die Einstellungen („Mehr“).
+    // Legacy already puts doorbell volume in „Mehr“; add a Sound page only for Indoor chimes.
     if (c.chimes.length) f.ton = { card: K.secCard(watch, call('tonrow'), states) };
     return K.layout({ fields: f, top: ['hero'], left: ['live', 'say', 'ton'], right: ['hist', 'more'],
       narrowOrder: ['live', 'say', 'ton', 'hist', 'more'], settings: id });
@@ -554,6 +555,7 @@
       labelLit: !!chime.name, labelWrap: true, sub: chime.name ? 'Stummschaltung' : null };
     if (minutes == null || minutes < 0) {
       row.icon = 'mdi:alert-circle-outline';
+      row.iconTone = 'warn';
       row.sub = 'Nicht verfügbar';
       return UI.section('control', UI.group([row]), 'Innenklingel');
     }
