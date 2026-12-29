@@ -141,7 +141,7 @@
       });
     }
     if (me.device_id && (c.reolink || me.platform === 'casora_mock')) {
-      var chimes = {};
+      var chimes = Object.create(null);
       Object.keys(D).forEach(function (did) {
         var d = D[did];
         if (d.via_device_id !== me.device_id || d.model !== 'Reolink Chime'
@@ -153,7 +153,7 @@
         if (!chime || e.disabled_by || e.platform !== me.platform) return;
         if (eid.indexOf('number.') === 0 && e.translation_key === 'silent_time') chime.silentTime = eid;
       });
-      c.chimes = Object.values(chimes).filter(function (chime) { return chime.silentTime; });
+      c.chimes = Object.values(chimes);
     }
     c.order.sort(function (x, y) { return ORDER.indexOf(x) - ORDER.indexOf(y); });
     // Nur merken, wenn die Zustände schon da sind: beim HA-Start kommt die Registry vor den Zuständen –
@@ -514,7 +514,7 @@
     if (!K || !h || !window.casoraPopup || !window.casoraPopup.sub) return;
     var c = KL.find(h, camId);
     var code = 'return window._casoraKlingel ? window._casoraKlingel.sec("vol", ' + JSON.stringify(c) + ', states, hass, this) : "";';
-    var watch = KL.watch(c).concat(c.chimes.map(function (chime) { return chime.silentTime; }));
+    var watch = KL.watch(c).concat(c.chimes.map(function (chime) { return chime.silentTime; }).filter(Boolean));
     window.casoraPopup.sub({ title: 'Ton', content: K.layout({ fields: { v: { card: K.secCard(watch, code, h.states) } }, top: [], left: ['v'], right: [] }) });
   };
 
@@ -548,7 +548,7 @@
   };
 
   function chimeSection(UI, S, chime) {
-    var id = chime.silentTime, st = S[id], a = (st && st.attributes) || {};
+    var id = chime.silentTime, st = id && S[id], a = (st && st.attributes) || {};
     var minutes = st && num(st.state);
     var row = { icon: 'mdi:bell-sleep-outline', label: chime.name || 'Stummschaltung',
       labelLit: !!chime.name, labelWrap: true, sub: chime.name ? 'Stummschaltung' : null };

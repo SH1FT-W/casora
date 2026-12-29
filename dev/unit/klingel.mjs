@@ -431,6 +431,12 @@ assert.ok(!p.fields.say, 'ohne Nachrichten und Sirene kein Abschnitt'); assert.e
   assert.equal(chimeRows[0].value, '30 Min.', 'reopening uses the reported state');
   assert.ok(presets.every(({ svc }) => svc.target.entity_id === second), 'the second section only targets its own number');
   assert.equal(chimeRows[1].svc.target.entity_id, second);
+  chimeHass.entities = { ...chimeHass.entities, [second]: { ...chimeHass.entities[second], disabled_by: 'user' } };
+  presets = null;
+  assert.equal((openSound()(chimeHass.states, chimeHass).match(/<section Innenklingel>/g) || []).length, 2);
+  assert.equal(chimeRows[0].label, 'Upstairs');
+  assert.equal(chimeRows[0].sub, 'Nicht verfügbar', 'a known chime without an enabled duration control stays visible');
+  assert.equal(presets, null);
   UIx.segments = originalSegments; UIx.group = g0; delete UIx.section;
   globalThis.document.querySelector = q0; delete window.casoraPopup; delete UIx.v3; delete UIx.stage;
 }

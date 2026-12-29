@@ -227,13 +227,13 @@ Kern-Integrationen (Schlüssel im Test geprüft):
 - `systemmonitor`: Speicher belegt/frei, Prozessor, Arbeitsspeicher (`57-system.js` `S.monitor`, System-Popup)
 - `reolink`: Kamera-Streams `main`/`sub`/`snapshots_*`, Klingel-Sensoren, Schnellantworten, Lautstärken
   (`casora-core.js` `casoraCamStill`, `24-klingel.js`, `casora-panel-b-ux.js`).
-  Innenklingeln haben laut [HA 2026.12](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/reolink/entity.py)
-  das Registry-Modell `Reolink Chime`, einen `reolink`-Identifier und `via_device_id`.
-  [`number` mit `translation_key: silent_time`](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/reolink/number.py)
-  meldet die vom Gerät gelesenen Sekunden als abgerundete Minuten (0–720; 0 beendet die Stummschaltung).
-  Der [Geräte-Koordinator](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/reolink/coordinator.py)
-  aktualisiert regulär frühestens alle 60 Sekunden. Ob und in welchem Takt Geräte/Firmware fallende Werte liefern,
-  ist ohne Hardware nicht bestätigt. Das Ton-Popup zeigt den gemeldeten Wert ohne Countdown (`dev/unit/klingel.mjs`).
+  In [HA 2026.12](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/reolink/entity.py),
+  Indoor chimes have registry model `Reolink Chime`, a `reolink` identifier and `via_device_id`.
+  The [`number` with `translation_key: silent_time`](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/reolink/number.py)
+  reports device seconds rounded down to whole minutes (0–720; writing 0 ends silence).
+  The [device coordinator](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/reolink/coordinator.py)
+  polls at intervals of at least 60 seconds. Whether and how often the reported value decreases still needs
+  hardware verification. Sound shows the reported value without a countdown (`dev/unit/klingel.mjs`).
 - `roborock`: Status, Raum, Verbrauchsteile, Nicht-stören, Modi, Karte (`02-devices.js`, `00-finder.js`,
   `live_finder.py`)
 - `home_connect`, `miele`, `smartthings`, `lg_thinq`, `whirlpool`: Wäsche/Spüler (`00-finder.js`
