@@ -377,11 +377,15 @@ assert.ok(!p.fields.say, 'ohne Nachrichten und Sirene kein Abschnitt'); assert.e
   UIx.group = (rows, label) => { chimeRows = rows; return g0(rows, label); };
   globalThis.document.querySelector = (q) => (q === 'home-assistant' ? { hass: chimeHass } : null);
   const openSound = () => {
+    const renderCard = (code) => {
+      const render = new Function('states', 'entity', 'user', 'hass', 'variables', 'html', code);
+      return (states, hass) => render.call({}, states, states[ID], {}, hass, {}, null);
+    };
     const rowCode = chimePopup.fields.ton.card.code;
-    new Function('states', 'hass', rowCode)(chimeHass.states, chimeHass);
+    renderCard(rowCode)(chimeHass.states, chimeHass);
     const [page, arg] = chimeRows[0].page.split('|');
     window._casoraPages[page](arg);
-    return new Function('states', 'hass', sub.content.fields.v.card.code);
+    return renderCard(sub.content.fields.v.card.code);
   };
   const renderSound = openSound();
   assert.match(renderSound(chimeHass.states, chimeHass), /<section Innenklingel>/);
@@ -469,10 +473,16 @@ assert.ok(!p.fields.say, 'ohne Nachrichten und Sirene kein Abschnitt'); assert.e
   register('select.motion_tone', 'upstairs', 'motion_tone');
   chimeHass.states[tone] = { entity_id: tone, state: 'off', attributes: { options: ['off', 'tone_2'] } };
   chimeHass.formatEntityState = (_st, option) => ({ tone_2: 'Melodie 2' })[option];
+  let visitorToneRows;
+  UIx.group = (rows, label) => {
+    chimeRows = rows;
+    if (label === 'Klingelton für Besucher') visitorToneRows = rows;
+    return g0(rows, label);
+  };
   const renderControls = openSound();
   assert.ok(sub.content.fields.v.card.watch.includes(tone));
   assert.match(renderControls(chimeHass.states, chimeHass), /<group Klingelton für Besucher>/);
-  assert.deepEqual(chimeRows.map(({ label, svc }) => [label, svc]), [
+  assert.deepEqual(visitorToneRows.map(({ label, svc }) => [label, svc]), [
     ['Aus', undefined],
     ['Melodie 2', { domain: 'select', service: 'select_option', data: { option: 'tone_2' }, target: { entity_id: tone } }],
   ]);
@@ -510,7 +520,21 @@ assert.ok(!p.fields.say, 'ohne Nachrichten und Sirene kein Abschnitt'); assert.e
   volumeSliders.length = 0;
   renderCauses(chimeHass.states, chimeHass);
   assert.equal(volumeSliders.length, 0);
-  assert.ok(groups.slice(0, 3).every(({ rows }) => rows.length === 1 && rows[0].sub === 'Nicht verfügbar' && !rows[0].svc));
+  assert.deepEqual(groups.filter(({ rows }) => rows.some(({ sub }) => sub === 'Nicht verfügbar'))
+    .map(({ rows }) => rows.map(({ label, sub, svc }) => [label, sub, svc])), [
+    [['Entry', 'Nicht verfügbar', undefined]],
+    [['Upstairs', 'Nicht verfügbar', undefined]],
+  ], 'one caution per unavailable Indoor chime');
+  chimeHass.states[tone].state = 'tone_2';
+  chimeHass.states[indoor] = { state: '0', attributes: { min: 0 } };
+  chimeHass.states[volume] = { state: '3', attributes: { min: 0, max: 0, step: 1 } };
+  groups.length = 0;
+  const partial = renderCauses(chimeHass.states, chimeHass);
+  assert.match(partial, /<section Innenklingel>.*Entry/);
+  assert.match(partial, /<group Klingelton für Besucher>/);
+  assert.deepEqual(groups.flatMap(({ rows }) => rows)
+    .filter(({ sub }) => sub === 'Nicht verfügbar').map(({ label }) => label).sort(),
+    ['Lautstärke', 'Stummschaltung', 'Upstairs'], 'invalid number metadata disables only those controls');
   UIx.slider = originalSlider;
   UIx.segments = originalSegments; UIx.group = g0; delete UIx.section;
   globalThis.document.querySelector = q0; delete window.casoraPopup; delete UIx.v3; delete UIx.stage;

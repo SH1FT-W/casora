@@ -13581,6 +13581,10 @@ window.casoraMenuGlass = {
 
     var drag = null;
     var numberWrites = new WeakMap();
+    var snapSlider = function (spec, pct) {
+      pct = Math.max(0, Math.min(100, pct));
+      return spec.numberValue ? numberSliderPercent(spec.scale, scaledSliderValue(spec, pct)) : Math.round(pct);
+    };
     // Weich: waagerechter Balken (data-casora-axis="x") misst von links.
     var pctFrom = function (el, clientY, clientX) {
       var b = el.getBoundingClientRect();
@@ -13593,9 +13597,7 @@ window.casoraMenuGlass = {
         if (!b.height) return 0;
         p = (b.bottom - clientY) / b.height * 100;
       }
-      var pct = Math.max(0, Math.min(100, p));
-      var spec = dialSpec(el);
-      return spec.numberValue ? numberSliderPercent(spec.scale, scaledSliderValue(spec.scale, pct)) : Math.round(pct);
+      return snapSlider(dialSpec(el), p);
     };
     // Dial (UI.stage, popup-richtlinien-v3.md §4.8): the angle around the centre of the square wheel (viewBox 420,
     // 270° from 135°); the gap at the bottom snaps to the nearer end. A scaled dial snaps to the device's steps.
@@ -13651,7 +13653,7 @@ window.casoraMenuGlass = {
         var lb = el.dataset.casoraLabel ? el.dataset.casoraLabel + ' · ' : '';
         var spec = dialSpec(el);
         if (spec.numberValue) {
-          var value = scaledSliderValue(spec.scale, pct);
+          var value = scaledSliderValue(spec, pct);
           el.setAttribute('aria-valuenow', String(value));
           el.querySelectorAll('.hui-sl-number').forEach(function (n) { n.textContent = value; });
         } else {
@@ -13808,7 +13810,7 @@ window.casoraMenuGlass = {
           var data = Object.assign({}, spec.data || {});
           var val = d.pct;
           // scale [min, max, step]: Regler 0–100 % auf den Bereich einer number-Entität (Farbkanal).
-          if (spec.scale) val = scaledSliderValue(spec.scale, d.pct, !!spec.numberValue);
+          if (spec.scale) val = scaledSliderValue(spec, d.pct);
           // channel: ein Kanal einer Farbe (rgbw_color …); die übrigen Kanäle vom aktuellen Zustand.
           if (spec.channel != null) {
             var tid = spec.target && [].concat(spec.target.entity_id || [])[0];
@@ -14050,8 +14052,8 @@ window.casoraMenuGlass = {
       var pct = ev.key === 'Home' ? 0 : ev.key === 'End' ? 100 : by != null ? cur + by : null;
       if (pct == null) return;
       ev.preventDefault(); ev.stopPropagation();
-      pct = dl ? dialSnap(el, pct) : Math.max(0, Math.min(100, spec.numberValue ? pct : Math.round(pct)));
-      if (spec.numberValue) pct = numberSliderPercent(spec.scale, scaledSliderValue(spec.scale, pct));
+      pct = dl ? dialSnap(el, pct) : snapSlider(spec, pct);
+      if (dl && spec.numberValue) pct = snapSlider(spec, pct);
       var from = keyT ? keyT.from : cur;
       paint(el, pct);
       if (keyT) clearTimeout(keyT.t);
@@ -14541,16 +14543,17 @@ window.casoraMenuGlass = {
     return '<div style="font-family:' + T.font + ';text-align:left;">' + out + '</div>';
   }
 
-  function scaledSliderValue(scale, pct, numberValue = true) {
+  function scaledSliderValue(spec, pct) {
+    var scale = spec.scale;
     var min = Number(scale[0]) || 0, max = Number(scale[1]), step = Number(scale[2]) || 0;
     if (!isFinite(max)) max = 100;
     var value = min + (max - min) * pct / 100;
     if (step > 0) {
       var steps = Math.round((value - min) / step);
-      if (numberValue) steps = Math.min(steps, Math.floor((max - min) / step + 1e-8));
+      if (spec.numberValue) steps = Math.min(steps, Math.floor((max - min) / step + 1e-8));
       value = min + steps * step;
     }
-    var precision = numberValue ? 1e9 : 1e3;
+    var precision = spec.numberValue ? 1e9 : 1e3;
     return Math.round(value * precision) / precision;
   }
 
@@ -14588,7 +14591,7 @@ window.casoraMenuGlass = {
     var lab = o.label ? esc(o.label) + ' · ' : '';
     if (soft() || o.bar) {
       var numberScale = o.svc && o.svc.numberValue && o.svc.scale;
-      var number = numberScale ? scaledSliderValue(numberScale, v) : null;
+      var number = numberScale ? scaledSliderValue(o.svc, v) : null;
       var valueHtml = numberScale ? '<span>' + esc(o.label || '') + '</span> · <span class="hui-sl-number">' + esc(number) + '</span>' : lab + v + ' %';
       // Breiter, runder Balken mit Verlaufsfüllung; der Wert steht in der Füllung.
       // Gleiche Daten-Attribute wie senkrecht, data-casora-axis="x" schaltet Ziehen und

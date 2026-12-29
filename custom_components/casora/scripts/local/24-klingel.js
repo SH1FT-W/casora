@@ -151,11 +151,9 @@
       Object.keys(R).forEach(function (eid) {
         var e = R[eid], chime = e && chimes[e.device_id];
         if (!chime || e.disabled_by || e.platform !== 'reolink') return;
-        if (eid.indexOf('number.') === 0) {
-          if (e.translation_key === 'silent_time') chime.silentTime = eid;
-          if (e.translation_key === 'volume') chime.volume = eid;
-        }
-        if (eid.indexOf('select.') === 0 && e.translation_key === 'visitor_tone') chime.visitorTone = eid;
+        Object.keys(chimeControls).forEach(function (key) {
+          if (eid.indexOf(chimeControls[key][0]) === 0 && e.translation_key === chimeControls[key][1]) chime[key] = eid;
+        });
       });
       c.chimes = Object.values(chimes);
     }
@@ -166,6 +164,7 @@
     else delete cache[id];
     return c;
   };
+  var chimeControls = { silentTime: ['number.', 'silent_time'], volume: ['number.', 'volume'], visitorTone: ['select.', 'visitor_tone'] };
   KL.watch = function (c) {
     var out = [c.cam, c.visitor, c.motion, c.snap, c.quick, c.autoReply, c.autoTime, c.led, c.ledLight, c.siren, c.battery, c.wifi, c.dayNight, c.dayMode];
     c.order.forEach(function (o) { out.push(c.det[o]); });
@@ -526,7 +525,7 @@
     var c = KL.find(h, camId);
     var code = 'return window._casoraKlingel ? window._casoraKlingel.sec("vol", ' + JSON.stringify(c) + ', states, hass, this) : "";';
     var watch = KL.watch(c).concat(c.chimes.flatMap(function (chime) {
-      return [chime.silentTime, chime.volume, chime.visitorTone].filter(Boolean);
+      return Object.keys(chimeControls).map(function (key) { return chime[key]; }).filter(Boolean);
     }));
     window.casoraPopup.sub({ title: 'Ton', content: K.layout({ fields: { v: { card: K.secCard(watch, code, h.states) } }, top: [], left: ['v'], right: [] }) });
   };
@@ -549,19 +548,18 @@
       svc: { domain: id.split('.')[0], service: isOn ? 'turn_off' : 'turn_on', target: { entity_id: id } },
       confirm: ask && (ask === 'both' || isOn) ? (isOn ? 'Ausschalten' : 'Einschalten') : null });
   };
-  var slider = function (UI, S, id, label, chimeSilenced) {
+  var slider = function (UI, S, id, label, chimeVolume) {
     var st = id && S[id];
     if (!st || bad(st.state)) return '';
     var a = st.attributes || {}, mn = num(a.min), mx = num(a.max), stp = num(a.step), v = num(st.state);
-    var chime = chimeSilenced != null;
-    if (chime && (mn == null || mx == null || mx <= mn || !(stp > 0) || chimeNumber(st) == null)) return '';
+    if (chimeVolume && (mn == null || mx == null || mx <= mn || !(stp > 0) || chimeNumber(st) == null)) return '';
     if (mn == null) mn = 0;
     if (mx == null || mx <= mn) mx = 100;
     var pct = v == null ? 0 : (v - mn) / (mx - mn) * 100;
     var svc = { domain: 'number', service: 'set_value', field: 'value', scale: [mn, mx, stp || 1], target: { entity_id: id } };
-    if (chime) svc.numberValue = true;
-    return '<div style="margin-top:8px;">' + UI.slider({ value: chime ? pct : Math.round(pct), softHeight: 46, bar: true, small: true,
-      label: label, icon: chimeSilenced ? 'mdi:alert-circle-outline' : null, svc: svc }) + '</div>';
+    if (chimeVolume) svc.numberValue = true;
+    return '<div style="margin-top:8px;">' + UI.slider({ value: chimeVolume ? pct : Math.round(pct), softHeight: 46, bar: true, small: true,
+      label: label, icon: chimeVolume && chimeVolume.muted ? 'mdi:alert-circle-outline' : null, svc: svc }) + '</div>';
   };
 
   function chimeNumber(st) {
@@ -584,21 +582,29 @@
 
   function chimeSection(UI, S, chime, hass) {
     var silence = KL.chimeSilence(chime, S);
-    var duration = chime.silentTime || !(chime.volume || chime.visitorTone) ? chimeDuration(UI, S, chime, silence.timer)
-      : chime.name ? UI.group([{ label: chime.name, labelLit: true, labelWrap: true }]) : '';
-    var volume = chime.volume ? slider(UI, S, chime.volume, 'Lautstärke', silence.volume) || unavailable(UI, 'Lautstärke') : '';
-    return UI.section('control', duration + volume + chimeTones(UI, S, chime.visitorTone, silence.tone, hass), 'Innenklingel');
+    var timerControl = chimeDuration(UI, S, chime, silence.timer);
+    var volumeControl = slider(UI, S, chime.volume, 'Lautstärke', { muted: silence.volume });
+    var toneControl = chimeTones(UI, S, chime.visitorTone, silence.tone, hass);
+    if (!timerControl && !volumeControl && !toneControl) {
+      return UI.section('control', unavailable(UI, chime.name || 'Innenklingel', !!chime.name), 'Innenklingel');
+    }
+    var name = !timerControl && chime.name ? UI.group([{ label: chime.name, labelLit: true, labelWrap: true }]) : '';
+    return UI.section('control', name
+      + (timerControl || (chime.silentTime ? unavailable(UI, 'Stummschaltung') : ''))
+      + (volumeControl || (chime.volume ? unavailable(UI, 'Lautstärke') : ''))
+      + (toneControl || (chime.visitorTone ? unavailable(UI, 'Klingelton für Besucher') : '')), 'Innenklingel');
   }
 
-  function unavailable(UI, label) {
-    return UI.group([{ label: label, sub: 'Nicht verfügbar', icon: 'mdi:alert-circle-outline', iconTone: 'warn' }]);
+  function unavailable(UI, label, labelLit) {
+    return UI.group([{ label: label, labelLit: labelLit, labelWrap: true,
+      sub: 'Nicht verfügbar', icon: 'mdi:alert-circle-outline', iconTone: 'warn' }]);
   }
 
   function chimeTones(UI, S, id, muted, hass) {
     if (!id) return '';
     var st = S[id], opts = st && st.attributes && st.attributes.options;
     var label = 'Klingelton für Besucher';
-    if (!st || bad(st.state) || !Array.isArray(opts) || !opts.length) return unavailable(UI, label);
+    if (!st || bad(st.state) || !Array.isArray(opts) || !opts.length) return '';
     return UI.group(opts.map(function (option) {
       var selected = option === st.state, warn = selected && muted, name = option;
       if (option === 'off') name = 'Aus';
@@ -617,12 +623,7 @@
     var minutes = chimeNumber(st);
     var row = { icon: 'mdi:bell-sleep-outline', label: chime.name || 'Stummschaltung',
       labelLit: !!chime.name, labelWrap: true, sub: chime.name ? 'Stummschaltung' : null };
-    if (minutes == null || minutes < 0) {
-      row.icon = 'mdi:alert-circle-outline';
-      row.iconTone = 'warn';
-      row.sub = 'Nicht verfügbar';
-      return UI.group([row]);
-    }
+    if (minutes == null || minutes < 0) return '';
 
     var min = num(a.min), max = num(a.max), step = num(a.step);
     var supports = function (value) {
@@ -640,7 +641,7 @@
     row.value = minutes + ' Min.';
     var rows = [row];
     if (active && supports(0)) rows.push({ icon: 'mdi:bell-ring-outline', label: 'Stummschaltung beenden', svc: svc(0), noChev: true });
-    if (!presets.length && rows.length === 1) row.sub = 'Nicht verfügbar';
+    if (!presets.length && rows.length === 1) return '';
     return UI.group(rows) + (presets.length ? UI.segments(presets) : '');
   }
 

@@ -10,6 +10,7 @@ const scripts = ['00-finder.js', '24-klingel.js'].map((name) => read('custom_com
 const camera = 'camera.test_door';
 const visitor = 'binary_sensor.test_visitor';
 const detection = 'binary_sensor.test_detection';
+const livePerson = 'binary_sensor.test_person';
 const timer = 'number.test_silent_time';
 const volume = 'number.test_volume';
 const tone = 'select.test_tone';
@@ -26,12 +27,13 @@ function dashboard(linked = true, template = 'casora_reolink_doorbell') {
   const originalNow = Date.now;
   const originalInterval = setInterval;
   const stateDisplay = templates[template].state_display.trim().slice(3, -3);
-  const render = new Function('hass', 'states', 'entity', 'variables', stateDisplay);
+  const render = new Function('states', 'entity', 'user', 'hass', 'variables', 'html', stateDisplay);
   const reg = (device_id, translation_key) => ({ device_id, translation_key, platform: 'reolink' });
   const chime = { model: 'Reolink Chime', identifiers: [['reolink', 'test']], via_device_id: linked ? 'door' : 'other' };
   const hass = {
     entities: {
       [camera]: reg('door', 'sub'), [visitor]: reg('door', 'visitor'),
+      [livePerson]: reg('door', 'person'),
       [timer]: reg('hall', 'silent_time'), [volume]: reg('upstairs', 'volume'),
       [tone]: reg('upstairs', 'visitor_tone'),
     },
@@ -53,7 +55,8 @@ function dashboard(linked = true, template = 'casora_reolink_doorbell') {
       // The time-check lifecycle has its own tests; this card redraws on state updates only.
       globalThis.setInterval = (...args) => originalInterval(...args).unref();
       try {
-        html = render.call(card, { ...hass, states }, states, current[camera], { alert_window_minutes: 5, refresh_s: 0 });
+        html = render.call(card, states, current[camera], {}, { ...hass, states },
+          { alert_window_minutes: 5, refresh_s: 0 }, null);
       } finally {
         Date.now = originalNow;
         globalThis.setInterval = originalInterval;
@@ -61,7 +64,8 @@ function dashboard(linked = true, template = 'casora_reolink_doorbell') {
     }
     return html;
   };
-  update({ [camera]: 'idle', [visitor]: 'off', [detection]: 'off', [timer]: 'unknown', [volume]: 'unavailable', [tone]: 'unknown' });
+  update({ [camera]: 'idle', [visitor]: 'off', [detection]: 'off', [livePerson]: 'off',
+    [timer]: 'unknown', [volume]: 'unavailable', [tone]: 'unknown' });
   return update;
 }
 
@@ -88,6 +92,13 @@ test('Camera alerts and Rings hide the indicator until they clear', () => {
   assert.match(update({ [visitor]: 'on' }), /Hat geklingelt/);
   assert.match(update({ [volume]: '20' }), /Hat geklingelt/);
   assert.equal(update({ [visitor]: 'off' }, 11), 'Bereit');
+});
+
+test('ordinary live detection text keeps the muted bell', () => {
+  const update = dashboard();
+  const live = update({ [livePerson]: 'on', [volume]: '0' });
+  assert.match(live, /Person erkannt/);
+  assert.equal(live.match(indicator)?.length, 1);
 });
 
 test('unlinked chimes leave doorbells and other cameras unchanged', () => {
