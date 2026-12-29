@@ -125,10 +125,10 @@ assert.ok(!click(el({ 'data-casora-svc': '{}' })), 'a normal popup is untouched'
 const uiStart = core.indexOf('(function () {\n  if (window._casoraUI)');
 new Function('window', 'document', core.slice(uiStart, core.indexOf('\n})();', uiStart) + 6))(w, doc);
 delete w.casoraConfirmSpec;
-const dispatch = (type, path, x = 0) => {
+const dispatch = (type, path, x = 0, isTrusted = true) => {
   let stopped = false;
   const event = {
-    type, detail: type === 'click' ? 1 : 0, isTrusted: true, touches: [{ clientX: x, clientY: 0 }],
+    type, detail: type === 'click' ? 1 : 0, isTrusted, touches: [{ clientX: x, clientY: 0 }],
     composedPath: () => path,
     preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() { stopped = true; },
   };
@@ -159,10 +159,14 @@ const endPath = [end, content, pop];
 let touchEnds = 0;
 doc.addEventListener('touchend', () => { touchEnds++; });
 notices.length = 0;
-touch(presetPath);
-assert.deepEqual(calls, [], 'View only: a touch-only preset sends no service');
-assert.deepEqual(notices, ['Nur ansehen – hier wird nichts geschaltet'], 'a blocked touch says why immediately');
+const forwardedPath = [content, pop];
+dispatch('touchstart', presetPath);
+dispatch('touchstart', forwardedPath, 0, false);
+dispatch('touchend', presetPath);
 assert.equal(touchEnds, 1, 'blocking a service leaves later touch cleanup listeners running');
+dispatch('touchend', forwardedPath, 0, false);
+assert.deepEqual(calls, [], 'View only: a touch-only preset sends no service');
+assert.deepEqual(notices, ['Nur ansehen – hier wird nichts geschaltet'], 'a blocked touch and its forwarded copy show one notice');
 dispatch('click', presetPath);
 assert.deepEqual(calls, [], 'View only: the click echo still sends no service');
 assert.equal(notices.length, 1, 'the click echo does not repeat the notice');

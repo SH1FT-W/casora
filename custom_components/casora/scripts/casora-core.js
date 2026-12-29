@@ -1355,9 +1355,11 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
     if (inside && !ok) return control || path[0];
   };
   var viewTouch;
-  window.casoraBlockViewTouch = function (path) {
+  window.casoraBlockViewTouch = function (path, isTrusted) {
     var target = viewBlockedTarget(path);
     if (!target) return false;
+    // button-card forwards a synthetic copy; block it without repeating the original notice.
+    if (isTrusted === false) return true;
     viewTouch = { target: target, at: Date.now() };
     viewHint();
     return true;
@@ -13221,7 +13223,7 @@ window.casoraMenuGlass = {
       if (Date.now() - (window._casoraLastScrollTs || 0) < 400) return;
       var path = (ev.composedPath && ev.composedPath()) || [ev.target];
       // Skip popup actions on a blocked tap but leave touchend available to other handlers.
-      if (ev.type === 'touchend' && window.casoraBlockViewTouch && window.casoraBlockViewTouch(path)) return;
+      if (ev.type === 'touchend' && window.casoraBlockViewTouch && window.casoraBlockViewTouch(path, ev.isTrusted)) return;
       for (var i = 0; i < path.length; i++) {
         var t = path[i];
         // Mehr-Baustein: nur die Klasse umschalten, kein Neuzeichnen (Caches/Live-Felder bleiben).
