@@ -361,7 +361,13 @@
     var c = KL.find(hass, id);
     // Die Kachel fragt den Verlauf selbst (Klingeln vor dem Laden der Seite), Ergebnis zeichnet sie neu.
     KL.history(hass, c, el || null);
-    var s = KL.status(c, states || (hass && hass.states) || {});
+    var S = states || (hass && hass.states) || {};
+    var s = KL.status(c, S);
+    // Read through button-card's state proxy so external changes redraw the tile.
+    s.chimeSilent = c.chimes.some(function (chime) {
+      var silence = KL.chimeSilence(chime, S);
+      return silence.timer || silence.volume || silence.tone;
+    });
     if (el) {
       var draw = function (card) {
         var h = card._hass || hassNow();
@@ -569,6 +575,11 @@
       volume: chimeNumber(S[chime.volume]) === 0,
       tone: !!tone && tone.state === 'off',
     };
+  };
+
+  KL.chimeIndicator = function () {
+    return '<span role="img" aria-label="' + esc(tr('Innenklingel stumm')) + '">'
+      + '<ha-icon aria-hidden="true" icon="mdi:bell-off-outline" style="--mdc-icon-size:16px;vertical-align:middle;margin-inline-start:4px"></ha-icon></span>';
   };
 
   function chimeSection(UI, S, chime, hass) {
