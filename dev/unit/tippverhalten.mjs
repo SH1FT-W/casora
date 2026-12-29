@@ -2,7 +2,7 @@
 // (no migration, nothing lost); View only swallows every switching action of its tile (the icon opens the popup like a
 // tap on the tile) and, while its popup is open, taps on the popup's controls.
 //   node dev/unit/tippverhalten.mjs
-// @deckt: custom_components/casora/panel/casora-panel-b-mehr.js#tapModeOf,setTapMode custom_components/casora/scripts/casora-core.js#casoraTapMode,casoraViewOnly,viewOwner,viewGuard,fromCfg
+// @deckt: custom_components/casora/panel/casora-panel-b-mehr.js#tapModeOf,setTapMode custom_components/casora/scripts/casora-core.js#casoraTapMode,casoraViewOnly,viewOwner,viewGuard,viewBlockedTarget,casoraBlockViewTouch,fire,fromCfg
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -180,6 +180,44 @@ touch(normalPath);
 dispatch('click', normalPath);
 assert.deepEqual(calls, [['number', 'set_value', { value: 15 }, { entity_id: 'number.chime_silent_time' }]],
   'Normal: one write for the touch and its click echo');
+
+// Use the document touch dispatcher for confirm controls and sub-page navigation too.
+w.casoraPopup.element = pop;
+delete w._casoraUILastTap;
+const pages = [];
+w._casoraPages = { musicMove: (arg) => pages.push(arg), details: (arg) => pages.push(arg) };
+const page = (name, attrs = {}) => ({
+  ...el({ 'data-casora-page': name, ...attrs }, 'hui-row'), dataset: { casoraPage: name },
+});
+let armed = false;
+const arm = el({ 'data-casora-arm': '' }, 'hui-row');
+arm.dataset = { casoraArm: '' };
+arm.classList.toggle = () => { armed = !armed; };
+const confirm = {
+  ...el({ 'data-casora-cf': preset.dataset.casoraSvc }, 'hui-cf'),
+  dataset: { casoraCf: preset.dataset.casoraSvc },
+};
+const moveHere = page('musicMove|a|b', { 'data-casora-act': '' });
+for (const [label, control, assertBlocked] of [
+  ['confirm arm', arm, () => assert.equal(armed, false)],
+  ['confirm row', confirm, () => assert.equal(calls.length, 1)],
+  ['marked page action', moveHere, () => assert.deepEqual(pages, [])],
+]) {
+  const path = [el(), control, content, pop];
+  const endsBefore = touchEnds;
+  notices.length = 0;
+  touch(path);
+  assertBlocked();
+  assert.equal(notices.length, 1, label + ': the touch says why immediately');
+  assert.equal(touchEnds, endsBefore + 1, label + ': touch cleanup still runs');
+  dispatch('click', [control, content, pop]);
+  assertBlocked();
+  assert.equal(notices.length, 1, label + ': the click echo does not repeat the notice');
+}
+notices.length = 0;
+touch([page('details|a'), content, pop]);
+assert.deepEqual(pages, ['a'], 'View only: an ordinary sub-page still opens by touch');
+assert.deepEqual(notices, [], 'ordinary navigation does not show a read-only notice');
 
 // The popup knows from its tile.
 assert.ok(/this\.toggleAttribute\('view-only', on\)/.test(core) && /tr\('Nur ansehen'\)/.test(core), 'popup marks itself and says „Nur ansehen“');
