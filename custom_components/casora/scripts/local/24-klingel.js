@@ -548,8 +548,9 @@
       svc: { domain: id.split('.')[0], service: isOn ? 'turn_off' : 'turn_on', target: { entity_id: id } },
       confirm: ask && (ask === 'both' || isOn) ? (isOn ? 'Ausschalten' : 'Einschalten') : null });
   };
-  var slider = function (UI, S, id, label, sound) {
-    var chimeVolume = sound && sound.chime;
+  var slider = function (UI, S, id, label, opts) {
+    opts = opts || {};
+    var chimeVolume = opts.chime;
     var st = id && S[id];
     if (!st || bad(st.state)) return '';
     var a = st.attributes || {}, mn = num(a.min), mx = num(a.max), stp = num(a.step), v = num(st.state);
@@ -559,10 +560,10 @@
     var pct = v == null ? 0 : (v - mn) / (mx - mn) * 100;
     var svc = { domain: 'number', service: 'set_value', field: 'value', scale: [mn, mx, stp || 1], target: { entity_id: id } };
     if (chimeVolume) svc.numberValue = true;
-    var ariaLabel = sound ? (sound.name ? sound.name + ' · ' : '') + tr(label) : null;
+    var ariaLabel = opts.name ? opts.name + ' · ' + tr(label) : null;
     var html = UI.slider({ value: chimeVolume ? pct : Math.round(pct), softHeight: 46, bar: true, small: true,
-      label: label, ariaLabel: ariaLabel, singleLabel: !!sound, icon: chimeVolume ? 'attention2' : null, svc: svc });
-    return sound ? html : '<div style="margin-top:8px;">' + html + '</div>';
+      label: label, ariaLabel: ariaLabel, singleLabel: !!opts.singleLabel, icon: chimeVolume ? 'attention2' : null, svc: svc });
+    return opts.singleLabel ? html : '<div style="margin-top:8px;">' + html + '</div>';
   };
 
   function chimeNumber(st) {
@@ -586,7 +587,7 @@
   function chimeSection(UI, S, chime, hass) {
     var silence = KL.chimeSilence(chime, S);
     var timerHtml = chimeDuration(UI, S, chime, silence.timer);
-    var volumeHtml = slider(UI, S, chime.volume, 'Lautstärke', { chime: true, name: chime.name || tr('Innenklingel') });
+    var volumeHtml = slider(UI, S, chime.volume, 'Lautstärke', { singleLabel: true, chime: true, name: chime.name || tr('Innenklingel') });
     var toneHtml = chimeTones(UI, S, chime.visitorTone, silence.tone, hass);
     if (!timerHtml && !volumeHtml && !toneHtml) {
       return UI.section('control', unavailableHtml(UI, chime.name || 'Innenklingel', !!chime.name), 'Innenklingel');
@@ -797,7 +798,10 @@
       return o2;
     }
     if (part === 'vol') {
-      var doorbellHtml = slider(UI, S, c.vol.bell, 'Klingelton', {}) + slider(UI, S, c.vol.speak, 'Sprechen', {}) + slider(UI, S, c.vol.spk, 'Lautsprecher', {});
+      var compactVolume = { singleLabel: true };
+      var doorbellHtml = slider(UI, S, c.vol.bell, 'Klingelton', compactVolume)
+        + slider(UI, S, c.vol.speak, 'Sprechen', compactVolume)
+        + slider(UI, S, c.vol.spk, 'Lautsprecher', compactVolume);
       var chimesHtml = c.chimes.map(function (chime) { return chimeSection(UI, S, chime, hass); }).join('');
       return '<style>'
         + '.kl-sound,.kl-sound-controls{display:flex;flex-direction:column;gap:8px;text-align:left;}'

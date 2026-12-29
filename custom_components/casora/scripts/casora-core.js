@@ -13568,13 +13568,6 @@ window.casoraMenuGlass = {
     document.addEventListener('touchcancel', function () { tp = null; },
       { capture: true, passive: true });
     document.addEventListener('click', fire, true);
-    document.addEventListener('keydown', function (ev) {
-      if (ev.key !== 'Enter' && ev.key !== ' ') return;
-      var el = ev.composedPath ? ev.composedPath()[0] : ev.target;
-      if (!el || !el.hasAttribute || !el.hasAttribute('data-casora-key')) return;
-      ev.preventDefault(); ev.stopPropagation();
-      if (!ev.repeat) el.click();
-    }, true);
     document.addEventListener('touchend', function (ev) {
       var moved = !!(tp && tp.moved);
       tp = null;
