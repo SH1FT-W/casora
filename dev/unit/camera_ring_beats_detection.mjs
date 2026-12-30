@@ -30,7 +30,7 @@ states[ding].state = new Date(now).toISOString();
 assert.equal(alert(), 'Hat geklingelt', 'a ring and a detection together show the ring');
 
 // Doorbell tile: the ring text with the red dot, not the detection.
-window._casoraKlingel = { of: () => ({ ring: now, live: [] }), tileText: () => 'Hat geklingelt', hot: () => true };
+window._casoraKlingel = { of: () => ({ ring: now, live: [] }), tileText: () => 'Hat geklingelt', ringShown: () => true, hot: () => true };
 const render = new Function('hass', 'states', 'entity', 'variables', body(templates.casora_reolink_doorbell.state_display));
 const shown = render.call({}, hass, states, states[camera], {});
 assert.match(shown, /Hat geklingelt/, 'doorbell tile shows the ring text');

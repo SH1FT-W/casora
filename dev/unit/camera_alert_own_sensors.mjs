@@ -45,7 +45,7 @@ Date.now = realNow;
 
 // The doorbell tile's text (24-klingel.js): the ring for 2 min., then a live detection goes first.
 const src = fs.readFileSync(new URL('../../custom_components/casora/scripts/local/24-klingel.js', import.meta.url), 'utf8');
-const a = src.indexOf('  KL.tileText = function'), b = src.indexOf('\n  };', a) + 5;
+const a = src.indexOf('  // The tile shows the ring itself'), b = src.indexOf('\n  };', src.indexOf('  KL.tileText = function', a)) + 5;
 const KL = { label: () => 'Person', ago: () => 'vor 4 Min.' };
 new Function('KL', 'FRESH', 'clock', 'who', src.slice(a, b))(KL, 120000, () => '14:23', () => 'Person erkannt');
 const T = 1e9;
