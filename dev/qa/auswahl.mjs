@@ -187,6 +187,13 @@ for (const f of files) {
     ['desktop-studio', 'desktop-dashboard', 'phone-studio', 'phone-dashboard'].forEach((x) => sel.arbeit.teile.add(x));
     sel.stress.crawl = true; sel.stress.crawlAll = true; grund = 'Klick-Durchlauf (arbeit schnell, stress voll)';
   }
+  // Test code that runs with the unit tests; build scripts, whose output is in the repo: the changed output is placed
+  // on its own, and the static step built-files checks that it matches.
+  else if (/^dev\/pytest\//.test(f)) grund = 'Unit-Test (läuft immer)';
+  else if (ENG && /^tools\/build-[\w-]+\.(py|mjs)$/.test(f)) grund = 'Bau-Werkzeug (Ergebnis liegt im Repo, statisch geprüft)';
+  // The simulated house changes with nearly every round (a new test brings its device): not everything for that. The
+  // fixed sets show that the house still stands.
+  else if (ENG && /^dev\/casora_mock\//.test(f)) { needCore.add('dashboard'); needCore.add('studio'); grund = 'Mock → fester Satz'; }
   else if (/^dev\/(qa\/regress\/lib\.mjs|e2e\/harness\.mjs|e2e\/ergebnis\.mjs|qa\/(pool|token|ws|bereit)\.mjs|qa\/(gate|wegwerf-ha)\.sh|qa\/stress-setup\.mjs|haus\.sh|casora_mock\/)/.test(f)) { states = STATES; grund = 'Gate-Infrastruktur/Mock → alles'; }
   // Read only by the static checks (unit tests, tools/*-check.mjs): nothing of it reaches a test house.
   else if (/^tools\/([\w-]+-allow(\.txt$|\/)|[\w-]+-check\.mjs$|template_checks\.py$)/.test(f)) grund = 'Werkzeug (statische Prüfung)';

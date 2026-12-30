@@ -74,6 +74,7 @@ Eng heißt (`auswahl.mjs --eng`):
 - von den Tests, die einen geänderten Namen nur erwähnen, die `AUTO_MAX` speziellsten je Datei;
 - je Oberfläche (Dashboard, Studio) ein fester Satz der wichtigsten Wege (`CORE_SET`);
 - Dateien ohne Zuordnung: der feste Satz statt des ganzen Zustands arbeit; Python zusätzlich frisch komplett;
+- Mock (`dev/casora_mock/`): der feste Satz; Bau-Werkzeuge (`tools/build-*`): nichts extra, ihr Ergebnis liegt im Repo;
 - Überlauf-Stichworte: die Tests im Stresshaus und dort nur der Klick-Durchlauf der geänderten Oberfläche.
 
 Was so nicht läuft, prüft nur das volle Gate. Es läuft tagsüber auf Ansage, nie nachts; ist das letzte älter als

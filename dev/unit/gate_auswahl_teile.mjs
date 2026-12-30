@@ -103,7 +103,7 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'auswahl-'));
   try {
-    for (const x of ['dev/qa', 'dev/e2e', 'custom_components/casora/scripts', 'custom_components/casora/panel', 'custom_components/casora/studio_schema.py', 'dashboards', 'tools']) fs.cpSync(path.join(REPO, x), path.join(tmp, x), { recursive: true });
+    for (const x of ['dev/qa', 'dev/e2e', 'custom_components/casora/scripts', 'custom_components/casora/panel', 'custom_components/casora/studio_schema.py', 'dashboards', 'tools', 'dev/casora_mock/entity.py']) fs.cpSync(path.join(REPO, x), path.join(tmp, x), { recursive: true });
     const git = (...a) => execFileSync('git', ['-C', tmp, '-c', 'user.name=t', '-c', 'user.email=t@example.org', ...a]);
     git('init', '-q'); git('add', '-A'); git('commit', '-qm', 'base');
     const picked = (file, after) => {
@@ -156,6 +156,10 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
     const py = run('custom_components/casora/studio_schema.py', (s) => s + '\nPROBE = 1\n', '--eng');
     assert.ok(py.states.frisch.komplett && !py.states.arbeit.komplett, 'Python: frisch in full, arbeit not');
     for (const t of ['r12_licht_popup_nie_leer', 'r160_studio_bedienpfade']) assert.ok(py.arbeit.includes(t), 'Python runs ' + t);
+    // The mock house changes nearly every round: its fixed sets, not all states. A build script alone: nothing.
+    const mock = run('dev/casora_mock/entity.py', (s) => s + '\nPROBE = 1\n', '--eng');
+    assert.ok(!mock.states.arbeit.komplett && mock.arbeit.includes('t03_neues_dashboard') && mock.arbeit.includes('r160_studio_bedienpfade'), 'mock: the fixed sets');
+    assert.equal(run('tools/build-templates.py', (s) => s + '\n# x\n', '--eng').arbeit.length, 0);
     // The harness itself still means everything.
     assert.equal(run('dev/qa/pool.mjs', (s) => s + '\n// x\n', '--eng').states.arbeit.komplett, true);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
