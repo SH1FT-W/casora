@@ -106,6 +106,19 @@ test('ordinary live detection text keeps the muted bell', () => {
   assert.equal(live.match(indicator)?.length, 1);
 });
 
+test('a live detection during a ring older than 2 minutes keeps the muted bell; the ring text hides it', () => {
+  window.casoraClockAt = (ms) => new Date(ms).toISOString().slice(11, 16);
+  const update = dashboard();
+  assert.match(update({ [volume]: '0' }), indicator);
+  update({ [visitor]: 'on' });
+  const ringing = update({ [volume]: '0' }, 3);
+  assert.match(ringing, /Geklingelt/);
+  assert.doesNotMatch(ringing, indicator);
+  const live = update({ [livePerson]: 'on' });
+  assert.match(live, /Person erkannt/);
+  assert.equal(live.match(indicator)?.length, 1);
+});
+
 test('unlinked chimes leave doorbells and other cameras unchanged', () => {
   assert.equal(dashboard(false)({ [timer]: '30' }), 'Bereit');
   assert.equal(dashboard(true, 'casora_camera')({ [timer]: '30' }), 'Online');

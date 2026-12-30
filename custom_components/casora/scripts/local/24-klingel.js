@@ -342,13 +342,15 @@
   // des Bildes). Geklingelt: die ersten 2 Min. „Hat geklingelt“, danach „Geklingelt · vor 4 Min.“; schmal (Handy)
   // mit Uhrzeit „Geklingelt 14:23“ – nur „Geklingelt“ fiel am Handy nicht auf (Nutzertests). Schmal ohne „ · “:
   // passt es knapp nicht, kürzte casoraStateFit sonst zu „Geklingelt +1“.
+  // The tile shows the ring itself (not live detection): a ring 2 min or older yields to a person who is there now.
+  KL.ringShown = function (s, t) { return !!(s.ring && !(s.live.length && t - s.ring >= FRESH)); };
   KL.tileText = function (s, now, short) {
     if (!s) return null;
     if (s.privacy) return 'Privatsphäre an';
     if (s.dead || s.off) return null;
     var t = now || Date.now();
     // #399: after the first 2 min. whoever is at the door now says more than the ring before.
-    if (s.ring && !(s.live.length && t - s.ring >= FRESH)) return t - s.ring < FRESH ? 'Hat geklingelt' : (short ? 'Geklingelt ' + clock(s.ring) : 'Geklingelt · ' + KL.ago(s.ring, t));
+    if (KL.ringShown(s, t)) return t - s.ring < FRESH ? 'Hat geklingelt' : (short ? 'Geklingelt ' + clock(s.ring) : 'Geklingelt · ' + KL.ago(s.ring, t));
     if (s.live.length) return short && s.live.length > 1 ? KL.label(s.live[0]) + ' erkannt' : who(s.live);
     return null;
   };
