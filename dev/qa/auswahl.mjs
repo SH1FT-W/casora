@@ -2,7 +2,11 @@
 // Gestaffeltes Gate: welche Tests berühren die geänderten Dateien? (dev/qa/gate.sh --umfang patch,
 // --nachholen). Ohne Home Assistant, nur aus Git und den Testquellen.
 //
-//   node dev/qa/auswahl.mjs --basis <commit> [--out auswahl.json] [--nur-tabelle]
+//   node dev/qa/auswahl.mjs --basis <commit> [--eng] [--out auswahl.json] [--nur-tabelle]
+//
+// --eng (release gate, owner 30.12.2026: a patch gate took 140 min because it ran nearly every test): the tests tagged
+// for the changed parts, the AUTO_MAX most specific tests that name them, and a fixed set per surface. What it leaves
+// out is only covered by the full gate (gate.sh --voll). Without --eng: every test that names something changed.
 //
 // Geändert = git diff <basis>..HEAD plus nicht committete Änderungen. Je Datei, in dieser Reihenfolge:
 //   1. Doku, Changelog, Bilder, Unit-Tests, Release-Werkzeuge → nur Grundprüfungen (statisch + Unit)
@@ -28,12 +32,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { units as jsUnits, hunks, placed, reach, labels, named, tags } from './auswahl-teile.mjs';
+import { units as jsUnits, hunks, placed, reach, labels, named, findable, tags } from './auswahl-teile.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : d; };
 const BASIS = opt('basis', '');
+const ENG = argv.includes('--eng');
 const HEAD = opt('head', 'HEAD');   // zum Ausprobieren gegen alte Stände; nur bei HEAD zählt der Arbeitsstand mit
 if (!BASIS) { console.error('Aufruf: auswahl.mjs --basis <commit> [--out datei.json]'); process.exit(2); }
 const git = (...a) => execFileSync('git', ['-C', REPO, ...a], { encoding: 'utf8', maxBuffer: 256 << 20 });
@@ -156,8 +161,20 @@ const HUB_HEIRS = 25;
 const HUB_TESTS = 25;
 const WEAK_MAX = 6;
 const SMOKE = ['r12_licht_popup_nie_leer', 'r44_handy_raum_wie_desktop', 'r63_handy_licht_ohne_unterreihe'];
+// --eng: the main ways through each surface, always run when a file of that surface changed (whole set ~6 min).
+const CORE_SET = {
+  dashboard: [...SMOKE, 't03_neues_dashboard', 't04_handy', 'r07_zuhause_home', 'r9761_calm_first_load', 'r9751_scene_player_home'],
+  studio: ['t03_neues_dashboard', 't05_assistent', 'r01_studio_szenen_badge', 'r06_handy_wie_studio', 'r153_studio_personas', 'r160_studio_bedienpfade', 'r458_studio_done_unsaved_settings'],
+};
+// --eng: of the tests that merely name a changed part, the most specific ones (those naming the fewest templates and
+// globals: a test about one tile says more about that tile than a walk through the house).
+const AUTO_MAX = 12;
+const WHOLE_MAX = 8;
+const breadth = new Map(tests.map((t) => [t.id, new Set(t.src.match(/\b_?_?casora[A-Za-z_][\w]*/g) || []).size]));
+const mostSpecific = (list) => [...list].sort((a, b) => breadth.get(a.id) - breadth.get(b.id) || a.id.localeCompare(b.id)).slice(0, AUTO_MAX);
 const rows = [];
-const sel = Object.fromEntries(STATES.map((s) => [s, { komplett: false, tests: new Set(), teile: new Set(), crawl: false, grund: [] }]));
+const needCore = new Set();
+const sel = Object.fromEntries(STATES.map((s) => [s, { komplett: false, tests: new Set(), teile: new Set(), crawl: false, crawlAll: false, grund: [] }]));
 const add = (t) => sel[t.state] && sel[t.state].tests.add(t);
 const studioTests = tests.filter((t) => /\bstudio\(|casora-studio|__panel\b/.test(t.src));
 for (const f of files) {
@@ -168,10 +185,19 @@ for (const f of files) {
   else if (/^dev\/qa\/(alles\.mjs|inpage\.js)$/.test(f)) {
     // Nur der Klick-Durchlauf (schnell in arbeit, voll in stress) – keine Regress-/E2E-Tests.
     ['desktop-studio', 'desktop-dashboard', 'phone-studio', 'phone-dashboard'].forEach((x) => sel.arbeit.teile.add(x));
-    sel.stress.crawl = true; grund = 'Klick-Durchlauf (arbeit schnell, stress voll)';
+    sel.stress.crawl = true; sel.stress.crawlAll = true; grund = 'Klick-Durchlauf (arbeit schnell, stress voll)';
   }
+  // Test code that runs with the unit tests; build scripts, whose output is in the repo: the changed output is placed
+  // on its own, and the static step built-files checks that it matches.
+  else if (/^dev\/pytest\//.test(f)) grund = 'Unit-Test (läuft immer)';
+  else if (ENG && /^tools\/build-[\w-]+\.(py|mjs)$/.test(f)) grund = 'Bau-Werkzeug (Ergebnis liegt im Repo, statisch geprüft)';
+  // The simulated house changes with nearly every round (a new test brings its device): not everything for that. The
+  // fixed sets show that the house still stands.
+  else if (ENG && /^dev\/casora_mock\//.test(f)) { needCore.add('dashboard'); needCore.add('studio'); grund = 'Mock → fester Satz'; }
   else if (/^dev\/(qa\/regress\/lib\.mjs|e2e\/harness\.mjs|e2e\/ergebnis\.mjs|qa\/(pool|token|ws|bereit)\.mjs|qa\/(gate|wegwerf-ha)\.sh|qa\/stress-setup\.mjs|haus\.sh|casora_mock\/)/.test(f)) { states = STATES; grund = 'Gate-Infrastruktur/Mock → alles'; }
-  else if (/^dev\/qa\/(auswahl|nachholen)\.mjs$/.test(f)) grund = 'Gate-Auswahl (statische Prüfung)';
+  // Read only by the static checks (unit tests, tools/*-check.mjs): nothing of it reaches a test house.
+  else if (/^tools\/([\w-]+-allow(\.txt$|\/)|[\w-]+-check\.mjs$|template_checks\.py$)/.test(f)) grund = 'Werkzeug (statische Prüfung)';
+  else if (/^dev\/qa\/(auswahl|auswahl-teile|nachholen)\.mjs$/.test(f)) grund = 'Gate-Auswahl (statische Prüfung)';
   // Release-Teile: Version im manifest, Texte im Neu-Popup (nur Zeichenketten geändert) – Syntax prüft statisch.
   else if (f === 'custom_components/casora/manifest.json' && changedLines(f).every((l) => /^[+-]\s*"version":/.test(l))) grund = 'nur Version';
   else if (f === 'custom_components/casora/panel/casora-panel-welcome.js' && changedLines(f).every((l) => /^[+-]\s*(\w+: *"(?:[^"\\]|\\.)*",? *)+$|^[+-]\s*\[ *("(?:[^"\\]|\\.)*",? *)+\],?$|^[+-]\s*$|^[+-]\s*\/\//.test(l))) {
@@ -210,6 +236,11 @@ for (const f of files) {
       why.push(`Vorlagen ${changed.slice(0, 4).join(', ')}${changed.length > 4 ? ' …' : ''}${names.length > changed.length ? ` (+${names.length - changed.length} erbende)` : ''}`);
       teile = ['desktop-dashboard', 'phone-dashboard'];
       if (!changed.length) why.push('keine Vorlage geändert');
+      if (ENG) {
+        partTagged = tests.filter((t) => t.deckt.some((d) => d.parts && d.re.test(f) && d.parts.some((x) => names.includes(x) || !tplNow[x])));   // no template name: cannot be ruled out
+        // A tag on the whole file: the test names a changed template, or it walks through the popups and one changed.
+        wholeTagged = wholeTagged.filter((t) => mention(t, names) || (/popup/i.test(t.id) && changed.some((k) => /popup/.test(k))));
+      }
     } else if (/^custom_components\/casora\/scripts\/.*\.js$/.test(f) && fs.existsSync(path.join(REPO, f))) {
       const fine = partsOf(f);
       // Globale, die mehrere Skripte setzen (z. B. _casoraSuppressDismiss), sagen nichts über diese Datei – außer die
@@ -236,28 +267,49 @@ for (const f of files) {
         // A whole-file tag says nothing about which part: when the test names some of the file's globals/elements, those
         // decide (above); only a test that names none keeps the whole-file tag.
         const exposedHere = new Set(defsOf(f));
-        wholeTagged = wholeTagged.filter((t) => !t.deckt.some((d) => !d.parts && d.re.test(f)) || ![...exposedHere].some((n) => word(n).test(t.src)));
+        // --eng keeps them while they are few (a tile's or popup's own file): they are what guards it.
+        if (!(ENG && wholeTagged.length <= WHOLE_MAX)) wholeTagged = wholeTagged.filter((t) => !t.deckt.some((d) => !d.parts && d.re.test(f)) || ![...exposedHere].some((n) => word(n).test(t.src)));
         partTagged = tests.filter((t) => t.deckt.some((d) => d.parts && d.re.test(f) && d.parts.some((x) => named(x, [...fine.names, ...fine.own]))));
         why.push(fine.parts.length ? `Teile ${fine.parts.slice(0, 3).map((u) => u.name).join(', ')}${fine.parts.length > 3 ? ' …' : ''} → ${defs.length} Namen${users.length ? `, ${users.length} Vorlagen` : ''}` : 'nur Kommentare');
         if (!fine.parts.length) noFallback = true;
       } else if (defs.length) why.push(`ganze Datei: ${defs.length} Elemente/Globale${users.length ? `, ${users.length} Vorlagen` : ''}`);
       teile = ['desktop-dashboard', 'phone-dashboard'];
     } else if (/^custom_components\/casora\/panel\/casora-panel.*\.js$/.test(f) && !fallback(f)[0].includes('frisch')) {
-      auto = studioTests;
-      why.push('Studio');
+      auto = ENG ? [] : studioTests;
+      why.push(ENG ? 'Studio: fester Satz' : 'Studio');
+      const fine = ENG ? partsOf(f) : null;
+      const known = fine && findable(fileAt(f));   // a tag that names something else cannot be ruled out
+      if (fine) partTagged = tests.filter((t) => t.deckt.some((d) => d.parts && d.re.test(f) && d.parts.some((x) => named(x, [...fine.names, ...fine.own, ...fine.parts.map((u) => u.name)]) || !named(x, known))));
       teile = ['desktop-studio', 'phone-studio'];
     }
     const tagged = [...new Set([...wholeTagged, ...(partTagged || tests.filter((t) => t.deckt.some((d) => d.parts && d.re.test(f))))])];
+    const surface = !ENG ? null : /casora\/panel\/casora-panel/.test(f) ? 'studio' : UI_FILE.test(f) ? 'dashboard' : null;
+    if (ENG && auto.length > AUTO_MAX) { why.push(`${AUTO_MAX} speziellste von ${auto.length}`); auto = mostSpecific(auto); }
     hit = [...new Set([...tagged, ...auto])];
     grund = [tagged.length ? `@deckt (${tagged.length})` : '', ...why].filter(Boolean).join(', ');
     if (!hit.length && noFallback) grund = (grund ? grund + ' → ' : '') + 'nur statisch/Unit';
+    else if (!hit.length && ENG && fallback(f)[0] !== STATES) {
+      // Not arbeit in full (550 tests): the fixed set there, the other states as before (Python: the first start).
+      const [z, g] = fallback(f);
+      states = z.filter((x) => x !== 'arbeit'); teile = [];
+      grund = (grund ? grund + ' → ' : '') + `keine Zuordnung → fester Satz: ${g}`;
+      for (const k of surface ? [surface] : ['dashboard', 'studio']) needCore.add(k);
+    }
     else if (!hit.length) { const [z, g] = fallback(f); states = z; grund = (grund ? grund + ' → ' : '') + 'keine Zuordnung → Zustand komplett: ' + g; teile = []; }
   }
   // Überlauf-Hinweise im Diff → stress komplett (voller Klick-Durchlauf); nur Oberflächen-Dateien.
   // casora-templates.json is built from button_card_templates.json on one line: its source shows the change line by line.
   const builtFromSource = f === 'custom_components/casora/panel/casora-templates.json' && files.includes(TPL);
   if (UI_FILE.test(f) && !builtFromSource && !states.includes('stress') && changedBits(f).some((b) => STRESS_RE.test(b))) {
+    if (ENG) {
+      // The stress house has few tests of its own: all of them, and its click-through for the surface that changed.
+      const part = /\/panel\//.test(f) ? 'studio' : 'dashboard';
+      tests.filter((t) => t.state === 'stress').forEach(add);
+      sel.stress.crawl = true; ['desktop', 'tablet', 'phone-webkit', 'phone'].forEach((v) => sel.stress.teile.add(`${v}-${part}`));
+      grund += `, Überlauf/Listen im Diff → stress (${part})`;
+    } else {
     states = [...states, 'stress']; grund += ', Überlauf/Listen im Diff → stress';
+    }
   }
   for (const t of hit) add(t);
   for (const z of states) sel[z].komplett = true;
@@ -268,14 +320,19 @@ for (const f of files) {
 // Smoke set: whenever a surface file changed and arbeit is not complete anyway.
 if (rows.some((r) => UI_FILE.test(r.file)) && !sel.arbeit.komplett) for (const id of SMOKE) { const t = tests.find((x) => x.id === id); if (t) add(t); }
 
+if (ENG && !sel.arbeit.komplett) {
+  for (const r of rows) if (UI_FILE.test(r.file) && !/nur Version|nur statisch|Phrasen|aus den Phrasen|Neu-Popup/.test(r.grund)) needCore.add(/casora\/panel\/casora-panel/.test(r.file) ? 'studio' : 'dashboard');
+  for (const k of needCore) for (const id of CORE_SET[k]) { const t = tests.find((x) => x.id === id); if (t) add(t); }
+}
+
 // ── Ergebnis ──────────────────────────────────────────────────────────────────────────────
-const out = { basis: git('rev-parse', BASIS).trim(), head: git('rev-parse', HEAD).trim(), files: rows, states: {} };
+const out = { basis: git('rev-parse', BASIS).trim(), head: git('rev-parse', HEAD).trim(), eng: ENG, files: rows, states: {} };
 for (const z of STATES) {
   const s = sel[z];
   const e2e = [...s.tests].filter((t) => t.kind === 'e2e').map((t) => t.id);
   const regress = [...s.tests].filter((t) => t.kind === 'regress').map((t) => t.id);
   out.states[z] = s.komplett ? { komplett: true, crawler: z === 'arbeit' ? 'quick' : z === 'stress' ? 'full' : null }
-    : { komplett: false, e2e, regress, crawler: z === 'arbeit' && s.teile.size ? 'quick' : z === 'stress' && s.crawl ? 'full' : null, teile: [...s.teile] };
+    : { komplett: false, e2e, regress, crawler: z === 'arbeit' && s.teile.size ? 'quick' : z === 'stress' && s.crawl ? 'full' : null, teile: s.crawlAll && z === 'stress' ? [] : [...s.teile] };
 }
 if (opt('out', '')) fs.writeFileSync(opt('out', ''), JSON.stringify(out, null, 1));
 
@@ -287,6 +344,6 @@ for (const r of rows) {
 for (const z of STATES) {
   const s = out.states[z];
   const n = s.komplett ? 'komplett' : [s.e2e.length ? `E2E ${s.e2e.join(' ')}` : '', s.regress.length ? `Regress ${s.regress.join(' ')}` : '',
-    s.crawler ? `Klick-Durchlauf ${s.crawler === 'full' ? 'voll' : s.teile.join(' ')}` : ''].filter(Boolean).join(' · ') || '–';
+    s.crawler ? `Klick-Durchlauf ${s.crawler === 'full' ? `voll ${s.teile.join(' ')}`.trim() : s.teile.join(' ')}` : ''].filter(Boolean).join(' · ') || '–';
   console.log(`  ⇒ ${z.padEnd(7)} ${n}`);
 }

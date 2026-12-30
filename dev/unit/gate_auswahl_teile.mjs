@@ -96,11 +96,14 @@ assert.equal(placed('var x = 1;\nfoo();\n', [{ start: 2, end: 2 }]).unplaced.len
 }
 
 // ── the picker on the real sources: a tag may name an object key (standing) or a member without its object ──
+const tpl = (name) => fs.readdirSync(path.join(REPO, 'dev/qa/regress')).filter((x) => x.endsWith('.mjs') && x !== 'lib.mjs')
+  .filter((x) => tags(fs.readFileSync(path.join(REPO, 'dev/qa/regress', x), 'utf8')).some((d) => /button_card_templates/.test(d.g) && (d.parts || []).includes(name)))
+  .map((x) => x.replace(/\.mjs$/, ''));
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'auswahl-'));
   try {
-    for (const x of ['dev/qa', 'dev/e2e', 'custom_components/casora/scripts', 'dashboards']) fs.cpSync(path.join(REPO, x), path.join(tmp, x), { recursive: true });
+    for (const x of ['dev/qa', 'dev/e2e', 'custom_components/casora/scripts', 'custom_components/casora/panel', 'custom_components/casora/studio_schema.py', 'dashboards', 'tools', 'dev/casora_mock/entity.py']) fs.cpSync(path.join(REPO, x), path.join(tmp, x), { recursive: true });
     const git = (...a) => execFileSync('git', ['-C', tmp, '-c', 'user.name=t', '-c', 'user.email=t@example.org', ...a]);
     git('init', '-q'); git('add', '-A'); git('commit', '-qm', 'base');
     const picked = (file, after) => {
@@ -115,6 +118,50 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
     const standing = picked('01-basis.js', /^ *standing: function.*$/m);
     for (const t of ['r873_bell_waste_opens', 'r922_waste_put_out']) assert.ok(standing.includes(t), 'standing picks ' + t);
     assert.ok(picked('05-weich-mehr.js', /^ *E\.flowE1Dots = .*\{$/m).includes('r9737_energy_flow_dots_on_lines'), 'flowE1Dots picks r9737');
+
+    // ── --eng, the release gate: tagged tests stay, a change everything depends on no longer runs everything ──
+    const run = (file, change, ...args) => {
+      const f = path.join(tmp, file), old = fs.readFileSync(f, 'utf8'), now = change(old);
+      assert.notEqual(now, old, 'changed ' + file);
+      fs.writeFileSync(f, now);
+      execFileSync('node', [path.join(tmp, 'dev/qa/auswahl.mjs'), '--basis', 'HEAD', ...args, '--out', path.join(tmp, 'out.json')]);
+      fs.writeFileSync(f, old);
+      const out = JSON.parse(fs.readFileSync(path.join(tmp, 'out.json'), 'utf8'));
+      return { ...out, picked: out.files[0].tests, arbeit: [...(out.states.arbeit.e2e || []), ...(out.states.arbeit.regress || [])] };
+    };
+    const local = 'custom_components/casora/scripts/local/';
+    const eng = run(local + '01-basis.js', (s) => s.replace(/^ *standing: function.*$/m, '$&\n      var probe = 1;'), '--eng');
+    for (const t of ['r873_bell_waste_opens', 'r922_waste_put_out']) assert.ok(eng.picked.includes(t), '--eng keeps the tagged ' + t);
+    for (const t of ['r12_licht_popup_nie_leer', 't03_neues_dashboard', 'r07_zuhause_home']) assert.ok(eng.arbeit.includes(t), '--eng always runs ' + t);
+    // A whole-file tag on a small module holds, also when the change sits in a part no test names (#482: _play).
+    const lib = run(local + '59-media-library.js', (s) => s.replace("node.classList.add('busy');", "$& var probe = 1;"), '--eng');
+    assert.ok(lib.picked.includes('r9750_media_library'), 'whole-file tag of the media library');
+    const TPL = 'dashboards/casora/button_card_templates.json';
+    const room = (s) => { const t = JSON.parse(s); t.casora_room.probe = 1; return JSON.stringify(t, null, 2); };
+    const wide = run(TPL, room), narrow = run(TPL, room, '--eng');
+    assert.ok(narrow.picked.length && narrow.picked.length < wide.picked.length / 2, `a changed room template: ${narrow.picked.length} of ${wide.picked.length}`);
+    // Another template's tagged tests stay out, the changed template's come along.
+    const trash = tpl('casora_trash'), roomTests = tpl('casora_room');
+    assert.ok(trash.length && roomTests.length, 'tags to compare');
+    for (const t of roomTests) assert.ok(narrow.picked.includes(t), '--eng keeps the tagged ' + t);
+    assert.ok(trash.some((t) => !narrow.picked.includes(t)), 'a tag on another template does not count');
+    // The studio: its fixed set, not every test that opens it; stored-data code still runs its states in full.
+    const studio = run('custom_components/casora/panel/casora-panel-settings.js', (s) => s + '\n// x\nwindow.probe = 1;\n', '--eng');
+    assert.ok(studio.arbeit.includes('r160_studio_bedienpfade') && studio.arbeit.length < 60, `studio: ${studio.arbeit.length} tests`);
+    // Lists only the static checks read start no test house at all.
+    const allow = run('tools/display-zone-allow.txt', (s) => s + '# x\n', '--eng');
+    assert.deepEqual(Object.values(allow.states).map((s) => s.komplett), [false, false, false]);
+    assert.equal(allow.arbeit.length, 0);
+    // Python without a tagged test: the first-start house in full, the fixed sets in the main one.
+    const py = run('custom_components/casora/studio_schema.py', (s) => s + '\nPROBE = 1\n', '--eng');
+    assert.ok(py.states.frisch.komplett && !py.states.arbeit.komplett, 'Python: frisch in full, arbeit not');
+    for (const t of ['r12_licht_popup_nie_leer', 'r160_studio_bedienpfade']) assert.ok(py.arbeit.includes(t), 'Python runs ' + t);
+    // The mock house changes nearly every round: its fixed sets, not all states. A build script alone: nothing.
+    const mock = run('dev/casora_mock/entity.py', (s) => s + '\nPROBE = 1\n', '--eng');
+    assert.ok(!mock.states.arbeit.komplett && mock.arbeit.includes('t03_neues_dashboard') && mock.arbeit.includes('r160_studio_bedienpfade'), 'mock: the fixed sets');
+    assert.equal(run('tools/build-templates.py', (s) => s + '\n# x\n', '--eng').arbeit.length, 0);
+    // The harness itself still means everything.
+    assert.equal(run('dev/qa/pool.mjs', (s) => s + '\n// x\n', '--eng').states.arbeit.komplett, true);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 // ── every @deckt tag (regress and e2e) names a file that exists, and a part of it: in a dashboard script (there the

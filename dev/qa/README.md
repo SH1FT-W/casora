@@ -7,8 +7,9 @@ Kein Release ohne grünes Gate für genau den Commit, der raus geht.
 
 ```sh
 dev/qa/gate.sh                  # Standard: Umfang nach Version im manifest (Kalender-Version YY.M.N und X.Y.0 voll, alte X.Y.Z patch)
-dev/qa/gate.sh --voll           # volles Gate, Pflicht für jedes Release (YY.M.N), zählt immer
-dev/qa/gate.sh --patch          # Grundprüfungen + nur die betroffenen Tests (Zwischenstand; Freigabe nur für alte X.Y.Z mit Z>0)
+dev/qa/gate.sh --voll           # volles Gate, Pflicht bei großen Umbauten und Migrationen, zählt immer
+dev/qa/gate.sh --patch          # Release-Gate: Grundprüfungen + enge Auswahl seit dem letzten grünen Gate (release.sh --patch)
+dev/qa/gate.sh --patch --breit  # breite Auswahl seit dem letzten vollen Gate (wie bis 30.12.2026)
 dev/qa/gate.sh --nachholen      # nach einem roten Lauf: nur die roten und seitdem geänderten Tests
 dev/qa/gate.sh --dry-run        # Plan zeigen (Umfang, Zuordnung Datei → Tests, HAs, Zeitschätzung)
 dev/qa/gate-kopie.sh …          # wie gate.sh, aber in der Arbeitskopie ../casora-gate: dieser Checkout bleibt frei, Ergebnis kommt zurück
@@ -63,9 +64,24 @@ Fehlt etwas ganz, startet das Gate nicht, statt später als roter Test (früher:
 
 **Voll** (`--voll`, Standard bei Kalender-Version YY.M.N und bei X.Y.0): alle Zustände, alle Tests, voller Klick-Durchlauf.
 
-**Patch** (`--patch`, Standard nur noch bei alten X.Y.Z mit Z>0): statisch + Unit wie immer, dazu nur die Tests, die
-die seit dem **letzten grünen vollen Gate** (Vorfahre von HEAD, in allen Worktrees gesucht; anders mit
-`--basis <commit>`) geänderten Dateien berühren. Die Zuordnung macht `dev/qa/auswahl.mjs` und zeigt sie
+**Patch** (`--patch`, das Gate für übliche Releases, seit 30.12.2026 eng): statisch + Unit wie immer, dazu eine enge
+Auswahl für das, was sich seit dem **letzten grünen Gate** geändert hat, egal ob voll oder patch, solange die Kette der
+Bezüge in einem grünen vollen Gate endet (Vorfahre von HEAD, in allen Worktrees gesucht; anders mit `--basis <commit>`).
+Anlass: Mit dem Bezug „letztes volles Gate“ und der breiten Auswahl liefen am Ende fast alle Tests, ~140 min je Release.
+
+Eng heißt (`auswahl.mjs --eng`):
+- alle Tests, deren `@deckt` einen geänderten Teil nennt (bei Vorlagen: eine geänderte oder erbende Vorlage);
+- von den Tests, die einen geänderten Namen nur erwähnen, die `AUTO_MAX` speziellsten je Datei;
+- je Oberfläche (Dashboard, Studio) ein fester Satz der wichtigsten Wege (`CORE_SET`);
+- Dateien ohne Zuordnung: der feste Satz statt des ganzen Zustands arbeit; Python zusätzlich frisch komplett;
+- Mock (`dev/casora_mock/`): der feste Satz; Bau-Werkzeuge (`tools/build-*`): nichts extra, ihr Ergebnis liegt im Repo;
+- Überlauf-Stichworte: die Tests im Stresshaus und dort nur der Klick-Durchlauf der geänderten Oberfläche.
+
+Was so nicht läuft, prüft nur das volle Gate. Es läuft tagsüber auf Ansage, nie nachts; ist das letzte älter als
+14 Tage (`FULL_MAX_DAYS` in `tools/qa_gate.py`), erinnert `release.sh` daran. Ein neuer Test braucht darum ein treffendes
+`@deckt`, sonst läuft er im Release-Gate womöglich nicht.
+
+Die breite Auswahl (`--breit`) nimmt alle Tests, die die geänderten Dateien berühren. Die Zuordnung macht `dev/qa/auswahl.mjs` und zeigt sie
 vorher als Tabelle (`--dry-run`), in dieser Reihenfolge je Datei:
 
 | Geänderte Datei | Tests |
@@ -89,7 +105,7 @@ r20 …) laufen damit nur im vollen Gate oder wenn die Änderung sie berührt.
 
 Freigabe: `tools/release.sh YY.M.N` (über `tools/qa_gate.py --version`) braucht für Kalender-Versionen
 zwei Stufen: **übliche Releases** mit Patch-Gate (`dev/qa/gate.sh --patch`
-und `tools/release.sh YY.M.N --patch`, Bezug = grünes volles Gate eines Vorfahren); **volles Gate** bei
+und `tools/release.sh YY.M.N --patch`, Bezug = grünes Gate eines Vorfahren, dessen Kette in einem vollen endet); **volles Gate** bei
 großen Umbauten (viele Module, Vorlagen-Umbau, Migration, gespeicherte Daten). `gate.sh` wählt nie von selbst patch.
 
 ## Nachholen statt Neulauf
@@ -195,7 +211,7 @@ tools/release.sh 26.10.31 --publish  # führt Tag, Push und gh release create au
 ```
 
 Jede Änderung nach dem Gate (auch nur CHANGELOG) heißt: committen, Gate neu, für die Freigabe ist
-das ein volles Gate, bei reinen Teständerungen `--nachholen`.
+das Gate der gleichen Art, nach rotem Lauf oder bei reinen Teständerungen `--nachholen`.
 
 Ausgeliefert wird automatisch: Die GitHub-Releases sind die Quelle. Casora fragt die
 öffentliche GitHub-API anonym nach neuen `v…`-Releases (alle 6 Stunden),

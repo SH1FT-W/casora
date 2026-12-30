@@ -4,11 +4,13 @@
 #   dev/qa/gate.sh                 Standard: Umfang nach Version (--umfang auto), Zustände gleichzeitig
 #                                  auf eigenen Wegwerf-Test-HAs (Ports 8301–8307), 1 Test je HA
 #   dev/qa/gate.sh --voll          volles Gate (für Releases Pflicht): alle Zustände, alle Tests
-#   dev/qa/gate.sh --patch         Grundprüfungen + nur die Tests, die die Änderungen seit dem letzten
-#                                  grünen vollen Gate berühren (dev/qa/auswahl.mjs); Freigabe für
-#                                  Fix-Releases unter der Woche (release.sh --patch)
-#   dev/qa/gate.sh --basis C       Bezug für --patch (sonst letztes grünes volles Gate, Vorfahre von HEAD)
-#   dev/qa/gate.sh --patch --kette  für Betas: Bezug ist das letzte grüne Gate, auch ein Patch-Gate; prüft nur das seither Neue
+#   dev/qa/gate.sh --patch         release gate: static + unit, then a narrow selection (dev/qa/auswahl.mjs --eng) for
+#                                  what changed since the newest green gate, full or patch, whose chain of bases ends
+#                                  in a full one (owner 30.12.2026: it had grown to 140 min); for release.sh --patch
+#   dev/qa/gate.sh --patch --breit  the wide selection of before: every test that names something changed since the
+#                                  last green full gate
+#   dev/qa/gate.sh --basis C       Bezug für --patch (sonst wie oben)
+#   dev/qa/gate.sh --patch --kette  old name for the basis --patch uses anyway
 #   dev/qa/gate.sh --nachholen[=C] nur die im Vorlauf (bzw. Gate von C) roten und seitdem geänderten Tests;
 #                                  zusammen mit dem Vorlauf gilt das Ergebnis als vollständig
 #   dev/qa/gate.sh --seriell       Zustände nacheinander auf casora-test (:8124, dev/haus.sh)
@@ -40,7 +42,7 @@ NODE="${NODE:-/opt/homebrew/opt/node@22/bin/node}"
 PY="uv run --python 3.14"
 
 QUICK=0; ONLY=""; DRY=0; NOSWITCH=0; JOBS="${GATE_JOBS:-}"; PAR=1; HAS="${GATE_HAS:-}"
-KETTE=0; UMFANG="${GATE_UMFANG:-auto}"; BASIS=""; NACH=0; NACHVON=""; GPFLAG=""
+BREIT=0; UMFANG="${GATE_UMFANG:-auto}"; BASIS=""; NACH=0; NACHVON=""; GPFLAG=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --seriell) PAR=0 ;;
@@ -49,7 +51,8 @@ while [ $# -gt 0 ]; do
     --patch) UMFANG=patch ;;
     --umfang) UMFANG="$2"; shift ;;
     --umfang=*) UMFANG="${1#--umfang=}" ;;
-    --kette) KETTE=1 ;;
+    --kette) ;;
+    --breit) BREIT=1 ;;
     --basis) BASIS="$2"; shift ;;
     --basis=*) BASIS="${1#--basis=}" ;;
     --gezielt) UMFANG=patch ;;                                  # alter Name
@@ -262,7 +265,7 @@ PARDIR=""; LATEFLAG=""; LATE=""   # LATE: Zustand, der das HA nach frisch bekomm
 NHAS=3; RUN_ARBEIT=1; RUN_STRESS=1; RUN_FRISCH=1
 # Auswahl je Zustand (gestaffeltes Gate / Nachholen): KOMPLETT=1 = alle Tests des Zustands, sonst
 # nur die Listen (Komma-getrennt) und die Teile des Klick-Durchlaufs.
-A_KOMPLETT=1; A_E2E=""; A_REG=""; A_TEILE=""; S_KOMPLETT=1; S_REG=""; S_CRAWL=0; F_KOMPLETT=1; F_REG=""
+A_KOMPLETT=1; A_E2E=""; A_REG=""; A_TEILE=""; S_KOMPLETT=1; S_REG=""; S_CRAWL=0; S_TEILE=""; F_KOMPLETT=1; F_REG=""
 url() { echo "http://localhost:$1"; }
 weg_all() { local n; for n in arbeit arbeit2 arbeit3 stress stress2 frisch spaet; do sh "$REPO/dev/qa/wegwerf-ha.sh" weg "$n"; done; }
 kill_tree() { local c; for c in $(pgrep -P "$1" 2>/dev/null); do kill_tree "$c"; done; kill "$1" 2>/dev/null || true; }
@@ -364,7 +367,7 @@ run_stress() {
   [ "$LATE" = stress ] && args="$args --ha-later $(url $PORT_SPAET)=$LATEFLAG"
   s_crawl && args="$args --crawler full"
   s_reg && args="$args --regress"
-  [ $S_KOMPLETT = 1 ] || args="$args $(nur_args "$S_REG")"
+  [ $S_KOMPLETT = 1 ] || { args="$args $(nur_args "$S_REG")"; [ -n "$S_TEILE" ] && args="$args --crawler-teile $S_TEILE"; }
   # shellcheck disable=SC2086
   pool stress $args
   [ $DRY = 1 ] || touch "$PARDIR/fertig-stress"
@@ -407,6 +410,7 @@ out = {
   "A_KOMPLETT": int(bool(a.get("komplett"))), "A_E2E": lst("arbeit", "e2e"), "A_REG": lst("arbeit", "regress"),
   "A_TEILE": ",".join(a.get("teile") or []) if a.get("crawler") else "",
   "S_KOMPLETT": int(bool(s.get("komplett"))), "S_REG": lst("stress", "regress"), "S_CRAWL": int(bool(s.get("crawler"))),
+  "S_TEILE": ",".join(s.get("teile") or []) if s.get("crawler") else "",
   "F_KOMPLETT": int(bool(f.get("komplett"))), "F_REG": lst("frisch", "regress"),
 }
 out["RUN_ARBEIT"] = int(bool(out["A_KOMPLETT"] or out["A_E2E"] or out["A_REG"] or out["A_TEILE"]))
@@ -483,14 +487,14 @@ if [ $PAR = 1 ]; then
       *) UMFANG=patch; echo "Umfang: patch (Version $VER – Patch-Release; volles Gate mit --voll)" ;; esac
   fi
   if [ "$UMFANG" = patch ]; then
-    [ -n "$BASIS" ] || { [ $KETTE = 1 ] && BASIS="$(python3 tools/qa_gate.py --letztes-gruenes)"; }
+    [ -n "$BASIS" ] || { [ $BREIT = 0 ] && BASIS="$(python3 tools/qa_gate.py --letztes-gruenes)"; }
     [ -n "$BASIS" ] || BASIS="$(last_green)"
     if [ -z "$BASIS" ]; then
       echo "Kein grünes volles Gate als Vorfahre von HEAD – Patch-Gate braucht diesen Bezug. Volles Gate läuft (oder --basis <commit>)."
       UMFANG=voll
     else
       BASIS="$(git rev-parse --verify -q "$BASIS^{commit}")" || { echo "--basis: unbekannter Commit" >&2; exit 2; }
-      "$NODE" dev/qa/auswahl.mjs --basis "$BASIS" --out "$AUSWAHL" | tee "$([ $DRY = 1 ] && echo /dev/null || echo "$LOGS/auswahl.log")" || exit 2
+      "$NODE" dev/qa/auswahl.mjs --basis "$BASIS" $([ $BREIT = 1 ] || echo --eng) --out "$AUSWAHL" | tee "$([ $DRY = 1 ] && echo /dev/null || echo "$LOGS/auswahl.log")" || exit 2
       apply_auswahl "$AUSWAHL" || exit 2
     fi
   elif [ "$UMFANG" = nachholen ]; then
@@ -732,7 +736,7 @@ if umfang == "nachholen" and auswahl:
                          "uebernommen": len(kept), "geaendert": auswahl.get("geaendert", [])}
 elif umfang == "patch" and auswahl:
     doc["auswahl"] = {"dateien": [{"datei": f["file"], "tests": f["tests"], "zustaende": f["states"], "grund": f["grund"]} for f in auswahl["files"]],
-                      "zustaende": auswahl["states"]}
+                      "zustaende": auswahl["states"], "eng": bool(auswahl.get("eng"))}
 if basis: doc["basis"] = basis
 ok = bool(steps) and all(s["ok"] for s in steps)
 doc["ok"] = ok

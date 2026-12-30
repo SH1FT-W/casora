@@ -52,7 +52,7 @@ if (badSetup.length) nein('im Vorlauf scheiterte die Einrichtung: ' + badSetup.m
 
 // Was hat sich seit dem Vorlauf geändert, und welche Tests betrifft es?
 const tmp = path.join(fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'casora-nach-')), 'auswahl.json');
-try { execFileSync(process.execPath, [path.join(REPO, 'dev/qa/auswahl.mjs'), '--basis', prev.commit, '--out', tmp], { stdio: ['ignore', 'ignore', 'inherit'] }); }
+try { execFileSync(process.execPath, [path.join(REPO, 'dev/qa/auswahl.mjs'), '--basis', prev.commit, ...((prev.auswahl || {}).eng ? ['--eng'] : []), '--out', tmp], { stdio: ['ignore', 'ignore', 'inherit'] }); }
 catch (e) { nein('Zuordnung der Änderungen fehlgeschlagen'); }
 const aus = JSON.parse(fs.readFileSync(tmp, 'utf8'));
 const komplett = aus.files.filter((f) => f.states.length);

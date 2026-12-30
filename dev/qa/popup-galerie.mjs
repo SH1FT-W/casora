@@ -10,6 +10,7 @@
 //                                                    each picture (default 1600; the column balance rebuilds once on first open)
 //                                                    --groesse WxH: other desktop/tablet window; --spalten: column balance
 //                                                    per popup (dev/qa/popup-spalten.mjs) into the --json results
+//                                                    --teil K/N: only every N-th popup, from the K-th (r457 in parts)
 //                                                    taps every opener (Playwright) and lists: opens / does not open / device missing
 //
 // Like dev/qa/matrix-bilder.mjs --vorbereiten: cards are taken from the house's own dashboards (the Studio's output) when a
@@ -467,9 +468,9 @@ async function pruefen() {
   // pass opens every popup once (warm-up, results dropped), the second pass measures and takes the pictures.
   for (let pass = flag('spalten') ? 0 : 1; pass < 2; pass++) {
   if (pass === 1) { out.length = 0; if (flag('spalten')) console.log('— zweites Öffnen (gemessen) —'); }
-  for (const it of ITEMS) {
-    if (NUR && !NUR.test(it.id)) continue;
-    if (it.phone && !HANDY) continue;
+  const [part, parts] = arg('teil', '1/1').split('/').map(Number);
+  const items = ITEMS.filter((it) => (!NUR || NUR.test(it.id)) && (!it.phone || HANDY)).filter((_, i) => i % parts === part - 1);
+  for (const it of items) {
     const res = { id: it.id, w: it.w, popup: it.popup, stage: it.stage, opener: it.tpl ? 'Kachel ' + [].concat(it.tplList || it.tpl).slice(-1)[0] : it.badge ? 'Badge ' + it.badge + ' (' + ROOMS[it.room] + ')' : 'Menü' };
     try {
       if (it.tpl) {
