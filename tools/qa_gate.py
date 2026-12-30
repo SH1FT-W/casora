@@ -6,9 +6,10 @@ Gebraucht von tools/release.sh:
   - .qa/gate-<HEAD>.json vorhanden, alle Schritte ok,
   - vollständiger Lauf: nicht --quick, nicht --only/--no-switch, nicht auf geändertem Stand,
   - Umfang: ein volles Gate gilt immer. Releases mit Kalender-Version YY.M.N brauchen ohne --patch
-    das volle Gate (freitags, große Umbauten). Ein Patch-Gate (nur die betroffenen Tests, dev/qa/gate.sh
-    --patch) zählt dort mit --patch (Fix-Releases unter der Woche: tools/release.sh --patch), für ein altes Release X.Y.Z nur mit Z>0 – und immer nur, wenn sein
-    Bezug ein grünes volles Gate eines Vorfahren von HEAD ist. Ein nachgeholtes Gate (--nachholen) hat
+    das volle Gate (große Umbauten). Ein Patch-Gate (nur die betroffenen Tests, dev/qa/gate.sh
+    --patch) zählt dort mit --patch (tools/release.sh --patch), für ein altes Release X.Y.Z nur mit Z>0 – und immer nur,
+    wenn sein Bezug ein grünes Gate eines Vorfahren von HEAD ist, dessen Kette in einem vollen Gate endet (seit
+    30.12.2026 auch für stabile Releases). Ist das volle Gate älter als FULL_MAX_DAYS, erinnert der Text daran. Ein nachgeholtes Gate (--nachholen) hat
     den Umfang seines Vorlaufs.
 
     python3 tools/qa_gate.py                     # Rückgabe 0 = grün, sonst 1 mit Begründung
@@ -17,6 +18,7 @@ Gebraucht von tools/release.sh:
 """
 from __future__ import annotations
 
+import datetime
 import json
 import os
 import subprocess
@@ -87,9 +89,33 @@ def rooted_green(commit: str, depth: int = 0) -> bool:
     doc = _gate_of(commit)
     if full_green(doc):
         return True
-    if depth > 30 or not doc or not doc.get("ok") or doc.get("umfang") != "patch" or doc.get("quick") or doc.get("partial") or doc.get("dirty"):
+    if depth > 500 or not doc or not doc.get("ok") or doc.get("umfang") != "patch" or doc.get("quick") or doc.get("partial") or doc.get("dirty"):
         return False
     return rooted_green(doc.get("basis") or "", depth + 1)
+
+
+def full_root(commit: str) -> dict | None:
+    """The full gate at the start of a chain of patch gates."""
+    doc = _gate_of(commit)
+    for _ in range(500):
+        if doc is None or full_green(doc):
+            return doc
+        doc = _gate_of(doc.get("basis") or "")
+    return None
+
+
+# A patch gate sees only what a change is known to touch: after this many days a full gate is due (a reminder, no stop).
+FULL_MAX_DAYS = 14
+
+
+def full_reminder(commit: str) -> str:
+    """Text when the full gate a chain rests on is older than FULL_MAX_DAYS, else ""."""
+    try:
+        at = datetime.datetime.fromisoformat((full_root(commit) or {})["timestamp"])
+    except (KeyError, ValueError):
+        return ""
+    days = (datetime.datetime.now(at.tzinfo) - at).days
+    return f"\n! Letztes volles Gate vor {days} Tagen: bald tagsüber dev/qa/gate-kopie.sh --voll" if days > FULL_MAX_DAYS else ""
 
 
 def last_rooted_green() -> str:
@@ -142,7 +168,7 @@ def gate_status(require_clean: bool = True, version: str | None = None, patch_ok
     if doc.get("dirty"):
         return False, f"Gate für {head[:12]} lief auf einem geänderten Arbeitsstand – nach dem Commit neu ausführen"
     umfang = doc.get("umfang", "voll")
-    extra = ""
+    extra = reminder = ""
     if doc.get("nachgeholt"):
         n = doc["nachgeholt"]
         extra += f", nachgeholt auf {str(n.get('von'))[:12]} ({len(n.get('neu_gelaufen', []))} neu, {n.get('uebernommen')} übernommen)"
@@ -161,17 +187,15 @@ def gate_status(require_clean: bool = True, version: str | None = None, patch_ok
                 return False, (f"Gate für {head[:12]} ist ein Patch-Gate – ein Release {version} (X.Y.0) braucht das "
                                "volle Gate: dev/qa/gate.sh --voll")
         basis = doc.get("basis") or ""
-        bdoc = _gate_of(basis)
-        if beta and rooted_green(basis) and _is_ancestor(basis):
-            return True, f"Gate grün: {rel} ({doc.get('timestamp')}, {len(doc.get('steps', []))} Schritte{extra}, Beta auf Gate {basis[:12]})"
-        if not full_green(bdoc):
-            return False, f"Patch-Gate für {head[:12]}: Bezug {basis[:12] or '?'} ist kein grünes volles Gate – dev/qa/gate.sh --voll"
+        if not rooted_green(basis):
+            return False, f"Patch-Gate für {head[:12]}: Bezug {basis[:12] or '?'} ist nicht grün oder beruht auf keinem vollen Gate – dev/qa/gate.sh --voll"
         if not _is_ancestor(basis):
             return False, f"Patch-Gate für {head[:12]}: Bezug {basis[:12]} ist kein Vorfahre von HEAD"
-        extra += f", Patch-Gate auf vollem Gate {basis[:12]}"
+        extra += f", Patch-Gate auf Gate {basis[:12]}"
+        reminder = full_reminder(basis)
     elif umfang != "voll":
         return False, f"Gate für {head[:12]} hat unbekannten Umfang „{umfang}“"
-    return True, f"Gate grün: {rel} ({doc.get('timestamp')}, {len(doc.get('steps', []))} Schritte{extra})"
+    return True, f"Gate grün: {rel} ({doc.get('timestamp')}, {len(doc.get('steps', []))} Schritte{extra})" + reminder
 
 
 if __name__ == "__main__":

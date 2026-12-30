@@ -42,16 +42,17 @@ Adressen, Zugangsdaten) in Code, Tests, Commits oder PR-Texten.
 - Allgemeines (Schema, Labels, „Refs #n“) steht in der globalen CLAUDE.md. Casora-eigen: Tag und Titel „vYY.M.N“, weil
   ältere Casora-Versionen nur v-Tags erkennen. `tools/release.sh` schlägt die Nummer vor und prüft sie.
 - Fertiges geht gleich als stabiles Release raus (seit 04.12.2026), nie ohne grünes Gate:
-  - üblich: Patch-Gate `dev/qa/gate-kopie.sh --patch` (Bezug: grünes volles Gate eines Vorfahren), dann
+  - üblich: Patch-Gate `dev/qa/gate-kopie.sh --patch` (enge Auswahl seit dem letzten grünen Gate, `dev/qa/README.md`), dann
     `tools/release.sh <version> --patch --publish`;
   - große Umbauten (viele Module, Vorlagen-Umbau, Migration, gespeicherte Daten): `dev/qa/gate-kopie.sh --voll`, dann ohne
-    `--patch`.
+    `--patch`. Ist das letzte volle Gate über 14 Tage alt, erinnert `release.sh`: nachfragen, tagsüber laufen lassen.
+  - Nie ein Gate über Nacht laufen lassen (30.12.2026).
 - `gate-kopie.sh` prüft den aktuellen Commit in `../casora-gate`, main bleibt frei. Sind Version und CHANGELOG committet,
   kommt nichts mehr dazu; Weiteres ins nächste Release.
 - Beta nur für einen Fix auf Verdacht (Gerät nicht nachstellbar): `tools/release.sh --beta --publish`, Patch-Gate
   (`--patch --kette`) reicht, dazu `.qa/release-notes-<version>.md` (englisch) und die Beta-Nummer im manifest.
 - Neue Regressionstests vor dem Merge einmal im Gate-Zustand prüfen: `dev/qa/probe.sh rNNN_name …` (~2–3 Min.);
-  casora-test allein reicht nicht. Mit `// @deckt: <datei>#<global/funktion>,…` markieren, damit das Patch-Gate sie findet.
+  casora-test allein reicht nicht. Immer mit `// @deckt: <datei>#<global/funktion>,…` markieren: ohne laufen sie im Patch-Gate womöglich nicht.
 
 ## Nicht anfassen
 - Version (`manifest.json`), `CHANGELOG*.md`, „Neu“-Popup (`casora-panel-welcome.js`, WHATS_NEW),
