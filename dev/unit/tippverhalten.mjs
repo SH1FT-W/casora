@@ -128,7 +128,7 @@ const uiStart = core.indexOf('(function () {\n  if (window._casoraUI)');
 new Function('window', 'document', core.slice(uiStart, core.indexOf('\n})();', uiStart) + 6))(w, doc);
 new Function('window', 'document', 'setTimeout', read('scripts/local/58-keyboard.js'))(w, doc, () => {});
 const volumeMarkup = w._casoraUI.slider({ bar: true, label: 'Lautstärke', ariaLabel: 'Entry · Lautstärke',
-  value: 25, icon: 'attention2', svc: { numberValue: true, scale: [0, 4, 1] } });
+  value: 25, icon: 'attention2', svc: { nativeUnits: true, scale: [0, 4, 1] } });
 assert.match(volumeMarkup, /aria-label="Entry · Lautstärke"/);
 assert.match(volumeMarkup, /class="hui-sl-number">1<\/span> \/ 4/);
 assert.doesNotMatch(volumeMarkup, /class="hui-sl-ink"/, 'numeric slider has one visible label');
@@ -269,7 +269,7 @@ w.casoraPopup.element = normal;
 
 // Drag the number slider through the shared action listeners, and reject the write.
 const volSpec = JSON.stringify({ domain: 'number', service: 'set_value', field: 'value',
-  scale: [0, 4, 1], target: { entity_id: 'number.chime_volume' }, numberValue: true });
+  scale: [0, 4, 1], target: { entity_id: 'number.chime_volume' }, nativeUnits: true });
 const fill = { style: { width: '75%' } };
 const valueLabel = {};
 const volume = {

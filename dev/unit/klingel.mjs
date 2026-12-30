@@ -358,7 +358,7 @@ assert.ok(!p.fields.say, 'ohne Nachrichten und Sirene kein Abschnitt'); assert.e
     doorbellSliders.length = 0;
     KL.sec(part, c3, states, h3);
     assert.deepEqual(doorbellSliders.map(({ ariaLabel, value, svc, singleLabel }) =>
-      [ariaLabel, value, svc.scale, svc.numberValue, singleLabel]), [
+      [ariaLabel, value, svc.scale, svc.nativeUnits, singleLabel]), [
       ['Klingelton', 40, [0, 100, 1], undefined, part === 'vol'],
       ['Sprechen', 50, [0, 100, 1], undefined, part === 'vol'],
       ['Lautsprecher', 80, [0, 100, 1], undefined, part === 'vol'],
@@ -478,7 +478,7 @@ assert.ok(!p.fields.say, 'ohne Nachrichten und Sirene kein Abschnitt'); assert.e
   assert.equal(volumeSliders[0].label, 'Lautstärke');
   assert.equal(volumeSliders[0].value, 75);
   assert.deepEqual(volumeSliders[0].svc, {
-    domain: 'number', service: 'set_value', field: 'value', scale: [0, 4, 1], target: { entity_id: volume }, numberValue: true,
+    domain: 'number', service: 'set_value', field: 'value', scale: [0, 4, 1], target: { entity_id: volume }, nativeUnits: true,
   });
   const tone = 'select.visitor_tone';
   chimeHass.entities = { ...chimeHass.entities };

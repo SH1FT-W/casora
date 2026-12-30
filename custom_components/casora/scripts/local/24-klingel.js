@@ -559,7 +559,7 @@
     if (mx == null || mx <= mn) mx = 100;
     var pct = v == null ? 0 : (v - mn) / (mx - mn) * 100;
     var svc = { domain: 'number', service: 'set_value', field: 'value', scale: [mn, mx, stp || 1], target: { entity_id: id } };
-    if (chimeVolume) svc.numberValue = true;
+    if (chimeVolume) svc.nativeUnits = true;
     var ariaLabel = opts.name ? opts.name + ' · ' + tr(label) : tr(label);
     var html = UI.slider({ value: chimeVolume ? pct : Math.round(pct), softHeight: 46, bar: true, small: true,
       label: label, ariaLabel: ariaLabel, singleLabel: !!opts.singleLabel, icon: chimeVolume ? 'attention2' : null, svc: svc });

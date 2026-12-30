@@ -13583,7 +13583,7 @@ window.casoraMenuGlass = {
     var numberWrites = new WeakMap();
     var snapSlider = function (spec, pct) {
       pct = Math.max(0, Math.min(100, pct));
-      return spec.numberValue ? numberSliderPercent(spec.scale, scaledSliderValue(spec, pct)) : Math.round(pct);
+      return spec.nativeUnits ? numberSliderPercent(spec.scale, scaledSliderValue(spec, pct)) : Math.round(pct);
     };
     // Weich: waagerechter Balken (data-casora-axis="x") misst von links.
     var pctFrom = function (el, clientY, clientX) {
@@ -13652,7 +13652,7 @@ window.casoraMenuGlass = {
         fill.style.width = pct + '%';
         var lb = el.dataset.casoraLabel ? el.dataset.casoraLabel + ' · ' : '';
         var spec = dialSpec(el);
-        if (spec.numberValue) {
+        if (spec.nativeUnits) {
           var value = scaledSliderValue(spec, pct);
           el.setAttribute('aria-valuenow', String(value));
           el.querySelectorAll('.hui-sl-number').forEach(function (n) { n.textContent = value; });
@@ -13779,7 +13779,7 @@ window.casoraMenuGlass = {
       var d = drag; drag = null;
       sliderRelink(d);
       d.el.classList.remove('drag');
-      if (e.type === 'pointercancel' && dialSpec(d.el).numberValue) {
+      if (e.type === 'pointercancel' && dialSpec(d.el).nativeUnits) {
         if (d.from != null) paint(d.el, d.from);
         return;
       }
@@ -13826,7 +13826,7 @@ window.casoraMenuGlass = {
           data[spec.field || 'position'] = val;
           var go = function () {
             var call = ha.hass.callService(spec.domain, spec.service, data, spec.target || undefined);
-            if (!spec.numberValue || !call || !call.catch) return;
+            if (!spec.nativeUnits || !call || !call.catch) return;
             numberWrites.set(d.el, call);
             // HA shows the error. Restore its reported value unless the resident has since moved the slider again.
             call.catch(function () {
@@ -14057,7 +14057,7 @@ window.casoraMenuGlass = {
       var dl = el.dataset.casoraAxis === 'dial';
       // A dial steps by the device's step (0,5° …); page up/down by ten of them.
       var spec = dialSpec(el);
-      if ((dl || spec.numberValue || (el.dataset.casoraAxis === 'x' && spec.scale)) && by != null) by = by * dialStep(el);
+      if ((dl || spec.nativeUnits || (el.dataset.casoraAxis === 'x' && spec.scale)) && by != null) by = by * dialStep(el);
       var cur = shown(el);
       if (cur == null) cur = Number(el.getAttribute('aria-valuenow')) || 0;
       var pct = ev.key === 'Home' ? 0 : ev.key === 'End' ? 100 : by != null ? cur + by : null;
@@ -14565,10 +14565,10 @@ window.casoraMenuGlass = {
     var value = min + (max - min) * pct / 100;
     if (step > 0) {
       var steps = Math.round((value - min) / step);
-      if (spec.numberValue) steps = Math.min(steps, Math.floor((max - min) / step + 1e-8));
+      if (spec.nativeUnits) steps = Math.min(steps, Math.floor((max - min) / step + 1e-8));
       value = min + steps * step;
     }
-    var precision = spec.numberValue ? 1e9 : 1e3;
+    var precision = spec.nativeUnits ? 1e9 : 1e3;
     return Math.round(value * precision) / precision;
   }
 
@@ -14605,7 +14605,7 @@ window.casoraMenuGlass = {
     // label: Name vor dem Wert („Rot · 45 %“), small: kleinere Schrift für schmale Regler.
     var lab = o.label ? esc(o.label) + ' · ' : '';
     if (soft() || o.bar) {
-      var numberScale = o.svc && o.svc.numberValue && o.svc.scale;
+      var numberScale = o.svc && o.svc.nativeUnits && o.svc.scale;
       var number = numberScale ? scaledSliderValue(o.svc, v) : null;
       var singleLabel = numberScale || o.singleLabel;
       var valueHtml = numberScale ? '<span>' + esc(o.label || '') + '</span> · <span class="hui-sl-number">' + esc(number) + '</span> / ' + esc(numberScale[1]) : lab + v + ' %';
