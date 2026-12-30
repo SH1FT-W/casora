@@ -14639,6 +14639,11 @@ window.casoraMenuGlass = {
         + '.hui-sl-ink .hui-sl-val{color:var(--casora-soft-slider-ink, ' + T.ink + ');}'
         + '.hui-sl-ink .hui-sl-ic{background-color:var(--casora-soft-slider-ink, ' + T.ink + ');}'
         + '.hui-sl.drag .hui-sl-ink{transition:none;}'
+        // Einzeiliger Regler (singleLabel, Lautstärke der Innenklingel): der Wert als Pille, das Symbol nur bei 0.
+        + '.hui-sl-single .hui-sl-val{padding:3px 8px;margin-left:-8px;border-radius:999px;'
+        +   'color:var(--casora-popup-tiles-text-primary,var(--primary-text-color));background:var(--casora-soft-surface,var(--card-background-color));}'
+        + '.hui-sl-single .hui-sl-ic{display:none;background-color:var(--casora-popup-tiles-text-primary,var(--primary-text-color));}'
+        + '.hui-sl-single[aria-valuenow="0"] .hui-sl-ic{display:block;}'
         + '@media (prefers-reduced-motion:reduce){.hui-sl-fill,.hui-sl-ink{transition:none;}}'
         + (o.small ? '.hui-sl.sm .hui-sl-val{left:18px;font-size:15px;white-space:nowrap;}' : '')
         + '</style>'

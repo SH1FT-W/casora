@@ -818,10 +818,6 @@
         + '@media (prefers-reduced-motion:reduce){.kl-tone-head .hui-chev{transition:none;}}'
         + '.kl-sound [data-casora-key]:focus-visible,.kl-sound [role=slider]:focus-visible{'
         + 'outline:2px solid var(--casora-popup-tiles-text-primary,var(--primary-text-color));outline-offset:-2px;}'
-        + '.kl-sound .hui-sl-single .hui-sl-val{padding:3px 8px;margin-left:-8px;border-radius:999px;'
-        + 'color:var(--casora-popup-tiles-text-primary,var(--primary-text-color));background:var(--casora-soft-surface,var(--card-background-color));}'
-        + '.kl-sound .hui-sl-single .hui-sl-ic{display:none;background-color:var(--casora-popup-tiles-text-primary,var(--primary-text-color));}'
-        + '.kl-sound .hui-sl-single[aria-valuenow="0"] .hui-sl-ic{display:block;}'
         + '.kl-sound [data-kl-warning] ha-icon{color:var(--casora-soft-slider-ink,#2a1e10)!important;}'
         + '</style><div class="kl-sound">' + chimesHtml
         + (doorbellHtml ? '<div>' + UI.label('Lautstärke') + '<div class="kl-sound-controls">' + doorbellHtml + '</div></div>' : '') + '</div>';
