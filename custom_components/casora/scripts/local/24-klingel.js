@@ -571,11 +571,12 @@
   }
 
   KL.chimeSilence = function (chime, S) {
-    var tone = S[chime.visitorTone];
+    var tone = S[chime.visitorTone], opts = tone && tone.attributes && tone.attributes.options;
     return {
       timer: chimeNumber(S[chime.silentTime]) > 0,
       volume: chimeNumber(S[chime.volume]) === 0,
-      tone: !!tone && tone.state === 'off',
+      // Off counts only when the select offers it: an unknown value establishes no cause.
+      tone: !!tone && tone.state === 'off' && Array.isArray(opts) && opts.indexOf('off') >= 0,
     };
   };
 

@@ -16,7 +16,7 @@ const volume = 'number.test_volume';
 const tone = 'select.test_tone';
 const indicator = /role="img" aria-label="Innenklingel stumm"/g;
 
-function dashboard(linked = true, template = 'casora_reolink_doorbell') {
+function dashboard(linked = true, template = 'casora_reolink_doorbell', toneAttributes = { options: ['off', 'tune_1', 'tune_2'] }) {
   let now = Date.parse('2026-01-01T12:00:00Z');
   globalThis.document = { querySelector: () => null, addEventListener() {} };
   window.CASORA_SETTINGS = { cameras: [{ entity_id: camera, detection_triggers: [detection] }] };
@@ -48,7 +48,7 @@ function dashboard(linked = true, template = 'casora_reolink_doorbell') {
   const update = (patch, minutes = 0) => {
     now += minutes * 60000;
     for (const [id, state] of Object.entries(patch)) {
-      current[id] = { entity_id: id, state, last_changed: new Date(now).toISOString(), attributes: {} };
+      current[id] = { entity_id: id, state, last_changed: new Date(now).toISOString(), attributes: id === tone ? toneAttributes : {} };
     }
     if (Object.keys(patch).some((id) => monitored.has(id))) {
       Date.now = () => now;
@@ -77,6 +77,11 @@ test('external silence transitions across two Indoor chimes without opening Soun
   assert.equal(update({ [timer]: '0' }).match(indicator)?.length, 1, 'volume alone');
   assert.equal(update({ [volume]: 'unavailable', [tone]: 'off' }).match(indicator)?.length, 1, 'Off alone');
   assert.equal(update({ [tone]: 'tune_1' }), 'Bereit', 'no confirmed cause remains');
+});
+
+test('Off counts as silent only when the select offers Off', () => {
+  assert.equal(dashboard(true, 'casora_reolink_doorbell', { options: ['tune_1', 'tune_2'] })({ [tone]: 'off' }), 'Bereit', 'no Off option');
+  assert.equal(dashboard(true, 'casora_reolink_doorbell', {})({ [tone]: 'off' }), 'Bereit', 'no options');
 });
 
 test('Camera alerts and Rings hide the indicator until they clear', () => {
