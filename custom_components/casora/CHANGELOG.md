@@ -4,6 +4,18 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.47 – 30.12.2026
+
+### Fixed
+- **Media row (#475, #495):** It opens again on Home after you visited a room with the same photo, and it comes back when you close a badge row while music plays. Thanks to @ejetzass.
+- **Player (#486):** When you drag the position in a song and hold, it stays under your finger. Thanks to @ejetzass.
+- **Media library (#482):** If a song cannot be played, you get one message instead of two. Thanks to @ejetzass.
+- **Cameras screensaver (#496):** Tapping a camera shows its live picture again instead of a black screen, and a tap anywhere takes you back to the cameras. Thanks to @ejetzass.
+- **Energy tile (#484):** Sensors in kW, MW, GW or mW now light the tile up at the right power. Thanks to @ejetzass.
+- **History lists (#491):** The dots stand in one line, also with "Yesterday" or AM and PM. Thanks to @ejetzass.
+- **Updates (#490):** A running check says "running for 5 min" instead of "running since 5 min ago". Thanks to @ejetzass.
+- **12 or 24 hours (#483, #492):** The automatic runs in the Studio follow the time format in your profile, and the clock in a room no longer shows an error while the page loads. Thanks to @ejetzass.
+
 ## 26.12.46 – 26.12.2026
 
 ### Improved

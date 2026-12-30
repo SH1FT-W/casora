@@ -4,6 +4,18 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.47 – 30.12.2026
+
+### Behoben
+- **Medienzeile (#475, #495):** Sie öffnet sich auf Home wieder, nachdem du in einem Raum mit demselben Foto warst, und kommt zurück, wenn du bei laufender Musik eine Badge-Zeile schließt. Danke an @ejetzass.
+- **Player (#486):** Ziehst du im Lied an der Position und hältst still, bleibt sie unter deinem Finger. Danke an @ejetzass.
+- **Mediathek (#482):** Lässt sich ein Lied nicht abspielen, kommt nur noch eine Meldung statt zwei. Danke an @ejetzass.
+- **Kamera-Bildschirmschoner (#496):** Ein Tipp auf eine Kamera zeigt wieder das Livebild statt eines schwarzen Bildschirms, und ein Tipp irgendwohin führt zurück zu den Kameras. Danke an @ejetzass.
+- **Energie-Kachel (#484):** Auch bei Sensoren in kW, MW, GW oder mW leuchtet die Kachel jetzt bei der richtigen Leistung. Danke an @ejetzass.
+- **Verlaufslisten (#491):** Die Punkte stehen in einer Linie, auch mit „Gestern“ oder AM und PM. Danke an @ejetzass.
+- **Updates (#490):** Eine laufende Prüfung zeigt „läuft seit 5 Min.“ statt „läuft seit vor 5 Min.“. Danke an @ejetzass.
+- **12 oder 24 Stunden (#483, #492):** Die automatischen Läufe im Studio richten sich nach dem Zeitformat in deinem Profil, und die Uhr im Raum zeigt beim Laden der Seite keinen Fehler mehr. Danke an @ejetzass.
+
 ## 26.12.46 – 26.12.2026
 
 ### Verbessert
