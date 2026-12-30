@@ -3462,6 +3462,10 @@
       "sinds {1} dagen"
     ],
     [
+      "^seit (\\d+) Std\\. (\\d+) Min\\.$",
+      "sinds {1} u {2} min"
+    ],
+    [
       "^seit (\\d+) Tag$",
       "sinds {1} dag"
     ],
@@ -4134,12 +4138,12 @@
       "Klaar rond {1}"
     ],
     [
-      "^Läuft seit (.+)$",
-      "Bezig sinds {1}"
+      "^Läuft (seit .+)$",
+      "Bezig {1}"
     ],
     [
-      "^läuft seit (.+)$",
-      "bezig sinds {1}"
+      "^läuft (seit .+)$",
+      "bezig {1}"
     ],
     [
       "^noch (\\d+)[  ]s$",

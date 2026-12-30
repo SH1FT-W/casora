@@ -3462,6 +3462,10 @@
       "od {1} dni"
     ],
     [
+      "^seit (\\d+) Std\\. (\\d+) Min\\.$",
+      "od {1} godz. {2} min"
+    ],
+    [
       "^seit (\\d+) Tag$",
       "od {1} dnia"
     ],
@@ -4134,12 +4138,12 @@
       "Koniec ok. {1}"
     ],
     [
-      "^Läuft seit (.+)$",
-      "Pracuje od {1}"
+      "^Läuft (seit .+)$",
+      "Pracuje {1}"
     ],
     [
-      "^läuft seit (.+)$",
-      "pracuje od {1}"
+      "^läuft (seit .+)$",
+      "pracuje {1}"
     ],
     [
       "^noch (\\d+)[  ]s$",

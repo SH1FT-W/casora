@@ -391,7 +391,7 @@
     "Luftqualität nicht verfügbar": "Luftkvalitet utilgjengelig",
     "Länger abwesend": "Borte en stund",
     "Lässt sich nicht fortsetzen": "Kan ikke fortsette",
-    "Läuft seit": "Kjører siden",
+    "Läuft seit": "Har kjørt i",
     "Lüften": "Luft ut",
     "Lüften empfohlen": "Lufting anbefales",
     "Lüften erkannt": "Lufting oppdaget",
@@ -3455,6 +3455,10 @@
       "i {1} dager"
     ],
     [
+      "^seit (\\d+) Std\\. (\\d+) Min\\.$",
+      "i {1} t {2} min"
+    ],
+    [
       "^seit (\\d+) Tag$",
       "i {1} dag"
     ],
@@ -4127,12 +4131,12 @@
       "Ferdig rundt kl. {1}"
     ],
     [
-      "^Läuft seit (.+)$",
-      "Har kjørt siden {1}"
+      "^Läuft (seit .+)$",
+      "Har kjørt {1}"
     ],
     [
-      "^läuft seit (.+)$",
-      "har kjørt siden {1}"
+      "^läuft (seit .+)$",
+      "har kjørt {1}"
     ],
     [
       "^noch (\\d+)[  ]s$",

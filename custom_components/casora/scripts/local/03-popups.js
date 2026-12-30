@@ -349,7 +349,9 @@
       var src = it.source && /^https?:\/\//.test(it.source) ? '<a class="hua-link" href="' + esc(it.source) + '" target="_blank" rel="noopener">Release-Notes</a>' : '';
       // The time is an element of its own: as bare text after the link it was „ · geprüft vor 3 Std.“, and a text that
       // starts with the separator matches no phrase (#175).
-      var when = it.checked && x.key !== 'none' ? '<span>' + esc((x.key === 'running' ? 'läuft seit ' : 'geprüft ') + ago(it.checked)) + '</span>' : '';
+      // „läuft seit 5 Min.“, never „seit vor 5 Min.“; no text when there is no time (core late: '').
+      var time = !it.checked || x.key === 'none' ? '' : x.key === 'running' ? window.casoraSinceMinute(it.checked) : ago(it.checked);
+      var when = time ? '<span>' + esc((x.key === 'running' ? 'läuft ' : 'geprüft ') + time) + '</span>' : '';
       var needAck = (x.key === 'breaking' || x.key === 'action');
       if (needAck && !it.ack) {
         body += '<div class="hn">Zum Freigeben oben in der Update-Zeile auf „Freigeben“ tippen und bestätigen.</div>';

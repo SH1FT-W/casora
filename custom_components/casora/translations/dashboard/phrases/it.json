@@ -3462,6 +3462,10 @@
       "da {1} giorni"
     ],
     [
+      "^seit (\\d+) Std\\. (\\d+) Min\\.$",
+      "da {1} h {2} min"
+    ],
+    [
       "^seit (\\d+) Tag$",
       "da {1} giorno"
     ],
@@ -4134,12 +4138,12 @@
       "Pronto verso le {1}"
     ],
     [
-      "^Läuft seit (.+)$",
-      "In funzione da {1}"
+      "^Läuft (seit .+)$",
+      "In funzione {1}"
     ],
     [
-      "^läuft seit (.+)$",
-      "in funzione da {1}"
+      "^läuft (seit .+)$",
+      "in funzione {1}"
     ],
     [
       "^noch (\\d+)[  ]s$",

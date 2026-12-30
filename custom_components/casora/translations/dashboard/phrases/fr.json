@@ -3462,6 +3462,10 @@
       "depuis {1} jours"
     ],
     [
+      "^seit (\\d+) Std\\. (\\d+) Min\\.$",
+      "depuis {1} h {2} min"
+    ],
+    [
       "^seit (\\d+) Tag$",
       "depuis {1} jour"
     ],
@@ -4134,12 +4138,12 @@
       "Terminé vers {1}"
     ],
     [
-      "^Läuft seit (.+)$",
-      "En marche depuis {1}"
+      "^Läuft (seit .+)$",
+      "En marche {1}"
     ],
     [
-      "^läuft seit (.+)$",
-      "en marche depuis {1}"
+      "^läuft (seit .+)$",
+      "en marche {1}"
     ],
     [
       "^noch (\\d+)[  ]s$",

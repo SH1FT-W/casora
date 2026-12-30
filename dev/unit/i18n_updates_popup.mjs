@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { phrases } from './lib/i18n_phrases.mjs';
-import { loadCoreAgo } from './lib/core_clock.mjs';
+import { loadCoreAgo, loadSinceWord } from './lib/core_clock.mjs';
 
 const read = (f) => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
 const i18n = read('custom_components/casora/scripts/casora-i18n.js');
@@ -35,6 +35,7 @@ const store = {};
 const doc = { querySelector: () => null, addEventListener: () => {} };
 const w = { addEventListener: () => {}, document: doc, casoraLocale: () => 'en', casoraSvc: (s, d) => ({ script: s, data: d }) };
 loadCoreAgo(w);
+loadSinceWord(w);   // core's „seit …“ word: the running row takes it (casoraSinceMinute)
 w.window = w;
 const ls = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };
 // No timers: the AI block polls for casoraPopup for a minute, which would keep the test alive that long.
@@ -260,4 +261,49 @@ for (const lang of LANGS) {
   }
   assert.deepEqual([...new Set(bad)], [], lang + ': texts of the Updates popup that stay German');
 }
-console.log('i18n_updates_popup: ok (' + nodes.size + ' texts, ' + LANGS.length + ' languages)');
+// ── The running row and the device popups' „läuft seit …“: the time once, as the translator reads it ──
+// The row says „läuft seit 5 Min.“ (core's word for the time, under a minute „1 Min.“); the translator adds the verb and
+// the length of time. Literal texts per language, so a row with „since“ and „ago“ together fails.
+const RUN_LANGS = [...LANGS, 'sk'];
+const TR = Object.fromEntries(RUN_LANGS.map((lang) => [lang, translator(lang)]));
+const runningRow = (ageMs) => {
+  const st = { ...base(), 'update.run': upd('Running', { in_progress: true }), [AI]: ai([an('update.run', { status: 'running', checked: iso(ageMs) })]) };
+  const html = Ai(st, { nameOf: (id) => st[id].attributes.friendly_name });
+  const spans = [...html.matchAll(/<span>([^<]*)<\/span>/g)].map((m) => m[1]).filter((t) => /^(läuft|geprüft) /.test(t));
+  assert.equal(spans.length, 1, 'one time text in the running row');
+  return spans[0];
+};
+const RUNNING = [
+  [30 * 1000, 'läuft seit 1 Min.', { en: 'running for 1 min', es: 'en marcha desde hace 1 min', fr: 'en marche depuis 1 min', it: 'in funzione da 1 min',
+    nb: 'har kjørt i 1 min', nl: 'bezig sinds 1 min', pl: 'pracuje od 1 min', pt: 'a funcionar há 1 min', sk: 'beží už 1 min' }],
+  [5 * MIN, 'läuft seit 5 Min.', { en: 'running for 5 min', es: 'en marcha desde hace 5 min', fr: 'en marche depuis 5 min', it: 'in funzione da 5 min',
+    nb: 'har kjørt i 5 min', nl: 'bezig sinds 5 min', pl: 'pracuje od 5 min', pt: 'a funcionar há 5 min', sk: 'beží už 5 min' }],
+  [3 * HOUR, 'läuft seit 3 Std.', { en: 'running for 3 h', es: 'en marcha desde hace 3 h', fr: 'en marche depuis 3 h', it: 'in funzione da 3 h',
+    nb: 'har kjørt i 3 t', nl: 'bezig sinds 3 u', pl: 'pracuje od 3 godz.', pt: 'a funcionar há 3 h', sk: 'beží už 3 h' }],
+  [DAY, 'läuft seit 1 Tag', { en: 'running for 1 day', es: 'en marcha desde hace 1 día', fr: 'en marche depuis 1 jour', it: 'in funzione da 1 giorno',
+    nb: 'har kjørt i 1 dag', nl: 'bezig sinds 1 dag', pl: 'pracuje od 1 dnia', pt: 'a funcionar há 1 dia', sk: 'beží už 1 deň' }],
+  [2 * DAY, 'läuft seit 2 Tagen', { en: 'running for 2 days', es: 'en marcha desde hace 2 días', fr: 'en marche depuis 2 jours', it: 'in funzione da 2 giorni',
+    nb: 'har kjørt i 2 dager', nl: 'bezig sinds 2 dagen', pl: 'pracuje od 2 dni', pt: 'a funcionar há 2 dias', sk: 'beží už 2 dní' }],
+];
+// The label „Läuft seit“ of two device rows; its value is always a length of time.
+const LABEL = { en: 'Running for', es: 'En marcha desde hace', fr: 'En marche depuis', it: 'In funzione da', nb: 'Har kjørt i', nl: 'Bezig sinds',
+  pl: 'Pracuje od', pt: 'A funcionar há', sk: 'Beží už' };
+// The device popups' running time (02-devices.js: 'läuft seit ' + U.dur(…)) and the other two texts the line must keep.
+const DEVICE = { en: 'running for 1 h 5 min', es: 'en marcha desde hace 1 h 5 min', fr: 'en marche depuis 1 h 5 min', it: 'in funzione da 1 h 5 min',
+  nb: 'har kjørt i 1 t 5 min', nl: 'bezig sinds 1 u 5 min', pl: 'pracuje od 1 godz. 5 min', pt: 'a funcionar há 1 h 5 min', sk: 'beží už 1 h 5 min' };
+const CHECKED = { en: 'checked 5 min ago', es: 'revisado hace 5 min', fr: 'vérifié il y a 5 min', it: 'controllato 5 min fa',
+  nb: 'sjekket for 5 min siden', nl: 'gecontroleerd 5 min geleden', pl: 'sprawdzono 5 min temu', pt: 'verificado há 5 min', sk: 'skontrolované pred 5 min' };
+const wrongRun = [];
+const expectText = (got, want, what) => { if (got !== want) wrongRun.push(`${what}: „${got}“ (not „${want}“)`); };
+for (const [age, de, want] of RUNNING) {
+  expectText(runningRow(age), de, 'running row, ' + de + ' (German)');
+  for (const lang of RUN_LANGS) expectText(TR[lang](de), want[lang], lang + ', ' + de);
+}
+for (const lang of RUN_LANGS) {
+  expectText(TR[lang]('läuft seit 1 Std. 5 Min.'), DEVICE[lang], lang + ', device popup „läuft seit 1 Std. 5 Min.“');
+  expectText(TR[lang]('Läuft seit'), LABEL[lang], lang + ', label „Läuft seit“');
+  expectText(TR[lang]('geprüft vor 5 Min.'), CHECKED[lang], lang + ', „geprüft vor 5 Min.“');
+}
+expectText(TR.en('Läuft seit 14:30'), 'Running since 14:30', 'en, „Läuft seit 14:30“ (a clock time stays)');
+assert.deepEqual(wrongRun, [], 'running row and device texts');
+console.log('i18n_updates_popup: ok (' + nodes.size + ' texts, ' + LANGS.length + ' languages; running row ' + RUNNING.length + ' ages)');

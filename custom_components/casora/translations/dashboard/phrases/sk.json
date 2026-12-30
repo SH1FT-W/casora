@@ -388,7 +388,7 @@
     "Luftqualität nicht verfügbar": "Kvalita vzduchu nedostupná",
     "Länger abwesend": "Dlhšie preč",
     "Lässt sich nicht fortsetzen": "Nedá sa pokračovať",
-    "Läuft seit": "Beží od",
+    "Läuft seit": "Beží už",
     "Lüften": "Vetrať",
     "Lüften empfohlen": "Odporúča sa vetrať",
     "Lüften erkannt": "Zistené vetranie",
@@ -3462,6 +3462,10 @@
       "už {1} dní"
     ],
     [
+      "^seit (\\d+) Std\\. (\\d+) Min\\.$",
+      "už {1} h {2} min"
+    ],
+    [
       "^seit (\\d+) Tag$",
       "už {1} deň"
     ],
@@ -4134,12 +4138,12 @@
       "Hotovo okolo {1}"
     ],
     [
-      "^Läuft seit (.+)$",
-      "Beží od {1}"
+      "^Läuft (seit .+)$",
+      "Beží {1}"
     ],
     [
-      "^läuft seit (.+)$",
-      "beží od {1}"
+      "^läuft (seit .+)$",
+      "beží {1}"
     ],
     [
       "^noch (\\d+)[  ]s$",
