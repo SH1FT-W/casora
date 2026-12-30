@@ -229,6 +229,32 @@ await p.page._go(folder); await settle();
 assert.equal(p.page.up(), true); await settle();
 assert.equal(p.titles().length, 120, 'the rows drawn come back');
 assert.equal(content.scrollTop, 900);
+
+// Failed row actions: Home Assistant must not show its own error as well as Casora's named message.
+globalThis.CustomEvent = class { constructor(type, options) { this.type = type; Object.assign(this, options); } };
+async function failedAction(how) {
+  const calls = [], notices = [], page = new Page();
+  page.setConfig({ entity: 'media_player.x' });
+  page._hass = {
+    states: { 'media_player.x': st(512 | 2097152) },
+    callService: (...args) => { calls.push(args); return Promise.reject(new Error('service failed')); },
+  };
+  page._path = [{ children: [{ title: 'Song Name', can_play: true, can_expand: false,
+    media_content_id: 'song/1', media_content_type: 'music' }] }];
+  page.dispatchEvent = (event) => notices.push(event.detail.message);
+  page._paint();
+  const row = page.shadowRoot.querySelector('.row');
+  (how === 'add' ? row.kids[1] : row.kids[0])._do();
+  await settle();
+  return { calls, notices };
+}
+for (const how of ['', 'add']) {
+  const result = await failedAction(how);
+  assert.equal(result.calls.length, 1, `${how || 'play'} makes one service call`);
+  assert.equal(result.calls[0][4], false, `${how || 'play'} suppresses Home Assistant's error notification`);
+  assert.deepEqual(result.notices, ['Konnte nicht abgespielt werden: Song Name'], `${how || 'play'} keeps Casora's named failure`);
+}
+
 // The type word under each result of a whole-service search: one word for song, album, artist, playlist and podcast, none for
 // the radio and the audiobook (the classes Music Assistant sends). Results are always a list, also with pictures on most.
 const found = [
@@ -281,7 +307,7 @@ async function onAlbum(hass, attrs = { media_content_id: 'track/1' }, level = al
 }
 let a = await onAlbum(ma);
 a.tap(2); await settle();
-assert.deepEqual(a.calls, [['music_assistant', 'play_media', { media_id: 'album/1', media_type: 'album', enqueue: 'replace', start_item: 'track/3' }, { entity_id: 'media_player.ma' }]],
+assert.deepEqual(a.calls, [['music_assistant', 'play_media', { media_id: 'album/1', media_type: 'album', enqueue: 'replace', start_item: 'track/3' }, { entity_id: 'media_player.ma' }, false]],
   'song 3 starts the album and replaces the queue');
 
 a = await onAlbum(ma);
@@ -295,12 +321,12 @@ assert.equal(a.calls[0][2].start_item, 'track/3');
 a = await onAlbum(ma);
 a.page._found = [song(3)]; a.page._paint();
 a.rows()[0].kids[0]._do(); await settle();
-assert.deepEqual(a.calls[0], ['media_player', 'play_media', { media_content_id: 'track/3', media_content_type: 'music' }, { entity_id: 'media_player.ma' }],
+assert.deepEqual(a.calls[0], ['media_player', 'play_media', { media_content_id: 'track/3', media_content_type: 'music' }, { entity_id: 'media_player.ma' }, false],
   'a song in the search results plays alone, as today');
 
 a = await onAlbum({ entities: {}, services: {} });
 a.tap(2); await settle();
-assert.deepEqual(a.calls[0], ['media_player', 'play_media', { media_content_id: 'track/3', media_content_type: 'music' }, { entity_id: 'media_player.ma' }],
+assert.deepEqual(a.calls[0], ['media_player', 'play_media', { media_content_id: 'track/3', media_content_type: 'music' }, { entity_id: 'media_player.ma' }, false],
   'a player without the field sends the song alone, as today');
 
 // The mark: a play-on marks the playing song only; a single song sent with L.play keeps its mark when the player names it differently.
