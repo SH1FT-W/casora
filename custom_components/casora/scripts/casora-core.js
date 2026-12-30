@@ -14064,7 +14064,6 @@ window.casoraMenuGlass = {
       if (pct == null) return;
       ev.preventDefault(); ev.stopPropagation();
       pct = dl ? dialSnap(el, pct) : snapSlider(spec, pct);
-      if (dl && spec.numberValue) pct = snapSlider(spec, pct);
       adjustSlider(el, pct, cur);
     }, true);
     // Mouse wheel over a dial: one step per notch, the service 400 ms after the last one (like the keys).
