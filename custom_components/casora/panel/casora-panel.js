@@ -6608,8 +6608,17 @@ const tileActive = (kind, ent, V, states) => {
     // Templates that override casora_entity's state: block with their own rule.
     case "plant": return plantActive(ent, V, states);
     case "energy_tile": {
-      const w = numOf(states, ent.entity_id);
-      return w != null && w >= Number(V.high_threshold ?? ENERGY_LIMITS.high);
+      // Studio can render before dashboard resources execute; keep this conversion local.
+      const id = V.entity_power || ent.entity_id;
+      const power = states[id];
+      if (V.entity_power && !(power && (power.attributes?.device_class === "power"
+        || /^[kMG]?W$/.test(String(power.attributes?.unit_of_measurement || ""))))) return false;
+      const raw = numOf(states, id);
+      if (raw == null) return false;
+      const unit = String(power?.attributes?.unit_of_measurement || "W");
+      // 1.001 * 1000 is 1000.9999999999999 in floats; round so a 1001 W limit still matches.
+      const w = Number((raw * ({ kW: 1000, MW: 1e6, GW: 1e9, mW: 0.001 }[unit] ?? 1)).toFixed(6));
+      return w >= Number(V.high_threshold ?? ENERGY_LIMITS.high);
     }
     case "network":
       return networkWan(V, ent, states).max >= Number(V.light_threshold ?? NET_LIMITS.light);
