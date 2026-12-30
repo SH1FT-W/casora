@@ -234,7 +234,9 @@ Kern-Integrationen (Schlüssel im Test geprüft):
   The [device coordinator](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/reolink/coordinator.py)
   normally polls at intervals of at least 60 seconds. Whether and how often the device and firmware report
   decreasing values still needs hardware verification. Sound shows the reported value without a countdown
-  (`dev/unit/klingel.mjs`).
+  (`dev/unit/klingel.mjs`). The same Indoor chimes also carry a `number` with `translation_key` `volume` and a
+  `select` with `translation_key` `visitor_tone`; Casora counts the tone as silenced only when its options include
+  `off` (`scripts/local/24-klingel.js` `KL.chimeSilence`, `chimeControls`).
 - `roborock`: Status, Raum, Verbrauchsteile, Nicht-stören, Modi, Karte (`02-devices.js`, `00-finder.js`,
   `live_finder.py`)
 - `home_connect`, `miele`, `smartthings`, `lg_thinq`, `whirlpool`: Wäsche/Spüler (`00-finder.js`
