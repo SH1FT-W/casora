@@ -93,3 +93,23 @@ export const loadSinceWord = (window, { document = { querySelector: () => null }
   new Function('window', coreCut('// casora-offline:start', '// casora-offline:end'))(window);
   return window;
 };
+
+// A history list (casoraTimeList, casoraTimeRow in casora-core.js): the list element holds the time column once, and
+// every row is a subgrid row inside it: the first row opens right after the list's tag, all rows come before its
+// closing </div>. rows: how many rows the markup holds; 0 for the note of an empty history, which has no list grid.
+export function assertTimeList(win, html, rows, where) {
+  const count = (s) => html.split(s).length - 1;
+  assert.equal(count(win.casoraTimeList), rows ? 1 : 0, where + ': the list holds the time column once');
+  assert.equal(count(win.casoraTimeRow), rows, where + ': every row is a subgrid row of the list');
+  assert.ok(!/minmax\(64px/.test(html), where + ': no fixed 64 px column');
+  if (!rows) return;
+  const open = `<div style="${win.casoraTimeList}">`, at = html.indexOf(open), from = at + open.length;
+  assert.ok(at >= 0, where + ': the list element');
+  assert.match(html.slice(from, html.indexOf(win.casoraTimeRow, from)), /^<div[^>]*style="$/, where + ': the first row comes right after the list');
+  // The list closes at the </div> that matches its opening tag (nested divs counted).
+  const tag = /<div\b|<\/div>/g;
+  let depth = 0, end = -1, m;
+  for (tag.lastIndex = at; (m = tag.exec(html));) { depth += m[0] === '</div>' ? -1 : 1; if (!depth) { end = m.index; break; } }
+  assert.ok(end > at, where + ': the list closes');
+  assert.equal(html.slice(at, end).split(win.casoraTimeRow).length - 1, rows, where + ': every row is before the list closes');
+}

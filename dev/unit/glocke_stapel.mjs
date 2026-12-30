@@ -123,6 +123,15 @@ await check('timeline: a day line above the first entry of an earlier day, the 1
 });
 assert.ok(!/hui-chev/.test(mod.slice(mod.indexOf('function tlHtml'), mod.indexOf('var TL_CSS'))), 'timeline entries have no arrow');
 assert.ok(/\.casora-ntl-e:active\{/.test(mod), 'press feedback on an entry');
+// The timeline's grid: the open stack is the list that holds the time column (58 px: the 52 px column plus the entry's
+// own 6 px left padding, which a subgrid counts in the first column); each entry and day line spans it, an entry as a subgrid.
+{
+  const css = mod.slice(mod.indexOf('var TL_CSS'), mod.indexOf("reduce){.casora-ntl-e{transition:none;}}'")).replace(/'\s*\/\/[^\n]*\n\s*\+\s*'/g, '').replace(/'\s*\+\s*'/g, '');
+  assert.match(css, /\.casora-ntl\{[^}]*display:grid;grid-template-columns:minmax\(58px,max-content\) 22px minmax\(0,1fr\);column-gap:6px;/, 'the stack holds the time column once');
+  assert.match(css, /\.casora-ntl-e\{grid-column:1\/-1;display:grid;grid-template-columns:minmax\(52px,max-content\) 22px minmax\(0,1fr\);grid-template-columns:subgrid;/, 'an entry is a subgrid row');
+  assert.match(css, /\.casora-ntl-day\{grid-column:1\/-1;/, 'a day line spans the list');
+}
+
 assert.ok(/\.casora-ntl-e\{[^}]*min-height:36px;box-sizing:border-box;padding:4px 6px;/.test(mod.replace(/'\s*\/\/[^\n]*\n\s*\+\s*'/g, '').replace(/'\s*\+\s*'/g, '')), 'compact rows (owner 13.11.2026): 36 px, the tap area not smaller');
 
 await check('removing the card removes the whole stack (and only it)', async () => {

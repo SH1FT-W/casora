@@ -440,8 +440,8 @@
     if (!list) body = note('Wird geladen …');
     else if (!list.length) body = note('In den letzten 7 Tagen nicht gemäht');
     else {
-      var items = list.slice(0, 8), today = dayStart(now), timeCol = window.casoraTimeColumn();
-      body = items.map(function (s, i) {
+      var items = list.slice(0, 8), today = dayStart(now);
+      body = '<div style="' + esc(window.casoraTimeList) + '">' + items.map(function (s, i) {
         var d = dayStart(s.start), prev = items[i - 1], first = d !== today && (!prev || dayStart(prev.start) !== d);
         var dd = Math.round((today - d) / 86400000);
         var day = first ? (dd === 1 ? T('Gestern') : new Date(s.start).toLocaleDateString(loc(), { weekday: 'short', timeZone: window.casoraTimeZone() }).replace(/\.$/, '')) : '';
@@ -450,7 +450,7 @@
         var info = isErr
           ? (open ? '<span>' + esc(T('besteht noch')) + '</span>' : '<span>' + esc(T('bis ' + hm(s.end))) + '</span>')
           : '<span>' + esc(T(M.dur(s.mow))) + '</span>' + (open ? '' : ' · <span>' + esc(T('bis ' + hm(s.end))) + '</span>');
-        return '<div style="display:grid;grid-template-columns:minmax(' + Number(timeCol) + 'px,max-content) 22px minmax(0,1fr);align-items:start;column-gap:8px;position:relative;padding:9px 0;">'
+        return '<div style="' + esc(window.casoraTimeRow) + 'position:relative;padding:9px 0;">'
           + '<div style="font-size:13px;font-weight:600;color:' + sub + ';font-variant-numeric:tabular-nums;padding-top:2px;white-space:nowrap;">'
           + (day ? '<div style="font-size:11.5px;font-weight:700;margin:-1px 0 1px;">' + esc(day) + '</div>' : '') + esc(hm(s.start)) + '</div>'
           + '<div style="position:relative;height:100%;display:flex;justify-content:center;">'
@@ -458,7 +458,7 @@
           + '<div style="position:relative;width:12px;height:12px;border-radius:50%;margin-top:4px;background:' + (isErr ? COLOR.bad : COLOR.run) + ';box-shadow:0 0 0 3px ' + row + ';"></div></div>'
           + '<div style="min-width:0;"><div style="font-size:14.5px;font-weight:700;color:' + ink + ';overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(T(title)) + '</div>'
           + '<div style="font-size:12.5px;font-weight:500;color:' + sub + ';margin-top:1px;white-space:nowrap;">' + info + '</div></div></div>';
-      }).join('');
+      }).join('') + '</div>';
     }
     var link = '/history?entity_id=' + encodeURIComponent(id) + '&start_date=' + encodeURIComponent(new Date(dayStart(now) - (DAYS - 1) * 86400000).toISOString());
     return '<div style="font-family:' + font + '">' + head

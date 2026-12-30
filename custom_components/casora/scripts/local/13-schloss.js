@@ -279,9 +279,9 @@
     else {
       var td = ev.filter(function (x) { return x.t >= today; }).reverse().slice(0, 8);
       body = !td.length ? '<div class="csl-empty" style="padding:14px 4px;font-size:14px;font-weight:500;color:' + k.sub + ';">Heute keine Änderung</div>'
-        : td.map(function (x, i) {
+        : '<div style="' + esc(window.casoraTimeList) + '">' + td.map(function (x, i) {
           var tt = L.trigText(x.tr, true), last = i === td.length - 1;
-          return '<div class="csl-ev" data-state="' + esc(x.s) + '" style="display:grid;grid-template-columns:minmax(46px,max-content) 22px minmax(0,1fr);align-items:start;column-gap:8px;position:relative;padding:9px 0;">'
+          return '<div class="csl-ev" data-state="' + esc(x.s) + '" style="' + esc(window.casoraTimeRow) + 'position:relative;padding:9px 0;">'
             + '<div style="font-size:13px;font-weight:600;color:' + k.sub + ';font-variant-numeric:tabular-nums;padding-top:2px;white-space:nowrap;">' + esc(hm(new Date(x.t))) + '</div>'
             + '<div style="position:relative;height:100%;display:flex;justify-content:center;">'
             + (last ? '' : '<div style="position:absolute;top:16px;bottom:-18px;width:2px;border-radius:2px;background:' + DIM + ';"></div>')
@@ -289,7 +289,7 @@
             + '<div style="min-width:0;"><div class="csl-act" style="font-size:14.5px;font-weight:700;color:' + k.ink + ';">' + esc(L.word(x.s)) + '</div>'
             + (tt ? '<div class="csl-trig" style="font-size:12.5px;font-weight:500;color:' + k.sub + ';margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + tt + '</div>' : '')
             + '</div></div>';
-        }).join('');
+        }).join('') + '</div>';
     }
     var ver = vl + '<div class="csl-verlauf" style="font-family:' + k.font + ';background:' + k.row + ';border-radius:var(--casora-popup-row-radius, 24px);padding:8px 16px 8px 12px;">' + body + '</div>'
       + '<div class="csl-more" role="button" data-csl-more="" style="font-family:' + k.font + ';margin-top:10px;height:46px;min-height:46px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;'

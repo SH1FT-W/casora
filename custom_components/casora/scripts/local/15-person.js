@@ -266,15 +266,15 @@
     if (!list) body = note('Wird geladen …');
     else if (!list.length) body = note('Keine Änderung in den letzten drei Tagen');
     else {
-      var items = list.slice(0, 8), today = dayStart(now), timeCol = window.casoraTimeColumn();
-      body = items.map(function (s, i) {
+      var items = list.slice(0, 8), today = dayStart(now);
+      body = '<div style="' + esc(window.casoraTimeList) + '">' + items.map(function (s, i) {
         var d = dayStart(s.start), prev = items[i - 1], first = d !== today && (!prev || dayStart(prev.start) !== d);
         var dd = Math.round((today - d) / 86400000);
         var day = first ? (dd === 1 ? T('Gestern') : new Date(s.start).toLocaleDateString(window.casoraLocale ? window.casoraLocale() : 'de-DE', { weekday: 'short', timeZone: window.casoraTimeZone() }).replace(/\.$/, '')) : '';
         var open = s.end == null, last = i === items.length - 1;
         // Teile einzeln, damit die Übersetzung sie erkennt („bis 16:42“, „8 Std. 21 Min.“).
         var info = '<span>' + esc(open ? T('jetzt hier') : T('bis ' + hm(s.end))) + '</span> · <span>' + esc(T(P.dur((s.end || now) - s.start))) + '</span>';
-        return '<div class="cpe-ev" style="display:grid;grid-template-columns:minmax(' + Number(timeCol) + 'px,max-content) 22px minmax(0,1fr);align-items:start;column-gap:8px;position:relative;padding:9px 0;">'
+        return '<div class="cpe-ev" style="' + esc(window.casoraTimeRow) + 'position:relative;padding:9px 0;">'
           + '<div style="font-size:13px;font-weight:600;color:' + sub + ';font-variant-numeric:tabular-nums;padding-top:2px;white-space:nowrap;">'
           + (day ? '<div style="font-size:11.5px;font-weight:700;margin:-1px 0 1px;">' + esc(day) + '</div>' : '') + esc(hm(s.start)) + '</div>'
           + '<div style="position:relative;height:100%;display:flex;justify-content:center;">'
@@ -282,7 +282,7 @@
           + '<div style="position:relative;width:12px;height:12px;border-radius:50%;margin-top:4px;background:' + P.zoneHue(s.state) + ';box-shadow:0 0 0 3px ' + row + ';"></div></div>'
           + '<div style="min-width:0;"><div style="font-size:14.5px;font-weight:700;color:' + ink + ';overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(T(P.place(s.state))) + '</div>'
           + '<div style="font-size:12.5px;font-weight:500;color:' + sub + ';margin-top:1px;white-space:nowrap;">' + info + '</div></div></div>';
-      }).join('');
+      }).join('') + '</div>';
     }
     return '<div style="font-family:' + font + '">' + head
       + '<div class="cpe-verlauf" style="background:' + row + ';border-radius:var(--casora-popup-row-radius, 24px);padding:8px 16px 8px 12px;">' + body + '</div>'

@@ -616,16 +616,16 @@
     var font = 'var(--primary-font-family, system-ui)', ink = 'var(--casora-popup-tiles-text-primary, #3A322B)',
       sub = 'var(--casora-soft-sub, rgba(58,50,43,.6))', row = 'var(--casora-popup-row-fill, rgba(140,115,90,0.07))',
       dim = 'var(--casora-soft-icon-off, rgba(140,115,90,0.18))';
-    var today = dayStart(now), timeCol = window.casoraTimeColumn();
+    var today = dayStart(now);
     return '<div style="font-family:' + font + ';background:' + row + ';border-radius:var(--casora-popup-row-radius, 24px);padding:8px 16px 8px 12px;">'
-      + items.map(function (x, i) {
+      + '<div style="' + esc(window.casoraTimeList) + '">' + items.map(function (x, i) {
         var d = dayStart(x.t), prev = items[i - 1], first = !x.early && d !== today && (!prev || dayStart(prev.t) !== d);
         var dd = Math.round((today - d) / 86400000);
         var day = first ? (dd === 1 ? T('Gestern') : new Date(x.t).toLocaleDateString(loc(), { weekday: 'short', timeZone: window.casoraTimeZone() }).replace(/\.$/, '')) : '';
         var last = i === items.length - 1;
         // Idle state of a two-state history: an empty ring instead of the filled dot.
         var dot = x.ring ? row + ';border:2px solid ' + sub : (x.color || dim);
-        return '<div style="display:grid;grid-template-columns:minmax(' + Number(timeCol) + 'px,max-content) 22px minmax(0,1fr);align-items:start;column-gap:8px;padding:9px 0;">'
+        return '<div style="' + esc(window.casoraTimeRow) + 'padding:9px 0;">'
           + '<div style="font-size:13px;font-weight:600;color:' + sub + ';font-variant-numeric:tabular-nums;padding-top:2px;white-space:nowrap;">'
           + (day ? '<div style="font-size:12px;font-weight:700;margin:-1px 0 1px;">' + esc(day) + '</div>' : '') + esc(x.early ? T('Früher') : hm(x.t)) + '</div>'
           + '<div style="position:relative;height:100%;display:flex;justify-content:center;">'
@@ -634,7 +634,7 @@
           + dot + ';box-shadow:0 0 0 3px ' + row + ';"></div></div>'
           + '<div style="min-width:0;"><div style="font-size:15px;font-weight:700;color:' + ink + ';overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(T(x.title)) + '</div>'
           + (x.sub ? '<div style="font-size:13px;font-weight:500;color:' + sub + ';margin-top:1px;">' + x.sub + '</div>' : '') + '</div></div>';
-      }).join('') + '</div>';
+      }).join('') + '</div></div>';
   };
   // „Ganzer Verlauf ↗“ as a row (blueprint v2, rule 6: it leaves Casora for HA's history), was a wide pill.
   var histLink = function (id, span) {
