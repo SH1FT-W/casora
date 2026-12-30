@@ -1,5 +1,5 @@
 // @deckt: custom_components/casora/scripts/local/46-screensaver.js#openCam,_openCam,camHold,camHeld,hold,held,hide,mount,html
-// Cameras screensaver: the Live picture says how to get back (pill "Zurück zu den Kameras"), the Cameras head says
+// Cameras screensaver: the Live picture says that tapping anywhere returns to the cameras, the Cameras head says
 // where a tap leads, and in mix mode the Cameras screensaver stays on show while a Live picture is open and for 60 s
 // after it closes (its own slot: a held music player is not touched). All entities invented.
 //   node dev/unit/screensaver_live_close.mjs
@@ -45,16 +45,15 @@ const h = S.html('kameras', S.context({ hass, now: new Date(clock), vars: {}, ki
 assert.ok(h.includes('Kamera antippen für das Livebild, woanders für das Dashboard'), 'cameras head: the new subline');
 assert.ok(!h.includes('Tippen für das Livebild'), 'cameras head: the old subline is gone');
 
-// The Live picture: a pill at the bottom with the back chevron and the German text (translated by the window layer,
-// so it must not carry data-no-i18n); the name pill stays untranslated (an entity name).
+// The window layer translates the live picture's bottom hint; the camera name stays untranslated.
 S.show({ views: [] }, false);
 const layer = doc.body.children[doc.body.children.length - 1];
 S._openCam('camera.example_door');
 const cam = layer.children[layer.children.length - 1];
 const back = cam.children.find((c) => /cs-sv-back/.test(c.className));
-assert.ok(back, 'live picture: the back pill exists');
-assert.ok(/mdi:chevron-left/.test(back.innerHTML) && back.innerHTML.includes('Zurück zu den Kameras'), 'pill: chevron and text');
-assert.ok(!('data-no-i18n' in back.attrs), 'pill: translated like any text');
+assert.ok(back, 'live picture: the return hint exists');
+assert.equal(back.textContent, 'Überall tippen, um zu den Kameras zurückzukehren', 'hint describes the whole-screen tap');
+assert.ok(!('data-no-i18n' in back.attrs), 'hint: translated like any text');
 assert.ok('data-no-i18n' in cam.children.find((c) => /cs-sv-cn/.test(c.className)).attrs, 'name pill: still left alone');
 assert.equal(cam.attrs['data-sv-act'], 'close', 'a tap anywhere on the box still closes it');
 cam._close();

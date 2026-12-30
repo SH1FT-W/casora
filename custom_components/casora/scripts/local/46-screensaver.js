@@ -2143,8 +2143,10 @@
     // The camera's name (top left) and the way back (bottom centre): one pill look.
     + '.cs-sv-cam .cs-sv-cn, .cs-sv-cam .cs-sv-back{position:absolute;width:auto;height:auto;font-size:17px;font-weight:700;padding:8px 16px;border-radius:999px;background:rgba(0,0,0,.45);}'
     + '.cs-sv-cam .cs-sv-cn{left:24px;top:20px;}'
-    + '.cs-sv-cam .cs-sv-back{left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding-left:12px;white-space:nowrap;pointer-events:none;}'
-    + '.cs-sv-back ha-icon{--mdc-icon-size:22px;display:flex;}';
+    + '.cs-sv-cam .cs-sv-back{left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100% - 32px);width:max-content;text-align:center;pointer-events:none;}';
+  // Home Assistant's ha-camera-stream and its players read hass from HA's Lit context. This layer hangs on
+  // document.body, outside <home-assistant>'s context tree, so answer the context requests they fire with hass.
+  var HASS_CONTEXT = { hassApi: 1, hassConnection: 1, hassConfig: 1, hassFormatters: 1, hassInternationalization: 1 };
   var openCam = function (id) {
     var hass = hassOf(), st = hass && hass.states && hass.states[id];
     if (!st || !layer) return;
@@ -2152,8 +2154,15 @@
     box.className = 'cs-sv-over cs-sv-cam';
     box.setAttribute('data-sv-act', 'close');
     var stream = ((Number((st.attributes || {}).supported_features) || 0) & 2) && customElements.get('ha-camera-stream');
-    var timer = 0;
+    var timer = 0, onCtx = null;
     if (stream) {
+      onCtx = function (ev) {
+        var h = hassOf() || hass, name = String(ev.context || '');
+        if (HASS_CONTEXT[name] !== 1 || !h || typeof ev.callback !== 'function') return;
+        ev.callback(h);
+        ev.stopPropagation();
+      };
+      box.addEventListener('context-request', onCtx);
       // Home Assistant's own player, as everywhere in Casora (bell, cameras): muted, no controls.
       var el = document.createElement('ha-camera-stream');
       el.controls = false; el.muted = true; el.allowExoPlayer = false;
@@ -2175,10 +2184,10 @@
     // Only a label: the tap on the whole box closes. The window layer translates the text (no data-no-i18n).
     var back = document.createElement('div');
     back.className = 'cs-sv-back';
-    back.innerHTML = '<ha-icon icon="mdi:chevron-left"></ha-icon><span>Zurück zu den Kameras</span>';
+    back.textContent = 'Überall tippen, um zu den Kameras zurückzukehren';
     box.appendChild(back);
     S.camHold(true);
-    box._close = function () { S.camHold(false); clearInterval(timer); box.remove(); if (layer && layer._close === box._close) layer._close = null; };
+    box._close = function () { S.camHold(false); clearInterval(timer); if (onCtx) box.removeEventListener('context-request', onCtx); box.remove(); if (layer && layer._close === box._close) layer._close = null; };
     box.addEventListener('click', function () { haptic('light'); box._close(); });
     layer._close = box._close;
     layer.appendChild(box);
@@ -2220,8 +2229,14 @@
     var ending = null;
     var mine = layer, endSoon = function (ms) { clearTimeout(ending); ending = setTimeout(function () { if (layer === mine) hide(); }, ms); };
     var wake = function (ev) {
-      var t = ev.composedPath ? ev.composedPath()[0] : ev.target;
-      var act = t && t.closest ? t.closest('[data-sv-act]') : null;
+      // The path also crosses shadow roots (the Live picture is Home Assistant's ha-camera-stream), which closest()
+      // on the deepest target does not; the tap target may sit inside it while [data-sv-act] is on the box outside.
+      var path = (ev.composedPath && ev.composedPath()) || [ev.target];
+      var act = null;
+      for (var i = 0; i < path.length && !act; i++) {
+        var n = path[i];
+        if (n && n.nodeType === 1 && n.matches && n.matches('[data-sv-act]')) act = n;
+      }
       if (act) {
         ev.stopPropagation();
         if (ev.type === 'contextmenu') ev.preventDefault();
