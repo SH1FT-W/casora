@@ -10,6 +10,8 @@ import { open, usePage, dashboard, casoraDashboard, check, need, finish, shot } 
 const dash = await casoraDashboard();
 await need('a Casora dashboard', dash);
 const BAD = 'media_player.testlautsprecher_bad', KUE = 'media_player.testlautsprecher_kueche', BUERO = 'media_player.testlautsprecher_buero';
+// A wait that times out must not end the run: the check() after it reports the miss by its name and value.
+const quiet = (p) => p.catch(() => { /* timed out: the following check() fails */ });
 // Real finger taps on both sizes (hasTouch): the wide screen taps like the phone.
 for (const o of [{ width: 1280, height: 900, dark: false, theme: 'Casora', touch: true }, { width: 390, height: 844, dark: true, theme: 'Casora', touch: true, isMobile: true }]) {
   const wo = o.width + 'px: ';
@@ -19,14 +21,14 @@ for (const o of [{ width: 1280, height: 900, dark: false, theme: 'Casora', touch
   await need(wo + 'test speaker with a library', await page.evaluate((id) => !!((document.querySelector('home-assistant').hass.states[id] || { attributes: {} }).attributes.supported_features & 131072), BAD));
   // With an icon the next step taps the key again: also wait until the popup takes that tap (casora-core.js ignores a
   // second control tap within 400 ms of the last one, _casoraUILastTap).
-  const waitForPlayer = (expected, icon) => page.waitForFunction(([id, expected, icon]) => {
+  const waitForPlayer = (expected, icon) => quiet(page.waitForFunction(([id, expected, icon]) => {
     const player = document.querySelector('home-assistant')?.hass?.states?.[id];
     if (!player || player.state !== expected) return false;
     if (!icon) return true;
     if (Date.now() - (window._casoraUILastTap || 0) < 400) return false;
     const library = window.__pierce('casora-media-library', window.casoraPopup.surface)[0];
     return library?.shadowRoot?.querySelector('.np-k.lg ha-icon')?.getAttribute('icon') === icon;
-  }, [BAD, expected, icon]);
+  }, [BAD, expected, icon], { timeout: 5000 }));
   // A player that still plays from an earlier run would show its bar before the first tap: stop it first.
   await page.evaluate((id) => document.querySelector('home-assistant').hass.callService('media_player', 'media_stop', {}, { entity_id: id }), BAD);
   await waitForPlayer('idle');
@@ -124,20 +126,20 @@ for (const o of [{ width: 1280, height: 900, dark: false, theme: 'Casora', touch
   await check(wo + 'the bar plays again', (await state()).s === 'playing', await state());
   // While it plays, the time played counts on.
   const t1 = await lib().locator('.hm-pos').textContent();
-  await lib().locator('.hm-pos').filter({ hasNotText: t1 }).waitFor();
+  await quiet(lib().locator('.hm-pos').filter({ hasNotText: t1 }).waitFor({ timeout: 3000 }));
   const t2 = await lib().locator('.hm-pos').textContent();
   await check(wo + 'the time played counts on while it plays', t1 !== t2, [t1, t2]);
   const sb = await lib().locator('.hm-seek').boundingBox();
   if (o.touch) await lib().locator('.hm-seek').tap({ position: { x: sb.width * 0.5, y: sb.height / 2 } });
   else await lib().locator('.hm-seek').click({ position: { x: sb.width * 0.5, y: sb.height / 2 } });
-  await page.waitForFunction((id) => {
+  await quiet(page.waitForFunction((id) => {
     const position = document.querySelector('home-assistant')?.hass?.states?.[id]?.attributes.media_position;
     return Math.abs(position - 107) < 8;
-  }, BAD);
+  }, BAD, { timeout: 5000 }));
   const at = (await state()).pos;
   await check(wo + 'a tap on the line jumps to its place', Math.abs(at - 107) < 8, at);
   await tap(lib().locator('.np-me'));
-  await lib().waitFor({ state: 'detached' });
+  await quiet(lib().waitFor({ state: 'detached', timeout: 5000 }));
   await check(wo + 'the title opens the Player popup', (await lib().count()) === 0);
   await back();
   await lib().locator('.num').first().waitFor({ timeout: 15000 });
@@ -168,12 +170,14 @@ for (const o of [{ width: 1280, height: 900, dark: false, theme: 'Casora', touch
   await tap(lib().locator('.go', { hasText: 'Radio' }));
   await lib().locator('.go', { hasText: 'Testradio Eins' }).first().waitFor({ timeout: 15000 });
   await tap(lib().locator('.go', { hasText: 'Testradio Eins' }).first());
-  await page.waitForFunction((id) => {
+  await quiet(page.waitForFunction((id) => {
     const player = document.querySelector('home-assistant')?.hass?.states?.[id];
     const library = window.__pierce('casora-media-library', window.casoraPopup.surface)[0]?.shadowRoot;
     return player?.state === 'playing' && player.attributes.media_content_id === 'radio/0'
       && library?.querySelector('.np-row') && !library.querySelector('.hm-prog');
-  }, BAD);
+  }, BAD, { timeout: 5000 }));
+  // A negative check needs a fixed wait: the position line may only come after the bar shows.
+  await page.waitForTimeout(1500);
   await check(wo + 'a station plays', (await state()).s === 'playing' && (await state()).id === 'radio/0', await state());
   await check(wo + 'a station shows the bar without a song line', (await lib().locator('.np-row').count()) === 1 && (await lib().locator('.hm-prog').count()) === 0);
   await page.evaluate((id) => document.querySelector('home-assistant').hass.callService('media_player', 'media_stop', {}, { entity_id: id }), BAD);
