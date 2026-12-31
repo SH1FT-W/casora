@@ -7,7 +7,7 @@
 // Abgefangen wird button-cards internes „action“-Ereignis (action: hold) einer casora_-Kachel, deren Halten
 // bisher ein Popup bzw. HAs Dialog öffnete (button-card macht daraus erst danach ein „hass-action“ mit
 // der Halten-Konfiguration); „Popup öffnen“ schickt genau dieses Halten weiter.
-//   window._casoraHold.model(stateObj, o) → { main, quick[], timer, rows[] } (ohne DOM, für Tests)
+//   window._casoraHold.model(stateObj, o) → { main, quick[], timer, acts[], rows[], info, viewOnly? } (ohne DOM, für Tests)
 //   window._casoraHold.open(tile, detail)  – Menü zur Kachel öffnen
 //   window._casoraHold.close()
 (function () {
@@ -31,7 +31,8 @@
   var TOGGLE = /^(light|switch|input_boolean|fan|humidifier)$/;
 
   // ── Modell: was das Menü für eine Entität zeigt (ohne DOM) ────────────────
-  // o: { admin, device, timers (Attribut timers von sensor.casora_timers oder null), unit,
+  // o: { config (tile config; it or the entity can set viewOnly on the result), tile (source card for guarded popups),
+  //      admin, device, timers (Attribut timers von sensor.casora_timers oder null), unit,
   //      tapPopup (Tippen öffnet schon das Popup – dann keine Zeile „Details“),
   //      printer {st, pause, resume, light, cam} (Kachel 3D-Drucker), aqLight (Licht der Aquarium-Kachel),
   //      states (für Zusatz-Entitäten) }
@@ -39,6 +40,20 @@
   // mit Rückfrage; nur, was das Gerät wirklich kann; ohne Bedienung kein Menü (H.worth) – dann wie Tippen.
   H.model = function (st, o) {
     o = o || {};
+    var m = buildMenu(st, o);
+    if (isViewOnly(o.config, st && st.entity_id)) {
+      m.viewOnly = true;
+      if (m.main && !m.main.open) m.main = null;
+      m.quick = [];
+      m.timer = null;
+      var view = { tile: o.tile, open: function (id) { viewPopup(id, o.config, o.tile); } };
+      m.acts = m.acts.filter(function (x) { return x.key === 'live' || x.key === 'nav'; }).map(function (x) {
+        return x.fn ? Object.assign({}, x, { fn: function () { return x.fn(view); } }) : x;
+      });
+    }
+    return m;
+  };
+  var buildMenu = function (st, o) {
     var m = { main: null, quick: [], timer: null, acts: [], rows: [], info: o.info || null };
     // Kachel ohne Gerät (Müll, Lüften, Rezept …): Öffnen wie Tippen und Bearbeiten.
     if (!st) {
@@ -587,7 +602,7 @@
         }
         if (/^https:\/\/cookidoo\./.test(String(ra.link || ''))) {
           var link = String(ra.link);
-          out.push({ key: 'fn', t: 'Rezept öffnen', ic: 'mdi:open-in-new', fn: function () { window.open(link, '_blank', 'noopener'); } });
+          out.push({ key: 'nav', t: 'Rezept öffnen', ic: 'mdi:open-in-new', fn: function () { window.open(link, '_blank', 'noopener'); } });
         }
       }
       // Pulse: Panel; „Batterie gewechselt“, wenn genau ein Gerät einen Batterie-Grund hat (mit Rückfrage).
@@ -710,6 +725,8 @@
     var ts = h.states[TIMERS];
     var cfg = (tile && tile._config) || {}, tpl = [].concat(cfg.template || []).join(' '), V = cfg.variables || {};
     var o = {
+      config: cfg,
+      tile: tile,
       admin: window.casoraIsAdmin ? window.casoraIsAdmin() : !!(h.user && h.user.is_admin),
       device: !!e.device_id,
       timers: ts ? ((ts.attributes || {}).timers || {}) : null,
@@ -770,11 +787,40 @@
     window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
   };
 
+  var isViewOnly = function (cfg, id) {
+    var view = window.casoraViewOnly;
+    return view && (view(cfg) || view(id));
+  };
+  // Resolve only the popup on the original card, where custom fields and variables are available.
+  // Never dispatch the action itself: it may also switch a device.
+  var viewPopup = function (id, cfg, tile) {
+    var popup = (cfg.hold_action || {}).casora_popup || (cfg.tap_action || {}).casora_popup;
+    if (tile && popup && popup.content) {
+      var show = function () {
+        var data = tile._objectEvalTemplate ? tile._objectEvalTemplate(tile._stateObj, popup) : popup;
+        if (data && data.content) window.casoraPopup.open(Object.assign({}, data, { src: tile }));
+      };
+      if (id && window.casoraUserGuard) window.casoraUserGuard(id, show, function () {});
+      else show();
+      return;
+    }
+    var open = window._casoraNotifyOpenViaCard;
+    if (!open) return;
+    var card = { type: 'custom:button-card', template: cfg.template, entity: id,
+      variables: window.casoraNoEval ? window.casoraNoEval(Object.assign({}, cfg.variables, { view_only: true })) : { view_only: true } };
+    open(id, function () {}, card, true, false, true);
+  };
   var choose = function (n) {
     if (!cur || !n) return;
     var k = n.getAttribute('data-k'), id = cur.id, m = cur.m, Z = window._casoraZiele;
     // Rückmeldung wie beim Tippen auf Kacheln (haptic light; die HA-App vibriert).
     if (window.casoraHaptic) window.casoraHaptic('light');
+    if (m.viewOnly && (k === 'popup' || (k === 'main' && m.main && m.main.open && popupish(cur.tile._config.tap_action)))) {
+      var source = cur.tile;
+      H.close();
+      viewPopup(id, source._config, source);
+      return;
+    }
     if (k === 'main' && m.main && m.main.open) {
       // „Öffnen“: dasselbe wie Tippen (Popup der Kachel).
       var t0 = cur.tile, src0 = (cur.detail && cur.detail.src) || t0;
@@ -1055,12 +1101,17 @@
     // Nur Halten, das bisher ein Popup/HAs Dialog war (bzw. Jalousie) – eigene Halten-Aktionen (Licht-Badge: Smart-Toggle) bleiben.
     if (!h || !H.wants(cfg)) return false;
     var mode = modeOf(cfg);
+    if (mode !== 'menu' && isViewOnly(cfg, id)) {
+      viewPopup(id, cfg, tile);
+      return true;
+    }
     if (mode === 'ha') {
       if (!id || !h.states[id]) return false;
       window.casoraPopup.nativeMoreInfo(id);
       return true;
     }
-    if (mode !== 'popup' && (!id || h.states[id]) && H.worth(modelFor(h, id, tile))) {
+    var menu = mode !== 'popup' && (!id || h.states[id]) && modelFor(h, id, tile);
+    if (H.worth(menu)) {
       if (H.open(tile, { src: src, via: H.via(cfg) })) {
         // button-card vibriert beim Halten erst in seiner Aktion – die fangen wir ab, also hier (wie hold_action haptic: medium).
         if (window.casoraHaptic) window.casoraHaptic('medium');
@@ -1069,7 +1120,7 @@
       return false;
     }
     // Nichts zu bedienen bzw. „Popup öffnen“ eingestellt: Halten tut dasselbe wie Tippen, wenn Tippen das Popup öffnet.
-    if (popupish(cfg.tap_action) || tapOpens(cfg.tap_action)) { tapLike(tile, src); return true; }
+    if ((menu && menu.viewOnly) || tapOpens(cfg.tap_action)) { tapLike(tile, src); return true; }
     return false;
   };
   window.addEventListener('action', function (ev) {

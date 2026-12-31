@@ -739,7 +739,7 @@
     var S = hass.states || {}, c = KL.find(hass, id), s = KL.status(c, S), out = [];
     // Mithören nur mit Live-Bild (Standbild-Kamera hat keinen Ton).
     if (!s.dead && !s.privacy && s.audio !== false && streamOf(S[id])) {
-      out.push({ key: 'fn', t: 'Mithören', ic: 'mdi:volume-high', fn: function () { KL.listen(id); } });
+      out.push({ key: 'nav', t: 'Mithören', ic: 'mdi:volume-high', fn: function (view) { KL.listen(id, view && view.open); } });
     }
     // Schnellantworten: die Nachricht selbst ist die Beschriftung (vorher „Schnellantwort“ + abgeschnittene Nachricht),
     // Rückfrage und Meldung nennen sie; selbst gewählter Text – nicht übersetzen (lit). Bei Privatsphäre keine.
@@ -751,8 +751,9 @@
     return out;
   };
   // Popup öffnen und den Ton gleich einschalten (der Tipp im Halten-Menü erlaubt dem Browser den Ton).
-  KL.listen = function (id) {
+  KL.listen = function (id, openView) {
     KL._want = { id: id, at: Date.now() };
+    if (openView) return openView(id);
     var open = window._casoraNotifyOpenViaCard;
     if (open) open(id, function (ok) { if (!ok && window.casoraPopup) window.casoraPopup.nativeMoreInfo(id); });
   };
