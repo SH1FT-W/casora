@@ -325,14 +325,15 @@ if (!customElements.get('casora-void')) {
 // 04-navigation right after the basics (it needs only casora-core, 00 and 01): the phone's bottom bar is
 // there before the large device and popup modules have run (Prüfung 2 DH-17: bar seconds late on a phone).
 // The first START_MODULES.length entries are the start modules (stage 3.1): finder, basics, navigation,
-// devices and popups – what the first picture and the first tap need. They also run before the phone's
-// veil goes. The others follow one by one, each in a task of its own.
+// devices, popups and the now-playing list (09) – what the first picture, the first tap and the phone's
+// cover need. They also run before the phone's veil goes. The others follow one by one, each in a task of its own.
 const MODULES = [
   '00-finder',
   '01-basis',
   '04-navigation',
   '02-devices',
   '03-popups',
+  '09-weich-wiedergabe',
   '05-standard-medien',
   '05-weich-mehr',
   '06a-kalender-filter',
@@ -341,7 +342,6 @@ const MODULES = [
   '07-weich-spezial',
   '08-weich-kompakt',
   '08-weich-szenen',
-  '09-weich-wiedergabe',
   '10-weich-welle',
   '11-fussball',
   '12-tanken',
@@ -400,7 +400,7 @@ const MODULES = [
   '59-media-library',
 ];
 
-const START_MODULES = MODULES.slice(0, 5);
+const START_MODULES = MODULES.slice(0, 6);
 window.casoraLocalModules = { start: START_MODULES, all: MODULES };
 
 const v = new URL(import.meta.url).searchParams.get('v') || String(Date.now());

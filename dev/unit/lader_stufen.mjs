@@ -3,7 +3,7 @@
 //    (cacheable), never with ?t= while a remembered answer names the key; without any remembered answer
 //    (first open here) the old unversioned request stays;
 //  - the modules never wait for the settings WebSocket;
-//  - the start modules (00, 01, 04, 02, 03) run first, then "casora-local-started" (the phone's veil goes),
+//  - the start modules (00, 01, 04, 02, 03, 09) run first, then "casora-local-started" (the phone's veil goes),
 //    then the others in order with a yield in between, then "casora-local-loaded" as before;
 //  - a changed file key in the fresh answer loads the new file and redraws once.
 //   node dev/unit/lader_stufen.mjs
@@ -364,17 +364,18 @@ for (const redraw of [false, true]) {
 
 // 5) Order: start modules, then casora-local-started (+ one redraw), then the rest with a yield before each.
 {
+  const START = ['00-finder', '01-basis', '04-navigation', '02-devices', '03-popups', '09-weich-wiedergabe'];
   const t = await run({ cache: { stored: true, settings: {} }, ws: 'never' });
   await settle(t.done);
   const m = mods(t.log);
-  assert.deepEqual(m.slice(0, 5), ['00-finder', '01-basis', '04-navigation', '02-devices', '03-popups'], 'start modules first');
+  assert.deepEqual(m.slice(0, START.length), START, 'start modules first, the now-playing list among them');
   const iStart = t.log.indexOf('event:casora-local-started');
-  const iSixth = t.log.findIndex((x) => x.includes('/local/' + m[5] + '.js'));
-  const iFifth = t.log.findIndex((x) => x.includes('/local/03-popups.js'));
-  assert.ok(iFifth < iStart && iStart < iSixth, 'casora-local-started between the start modules and the rest');
-  assert.equal(t.log.filter((x) => x === 'idle').length, NMOD - 5, 'a yield before every late module');
+  const iFirstLate = t.log.findIndex((x) => x.includes('/local/' + m[START.length] + '.js'));
+  const iLastStart = t.log.findIndex((x) => x.includes('/local/' + START[START.length - 1] + '.js'));
+  assert.ok(iLastStart < iStart && iStart < iFirstLate, 'casora-local-started between the start modules and the rest');
+  assert.equal(t.log.filter((x) => x === 'idle').length, NMOD - START.length, 'a yield before every late module');
   assert.ok(t.log.indexOf('event:casora-local-loaded') > t.log.lastIndexOf('idle'), 'casora-local-loaded after the last module');
-  assert.deepEqual(t.win._casoraLocalStarted, m.slice(0, 5), 'start flag names the start modules');
+  assert.deepEqual(t.win._casoraLocalStarted, START, 'start flag names the start modules');
   assert.deepEqual(t.kicks, ['modules-loaded'], 'no veil: one redraw at the end only');
   assert.deepEqual(m, t.win.casoraLocalModules.all, 'every module once, in the list order');
 }
