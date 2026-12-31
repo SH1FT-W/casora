@@ -4,6 +4,11 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.48 – 31.12.2026
+
+### Behoben
+- **Große Uhr am Tablet:** Steht die Uhr auf „Groß“, sitzt sie jetzt wie am Computer auf einer Höhe mit der Raumleiste statt etwas tiefer.
+
 ## 26.12.47 – 31.12.2026
 
 ### Behoben

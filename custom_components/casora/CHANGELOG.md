@@ -4,6 +4,11 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.48 – 31.12.2026
+
+### Fixed
+- **Large clock on a tablet:** With the clock set to "Large" it is level with the room bar again, as on a computer, instead of sitting a little lower.
+
 ## 26.12.47 – 31.12.2026
 
 ### Fixed
