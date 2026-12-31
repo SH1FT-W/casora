@@ -3416,6 +3416,10 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
         conn: bk('connection'),
         remote: k('select_remote_control_level', 'select'), startIn: k('number_start_in', 'number'),
         power_sw: k('switch_power_state', 'switch'), light: k('switch_info_light', 'switch'),
+        hygiene: k('switch_hygiene_plus', 'switch'), intensivZone: k('switch_intensiv_zone', 'switch'),
+        // Home Connect Direct (fork Asmir1975, same platform): one sensor names the most urgent message instead of
+        // a binary sensor per message.
+        message: k('sensor_dishwasher_message'),
         smartFilter: bk('binary_sensor_smartfiltercleaningreminder'), filterCheck: bk('binary_sensor_checkfiltersystem'),
         machineCare: bk('binary_sensor_machinecarereminder'),
         machineFilter: bk('binary_sensor_machinecareandfiltercleaningreminder'),
@@ -3694,6 +3698,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     care: [/_maschinenpflege_erinnerung$/, 'sensor'], starts: [/_startanzahl$/, 'sensor'], conn: [/_verbindung$/, 'binary_sensor'],
     remote: [/_fernbedienung$/, 'select'], startIn: [/_start_in(_relativ)?$/, 'number'], power_sw: [/_einschalter$/, 'switch'],
     remoteStart: [/_fernstart$/, 'binary_sensor'],
+    message: [/_meldung$/, 'sensor'], // Home Connect Direct
     light: [/_info_licht$/, 'switch'], smartFilter: [/_smarte_filterreinigung$/, 'binary_sensor'],
     filterCheck: [/_filtersystem_prufen$/, 'binary_sensor'], machineCare: [/_maschinenreinigung$/, 'binary_sensor'],
     machineFilter: [/_maschinenreinigung_filter$/, 'binary_sensor'],

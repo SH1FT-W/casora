@@ -2856,6 +2856,23 @@
     ['calcified', 'Wasserheizung verkalkt', 'mdi:water-boiler-alert'],
     ['aborted', 'Programm abgebrochen', 'mdi:cancel'],
   ];
+  // Home Connect Direct: the state of its one message sensor. A text = a problem like the ones above; 'filter' and
+  // 'care' = due like the reminders. Software messages and "none" are no message here.
+  var MESSAGES = {
+    drain_pump_blocked: ['Ablaufpumpe blockiert', 'mdi:pump-off'],
+    draining_not_possible: ['Abpumpen nicht möglich', 'mdi:pump-off'],
+    low_water_pressure: ['Niedriger Wasserdruck', 'mdi:water-minus'],
+    waterheater_calcified: ['Wasserheizung verkalkt', 'mdi:water-boiler-alert'],
+    program_aborted: ['Programm abgebrochen', 'mdi:cancel'],
+    flexspray_error_blocked: ['Sprüharm blockiert', 'mdi:sprinkler-variant'],
+    flexspray_error_general: ['Sprüharm gestört', 'mdi:sprinkler-variant'],
+    flexspray_error_spray_arm_not_mounted: ['Sprüharm nicht eingesetzt', 'mdi:sprinkler-variant'],
+    low_voltage: ['Netzspannung zu niedrig', 'mdi:flash-alert-outline'],
+    internal_error: ['Interner Fehler', 'mdi:alert-circle-outline'],
+    check_filter_system: 'filter', smart_filter_cleaning_reminder: 'filter',
+    machine_care_reminder: 'care', machine_care_and_filter_cleaning_reminder: 'care',
+  };
+  var message = function (states, c) { return (c.message && states[c.message] && MESSAGES[states[c.message].state]) || null; };
   // Home Connect in HA core writes the program ids with underscores (…_eco_50, …_machine_care), the older
   // integration without (…_eco50), Home Connect Alt (HACS) the Home Connect key (Dishcare.Dishwasher.Program.Eco50):
   // compare in lower case without underscores and dots.
@@ -2947,6 +2964,7 @@
       hcStart: !!hcSvc.start_selected_program,
       power_sw: F.power_sw || null,
       light: F.light || null,
+      message: F.message || null,
       smartFilter: F.smartFilter || null,
       filterCheck: V.entity_filter || F.filterCheck || null,
       machineCare: F.machineCare || null,
@@ -2972,7 +2990,7 @@
   D.watch = function (c) {
     return [c.st, c.program, c.sel, c.phase, c.progress, c.remaining, c.energyEst, c.waterEst, c.salt, c.rinse, c.door, c.care, c.starts,
       c.conn, c.remote, c.startIn, c.remoteStart, c.saltLow, c.saltLack, c.rinseLow, c.rinseLack,
-      c.power_sw, c.light, c.smartFilter, c.filterCheck, c.machineCare, c.machineFilter,
+      c.power_sw, c.light, c.message, c.smartFilter, c.filterCheck, c.machineCare, c.machineFilter,
       c.start, c.stop, c.pause, c.resume, c.plug, c.power, c.volt, c.amp, c.energy]
       .concat(c.probs.map(function (p) { return p[0]; }), c.opts.map(function (o) { return o[0]; })).filter(Boolean);
   };
@@ -2993,12 +3011,14 @@
   D.todo = function (c, states) {
     var out = [];
     var on = function (e) { return onEv(states, e); };
+    var msg = message(states, c);
     c.probs.forEach(function (p) { if (on(p[0])) out.push([p[1], 'bad']); });
+    if (Array.isArray(msg)) out.push([msg[0], 'bad']);
     var lv = function (s, what) { if (s === 'empty' || s === 'nearly_empty') out.push([what + ' nachfüllen', s === 'empty' ? 'bad' : 'warn']); };
     lv(D.fill(states, c.salt, c.saltLow, c.saltLack), 'Salz');
     lv(D.fill(states, c.rinse, c.rinseLow, c.rinseLack), 'Klarspüler');
-    if (on(c.smartFilter) || on(c.filterCheck)) out.push(['Filter reinigen', 'warn']);
-    if (on(c.machineCare) || on(c.machineFilter) || U.num(states, c.care) === 0) out.push(['Maschinenpflege fällig', 'warn']);
+    if (on(c.smartFilter) || on(c.filterCheck) || msg === 'filter') out.push(['Filter reinigen', 'warn']);
+    if (on(c.machineCare) || on(c.machineFilter) || msg === 'care' || U.num(states, c.care) === 0) out.push(['Maschinenpflege fällig', 'warn']);
     return out;
   };
 
@@ -3469,6 +3489,8 @@
     if (kind === 'd_alerts') {
       var al = c.probs.filter(function (p) { return states[p[0]] && states[p[0]].state === 'on'; })
         .map(function (p) { return { icon: p[2], iconTone: 'bad', label: p[1], value: 'Prüfen', valueTone: 'bad' }; });
+      var ma = message(states, c);
+      if (Array.isArray(ma)) al.push({ icon: ma[1], iconTone: 'bad', label: ma[0], value: 'Prüfen', valueTone: 'bad' });
       return al.length ? UI.group(al, 'Hinweise') : '';
     }
 
@@ -3481,14 +3503,16 @@
           value: v[0], valueTone: v[1], bar: v[2], barTone: v[1] || 'good' });
       });
       var onB = function (e) { return onEv(states, e); };
-      if (c.smartFilter || c.filterCheck) {
-        var fdue = onB(c.smartFilter) || onB(c.filterCheck);
+      // The message sensor names only the most urgent message: it can say „due“, never „clean“.
+      var mc = message(states, c);
+      if (c.smartFilter || c.filterCheck || mc === 'filter') {
+        var fdue = onB(c.smartFilter) || onB(c.filterCheck) || mc === 'filter';
         rc.push({ icon: 'mdi:air-filter', iconTone: fdue ? 'warn' : 'good', label: 'Filter', sub: fdue ? 'Herausnehmen und ausspülen' : null,
           value: fdue ? 'Reinigen' : 'Sauber', valueTone: fdue ? 'warn' : null });
       }
       var cr = U.num(states, c.care);
-      var mdue = onB(c.machineCare) || onB(c.machineFilter) || cr === 0;
-      if (cr != null || c.machineCare || c.machineFilter) rc.push({ icon: 'mdi:spray-bottle', iconTone: mdue ? 'warn' : 'good', label: 'Maschinenpflege',
+      var mdue = onB(c.machineCare) || onB(c.machineFilter) || mc === 'care' || cr === 0;
+      if (cr != null || c.machineCare || c.machineFilter || mdue) rc.push({ icon: 'mdi:spray-bottle', iconTone: mdue ? 'warn' : 'good', label: 'Maschinenpflege',
         sub: mdue ? 'Programm „Maschinenpflege“ mit Reiniger starten' : (cr != null ? 'In ' + Math.round(cr) + ' Durchgängen' : null),
         value: mdue ? 'Fällig' : null, valueTone: mdue ? 'warn' : null });
       /* Blueprint v2: desktop like phone – what is due as rows, else one row „Alles aufgefüllt“ whose sub line names

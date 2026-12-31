@@ -464,6 +464,9 @@ Home Connect aus HACS (Wäsche/Spüler: `00-finder.js` `casoraLaundryFind.SOURCE
   `switch_oven_fast_pre_heat`, `binary_remote_start_allowed`, `binary_sensor_interior_illumination`, `select_power_state`
   (cooking.py, sensor.py, common.py; Fork vemboy200, Zweig beta). Entitäts-IDs aus den übersetzten Namen (`has_entity_name`), daher die deutschen Endungen in
   `casoraLaundryFind.dishNames` (translations/de.json).
+  Fork Home Connect Direct (Asmir1975/homeconnect_direct, 1.13.5, gleiche Plattform und Schlüssel): statt je eines
+  Binärsensors für Störung und Pflege ein Sensor `sensor_dishwasher_message` mit der dringendsten Meldung als Schlüssel
+  (dishcare.py `DISHWASHER_MESSAGES`, sonst `none`). Test `dev/unit/dishwasher_message.mjs`.
 
 - `ha_bosch_ebike` (Xunil99/ha-bosch-ebike 1.19.59, Stand 24.10.2026): ein Gerät je Rad (`identifiers (DOMAIN, bike_id)`,
   Name = Antrieb), alle Entitäten daran, `has_entity_name`. Sensoren mit `translation_key` (`odometer`,
