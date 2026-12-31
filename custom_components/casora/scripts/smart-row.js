@@ -304,6 +304,20 @@ function isDesktop() {
 // Nur wenn die Ansicht eine casora-mobile-nav mit Aufräumen hat – Desktop,
 // Tablet und die Studio-Vorschau bleiben unberührt.
 const BOOT_MAX_MS = 8000;
+
+// Fixed tablet rows can finish sorting before the theme sets their column width
+// or layout-offsets.js has measured HA's docked drawer. Zero is valid in kiosk mode.
+function tabletPending(row) {
+  const style = getComputedStyle(row);
+  if (style.position !== 'fixed') return false;
+  if (style.getPropertyValue('--casora-entity-col-width-desktop') &&
+      !style.getPropertyValue('--casora-entity-col-width-current')) return true;
+  const main = document.querySelector('home-assistant')?.shadowRoot?.querySelector('home-assistant-main')?.shadowRoot;
+  const drawer = main?.querySelector('ha-drawer');
+  const panel = main?.querySelector('partial-panel-resolver');
+  if (!drawer || !panel) return false;
+  return !drawer.shadowRoot || Math.abs(row.getBoundingClientRect().left - panel.getBoundingClientRect().left) >= 1;
+}
 // Weich: the cover also waits for the list "Aktuelle Wiedergabe" (09-weich-wiedergabe.js) while it is not drawn yet.
 // The template casora_mobile_now_playing marks its card: data-casora-np once rendered, data-casora-np-empty when
 // nothing plays. A card not built or not rendered yet counts as pending; 09 reports its first phone render with
@@ -419,6 +433,11 @@ class CasoraSmartRow extends HTMLElement {
     this._activeSet       = new Set();
     this._activationOrder = [];
     this._sortTimer       = null;
+    this._entranceTimer   = null;
+    this._sortAndReveal   = null;
+    this._resumeEntrance  = null;
+    this._cancelTabletWait = null;
+    this._tabletDeadline  = null;
     this._rafId           = null;
     this._sortEnabled     = true;
     this._lastKnownFilter = undefined;
@@ -445,6 +464,10 @@ class CasoraSmartRow extends HTMLElement {
     // Aufbau wurde abgebrochen oder kam vor dem Einhängen: jetzt nachholen.
     if (!this._cardsCreated && !this._initializing && this._hass && this._config) this._init();
     this._casoraMouseScroll();
+    // A cached row reconnects without rebuilding. Resume at the interrupted step.
+    const resume = this._resumeEntrance;
+    this._resumeEntrance = null;
+    resume?.();
     if (!this._initialized || !this._wrappers.length) return;
     if (isDesktop()) this.scrollTo({ left: 0, behavior: 'instant' });
     if (!this._probed) { this._probed = true; setTimeout(() => this._probe(), 900); }
@@ -804,6 +827,12 @@ class CasoraSmartRow extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this._cancelTabletWait?.();
+    if (this._entranceTimer !== null) {
+      clearTimeout(this._entranceTimer);
+      this._entranceTimer = null;
+      this._resumeEntrance = this._sortAndReveal;
+    }
     window._casoraSmartRows?.delete(this);
     if (this._sortTimer) { clearTimeout(this._sortTimer); this._sortTimer = null; }
     if (this._rafId)     { cancelAnimationFrame(this._rafId); this._rafId = null; }
@@ -1412,6 +1441,35 @@ class CasoraSmartRow extends HTMLElement {
     else window.addEventListener('casora-local-loaded', start, { once: true });
   }
 
+  _whenTabletReady(reveal, resume) {
+    if (this._scrollMode || !tabletPending(this)) {
+      this._tabletDeadline = null;
+      return reveal();
+    }
+    const deadline = this._tabletDeadline ??= performance.now() + BOOT_MAX_MS;
+    let frame;
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      this._cancelTabletWait = null;
+    };
+    this._cancelTabletWait = () => {
+      stop();
+      this._resumeEntrance = resume;
+    };
+    const show = () => {
+      stop();
+      this._tabletDeadline = null;
+      reveal();
+    };
+    const wait = () => {
+      if (pageLoad && tabletPending(this)) frame = requestAnimationFrame(wait);
+      else show();
+    };
+    const timer = setTimeout(show, Math.max(0, deadline - performance.now()));
+    frame = requestAnimationFrame(wait);
+  }
+
   // Verdeckt ab der ersten Überschrift, solange Home am Handy noch nicht aufgeräumt ist (siehe oben).
   _bootSetup() {
     this._bootRelease();
@@ -1679,7 +1737,13 @@ class CasoraSmartRow extends HTMLElement {
       if (this._sortTimer !== null) this._scheduleSort();
     }, { passive: true });
 
-    setTimeout(() => {
+    const sortAndReveal = () => {
+      this._entranceTimer = null;
+      this._sortAndReveal = null;
+      if (!this.isConnected) {
+        this._resumeEntrance = sortAndReveal;
+        return;
+      }
       const hiddenNow = this._hiddenFlags();
       this._wrappers.forEach((wrapper, i) => {
         if (!hiddenNow[i]) return;
@@ -1730,7 +1794,15 @@ class CasoraSmartRow extends HTMLElement {
         }, pageLoad ? 0 : PAGE_ANIM_MS);  // a page load has no entrance to wait for
       };
 
-      if (pageLoad) {
+      const startEntrance = () => {
+        if (!pageLoad) {
+          if (window.requestIdleCallback) window.requestIdleCallback(release, { timeout: 500 });
+          else requestAnimationFrame(() => requestAnimationFrame(release));
+          return;
+        }
+        this._whenTabletReady(reveal, startEntrance);
+      };
+      const reveal = () => {
         this._noEntrance = true;
         this._wrappers.forEach((w) => {
           w.style.setProperty('--casora-anim-name', 'none');
@@ -1739,10 +1811,12 @@ class CasoraSmartRow extends HTMLElement {
           if (hc) hc.style.transition = 'none';
         });
         release();
-      } else if (window.requestIdleCallback) window.requestIdleCallback(release, { timeout: 500 });
-      else requestAnimationFrame(() => requestAnimationFrame(release));
+      };
+      startEntrance();
 
-    }, 100);
+    };
+    this._sortAndReveal = sortAndReveal;
+    this._entranceTimer = setTimeout(sortAndReveal, 100);
   }
 
   // ── Active detection ────────────────────────────────────────────────────────
