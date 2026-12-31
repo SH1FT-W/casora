@@ -1,3 +1,4 @@
+// @deckt: custom_components/casora/scripts/casora-core.js#_casoraNPSyncBarsUnlessDragging
 // Previous/next while a seek drag is held: the real tap handler (casora-core) restarts the other bars at once and again
 // after 5.1 s, and neither moves the bar under the held drag. Loads all dashboard scripts (lib/dashboard_scripts.mjs);
 // bars and touch / mouse input come from lib/seek_drag.mjs.
