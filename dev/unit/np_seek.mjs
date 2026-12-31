@@ -9,6 +9,7 @@
 // bar and play button the same cover colour; (5) a held drag survives the timer of an earlier seek and a replaced bar.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { ENT, heldDrag, makeBar, makeDispatch, makeDocL, makeFinger, makeObservers, makeRoot } from './lib/seek_drag.mjs';
 
 const root = new URL('../../custom_components/casora/scripts/', import.meta.url);
 const core = fs.readFileSync(new URL('casora-core.js', root), 'utf8');
@@ -24,7 +25,7 @@ const w = { dispatchEvent: () => {} };
 w.window = w;
 new Function('window', 'CustomEvent', block('casora-np-progress'))(w, class {});
 assert.equal(typeof w._casoraNPSeekMark, 'function', '_casoraNPSeekMark');
-const P = w._casoraNPPos, E = 'media_player.qa';
+const P = w._casoraNPPos, E = ENT;
 const T0 = Date.parse('2026-11-01T12:00:00Z');
 const realNow = Date.now;
 let fake = T0;
@@ -99,7 +100,7 @@ const el = { dataset: { npSeek: E, npDur: '129' }, classList: cls(), isConnected
 el.classList.add('hm-seek');
 const doc = { addEventListener: (t, f) => { (L[t] = L[t] || []).push(f); },
   querySelector: (q) => (q === 'home-assistant' ? { hass: { states: {}, callService: (...x) => calls.push(x) } } : null) };
-const w2 = Object.assign({}, w, { _casoraNPSeekUI: false, casoraHaptic: () => {}, _casoraNPBarsFor: () => [], _casoraNPBarSync: () => {} });
+const w2 = Object.assign({}, w, { _casoraNPSeekUI: false, casoraHaptic: () => {}, _casoraNPBarSync: () => {} });
 w2.window = w2;
 new Function('window', 'document', block('casora-np-seek'))(w2, doc);
 for (const t of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'keydown']) assert.ok(L[t] && L[t].length, 'listens to ' + t);
@@ -139,70 +140,43 @@ assert.ok(/\.hm-b\.lg > div\{background-color:var\(--casora-popup-ui-on-ink, #00
 w3._casoraNPSoft.tintOf = () => 'hsl(270,60%,40%)';
 assert.ok(!/#000\) !important;\}<\/style>$/.test(w3._casoraMediaSoft.css('/c.jpg')), 'white icon on a dark colour');
 // ── (5) a held seek drag: an old timer, a re-rendered bar, a second finger, a lost release ─────────
-// Fixture: one paused player (20 s of 100 s), a bar in the popup and one in the card. The fake MutationObserver fires
-// only for the root it observes and not after disconnect(). A touch on a detached bar reaches only that bar's own
-// listeners, a touch on a connected bar reaches the document too. Expected numbers are literals.
+// Fixture: one paused player (20 s of 100 s), a bar in the popup and one in the card. The bars and the touch / mouse
+// input come from lib/seek_drag.mjs. The fake MutationObserver fires only for the root it observes and not after
+// disconnect(). A touch on a detached bar reaches only that bar's own listeners, a touch on a connected bar reaches the
+// document too. A detached bar has no width. Expected numbers are literals.
+const listening = (b) => ['touchmove', 'touchend', 'touchcancel'].some((t) => (b.listeners[t] || []).length > 0);
 function makeDragFixture() {
   const N0 = T0 + 60000;
   let now = N0;
   Date.now = () => now;
-  const docL = {}, services = [], timers = [], observers = [];
-  const makeRoot = () => ({ bars: [], querySelectorAll() { return this.bars.filter((b) => b.isConnected); } });
-  class FakeObserver {
-    constructor(fn) { this.fn = fn; this.roots = []; observers.push(this); }
-    observe(root) { this.roots.push(root); }
-    disconnect() { this.roots = []; }
-  }
-  const notify = (root) => observers.forEach((o) => { if (o.roots.includes(root)) o.fn([]); });
+  const services = [], timers = [];
+  const { docL, add } = makeDocL();
+  const obs = makeObservers();
   const popup = makeRoot(), card = makeRoot();
-  const makeBar = (root) => {
-    const listeners = {}, classes = new Set(['hm-seek']);
-    const label = { dataset: {}, textContent: '' };
-    const fill = { dataset: { npEnt: E, npPos: '20', npDur: '100', npAt: String(N0), npPlay: '0' }, style: {}, isConnected: true };
-    const prog = { querySelector: (q) => (q === '.hm-pos' ? label : null) };
-    const bar = { dataset: { npSeek: E, npDur: '100' }, isConnected: true, listeners: listeners,
-      classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c) },
-      addEventListener(t, fn) { (listeners[t] ||= []).push(fn); },
-      removeEventListener(t, fn) { listeners[t] = (listeners[t] || []).filter((x) => x !== fn); },
-      setAttribute(k, v) { this[k] = v; }, focus() {}, getRootNode: () => root,
-      getBoundingClientRect: () => ({ left: 0, width: 100 }),
-      querySelector: (q) => (q.startsWith('.hm-fill') ? fill : bar),
-      closest: (q) => (q === '.hm-prog' ? prog : bar) };
-    fill.closest = () => bar;
-    root.bars.push(bar);
-    return { bar, fill, label, classes };
-  };
-  let cur = makeBar(popup);
-  const other = makeBar(card);
+  let cur = makeBar(popup, { at: N0 });
+  const other = makeBar(card, { at: N0 });
   const hass = { states: { [E]: { attributes: { media_position: 20, media_position_updated_at: new Date(N0).toISOString() } } },
     callService: (...a) => services.push(a) };
   const ww = { casoraHaptic() {} };
   new Function('window', 'CustomEvent', block('casora-np-progress'))(ww, class {});
   ww._casoraNPBarsFor = () => [cur.fill, other.fill];
-  const doc = { addEventListener: (t, fn) => { (docL[t] ||= []).push(fn); }, querySelector: () => ({ hass: hass }) };
+  const dispatch = makeDispatch(docL);
+  const doc = { addEventListener: add, querySelector: () => ({ hass: hass }) };
   new Function('window', 'document', 'setTimeout', 'MutationObserver', block('casora-np-seek'))(ww, doc,
-    (fn) => { timers.push({ fn: fn }); }, FakeObserver);
-  const dispatch = (type, target, extra) => {
-    const e = Object.assign({ type: type, target: target, cancelable: true, composedPath: () => [target], preventDefault() {} }, extra);
-    if (target.isConnected) (docL[type] || []).forEach((fn) => fn(e));
-    (target.listeners[type] || []).slice().forEach((fn) => fn(e));
-  };
-  const one = (x) => [{ identifier: 1, clientX: x, clientY: 10 }];
-  const finger = (kind) => kind === 'touch'
-    ? { down: (x) => dispatch('touchstart', cur.bar, { touches: one(x) }),
-        move: (x) => dispatch('touchmove', cur.bar, { touches: one(x) }),
-        up: () => dispatch('touchend', cur.bar, { touches: [] }) }
-    : { down: (x) => dispatch('pointerdown', cur.bar, { pointerType: 'mouse', button: 0, clientX: x }),
-        move: (x) => dispatch('pointermove', cur.bar, { pointerType: 'mouse', clientX: x }),
-        up: (x) => dispatch('pointerup', cur.bar, { pointerType: 'mouse', clientX: x }) };
+    (fn) => { timers.push({ fn: fn }); }, obs.FakeObserver);
   const f = {
-    cur: () => cur, other: other, services: services, timers: timers, dispatch: dispatch, finger: finger,
+    N0: N0, cur: () => cur, other: other, services: services, timers: timers, dispatch: dispatch, ww: ww, hass: hass,
+    finger: (kind) => makeFinger(dispatch, cur.bar, kind),
     at: (ms) => { now = N0 + ms; },
-    activeObservers: () => observers.filter((o) => o.roots.length).length,
-    // The popup re-renders: the old bar leaves the DOM and a new one is put in the same root.
-    replace() { const old = cur.bar; old.isConnected = false; cur = makeBar(popup); notify(popup); return old; },
-    // First seek to 40 s; 5 s later a second drag starts at 10 s and is held at 50 s.
-    seekThenHold(kind) { const g = finger(kind); g.down(10); g.move(40); g.up(40); f.at(5000); g.down(10); g.move(50); return g; },
+    activeObservers: obs.active,
+    syncBars: () => ww._casoraNPSyncBarsUnlessDragging(E),
+    // The bar leaves the DOM and no new one comes into the root.
+    remove() { const old = cur.bar; old.isConnected = false; obs.notify(popup); return old; },
+    // A new bar of `dur` seconds comes into the root (the popup re-rendered with another song).
+    add(dur = 100) { cur = makeBar(popup, { at: N0, dur: dur }); obs.notify(popup); return cur; },
+    // The popup replaces the bar: the old one leaves, the new one of `dur` seconds comes.
+    replace(dur = 100) { const old = f.remove(); f.add(dur); return old; },
+    seekThenHold(kind) { return heldDrag(f.finger(kind), f.at); },
   };
   return f;
 }
@@ -221,6 +195,32 @@ const oldTimerDuringHeldDrag = (kind) => {
   assert.equal(f.cur().fill.style.width, '20.00%', kind + ': after a later timer the line follows the player');
   assert.equal(f.cur().label.textContent, '0:20', kind + ': the time follows the player');
 };
+// After the release the line follows the player: HA reports 52 with a timestamp on the fixture clock (N0 + 10.2 s),
+// the pending seek to 50 is replaced by that report, and one second later the bar shows 53.
+const followsPlaybackAfterRelease = (kind) => {
+  const f = makeDragFixture();
+  const N0 = f.N0;
+  const g = f.seekThenHold(kind);
+  f.at(10200); g.up(50);
+  assert.equal(f.services.at(-1)[2].seek_position, 50, kind + ': release seeks to 50');
+  f.hass.states[E].attributes.media_position = 52;
+  f.hass.states[E].attributes.media_position_updated_at = new Date(N0 + 10200).toISOString();
+  f.cur().fill.dataset.npPos = '52';
+  f.cur().fill.dataset.npAt = String(N0 + 10200);
+  f.cur().fill.dataset.npPlay = '1';
+  f.at(11200);
+  f.syncBars();
+  assert.equal(f.cur().fill.style.width, '53.00%', kind + ': one second after the report the line shows 53%');
+};
+// The shared bar sync calls `after` with the .hm-seek of each bar it syncs, and not with a bar under a drag.
+const syncAfterSkipsDrag = () => {
+  const f = makeDragFixture();
+  f.seekThenHold('touch');
+  const seen = [];
+  f.ww._casoraNPSyncBarsUnlessDragging(E, (seek) => seen.push(seek));
+  assert.equal(seen.length, 1, 'sync: after runs once, for the bar not under the drag');
+  assert.ok(seen[0] === f.other.bar, 'sync: after gets the other bar');
+};
 // The popup replaces the bar under a still finger: the new bar shows the drag; a move and a release that reach only
 // the detached bar still paint and seek once.
 const replacedUnderFinger = () => {
@@ -235,6 +235,87 @@ const replacedUnderFinger = () => {
   f.dispatch('touchend', old, { touches: [] });
   assert.equal(f.services.length, 2, 'replaced: exactly one media_seek for the release');
   assert.deepEqual(f.services[1][2], { seek_position: 70 }, 'replaced: seeks to 70');
+};
+// A new length keeps the place on the line: 50 % of a 100 s bar is 30 s of a 60 s bar. The touch releases with the
+// finger on the original bar, the mouse on the new one.
+const replacedToOtherLength = (kind) => {
+  const f = makeDragFixture();
+  const g = f.seekThenHold(kind);
+  const before = f.services.length;
+  f.replace(60);
+  assert.ok(f.cur().classes.has('drag'), kind + ': the new bar keeps drag');
+  assert.equal(f.cur().fill.style.width, '50.00%', kind + ': the new bar keeps the place, 50% of 60 s');
+  assert.equal(f.cur().label.textContent, '0:30', kind + ': the time shows 0:30');
+  if (kind === 'touch') g.up(); else f.finger('mouse').up(50);
+  assert.equal(f.services.length - before, 1, kind + ': one media_seek on release');
+  assert.deepEqual(f.services.at(-1), ['media_player', 'media_seek', { seek_position: 30 }, { entity_id: E }], kind + ': seeks to 30');
+};
+// The bar leaves, the finger moves on, and a 60 s bar comes under the still hold: the place stays at 50 % of it.
+const laterLongerBar = (kind) => {
+  const f = makeDragFixture();
+  const g = f.seekThenHold(kind);
+  f.remove();
+  if (kind === 'touch') g.move(55);
+  else f.dispatch('pointermove', f.other.bar, { pointerType: 'mouse', clientX: 55 });
+  f.add(60);
+  assert.ok(f.cur().classes.has('drag'), kind + ': the new bar keeps drag');
+  assert.equal(f.cur().fill.style.width, '50.00%', kind + ': the place stays at 50% of 60 s');
+  assert.equal(f.cur().label.textContent, '0:30', kind + ': the time shows 0:30');
+  const before = f.services.length;
+  if (kind === 'touch') g.up(); else f.finger('mouse').up(50);
+  assert.equal(f.services.length - before, 1, kind + ': one media_seek on release');
+  assert.deepEqual(f.services.at(-1), ['media_player', 'media_seek', { seek_position: 30 }, { entity_id: E }], kind + ': seeks to 30');
+};
+// The bar leaves and no new one comes: the release sends nothing, drops the drag and leaves no listener or observer.
+const barGoneNoSeek = (kind) => {
+  const f = makeDragFixture();
+  const g = f.seekThenHold(kind);
+  const oldLabel = f.cur().label;
+  assert.equal(oldLabel.dataset.npHold, '1', kind + ': the time label is held while dragging');
+  const old = f.remove();
+  const before = f.services.length;
+  if (kind === 'touch') g.up();
+  else f.dispatch('pointerup', f.other.bar, { pointerType: 'mouse', clientX: 50 });
+  assert.equal(f.services.length, before, kind + ': no media_seek when no bar is left');
+  assert.ok(!old.classList.contains('drag'), kind + ': the drag class is dropped');
+  assert.equal(oldLabel.dataset.npHold, undefined, kind + ': the held time label is released');
+  assert.ok(!listening(old), kind + ': no touch listener left on the bar');
+  assert.equal(f.activeObservers(), 0, kind + ': no observer left');
+};
+// Finger down at 40 %, the bar goes away, the first move past the slop comes in that gap, a 60 s bar appears and the
+// finger lifts without another move: one seek to the held place, 24 s (40 % of 60 s), and the line stays at 40 %.
+const touchDownThenGone = () => {
+  const f = makeDragFixture();
+  const g = f.finger('touch');
+  g.down(40);
+  f.remove();
+  g.move(50);
+  f.add(60);
+  const shown = f.cur().fill.style.width;
+  const before = f.services.length;
+  g.up();
+  assert.equal(f.services.length - before, 1, 'touch down then gone: one media_seek on release');
+  assert.deepEqual(f.services.at(-1), ['media_player', 'media_seek', { seek_position: 24 }, { entity_id: E }], 'touch down then gone: seeks to 24');
+  assert.equal(shown, '40.00%', 'touch down then gone: the line is at 40% of 60 s');
+};
+// A tap on a connected bar with no move seeks to where the finger went down: 30 s.
+const tapConnectedBar = () => {
+  const f = makeDragFixture();
+  const g = f.finger('touch');
+  g.down(30); g.up(30);
+  assert.equal(f.services.length, 1, 'tap: one media_seek');
+  assert.deepEqual(f.services[0], ['media_player', 'media_seek', { seek_position: 30 }, { entity_id: E }], 'tap: seeks to 30');
+};
+// The duration of the same bar changes during the hold (100 s to 60 s): the release seeks to the held place, 30 s.
+const durationChangesInHold = (kind) => {
+  const f = makeDragFixture();
+  const g = f.seekThenHold(kind);
+  f.cur().bar.dataset.npDur = '60';
+  f.cur().fill.dataset.npDur = '60';
+  const before = f.services.length;
+  g.up(50);
+  assert.equal(f.services.length - before, 1, kind + ': one media_seek on release');
+  assert.deepEqual(f.services.at(-1), ['media_player', 'media_seek', { seek_position: 30 }, { entity_id: E }], kind + ': seeks to 30');
 };
 // A second finger cancels the held drag: no seek, the drag class and the time hold are gone.
 const secondFingerCancels = () => {
@@ -271,7 +352,6 @@ const replacedUnderMouse = () => {
 };
 // After a release and after a cancel: no listener left on the bar, no observer active.
 const noLeftovers = () => {
-  const listening = (b) => ['touchmove', 'touchend', 'touchcancel'].some((t) => (b.listeners[t] || []).length > 0);
   const f = makeDragFixture();
   const g = f.seekThenHold('touch');
   assert.ok(listening(f.cur().bar), 'cleanup: the bar listens while held');
@@ -286,7 +366,14 @@ const noLeftovers = () => {
 };
 const dragCases = [
   () => oldTimerDuringHeldDrag('touch'), () => oldTimerDuringHeldDrag('mouse'),
-  replacedUnderFinger, replacedUnderMouse, secondFingerCancels, lostMouseRelease, noLeftovers,
+  () => followsPlaybackAfterRelease('touch'), () => followsPlaybackAfterRelease('mouse'),
+  syncAfterSkipsDrag, replacedUnderFinger, replacedUnderMouse,
+  () => replacedToOtherLength('touch'), () => replacedToOtherLength('mouse'),
+  () => laterLongerBar('touch'), () => laterLongerBar('mouse'),
+  () => barGoneNoSeek('touch'), () => barGoneNoSeek('mouse'),
+  () => durationChangesInHold('touch'), () => durationChangesInHold('mouse'),
+  touchDownThenGone, tapConnectedBar,
+  secondFingerCancels, lostMouseRelease, noLeftovers,
 ];
 for (const fn of dragCases) {
   const nowBefore = Date.now;

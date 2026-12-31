@@ -4996,6 +4996,16 @@ window.casoraMenuGlass = {
       })(typeof document !== 'undefined' ? document : null, 0);
       return out;
     };
+    // Syncs every bar of the player except one under a drag; after(seek) runs for each synced bar with a .hm-seek.
+    // Used by the previous/next restart and by the seek block after a seek (which restores that bar).
+    window._casoraNPSyncBarsUnlessDragging = function (entity, after) {
+      window._casoraNPBarsFor(entity).forEach(function (el) {
+        const seek = el.closest && el.closest('.hm-seek');
+        if (seek && seek.classList.contains('drag')) return;
+        window._casoraNPBarSync(el);
+        if (seek && after) after(seek);
+      });
+    };
   }
   // casora-np-progress:end
   {
@@ -5053,11 +5063,12 @@ window.casoraMenuGlass = {
       if (fresh) { fresh._npRoot = root; return fresh; }
       return el;
     };
-    const secAt = (el, clientX) => {
+    // Place on the line (0..1) under clientX. A bar that is gone or has no width keeps the held place (0 when none).
+    const placeAt = (el, clientX, held) => {
       const tr = el.querySelector('.hm-track') || el;
-      const b = tr.getBoundingClientRect();
-      if (!b.width) return 0;
-      return Math.max(0, Math.min(1, (clientX - b.left) / b.width)) * durOf(el);
+      const b = el.isConnected ? tr.getBoundingClientRect() : null;
+      if (!b || !b.width) return held || 0;
+      return Math.max(0, Math.min(1, (clientX - b.left) / b.width));
     };
     const shownSec = (el) => {
       const f = el.querySelector('.hm-fill[data-np-ent]');
@@ -5102,7 +5113,7 @@ window.casoraMenuGlass = {
         const el = live(input.el);
         if (el === input.el) return;
         input.el = el;
-        if (input.drag) { el.classList.add('drag'); paint(el, input.sec, true); }
+        if (input.drag) { el.classList.add('drag'); paint(el, input.place * durOf(el), true); }
       });
       input.mo.observe(input.el._npRoot, { childList: true, subtree: true });
     };
@@ -5110,6 +5121,12 @@ window.casoraMenuGlass = {
     const letGo = (input) => {
       if (input.mo) { input.mo.disconnect(); input.mo = null; }
       if (input.unbind) input.unbind();
+    };
+    // Release of a drag: the bar that holds it now (a re-render may have replaced it). No bar left: nothing to seek.
+    const release = (el, place) => {
+      el = live(el);
+      if (!el.isConnected) { restore(el); return; }
+      commit(el, place * durOf(el));
     };
     const commit = (el, sec) => {
       el = live(el);
@@ -5125,13 +5142,7 @@ window.casoraMenuGlass = {
       if (window._casoraNPSeekMark) window._casoraNPSeekMark(ent, sec, hass.states);
       hass.callService('media_player', 'media_seek', { seek_position: sec }, { entity_id: ent });
       const sync = () => {
-        (window._casoraNPBarsFor ? window._casoraNPBarsFor(ent) : []).forEach((f) => {
-          const sk = f.closest && f.closest('.hm-seek');
-          // A bar that a newer drag holds stays under the finger; this timer must not move it.
-          if (sk && sk.classList.contains('drag')) return;
-          window._casoraNPBarSync(f);
-          if (sk) restore(sk);
-        });
+        if (window._casoraNPSyncBarsUnlessDragging) window._casoraNPSyncBarsUnlessDragging(ent, restore);
       };
       sync();
       setTimeout(sync, (window._casoraNPSeekMs || 10000) + 100);
@@ -5145,24 +5156,24 @@ window.casoraMenuGlass = {
       const el = seekOf(ev);
       if (!el) return;
       el._npRoot = el.getRootNode();
-      pdrag = { el: el, sec: secAt(el, ev.clientX), drag: true };
+      pdrag = { el: el, place: placeAt(el, ev.clientX, 0), drag: true };
       watch(pdrag);
       el.classList.add('drag');
-      paint(el, pdrag.sec, true);
+      paint(el, pdrag.place * durOf(el), true);
       try { el.focus({ preventScroll: true }); } catch (e) { /* old browser */ }
       ev.preventDefault();
     }, true);
     document.addEventListener('pointermove', (ev) => {
       if (!pdrag || ev.pointerType === 'touch') return;
       pdrag.el = live(pdrag.el);
-      pdrag.sec = secAt(pdrag.el, ev.clientX);
-      paint(pdrag.el, pdrag.sec, true);
+      pdrag.place = placeAt(pdrag.el, ev.clientX, pdrag.place);
+      paint(pdrag.el, pdrag.place * durOf(pdrag.el), true);
       ev.preventDefault();
     }, true);
     document.addEventListener('pointerup', (ev) => {
       if (!pdrag || ev.pointerType === 'touch') return;
       const d = pdrag; pdrag = null; letGo(d);
-      commit(d.el, d.sec);
+      release(d.el, d.place);
     }, true);
     document.addEventListener('pointercancel', (ev) => {
       if (!pdrag || ev.pointerType === 'touch') return;
@@ -5181,7 +5192,7 @@ window.casoraMenuGlass = {
       // The sheet never takes a touch that began on the bar (_bindSheetDrag).
       ev._casoraDialRing = true;
       el._npRoot = el.getRootNode();
-      ts = { el: el, id: t0.identifier, x0: t0.clientX, y0: t0.clientY, x: t0.clientX, decided: false, drag: false, held: false, skip: false };
+      ts = { el: el, id: t0.identifier, x0: t0.clientX, y0: t0.clientY, x: t0.clientX, place: placeAt(el, t0.clientX, 0), decided: false, drag: false, held: false, skip: false };
       watch(ts);
       // Listeners on the first target too, for when the popup has replaced that bar: the document then gets no more
       // events from it. The document listeners stay, because iOS ignores preventDefault from a touchmove listener added
@@ -5223,8 +5234,8 @@ window.casoraMenuGlass = {
       if (!ts.drag) return;
       if (ev.cancelable) ev.preventDefault();
       ts.el = live(ts.el);
-      ts.sec = secAt(ts.el, t.clientX);
-      paint(ts.el, ts.sec, true);
+      ts.place = placeAt(ts.el, t.clientX, ts.place);
+      paint(ts.el, ts.place * durOf(ts.el), true);
     };
     document.addEventListener('touchmove', touchMove, { capture: true, passive: false });
     const tend = (ev) => {
@@ -5232,10 +5243,9 @@ window.casoraMenuGlass = {
       const d = ts; ts = null; letGo(d);
       if (ev.type === 'touchcancel') { if (d.drag) restore(live(d.el)); return; }
       if (d.skip) return;
-      // A tap (no move beyond the slop) jumps to where the finger was.
-      const sec = d.drag ? d.sec : secAt(live(d.el), d.x0);
+      // A tap (no move beyond the slop) jumps to where the finger went down, the place from touchstart.
       if (ev.cancelable) ev.preventDefault();
-      commit(d.el, sec);
+      release(d.el, d.place);
     };
     document.addEventListener('touchend', tend, true);
     document.addEventListener('touchcancel', tend, true);
@@ -13396,8 +13406,8 @@ window.casoraMenuGlass = {
                   && ((spec.target && spec.target.entity_id) || (spec.data && spec.data.entity_id));
                 if (skEnt && typeof skEnt === 'string' && window._casoraNPSkipMark) {
                   window._casoraNPSkipMark(skEnt, ha2.hass.states);
-                  window._casoraNPBarsFor(skEnt).forEach(window._casoraNPBarSync);
-                  setTimeout(function () { window._casoraNPBarsFor(skEnt).forEach(window._casoraNPBarSync); }, 5100);
+                  window._casoraNPSyncBarsUnlessDragging(skEnt);
+                  setTimeout(function () { window._casoraNPSyncBarsUnlessDragging(skEnt); }, 5100);
                 }
               };
               if (window.casoraConfirmSpec) window.casoraConfirmSpec(spec).then(function (ok) { if (ok) go2(); });
