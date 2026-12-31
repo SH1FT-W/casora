@@ -4,7 +4,7 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
-## 26.12.47 – 30.12.2026
+## 26.12.47 – 31.12.2026
 
 ### Fixed
 - **Media row (#475, #495):** It opens again on Home after you visited a room with the same photo, and it comes back when you close a badge row while music plays. Thanks to @ejetzass.

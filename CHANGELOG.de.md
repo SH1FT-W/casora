@@ -4,7 +4,7 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
-## 26.12.47 – 30.12.2026
+## 26.12.47 – 31.12.2026
 
 ### Behoben
 - **Medienzeile (#475, #495):** Sie öffnet sich auf Home wieder, nachdem du in einem Raum mit demselben Foto warst, und kommt zurück, wenn du bei laufender Musik eine Badge-Zeile schließt. Danke an @ejetzass.
