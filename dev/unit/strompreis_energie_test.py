@@ -100,6 +100,17 @@ check("Neues Format: fester Preis der ersten Netzquelle", r["price_kwh"] == 0.36
 r = info({}, OLD)
 check("Altes Format flow_from: erster Tarif mit Preis", r["price_kwh"] == 0.28 and r["price_source"] == "energy")
 
+# 3b) Format ab HA 2027.1: "sources" mit resource/type statt "energy_sources"
+V2 = {"sources": [
+    {"resource": "electricity", "type": "production", "stat_energy_from": "sensor.pv"},
+    {"resource": "gas", "type": "meter", "stat_energy_from": "sensor.gas", "entity_energy_price": None,
+     "number_energy_price": 1.2},
+    {"resource": "electricity", "type": "meter", "stat_energy_from": "sensor.netz", "entity_energy_price": None,
+     "number_energy_price": 0.33},
+], "devices": []}
+r = info({}, V2)
+check("Format ab 2027.1: fester Preis der ersten Netzquelle", r["price_kwh"] == 0.33 and r["price_source"] == "energy")
+
 # 4) Preis-Entität: Zustand, ID fürs Frontend; €/MWh umgerechnet
 r = info({}, ENT, {"sensor.boersenpreis": st("0.2412", "€/kWh")})
 check("Preis-Entität: Zustand", r["price_kwh"] == 0.2412 and r["price_entity"] == "sensor.boersenpreis"

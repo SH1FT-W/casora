@@ -41,7 +41,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN
+from .const import DOMAIN, energy_sources
 from .ki import OPT_OUT_RH, OPT_OUT_T, OUTDOOR, OUTDOOR_AREA, _area_id, _outdoor, plant_devices
 
 _LOGGER = logging.getLogger(__name__)
@@ -263,7 +263,7 @@ def find_solar(hass: HomeAssistant, prefs: dict) -> dict | None:
     Energy mode needs a solar source (a power sensor or only a kWh counter), a power sensor on every grid source and
     on every battery source: free power = -(grid + battery) is then exact, also at night. Without a solar power
     sensor a solar storage device (solar minus house) comes first; it needs no grid sensor."""
-    srcs = prefs.get("energy_sources") or []
+    srcs = energy_sources(prefs)
     by_type = {k: [s for s in srcs if s.get("type") == k] for k in ("solar", "grid", "battery")}
     grid, bat, pv = (_all_rates(by_type[k]) for k in ("grid", "battery", "solar"))
     soc = [(s["stat_soc"], s.get("capacity")) for s in by_type["battery"] if s.get("stat_soc")]

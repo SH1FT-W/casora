@@ -33,7 +33,7 @@ from homeassistant.helpers.storage import Store
 
 from .assets import settings_file_stamp
 from .bin_types import BIN_TYPES_MAX, BIN_WORDS_MAX, bin_type_records  # noqa: F401 – limits for the tests
-from .const import DOMAIN
+from .const import DOMAIN, energy_sources
 
 STORAGE_KEY = f"{DOMAIN}.settings"
 STORAGE_VERSION = 1
@@ -94,7 +94,7 @@ def grid_price(prefs: dict | None) -> tuple[float | None, str | None]:
     number_energy_price); older settings have it per tariff under flow_from. With several
     grid sources or tariffs the first with a price applies.
     """
-    for src in (prefs or {}).get("energy_sources") or []:
+    for src in energy_sources(prefs):
         if not isinstance(src, dict) or src.get("type") != "grid":
             continue
         for tarif in [src] + [x for x in (src.get("flow_from") or []) if isinstance(x, dict)]:
