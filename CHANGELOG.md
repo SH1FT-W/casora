@@ -4,6 +4,14 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.50 – 31.12.2026
+
+### New
+- **Studio, tile list:** When the phone also shows the automatic "Cameras" tile, the list now says so and leads to its cameras in the Security badge.
+
+### Fixed
+- **Phone, "Cameras" tile:** Casora no longer adds the automatic tile where all of these cameras already have a tile of their own. A camera tile with a condition, for example "only when I am away", now stays hidden as set.
+
 ## 26.12.49 – 31.12.2026
 
 ### Changed

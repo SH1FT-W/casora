@@ -4,6 +4,14 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.50 – 31.12.2026
+
+### Neu
+- **Studio, Kachelliste:** Steht am Handy zusätzlich die automatische Kachel „Kameras“, sagt die Liste das jetzt und führt zu ihren Kameras im Badge „Sicherheit“.
+
+### Behoben
+- **Handy, Kachel „Kameras“:** Casora legt die automatische Kachel nicht mehr an, wo alle diese Kameras schon eine eigene Kachel haben. Eine Kamera-Kachel mit Bedingung, zum Beispiel „nur wenn ich weg bin“, bleibt damit wirklich ausgeblendet.
+
 ## 26.12.49 – 31.12.2026
 
 ### Geändert
