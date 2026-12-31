@@ -16443,6 +16443,9 @@
           },
           {
             "--casora-clock-date-size": "[[[ return window._casoraClockSize ? window._casoraClockSize('date', variables.time_size, variables.date_size) : 'inherit'; ]]]"
+          },
+          {
+            "--casora-time-row-offset-tablet": "[[[ return window._casoraClockSize ? window._casoraClockSize('row', variables.time_size) : 'inherit'; ]]]"
           }
         ],
         "weather": [

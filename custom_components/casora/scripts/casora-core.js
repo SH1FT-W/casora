@@ -4018,7 +4018,11 @@ window.casoraMenuGlass = {
     // Both parts already escaped.
     /* #337: sizes of the dashboard clock and its date (Studio › Clock). "inherit" = the theme's size, as without a choice. */
     window._casoraClockSize = function (what, time, date) {
-      if (what === 'time') return time === 'large' ? 'clamp(30px, 3.6vw, 52px)' : 'inherit';
+      const big = 'clamp(30px, 3.6vw, 52px)';
+      if (what === 'time') return time === 'large' ? big : 'inherit';
+      /* Tablets place the clock by its top edge, tuned for the small clock. The large one is centred on the room bar
+         ('row', --casora-time-row-offset-tablet). */
+      if (what === 'row') return time === 'large' ? 'calc((var(--casora-nav-pill-height-tablet, 46px) - ' + big + ') / 2)' : 'inherit';
       return date === 'large' ? '20px' : time === 'large' ? '15px' : 'inherit';
     };
     window.casoraClockLinesHtml = function (timeHtml, dateHtml) {
