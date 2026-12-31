@@ -4,6 +4,20 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 26.12.49 – 31.12.2026
+
+### Geändert
+- **Popup von Geschirrspüler, Waschmaschine und Trockner:** „Programm abbrechen“ sitzt jetzt unter dem Ring. Beim Geschirrspüler steht die Prognose für Strom und Wasser dafür rechts oben.
+
+### Behoben
+- **Update von Home Assistant Operating System:** Das Update-Popup zeigt wieder, was neu ist, und nicht nur den Hinweis auf den nötigen Neustart. Auch der KI-Check liest diese Änderungen.
+- **Geschirrspüler mit Home Connect Direct:** Störungen und Pflegehinweise aus dem Meldungssensor des Geräts stehen wieder im Popup.
+- **Kacheln mit „Nur ansehen“:** Das Menü beim Halten bietet keine Gerätesteuerung und keine Nachrichten mehr an. Links, Kameras und Verlauf bleiben.
+- **Position im Player:** Die Positionslinie springt nicht mehr unter dem Finger weg, wenn du sie kurz nach Vor oder Zurück festhältst.
+- **Energie-Kachel:** Nach einem Ausfall des Messwerts ist die Kachel unterhalb ihrer Grenze nicht mehr fälschlich aktiv.
+- **Handy:** Die Kacheln springen beim Laden nicht mehr, wenn die Kopfzeile ausgeblendet wird oder „Aktuelle Wiedergabe“ dazukommt.
+- **Tablet:** Die Kacheln springen beim Laden nicht mehr, wenn das Theme oder die Seitenleiste später kommt.
+
 ## 26.12.48 – 31.12.2026
 
 ### Behoben

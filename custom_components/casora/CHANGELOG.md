@@ -4,6 +4,20 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 26.12.49 – 31.12.2026
+
+### Changed
+- **Dishwasher, washer and dryer popup:** "Cancel program" now sits under the ring. For the dishwasher the forecast for energy and water moved to the top of the right column.
+
+### Fixed
+- **Home Assistant Operating System update:** The updates popup shows what is new again, not only the note that a reboot is required. The AI check reads these changes too.
+- **Dishwasher with Home Connect Direct:** Faults and care reminders from the device's message sensor show in the popup again.
+- **View only tiles:** The menu on touch and hold no longer offers device controls or messages. Links, cameras and history stay.
+- **Player position:** The position line no longer jumps away under your finger when you hold it shortly after previous or next.
+- **Energy tile:** The tile no longer comes back as active below its limit after the reading was lost.
+- **Phone:** Tiles no longer jump on loading when the header is hidden or the "Now playing" list appears.
+- **Tablet:** Tiles no longer jump on loading when the theme or the sidebar arrives late.
+
 ## 26.12.48 – 31.12.2026
 
 ### Fixed
