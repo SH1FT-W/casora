@@ -7,6 +7,11 @@ const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf
 const templates = JSON.parse(read('dashboards/casora/button_card_templates.json'));
 globalThis.window = {};
 const body = (expr) => String(expr).trim().replace(/^\[\[\[/, '').replace(/\]\]\]$/, '');
+const core = read('custom_components/casora/scripts/casora-core.js');
+const offlineStart = core.indexOf('// casora-offline:start');
+const offlineEnd = core.indexOf('// casora-offline:end', offlineStart);
+assert.ok(offlineStart >= 0 && offlineEnd > offlineStart, 'Dashboard offline helper block found');
+new Function('window', core.slice(offlineStart, offlineEnd).replace('// casora-offline:start', ''))(window);
 const reading = (value, unit, deviceClass = 'power') => {
   const attributes = { unit_of_measurement: unit };
   if (deviceClass) attributes.device_class = deviceClass;
@@ -16,14 +21,45 @@ const defaultVars = {
   high_threshold: templates.casora_energy.variables.high_threshold,
   release_threshold: templates.casora_energy.variables.release_threshold,
 };
+const mergeRules = (before, additions) => {
+  const merged = [...before];
+  for (const rule of additions || []) {
+    const sameId = rule.id == null ? -1 : merged.findIndex((existing) => existing.id === rule.id);
+    if (sameId < 0) merged.push(rule);
+    else merged[sameId] = { ...merged[sameId], ...rule,
+      styles: { ...merged[sameId].styles, ...rule.styles } };
+  }
+  return merged;
+};
+const rulesFor = (name, seen = new Set()) => {
+  assert.ok(!seen.has(name), `template inheritance has no cycle at ${name}`);
+  const next = new Set(seen).add(name);
+  const template = templates[name];
+  assert.ok(template, `template ${name} exists`);
+  let rules = [];
+  for (const parent of template.template || []) rules = mergeRules(rules, rulesFor(parent, next));
+  return mergeRules(rules, template.state);
+};
+const dashboardRules = rulesFor('casora_energy');
+const energyRule = templates.casora_energy.state[0];
+const reset = templates.casora_energy.styles?.card?.[0]?.['--casora-energy-reset'];
+assert.ok(dashboardRules.every((rule) => rule.operator === 'template'), 'fixture models every merged Dashboard state rule');
 const runDashboard = ({ card, power = card, entityPower, variables = defaultVars, active = false }) => {
   const states = { 'sensor.card': reading(...card), 'sensor.power': reading(...power) };
   const cardEntity = { entity_id: 'sensor.card', ...states['sensor.card'] };
   const cardState = { _casoraEnergyActive: active };
+  cardState._config = { entity: 'sensor.card' };
   const vars = entityPower ? { ...variables, entity_power: entityPower } : variables;
-  const result = new Function('states', 'entity', 'variables', body(templates.casora_energy.state[0].value))
-    .call(cardState, states, cardEntity, vars);
-  return { result, active: cardState._casoraEnergyActive };
+  if (reset) new Function('states', 'entity', 'variables', body(reset)).call(cardState, states, cardEntity, vars);
+  let matchedRule = null;
+  for (const rule of dashboardRules) {
+    if (rule.operator !== 'template') continue;
+    const matches = new Function('window', 'states', 'entity', 'variables', body(rule.value))
+      .call(cardState, window, states, cardEntity, vars);
+    if (matches) { matchedRule = rule; break; }
+  }
+  const result = matchedRule === energyRule;
+  return { result, active: cardState._casoraEnergyActive, matchedRule };
 };
 const unitsAt = (value, result) => [
   [value, 'W', result], [value / 1000, 'kW', result], [value / 1e6, 'MW', result],
@@ -72,6 +108,73 @@ const energyDisplay = new Function('states', 'entity', 'variables', 'hass',
   body(templates.casora_energy.state_display));
 assert.equal(energyDisplay({ 'sensor.power': reading(5000, 'mW') }, { entity_id: 'sensor.power' }, {},
   { locale: { language: 'de' } }), '5 W', 'display still rounds 5000 mW to 5 W');
+
+// Ordered Dashboard updates: evaluate inherited rules in button-card order, stopping at first match.
+const runDashboardSequence = (steps, { entityPower = false, startActive = false, variables = defaultVars } = {}) => {
+  let active = startActive;
+  return steps.map(({ card, power = card, expectedRule, expectedActive }) => {
+    const result = runDashboard({ card, power, entityPower: entityPower ? 'sensor.power' : undefined, active, variables });
+    const matched = result.matchedRule === energyRule ? 'energy-active' : result.matchedRule?.id || 'none';
+    assert.equal(matched, expectedRule,
+      `first matching Dashboard rule for card=${card[0]}, power=${power[0]} (matched ${matched}, memory ${result.active})`);
+    assert.equal(result.active, expectedActive, `remembered Energy activity for card=${card[0]}, power=${power[0]}`);
+    active = result.active;
+    return { matched, active };
+  });
+};
+runDashboardSequence([
+  { card: [1000, 'W'], expectedRule: 'energy-active', expectedActive: true },
+  { card: ['unavailable', 'W'], expectedRule: 'casora_offline', expectedActive: false },
+  { card: [900, 'W'], expectedRule: 'none', expectedActive: false },
+  { card: [1200, 'W'], expectedRule: 'energy-active', expectedActive: true },
+  { card: ['unavailable', 'W'], expectedRule: 'casora_offline', expectedActive: false },
+  { card: [900, 'W'], expectedRule: 'none', expectedActive: false },
+  { card: [1000, 'W'], expectedRule: 'energy-active', expectedActive: true },
+  { card: ['unknown', 'W'], expectedRule: 'none', expectedActive: false },
+  { card: [900, 'W'], expectedRule: 'none', expectedActive: false },
+  { card: [1000, 'W'], expectedRule: 'energy-active', expectedActive: true },
+  { card: ['not-a-number', 'W'], expectedRule: 'none', expectedActive: false },
+]);
+runDashboardSequence([
+  { card: [0, 'W'], expectedRule: 'none', expectedActive: false },
+  { card: ['unavailable', 'W'], expectedRule: 'casora_offline', expectedActive: false },
+  { card: [900, 'W'], expectedRule: 'none', expectedActive: false },
+  { card: [1000, 'W'], expectedRule: 'energy-active', expectedActive: true },
+]);
+runDashboardSequence([
+  { card: [1000, 'W'], power: [1000, 'W'], expectedRule: 'energy-active', expectedActive: true },
+  { card: ['unavailable', 'W'], power: [900, 'W'], expectedRule: 'casora_offline', expectedActive: true },
+  { card: [900, 'W'], power: [900, 'W'], expectedRule: 'energy-active', expectedActive: true },
+  { card: ['unavailable', 'W'], power: [900, undefined, null], expectedRule: 'casora_offline', expectedActive: false },
+  { card: [900, 'W'], power: [900, 'W'], expectedRule: 'none', expectedActive: false },
+  { card: [1000, 'W'], power: [1000, 'W'], expectedRule: 'energy-active', expectedActive: true },
+], { entityPower: true });
+runDashboardSequence([
+  { card: [1000, 'W'], power: [1000, 'W'], expectedRule: 'energy-active', expectedActive: true },
+  { card: [1000, 'W'], power: ['unavailable', 'W'], expectedRule: 'none', expectedActive: false },
+  { card: [900, 'W'], power: [900, 'W'], expectedRule: 'none', expectedActive: false },
+], { entityPower: true });
+runDashboardSequence([
+  { card: [1000, 'W'], power: [1000, 'W'], expectedRule: 'energy-active', expectedActive: true },
+  { card: ['unavailable', 'W'], power: ['unavailable', 'W'], expectedRule: 'casora_offline', expectedActive: false },
+  { card: [900, 'W'], power: [900, 'W'], expectedRule: 'none', expectedActive: false },
+], { entityPower: true });
+runDashboardSequence([
+  { card: [1000, 'W'], expectedRule: 'energy-active', expectedActive: true },
+  { card: ['unavailable', 'W'], expectedRule: 'casora_offline', expectedActive: false },
+  { card: [799, 'W'], expectedRule: 'none', expectedActive: false },
+  { card: [800, 'W'], expectedRule: 'none', expectedActive: false },
+  { card: [999, 'W'], expectedRule: 'none', expectedActive: false },
+  { card: [1000, 'W'], expectedRule: 'energy-active', expectedActive: true },
+], { variables: { high_threshold: 1000, release_threshold: 800 } });
+for (const power of [
+  ['unknown', 'W'], ['not-a-number', 'W'], [900, undefined, null], [900, '%', 'measurement'], [1e308, 'kW'],
+]) {
+  runDashboardSequence([
+    { card: [1000, 'W'], power: [1000, 'W'], expectedRule: 'energy-active', expectedActive: true },
+    { card: ['unavailable', 'W'], power, expectedRule: 'casora_offline', expectedActive: false },
+  ], { entityPower: true });
+}
 
 // Studio uses the same selected sensor, but activation remains stateless.
 const panel = read('custom_components/casora/panel/casora-panel.js');

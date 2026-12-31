@@ -3943,6 +3943,11 @@
       }
     },
     "styles": {
+      "card": [
+        {
+          "--casora-energy-reset": "[[[\n  // casora_entity's earlier Offline rule wins for an unavailable main sensor, so Energy's state rule cannot clear memory.\n  // Restrict this side effect to that gap; keep source eligibility and watt normalization aligned with the rule below.\n  if (String(entity?.state || '').toLowerCase() === 'unavailable') {\n    const power = variables.entity_power ? states[variables.entity_power] : entity;\n    const validOverride = !variables.entity_power || (power && (power.attributes?.device_class === 'power'\n      || /^[kMG]?W$/.test(String(power.attributes?.unit_of_measurement || ''))));\n    const unit = String(power?.attributes?.unit_of_measurement || 'W');\n    const watts = validOverride\n      ? Number((parseFloat(power?.state) * ({ kW: 1000, MW: 1e6, GW: 1e9, mW: 0.001 }[unit] ?? 1)).toFixed(6))\n      : NaN;\n    if (!Number.isFinite(watts)) this._casoraEnergyActive = false;\n  }\n  return '0';\n]]]"
+        }
+      ],
       "custom_fields": {
         "spark": [
           {
