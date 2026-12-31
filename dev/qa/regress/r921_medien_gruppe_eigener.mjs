@@ -50,6 +50,13 @@ const openPopup = async (id) => {
   return section();
 };
 
+// Another test may have left a further groupable speaker of the test house playing (gate 31.12.2026: „Testbox Music
+// Assistant“ was listed as a third playing one). Here only the speakers of this test play.
+const others = await page.evaluate((ids) => Object.values(document.querySelector('home-assistant').hass.states)
+  .filter((s) => s.entity_id.startsWith('media_player.') && !ids.includes(s.entity_id) && ['playing', 'buffering', 'paused'].includes(s.state))
+  .map((s) => s.entity_id), [WZ, KUE, BUERO, BAD]);
+if (others.length) await fakeStates(page, Object.fromEntries(others.map((id) => [id, { state: 'idle' }])), { sticky: true });
+
 // A) all three in one group.
 const all3 = [KUE, WZ, BUERO];
 await fakeStates(page, { [KUE]: play(all3), [WZ]: play(all3), [BUERO]: play(all3), [BAD]: idle(BAD) }, { sticky: true });
