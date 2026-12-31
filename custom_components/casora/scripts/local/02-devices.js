@@ -2749,6 +2749,7 @@
       else if (run0) { left = ['unload', 'run', 'pick', 'act', 'cycles', 'abort']; right = ['progs', 'maint', 'more']; }
       else { left = ['unload', 'act', 'cycles']; right = ['progs', 'maint', 'more']; }
       return HH.layout({ entity: c.st, watch: watch, fields: f2, top: v3L ? ['hero'] : ['hero', 'pbar'], stage: v3L ? 'stage' : null,
+        underStage: ['abort'],   // under the ring, like the dishwasher
         left: left, right: right, settings: states[c.st] ? c.st : null, settingsSide: WD ? 'left' : 'right' });
     }
 
@@ -3681,6 +3682,8 @@
         + 'return L && H ? H.more("dish", ' + JSON.stringify(moreD) + '.map(function (k) {'
         + ' return (k === "energy" || k === "d_stats") ? L.slot(k, c, states) : L.inner(k, c, states); })) : "";', c.st);
       return HH.layout({ entity: c.st, watch: watch, fields: f2, top: v3D ? ['hero'] : ['hero', 'pbar'], stage: v3D ? 'stage' : null, quick: v3D ? 'prog' : null,
+        /* „Programm abbrechen“ belongs to the running cycle: under the ring; the forecast opens the right column. */
+        underStage: ['abort'],
         left: ['go', 'run', 'prog', 'opts', 'abort'], right: ['start', 'alerts', 'care', 'stats', 'more'],
         settings: states[c.st] ? c.st : null, settingsSide: active ? 'left' : 'right' });
     }

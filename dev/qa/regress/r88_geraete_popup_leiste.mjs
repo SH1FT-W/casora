@@ -193,6 +193,9 @@ const red = (rgb) => { const m = String(rgb).match(/(\d+)\D+(\d+)\D+(\d+)/); ret
       if (pr.estimates) {
         const lv = m.labels['VERLAUF'];
         await check('dish: „Verlauf“ rechts beim Laufen (Muster v2, Regel 5)', lv && lv.x >= m.areas.right.x - 2, lv);
+        const ld = m.labels['DURCHGANG'], lp = m.labels['NACHFÜLLEN & PFLEGE'];
+        await check('dish: Prognose rechts oben, über der Pflege', ld && ld.x >= m.areas.right.x - 2 && ld.y - m.areas.right.y < 40 && (!lp || ld.y < lp.y), { ld, lp, right: m.areas.right });
+        if (process.env.CASORA_SHOT) await page.screenshot({ path: process.env.CASORA_SHOT });
         await check('dish: Prognose als eine Zeile mit zwei Mini-Balken', m.forecastRows === 1 && m.forecastBars === 2 && !m.rows.some((r) => /^(Energiebedarf|Wasserbedarf)/.test(r)), { forecastRows: m.forecastRows, forecastBars: m.forecastBars });
       }
       // Blueprint v2: desktop like the phone – what is due, else one row „Alles aufgefüllt“ (› to the single values).
@@ -208,6 +211,9 @@ const red = (rgb) => { const m = String(rgb).match(/(\d+)\D+(\d+)\D+(\d+)/); ret
     if (pr.stop) {
       await check(dev + ': „Programm abbrechen“ als Pille (46–50 hoch), nicht auf der Bühne', m.pill && m.pill.h >= 46 && m.pill.h <= 50
         && !(m.stage && m.pill.y >= m.stage.y && m.pill.y < m.stage.y + m.stage.h && m.pill.x < m.stage.x + m.stage.w), { pill: m.pill, stage: m.stage });
+      // 31.12.2026 (owner): cancel belongs to the running cycle – under the ring; the forecast opens the right column.
+      await check(dev + ': „Programm abbrechen“ links unter dem Ring', m.pill && m.stage && m.pill.x + m.pill.w <= m.areas.right.x
+        && m.pill.y >= m.stage.y + m.stage.h && m.pill.y - (m.stage.y + m.stage.h) < 60, { pill: m.pill, stage: m.stage, right: m.areas.right });
       await check(dev + ': Pille ruhig (Sand, nicht rot), Radius rund', m.pill && !red(m.pill.bg) && sand(m.pill.bg) && parseFloat(m.pill.radius) >= 24, m.pill);
       // Antippen: Bestätigen fährt rechts herein, erst dort die Warnfarbe; nichts wird ausgelöst.
       await page.mouse.click(m.pill.x + m.pill.w / 2, m.pill.y + m.pill.h / 2);

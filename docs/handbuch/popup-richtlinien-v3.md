@@ -21,6 +21,7 @@ Einzelentscheidungen liegt in der Git-Historie dieser Datei. Die Abschnittsnumme
 Desktop ab 761 px: 900 breit, links Bühne, Schnellwahl und Verlauf, rechts die Listen; ohne Liste 552 und eine Spalte.
 Bild-Bühne über beide Spalten. Handy: Sheet, eine Spalte (Kopf → Bühne → Schnellwahl → Verlauf → Listen). Beide Spalten
 beginnen auf derselben Höhe. Den Ausgleich der Spalten machen die Layout-Bausteine (`UI.colBalance`, aus: `noBalance: true`).
+Was zum laufenden Vorgang gehört („Programm abbrechen“), bleibt unter der Bühne (`underStage`), Zahlen dazu stehen rechts.
 
 ## 3. Kopf
 
