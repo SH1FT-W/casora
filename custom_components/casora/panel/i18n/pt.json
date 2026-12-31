@@ -2489,6 +2489,8 @@
 "State or power of the machine (e.g. Home Connect, Miele, De'Longhi or Jura)":"Estado ou alimentação da máquina (p. ex. Home Connect, Miele, De'Longhi ou Jura)",
 "Desktop and Phone Differ":"Computador e telemóvel diferem",
 "These settings apply to desktop and phone together, but right now they differ. Tap a row to choose what applies. Until then, nothing changes.":"Estas definições aplicam-se ao computador e ao telemóvel em conjunto, mas agora diferem. Toca numa linha para escolher o que vale. Até lá nada muda.",
+"The phone also shows a Cameras tile here. Casora makes it from the cameras in the Security badge.":"No telemóvel aparece aqui também um mosaico Câmaras. O Casora cria-o a partir das câmaras do distintivo Segurança.",
+"Edit cameras":"Editar câmaras",
 "Only on the phone":"Só no telemóvel",
 "Only on the desktop":"Só no computador",
 "Set differently on desktop and phone":"Definido de forma diferente no computador e no telemóvel",

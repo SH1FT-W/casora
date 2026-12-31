@@ -1464,7 +1464,26 @@ function syncCamerasMobile(pair, hass) {
     t && t.template === "casora_cameras"
     && !(t.variables && t.variables.casora_derived === "cameras")));
 
-  if (!cams.length || V.show_security === false || byHand) {
+  // #339: the tile belongs to one room only when every camera is in that room; otherwise it goes to Home.
+  const homeLink = (((pair.link || {}).links) || []).find((l) => l.overview && l.section !== null);
+  const homeSec = (homeLink && sections[homeLink.section]) || sections.find(isFav) || sections[0];
+  const areas = cams.map((id) => casoraAreaOf(hass, id));
+  const oneArea = areas.every((a) => a && sameRoomName(a, areas[0])) ? areas[0] : null;
+  const target = (oneArea && sections.find((sec) => sameRoomName(sec.name, oneArea))) || homeSec;
+  // Every camera already has a tile of its own in that section (plain, conditional or in a carousel): a second,
+  // automatic one next to it would only repeat them, and would ignore the condition of the user's own tile.
+  const own = new Set();
+  const collect = (t) => {
+    if (!t || typeof t !== "object" || (t.variables || {}).casora_derived === "cameras") return;
+    if (t.type === "conditional") { collect(t.card); return; }
+    if (Array.isArray(t.cards)) t.cards.forEach(collect);
+    if (![].concat(t.template || []).some((x) => x === "casora_camera" || x === "casora_cameras")) return;
+    [t.entity].concat((t.variables || {}).cameras || []).forEach((id) => { if (id) own.add(id); });
+  };
+  ((target || {}).tiles || []).forEach(collect);
+  const covered = cams.every((id) => own.has(id));
+
+  if (!cams.length || V.show_security === false || byHand || covered) {
     if (owned && ownedSec) {
       ownedSec.tiles = (ownedSec.tiles || []).filter((t) => t !== owned);
     }
@@ -1474,12 +1493,6 @@ function syncCamerasMobile(pair, hass) {
   // Der Name steht als Text im Dashboard: in der Sprache von HA, nicht immer Englisch.
   const lang = String(((hass || {}).locale || {}).language || (hass || {}).language || "en");
   const camsName = /^de/i.test(lang) ? "Kameras" : "Cameras";
-  // #339: the tile belongs to one room only when every camera is in that room; otherwise it goes to Home.
-  const homeLink = (((pair.link || {}).links) || []).find((l) => l.overview && l.section !== null);
-  const homeSec = (homeLink && sections[homeLink.section]) || sections.find(isFav) || sections[0];
-  const areas = cams.map((id) => casoraAreaOf(hass, id));
-  const oneArea = areas.every((a) => a && sameRoomName(a, areas[0])) ? areas[0] : null;
-  const target = (oneArea && sections.find((sec) => sameRoomName(sec.name, oneArea))) || homeSec;
   if (owned) {
     owned.entity = cams[0];
     owned.variables.cameras = cams.slice();
@@ -8490,6 +8503,16 @@ class CasoraPanel extends HTMLElement {
           padding:11px var(--card-pad-h); margin:0;
           --rule-inset:var(--card-pad-h);
         }
+        .tilegrid > .hint.autocams { display:flex; align-items:center; gap:12px; margin:0; color:var(--ink-2); }
+        :host(.split:not(.flow)) .inspector .tilegrid > .hint.autocams {
+          background-color:var(--slab-card, var(--casora-studio-slab-card, rgba(255,255,255,0.086)));
+        }
+        .autocams > span { flex:1; min-width:0; }
+        .autocams > .textact {
+          flex:none; min-height:32px; padding:0 2px; border:0; background:none; cursor:pointer;
+          color:var(--accent); font:inherit; font-size:var(--t-foot); font-weight:600;
+        }
+        :host(.phone) .autocams > .textact { min-height:44px; }
         .tilegrid > .hint {
           padding:11px var(--card-pad-h) 13px;
           --rule-inset:var(--card-pad-h);
@@ -8845,7 +8868,7 @@ class CasoraPanel extends HTMLElement {
         .band.detail .addbar,
         .band.detail .sortstrip,
         .band.detail .badgebar,
-        .band.detail .tilegrid > .hint { display:none; }
+        .band.detail .tilegrid > .hint, .band.detail .tilegrid > .hint.autocams { display:none; }
         .band.detail .col > .card.sel::before, .band.detail .tilegrid > .tile.sel::before { content:none; }
         .detailbar .plus, .detailbar .sw { flex:0 0 auto; }
         .tswlab { flex:0 0 auto; font-size:var(--t-foot); color:var(--ink-2); margin-right:-4px; white-space:nowrap; }
@@ -29712,6 +29735,35 @@ class CasoraPanel extends HTMLElement {
     col.appendChild(fs);
   }
 
+  // The phone's automatic "Cameras" tile (syncCamerasMobile) is no tile of the room, so the list never showed it and
+  // nobody could tell where it came from: name it below the tiles of its room, with the way to its cameras.
+  _autoCamerasRow(room) {
+    const p = this._pair;
+    if (!p || p.safe === false || (this._state || {}).surface === "mobile") return null;
+    const secs = ((p.mobile || {}).compact || {}).rooms || [];
+    const at = secs.findIndex((sc) => (sc.tiles || []).some((t) => ((t || {}).variables || {}).casora_derived === "cameras"));
+    if (at < 0) return null;
+    const rooms = ((this._state || {}).compact || {}).rooms || [];
+    const homeAt = Math.max(0, rooms.findIndex((r) => r.path === "home"));
+    const link = (((p.link || {}).links) || []).find((l) => l.section === at);
+    const idx = link && link.room !== null && link.room !== undefined ? link.room : homeAt;
+    if (rooms[idx] !== room) return null;
+    const row = document.createElement("div");
+    row.className = "hint autocams";
+    const text = document.createElement("span");
+    text.textContent = trLabel("The phone also shows a Cameras tile here. Casora makes it from the cameras in the Security badge.");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "textact";
+    b.textContent = trLabel("Edit cameras");
+    b.onclick = () => {
+      if (this._room !== homeAt) { this._room = homeAt; this._renderTabs(); }
+      this._select(selKeyOf("b:security"));
+    };
+    row.append(text, b);
+    return row;
+  }
+
   _renderTiles(room, pane, head) {
     pane.innerHTML = "";
     const fs = document.createElement("div");
@@ -29728,6 +29780,9 @@ class CasoraPanel extends HTMLElement {
       e.textContent = "No tiles yet.";
       grid.appendChild(e);
     }
+
+    const auto = this._autoCamerasRow(room);
+    if (auto) grid.appendChild(auto);
 
     // Sorted as the user reads them, not by the English label underneath.
     const byLabel = (x, y) => trLabel(x.label).localeCompare(trLabel(y.label),

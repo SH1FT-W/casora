@@ -2490,6 +2490,8 @@
     "State or power of the machine (e.g. Home Connect, Miele, De'Longhi or Jura)": "Tilstand eller effekt for maskinen (f.eks. Home Connect, Miele, De'Longhi eller Jura)",
     "Desktop and Phone Differ": "Skrivebord og mobil er ulike",
     "These settings apply to desktop and phone together, but right now they differ. Tap a row to choose what applies. Until then, nothing changes.": "Disse innstillingene gjelder for skrivebord og mobil samlet, men akkurat nå er de ulike. Trykk på en rad for å velge hva som skal gjelde. Inntil da endres ingenting.",
+    "The phone also shows a Cameras tile here. Casora makes it from the cameras in the Security badge.": "På mobilen vises også en Kameraer-flis her. Casora lager den av kameraene i Sikkerhet-merket.",
+    "Edit cameras": "Endre kameraer",
     "Only on the phone": "Bare på mobilen",
     "Only on the desktop": "Bare på skrivebordet",
     "Set differently on desktop and phone": "Ulikt innstilt på skrivebord og mobil",

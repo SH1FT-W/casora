@@ -100,6 +100,27 @@ t('a tile added by hand still stops the derived one', () => {
   syncCamerasMobile(p, hass);
   assert.deepEqual(where(p), []);
 });
+const own = (id, extra = {}) => ({ type: 'custom:button-card', template: 'casora_camera', entity: id,
+  variables: { cameras: [id] }, ...extra });
+const cond = (card) => ({ type: 'conditional',
+  conditions: [{ condition: 'state', entity: 'person.a', state_not: 'home' }], card });
+t('own tiles for every camera in that section stop the derived one, conditional ones too', () => {
+  const p = pairWith(['camera.a', 'camera.b']);
+  syncCamerasMobile(p, hass);
+  p.mobile.compact.rooms[0].tiles.push(cond(own('camera.a')), own('camera.b', { template: ['casora_camera', 'x'] }));
+  syncCamerasMobile(p, hass);
+  assert.deepEqual(where(p), []);
+  assert.equal(p.mobile.compact.rooms[0].tiles.length, 2, 'the own tiles stay');
+  syncCamerasMobile(p, hass);
+  assert.deepEqual(where(p), [], 'and it does not come back with the next sync');
+});
+t('a camera without an own tile there keeps the derived one', () => {
+  const p = pairWith(['camera.a', 'camera.b']);
+  p.mobile.compact.rooms[0].tiles.push(cond(own('camera.a')));
+  p.mobile.compact.rooms[2].tiles.push(own('camera.b'));
+  syncCamerasMobile(p, hass);
+  assert.deepEqual(where(p), ['Favorites']);
+});
 
 if (fails) { console.log(fails + ' failed'); process.exit(1); }
 console.log('handy_kameras_kachel_ort: all ok');

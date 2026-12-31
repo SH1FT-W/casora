@@ -2489,6 +2489,8 @@
 "State or power of the machine (e.g. Home Connect, Miele, De'Longhi or Jura)":"Estado o encendido de la máquina (p. ej. Home Connect, Miele, De'Longhi o Jura)",
 "Desktop and Phone Differ":"Escritorio y móvil difieren",
 "These settings apply to desktop and phone together, but right now they differ. Tap a row to choose what applies. Until then, nothing changes.":"Estos ajustes se aplican a escritorio y móvil juntos, pero ahora mismo difieren. Toca una fila para elegir cuál vale. Hasta entonces no cambia nada.",
+"The phone also shows a Cameras tile here. Casora makes it from the cameras in the Security badge.":"En el móvil también aparece aquí una tarjeta Cámaras. Casora la crea con las cámaras de la insignia Seguridad.",
+"Edit cameras":"Editar cámaras",
 "Only on the phone":"Solo en el móvil",
 "Only on the desktop":"Solo en el escritorio",
 "Set differently on desktop and phone":"Configurado distinto en escritorio y móvil",

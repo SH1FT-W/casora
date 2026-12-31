@@ -2489,6 +2489,8 @@
     "State or power of the machine (e.g. Home Connect, Miele, De'Longhi or Jura)": "Stav alebo výkon stroja (napr. Home Connect, Miele, De'Longhi alebo Jura)",
     "Desktop and Phone Differ": "Počítač a telefón sa líšia",
     "These settings apply to desktop and phone together, but right now they differ. Tap a row to choose what applies. Until then, nothing changes.": "Tieto nastavenia platia spolu pre počítač aj telefón, ale momentálne sa líšia. Klepni na riadok a vyber, čo platí. Dovtedy sa nič nezmení.",
+    "The phone also shows a Cameras tile here. Casora makes it from the cameras in the Security badge.": "Na telefóne je tu aj dlaždica Kamery. Casora ju vytvára z kamier v odznaku Zabezpečenie.",
+    "Edit cameras": "Upraviť kamery",
     "Only on the phone": "Iba na telefóne",
     "Only on the desktop": "Iba na počítači",
     "Set differently on desktop and phone": "Nastavené rozdielne na počítači a telefóne",

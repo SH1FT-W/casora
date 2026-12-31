@@ -2489,6 +2489,8 @@
     "State or power of the machine (e.g. Home Connect, Miele, De'Longhi or Jura)": "Toestand of stroom van de machine (bijv. Home Connect, Miele, De'Longhi of Jura)",
     "Desktop and Phone Differ": "Desktop en telefoon verschillen",
     "These settings apply to desktop and phone together, but right now they differ. Tap a row to choose what applies. Until then, nothing changes.": "Deze instellingen gelden voor desktop en telefoon samen, maar verschillen nu. Tik op een regel om te kiezen wat geldt. Tot dan verandert er niets.",
+    "The phone also shows a Cameras tile here. Casora makes it from the cameras in the Security badge.": "Op de telefoon staat hier ook een tegel Camera’s. Casora maakt die van de camera’s in de badge Beveiliging.",
+    "Edit cameras": "Camera’s wijzigen",
     "Only on the phone": "Alleen op de telefoon",
     "Only on the desktop": "Alleen op de desktop",
     "Set differently on desktop and phone": "Verschillend ingesteld op desktop en telefoon",
