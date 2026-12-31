@@ -99,17 +99,21 @@
     var hit = notes[key];
     if (hit) { if (el && hit.busy) hit.wait.push(el); return hit.text; }
     var feats = Number(a.supported_features || 0);
-    // Home Assistant's own updates (Core, Supervisor, OS) bring no notes and only link to the blog: Casora reads their
-    // GitHub releases (updates.py casora/updates/notes), the changes to your integrations first.
-    var own = !(feats & F_NOTES) && !a.release_summary && D.HA_TITLES.indexOf(String(a.title || '')) > -1;
+    // Home Assistant's own updates (Core, Supervisor, OS) bring no changes: no notes at all, or for the OS only a reboot
+    // notice. Casora reads their GitHub releases (updates.py casora/updates/notes), your integrations first; HA's notice
+    // or summary stays on top.
+    var own = D.HA_TITLES.indexOf(String(a.title || '')) > -1;
     if ((!(feats & F_NOTES) && !own) || !hass.callWS) { notes[key] = { text: a.release_summary || '', busy: false, wait: [] }; return notes[key].text; }
     var h = notes[key] = { text: null, busy: true, wait: el ? [el] : [] };
-    (own ? hass.callWS({ type: 'casora/updates/notes', entity_id: id }).then(function (r) { return D.haNotes(r); })
-      : hass.callWS({ type: 'update/release_notes', entity_id: id })).then(function (r) {
+    var fromHa = !(feats & F_NOTES) ? Promise.resolve('') : hass.callWS({ type: 'update/release_notes', entity_id: id }).then(function (r) {
       // HA up to 2026.11 answers with the markdown string, HA 2026.12+ with { release_notes, messages }.
       if (r && typeof r === 'object') r = r.release_notes;
-      h.text = typeof r === 'string' && r.trim() ? r : (a.release_summary || '');
-    }, function () { h.text = a.release_summary || ''; }).then(function () {
+      return typeof r === 'string' ? r.trim() : '';
+    }).catch(function () { return ''; });
+    var fromCasora = !own ? Promise.resolve('') : hass.callWS({ type: 'casora/updates/notes', entity_id: id })
+      .then(function (r) { return D.haNotes(r); }).catch(function () { return ''; });
+    Promise.all([fromHa, fromCasora]).then(function (r) {
+      h.text = [r[0] || a.release_summary || '', r[1]].filter(Boolean).join('\n\n');
       h.busy = false;
       h.wait.forEach(function (w) {
         try {

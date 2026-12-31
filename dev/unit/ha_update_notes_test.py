@@ -89,6 +89,12 @@ async def main():
               "- Treat an unspecified ESPHome RF frequency range as any frequency"], mine)
         check("split: the rest", "Bump aioswitcher" in other and "Enigma2" in other and "Emby" not in other, other)
 
+        # The Operating System's and Supervisor's lists (GitHub sends CRLF): "* Text (#1, #2) [@bot[bot]](url), @name".
+        t = update_notes.tidy_ha("* Linux: Update kernel (#5108, #5120) [@renovate[bot]](https://github.com/apps/renovate), @a-b\r\n"
+                                 "* Update Dropbear (#5300) @sairon\r\n* Keep (2711) for user@host")
+        check("tidy: OS list without PR numbers and authors",
+              t.splitlines() == ["* Linux: Update kernel", "* Update Dropbear", "* Keep (2711) for user@host"], t)
+
         # The popup's request (casora/updates/notes → ha_notes).
         r = await update_notes.ha_notes(hass, ent.entity_id)
         check("ha_notes: the new release, your integrations first", "Emby" in r["mine"] and "ESPHome" in r["mine"], repr(r))
@@ -111,6 +117,21 @@ async def main():
         c = await update_notes.collect(hass, ent.entity_id)
         check("AI check: GitHub notes of Core, tidied", "Fix Emby entity name fallback" in c["text"] and "@mezz64" not in c["text"]
               and "home-assistant/core" in c["source"], repr(c)[:400])
+
+        # Newer HA: the Operating System has the release notes feature, but its text is only a reboot notice.
+        async def notice():
+            return "<ha-alert alert-type='info'>A reboot is required.</ha-alert>\n"
+        hass.data.clear()
+        hass.data[DATA_COMPONENT] = SimpleNamespace(get_entity=lambda eid: SimpleNamespace(
+            available=True, supported_features=27, async_release_notes=notice))
+        c = await update_notes.collect(hass, ent.entity_id)
+        check("AI check: a notice of HA's own update does not replace the changes", "Fix Emby entity name fallback" in c["text"]
+              and c["text"].startswith("A reboot is required.") and "home-assistant/core" in c["source"], repr(c)[:400])
+        ent.attributes["title"] = "FLODE"
+        hass.data.pop("casora", None)
+        c = await update_notes.collect(hass, ent.entity_id)
+        check("AI check: other updates keep the entity's own notes", c["source"] == "release notes of the update entity", repr(c)[:400])
+        ent.attributes["title"] = "Home Assistant Core"
     finally:
         await session.close()
         await runner.cleanup()

@@ -10,8 +10,8 @@ retrievable" and the verdict "unknown". So Casora gathers the notes per update e
      every release after the installed version up to the new one (skipped versions included)
   4. the release_url page as plain text (changelog pages of device makers, ESPHome, …)
 
-Home Assistant's own updates (Core, Supervisor, Operating System; HA's hassio integration) bring neither notes nor a
-summary and link to the blog: Casora reads their GitHub releases instead (HA_REPOS), tidied (tidy_ha). The updates
+Home Assistant's own updates (Core, Supervisor, Operating System; HA's hassio integration) bring no changes, at most a
+notice (Operating System: a reboot is required): Casora reads their GitHub releases instead (HA_REPOS), tidied (tidy_ha). The updates
 popup shows them too (updates.py casora/updates/notes, split_mine: your integrations first).
 
 Casora's own entity gets its localized notes of all newer versions (release_notes.notes_for_ai).
@@ -69,6 +69,8 @@ def ha_repo(attrs: Any) -> str | None:
 _HA_REFS = re.compile(r"^\[[^\]\n]+\]:\s*https?://\S+\s*$", re.M)
 _HA_CREDIT = re.compile(r"\s*\(\[@[^\]]+\](?:\s*-\s*\[#\d+\])*\)")
 _HA_DOCS = re.compile(r"\s*\((?:\[[a-z0-9_]+ docs\]\s*)+\)")
+# Operating System and Supervisor end a change with "(#1, #2) @name, [@bot[bot]](https://…)".
+_HA_TAIL = re.compile(r"[ \t]*\(#\d+(?:, #\d+)*\)(?:[ \t,]+(?:\[@[\w-]+(?:\[bot\])?\]\([^)\s]*\)|@[\w-]+(?:\[bot\])?))*[ \t]*$", re.M)
 _HA_DEP = re.compile(r"\s*\(dependency\)")
 _HA_DOMAIN = re.compile(r"\[([a-z0-9_]+) docs\]")
 
@@ -76,9 +78,10 @@ _HA_DOMAIN = re.compile(r"\[([a-z0-9_]+) docs\]")
 def tidy_ha(md: str) -> str:
     """Home Assistant's GitHub notes without the link list at the end, the author and PR references and the
     docs links: "- Fix Emby entity name fallback ([@x] - [#1]) ([emby docs])" → "- Fix Emby entity name fallback"."""
-    text = _HA_REFS.sub("", str(md or ""))
+    text = _HA_REFS.sub("", str(md or "").replace("\r\n", "\n"))
     text = _HA_CREDIT.sub("", text)
     text = _HA_DOCS.sub("", text)
+    text = _HA_TAIL.sub("", text)
     text = _HA_DEP.sub("", text)
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 
@@ -326,10 +329,11 @@ async def collect(hass: HomeAssistant, entity_id: str) -> dict[str, str]:
                 out = {"text": text, "source": f"GitHub releases {UPDATE_REPO}"}
         if not out["text"]:
             text = await entity_notes(hass, entity_id)
-            if text:
+            if text and not ha_repo(attrs):
                 out = {"text": window(text, v_from, v_to), "source": "release notes of the update entity"}
         if not out["text"]:
-            summary = re.sub(r"<[^>]+>", "", str(attrs.get("release_summary") or "")).strip()[:1000]
+            # HA's own updates: the entity's text is a notice (OS: "a reboot is required"), never the changes.
+            summary = re.sub(r"<[^>]+>", "", text or str(attrs.get("release_summary") or "")).strip()[:1000]
             room = LIMIT - len(summary) - 2
             more, src = "", ""
             repo = github_repo(url) or ha_repo(attrs)

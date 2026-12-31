@@ -49,4 +49,25 @@ D.notes(h2, 'update.app', null);
 assert.equal(D.notes(h2, 'update.fw', null), 'Sum');
 await tick(); await tick();
 assert.deepEqual([...calls.map((c) => c.type)], ['update/release_notes'], 'others unchanged');
+
+// Newer HA gives the Operating System the release notes feature, but its text is only a reboot notice: it stays on top,
+// the changes still come from Casora. Without changes from Casora (GitHub unreachable) the notice alone remains.
+const OS = 'update.home_assistant_operating_system_update';
+const NOTICE = 'A reboot is required after install for the update to take effect.';
+const os = (to) => hass({ [OS]: { state: 'on', attributes: { title: 'Home Assistant Operating System', installed_version: '18.5',
+  latest_version: to, supported_features: 27, release_summary: null } } });
+answers['update/release_notes'] = { release_notes: "<ha-alert alert-type='info'>" + NOTICE + '</ha-alert>\n', messages: [] };
+answers['casora/updates/notes'] = { mine: '', other: '## 19.0\n- Linux kernel update' };
+const osText = async (to) => { const o = os(to); D.notes(o, OS, null); for (let i = 0; i < 5; i++) await tick(); return D.md(D.notes(o, OS, null)); };
+const osHtml = await osText('19.0');
+assert.ok(osHtml.includes('<li>Linux kernel update</li>'), 'OS: the changes, not only the reboot notice: ' + osHtml);
+assert.ok(osHtml.indexOf(NOTICE) >= 0 && osHtml.indexOf(NOTICE) < osHtml.indexOf('Linux kernel'), 'OS: reboot notice on top');
+answers['casora/updates/notes'] = { mine: '', other: '' };
+assert.equal(await osText('19.1'), '<p>' + NOTICE + '</p>', 'OS: no changes found, the notice alone');
+// One of the two requests fails: the other one still shows.
+const only = async (to, bad) => { const o = os(to), ws = o.callWS; o.callWS = (m) => (m.type === bad ? Promise.reject(new Error('x')) : ws(m));
+  D.notes(o, OS, null); for (let i = 0; i < 5; i++) await tick(); return D.md(D.notes(o, OS, null)); };
+assert.equal(await only('19.2', 'casora/updates/notes'), '<p>' + NOTICE + '</p>', 'OS: Casora fails');
+answers['casora/updates/notes'] = { mine: '', other: '- Linux kernel update' };
+assert.equal(await only('19.3', 'update/release_notes'), '<ul><li>Linux kernel update</li></ul>', 'OS: HA fails');
 console.log('ok update_detail_ha_notes');
