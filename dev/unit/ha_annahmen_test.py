@@ -868,39 +868,79 @@ class EnergyPrefs(unittest.TestCase):
     """Energy settings (#44). Casora: scripts/local/00-finder.js casoraEnergyHouse takes the house from
     energy/get_prefs: grid, solar and battery sources carry their power sensor in stat_rate (power_config for grid
     and battery), and HA writes the sensor to use into stat_rate (also its own template sensor for an inverted or a
-    two sensor power_config). Legacy grid format power: [{ stat_rate }] is still read."""
+    two sensor power_config). Legacy grid format power: [{ stat_rate }] is still read.
+    From 2027.1 the store (EnergyManager.data, read from Python) has "sources" with resource/type and rate_config;
+    const.py energy_sources/energy_devices turn it back, energy/get_prefs still sends the old keys as well."""
+
+    def setUp(self):
+        from homeassistant.components.energy import data
+        self.v2 = hasattr(data, "source_from_legacy")   # 2027.1+
+        self.cfg = "rate_config" if self.v2 else "power_config"
+        self.src = data.source_from_legacy if self.v2 else dict   # a source as this HA stores it
+
+    def test_store_read_from_python(self):
+        """Red: HA stores its Energy settings in another format, the price, the Solar Tip and the Energy coach see none."""
+        import importlib.util
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../custom_components/casora/const.py")
+        spec = importlib.util.spec_from_file_location("casora_const", path)
+        const = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(const)
+        old = [
+            {"type": "grid", "stat_energy_from": "sensor.bezug", "power_config": {"stat_rate": "sensor.netz"}},
+            {"type": "solar", "stat_energy_from": "sensor.ertrag"},
+            {"type": "battery", "stat_energy_from": "sensor.aus", "stat_energy_to": "sensor.ein"},
+            {"type": "gas", "stat_energy_from": "sensor.gas"},
+            {"type": "water", "stat_energy_from": "sensor.wasser"},
+        ]
+        device = {"stat_consumption": "sensor.waschmaschine"}
+        prefs = {"energy_sources": old, "device_consumption": [device]}
+        if self.v2:
+            from homeassistant.components.energy import data
+            self.assertEqual(data.STORAGE_VERSION, 2)
+            self.assertEqual(set(data.EnergyManager.default_preferences()), {"sources", "devices", "fixed_costs"})
+            prefs = {"sources": [data.source_from_legacy(s) for s in old],
+                     "devices": [{"resource": "electricity", **device}, {"resource": "water", "stat_consumption": "sensor.x"}]}
+        self.assertEqual(const.energy_sources(prefs), old)
+        self.assertEqual([d["stat_consumption"] for d in const.energy_devices(prefs)], ["sensor.waschmaschine"])
 
     def test_source_types(self):
         import typing
         from homeassistant.components.energy import data
         keys = lambda t: set(typing.get_type_hints(t))  # noqa: E731
-        self.assertLessEqual({"stat_rate", "power_config"}, keys(data.GridSourceType))
+        rate = data.RateConfig if self.v2 else data.PowerConfig
+        self.assertLessEqual({"stat_rate", self.cfg}, keys(data.GridSourceType))
         self.assertIn("stat_rate", keys(data.SolarSourceType))
-        self.assertLessEqual({"stat_rate", "power_config"}, keys(data.BatterySourceType))
-        self.assertLessEqual({"stat_rate", "stat_rate_inverted", "stat_rate_from", "stat_rate_to"}, keys(data.PowerConfig))
+        self.assertLessEqual({"stat_rate", self.cfg}, keys(data.BatterySourceType))
+        self.assertLessEqual({"stat_rate", "stat_rate_inverted", "stat_rate_from", "stat_rate_to"}, keys(rate))
         self.assertLessEqual({"stat_rate", "power_config"}, keys(data.GridPowerSourceType))
 
     def test_schemas_and_stat_rate(self):
         from homeassistant.components.energy import data
-        grid = data.GRID_SOURCE_SCHEMA({
+        grid = data.GRID_SOURCE_SCHEMA(self.src({
             "type": "grid", "stat_energy_from": "sensor.bezug", "stat_energy_to": None,
             "stat_cost": None, "entity_energy_price": None, "number_energy_price": None,
             "stat_compensation": None, "entity_energy_price_export": None, "number_energy_price_export": None,
             "power_config": {"stat_rate_inverted": "sensor.zaehler_leistung"}, "cost_adjustment_day": 0,
-        })
-        self.assertEqual(grid["power_config"], {"stat_rate_inverted": "sensor.zaehler_leistung"})
-        solar = data.SOLAR_SOURCE_SCHEMA({"type": "solar", "stat_energy_from": "sensor.ertrag", "stat_rate": "sensor.pv_leistung"})
+        }))
+        self.assertEqual(grid[self.cfg], {"stat_rate_inverted": "sensor.zaehler_leistung"})
+        solar = data.SOLAR_SOURCE_SCHEMA(self.src({"type": "solar", "stat_energy_from": "sensor.ertrag", "stat_rate": "sensor.pv_leistung"}))
         self.assertEqual(solar["stat_rate"], "sensor.pv_leistung")
-        battery = data.BATTERY_SOURCE_SCHEMA({
+        battery = data.BATTERY_SOURCE_SCHEMA(self.src({
             "type": "battery", "stat_energy_from": "sensor.aus", "stat_energy_to": "sensor.ein",
             "power_config": {"stat_rate_from": "sensor.entladen", "stat_rate_to": "sensor.laden"},
-        })
-        self.assertIn("stat_rate_from", battery["power_config"])
-        gen = lambda kind, cfg: f"sensor.generated_{kind}_power"  # noqa: E731
+        }))
+        self.assertIn("stat_rate_from", battery[self.cfg])
         mgr = data.EnergyManager.__new__(data.EnergyManager)
-        self.assertEqual(mgr._process_grid_power(dict(grid), gen)["stat_rate"], "sensor.generated_grid_power")
-        self.assertEqual(mgr._process_grid_power({**grid, "power_config": {"stat_rate": "sensor.netz"}}, gen)["stat_rate"], "sensor.netz")
-        self.assertEqual(mgr._process_battery_power(dict(battery), gen)["stat_rate"], "sensor.generated_battery_power")
+        if self.v2:
+            mgr._power_sensor_entity_id = lambda prefix, cfg: f"sensor.generated_{prefix}_power"
+            grid_rate = battery_rate = lambda src: mgr._process_source_rate(src)["stat_rate"]
+        else:
+            gen = lambda kind, cfg: f"sensor.generated_{kind}_power"  # noqa: E731
+            grid_rate = lambda src: mgr._process_grid_power(src, gen)["stat_rate"]  # noqa: E731
+            battery_rate = lambda src: mgr._process_battery_power(src, gen)["stat_rate"]  # noqa: E731
+        self.assertEqual(grid_rate(dict(grid)), "sensor.generated_grid_power")
+        self.assertEqual(grid_rate({**grid, self.cfg: {"stat_rate": "sensor.netz"}}), "sensor.netz")
+        self.assertEqual(battery_rate(dict(battery)), "sensor.generated_battery_power")
 
     def test_battery_soc_and_capacity(self):
         """#308: a battery source names its charge level sensor (stat_soc, unit %) and optionally its usable capacity
@@ -909,10 +949,10 @@ class EnergyPrefs(unittest.TestCase):
         import typing
         from homeassistant.components.energy import data
         self.assertLessEqual({"stat_soc", "capacity", "name"}, set(typing.get_type_hints(data.BatterySourceType)))
-        battery = data.BATTERY_SOURCE_SCHEMA({
+        battery = data.BATTERY_SOURCE_SCHEMA(self.src({
             "type": "battery", "stat_energy_from": "sensor.aus", "stat_energy_to": "sensor.ein",
             "stat_rate": "sensor.akku_leistung", "stat_soc": "sensor.akku_ladestand", "capacity": "2.24",
-        })
+        }))
         self.assertEqual(battery["stat_soc"], "sensor.akku_ladestand")
         self.assertEqual(battery["capacity"], 2.24)
 
