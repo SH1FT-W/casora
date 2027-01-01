@@ -50,7 +50,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.yaml import load_yaml
 
 from .ai_jobs import AI_MCP, jobs_for
-from .const import DOMAIN
+from .const import DOMAIN, energy_devices, energy_sources
 from .update_notes import notes_for_updates
 
 _LOGGER = logging.getLogger(__name__)
@@ -647,7 +647,7 @@ async def energy_context(hass: HomeAssistant, entry: ConfigEntry) -> tuple[str |
         prefs = {}
     grid_in, grid_out, solar, battery = [], [], [], False
     price = _num(entry.options.get(OPT_PRICE))
-    for src in prefs.get("energy_sources", []):
+    for src in energy_sources(prefs):
         kind = src.get("type")
         if kind == "grid":
             for f in src.get("flow_from", []):
@@ -668,7 +668,7 @@ async def energy_context(hass: HomeAssistant, entry: ConfigEntry) -> tuple[str |
             battery = True
     devices = [
         (d.get("name") or _name(hass, d["stat_consumption"]), d["stat_consumption"])
-        for d in prefs.get("device_consumption", []) if d.get("stat_consumption")
+        for d in energy_devices(prefs) if d.get("stat_consumption")
     ]
     if not grid_in:
         return None, "Im Energie-Dashboard ist kein Netzbezug eingerichtet."

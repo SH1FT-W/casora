@@ -64,6 +64,32 @@ for case in cases:
     check(case["name"] + ": free power and level", (free, soc) == (want["free"], want["soc"]), (free, soc))
 
 
+# The same cases in the format of HA 2027.1: "sources" with resource/type, power settings in "rate_config".
+V2_TYPES = {"grid": ("electricity", "meter"), "solar": ("electricity", "production"),
+            "battery": ("electricity", "storage")}
+
+
+def v2(source):
+    out = {k: v for k, v in source.items() if k != "power_config"}
+    out["resource"], out["type"] = V2_TYPES[source["type"]]
+    if "power_config" in source:
+        out["rate_config"] = source["power_config"]
+    return out
+
+
+for case in cases:
+    if any("flow_from" in s or "power" in s for s in case["sources"]):
+        continue  # the old grid format with lists is gone long before 2027.1
+    hass = SimpleNamespace(states=States(case["states"]), data={})
+    ENTITIES[:] = case.get("entities", [])
+    want, src = case["expect"], R.find_solar(hass, {"sources": [v2(s) for s in case["sources"]], "devices": []})
+    if want is None or src is None:
+        check(case["name"] + " (2027.1): " + ("no tip" if want is None else "source found"),
+              (src is None) == (want is None), src)
+        continue
+    check(case["name"] + " (2027.1): free power and level", R.solar_free(hass, src) == (want["free"], want["soc"]),
+          R.solar_free(hass, src))
+
 # A power sensor that disappears after start must switch the tip off (no stale "on", no lost sources).
 async def _stale() -> None:
     prefs = {"energy_sources": [{"type": "grid", "stat_rate": "sensor.grid"}, {"type": "solar", "stat_energy_from": "sensor.pv_kwh"}]}

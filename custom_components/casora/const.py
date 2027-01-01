@@ -75,3 +75,48 @@ PANEL_ICON = "mdi:view-dashboard-edit"
 
 # Registered at /casora before the rename, so setup removes the old one.
 LEGACY_PANEL_URL = "hemma"
+
+# Energy source type before Home Assistant 2027.1, by resource and type of the newer format.
+_ENERGY_SOURCE_TYPES = {
+    ("electricity", "meter"): "grid",
+    ("electricity", "production"): "solar",
+    ("electricity", "storage"): "battery",
+    ("gas", "meter"): "gas",
+    ("water", "meter"): "water",
+}
+
+
+def energy_sources(prefs) -> list:
+    """Sources of HA's Energy settings in the format before 2027.1 ("type": "grid", "power_config").
+
+    From HA 2027.1 they are under "sources" with "resource" and "type" ("electricity"/"meter"),
+    and the power sensor settings under "rate_config"."""
+    if not isinstance(prefs, dict):
+        return []
+    if "sources" not in prefs:
+        return [s for s in prefs.get("energy_sources") or [] if isinstance(s, dict)]
+    found = []
+    for src in prefs.get("sources") or []:
+        if not isinstance(src, dict):
+            continue
+        kind = _ENERGY_SOURCE_TYPES.get((src.get("resource"), src.get("type")))
+        if kind is None:
+            continue
+        old = {k: v for k, v in src.items() if k not in ("resource", "rate_config")}
+        old["type"] = kind
+        if "rate_config" in src:
+            old["power_config"] = src["rate_config"]
+        found.append(old)
+    return found
+
+
+def energy_devices(prefs) -> list:
+    """Electricity devices of HA's Energy settings: "device_consumption", from HA 2027.1 "devices"."""
+    if not isinstance(prefs, dict):
+        return []
+    if "devices" not in prefs:
+        return [d for d in prefs.get("device_consumption") or [] if isinstance(d, dict)]
+    return [
+        d for d in prefs.get("devices") or []
+        if isinstance(d, dict) and d.get("resource") == "electricity"
+    ]
