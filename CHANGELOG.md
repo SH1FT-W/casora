@@ -4,6 +4,12 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 27.1.2 – 01.01.2027
+
+### Fixed
+- **Restart required:** From Home Assistant 2027.1 on, the Marketplace reports a pending restart in a different way. Casora reads it now, so "Restart required" still shows after an update.
+- **TV remote:** Casora finds the matching Android Debug Bridge player for Firemote again. Home Assistant now keeps a separate device per integration, so Casora compares the MAC address, then maker and model. With two TVs of the same model, pick the player in Studio.
+
 ## 27.1.1 – 01.01.2027
 
 ### Fixed
