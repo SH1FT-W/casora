@@ -4,6 +4,11 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 27.1.1 – 01.01.2027
+
+### Fixed
+- **Home Assistant 2027.1:** Home Assistant stores its energy settings in a new format. The electricity price from the Energy dashboard, the Solar Tip and the Energy coach read it now; without this update they would find no sources there.
+
 ## 26.12.50 – 31.12.2026
 
 ### New
