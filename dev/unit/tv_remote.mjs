@@ -57,6 +57,29 @@ assert.equal(FIND.isRemote(hass, 'remote.c1'), false);
 assert.equal(FIND.adb(hass, 'remote.a1'), 'media_player.a2', 'ADB player on the same device (not the Android TV Remote player)');
 assert.equal(FIND.adb(hass, 'remote.b1'), null, 'no ADB player on that device');
 
+// HA 2026.10+: every integration has a device of its own, also for the same TV, so the player is matched by device data.
+{
+  const mk = (devices, extra) => ({ devices, states: { 'media_player.p1': st('idle'), 'media_player.p2': st('idle') }, entities: Object.assign({
+    'remote.r1': { device_id: 'r1', platform: 'androidtv_remote' }, 'media_player.p1': { device_id: 'p1', platform: 'androidtv' } }, extra || {}) });
+  const P2 = { 'media_player.p2': { device_id: 'p2', platform: 'androidtv' } };
+  const MAC = 'aa:bb:cc:dd:ee:01';
+  assert.equal(FIND.adb(mk({ r1: { connections: [['mac', MAC]] }, p1: { connections: [['mac', MAC]] } }), 'remote.r1'), 'media_player.p1', 'two devices, same MAC');
+  assert.equal(FIND.adb(mk({ r1: { connections: [['bluetooth', MAC.toUpperCase()]] }, p1: { connections: [['mac', MAC]] } }), 'remote.r1'),
+    'media_player.p1', 'HA 2027.1: the remote has its MAC as a Bluetooth connection, in capitals');
+  // The remote knows the Bluetooth MAC, ADB the one of LAN/Wi-Fi: maker and model decide, if they fit only one pair.
+  const box = (k, mac, maker, model) => ({ connections: [[k, mac]], manufacturer: maker, model });
+  const R1 = box('bluetooth', 'AA:BB:CC:DD:EE:02', 'NVIDIA', 'SHIELD Android TV');
+  const same = { r1: R1, p1: box('mac', MAC, 'NVIDIA', 'SHIELD Android TV (Android TV)'), p2: box('mac', 'aa:bb:cc:dd:ee:03', 'Sony', 'BRAVIA 4K (Android TV)') };
+  assert.equal(FIND.adb(mk(same, P2), 'remote.r1'), 'media_player.p1', 'same maker and model');
+  assert.equal(FIND.adb(mk(Object.assign({}, same, { p1: same.p2 })), 'remote.r1'), null, 'another TV is never taken');
+  assert.equal(FIND.adb(mk(Object.assign({}, same, { p2: same.p1 }), P2), 'remote.r1'), null, 'two equal players: no guess');
+  assert.equal(FIND.adb(mk(Object.assign({}, same, { r2: R1 }), { 'remote.r2': { device_id: 'r2', platform: 'androidtv_remote' } }), 'remote.r1'), null,
+    'two equal remotes, one player: no guess');
+  assert.equal(FIND.adb(mk(Object.assign({}, same, { p2: Object.assign({}, same.p1, { connections: [['mac', 'aa:bb:cc:dd:ee:02']] }) }), P2), 'remote.r1'),
+    'media_player.p2', 'the MAC beats the model');
+  assert.equal(FIND.adb(mk({ r1: { connections: [] }, p1: { connections: [] } }), 'remote.r1'), null, 'nothing known: no match');
+}
+
 // Tile text and app names.
 assert.equal(T.tileState(ent('remote.a1')), 'An · Netflix');
 assert.equal(T.tileState(ent('remote.b1')), 'Aus');

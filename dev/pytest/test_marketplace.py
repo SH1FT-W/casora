@@ -7,7 +7,9 @@ On the first start with HA 2026.11 the Marketplace takes over HACS' registry ent
 (homeassistant/components/marketplace/migration.py): device identifiers ("hacs", <GitHub id>) become
 ("marketplace", <GitHub id>), update entities get platform marketplace, unique_id stays the GitHub id.
 A finished install that waits for a restart is a repair issue restart_required_<GitHub id>_<ref> under the
-domain marketplace; the update entity's release notes and summary say nothing about it any more.
+domain marketplace (HA 2026.11 and 2026.12); from HA 2027.1 on it is an entry in
+hass.data["marketplace_pending_restart"] (a set of GitHub ids). The update entity's release notes and summary say
+nothing about it any more.
 Registries and issue registry are HA's real ones here, the Marketplace itself is not loaded.
 """
 
@@ -177,6 +179,41 @@ async def test_restart_subscription_first_install(hass: HomeAssistant, hass_ws_c
     await hass.async_block_till_done()
     msg = await client.receive_json()
     assert msg["event"] == {"entity_ids": [eid]}
+
+
+# ── Restart pending: HA 2027.1+, the Marketplace's own list ──────────────────
+
+PENDING = "marketplace_pending_restart"  # homeassistant.components.marketplace.const.DATA_PENDING_RESTART
+
+
+async def test_restart_pending_from_marketplace_list(hass: HomeAssistant) -> None:
+    """HA 2027.1 files no repair issue any more: the GitHub ids waiting for a restart are a set in hass.data."""
+    from custom_components.casora.updates import restart_pending_entities  # noqa: PLC0415
+
+    one = _store_entity(hass, "marketplace", "111", "repo_one")
+    _store_entity(hass, "marketplace", "333", "repo_three")
+    hass.data[PENDING] = {"111", "999"}  # 999: removed repository, no entity
+    assert restart_pending_entities(hass) == [one]
+    hass.data[PENDING].discard("111")
+    assert restart_pending_entities(hass) == []
+
+
+async def test_restart_subscription_marketplace_list(hass: HomeAssistant, hass_ws_client) -> None:
+    """The set fires no event of its own; the update entity's state at the end of the install does."""
+    from custom_components.casora import updates  # noqa: PLC0415
+
+    assert await async_setup_component(hass, "websocket_api", {})
+    updates.async_setup_updates(hass)
+    eid = _store_entity(hass, "marketplace", "111", "repo_one")
+    hass.states.async_set(eid, "on", {"in_progress": True})
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 9, "type": "casora/updates/restarts"})
+    assert (await client.receive_json())["success"]
+    assert (await client.receive_json())["event"] == {"entity_ids": []}
+    hass.data.setdefault(PENDING, set()).add("111")
+    hass.states.async_set(eid, "off", {"in_progress": False})
+    await hass.async_block_till_done()
+    assert (await client.receive_json(timeout=5))["event"] == {"entity_ids": [eid]}
 
 
 async def test_marketplace_loaded_registry_still_hacs(hass: HomeAssistant) -> None:

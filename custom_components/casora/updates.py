@@ -28,9 +28,9 @@ WebSocket (admins only):
 
 WebSocket (every user, the update entities are visible to all):
   casora/updates/restarts (subscription) → events {entity_ids: [update entities whose install waits for a
-    restart of HA]}, now and after every change of HA's repair issues. HA's Marketplace (2026.11+) says
-    so only with a repair issue restart_required_<GitHub id>_<ref> (no text in release_summary as HACS
-    had); the dashboard's restart rule (scripts/casora-core.js casoraNeedsRestart) reads this list.
+    restart of HA]}, now and after every change. HA's Marketplace (no text in release_summary as HACS had)
+    says so with a repair issue restart_required_<GitHub id>_<ref> (2026.11, 2026.12) or in its own list in
+    hass.data (2027.1+); the dashboard's restart rule (scripts/casora-core.js casoraNeedsRestart) reads this list.
 
 WebSocket (admins only, like HA's repairs):
   casora/updates/repairs (subscription) → events {issues: [open repair issues (open_repairs): domain, issue_id,
@@ -51,6 +51,7 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.components import websocket_api
+from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
@@ -406,10 +407,23 @@ async def ws_notes(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
     connection.send_result(msg["id"], await ha_notes(hass, msg["entity_id"]))
 
 
-# HA's Marketplace (2026.11+) files one repair issue per install that waits for a restart:
+# HA's Marketplace (2026.11, 2026.12) files one repair issue per install that waits for a restart:
 # restart_required_<GitHub id>_<ref> (ref e.g. "tags/v1.2.0"; "uninstall" after removing). HACS used the
 # same ids under its domain, next to its text in release_summary.
 RESTART_ISSUE_PREFIX = "restart_required_"
+# HA 2027.1+ files no issue any more: the Marketplace keeps the GitHub ids that wait for a restart as a set in
+# hass.data (homeassistant.components.marketplace.const.DATA_PENDING_RESTART), empty after a restart.
+PENDING_RESTART_DATA = "marketplace_pending_restart"
+
+
+@callback
+def _store_update_entity(reg: er.EntityRegistry, repo_id: str) -> str | None:
+    """The store's update entity of a repository (unique_id = GitHub id, update.store_of), or None."""
+    for store in STORE_DOMAINS:
+        eid = reg.async_get_entity_id("update", store, repo_id)
+        if eid is not None:
+            return eid
+    return None
 
 
 @callback
@@ -418,20 +432,15 @@ def _restart_entity(reg: er.EntityRegistry, domain: str, issue_id: str) -> str |
     if domain not in STORE_DOMAINS or not issue_id.startswith(RESTART_ISSUE_PREFIX):
         return None
     rid = issue_id[len(RESTART_ISSUE_PREFIX):].split("_", 1)[0]
-    if not rid:
-        return None
-    for store in STORE_DOMAINS:
-        eid = reg.async_get_entity_id("update", store, rid)
-        if eid is not None:
-            return eid
-    return None
+    return _store_update_entity(reg, rid) if rid else None
 
 
 @callback
 def restart_pending_entities(hass: HomeAssistant) -> list[str]:
-    """Update entities whose installed version waits for a restart of HA, from HA's repair issues.
+    """Update entities whose installed version waits for a restart of HA, from HA's repair issues and, from HA 2027.1 on,
+    the Marketplace's own list.
 
-    The issue names the repository by its GitHub id; the store's update entity has it as unique_id
+    Both name the repository by its GitHub id; the store's update entity has it as unique_id
     (update.store_of). Repositories without an update entity (removed) are left out; right after
     uninstalling the entity may still be there for a moment, it goes away with its device."""
     reg = er.async_get(hass)
@@ -442,6 +451,10 @@ def restart_pending_entities(hass: HomeAssistant) -> list[str]:
         if not getattr(issue, "active", True):
             continue
         eid = _restart_entity(reg, domain, issue_id)
+        if eid is not None:
+            out.add(eid)
+    for rid in hass.data.get(PENDING_RESTART_DATA) or ():
+        eid = _store_update_entity(reg, str(rid))
         if eid is not None:
             out.add(eid)
     return sorted(out)
@@ -504,7 +517,14 @@ def ws_restarts(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
         return (event_data.get("action") == "create" or "old_entity_id" in event_data) and str(
             event_data.get("entity_id") or "").startswith("update.")
 
+    @callback
+    def _update_state(event_data) -> bool:
+        # The Marketplace's list (HA 2027.1+) fires nothing itself. Every install ends with the update entity leaving
+        # in_progress, after the list changed.
+        return str(event_data.get("entity_id") or "").startswith("update.")
+
     unsubs = [hass.bus.async_listen(ir.EVENT_REPAIRS_ISSUE_REGISTRY_UPDATED, _send),
+              hass.bus.async_listen(EVENT_STATE_CHANGED, _send, event_filter=_update_state),
               hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, _send, event_filter=_new_entity)]
 
     @callback

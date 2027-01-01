@@ -50,6 +50,10 @@ ALLOWED = {
     # the entity from the update component the same way; called read only for the AI update check.
     ("update_notes.py", "hass.data.get(DATA_COMPONENT)"):
         "update entities' release notes (websocket update/release_notes has no Python API), read only",
+    # Installs waiting for a restart (HA 2027.1+): HA's public helpers.system_state names only domains, not the
+    # repository, and marketplace/repositories/list is for admins over a websocket; the dashboard shows it to everyone.
+    ("updates.py", "hass.data.get(PENDING_RESTART_DATA)"):
+        "the Marketplace's set of GitHub ids waiting for a restart (no public Python API), read only",
     # Energy preferences: no websocket from Python; async_get_manager is the energy integration's accessor
     # (used by core's analytics too). Read only, never written.
     ("ki.py", "import homeassistant.components.energy.data.async_get_manager"):

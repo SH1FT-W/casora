@@ -4929,13 +4929,15 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
 // running package) and the ACTIVITY feature (remote.turn_on with activity launches an app). Casora finds it ONLY by the
 // platform androidtv_remote in the entity registry. The third-party card Firemote (HACS, PRProd/HA-Firemote) drives
 // Android devices through the Android Debug Bridge integration (androidtv): its card's entity is that media player, the
-// Android TV Remote entity is only its faster helper (android_tv_remote_entity). Both integrations register the same
-// device (same MAC), so the ADB player is found on the remote's device.
+// Android TV Remote entity is only its faster helper (android_tv_remote_entity). Since HA 2026.10 each integration has
+// a device of its own for the same TV, so the ADB player is matched by the devices' data: same device (older HA), same
+// MAC (the remote's is a Bluetooth connection since HA 2027.1), else same maker and model if that fits only one pair
+// (the remote knows the Bluetooth MAC, ADB the one of LAN/Wi-Fi).
 //   casoraTvRemoteFind.SOURCE            – the one table: platforms, domains
 //   casoraTvRemoteFind.remotes(hass)     – the Android TV Remote remote entities (sorted)
 //   casoraTvRemoteFind.present(hass)     – the integration is installed (a remote with platform androidtv_remote)
 //   casoraTvRemoteFind.isRemote(hass,id) – id is one of them
-//   casoraTvRemoteFind.adb(hass, id)     – the ADB media player on the same device, else null
+//   casoraTvRemoteFind.adb(hass, id)     – the ADB media player of the same TV, else null
 (function () {
   if (window.casoraTvRemoteFind) return;
   var SOURCE = { id: 'androidtv_remote', platforms: ['androidtv_remote'], domain: 'remote', adbPlatforms: ['androidtv'] };
@@ -4950,15 +4952,37 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     memo = { R: R, list: out };
     return out;
   };
+  var macs = function (d) {
+    return ((d && d.connections) || []).filter(function (c) { return c && (c[0] === 'mac' || c[0] === 'bluetooth') && c[1]; })
+      .map(function (c) { return String(c[1]).toLowerCase(); });
+  };
+  // Maker and model as one key; the androidtv integration adds its device type to the model ("… (Android TV)").
+  var modelKey = function (d) {
+    var maker = String((d && d.manufacturer) || '').trim().toLowerCase();
+    var model = String((d && d.model) || '').replace(/\s*\((Android|Fire) TV\)\s*$/i, '').trim().toLowerCase();
+    return maker && model ? maker + '|' + model : '';
+  };
   var adb = function (hass, id) {
-    var R = (hass && hass.entities) || {}, S = (hass && hass.states) || {};
+    var R = (hass && hass.entities) || {}, S = (hass && hass.states) || {}, D = (hass && hass.devices) || {};
     var dev = (R[id] || {}).device_id;
     if (!dev) return null;
-    var ids = window.casoraDeviceEntities ? window.casoraDeviceEntities(R, dev) : Object.keys(R).filter(function (x) { return (R[x] || {}).device_id === dev; });
-    return ids.filter(function (x) {
+    var devOf = function (x) { return (R[x] || {}).device_id; };
+    var players = Object.keys(R).filter(function (x) {
       var e = R[x] || {};
-      return x.indexOf('media_player.') === 0 && !e.disabled_by && SOURCE.adbPlatforms.indexOf(e.platform) >= 0 && !!S[x];
-    }).sort()[0] || null;
+      return x.indexOf('media_player.') === 0 && !e.disabled_by && SOURCE.adbPlatforms.indexOf(e.platform) >= 0;
+    }).sort();
+    var first = function (list) { return list.filter(function (x) { return !!S[x]; })[0] || null; };
+    var here = first(players.filter(function (x) { return devOf(x) === dev; }));
+    if (here) return here;
+    var mine = macs(D[dev]);
+    var byMac = first(players.filter(function (x) { return macs(D[devOf(x)]).some(function (m) { return mine.indexOf(m) >= 0; }); }));
+    if (byMac) return byMac;
+    // Never a guess: with two TVs of the same model the player is picked in Studio.
+    var key = modelKey(D[dev]);
+    var like = function (x) { return modelKey(D[devOf(x)]) === key; };
+    if (!key || remotes(hass).filter(like).length !== 1) return null;
+    var twins = players.filter(like);
+    return twins.length === 1 ? first(twins) : null;
   };
   window.casoraTvRemoteFind = { SOURCE: SOURCE, remotes: remotes, adb: adb,
     present: function (hass) { return remotes(hass).length > 0; },
