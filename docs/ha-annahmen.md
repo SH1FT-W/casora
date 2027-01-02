@@ -226,7 +226,17 @@ Kern-Integrationen (Schlüssel im Test geprüft):
 - `tractive`: Tracker, Akku, Status, Live/Summer/LED, Aktivität und Schlaf (`26-haustier.js`)
 - `systemmonitor`: Speicher belegt/frei, Prozessor, Arbeitsspeicher (`57-system.js` `S.monitor`, System-Popup)
 - `reolink`: Kamera-Streams `main`/`sub`/`snapshots_*`, Klingel-Sensoren, Schnellantworten, Lautstärken
-  (`casora-core.js` `casoraCamStill`, `24-klingel.js`, `casora-panel-b-ux.js`)
+  (`casora-core.js` `casoraCamStill`, `24-klingel.js`, `casora-panel-b-ux.js`).
+  In [HA 2026.12](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/reolink/entity.py),
+  Indoor chimes have registry model `Reolink Chime`, a `reolink` identifier and `via_device_id`.
+  The [`number` with `translation_key: silent_time`](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/reolink/number.py)
+  is a `reolink` config entity and reports device seconds rounded down to whole minutes (0–720; writing 0 ends silence).
+  The [device coordinator](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/reolink/coordinator.py)
+  normally polls at intervals of at least 60 seconds. Whether and how often the device and firmware report
+  decreasing values still needs hardware verification. Sound shows the reported value without a countdown
+  (`dev/unit/klingel.mjs`). The same Indoor chimes also carry a `number` with `translation_key` `volume` and a
+  `select` with `translation_key` `visitor_tone`; Casora counts the tone as silenced only when its options include
+  `off` (`scripts/local/24-klingel.js` `KL.chimeSilence`, `chimeControls`).
 - `roborock`: Status, Raum, Verbrauchsteile, Nicht-stören, Modi, Karte (`02-devices.js`, `00-finder.js`,
   `live_finder.py`)
 - `home_connect`, `miele`, `smartthings`, `lg_thinq`, `whirlpool`: Wäsche/Spüler (`00-finder.js`

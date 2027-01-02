@@ -51,3 +51,7 @@ dashboards/casora/button_card_templates.json#casora_badge_presence | re:^window\
 dashboards/casora/button_card_templates.json#casora_badge_temp | re:^window\.casoraBadgeOfflineName | offline sub-badge: casoraBadgeOfflineName (01-basis.js) escapes the title itself | 1
 dashboards/casora/button_card_templates.json#casora_map | return word ? fit(word) : '&nbsp;' | word from 44-landkarte.js (fixed words and counts) through fit() = casoraStateFit (escapes) or casoraEsc | 1
 dashboards/casora/button_card_templates.json#casora_map | return window._casoraMapCard ? window._casoraMapCard.tileField(this, variables) : '' | fixed markup of the map element, no data in it | 1
+# The Indoor chime indicator escapes its translated accessible name in KL.chimeIndicator; done() appends it.
+dashboards/casora/button_card_templates.json#casora_reolink_doorbell | re:^return done\((?:fit\("Privatsphäre an"\)|"(?:Offline|Aus|Kein Bild|Bereit)")\)$ | fixed status text or privacy text, then the indicator via done() | 6
+dashboards/casora/button_card_templates.json#casora_reolink_doorbell | re:^return done\(this\._hcLbl = esc\(window\.casoraCamAge\(Date\.now\(\) - this\._hcAt, window\.casoraCamRefresh\?\.\(variables\) \?\? 10\)\)\)$ | escaped image age, then the indicator via done() | 1
+dashboards/casora/button_card_templates.json#casora_reolink_doorbell | re:^return K\.ringShown\(ks, Date\.now\(\)\) \? text : done\(text\)$ | escaped live text (dot and fit()), then the indicator via done() unless the ring text shows | 1

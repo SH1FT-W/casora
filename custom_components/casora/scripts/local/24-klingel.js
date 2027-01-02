@@ -104,7 +104,7 @@
     var me = R[id] || {}, dev = me.device_id ? D[me.device_id] : null;
     var c = { cam: id, device: me.device_id || null, name: dev ? String(dev.name_by_user || dev.name || '') : '',
       visitor: null, motion: null, det: {}, order: [], snap: null, quick: null, autoReply: null, autoTime: null,
-      vol: {}, sw: {}, led: null, ledLight: null, dayMode: null, siren: null, battery: null, wifi: null, dayNight: null, reolink: me.platform === 'reolink' };
+      vol: {}, chimes: [], sw: {}, led: null, ledLight: null, dayMode: null, siren: null, battery: null, wifi: null, dayNight: null, reolink: me.platform === 'reolink' };
     if (me.device_id) {
       Object.keys(R).forEach(function (eid) {
         var e = R[eid];
@@ -140,6 +140,23 @@
         }
       });
     }
+    if (me.device_id && (c.reolink || me.platform === 'casora_mock')) {
+      var chimes = Object.create(null);
+      Object.keys(D).forEach(function (did) {
+        var d = D[did];
+        if (d.via_device_id !== me.device_id || d.model !== 'Reolink Chime'
+          || !(d.identifiers || []).some(function (ident) { return ident[0] === 'reolink'; })) return;
+        chimes[did] = { name: d.name_by_user || d.name || '' };
+      });
+      Object.keys(R).forEach(function (eid) {
+        var e = R[eid], chime = e && chimes[e.device_id];
+        if (!chime || e.disabled_by || e.platform !== 'reolink') return;
+        Object.keys(chimeControls).forEach(function (key) {
+          if (eid.indexOf(chimeControls[key][0]) === 0 && e.translation_key === chimeControls[key][1]) chime[key] = eid;
+        });
+      });
+      c.chimes = Object.values(chimes);
+    }
     c.order.sort(function (x, y) { return ORDER.indexOf(x) - ORDER.indexOf(y); });
     // Nur merken, wenn die Zustände schon da sind: beim HA-Start kommt die Registry vor den Zuständen –
     // ein so gemerktes Ergebnis ohne Klingelknopf hätte nie wieder „Hat geklingelt“ gemeldet.
@@ -147,6 +164,7 @@
     else delete cache[id];
     return c;
   };
+  var chimeControls = { silentTime: ['number.', 'silent_time'], volume: ['number.', 'volume'], visitorTone: ['select.', 'visitor_tone'] };
   KL.watch = function (c) {
     var out = [c.cam, c.visitor, c.motion, c.snap, c.quick, c.autoReply, c.autoTime, c.led, c.ledLight, c.siren, c.battery, c.wifi, c.dayNight, c.dayMode];
     c.order.forEach(function (o) { out.push(c.det[o]); });
@@ -324,13 +342,15 @@
   // des Bildes). Geklingelt: die ersten 2 Min. „Hat geklingelt“, danach „Geklingelt · vor 4 Min.“; schmal (Handy)
   // mit Uhrzeit „Geklingelt 14:23“ – nur „Geklingelt“ fiel am Handy nicht auf (Nutzertests). Schmal ohne „ · “:
   // passt es knapp nicht, kürzte casoraStateFit sonst zu „Geklingelt +1“.
+  // The tile shows the ring itself (not live detection): a ring 2 min or older yields to a person who is there now.
+  KL.ringShown = function (s, t) { return !!(s.ring && !(s.live.length && t - s.ring >= FRESH)); };
   KL.tileText = function (s, now, short) {
     if (!s) return null;
     if (s.privacy) return 'Privatsphäre an';
     if (s.dead || s.off) return null;
     var t = now || Date.now();
     // #399: after the first 2 min. whoever is at the door now says more than the ring before.
-    if (s.ring && !(s.live.length && t - s.ring >= FRESH)) return t - s.ring < FRESH ? 'Hat geklingelt' : (short ? 'Geklingelt ' + clock(s.ring) : 'Geklingelt · ' + KL.ago(s.ring, t));
+    if (KL.ringShown(s, t)) return t - s.ring < FRESH ? 'Hat geklingelt' : (short ? 'Geklingelt ' + clock(s.ring) : 'Geklingelt · ' + KL.ago(s.ring, t));
     if (s.live.length) return short && s.live.length > 1 ? KL.label(s.live[0]) + ' erkannt' : who(s.live);
     return null;
   };
@@ -342,7 +362,13 @@
     var c = KL.find(hass, id);
     // Die Kachel fragt den Verlauf selbst (Klingeln vor dem Laden der Seite), Ergebnis zeichnet sie neu.
     KL.history(hass, c, el || null);
-    var s = KL.status(c, states || (hass && hass.states) || {});
+    var S = states || (hass && hass.states) || {};
+    var s = KL.status(c, S);
+    // Read through button-card's state proxy so external changes redraw the tile.
+    s.chimeSilent = c.chimes.some(function (chime) {
+      var silence = KL.chimeSilence(chime, S);
+      return silence.timer || silence.volume || silence.tone;
+    });
     if (el) {
       var draw = function (card) {
         var h = card._hass || hassNow();
@@ -475,8 +501,10 @@
     }
     // Live-Bild links über den Schnellantworten (volle Breite wäre 16:9 über 850 px), rechts der Verlauf,
     // darunter über beide Spalten die Einstellungen („Mehr“).
-    return K.layout({ fields: f, top: ['hero'], left: ['live', 'say'], right: ['hist', 'more'],
-      narrowOrder: ['live', 'say', 'hist', 'more'], settings: id });
+    // Legacy already puts doorbell volume in „Mehr“; add a Sound page only for Indoor chimes.
+    if (c.chimes.length) f.ton = { card: K.secCard(watch, call('tonrow'), states) };
+    return K.layout({ fields: f, top: ['hero'], left: ['live', 'say', 'ton'], right: ['hist', 'more'],
+      narrowOrder: ['live', 'say', 'ton', 'hist', 'more'], settings: id });
   };
   KL.stage = function (live, el) {
     if (window._casoraStageCard) window._casoraStageCard(el, live);
@@ -498,7 +526,10 @@
     if (!K || !h || !window.casoraPopup || !window.casoraPopup.sub) return;
     var c = KL.find(h, camId);
     var code = 'return window._casoraKlingel ? window._casoraKlingel.sec("vol", ' + JSON.stringify(c) + ', states, hass, this) : "";';
-    window.casoraPopup.sub({ title: 'Ton', content: K.layout({ fields: { v: { card: K.secCard(KL.watch(c), code, h.states) } }, top: [], left: ['v'], right: [] }) });
+    var watch = KL.watch(c).concat(c.chimes.flatMap(function (chime) {
+      return Object.keys(chimeControls).map(function (key) { return chime[key]; }).filter(Boolean);
+    }));
+    window.casoraPopup.sub({ title: 'Ton', content: K.layout({ fields: { v: { card: K.secCard(watch, code, h.states) } }, top: [], left: ['v'], right: [] }) });
   };
 
   var pill = function (text, mid) {
@@ -519,16 +550,135 @@
       svc: { domain: id.split('.')[0], service: isOn ? 'turn_off' : 'turn_on', target: { entity_id: id } },
       confirm: ask && (ask === 'both' || isOn) ? (isOn ? 'Ausschalten' : 'Einschalten') : null });
   };
-  var slider = function (UI, S, id, label) {
+  var slider = function (UI, S, id, label, opts) {
+    opts = opts || {};
+    var chimeVolume = opts.chime;
     var st = id && S[id];
     if (!st || bad(st.state)) return '';
     var a = st.attributes || {}, mn = num(a.min), mx = num(a.max), stp = num(a.step), v = num(st.state);
+    if (chimeVolume && (mn == null || mx == null || mx <= mn || !(stp > 0) || chimeNumber(st) == null)) return '';
     if (mn == null) mn = 0;
     if (mx == null || mx <= mn) mx = 100;
-    var pct = v == null ? 0 : Math.round((v - mn) / (mx - mn) * 100);
-    return '<div style="margin-top:8px;">' + UI.slider({ value: pct, softHeight: 46, bar: true, small: true, label: label,
-      svc: { domain: 'number', service: 'set_value', field: 'value', scale: [mn, mx, stp || 1], target: { entity_id: id } } }) + '</div>';
+    var pct = v == null ? 0 : (v - mn) / (mx - mn) * 100;
+    var svc = { domain: 'number', service: 'set_value', field: 'value', scale: [mn, mx, stp || 1], target: { entity_id: id } };
+    if (chimeVolume) svc.nativeUnits = true;
+    var ariaLabel = opts.name ? opts.name + ' · ' + tr(label) : tr(label);
+    var html = UI.slider({ value: chimeVolume ? pct : Math.round(pct), softHeight: 46, bar: true, small: true,
+      label: label, ariaLabel: ariaLabel, singleLabel: !!opts.singleLabel, icon: chimeVolume ? 'attention2' : null, svc: svc });
+    return opts.singleLabel ? html : '<div style="margin-top:8px;">' + html + '</div>';
   };
+
+  function chimeNumber(st) {
+    return st && !bad(st.state) && String(st.state).trim() && isFinite(Number(st.state)) ? Number(st.state) : null;
+  }
+
+  KL.chimeSilence = function (chime, S) {
+    var tone = S[chime.visitorTone], opts = tone && tone.attributes && tone.attributes.options;
+    return {
+      timer: chimeNumber(S[chime.silentTime]) > 0,
+      volume: chimeNumber(S[chime.volume]) === 0,
+      // Off counts only when the select offers it: an unknown value establishes no cause.
+      tone: !!tone && tone.state === 'off' && Array.isArray(opts) && opts.indexOf('off') >= 0,
+    };
+  };
+
+  KL.chimeIndicator = function () {
+    return '<span role="img" aria-label="' + esc(tr('Innenklingel stumm')) + '">'
+      + '<ha-icon aria-hidden="true" icon="mdi:bell-off-outline" style="--mdc-icon-size:16px;vertical-align:middle;margin-inline-start:4px"></ha-icon></span>';
+  };
+
+  function chimeSection(UI, S, chime, hass) {
+    var silence = KL.chimeSilence(chime, S);
+    var timerHtml = chimeDuration(UI, S, chime, silence.timer);
+    var volumeHtml = slider(UI, S, chime.volume, 'Lautstärke', { singleLabel: true, chime: true, name: chime.name || tr('Innenklingel') });
+    var toneHtml = chimeTones(UI, S, chime.visitorTone, silence.tone, hass);
+    if (!timerHtml && !volumeHtml && !toneHtml) {
+      return UI.section('control', unavailableHtml(UI, chime.name || 'Innenklingel', !!chime.name), 'Innenklingel');
+    }
+    var nameHtml = !timerHtml && chime.name ? UI.group([{ label: chime.name, labelLit: true, labelWrap: true }]) : '';
+    return UI.section('control', '<div class="kl-sound-controls" role="group" aria-label="' + esc(chime.name || tr('Innenklingel')) + '">' + nameHtml
+      + (timerHtml || (chime.silentTime ? unavailableHtml(UI, 'Stummschaltung') : ''))
+      + (volumeHtml || (chime.volume ? unavailableHtml(UI, 'Lautstärke') : ''))
+      + (toneHtml || (chime.visitorTone ? unavailableHtml(UI, 'Klingelton für Besucher') : '')) + '</div>', 'Innenklingel');
+  }
+
+  function unavailableHtml(UI, label, labelLit) {
+    return UI.group([{ label: label, labelLit: labelLit, labelWrap: true,
+      sub: 'Nicht verfügbar', icon: 'mdi:alert-circle-outline', iconTone: 'warn', attrs: { 'data-kl-warning': '' } }]);
+  }
+
+  var previousChimeTone = Object.create(null);
+  function chimeTones(UI, S, id, muted, hass) {
+    if (!id) return '';
+    var st = S[id], opts = st && st.attributes && st.attributes.options;
+    var label = 'Klingelton für Besucher';
+    if (!st || bad(st.state) || !Array.isArray(opts) || !opts.length) return '';
+    var compact = opts.length > 3;
+    var toneRow = function (option, warn) {
+      var selected = option === st.state, name = option === 'off' ? 'Aus' : option;
+      if (option !== 'off') {
+        try { if (hass && hass.formatEntityState) name = hass.formatEntityState(st, option) || option; } catch (e) { /* raw */ }
+      }
+      return {
+        label: name, labelLit: option !== 'off', labelWrap: true, selected: selected, noChev: true,
+        icon: warn ? 'mdi:alert-circle-outline' : selected ? 'mdi:check' : 'mdi:music-note',
+        iconTone: warn ? 'warn' : null,
+        attrs: warn ? { 'data-kl-warning': '' } : null,
+      };
+    };
+    var rows = opts.map(function (option) {
+      var row = toneRow(option, !compact && muted && option === st.state);
+      if (row.selected) return Object.assign(row, { current: true });
+      return Object.assign(row, {
+        keyboard: true,
+        svc: { domain: 'select', service: 'select_option', data: { option: option }, target: { entity_id: id } },
+      });
+    });
+    if (!compact) return '<div class="kl-tone">' + UI.group(rows, label) + '</div>';
+
+    // Same inline disclosure as the appliance program picker; close when HA reports a different selection.
+    var key = 'kl-tone:' + id;
+    var openPicks = window._casoraMoreOpen || (window._casoraMoreOpen = {});
+    if (previousChimeTone[id] !== st.state) openPicks[key] = false;
+    previousChimeTone[id] = st.state;
+    var open = !!openPicks[key];
+    var current = opts.indexOf(st.state) >= 0 ? toneRow(st.state, muted) : { label: 'Unbekannt' };
+    var headHtml = UI.group([Object.assign(current, {
+      selected: false, noChev: false, tappable: true, keyboard: true, expanded: open,
+      ariaLabel: tr(label) + ' · ' + (current.labelLit ? current.label : tr(current.label)),
+      attrs: Object.assign({ 'data-casora-more-tg': '', 'data-kl-tone-disclosure': '', 'data-casora-nodismiss': '' }, current.attrs),
+    })], label);
+    return '<div class="hui-more kl-tone' + (open ? ' open' : '') + '" data-casora-more="' + esc(key) + '">'
+      + '<div class="kl-tone-head">' + headHtml + '</div><div class="kl-tone-options">' + UI.group(rows) + '</div></div>';
+  }
+
+  function chimeDuration(UI, S, chime, active) {
+    var id = chime.silentTime, st = id && S[id], a = (st && st.attributes) || {};
+    var minutes = chimeNumber(st);
+    var row = { icon: 'mdi:bell-sleep-outline', label: chime.name || 'Stummschaltung',
+      labelLit: !!chime.name, labelWrap: true, sub: chime.name ? 'Stummschaltung' : null };
+    if (minutes == null || minutes < 0) return '';
+
+    var min = num(a.min), max = num(a.max), step = num(a.step);
+    var supports = function (value) {
+      if (min == null || max == null || value < min || value > max) return false;
+      if (!(step > 0)) return true;
+      var steps = (value - min) / step;
+      return Math.abs(steps - Math.round(steps)) < 1e-8;
+    };
+    var svc = function (value) {
+      return { domain: 'number', service: 'set_value', data: { value: value }, target: { entity_id: id } };
+    };
+    var presets = [15, 30, 60, 120, 240, 480].filter(supports).map(function (value) {
+      return { label: value < 60 ? value + ' Min.' : value / 60 + ' Std.', svc: svc(value),
+        keyboard: true, active: minutes === value, pressed: minutes === value };
+    });
+    row.value = minutes + ' Min.';
+    var rows = [row];
+    if (active && supports(0)) rows.push({ icon: 'mdi:bell-ring-outline', label: 'Stummschaltung beenden', svc: svc(0), noChev: true, keyboard: true });
+    if (!presets.length && rows.length === 1) return '';
+    return UI.group(rows) + (presets.length ? UI.segments(presets) : '');
+  }
 
   KL.sec = function (part, c, states, hass, el) {
     var out = KL.drawSec(part, c, states, hass, el);
@@ -652,13 +802,32 @@
       return o2;
     }
     if (part === 'vol') {
-      var vs = slider(UI, S, c.vol.bell, 'Klingelton') + slider(UI, S, c.vol.speak, 'Sprechen') + slider(UI, S, c.vol.spk, 'Lautsprecher');
-      return vs ? UI.label('Lautstärke') + vs.replace('<div style="margin-top:8px;">', '<div>') : '';
+      var compactVolume = { singleLabel: true };
+      var doorbellHtml = slider(UI, S, c.vol.bell, 'Klingelton', compactVolume)
+        + slider(UI, S, c.vol.speak, 'Sprechen', compactVolume)
+        + slider(UI, S, c.vol.spk, 'Lautsprecher', compactVolume);
+      var chimesHtml = c.chimes.map(function (chime) { return chimeSection(UI, S, chime, hass); }).join('');
+      return '<style>'
+        + '.kl-sound,.kl-sound-controls{display:flex;flex-direction:column;text-align:left;}'
+        + '.kl-sound{gap:var(--casora-popup-sec-gap,18px);}'
+        // Shared sliders emit a style tag before the control; space only the visible siblings.
+        + '.kl-sound-controls > :not(style) ~ :not(style){margin-top:var(--casora-space-2,8px);}'
+        + '.kl-sound-controls > :not(style) ~ .kl-tone{margin-top:18px;}'
+        + '.kl-sound-controls .hui-seg,.kl-sound-controls .hui-seg.grid{gap:var(--casora-space-2,8px);}'
+        + '.kl-tone-options{display:none;margin-top:var(--casora-space-2,8px);}.kl-tone.open > .kl-tone-options{display:block;}'
+        + '.kl-tone-head .hui-chev{transform:rotate(90deg);transition:transform .25s cubic-bezier(.36,0,.16,1);}'
+        + '.kl-tone.open .kl-tone-head .hui-chev{transform:rotate(-90deg);}'
+        + '@media (prefers-reduced-motion:reduce){.kl-tone-head .hui-chev{transition:none;}}'
+        + '.kl-sound [data-casora-key]:focus-visible,.kl-sound [role=slider]:focus-visible{'
+        + 'outline:2px solid var(--casora-popup-tiles-text-primary,var(--primary-text-color));outline-offset:-2px;}'
+        + '.kl-sound [data-kl-warning] ha-icon{color:var(--casora-soft-slider-ink,#2a1e10)!important;}'
+        + '</style><div class="kl-sound">' + chimesHtml
+        + (doorbellHtml ? '<div>' + UI.label('Lautstärke') + '<div class="kl-sound-controls">' + doorbellHtml + '</div></div>' : '') + '</div>';
     }
     if (part === 'tonrow') {
-      // v3 (#23): one row onto the sliders; only when the doorbell has a volume the popup can set.
-      var any = ['bell', 'speak', 'spk'].some(function (k) { return c.vol[k] && S[c.vol[k]] && !bad(S[c.vol[k]].state); });
-      return any ? UI.group([{ icon: 'mdi:volume-high', iconTone: 'accent', label: 'Ton', sub: 'Lautstärke', page: 'klingel-ton|' + c.cam }], null) : '';
+      // Sound is available for linked Indoor chimes or usable doorbell volume controls.
+      var any = c.chimes.length || ['bell', 'speak', 'spk'].some(function (k) { return c.vol[k] && S[c.vol[k]] && !bad(S[c.vol[k]].state); });
+      return any ? UI.group([{ icon: 'mdi:volume-high', iconTone: 'accent', label: 'Ton', sub: c.chimes.length ? 'Innenklingel' : 'Lautstärke', page: 'klingel-ton|' + c.cam }], null) : '';
     }
     if (part === 'more') {
       var secs = [];
