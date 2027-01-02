@@ -1329,17 +1329,31 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
 
   // View only in the popup (Hemma round #12): while a View only tile's popup is open, a tap on anything that would
   // switch does nothing (says why once). Rows that only open (a device, a sub page, a link, a chart) and the
-  // head's ‹, ✕ and gear still work. Window capture: before the popup's own handlers on the document.
-  var VIEW_OK = ['data-casora-mi', 'data-casora-page', 'data-casora-go', 'data-casora-open', 'data-casora-esc', 'href'];
-  var VIEW_CTL = ['data-casora-svc', 'data-casora-cf', 'data-casora-arm', 'data-casora-slider', 'data-casora-act'];
+  // head's ‹, ✕ and gear still work. The core registers first: shield later window-capture local handlers from touchstart.
+  var VIEW_OK = ['data-casora-mi', 'data-casora-page', 'data-casora-go', 'data-casora-open', 'data-casora-esc', 'data-casora-media',
+    'data-hp-metric', 'href'];
+  // Controls. A control inside an opening row is blocked: the nearest marker wins,
+  // so a service, confirm, arm, slider or act child is never taken as the row's opening tap.
+  var VIEW_CTL = ['data-casora-svc', 'data-casora-cf', 'data-casora-arm', 'data-casora-slider', 'data-casora-act', 'data-casora-alarm'];
   var VIEW_OK_CLS = /(^|\s)(header-close|header-back|header-gear|grab|scrim)(\s|$)/;
-  var viewGuard = function (e) {
+  // HA's map (ha-map) and the map libraries of other cards (MapLibre, Leaflet) pan with one finger.
+  var isMapNode = function (n) {
+    return !!n && (n.localName === 'ha-map' || (n.classList
+      && (n.classList.contains('maplibregl-map') || n.classList.contains('leaflet-container'))));
+  };
+  window._casoraIsMapNode = isMapNode;
+  // The composed path of e while a View-only popup is open and e passes through it; null otherwise.
+  var viewPath = function (e) {
     var pop = window.casoraPopup && window.casoraPopup.element;
-    if (!pop || !pop.hasAttribute('view-only') || !pop.hasAttribute('open')) return;
-    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+    if (!pop || !pop.hasAttribute('view-only') || !pop.hasAttribute('open')) return null;
     var path = (e.composedPath && e.composedPath()) || [];
-    var at = path.indexOf(pop);
-    if (at < 0) return;
+    return path.indexOf(pop) < 0 ? null : path;
+  };
+  var viewAction = function (e) {
+    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return false;
+    var path = viewPath(e);
+    if (!path) return false;
+    var at = path.indexOf(window.casoraPopup.element);
     // From the tapped element outwards: a control first (switch in a row) blocks, an opening row first lets it through;
     // anything else in the content blocks too (default: nothing switches).
     var inside = false, ctl = false, ok = false;
@@ -1349,16 +1363,145 @@ window.casoraTap = window.casoraTap || function (root, match, fn, opts) {
       var tag = String(n.tagName).toLowerCase();
       if (!ctl && !ok) {
         if (VIEW_CTL.some(function (a) { return n.hasAttribute(a); }) || /^(switch|slider|spinbutton|checkbox|radio)$/.test(n.getAttribute('role') || '')
-          || /^(input|select|textarea|ha-switch|ha-slider)$/.test(tag)) ctl = true;
-        else if (VIEW_OK.some(function (a) { return n.hasAttribute(a); }) || VIEW_OK_CLS.test(String(n.className || '')) || tag === 'casora-chart') ok = true;
+          || /^(input|select|textarea|ha-switch|ha-slider|ha-entity-marker)$/.test(tag)) ctl = true;
+        else if (VIEW_OK.some(function (a) { return n.hasAttribute(a); }) || VIEW_OK_CLS.test(String(n.className || ''))
+          || tag === 'casora-chart' || tag === 'summary' || isMapNode(n)) ok = true;
       }
       if (n.classList && (n.classList.contains('content') || n.classList.contains('header-switch'))) inside = true;
     }
-    if (!inside || (ok && !ctl)) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    if (e.type === 'click' || e.type === 'keydown') viewHint();
+    return inside && !(ok && !ctl);
   };
+  var VIEW_TOUCH_SLOP = 10, VIEW_TOUCH_COPY_MS = 400, VIEW_TOUCH_COPY_PX = 2;
+  var viewTouch = null, viewTouchEchoTarget = null, viewTouchEchoPending = false;
+  var stopViewEvent = function (e) {
+    if (e.cancelable !== false) e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  // A blocked finger never reaches the phone sheet's listeners on its surface (stopped at window capture), so the
+  // sheet's own drag handlers (_bindSheetDrag) get it here.
+  var viewSheetDrag = function () {
+    var pop = window.casoraPopup && window.casoraPopup.element;
+    return (pop && pop._sheetDrag) || null;
+  };
+  // One finger of the gesture: where it began, when, and whether the browser sent it (not a button-card copy).
+  var viewFinger = function (touch, blocked, stamp, e) {
+    return { blocked: blocked, x: touch.clientX, y: touch.clientY, at: stamp, trusted: e.isTrusted !== false };
+  };
+  var viewTouchStart = function (e) {
+    // A touchend that never came (the popup redrew the element under the finger): forget fingers no longer down.
+    if (viewTouch && e.touches) {
+      var down = {};
+      for (var k = 0; k < e.touches.length; k++) down[e.touches[k].identifier] = true;
+      viewTouch.fingers.forEach(function (f, id) { if (!down[id]) viewTouch.fingers.delete(id); });
+      if (!viewTouch.fingers.size) viewTouch = null;
+    }
+    if (!viewTouch) viewTouchEchoPending = false;
+    var changed = e.changedTouches || [], stamp = e.timeStamp || Date.now();
+    var copyTouch = e.touches && e.touches[0];
+    var activeCopy = copyTouch && viewTouch && viewTouch.fingers.get(copyTouch.identifier);
+    // A button-card copy of a recorded finger (2 px, 400 ms, the original trusted) reuses that finger's decision.
+    if (e.isTrusted === false && activeCopy && activeCopy.trusted
+      && Math.abs(copyTouch.clientX - activeCopy.x) < VIEW_TOUCH_COPY_PX
+      && Math.abs(copyTouch.clientY - activeCopy.y) < VIEW_TOUCH_COPY_PX
+      && stamp - activeCopy.at >= 0 && stamp - activeCopy.at < VIEW_TOUCH_COPY_MS) {
+      if (activeCopy.blocked) e.stopImmediatePropagation();
+      return;
+    }
+    // No View-only popup under this touch: record nothing.
+    if (!viewPath(e)) return;
+    var blocked = viewAction(e);
+    if (!viewTouch) viewTouch = { fingers: new Map(), moved: false, multi: false, target: e.target };
+    var added = 0;
+    for (var j = 0; j < changed.length; j++) if (!viewTouch.fingers.has(changed[j].identifier)) added++;
+    if (viewTouch.fingers.size + added > 1 || (e.touches && e.touches.length > 1)) viewTouch.multi = true;
+    for (var i = 0; i < changed.length; i++) {
+      // A trusted touchstart with a known identifier is a new finger (its touchend was lost): it gets its own decision.
+      if (viewTouch.fingers.has(changed[i].identifier) && e.isTrusted === false) continue;
+      viewTouch.fingers.set(changed[i].identifier, viewFinger(changed[i], blocked, stamp, e));
+    }
+    if (!changed.length && e.touches && e.touches.length) {
+      var first = e.touches[0];
+      if (!viewTouch.fingers.has(first.identifier)) viewTouch.fingers.set(first.identifier, viewFinger(first, blocked, stamp, e));
+    }
+    // Let the browser scroll natively, but shield later local capture routes for every finger in this gesture.
+    if (blocked) {
+      var sheet = viewSheetDrag();
+      if (sheet && !(e.touches && e.touches.length > 1)) sheet.start(e);
+      e.stopImmediatePropagation();
+    }
+  };
+  var viewTouchMove = function (e) {
+    if (!viewTouch) return;
+    var changed = e.changedTouches || [];
+    var blocked = false;
+    for (var i = 0; i < changed.length; i++) {
+      var finger = viewTouch.fingers.get(changed[i].identifier);
+      if (!finger || !finger.blocked) continue;
+      blocked = true;
+      if (Math.abs(changed[i].clientX - finger.x) > VIEW_TOUCH_SLOP
+        || Math.abs(changed[i].clientY - finger.y) > VIEW_TOUCH_SLOP) {
+        viewTouch.moved = true;
+      }
+    }
+    if (blocked) {
+      var sheet = viewSheetDrag();
+      if (sheet) {
+        sheet.move(e);
+        // A drag under the touch slop still counts as movement: no View-only hint after a sheet drag.
+        if (sheet.dragging()) viewTouch.moved = true;
+      }
+      e.stopImmediatePropagation();
+    }
+  };
+  var viewTouchFinish = function (e, cancelled) {
+    if (!viewTouch) return;
+    var touch = viewTouch;
+    var changed = e.changedTouches || [];
+    var blockedChanged = false;
+    for (var i = 0; i < changed.length; i++) {
+      var finger = touch.fingers.get(changed[i].identifier);
+      if (finger) {
+        if (finger.blocked) blockedChanged = true;
+        touch.fingers.delete(changed[i].identifier);
+      }
+    }
+    if (!changed.length && (!e.touches || !e.touches.length)) {
+      touch.fingers.forEach(function (finger) { if (finger.blocked) blockedChanged = true; });
+      touch.fingers.clear();
+    }
+    if (blockedChanged) {
+      var sheet = viewSheetDrag();
+      if (sheet) sheet.end(e);
+      stopViewEvent(e);
+    }
+    if (touch.fingers.size) return;
+    viewTouch = null;
+    if (!cancelled && blockedChanged && !touch.moved && !touch.multi) {
+      viewHint();
+      viewTouchEchoTarget = touch.target;
+      viewTouchEchoPending = true;
+    }
+  };
+  var viewTouchEnd = function (e) { viewTouchFinish(e, false); };
+  var viewGuard = function (e) {
+    if ((e.type === 'pointerdown' && e.pointerType !== 'touch') || e.type === 'mousedown') viewTouchEchoPending = false;
+    if (e.type === 'click' && viewAction(e) && viewTouchEchoPending
+      && ((e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) || e.pointerType === 'touch'
+        || (e.target === viewTouchEchoTarget && e.detail > 0))) {
+      stopViewEvent(e);
+      viewTouchEchoPending = false;
+      return true;
+    }
+    if (e.type === 'click') viewTouchEchoPending = false;
+    if (!viewAction(e)) return false;
+    stopViewEvent(e);
+    if (e.type === 'click' || e.type === 'keydown') viewHint();
+    return true;
+  };
+  window.addEventListener('touchstart', viewTouchStart, { capture: true, passive: true });
+  window.addEventListener('touchmove', viewTouchMove, { capture: true, passive: false });
+  window.addEventListener('touchend', viewTouchEnd, { capture: true, passive: false });
+  window.addEventListener('touchcancel', function (e) { viewTouchFinish(e, true); }, { capture: true, passive: true });
   ['pointerdown', 'mousedown', 'pointerup', 'click', 'keydown'].forEach(function (t) { window.addEventListener(t, viewGuard, true); });
 
   // ── Alarm scharf schalten: Rückfrage, wenn etwas offen ist (07.10.2026) ──────────────
@@ -7900,8 +8043,10 @@ window.casoraMenuGlass = {
       z-index: var(--casora-popup-z, 2147483000);
       display: none;
       color: var(--primary-text-color, #fff);
+      --casora-view-popup-touch-action: none;
       --casora-popup-grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
     }
+    :host([view-only]) { --casora-view-popup-touch-action: pan-y; }
     :host([open]) { display: block; }
 
     .scrim {
@@ -11346,7 +11491,7 @@ window.casoraMenuGlass = {
         dragging = false;
         var path = e.composedPath ? e.composedPath() : [];
         // Issue 159: a touch that starts on a map moves the map (down too), it never drags the sheet.
-        if (path.some(isMapNode) || (onMap && onMap.id === t.identifier && onMap.x === t.clientX && onMap.y === t.clientY)) return;
+        if (path.some(window._casoraIsMapNode) || (onMap && onMap.id === t.identifier && onMap.x === t.clientX && onMap.y === t.clientY)) return;
         var onGrab = path.indexOf(grab) !== -1;
         tracking = onGrab || content.scrollTop <= 0;
       };
@@ -11389,22 +11534,21 @@ window.casoraMenuGlass = {
         }, 260);
       };
 
-      // HA's map (ha-map) and the map libraries of other cards (MapLibre, Leaflet) pan with one finger.
-      var isMapNode = (n) => !!n && (n.localName === 'ha-map' || (n.classList
-        && (n.classList.contains('maplibregl-map') || n.classList.contains('leaflet-container'))));
       // Noted on the way in: button-card stops a touchstart inside a card with actions and sends its own from the
       // card, so the one that arrives here no longer names the map it began on.
       var onMap = null;
       surface.addEventListener('touchstart', (e) => {
         var t = e.touches && e.touches.length === 1 && e.touches[0];
         if (onMap && t && onMap.id === t.identifier && onMap.x === t.clientX && onMap.y === t.clientY) return;
-        onMap = t && e.composedPath && e.composedPath().some(isMapNode) ? { id: t.identifier, x: t.clientX, y: t.clientY } : null;
+        onMap = t && e.composedPath && e.composedPath().some(window._casoraIsMapNode) ? { id: t.identifier, x: t.clientX, y: t.clientY } : null;
       }, { capture: true, passive: true });
 
       surface.addEventListener('touchstart', start, { passive: true });
       surface.addEventListener('touchmove', move, { passive: false });
       surface.addEventListener('touchend', end);
       surface.addEventListener('touchcancel', end);
+      // The View-only guard (viewTouch*) calls these for a blocked finger; see viewSheetDrag.
+      this._sheetDrag = { start: start, move: move, end: end, dragging: () => dragging };
     }
   }
   customElements.define('casora-popup', CasoraPopup);
@@ -12658,6 +12802,7 @@ window.casoraMenuGlass = {
         }
         var aCls = 'hui-end' + (r.actionBusy ? ' hui-busy' : '') + (r.actionIcon ? ' hui-actx' : '');
         out += '<div' + aLive + (armOnAction ? ' data-casora-arm=""' : '') + ' class="' + aCls + '"'
+          + (armOnAction && !r.actionLive ? ' data-casora-act=""' : '')
           + (r.actionIcon ? (armOnAction ? ' role="button"' : '') + actxLabel(r.action) : '')
           + ' style="font-size:14px;font-weight:700;color:'
           + esc(r.actionBusy ? S.sub : (tone(r.actionTone) || T.blue)) + ';white-space:nowrap;'
@@ -12701,7 +12846,8 @@ window.casoraMenuGlass = {
       }
       out += '</div>';   // .hui-inner
       if (arming) {
-        out += '<div class="hui-cf" data-casora-cf="' + esc(JSON.stringify(r.svc)) + '">'
+        out += '<div class="hui-cf"' + (armOnAction ? ' data-casora-act=""' : '')
+          + ' data-casora-cf="' + esc(JSON.stringify(r.svc)) + '">'
           + esc(r.confirm === true ? 'Bestätigen' : r.confirm) + '</div>';
       }
       out += '</div>';   // .hui-row
@@ -12981,7 +13127,7 @@ window.casoraMenuGlass = {
             + ' data-casora-act="' + esc(JSON.stringify(r.actionLive)) + '"';
         }
         var aCls = (r.actionBusy ? 'hui-busy' : '') + (r.actionIcon ? (r.actionBusy ? ' ' : '') + 'hui-actx' : '');
-        out += '<div' + aLive + (armOnAction ? ' data-casora-arm=""' : '') + (aCls ? ' class="' + aCls + '"' : '')
+        out += '<div' + aLive + (armOnAction ? ' data-casora-arm=""' + (!r.actionLive ? ' data-casora-act=""' : '') : '') + (aCls ? ' class="' + aCls + '"' : '')
           + (r.actionIcon ? (armOnAction ? ' role="button"' : '') + actxLabel(r.action) : '')
           + ' style="font-size:var(--casora-popup-row-action-size, 16px);'
           + 'font-weight:500;color:'
@@ -13023,7 +13169,8 @@ window.casoraMenuGlass = {
       out += '</div>';   // .hui-inner
 
       if (arming) {
-        out += '<div class="hui-cf" data-casora-cf="' + esc(JSON.stringify(r.svc)) + '">'
+        out += '<div class="hui-cf"' + (armOnAction ? ' data-casora-act=""' : '')
+          + ' data-casora-cf="' + esc(JSON.stringify(r.svc)) + '">'
           + esc(r.confirm === true ? 'Bestätigen' : r.confirm) + '</div>';
       }
       out += '</div>';   // .hui-row
@@ -13135,7 +13282,7 @@ window.casoraMenuGlass = {
     return '<style>' + MORE_CSS + '</style>'
       + '<div class="hui-more' + (open ? ' open' : '') + (opts.sub ? ' sub' : '') + '" data-casora-more="' + esc(id) + '"'
       + (opts.remember ? ' data-casora-more-rem=""' : '') + '>'
-      + '<div class="hui-mhd" data-casora-more-tg="" data-casora-nodismiss="" role="button" aria-expanded="' + (open ? 'true' : 'false') + '">'
+      + '<div class="hui-mhd" data-casora-open="" data-casora-more-tg="" data-casora-nodismiss="" role="button" aria-expanded="' + (open ? 'true' : 'false') + '">'
       + '<span class="hui-mlb"><span class="m">' + esc(opts.label || 'Mehr') + '</span>'
       + '<span class="l">' + esc(opts.less || 'Weniger') + '</span>'
       // Blueprint v2 (rule 9): the sub line names what is inside („LED, Tag/Nacht, Akku …“).
@@ -14341,7 +14488,7 @@ window.casoraMenuGlass = {
           + '</div></div></div>';
       });
       out += '</div>';
-      out += '<div class="hui-mov" hidden><div class="hui-movin">'
+      out += '<div class="hui-mov" data-casora-open="" hidden><div class="hui-movin">'
         + '<div class="hui-mback" role="button" aria-label="Back">'
         +   '<svg width="14" height="24" viewBox="0 0 14 24" fill="none"'
         +   ' style="margin-right:2px;pointer-events:none;">'
@@ -14533,7 +14680,7 @@ window.casoraMenuGlass = {
         + '.hui-sl{position:relative;width:100%;height:' + esc(hx) + 'px;box-sizing:border-box;'
         +   'border-radius:var(--casora-popup-row-radius, 24px);overflow:hidden;background:'
         +     (soft() ? S.ctl : 'var(--casora-popup-row-fill, rgba(255,255,255,0.10))') + ';'
-        +   'cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none;}'
+        +   'cursor:ew-resize;touch-action:var(--casora-view-popup-touch-action, none);user-select:none;-webkit-user-select:none;}'
         + '.hui-sl-fill{position:absolute;top:0;bottom:0;' + 'left:0;'
         +   'border-radius:inherit;'
         +   'background:linear-gradient(' + '90deg' + ','
@@ -14573,7 +14720,7 @@ window.casoraMenuGlass = {
       + '.hui-sl{position:relative;width:' + esc(w) + 'px;height:' + esc(h) + 'px;'
       +   'border-radius:var(--casora-popup-control-radius, 37px);overflow:hidden;'
       +   'background:var(--casora-popup-slider-track, rgba(0,0,0,0.34));'
-      +   'cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;}'
+      +   'cursor:ns-resize;touch-action:var(--casora-view-popup-touch-action, none);user-select:none;-webkit-user-select:none;}'
       + '.hui-sl-fill{position:absolute;left:0;right:0;'
       +   (inv ? 'top:0;' : 'bottom:0;')
       +   'background:var(--casora-popup-slider-fill, var(--casora-color-teal, #00C3D0));'
@@ -15139,7 +15286,7 @@ window.casoraMenuGlass = {
     + '.hui-st-side{flex:1;min-width:0;display:flex;flex-direction:column;}'
     + '.hui-st-side .hui-st-seg{margin-top:auto;padding-top:16px;}'
     + '.hui-stage .hui-vs{position:relative;flex:none;width:96px;height:236px;border-radius:30px;overflow:hidden;'
-    +   'background:var(--casora-lps-track, ' + S.ctl + ');cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;'
+    +   'background:var(--casora-lps-track, ' + S.ctl + ');cursor:ns-resize;touch-action:var(--casora-view-popup-touch-action, none);user-select:none;-webkit-user-select:none;'
     +   '-webkit-tap-highlight-color:transparent;outline:none;}'
     + '.hui-stage .hui-vs:focus-visible{outline:2px solid ' + T.ink + ';outline-offset:2px;}'
     + '.hui-stage .hui-vs .hui-sl-fill{position:absolute;left:0;right:0;bottom:0;border-radius:0;'

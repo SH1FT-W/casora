@@ -423,7 +423,7 @@
     const cssHtml = '<style>'
       + '.aq-cl{background:var(--casora-popup-row-fill, rgba(140,115,90,0.07));border-radius:var(--casora-popup-row-radius, 20px);padding:4px 16px;'
       +   'box-shadow:var(--casora-popup-plate-shadow, none);}'
-      + '.aq-cr{position:relative;padding:12px 0 14px;cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;}'
+      + '.aq-cr{position:relative;padding:12px 0 14px;cursor:ew-resize;touch-action:var(--casora-view-popup-touch-action, none);user-select:none;-webkit-user-select:none;outline:none;}'
       + '.aq-cr + .aq-cr{border-top:1px solid var(--casora-popup-divider, rgba(140,115,90,0.12));}'
       + '.aq-cr:focus-visible .aq-ck{box-shadow:0 0 0 2px var(--casora-popup-accent, #5E9E96);}'
       + '.aq-ct{display:flex;align-items:center;gap:10px;text-align:left;font-family:var(--primary-font-family,system-ui);}'
@@ -3245,7 +3245,7 @@
     var open = !!reg[id];
     var headHtml = UI.group([{ icon: has ? progIcon(cur) : ((N && N.icon0) || 'mdi:dishwasher'), iconTone: has ? 'accent' : DIM,
       label: has ? progName(cur, sel) : 'Programm wählen', sub: has ? opts.length + ' Programme' : null, tappable: true }], 'Programm')
-      .replace('<div class="hui-row', '<div data-casora-more-tg="" data-casora-nodismiss="" role="button" aria-expanded="'
+      .replace('<div class="hui-row', '<div data-casora-open="" data-casora-more-tg="" data-casora-nodismiss="" role="button" aria-expanded="'
         + (open ? 'true' : 'false') + '" class="hui-row');
     return '<style>.dw-pick{text-align:left;}.dw-pick>.dw-pbd{display:none;padding-top:8px;}.dw-pick.open>.dw-pbd{display:block;}'
       + '.dw-pick>.dw-phd .hui-chev{transform:rotate(90deg);transition:transform .25s cubic-bezier(.36,0,.16,1);}'

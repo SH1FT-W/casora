@@ -1692,7 +1692,7 @@
       var hasClip = F.clipSources(this._c(), cfg).length > 0;
       var n = 1 + (share ? 1 : 0) + (cfg.ev ? 1 : 0);
       r.innerHTML = '<style>' + PCSS + '</style>'
-        + '<div class="fr" data-frigate-swipe="' + esc(cfg.entity) + '"><img class="po" alt="" hidden><div class="mt"></div>'
+        + '<div class="fr" data-frigate-swipe="' + esc(cfg.entity) + '" data-casora-open=""><img class="po" alt="" hidden><div class="mt"></div>'
         + '<div class="ov frig-noclip" hidden>' + esc(tr('Kein Clip vorhanden')) + '</div>'
         + arrow('left', nav.newer, 'Neuere Erkennung') + arrow('right', nav.older, 'Ältere Erkennung') + '</div>'
         + '<div class="bar' + (n > 1 ? ' n' + n : '') + '" style="--n:' + n + ';"><button class="b dl" type="button"><ha-icon icon="mdi:download"></ha-icon><span>'
@@ -1980,7 +1980,9 @@
     // „Als neu markieren“ ist ein Befehl, kein Weg auf eine andere Seite: ohne Pfeil ›.
     var noChev = function (html) {
       return html.split('class="hui-row').map(function (part) {
-        return part.indexOf('frigate-new:') >= 0 ? part.replace(/<svg class="hui-chev"[\s\S]*?<\/svg>/, '') : part;
+        return part.indexOf('frigate-new:') >= 0
+          ? part.replace(/^([^>]*)(>)/, '$1 data-casora-act=""$2').replace(/<svg class="hui-chev"[\s\S]*?<\/svg>/, '')
+          : part;
       }).join('class="hui-row');
     };
     var infoHtml = (rows.length ? noChev(UI.group(rows, null)) : '') + (nav.length ? (rows.length ? '<div style="height:8px"></div>' : '') + UI.group(nav, null) : '');
@@ -2145,6 +2147,7 @@
       var segs = box.querySelectorAll('.hui-sg');
       for (var i = 0; i < segs.length && i < items.length; i++) {
         segs[i].setAttribute('data-stream', items[i].n);
+        segs[i].setAttribute('data-casora-open', '');
         segs[i].setAttribute('role', 'button');
         segs[i].setAttribute('tabindex', '0');
         segs[i].setAttribute('aria-pressed', items[i].active ? 'true' : 'false');
@@ -2274,7 +2277,7 @@
     +   'padding:20px;background:rgba(0,0,0,0.45);color:rgba(255,255,255,0.88);font-size:15px;font-weight:600;}'
     + '.ld[hidden]{display:none;}.ld small{font-size:13px;font-weight:500;opacity:.8;}'
     + '.tlw{position:relative;margin-top:var(--casora-space-3, 12px);}'
-    + '.tl{position:relative;height:44px;cursor:pointer;touch-action:none;outline:none;'
+    + '.tl{position:relative;height:44px;cursor:pointer;touch-action:var(--casora-view-popup-touch-action, none);outline:none;'
     +   '-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}'
     + '.tl.off{cursor:default;}'
     + '.tl:focus-visible .trk{box-shadow:0 0 0 2px var(--casora-popup-accent, var(--casora-color-teal, #4E9E95));}'
@@ -2882,7 +2885,8 @@
       + '<div data-casora-stage-card="" style="min-height:120px;"></div>' });
   };
   var pill = function (text, mid) {
-    return '<div role="button" tabindex="0" data-casora-mi="' + esc(mid) + '" style="box-sizing:border-box;width:100%;margin-top:10px;height:46px;min-height:46px;'
+    var mutates = /^frigate-seenall:/.test(mid);
+    return '<div role="button" tabindex="0" data-casora-mi="' + esc(mid) + '"' + (mutates ? ' data-casora-act=""' : '') + ' style="box-sizing:border-box;width:100%;margin-top:10px;height:46px;min-height:46px;'
       + 'border-radius:999px;display:flex;align-items:center;justify-content:center;font-family:var(--primary-font-family, system-ui);font-size:14px;font-weight:700;'
       + 'cursor:pointer;background:var(--casora-soft-mehr-fill, var(--casora-soft-control-fill, rgba(140,115,90,0.10)));'
       + 'color:var(--casora-soft-mehr-ink, var(--casora-popup-tiles-text-primary, #3A322B));">'

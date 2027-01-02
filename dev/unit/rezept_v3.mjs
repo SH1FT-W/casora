@@ -51,6 +51,8 @@ R.cal.list = [];
 const IDEA_LINK = { 'sensor.casora_rezept_der_woche': { state: NAME, attributes: Object.assign({}, states['sensor.casora_rezept_der_woche'].attributes, { link: 'https://cookidoo.at/recipes/recipe/de-AT/r123' }) } };
 const ck = (html) => (/<div class="hui-st-act hrs-ck"[^>]*data-casora-link="([^"]+)"[^>]*>.*?Cookidoo-App öffnen/.exec(html) || [])[1];
 assert.equal(ck(R.stageHtml(states)), 'https://cookidoo.de/shopping/de-DE', 'button on the idea stage, German default');
+assert.match(R.stageHtml(states), /<div class="hui-st-act hrs-ck" role="button" tabindex="0" aria-label="[^"]*" data-casora-open="" data-casora-ck="1"/,
+  'the Cookidoo link opens a page: an opening route for a finger');
 assert.equal(R.ckWeb(IDEA_LINK), 'https://cookidoo.at/shopping/de-AT', 'market and locale from the idea link');
 assert.match(R.stageHtml(states), /\.hrs-ck\{[^}]*background:var\(--casora-brand-cookidoo[^}]*color:#fff/, 'Cookidoo green, white word');
 R.cal.list = [{ name: 'Kürbissuppe', when: planDay, min: 30 }];

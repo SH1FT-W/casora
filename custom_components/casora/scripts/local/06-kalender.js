@@ -441,20 +441,20 @@
     /* Abfall (05.10.2026): die Blätter-Knöpfe machen die Überschrift nicht höher als „Heute“
        rechts daneben, sonst beginnt die Monatsplatte tiefer als die rechte Spalte. */
     var nav = '<div style="display:flex;align-items:center;gap:6px;' + (pre === 'w' && SOFT() ? 'margin:-6px 0;' : '') + '">'
-      + (isCur ? '' : '<span class="hcal-tb" data-hcal="' + pre + 'nav:0">Heute</span>')
-      + '<span class="hcal-b" data-hcal="' + pre + 'nav:-1" role="button" aria-label="' + esc((window.casoraTr || String)('Zurück')) + '"><ha-icon icon="mdi:chevron-left"></ha-icon></span>'
-      + '<span class="hcal-b" data-hcal="' + pre + 'nav:1" role="button" aria-label="' + esc((window.casoraTr || String)('Weiter')) + '"><ha-icon icon="mdi:chevron-right"></ha-icon></span></div>';
+      + (isCur ? '' : '<span class="hcal-tb" data-casora-open="" data-hcal="' + pre + 'nav:0">Heute</span>')
+      + '<span class="hcal-b" data-casora-open="" data-hcal="' + pre + 'nav:-1" role="button" aria-label="' + esc((window.casoraTr || String)('Zurück')) + '"><ha-icon icon="mdi:chevron-left"></ha-icon></span>'
+      + '<span class="hcal-b" data-casora-open="" data-hcal="' + pre + 'nav:1" role="button" aria-label="' + esc((window.casoraTr || String)('Weiter')) + '"><ha-icon icon="mdi:chevron-right"></ha-icon></span></div>';
     var g = '<div class="hcal-g">' + ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(function (w) { return '<div class="hcal-w">' + w + '</div>'; }).join('');
     for (var i = 0; i < 42; i++) {
       var d = addD(gs, i), cols = dots(d);
       var cls = 'hcal-d' + (d.getUTCMonth() !== m.getUTCMonth() ? ' o' : '') + (d.getUTCDay() % 6 === 0 ? ' we' : '')
         + (ymd(d) === ymd(today) ? ' t' : '') + (ymd(d) === ymd(sel) ? (selAuto ? ' sa' : '') + ' s' : '');
-      g += '<div class="' + cls + '" data-hcal="' + pre + 'day:' + ymd(d) + '" role="button" aria-label="' + esc(longDate(d)) + '"><div class="hcal-n">' + d.getUTCDate() + '</div>'
+      g += '<div class="' + cls + '" data-casora-open="" data-hcal="' + pre + 'day:' + ymd(d) + '" role="button" aria-label="' + esc(longDate(d)) + '"><div class="hcal-n">' + d.getUTCDate() + '</div>'
         + '<div class="hcal-dots">' + cols.slice(0, 3).map(function (cc) { return '<i style="background:' + esc(cc) + ';"></i>'; }).join('') + '</div></div>';
     }
     g += '</div>';
     var lg = '<div class="hcal-lg">' + legend.map(function (c) {
-      return '<span class="hcal-c' + (c.off ? ' off' : '') + '" data-hcal="' + esc(c.key) + '">' + (c.icon ? '<ha-icon icon="' + esc(c.icon) + '" style="color:' + esc(c.color) + ';"></ha-icon>' : '<i style="background:' + esc(c.color) + ';"></i>') + esc(c.name) + '</span>';
+      return '<span class="hcal-c' + (c.off ? ' off' : '') + '" data-casora-open="" data-hcal="' + esc(c.key) + '">' + (c.icon ? '<ha-icon icon="' + esc(c.icon) + '" style="color:' + esc(c.color) + ';"></ha-icon>' : '<i style="background:' + esc(c.color) + ';"></i>') + esc(c.name) + '</span>';
     }).join('') + '</div>';
     if (SOFT()) return CSS() + '<div class="hcal hs">' + sHead(esc(monthYear(m)), nav, true) + '<div class="hcal-pl">' + g + lg + '</div></div>';
     return CSS() + '<div class="hcal">' + head(esc(monthYear(m)), nav) + g + lg + '</div>';
@@ -642,7 +642,7 @@
             + (e.allDay ? '' : '<b>' + hm(evStart(e)) + '</b>') + '<span>' + esc(e.name) + '</span></div>';
         }).join('') + (wl.length > 4 ? '<div class="hcal-wf">+' + (wl.length - 4) + ' ' + esc((window.casoraTr || function (x) { return x; })('weitere')) + '</div>' : '')
           : '<div class="hcal-wf">Frei</div>';
-        wout += '<div class="' + wcls + '" data-hcal="day:' + ymd(wd) + '"><div class="hcal-wl"><span class="hcal-wn">'
+        wout += '<div class="' + wcls + '" data-casora-open="" data-hcal="day:' + ymd(wd) + '"><div class="hcal-wl"><span class="hcal-wn">'
           + esc(weekday(wd)) + '</span><span class="hcal-wdt">' + wd.getUTCDate() + (dateLoc() ? '' : '.') + '</span></div><div class="hcal-wev">' + wev + '</div></div>';
       }
       var wr = K.ev ? '<div style="font-size:13px;color:' + T.ink3 + ';">' + (wseen.length === 1 ? '1 Termin' : wseen.length + ' Termine') + '</div>' : '';

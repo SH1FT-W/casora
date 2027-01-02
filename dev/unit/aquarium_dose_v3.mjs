@@ -71,6 +71,8 @@ const html = W._casoraAqChanList([{ name: 'Blau', color: '#4C6FD8', value: 100, 
   { name: 'UV', color: '#8E5CC7', value: 0, svc: { domain: 'number' } }], true, UI);
 assert.equal((html.match(/role="slider"/g) || []).length, 2);
 assert.equal((html.match(/data-casora-axis="x"/g) || []).length, 2);
+assert.match(html, /\.aq-cr\{[^}]*touch-action:var\(--casora-view-popup-touch-action, none\)/,
+  'aquarium drag rows consume the scoped popup touch policy');
 assert.ok(!/linear-gradient/.test(html), 'no gradient pill any more');
 assert.ok(/\.aq-cr \.hui-sl-fill::after\{content:""/.test(html), 'knob on the fill');
 assert.ok(!/\.off\b/.test(html), 'no class to keep in step while dragging (0 % keeps its knob)');
@@ -113,4 +115,21 @@ e('button.qa_zweite_pumpe_1_dosieren', 'dev_q', 'dose_1');
 hass.devices.dev_q = { name: 'QA Zweite', area_id: 'keller' };
 hass.devices.dev_p.area_id = 'flur';
 assert.equal(B.dosingSuggest(hass, 'sensor.qa_becken_temperatur'), null);
+// A dosing channel row opens a popup of its own that is not View only: it is no opening row for a View-only popup.
+// The rendered template body (add('gdose', …) in 02-devices.js) is evaluated with the wrapper and a group stub.
+{
+  const tplStart = src.indexOf("add('gdose', `[[[") + "add('gdose', `[[[".length;
+  const tplBody = src.slice(tplStart, src.indexOf(']]]`);', tplStart)).replace('${_c}', JSON.stringify({
+    dose: [{ n: 1, vol: 'number.qa_dose_vol_1', today: 'number.qa_dose_today_1', total: 'number.qa_dose_total_1', btn: 'button.qa_pumpe_1_dosieren' }],
+    labels: ['Kanal 1'],
+  }));
+  W._casoraUI = { group: (rows) => rows.map((r) => `<div class="hui-row" data-casora-mi="${r.entity}"></div>`).join('') };
+  const doseStates = {
+    'number.qa_dose_vol_1': { state: '120', attributes: {} },
+    'number.qa_dose_today_1': { state: '3', attributes: {} },
+    'number.qa_dose_total_1': { state: '90', attributes: {} },
+  };
+  const doseHtml = new Function('window', 'states', tplBody)(W, doseStates);
+  assert.match(doseHtml, /<div class="hui-row" data-aq-dose="/, 'a dosing channel row carries no View-only opening marker');
+}
 console.log('ok aquarium_dose_v3');

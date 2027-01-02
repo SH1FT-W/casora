@@ -365,7 +365,7 @@
     var listHtml = rows.length ? UI.group(rows, null, null, { keepNames: true }).replace(/<img src="casora-tank-logo:(\d+)"[^>]*>/g, function (m, i) { return X.mark(shown[+i], null); })
       : UI.group([{ icon: 'mdi:ev-station', iconTone: 'rgba(255,255,255,0.18)', label: 'Keine kostenlose Ladesäule' }], null);
     if (more) listHtml += '<div class="ch-more" data-no-i18n style="font-size:13px;font-weight:600;text-align:center;margin-top:10px;color:' + k.SUB + '">+ ' + more + '</div>';
-    var seg = '<div class="ch-seg">' + UI.segments(SORTS.map(function (x) { return { label: x[1], active: x[0] === sort, attrs: { 'data-casora-charge-f': x[0] } }; }), null) + '</div>';
+    var seg = '<div class="ch-seg">' + UI.segments(SORTS.map(function (x) { return { label: x[1], active: x[0] === sort, attrs: { 'data-casora-charge-f': x[0], 'data-casora-open': '' } }; }), null) + '</div>';
     var colR = UI.label('In der Nähe') + dots(all, picks, d.radius, k, wide ? 220 : 200) + sp(12) + seg + sp(12) + '<div class="ch-list">' + listHtml + '</div>';
     return wrap(head + (wide
       ? '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--casora-popup-col-gap, 26px);align-items:start"><div>' + colL + '</div><div>' + colR + '</div></div>'

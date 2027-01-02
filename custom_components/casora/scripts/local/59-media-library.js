@@ -64,7 +64,7 @@
   L.rowHtml = function (id) {
     var UI = window._casoraUI;
     if (!UI) return '';
-    return '<div data-casora-library="' + window.casoraEsc(id) + '" role="button" tabindex="0" style="cursor:pointer;">'
+    return '<div data-casora-library="' + window.casoraEsc(id) + '" data-casora-open="" role="button" tabindex="0" style="cursor:pointer;">'
       + UI.group([{ icon: 'mdi:music-box-multiple', iconTone: 'accent', label: 'Mediathek', sub: 'Playlists, Alben und Radio', tappable: true }], null) + '</div>';
   };
 

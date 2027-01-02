@@ -73,6 +73,13 @@ const wc = opened[0].content.cards[0];
 assert.equal(wc.entity, 'light.both');
 assert.deepEqual(wc.targets, ['light.both', 'light.rgb'], 'the wheel sets every listed lamp');
 
+// The Farbe segment only opens the colour wheel page: it sends nothing and is an opening route for a finger.
+stages.length = 0;
+S.render({ gid: 'light.x', flat: { name: null, lights: ['light.both'], room: ['light.both'] } }, 'body', states, hass, null);
+const farbeSeg = stages[0].seg.find((x) => x.label === 'Farbe');
+assert.equal(farbeSeg.svc, undefined, 'the Farbe segment sends nothing');
+assert.equal(farbeSeg.attrs['data-casora-open'], '', 'the Farbe segment is an opening route for a finger');
+
 // casora-core: a segment field carries its data-* (UI.segments, it.attrs).
 const core = read('custom_components/casora/scripts/casora-core.js');
 assert.ok(/\+ '"' : ''\)\n\s+\/\/ it\.attrs[^\n]*\n\s+\+ stAttrs\(it\.attrs\)/.test(core), 'segments pass it.attrs through');

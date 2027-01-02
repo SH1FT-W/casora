@@ -602,7 +602,7 @@
     var T = window._casoraUI.tokens;
     var k = ((value - lo) / (hi - lo) * 100).toFixed(1);
     return '<style>'
-        + '.fb-tb{margin-top:6px;padding:14px 4px 4px;cursor:pointer;touch-action:none;}'
+        + '.fb-tb{margin-top:6px;padding:14px 4px 4px;cursor:pointer;touch-action:var(--casora-view-popup-touch-action, none);}'
         + '.fb-tb-t{position:relative;height:8px;border-radius:999px;pointer-events:none;'
         +   'background:var(--casora-temp-gradient, linear-gradient(90deg,#0A84FF 0%,#64D2FF 30%,#FF9F0A 65%,#FF453A 100%));}'
         + '.fb-tb-k{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:999px;background:#fff;'
@@ -1532,7 +1532,7 @@
      recipe gets no search link. */
   R.ckHtml = function (states, hass, recipe) {
     var t = recipe ? 'Rezept in Cookidoo öffnen' : 'Cookidoo-App öffnen';
-    return '<div class="hui-st-act hrs-ck" role="button" tabindex="0" aria-label="' + esc(t) + '" data-casora-ck="1" data-casora-link="'
+    return '<div class="hui-st-act hrs-ck" role="button" tabindex="0" aria-label="' + esc(t) + '" data-casora-open="" data-casora-ck="1" data-casora-link="'
       + esc(recipe || R.ckWeb(states, hass)) + '"><ha-icon icon="mdi:chef-hat"></ha-icon><span>' + esc(t) + '</span></div>';
   };
   R.stageHtml = function (states) {
@@ -1783,7 +1783,7 @@
     if (!open.length) rows += '<div class="hrl-r" style="cursor:default;"><div class="hrl-i" style="background:' + (sf ? 'color-mix(in srgb, ' + okC + ' 22%, transparent)' : 'rgba(48,209,88,0.2)') + ';"><ha-icon icon="mdi:cart-check" style="--mdc-icon-size:19px;width:19px;height:19px;display:flex;color:' + okC + ';"></ha-icon></div>'
       + '<div class="hrl-t"><div class="hrl-n">Alles eingekauft</div>' + (done.length ? '' : '<div class="hrl-s">Einkaufsliste ist leer</div>') + '</div></div>';
     if (done.length) {
-      rows += '<div class="hrl-r" data-hr-done=""><div class="hrl-i" style="background:rgba(255,255,255,0.08);"><ha-icon icon="' + (T.showDone ? 'mdi:chevron-up' : 'mdi:chevron-down') + '" style="--mdc-icon-size:19px;width:19px;height:19px;display:flex;color:' + K.ink3 + ';"></ha-icon></div>'
+      rows += '<div class="hrl-r" data-hr-done="" data-casora-open=""><div class="hrl-i" style="background:rgba(255,255,255,0.08);"><ha-icon icon="' + (T.showDone ? 'mdi:chevron-up' : 'mdi:chevron-down') + '" style="--mdc-icon-size:19px;width:19px;height:19px;display:flex;color:' + K.ink3 + ';"></ha-icon></div>'
         + '<div class="hrl-t"><div class="hrl-n" style="color:' + K.ink3 + ';">' + done.length + ' erledigt</div></div>'
         + '<div class="hrl-s" style="flex:none;pointer-events:none;">' + (T.showDone ? 'Ausblenden' : 'Anzeigen') + '</div></div>';
       if (T.showDone) rows += done.map(function (i) { return row(i, true); }).join('');
@@ -2012,7 +2012,7 @@
     if (name === 'app' && SF) {
       /* Weich: als beschriftete Zeile wie „Zutaten der Idee“ – steht im breiten „Mehr“ bündig daneben. */
       return '<div style="font-family:' + T.font + ';text-align:left;">' + window._casoraHH.label('Cookidoo')
-        + '<div data-casora-link="https://cookidoo.de/shopping/de-DE" style="display:flex;align-items:center;gap:12px;min-height:var(--casora-soft-row-h, 58px);box-sizing:border-box;padding:var(--casora-soft-row-pad, 10px 16px 10px 10px);cursor:pointer;'
+        + '<div data-casora-open="" data-casora-link="https://cookidoo.de/shopping/de-DE" style="display:flex;align-items:center;gap:12px;min-height:var(--casora-soft-row-h, 58px);box-sizing:border-box;padding:var(--casora-soft-row-pad, 10px 16px 10px 10px);cursor:pointer;'
         + 'border-radius:var(--casora-popup-row-radius, 24px);background:var(--casora-soft-row-fill, rgba(140,115,90,0.07));-webkit-tap-highlight-color:transparent;">'
         + '<div style="flex:none;width:var(--casora-soft-icon-size, 38px);height:var(--casora-soft-icon-size, 38px);border-radius:var(--casora-soft-icon-radius, 50%);display:grid;place-items:center;background:var(--casora-soft-icon-off, rgba(140,115,90,0.12));pointer-events:none;">'
         + '<ha-icon icon="mdi:chef-hat" style="--mdc-icon-size:19px;width:19px;height:19px;display:flex;color:var(--casora-popup-tiles-text-primary, #2E2721);"></ha-icon></div>'
@@ -2022,7 +2022,7 @@
     }
     if (name === 'app') {
       return '<div style="font-family:' + T.font + ';text-align:left;">' + (window._casoraHH ? window._casoraHH.pillCss : '')
-        + '<div class="hh-pills" style="justify-content:flex-start;"><div class="hh-pill" data-casora-link="https://cookidoo.de/shopping/de-DE">'
+        + '<div class="hh-pills" style="justify-content:flex-start;"><div class="hh-pill" data-casora-open="" data-casora-link="https://cookidoo.de/shopping/de-DE">'
         + '<ha-icon icon="mdi:open-in-new" style="--mdc-icon-size:18px;width:18px;height:18px;display:flex;pointer-events:none;"></ha-icon>'
         + '<span style="pointer-events:none;">Cookidoo-App öffnen</span></div></div></div>';
     }
@@ -2081,12 +2081,12 @@
       var rec = has && !running && CK_RECIPE.test(a.link || '');
       out += '</div><div class="hri-b" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">'
         // A known Cookidoo recipe (owner 11.12.2026): one button opens it in the app (R.ckOpen), no second app button.
-        + (rec ? btn('Rezept in Cookidoo öffnen', 'data-casora-ck="1" data-casora-link="' + esc(a.link) + '"', true) : '')
+        + (rec ? btn('Rezept in Cookidoo öffnen', 'data-casora-open="" data-casora-ck="1" data-casora-link="' + esc(a.link) + '"', true) : '')
         + (has && !running && (a.zutaten || []).length ? btn('Auf die Einkaufsliste', 'data-casora-svc="' + esc(JSON.stringify(window.casoraSvc('casora_rezept_auf_liste'))) + '"', false) : '')
         + (!running ? btn(has ? 'Andere Idee' : 'Idee holen', 'data-casora-svc="' + esc(JSON.stringify(window.casoraSvc('casora_rezept_neu'))) + '"', !has) : '')
         /* Cookidoo-App (24.09.2026): /shopping/* ist ein Universal Link der Cookidoo-App (apple-app-site-association),
            iPhone/iPad springt damit in die App (Einkaufsliste), ohne App bzw. am Mac öffnet cookidoo.de. */
-        + (SF || rec ? '' : btn('Cookidoo-App öffnen', 'data-casora-link="https://cookidoo.de/shopping/de-DE"', false))
+        + (SF || rec ? '' : btn('Cookidoo-App öffnen', 'data-casora-open="" data-casora-link="https://cookidoo.de/shopping/de-DE"', false))
         + '</div></div>';
       return out;
     }
@@ -4961,7 +4961,7 @@
           svc: { domain: 'light', service: 'turn_on', data: wd, target: { entity_id: colT } } }];
       }
       // Only one field is chosen: the one every lit lamp shows; lamps in different modes – none.
-      seg = seg.concat([{ label: tr('Farbe'), active: same === 'col', attrs: { 'data-casora-wheel': colT.join(',') } }]);
+      seg = seg.concat([{ label: tr('Farbe'), active: same === 'col', attrs: { 'data-casora-wheel': colT.join(','), 'data-casora-open': '' } }]);
       if (same === 'col' && !curLbl) curLbl = tr('Farbe');
     }
     // The ring in the lamps' colours: one colour when they agree, else blended along the ring in list order.

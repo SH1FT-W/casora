@@ -224,6 +224,7 @@ tap('velair-step:' + ID + '|temperature|+');
 tap('velair-step:' + ID + '|start|-');
 html = V.sec('plan', ID, states, hass, null);
 assert.ok(/Zeitfenster bearbeiten/.test(html) && /06:45/.test(html) && /21,5/.test(html), 'editor shows the draft');
+assert.match(html, /data-casora-mi="velair-save:[^"]+" data-casora-act=""/, 'rendered Save is marked as a mutation');
 tap('velair-save:' + ID);
 await new Promise((res) => setImmediate(res));
 assert.deepEqual(calls.pop(), { d: 'velair', s: 'set_daily_schedule', data: { entity_id: ID, weekday: 'tuesday', blocks: [
@@ -238,6 +239,8 @@ assert.deepEqual(c.data.blocks.map((b) => b.start), ['07:00', '18:00', '19:00'],
 assert.equal(c.data.blocks[2].temperature, 21, 'new slot: the climate target');
 assert.equal(c.data.blocks[2].hvac_mode, undefined, 'mode of the block before it (none at 07:00)');
 tap('velair-edit:' + ID + '|1');
+html = V.sec('plan', ID, states, hass, null);
+assert.match(html, /data-casora-mi="velair-del:[^"]+" data-casora-act=""/, 'rendered Delete is marked as a mutation');
 tap('velair-del:' + ID);
 await new Promise((res) => setImmediate(res));
 await new Promise((res) => setImmediate(res));

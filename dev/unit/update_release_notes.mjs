@@ -30,4 +30,6 @@ assert.equal(await notesOf(hassWith('update.empty', { release_notes: '', message
 assert.equal(await notesOf(hassWith('update.none', { release_notes: null, messages: [] }), 'update.none'), '', 'null notes -> empty');
 assert.equal(await notesOf(hassWith('update.nullans', null, { release_summary: 'S' }), 'update.nullans'), 'S', 'null answer -> summary');
 
+assert.ok(read('custom_components/casora/scripts/local/17-update-detail.js').includes("'<div data-casora-link=\"' + esc(link) + '\" data-casora-open=\"\" style=\"cursor:pointer;"), 'the all-notes link is an opening row (it opens the release page, sends nothing)');
+
 console.log('update_release_notes: ok');

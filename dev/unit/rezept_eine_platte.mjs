@@ -63,6 +63,7 @@ plate(todo, '.hrl', '.hrl-r');
 assert.equal((todo.match(/class="hrl-r" data-casora-svc="/g) || []).length, 2, 'open items tick (update_item)');
 assert.match(todo, /&quot;service&quot;:&quot;update_item&quot;|"service":"update_item"/, 'tick service');
 assert.match(todo, /data-hr-done=""/, 'done items fold');
+assert.match(todo, /data-hr-done="" data-casora-open=""/, 'the done row is an opening row: it folds, no service');
 
 // Empty list: the sub line under "Alles eingekauft" needs a phrase entry in every language (it showed German).
 R.todo.items = [];

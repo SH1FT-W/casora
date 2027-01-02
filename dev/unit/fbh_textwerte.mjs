@@ -29,4 +29,10 @@ states['sensor.next'].state = '19.5';
 groups.length = 0;
 F.sec('det', { id: 'climate.bad', next: 'sensor.next' }, states, {});
 assert.ok(groups.flatMap((g) => g.rows).some((r) => r.label === 'Nächste Solltemperatur' && r.value === '19,5 °C'), 'Zahl: Zeile da');
+// A room row opens the room's own popup, which is not View only: it is no opening row for a View-only popup.
+const groupStub = w._casoraUI.group;
+w._casoraUI.group = (rows) => rows.map((r) => `<div class="hui-row" data-casora-mi="${r.entity}"></div>`).join('');
+const roomHtml = F.sec('rooms', { id: 'climate.bad', rooms: [{ id: 'climate.bad', name: 'Bad' }] }, states, {});
+w._casoraUI.group = groupStub;
+assert.match(roomHtml, /<div class="hui-row" data-fbh-room="/, 'a heating room row carries no View-only opening marker');
 console.log('ok fbh_textwerte');

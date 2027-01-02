@@ -70,7 +70,7 @@ const pap = window.casoraDevice.waste(hass, vars).bins.find((b) => b.label === '
 assert.ok(cell(month, day(2)).includes('background:' + bio), 'Bio-Tag markiert');
 if (day(5).getMonth() === day(2).getMonth() || cell(month, day(5))) assert.ok(cell(month, day(5)).includes('background:' + pap), 'Papier-Tag markiert');
 assert.ok(!/<i style/.test(cell(month, day(3))), 'Tag ohne Abholung ohne Punkt');
-assert.match(month, /hcal-d[^"]* s" data-hcal="wday:/, 'nächster Abholtag gewählt');
+assert.match(month, /hcal-d[^"]* s" (?:data-casora-open="" )?data-hcal="wday:/, 'nächster Abholtag gewählt');
 assert.match(month, /data-hcal="wbin:sensor.bio"/, 'Legende mit den Tonnen');
 // Tag: Abholung am gewählten Tag.
 assert.match(run('wday'), /Bio/);

@@ -517,7 +517,8 @@
       + btnHtml(PLUS, 1, disUp) + '</div>';
   };
   var buttonHtml = function (text, mid, primary) {
-    return '<div role="button" tabindex="0" data-casora-mi="' + esc(mid) + '" style="flex:1 1 0;min-width:0;box-sizing:border-box;min-height:44px;'
+    var mutates = /^velair-(save|del):/.test(mid);
+    return '<div role="button" tabindex="0" data-casora-mi="' + esc(mid) + '"' + (mutates ? ' data-casora-act=""' : '') + ' style="flex:1 1 0;min-width:0;box-sizing:border-box;min-height:44px;'
       + 'display:flex;align-items:center;justify-content:center;padding:0 16px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:700;'
       + 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'
       + (primary ? 'color:var(--casora-soft-glyph, #fff);background:var(--casora-popup-accent, var(--casora-color-teal, #4E9E95));'

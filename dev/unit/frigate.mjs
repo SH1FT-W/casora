@@ -44,6 +44,13 @@ loadCoreAgo(window);
 globalThis.casoraLocale = () => 'de-DE';
 globalThis.document = { querySelector: () => null };
 const src = (p) => fs.readFileSync(new URL('../../custom_components/casora/scripts/local/' + p, import.meta.url), 'utf8');
+// casora-frigate-rec draws its timeline CSS into a shadow root: keep the classes and the html it sets (a fake root;
+// any other member is a stub). Defined classes are fine here: the module checks customElements only before use.
+const recDefs = {};
+let recHtml = '';
+const anyEl = () => new Proxy(function () {}, { get: () => anyEl(), apply: () => anyEl(), construct: () => anyEl() });
+globalThis.HTMLElement = class { attachShadow() { return { set innerHTML(h) { recHtml = h; }, querySelector: () => anyEl(), querySelectorAll: () => [] }; } };
+globalThis.customElements = { get: () => null, define: (n, c) => { recDefs[n] = c; }, whenDefined: () => new Promise(() => {}) };
 new Function(src('23-frigate.js'))();
 const F = window._casoraFrigate;
 const n = (x) => (x == null ? x : String(x).replace(/\u00a0/g, ' '));
@@ -356,6 +363,8 @@ F.sec('ev', c, states, rvWs);
 await advance(20);
 let rh = n(F.sec('ev', c, states, rvWs));
 assert.ok(/kind\|alert/.test(rh) && /kind\|detection/.test(rh) && /kind\|unseen/.test(rh) && /frigate-fx:/.test(rh), 'Review-Chips: eine Reihe Alle · Alarme · Erkennungen · Neu, dahinter „Filter“');
+assert.match(rh, /data-casora-mi="frigate-seenall:[^"]+" data-casora-act=""/,
+  'the rendered Alle als gesehen markieren pill carries the View-only mutation marker');
 // B10: „Neu“ zählt die ungesehenen Alarme – dieselbe Zahl wie Kachel und Kopf.
 assert.ok(/>Neu<\/span><span[^>]*>2<\/span>/.test(rh), 'Neu mit Anzahl 2');
 assert.equal(F.unseen(ID), 2, 'Chip = F.unseen');
@@ -464,6 +473,20 @@ assert.equal(F.tlFrac(1800, 0, 3600), 0.5); assert.equal(F.tlTime(1.4, 0, 3600),
 assert.equal(F.tlKey('ArrowRight', false, 100, 0, 3600), 110); assert.equal(F.tlKey('ArrowLeft', true, 100, 0, 3600), 40);
 assert.equal(F.tlKey('ArrowLeft', false, 5, 0, 3600), 0, 'nicht vor den Anfang'); assert.equal(F.tlKey('PageUp', false, 100, 0, 3600), 400);
 assert.equal(F.tlKey('End', false, 100, 0, 3600), 3600); assert.equal(F.tlKey('a', false, 100, 0, 3600), null);
+// The timeline (.tl) is touchable only where the popup host allows it: view-only popups pass the finger through to scroll.
+const recEl = new recDefs['casora-frigate-rec']();
+recEl.setConfig({ entity: ID, start: 0, len: 3600 }); recEl.hass = hass;
+assert.match(recHtml, /\.tl\{[^}]*touch-action:var\(--casora-view-popup-touch-action, none\)/, 'the timeline consumes the scoped popup touch policy');
+// The recording detail's picture takes a finger swipe to the newer or older event (navGo): a View-only opening route.
+const clipEl = new recDefs['casora-frigate-clip']();
+clipEl.setConfig({ entity: ID, nav: { newer: 'ev-newer', older: 'ev-older', rv: true, back: false } });
+clipEl.setAttribute = () => {};
+clipEl.hass = hass;
+assert.match(recHtml, /<div class="fr" data-frigate-swipe="[^"]*" data-casora-open="">/,
+  'the swipe picture of a recording detail is an opening route for a finger');
+// The live popup's stream fields pick a finger's tap in the touchend route (not a click): an opening route too.
+assert.match(src('23-frigate.js'), /segs\[i\]\.setAttribute\('data-casora-open', ''\);/,
+  'the stream fields of the live popup are opening routes for a finger (they only change the picture)');
 assert.equal(F.path(c, 'vod', 100, 200), '/api/frigate/frigate/vod/gartentor/start/100/end/200/master.m3u8');
 assert.equal(F.path(c, 'vodev', 'e1'), '/api/frigate/frigate/vod/event/e1/master.m3u8');
 assert.equal(F.path(c, 'rec', 100, 200), '/api/frigate/frigate/recording/gartentor/start/100/end/200');
@@ -695,12 +718,18 @@ delete window.casoraLocale;
   calls.length = 0;
   const lat = F.hold(rvWs, ID).find((x) => x.t === 'Letzte Erkennung');
   assert.ok(lat, 'Eintrag da');
+  const group = window._casoraUI.group;
+  window._casoraUI.group = (rows) => rows.map((r) => '<div class="hui-row" data-casora-mi="' + r.entity
+    + '"><svg class="hui-chev"></svg></div>').join('');
   lat.fn();
   assert.equal(opened[0].title, 'Letzte Erkennung', 'sofort ein Popup mit „Wird geladen …“ (A8)');
   for (let i = 0; i < 30 && opened.length < 2; i++) await advance(50);
+  window._casoraUI.group = group;
   const det = opened[opened.length - 1];
   assert.equal(det._frigView, 'detail', 'Detail geöffnet');
   assert.equal(det.content.fields.m.card.rv, 'r1', 'die neueste Review');
+  assert.match(det.content.fields.i, /<div class="hui-row[^>]*data-casora-act=""/,
+    'the rendered Als neu markieren row carries the View-only mutation marker');
   assert.ok(typeof det.back === 'function', 'Weg zurück zum Kamera-Popup');
   assert.equal(det.dismiss_on_background, false, 'Tippen ins Leere schließt nicht');
   assert.equal(det.eyebrow, 'Hofkamera', 'Name der Kachel über dem Titel (B13, fix3 #2)');

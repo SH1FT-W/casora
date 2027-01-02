@@ -10,6 +10,8 @@ const a = src.indexOf('  var tp = null, tapAt = 0;');
 const b = src.indexOf("document.addEventListener('touchend'", a);
 assert.ok(a > 0 && b > a, 'tap handler found');
 const block = src.slice(a, src.indexOf('\n', b) + 1);
+// HA's own dialog can switch the device and knows no View only: its row must not count as an opening row.
+assert.match(src, /'<div data-casora-native="' \+ esc\(id\) \+ '" class="hui-row'/, 'the HA dialog row carries no opening marker');
 
 const L = {};
 const document = { addEventListener: (t, fn) => { L[t] = fn; } };
