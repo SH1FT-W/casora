@@ -8,13 +8,17 @@
 //   L.kind(node)           → 'covers' | 'list': how the children of a node are shown
 //   L.match(nodes, words)  → the children whose title holds every word (the field „In dieser Liste suchen“)
 //   L.play(id, node, how)  → the service call; how: '' plays now, 'add' appends to the queue (MEDIA_ENQUEUE 2097152)
+//   L.bar(st, wide, viewOnly) → what the bar under the page shows for the player (nothing while it is not playing)
 //   L.open(entityId)       opens the page; ‹ in the head leads one level up, from the start page to the popup before
+// The bar under the page shows the song of the player (position, pause or play, next, volume on wide screens); its
+// title opens the Player popup, whose ‹ comes back to this level (_openPlayer).
 // Players with SEARCH_MEDIA (4194304) search their whole service (media_player/search_media), the others the open list.
 // Titles and pictures come from the service: text through textContent only, picture addresses through casoraSafeUrl.
 (function () {
   if (window._casoraMediaLibrary) return;
   var L = window._casoraMediaLibrary = {};
   var BROWSE = 131072, PLAY = 512, ENQUEUE = 2097152, SEARCH = 4194304;
+  var SEEK = 2, PAUSE = 1, VOLUME = 4, NEXT = 32, RESUME = 16384;
   var STEP = 60;   // rows drawn at once; the next ones when the end comes near
   var T = function (s) { return window.casoraTr ? window.casoraTr(s) : s; };
   var has = function (st, bit) { return (Number(((st || {}).attributes || {}).supported_features || 0) & bit) !== 0; };
@@ -32,6 +36,20 @@
   L.match = function (nodes, q) {
     var words = fold(q).split(/\s+/).filter(Boolean);
     return (nodes || []).filter(function (n) { var t = fold(n.title); return words.every(function (w) { return t.indexOf(w) > -1; }); });
+  };
+  // The bar: a player that is not playing or paused (off, idle, unavailable) has no song to show, so no bar. A View only
+  // player (viewOnly) shows the song without controls. The volume only on wide screens.
+  L.bar = function (st, wide, viewOnly) {
+    var a = (st && st.attributes) || {}, show = !!st && /^(playing|paused|buffering)$/.test(st.state);
+    var ctl = show && !viewOnly, playing = !!st && st.state === 'playing', dur = parseFloat(a.media_duration);
+    return {
+      show: show,
+      line: show && dur > 0,
+      knob: show && dur > 0 && !viewOnly && has(st, SEEK),
+      playPause: ctl && (playing ? has(st, PAUSE) : has(st, RESUME)),
+      next: ctl && has(st, NEXT),
+      volume: ctl && !!wide && has(st, VOLUME) && a.volume_level != null,
+    };
   };
   L.play = function (id, node, how) {
     var data = { media_content_id: node.media_content_id, media_content_type: node.media_content_type };
@@ -69,7 +87,9 @@
   };
 
   // Own layer (position + z-index): the popup's ground is positioned and would be painted over plain text and rows.
-  var CSS = ':host{display:block;position:relative;z-index:1;padding:0 16px 6px;font-family:var(--casora-font,inherit);color:var(--ml-ink);text-align:left;}'
+  var CSS = ':host{display:block;position:relative;z-index:1;padding:0 16px 6px;font-family:var(--casora-font,inherit);color:var(--ml-ink);text-align:left;'
+    + '--ml-ground:linear-gradient(var(--casora-popup-tint,var(--ha-dialog-surface-background,var(--ha-dialog-background,rgba(0,0,5,0.5)))),var(--casora-popup-tint,var(--ha-dialog-surface-background,var(--ha-dialog-background,rgba(0,0,5,0.5)))))'
+    + ',var(--ha-dialog-surface-background,var(--ha-dialog-background,rgb(24,23,27)));}'
     + '*{box-sizing:border-box;}button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}'
     + 'button:focus-visible,input:focus-visible{outline:2px solid var(--ml-ink);outline-offset:2px;}'
     + '.bar{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:12px;}'
@@ -91,6 +111,23 @@
     + '.act{flex:none;width:48px;height:48px;display:grid;place-items:center;color:var(--ml-ink2);}'
     + '.on .nm{color:var(--ml-acc);}.on .num{color:var(--ml-acc);}'
     + '.msg{padding:28px 8px;text-align:center;color:var(--ml-ink2);font-size:15px;line-height:1.45;}.msg button{display:inline-block;margin-top:14px;height:44px;padding:0 20px;border-radius:22px;background:var(--ml-fill);color:var(--ml-ink);font-weight:600;}'
+    + '.np{position:sticky;bottom:0;z-index:2;margin:0 -16px;padding:8px 16px 14px;background:var(--ml-ground);}.np:empty{display:none;}'
+    + '.np-row{display:flex;align-items:center;gap:12px;}'
+    + '.np-me{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;min-height:52px;}'
+    + '.np-me .pic{flex:none;width:52px;border-radius:10px;}.np-me .pic ha-icon{--mdc-icon-size:22px;}'
+    + '.np-tx{display:flex;flex-direction:column;min-width:0;}'
+    + '.np-t,.np-s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.np-t{font-size:15px;font-weight:650;}.np-s{font-size:13px;color:var(--ml-ink2);}'
+    + '.np-k{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--ml-line);color:var(--ml-ink);cursor:pointer;}'
+    + '.np-k.lg{background:var(--ml-acc);color:var(--ml-on);}.np-k ha-icon{--mdc-icon-size:26px;}'
+    + '.np-vol{flex:0 0 min(220px,30%);min-width:0;}'
+    // The time played, the line and the length on one row; the line's finger area is 44 px high, its layout 5 px.
+    + '.hm-prog{display:flex;align-items:center;gap:10px;margin-bottom:6px;}'
+    + '.hm-pos,.hm-len{flex:none;min-width:40px;font-size:12px;line-height:1;color:var(--ml-ink2);font-variant-numeric:tabular-nums;white-space:nowrap;}.hm-pos{text-align:right;}'
+    + '.hm-seek{position:relative;flex:1 1 auto;min-width:0;padding:22px 0;margin:-22px 0;cursor:pointer;touch-action:pan-y;outline:none;user-select:none;-webkit-user-select:none;}'
+    + '.hm-track{position:relative;flex:1 1 auto;min-width:0;height:5px;border-radius:999px;background:var(--ml-line);}.hm-seek .hm-track{overflow:visible;}'
+    + '.hm-fill{position:relative;height:100%;border-radius:999px;background:var(--ml-ink);}'
+    + '.hm-knob{position:absolute;right:-8px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#fff;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.28);transition:transform .12s ease;}'
+    + '.hm-seek.drag .hm-knob,.hm-seek:focus-visible .hm-knob{transform:scale(1.25);}'
     + '.busy{opacity:.55;pointer-events:none;}@media (prefers-reduced-motion:no-preference){.pic img{transition:opacity .2s ease;}}';
 
   var el = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -99,17 +136,43 @@
   var defined = function () { return !!customElements.get('casora-media-library'); };
   if (!defined()) customElements.define('casora-media-library', class extends HTMLElement {
     setConfig(c) {
+      // Opened by L.open (or back from the Player popup): the way back and the levels kept come with it.
+      var p = L._pending && L._pending.id === c.entity ? L._pending : null;
+      L._pending = null;
       this._id = c.entity;
-      this._path = [];
+      this._from = p ? p.from : this._from;
+      this._path = p && p.path ? p.path : [];
       if (this.shadowRoot) return;
       this.attachShadow({ mode: 'open' });
       window.casoraTap(this.shadowRoot, 'button', function (b) { if (b._do) b._do(); });
+      // A press on the bar (a finger or the mouse on the seek or the volume) holds the bar still until the gesture is over.
+      // The gesture's end is heard on window in the capture phase: a tap handler stops the touchend further down, and the
+      // seek and the slider handle their own touchend after this one. So the repaint waits until that event is handled.
+      // A finger's pointerup comes before its touchend: the touch ends at touchend (or touchcancel) once no finger is left.
+      var end = this._npDragEnd = () => {
+        if (!this._npDrag) return;
+        this._npDrag = false;
+        if (this._npDirty) setTimeout(() => this._npPaint(), 0);
+      };
+      var notTouch = (ev) => { if (ev.pointerType !== 'touch') end(); };
+      var noFinger = (ev) => { if (!ev.touches || !ev.touches.length) end(); };
+      this._npWin = [['pointerup', notTouch], ['pointercancel', notTouch], ['touchend', noFinger], ['touchcancel', noFinger],
+        ['resize', () => this._npPaint()]];   // the volume shows from 760 px wide on: the window's width, at once
+      this._npWin.forEach((x) => window.addEventListener(x[0], x[1], true));
+      // Only a press that starts on the bar holds it, not a row of the list.
+      this.shadowRoot.addEventListener('pointerdown', (ev) => { if (this._np && this._np.contains(ev.target)) this._npDrag = true; });
     }
     set hass(h) {
       var first = !this._hass;
       this._hass = h;
-      if (first && this._id) this._go(null);
-      else this._mark();
+      if (first && this._id) { if (this._path.length) this._restore(); else this._go(null); }
+      else { this._mark(); this._npPaint(); }
+    }
+    disconnectedCallback() {
+      (this._npWin || []).forEach((x) => window.removeEventListener(x[0], x[1], true));
+      this._npFade(false);
+      if (this._io) this._io.disconnect();
+      clearTimeout(this._qT);
     }
     getCardSize() { return 8; }
     get _st() { return (((this._hass || {}).states) || {})[this._id]; }
@@ -163,6 +226,9 @@
       this.style.setProperty('--ml-line', 'var(--casora-popup-row-line, rgba(127,127,127,0.18))');
       this.style.setProperty('--ml-acc', 'var(--casora-popup-accent, var(--primary-color))');
       var b = el('div', 'body'); r.appendChild(b);
+      this._np = el('div', 'np'); r.appendChild(this._np);
+      this._npKey = null; this._npDrag = false; this._npDirty = false;
+      this._npPaint();
       return b;
     }
     // Remembers what the page shows on the current level (words, search results, scroll position) before another level
@@ -182,13 +248,169 @@
       if (this._failed && this._path.length) this._failed = false;
       else if (this._path.length > 1) this._path.pop();
       else return false;
-      var top = this._path[this._path.length - 1], v = top._view || {};
+      this._showView(this._path[this._path.length - 1]._view || {});
+      return true;
+    }
+    // The level on screen again from what _keep saved (after ‹, or when the page comes back from the Player popup).
+    _restore() { this._showView((this._path[this._path.length - 1] || {})._view || {}); }
+    _showView(v) {
       this._q = v.q || ''; this._found = v.found || null; this._note = ''; this._run = (this._run || 0) + 1;
       this._paint(v.rows);
       this._scrollTo(v.scroll || 0);
       // A search that did not finish before the level was left runs again; a finished one keeps its results.
       if (has(this._st, SEARCH) && this._q.length > 1 && !this._found) this._type(this._q, true, v.rows);
-      return true;
+    }
+    // The Player popup of this player. Its ‹ comes back here: the same levels, words and scroll, no new browse.
+    _openPlayer() {
+      if (!window._casoraNotifyOpenViaCard) return;
+      var id = this._id, from = this._from, path = this._path.slice(0), P = window.casoraPopup;
+      this._keep();
+      window._casoraBackNext = { at: Date.now(), fn: function () {
+        if (L.open(id, from, path)) return;
+        // The player is unavailable now: the library cannot open; back to the popup it came from, else close.
+        if (from) P.open(from); else P.close();
+      } };
+      // The arguments of the player call (09-weich-wiedergabe.js, 47-media-extra.js): noTile and popupOnly.
+      window._casoraNotifyOpenViaCard(id, function (ok) {
+        if (ok) return;
+        window._casoraBackNext = null;
+        if (P) P.moreInfo(id);
+      }, null, true, false, true);
+    }
+    // The bar under the page. Paints only what changed: a new bar when the song, the volume or the controls change, and
+    // no repaint while a finger holds a slider (it is painted once the finger lifts). The position runs on its own.
+    _npPaint() {
+      var np = this._np;
+      if (!np) return;
+      var st = this._st, a = (st && st.attributes) || {}, UI = window._casoraUI;
+      var wide = window.innerWidth > 760, viewOnly = !!(window.casoraViewOnly && window.casoraViewOnly(this._id));
+      var b = L.bar(st, wide, viewOnly);
+      this._npFade(!!b.show && !!UI);
+      // A bar that leaves ends its hold too: the touchend of that finger lands on the removed bar and never reaches the window.
+      if (!b.show || !UI) { this._npKey = null; this._npDrag = this._npDirty = false; np.textContent = ''; return; }
+      if (this._npDrag) { this._npHeldLength(a); this._npDirty = true; return; }
+      this._npDirty = false;
+      var pic = a.entity_picture_local || a.entity_picture || '';
+      var muted = !!a.is_volume_muted, vol = Math.round((Number(a.volume_level) || 0) * 100);
+      var key = JSON.stringify([b, st.state, a.media_title, a.media_artist, a.app_name, a.source, a.media_album_name, pic, vol, muted, a.media_duration]);
+      if (key !== this._npKey) { this._npKey = key; this._npBuild(np, b, st, a, pic, muted, vol, UI); }
+      this._npSync(st, a);
+    }
+    // A finger holds the bar: the held elements stay, so a new length is written into them in place. The seek code reads
+    // the length from data-np-dur; no valid length (radio) writes an empty one, so the seek sends nothing. A still finger
+    // shows its place in the new length (the fill keeps its width). On this branch the seek code keeps the seconds of the
+    // last finger move, so a finger that does not move after the change still releases at the old seconds, until the drag
+    // is held as a place on the line (the core change of another branch).
+    _npHeldLength(a) {
+      var f = this._npFill, s = this._npSeek;
+      if (!f || !s) return;
+      var dur = parseFloat(a.media_duration), ok = dur > 0 && isFinite(dur), v = ok ? String(dur) : '';
+      if (s.getAttribute('data-np-dur') === v) return;
+      [s, f, this._npPos].forEach(function (n) { if (n) n.setAttribute('data-np-dur', v); });
+      if (!ok) return;
+      var C = window._casoraNPClock, sec = dur * parseFloat(f.style.width) / 100;
+      s.setAttribute('aria-valuemax', String(Math.round(dur)));
+      if (this._npLen) this._npLen.textContent = C(dur);
+      if (s.classList.contains('drag')) {
+        if (this._npPos) this._npPos.textContent = C(sec);
+        this._npSeekAria(sec, dur);
+      }
+    }
+    // The seek's aria place: sec seconds of a song dur seconds long.
+    _npSeekAria(sec, dur) {
+      var s = this._npSeek;
+      if (!s) return;
+      s.setAttribute('aria-valuenow', String(Math.round(sec)));
+      s.setAttribute('aria-valuetext', window._casoraNPClock(sec) + ' / ' + window._casoraNPClock(dur));
+    }
+    // The popup's bottom fade (more-below) would lie over the bar: while the bar shows, the popup has np-bar.
+    _npFade(on) {
+      var P = window.casoraPopup, pop = P && P.element;
+      if (!pop) return;
+      if (on) pop.setAttribute('np-bar', ''); else pop.removeAttribute('np-bar');
+    }
+    _npBuild(np, b, st, a, pic, muted, vol, UI) {
+      // The focus on a key of the old bar goes to the same key of the new one (the pause key is a play key then).
+      var was = this.shadowRoot && this.shadowRoot.activeElement, wasKey = was && was._npKind, keys = {};
+      np.textContent = '';
+      this._npFill = this._npPos = this._npSeek = this._npLen = null;
+      var id = this._id, playing = st.state === 'playing';
+      if (b.line) {
+        var dur = parseFloat(a.media_duration);
+        var prog = el('div', 'hm-prog'), at = this._npPos = el('span', 'hm-pos');
+        var track = el('div', 'hm-track'), fill = el('div', 'hm-fill');
+        fill.setAttribute('data-np-ent', id); at.setAttribute('data-np-ent', id);
+        prog.appendChild(at);
+        if (b.knob) {
+          var seek = this._npSeek = el('div', 'hm-seek');
+          seek.setAttribute('role', 'slider'); seek.setAttribute('tabindex', '0');
+          seek.setAttribute('aria-label', T('Wiedergabeposition')); seek.setAttribute('aria-valuemin', '0');
+          seek.setAttribute('aria-valuemax', String(Math.round(dur)));
+          seek.setAttribute('data-np-seek', id); seek.setAttribute('data-np-dur', String(dur));
+          fill.appendChild(el('i', 'hm-knob'));
+          track.appendChild(fill); seek.appendChild(track); prog.appendChild(seek);
+        } else { track.appendChild(fill); prog.appendChild(track); }
+        prog.appendChild(this._npLen = el('span', 'hm-len', window._casoraNPClock(dur)));
+        np.appendChild(prog);
+        this._npFill = fill;
+      }
+      var row = el('div', 'np-row');
+      var me = el('button', 'np-me'); me.type = 'button';
+      me.setAttribute('aria-label', String(a.media_title || ''));
+      me._do = () => this._openPlayer();
+      me.appendChild(this._pic({ thumbnail: pic, media_class: 'music' }));
+      var tx = el('span', 'np-tx');
+      tx.appendChild(el('span', 'np-t', String(a.media_title || a.app_name || a.source || '')));
+      tx.appendChild(el('span', 'np-s', String(a.media_artist || a.media_album_name || '')));
+      me.appendChild(tx);
+      row.appendChild(me);
+      var key = (kind, name, word, svc, data, cls) => {
+        // No tabindex here: 58-keyboard.js gives it on Tab (as to every popup control), and then Enter and Space tap the key.
+        var k = el('div', 'np-k' + (cls ? ' ' + cls : '')); k.setAttribute('role', 'button'); k._npKind = kind; keys[kind] = k;
+        k.setAttribute('aria-label', T(word));
+        k.setAttribute('data-casora-svc', JSON.stringify({ domain: 'media_player', service: svc, data: data || {}, target: { entity_id: id } }));
+        k.appendChild(icon(name)); row.appendChild(k);
+      };
+      if (b.playPause) key('pp', playing ? 'mdi:pause' : 'mdi:play', playing ? 'Pause' : 'Abspielen', playing ? 'media_pause' : 'media_play', null, 'lg');
+      if (b.next) key('next', 'mdi:skip-next', 'Nächster Titel', 'media_next_track');
+      if (b.volume) {
+        var v = el('div', 'np-vol'); v.setAttribute('role', 'group'); v.setAttribute('aria-label', T('Lautstärke'));
+        // Muted: the fill stands at 0 and the value reads „Stumm“, as the Player popup's slider does.
+        v.innerHTML = UI.slider({ value: muted ? 0 : vol, label: muted ? T('Stumm') : '', bar: true, softHeight: 44,
+          svc: { domain: 'media_player', service: 'volume_set', field: 'volume_level', scale: [0, 1, 0.01], target: { entity_id: id } } });
+        // A Tab stop with a role, a name and a value, as the Player popup's slider (its keys come from casora-core.js).
+        var sl = v.querySelector('.hui-sl');
+        if (sl) {
+          sl.setAttribute('role', 'slider'); sl.setAttribute('tabindex', '0'); sl.setAttribute('aria-label', T('Lautstärke'));
+          sl.setAttribute('aria-valuemin', '0'); sl.setAttribute('aria-valuemax', '100'); sl.setAttribute('aria-valuenow', String(muted ? 0 : vol));
+          sl._npKind = 'vol'; keys.vol = sl;
+        }
+        row.appendChild(v);
+      }
+      np.appendChild(row);
+      if (wasKey && keys[wasKey]) { var K = window._casoraKeyboard; if (K && K.prepare) K.prepare(); keys[wasKey].focus({ preventScroll: true }); }
+    }
+    // Position and length of the song: the fill runs on from HA's position (_casoraNPBarSync), the label shows it.
+    // The label carries the same data as the fill: the one-second tick in casora-core.js counts it on while it plays.
+    // No position: the line stands at 0 and the label reads 0:00, as in the Player popup.
+    _npSync(st, a) {
+      var f = this._npFill;
+      if (!f) return;
+      var dur = parseFloat(a.media_duration), playing = st.state === 'playing', at = this._npPos, C = window._casoraNPClock;
+      var pos = a.media_position == null ? '' : String(a.media_position);
+      [f, at].forEach(function (n) {
+        if (!n) return;
+        n.setAttribute('data-np-pos', pos);
+        n.setAttribute('data-np-dur', String(dur));
+        n.setAttribute('data-np-at', String(Date.parse(a.media_position_updated_at || '') || 0));
+        n.setAttribute('data-np-play', playing ? '1' : '0');
+      });
+      var p = window._casoraNPPos ? window._casoraNPPos({ entity: this._id, pos: a.media_position, dur: dur, posAt: a.media_position_updated_at, playing: playing }) : null;
+      var now = p ? p.pos : 0;
+      if (at) at.textContent = C(now);
+      this._npSeekAria(now, dur);
+      if (p && window._casoraNPBarSync) window._casoraNPBarSync(f);
+      else f.style.width = '0%';
     }
     _bar(f) {
       var node = this._path[this._path.length - 1];
@@ -324,13 +546,14 @@
         if (on) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current');
       });
     }
-    disconnectedCallback() { if (this._io) this._io.disconnect(); clearTimeout(this._qT); }
   });
 
-  L.open = function (id) {
+  // from: the popup to return to (default: the one open now); path: the levels to show again (back from the Player popup).
+  L.open = function (id, from, path) {
     var P = window.casoraPopup, hass = hassNow(), st = hass && hass.states[id];
     if (!P || !L.can(st)) return false;
-    var from = P.current;
+    if (arguments.length < 2) from = P.current;
+    L._pending = { id: id, from: from, path: path || null };
     var name = window.casoraEntityName ? window.casoraEntityName.of(hass, id, st.attributes.friendly_name) : st.attributes.friendly_name;
     P.open({ title: 'Mediathek', eyebrow: String(name || ''), dismiss_on_background: false, head_switch: false,
       // No width of its own: it keeps the media popup's.

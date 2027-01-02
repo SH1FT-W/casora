@@ -28,14 +28,54 @@ RING = [42]
 # VOLUME_STEP 1024, SELECT_SOURCE 2048, STOP 4096, PLAY 16384, GROUPING 524288.
 TV_FEATURES = 1 | 4 | 8 | 16 | 32 | 128 | 256 | 1024 | 2048 | 4096 | 16384
 SPEAKER_FEATURES = 1 | 4 | 8 | 16 | 32 | 128 | 256 | 1024 | 4096 | 16384 | 524288
-# The bathroom speaker has a media library: PLAY_MEDIA 512, BROWSE_MEDIA 131072, MEDIA_ENQUEUE 2097152; and shuffle and
+# The bathroom speaker has a media library: PLAY_MEDIA 512, BROWSE_MEDIA 131072, MEDIA_ENQUEUE 2097152, and SEEK 2
+# (a song with a length and a position: the bar of the library shows the line and a knob); shuffle and
 # repeat: SHUFFLE_SET 32768, REPEAT_SET 262144.
 LIBRARY = "testlautsprecher_bad"
-LIBRARY_FEATURES = 512 | 32768 | 131072 | 262144 | 2097152
 # The office speaker has the library too and searches the whole service (SEARCH_MEDIA 4194304): its search field sends
 # the query to search() below. The bathroom speaker has no search bit, so its search field only filters the list it shows.
 SEARCH = "testlautsprecher_buero"
 SEARCH_MEDIA = 4194304
+LIBRARY_FEATURES = 512 | 32768 | 131072 | 262144 | 2097152
+LIBRARY_SONG_LENGTH = 214  # seconds; a song played there starts at 0:00
+
+
+def song_attrs(now: datetime) -> dict:
+    """What a song started on the library player shows: its length, position 0 and the time it was stamped."""
+    return {"media_duration": LIBRARY_SONG_LENGTH, "media_position": 0, "media_position_updated_at": now.astimezone().isoformat()}
+
+
+def seek_attrs(position: float, now: datetime) -> dict:
+    """The position after a seek (media_seek) and its time stamp; before the start counts as 0."""
+    return {"media_position": max(0, float(position)), "media_position_updated_at": now.astimezone().isoformat()}
+
+
+SONG_ATTRS = ("media_duration", "media_position", "media_position_updated_at")
+
+
+def start_attrs(media_type, now: datetime) -> tuple[dict, tuple]:
+    """What starting media on the library player sets and drops: a song has its length; a station (channel) has
+    neither length nor position, so the attributes of the last song go."""
+    if str(media_type) == "channel":
+        return {}, SONG_ATTRS
+    return song_attrs(now), ()
+
+
+def pause_attrs(a: dict, state: str, now: datetime) -> dict:
+    """Pause keeps the position reached: while it plays, the position moves on to now, and the time stamp is now.
+    Without a position (a station) nothing is set. now is timezone aware."""
+    pos = a.get("media_position")
+    if pos is None:
+        return {}
+    since = a.get("media_position_updated_at")
+    if state == "playing" and since:
+        pos = float(pos) + max(0.0, (now - datetime.fromisoformat(since)).total_seconds())
+    return {"media_position": pos, "media_position_updated_at": now.astimezone().isoformat()}
+
+
+def resume_attrs(a: dict, now: datetime) -> dict:
+    """Play after a pause runs on from the position kept: only the time stamp is new."""
+    return {"media_position_updated_at": now.astimezone().isoformat()} if a.get("media_position") is not None else {}
 
 
 def _svg(body: str, w: int, h: int) -> str:
@@ -133,7 +173,7 @@ def extra(now: datetime, demo: bool = False) -> dict:
         a = {"device_class": "speaker", "supported_features": SPEAKER_FEATURES, "volume_level": 0.3 if playing else 0.2,
              "is_volume_muted": False, "group_members": group}
         if key == LIBRARY:
-            a["supported_features"] |= LIBRARY_FEATURES
+            a["supported_features"] |= LIBRARY_FEATURES | 2  # SEEK: only this speaker tracks song position
             a.update({"shuffle": False, "repeat": "off"})
         if key == SEARCH:
             a["supported_features"] |= LIBRARY_FEATURES | SEARCH_MEDIA
