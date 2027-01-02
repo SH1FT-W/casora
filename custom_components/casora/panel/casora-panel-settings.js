@@ -740,7 +740,7 @@
       const c = self._combo(cur, self._rankedEntityList(domains, classes, null, cur), autoHint(self, cs, key), (v) => {
         if (v) cs.O[key] = v; else delete cs.O[key];
         self._csBar();
-      });
+      }, { clearable: true });   // × = back to automatic (#501)
       return c.wrap || c;
     };
     const chips = (self, items, selected, onChange) => {

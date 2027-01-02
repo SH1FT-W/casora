@@ -226,6 +226,8 @@
       // cls: device_class filter as in the panel (_entityList), list or {domain: [...]}.
       const ent = (value, domains, onChange, ph, cls, opts) => self._combo(value || "", self._entityList(domains, cls),
         ph || (self._pickHint ? self._pickHint(domains) : ""), onChange, opts).wrap;
+      // A field with one slot has no row to delete: its × empties it (#501).
+      const CLEAR = { clearable: true };
       const txt = (value, ph, onChange, short) => {
         const i = document.createElement("input");
         i.className = "fin" + (short ? " casora-short" : "");
@@ -359,7 +361,7 @@
           ], i ? undefined : "The waste sensor and the name the tile and the bell show.");
         });
         addRow(g, "Add bin", () => { S.waste.sensors[""] = ""; });
-        row(g, "Waste calendar", [ent(S.waste.calendar, ["calendar"], (v) => { S.waste.calendar = v; })],
+        row(g, "Waste calendar", [ent(S.waste.calendar, ["calendar"], (v) => { S.waste.calendar = v; }, null, null, CLEAR)],
           "More dates in the popup");
         // Own bin types: only the user's entries; the list starts empty. Entries without a word are dropped on save.
         const bins = Array.isArray(S.bin_types.list) ? S.bin_types.list : [];
@@ -417,7 +419,7 @@
         more(g, "waste", false, () => {
           row(g, "Your turn in", [chips], bySensor ? "The sensor decides" : "Months you put the bins out");
           row(g, "Your turn sensor", [ent(S.waste.duty_entity, ["sensor", "binary_sensor", "input_boolean"],
-            (v) => { S.waste.duty_entity = v; render(); })], "Instead of fixed months");
+            (v) => { S.waste.duty_entity = v; render(); }, null, null, CLEAR)], "Instead of fixed months");
           // No "Reminder automation" row: the popup's "Push the evening before" switch is gone (popup v3 is clean).
         }, ["Advanced", "Advanced"]);
       }
@@ -907,7 +909,7 @@
         row(g, "Volume step", [volChips], "How much Quieter and Louder change the volume.");
         const icon = (c, onSet) => pick(c.icon || "", ICONS, ICON_LABELS, (v) => { if (v) c.icon = v; else delete c.icon; onSet && onSet(); });
         const vol = (c, onSet) => ent(c.volume_entity, ["number", "media_player"],
-          (v) => { if (v) c.volume_entity = v; else delete c.volume_entity; onSet && onSet(); }, "Volume: through the player");
+          (v) => { if (v) c.volume_entity = v; else delete c.volume_entity; onSet && onSet(); }, "Volume: through the player", null, CLEAR);
         const friendly = (id) => { const st = hass && hass.states[id]; return (st && st.attributes && st.attributes.friendly_name) || id; };
         const noI18n = (r) => r.querySelectorAll(".rtext > b, .rtext > span").forEach((x) => x.setAttribute("data-no-i18n", ""));
         shown.filter((id) => !S.media.hidden.includes(id)).forEach((id) => {
@@ -1082,7 +1084,7 @@
         });
         addRow(g, "Add zone wording", () => { S.notify.zone_phrases[""] = ""; });
         row(g, "Mailbox", [ent(S.notify.mail, ["binary_sensor", "input_boolean"], (v) => { S.notify.mail = v; }, null,
-          { binary_sensor: ["door", "window", "opening", "garage_door", "motion", "occupancy", "presence", "vibration", "moving", "tamper"] })],
+          { binary_sensor: ["door", "window", "opening", "garage_door", "motion", "occupancy", "presence", "vibration", "moving", "tamper"] }, CLEAR)],
           "Shows a hint when new mail arrives");
         mapRows(S.notify.contact_merged).forEach(([combo, members]) => {
           const m = Array.isArray(members) ? members : [];
