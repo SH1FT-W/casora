@@ -4,6 +4,12 @@ Casora grew out of [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) a
 developed independently since 26.09.2026. Hemma's earlier entries are in the Git history.
 The German version is in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 27.1.3 – 02.01.2027
+
+### Fixed
+- **Settings:** The waste calendar, the "Your turn" sensor, the mailbox, a player's volume and the fields that read "Automatic" can be emptied again with ×.
+- **Line under the greeting:** When several events fall on one day, the line names them together, for example "Today Public holiday, Wedding anniversary". Before, only the event from the calendar listed first showed. The day's next timed event now shows next to an all-day one.
+
 ## 27.1.2 – 01.01.2027
 
 ### Fixed

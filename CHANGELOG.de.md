@@ -4,6 +4,12 @@ Casora ist aus [Hemma](https://github.com/willsanderson/Hemma) 2.1.2 (MIT) entst
 dem 26.09.2026 eigenständig weiterentwickelt. Hemmas frühere Einträge stehen in der Git-Historie.
 Die englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 27.1.3 – 02.01.2027
+
+### Behoben
+- **Einstellungen:** Abfallkalender, Sensor „Du bist dran“, Briefkasten, die Lautstärke eines Players und die Felder mit „Automatisch“ lassen sich mit × wieder leeren.
+- **Zeile unter der Begrüßung:** Fallen mehrere Termine auf einen Tag, nennt die Zeile sie gemeinsam, zum Beispiel „Heute Feiertag, Hochzeitstag“. Bisher erschien nur der Termin aus dem Kalender, der zuerst in der Liste steht. Neben einem ganztägigen Termin steht jetzt auch der nächste mit Uhrzeit am selben Tag.
+
 ## 27.1.2 – 01.01.2027
 
 ### Behoben
