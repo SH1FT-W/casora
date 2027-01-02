@@ -69,7 +69,7 @@ const popup = [...K.html('day', variables).matchAll(/class="hcal-tm"[^>]*>([^<]*
 assert.deepEqual(popup, ['ganztägig Feiertag', '15:00 Zahnarzt', '18:00 Familie', '18:00 Familie'], 'popup day list');
 // Agenda tile pick and greeting: the running all-day event.
 assert.equal(K.next(states, variables).name, 'Feiertag', 'Agenda tile pick');
-assert.equal(win.casoraHomeNext({ states }, { casora_greeting_next: true }, new ClockDate()), 'Heute Feiertag', 'greeting');
+assert.equal(win.casoraHomeNext({ states }, { casora_greeting_next: true }, new ClockDate()), 'Heute Feiertag, 15:00 Zahnarzt', 'greeting: the all-day event and the next timed one of its day (#502)');
 // Screensavers merge the same appointment of two calendars once. The Day line draws the all-day event as a Band, once.
 assert.equal(seen(view('linie', S.events(hass, ids, 8))), 'Zahnarzt,Feiertag,Zahnarzt,Familie,Zahnarzt,Familie', 'Day line');
 assert.equal(seen(view('woche', S.events(hass, ids, 8))), 'Feiertag,Zahnarzt,Familie,Sport', 'Week');

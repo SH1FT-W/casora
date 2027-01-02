@@ -2056,7 +2056,7 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
       var pick = calRule.next(S, { calendars: cals }, function (ev) {
         return bins.length && (window.casoraWasteCalendar(hass, ev.cal.entity, W && W.calendar) || sameBin(ev.name, ev.start));
       }, now);
-      if (pick) best = { d: pick.start, title: pick.name, allDay: pick.allDay, on: pick.on };
+      if (pick) best = { d: pick.start, title: pick.name, allDay: pick.allDay, on: pick.on, also: pick.also };
     } else cals.forEach(function (c) {
       var id = c.entity;
       if (c.tile === false || !S[id]) return;
@@ -2071,7 +2071,11 @@ window.casoraIsPlant = window.casoraIsPlant || function (hass, id) {
     var parts = [];
     if (best) {
       var hm = best.allDay ? '' : ' ' + window.casoraClockAt(best.d, hass);
-      parts.push((best.on && !best.allDay ? tr('Jetzt') : word(best.d) + hm) + ' ' + best.title);
+      parts.push((best.on && !best.allDay ? tr('Jetzt') : word(best.d) + hm) + ' ' + best.title
+        // The day's other events (#502), a timed one next to an all-day one with its time; three in all, then a count.
+        + (best.also || []).slice(0, 2).map(function (ev) {
+          return ', ' + (best.allDay && !ev.allDay ? window.casoraClockAt(ev.start, hass) + ' ' : '') + ev.name;
+        }).join('') + ((best.also || []).length > 2 ? ' +' + (best.also.length - 2) : ''));
     }
     // The line is no-i18n (the calendar title is the user's own): the bin name is translated here, as on the waste tile.
     if (bins.length) {

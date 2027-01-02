@@ -93,7 +93,7 @@ await saveFilter('naam vrij');
   const d = await dashboard([allDay('Vrij Naam'), timed('Tandarts', '2054-11-13T15:00:00', '2054-11-13T16:00:00')],
     Object.assign({}, stateAllDay, { message: 'Vrij Naam' }));
   assert.equal(d.tile, 'Heute · Vrij Naam', 'tile: the words in another order still show');
-  assert.equal(d.greeting, 'Heute Vrij Naam', 'greeting: the words in another order still show');
+  assert.equal(d.greeting, 'Heute Vrij Naam, 15:00 Tandarts', 'greeting: the words in another order still show, with the next timed event of the day (#502)');
 }
 console.log('ok the filter saved in the Studio skips "Naam vrij" on the tile and the greeting; "Vrij Naam" shows');
 

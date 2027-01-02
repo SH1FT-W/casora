@@ -56,6 +56,27 @@
     });
     return best;
   };
+  // What else is on with the pick on its day (#502): the order of the calendars decided which of two events of one day
+  // showed, the other one was nowhere. An all-day pick brings the other all-day events of that day and the day's next
+  // timed one; a timed pick those that start with it. The same title in two calendars counts once.
+  window.casoraCalendarAlso = function (events, best, now) {
+    if (!best) return [];
+    var day = window.casoraDayKey(best.start > now ? best.start : now), seen = [String(best.name).trim().toLowerCase()];
+    var timed = null, also = [];
+    var add = function (ev) {
+      var t = String(ev.name).trim().toLowerCase();
+      if (!t || seen.indexOf(t) >= 0) return;
+      seen.push(t); also.push(ev);
+    };
+    (events || []).slice().sort(function (a, b) { return a.start - b.start; }).forEach(function (ev) {
+      if (ev === best) return;
+      if (!best.allDay) { if (!ev.allDay && +ev.start === +best.start) add(ev); return; }
+      if (window.casoraDayKey(ev.start > now ? ev.start : now) !== day) return;
+      if (ev.allDay) add(ev); else if (!timed) timed = ev;
+    });
+    if (timed) add(timed);
+    return also;
+  };
   // The Agenda tile's pick (Upstream's rule): one event per calendar from the calendar states (message,
   // start_time, all_day). The order is casoraCalendarBest's. cals: [{ entity, tile }] (tile false is
   // left out); allows(title) skips filtered titles, so a filtered state event leaves its calendar out.

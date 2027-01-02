@@ -128,7 +128,10 @@
       consider({ name: a.message, start: st, end: en, allDay: !!a.all_day, on: s.state === 'on', cal: c });
     });
     // Startup gap: until the shared rule file has loaded, the tile shows no event rather than throwing.
-    return window.casoraCalendarBest ? window.casoraCalendarBest(events, now, timedFirst) : null;
+    var best = window.casoraCalendarBest ? window.casoraCalendarBest(events, now, timedFirst) : null;
+    // also: the other events of that day, for the line under the greeting (the tile has room for one).
+    if (best && window.casoraCalendarAlso) best.also = window.casoraCalendarAlso(events, best, now);
+    return best;
   };
   // When a timed event starts, for the short form. With 12 hours "Morgen 9:00 AM" and a date with a time were cut and
   // hid AM or PM: there tomorrow takes the weekday, and a date stands alone (7 days ahead or more, dayWord's limit).
